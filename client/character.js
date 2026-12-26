@@ -210,7 +210,9 @@ function detail(p, k, now) {
     '</strong><div>' +
     places[place] +
     (v ? ' · ' + quality(k).name : '') +
-    '</div></div><button ' +
+    '</div></div>' +
+    (v ? '<button data-look="' + k + '">3D</button>' : '') +
+    '<button ' +
     cmd +
     (locked || inCombat ? ' disabled' : '') +
     '>' +

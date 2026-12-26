@@ -754,8 +754,8 @@ test('Higher weapon tiers grow visually distinct and richer in 2D icons and 3D m
   const t3Icon = art('wand3')
   const t4Icon = art('wand4')
   assert.ok(t0Icon.includes('tier-0') && !t0Icon.includes('legend-spark'))
-  assert.ok(t1Icon.includes('tier-1') && t1Icon.includes('waffen.webp'))
-  assert.ok(t2Icon.includes('tier-2') && t2Icon.includes('waffen.webp'))
+  assert.ok(t1Icon.includes('tier-1') && t1Icon.includes('waffen-3d.webp'))
+  assert.ok(t2Icon.includes('tier-2') && t2Icon.includes('waffen-3d.webp'))
   assert.notEqual(
     t1Icon.match(/background-position:[^;"]+/)?.[0],
     t2Icon.match(/background-position:[^;"]+/)?.[0],
@@ -790,7 +790,7 @@ test('All 10 wearable armor and jewelry slots scale visually across tiers 0-4 in
   for (const base of ['armor', 'helm', 'shoulders', 'cloak', 'legs', 'boots', 'gorget', 'bracers', 'ring', 'amulet']) {
     const positions = [0, 1, 2, 3, 4].map((t) => {
       const html = art(t ? base + t : base)
-      assert.ok(html.includes('ruestung.webp'), base + t + ' uses ruestung.webp')
+      assert.ok(html.includes('ruestung-3d.webp'), base + t + ' uses ruestung-3d.webp')
       return html.match(/background-position:[^;"]+/)?.[0]
     })
     assert.equal(new Set(positions).size, 5, base + ' must have 5 distinct tier icons')

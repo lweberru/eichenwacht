@@ -1,3 +1,4 @@
+import { runeNames } from './runeLore.js'
 import {
   chapterOf, schoolOf, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
   activeSchool, artLayout, favoriteLimit, artCooldown as cooldownFor, artStatus,
@@ -41,7 +42,7 @@ function text(el, value) {
 }
 
 export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice, aim, cast, martial = true) {
-  if (martial) Object.assign(names, martialItems)
+  if (martial) Object.assign(names, martialItems, runeNames)
   const box = document.createElement('section')
   box.id = 'martial-book'
   box.innerHTML = `
@@ -432,7 +433,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     },
     remove() {
       box.remove()
-      if (martial) for (const key of Object.keys(martialItems)) delete names[key]
+      if (martial) for (const key of Object.keys({ ...martialItems, ...runeNames })) delete names[key]
     },
     use() {
       const school = activeSchool(current.me)

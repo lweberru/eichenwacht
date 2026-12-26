@@ -40,6 +40,7 @@ const game = new Game(
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
   {
     martial: true,
+    runecraft: true,
     trialKit: process.env.KAMPFPROBE === '1' && host === '127.0.0.1' &&
       !fs.existsSync(file) && process.env.KAMPFPROBE_KIT === '1',
     pvp: process.env.PVP !== 'off',

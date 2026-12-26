@@ -241,6 +241,14 @@ Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Fav
 
 Am Schießstand bei Elara in Lichtfurt wählst du einen Bogen oder eine Armbrust. Tippe die Zielscheibe an und nutze den Standardangriff oder tippe sie erneut an. An Garriks Übungspuppe geht das mit einer Nahkampfwaffe. Die Trefferanzeige gehört dir allein.
 
+Runenwerkstatt · Öffne die Werkstatt im Rucksack. Sivra in Lichtfurt (7, −9) bearbeitet Aufträge bis zur seltenen Güte. Tharion in Goldhain (−144, 206) beherrscht alle fünf regulären Stufen. Geh bis auf 2,45 m heran und beende zuerst den Kampf.
+
+Zerlege eine Rune für 5, 15, 45, 135 oder 405 persönlichen Runenstaub. Verschmilz drei identische Runen zur nächsthöheren Güte. Beim Umformen wählst du für drei Runen desselben Platzes und derselben Güte eine andere dieser Art. Prüfe den Preis und bestätige. Eine Sperre schützt den Stapel vor der Verarbeitung. Lose Runen bleiben handelbar, lassen sich einlagern und können mit deinem Gepäck verloren gehen.
+
+Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monster haben 0,5 %, 2 % oder 4 % Chance. Für Elitegegner gelten 8 %, für Dungeonmonster 5 %, für Champions 25 %, für Dungeonwächter 50 % und für den Kronenschatz 35 %. Bei vollem Weltbossbeitrag erhältst du fünf Staub und eine persönliche Rune, zu 75 % selten, 23 % episch oder 2 % legendär. Bei geringerem Beitrag sinkt die Fundchance.
+
+Kampfboni, Einsetzen und Runenwörter sind eine Vorschau. Die bisherigen Gravuren wirken weiter. Reiserunen bleiben eigenständig.
+
 Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
@@ -264,6 +272,63 @@ Für Weltbosse empfehlen wir einen Nahkämpfer, zwei Angreifer und einen Heiler.
 Zum Weltbosssieg musst du leben, aktiv sein und in den letzten 60 Sekunden beigetragen haben. Ab 20 % Beitrag bekommst du persönlich einen Gegenstand (60 % selten, 32 % episch, 7 % legendär oder 1 % mythisch), eine gebundene Bossmarke und Übungspunkte. Ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer zählen. Darunter sinkt die Fundchance anteilig.
 
 Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfstil. Du erhältst 10 % eines Rangs für die Hauptfertigkeit, je 5 % für bis zu zwei weitere eingesetzte Fertigkeiten und 2 % für das Hauptattribut. Die Grenze bleibt Rang 100. Bei Taron am Brunnen vor dem Schloss in Goldhain wählst du ein episches Stück für 10 Marken, ein Lehrbuch II für 15, ein legendäres Stück für 40 oder einen mythischen Siegelring für 100.
+
+## Runenwerkstatt · Grundpreise vor Fertigkeitsrabatten
+
+| Güte | Zerlegen in Staub | Verschmelzen in Gold + Staub | Umformen in Gold + Staub |
+| --- | --- | --- | --- |
+| Gewöhnlich | 5 | 25 + 5 | 10 + 2 |
+| Ungewöhnlich | 15 | 75 + 15 | 25 + 5 |
+| Selten | 45 | 250 + 50 | 75 + 15 |
+| Episch | 135 | 750 + 150 | 200 + 40 |
+| Legendär | 405 | – | 500 + 100 |
+
+## Vorschau · Runen auf legendärer Stufe
+
+| Platz | Rune | Geplante Wirkung |
+| --- | --- | --- |
+| Waffe | Glutrune | +6 % Angriffsschaden · 20 % Brandchance |
+| Waffe | Frostrune | +4 % Angriffsschaden · 20 % Chance auf Verlangsamung für 1,5 s |
+| Waffe | Sturmrune | 12 % Blitzchance auf ein zweites Ziel |
+| Waffe | Blutrune | 5 % Lebensentzug bei direktem Schaden |
+| Waffe | Spaltrune | 10 % Rüstungsdurchdringung |
+| Brustschutz | Eisenrune | −7 % körperlicher Schaden |
+| Brustschutz | Spiegelrune | −7 % magischer Schaden |
+| Brustschutz | Lebensrune | +8 % maximales Leben |
+| Brustschutz | Dornenrune | 8 % Nahkampfschaden zurückwerfen |
+| Brustschutz | Wächterrune | Schild über 12 % Leben unter 25 % LP · 90 s Pause |
+| Armschienen | Präzisionsrune | +4 % kritische Trefferchance |
+| Armschienen | Berserkerrune | +10 % Schaden unter 40 % Leben |
+| Armschienen | Geschickrune | −7 % Abklingzeit für Waffenmanöver |
+| Armschienen | Kraftrune | −10 % Ausdauerkosten für Kampfkünste |
+| Armschienen | Jagdrune | +8 % Schaden gegen Monster unter 25 % Leben |
+| Stiefel | Windrune | +5 % Lauftempo außerhalb des Kampfes |
+| Stiefel | Freiheitsrune | −20 % Dauer von Verlangsamungen und Fesseln |
+| Stiefel | Ausdauerrune | +10 % maximale Ausdauer |
+| Stiefel | Wanderrune | −15 % Sprintkosten |
+| Stiefel | Schattenrune | −12 % Entdeckungsweite für Monster |
+| Amulett | Fokusrune | −8 % Manakosten |
+| Amulett | Heilrune | +9 % Heilwirkung |
+| Amulett | Geistrune | +10 % maximales Mana |
+| Amulett | Erneuerungsrune | +12 % natürliche Regeneration |
+| Amulett | Gemeinschaftsrune | +10 % Wirkungsdauer von Stärkungen für das Team |
+
+## Vorschau · Runenwörter ab seltener Güte
+
+| Wort | Kombination | Geplante Wirkung |
+| --- | --- | --- |
+| Unbeugsam | Eisenrune · Kraftrune · Freiheitsrune | Bei wenig Leben Bewegungshemmnisse lösen |
+| Blutmond | Blutrune · Berserkerrune · Lebensrune | Bei wenig Leben mehr Lebensentzug |
+| Winterjäger | Frostrune · Präzisionsrune · Windrune | Kritische Treffer gegen verlangsamte Monster geben Ausdauer |
+| Sturmbringer | Sturmrune · Geschickrune · Ausdauerrune | Jede fünfte erfolgreiche Waffentechnik ruft einen Blitz |
+| Licht der Hoffnung | Heilrune · Lebensrune · Freiheitsrune | Heilung schwer verletzter Verbündeter gewährt einen Schild |
+| Asche und Glut | Glutrune · Jagdrune · Fokusrune | Beim Tod eines brennenden Monsters springt die Glut einmal über |
+| Nachtwanderer | Blutrune · Schattenrune · Präzisionsrune | Der erste Angriff aus der Tarnung gibt Ausdauer |
+| Segen der Eiche | Gemeinschaftsrune · Ausdauerrune · Eisenrune | Hilfe für Verbündete stärkt die eigene Abwehr |
+| Morgenwacht | Spiegelrune · Geistrune · Geschickrune | Abgewehrte Magie gibt Mana zurück |
+| Dornenpfad | Dornenrune · Wanderrune · Kraftrune | Nach einem Sprint kurz weniger Nahkampfschaden |
+| Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Schild erlischt, beginnt kurz eine Regeneration |
+| Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Ein kritischer Treffer verstärkt den nächsten Hieb gegen gepanzerte Monster |
 
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 

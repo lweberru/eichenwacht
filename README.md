@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.25** · Wähle im Rucksack oder Charakterfenster einen Gegenstand und öffne **3D**. Ziehen dreht ihn, + und − zoomen. Vergleiche I bis V ohne Umrüsten. Über **Rucksack → Runenwerkstatt** kannst du neue Runen prüfen und schützen. Sivra in Lichtfurt und Tharion in Goldhain zerlegen, verschmelzen und formen sie um. [Runen in 3D ausprobieren](https://eichenwacht.klue.de/#runen) · [Runenkunst](docs/RUNENKUNST.md) · [3D-Ausrüstung](docs/AUSRUESTUNG_3D.md)
+
 **Neu in 1.3.12** · Alle acht Weltbosse haben ein eigenes Orchesterthema mit vier Stufen und einem eigenen Siegesstück. Wähle im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Weltboss** einen Gegner und wechsle beim Hören die Phase.
 
 **Neu in 1.3.11** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du unter **Kampf** alle sechs neuen Orchesteraufnahmen hören. Im Spiel wechseln sich je zwei Stücke im offenen Land, im Norden und in den Verliesen ab.

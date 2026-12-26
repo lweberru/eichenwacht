@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js'
+import { combatModels, gradedWeapon } from './weaponGrades.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
 import { loadEffects } from './effectModels.js'
@@ -43,11 +44,14 @@ for (const prefix of peoples)
       const name = prefix + style + suffix
       HERO_FILES[name] = 'hero-' + name + '.glb'
     }
-const weaponModels = {
-  archery: 'bow-ranger', blade: 'sword-knight', magic: 'staff-mage',
-  axe: 'battle-axe', mace: 'war-mace', fencing: 'rapier', crossbow: 'crossbow',
-  pick: 'pickaxe', rod: 'fishing-rod',
+const weaponModels = { ...combatModels, pick: 'pickaxe', rod: 'fishing-rod', cloak: 'cloak', 'wood-axe': 'wood-axe' }
+export async function weaponTemplate(mode) {
+  const key = Object.hasOwn(weaponModels, mode) ? weaponModels[mode] : mode
+  if (!Object.values(weaponModels).includes(key)) return
+  await loadTemplate(key, './art/weapons/' + key + '.glb')
+  return templates.get(key)
 }
+
 function heldModel(kit, weapon = kit.weapon) {
   return kit.workTool === 'axe' ? 'wood-axe' : weaponModels[weapon]
 }
@@ -894,7 +898,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   })
 
   const accentDye = { value: new T.Vector4() }
-  const dyes = avatarDyes(body, face, heroKey, accentDye)
+  const dyes = avatarDyes(body, face, heroKey, accentDye, { ...pieceTiers, armor: kit.armorTier })
   // Measure before attaching gear and before applying the first pose.
   const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
   const legs = ['l', 'r'].map((side) =>
@@ -972,7 +976,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     tip.name = 'weaponTip'
     if (template) {
       const mount = mounts[key]
-      handWeapon = template.clone(true)
+      handWeapon = gradedWeapon(template, key, kit.weaponTier)
       handWeapon.name = key
       handWeapon.rotation.y = mount.yaw || 0
       if (mount.width) handWeapon.scale.set(mount.width, 1, mount.width)
@@ -1010,7 +1014,9 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   }
   if (hasShield) {
     const shield = templates.get('shield-knight')
-    const sh = shield ? shield.clone(true) : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
+    const sh = shield
+      ? gradedWeapon(shield, 'shield', kit.shieldTier)
+      : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
     sh.name = 'shield'
     if (shield && kit.shieldRune) engrave(sh, kit.shieldRune, [0.051, 0.145, 0.05, 0.31, 0.108], true)
     // Keep the boss above the clenched hand and its decorated face upright.
@@ -1060,7 +1066,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   }
 
   attachRegalia({
-    model, race, female: look.gender === 1, tiers: pieceTiers, relicGlow, bones, joint, attachWorld,
+    model, race, female: look.gender === 1, tiers: pieceTiers,
+    relicGlow, bones, joint, attachWorld,
     hat: kit.hat, cut: look.cut, hood: heroKey === 'ranger',
     inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
   })

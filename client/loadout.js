@@ -1,3 +1,4 @@
+import { runeItems, runeNames, sockets } from './runeLore.js'
 import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 import { potionText } from './vitalText.js'
@@ -26,7 +27,7 @@ import { burning } from './exploration.js'
 
 export function gearName(item) {
   const v = gear[item]
-  if (!v) return names[item]
+  if (!v) return runeNames[item] || martialItems[item] || names[item]
   return '<b style="color:' + qualities[v.tier].color + '">' + v.name + '</b>'
 }
 export function properties(v) {
@@ -45,8 +46,9 @@ export function duration(p, now) {
   return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
 }
 const sections = ['Alle', 'Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges']
-const trialSections = [...sections.slice(0, -1), 'Kampfmittel', 'Lehrbücher', 'Sonstiges']
+const trialSections = [...sections.slice(0, -1), 'Kampfmittel', 'Lehrbücher', 'Runen', 'Sonstiges']
 function section(k) {
+  if (runeItems[k]) return 'Runen'
   if (k === 'leather') return 'Rohstoffe'
   if (manuals[k]) return 'Lehrbücher'
   if (Object.hasOwn(martialItems, k)) return 'Kampfmittel'
@@ -77,6 +79,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
         names[k],
         section(k),
         tags[k],
+        runeItems[k]?.effect,
         elixirs[k]?.desc,
         gear[k] && properties(gear[k]),
         gear[k] && weapons[gear[k].slot]?.name,
@@ -84,7 +87,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
     )
     return words.every((w) => text.includes(w))
   })
-  const tier = (k) => gear[k]?.tier ?? -1
+  const tier = (k) => gear[k]?.tier ?? runeItems[k]?.tier ?? -1
   const byTier = (a, b) => tier(b) - tier(a)
   return result.sort((a, b) => {
     const delta =
@@ -99,7 +102,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
   })
 }
 function dragBinding(k) {
-  return Object.hasOwn(martialItems, k) ? '' : ' data-drag="' + (k === 'potion' ? 'act8' : k) + '"'
+  return runeItems[k] || Object.hasOwn(martialItems, k) ? '' : ' data-drag="' + (k === 'potion' ? 'act8' : k) + '"'
 }
 function description(p, now, k, { button, tags }) {
   if (!k) return '<div class="pack-empty">Andere Kategorie wählen oder Suche löschen.</div>'
@@ -178,7 +181,11 @@ function description(p, now, k, { button, tags }) {
                     : '<button data-use="' + k + '">Verwendung</button>'
   const id = manuals[k]
   const lesson = arts[id]
-  if (lesson) {
+  if (runeItems[k]) {
+    const r = runeItems[k]
+    detail = sockets[r.slot] + ' · Vorschau · ' + r.effect
+    use = '<button data-go="runeForge">Runenwerkstatt</button>'
+  } else if (lesson) {
     const studied = p.arts?.includes(id)
     const school = lesson.group === 'melee' ? 'Kriegerbuch' : 'Jägerbuch'
     detail = school + ' · Rang ' + lesson.rank + ' · ' + lesson.description
@@ -196,12 +203,14 @@ function description(p, now, k, { button, tags }) {
     detail +
     '</small></div><div class="pack-ops">' +
     use +
+    '<button data-look="' + k + '">3D</button>' +
     (v ? '<button data-inspect="' + k + '">Details</button>' : '') +
-    (Object.hasOwn(martialItems, k) ? '' : pin(p, k)) +
+    (runeItems[k] || Object.hasOwn(martialItems, k) ? '' : pin(p, k)) +
     '</div></div>'
   )
 }
 export function fillPack(main, p, now, filters, ui, reset = false) {
+  const { names } = catalog(p.arts)
   const grid = main.querySelector('.pack-grid')
   const items = contents(p, now, filters, ui.tags)
   if (!items.includes(filters.selected)) filters.selected = items[0]
@@ -210,7 +219,7 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
   grid.innerHTML =
     items
       .map((k) => {
-        const v = gear[k],
+        const v = gear[k] || runeItems[k],
           color = v ? qualities[v.tier].color : '#806744'
         const count = p.bag[k] || 0
         return (
@@ -277,6 +286,7 @@ export function inventory(p, now, filters) {
     (p.bag.gold || 0) +
     '</b></div>' +
     '<div class="pack-links"><button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button><button data-loot-guide="true">Beutechancen ›</button></div>' +
+    (p.arts ? '<button data-go="runeForge">Runenwerkstatt · ' + (p.runeDust || 0) + ' Runenstaub</button>' : '') +
     (p.bossMarks != null
       ? '<small>Bossmarken · ' + p.bossMarks + ' · Taron vor Schloss Abendrot in Goldhain</small>'
       : '') +

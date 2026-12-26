@@ -1,0 +1,145 @@
+# Die Runenkunst von Eichenwacht
+
+Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanleitung](../HANDBUCH.md)
+
+## Ziel und Einstieg für die Weiterarbeit
+
+Auch nach Waffenrang 100 bleiben Jagd, Handel und gemeinsame Bosskämpfe wertvoll. Tharion, Hüter der alten Zeichen, verbindet gefundene Artefakte. Spieler entscheiden zwischen einer starken einzelnen Rune, einem Runenwort und dem nächsten Qualitätssprung. Jede bezahlte Arbeit gelingt garantiert. Keine zufällige Zerstörung, kein Würfeln auf Eigenschaften innerhalb einer Stufe und kein Kauf gegen echtes Geld.
+
+Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdiensten, Wirkungen in Solo-, Team- und PvP-Tests prüfen. Abgehakte Pakete sind vollständig. Teilstände und der nächste Schritt stehen am Ende. Bis zur gemeinsamen Umstellung von Werkstatt und Kampf bleiben vorhandene Gravuren wirksam.
+
+## Arbeitspakete
+
+- [ ] R01 · Gegenstandsschlüssel, sechs Qualitäten, fünf Plätze, getrennte Exemplare und einmalige Migration mit Probe auf einer Kopie.
+- [ ] R02 · Stapel, Staub, Handel, Hauslager, Beutel, Sperren, Suche und Figurenansicht.
+- [x] R03 · Eigener Beutewurf, Vorlieben, Quellen im Bestiarium und persönliche Bossbelohnung.
+- [ ] R04 · Tharion, Lehrling, Werkstatt, Vorschau, Preise und sichere Bestätigung aller Arbeiten.
+- [ ] R05 · 25 Runen mit PvE- und PvP-Regeln, Kosten, Abklingzeiten und Waffenwechsel.
+- [ ] R06 · Zwölf Runenwörter, dauerhafte Entdeckungen, Hinweise und Wahl bei mehreren Treffern.
+- [ ] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
+- [ ] R08 · Alle 3D-Effekte, Werkstattanimation, Symbole, Qualitätsregler und Entfernungsstufen.
+- [ ] R09 · Acht mythische Runen, Fragmente, Pechschutz und Taron.
+- [ ] R10 · KI mit denselben Kosten und Regeln, freiwillige Einführung, Brief und Umstellung der Bestandsfiguren.
+- [ ] R11 · Simulationen auf 50/75/100, Vierergruppen, Solo-Magier, PvP, iPad und Spielstandvergleich.
+- [ ] R12 · Homepage, Handbuch, deutsche und englische Bedienung, Tests und Veröffentlichung je Stand.
+
+## Plätze und Gegenstände
+
+Genau je eine Rune wirkt auf aktiver Waffe (Angriff), Brustschutz (Schutz), Armschienen (Kampf), Stiefeln (Bewegung) und Amulett (Seele). Nur die aktuell verwendete Waffe wirkt. Ringe, Schilde und andere Teile bleiben ohne neuen Platz. Ein mythischer Siegelring ist zusätzlich möglich. Maximal eine mythische Rune und ein Runenwort aktiv. Höchstens eine Stufe über der Güte des Gegenstands. Legendäre Ausrüstung trägt also auch mythische Runen.
+
+Gleiche lose Runen stapeln. Beim Einsetzen genau ein Stück abtrennen. Zwei identische Schwerter können verschiedene Runen tragen. Beim Entnehmen das konkrete Stück und die Rune getrennt zurückgeben. Beim Tausch, Verkauf im Hausladen, Lagern, Bergen, Tod und Wiederanmelden reist die Rune mit ihrem Gegenstand. Persönlicher Staub verbleibt auch beim Tod bei der Figur. Wertvolle Runen lassen sich gegen Verbrauch sperren. Zerlegen hochwertiger Stücke braucht eine ausdrückliche Bestätigung. Zustand, Besitz, Entfernung, Preis und Platz serverseitig unmittelbar vor Zahlung erneut prüfen. Kein doppelter Vollzug nach Doppeltipp oder Wiederverbindung.
+
+## Katalog
+
+Feste Werte auf legendärer Stufe. Die regulären Stufen sind weiß, grün, blau, violett und gold. Mythisch ist rot. Die Glutrune steigt mit 1 / 2 / 3 / 4,5 / 6 % Schaden und 4 / 7 / 11 / 15 / 20 % Brandchance. Weitere Werte abgestuft aus dem gemeinsamen Katalog ableiten. Dauer, Abklingzeit und Auslöseschwelle getrennt von der Stärke behandeln.
+
+| Platz | Rune | Legendäre Wirkung |
+|---|---|---|
+| Waffe | Glut | +6 % Angriffsschaden, 20 % Brandchance |
+| Waffe | Frost | +4 % Angriffsschaden, Chance auf 1,5 s Verlangsamung, selten 12 % Chance |
+| Waffe | Sturm | 12 % Chance auf einen Blitz zum zweiten Gegner |
+| Waffe | Blut | 5 % des direkten Schadens als Leben |
+| Waffe | Spaltung | 10 % Rüstungsdurchdringung |
+| Brust | Eisen | 7 % weniger körperlicher Schaden |
+| Brust | Spiegel | 7 % weniger magischer Schaden |
+| Brust | Leben | +8 % maximales Leben |
+| Brust | Dornen | 8 % direkter Nahkampfschaden zurück |
+| Brust | Wächter | Unter 25 % Leben Schild über 12 % des Maximums, 90 s Pause |
+| Armschienen | Präzision | +4 Prozentpunkte kritische Trefferchance |
+| Armschienen | Berserker | Unter 40 % Leben +10 % Schaden |
+| Armschienen | Geschick | Drei Waffenmanöver 7 % schneller bereit |
+| Armschienen | Kraft | 10 % weniger Ausdauer für Kampfkünste |
+| Armschienen | Jagd | +8 % Schaden gegen Monster unter 25 % Leben |
+| Stiefel | Wind | +5 % Lauftempo außerhalb des Kampfes |
+| Stiefel | Freiheit | 20 % kürzere Verlangsamung und Fesselung |
+| Stiefel | Ausdauer | +10 % maximale Ausdauer |
+| Stiefel | Wanderung | 15 % geringere Sprintkosten |
+| Stiefel | Schatten | 12 % geringere Entdeckungsweite für Monster |
+| Amulett | Fokus | 8 % weniger Manakosten |
+| Amulett | Heilung | 9 % stärkere Heilzauber |
+| Amulett | Geist | +10 % maximales Mana |
+| Amulett | Erneuerung | 12 % schnellere natürliche Erholung |
+| Amulett | Gemeinschaft | Positive Effekte auf Teammitglieder halten 10 % länger |
+
+Elemente und Resistenzen aus client/affinity.js nutzen. Stäbe unterstützen offensive Magie. Keine Auslösekaskaden zwischen Runen, kein Mehrfachgewinn aus vielen Flächenzielen. Auslösepausen an die Figur binden. Ziele und tatsächlichen Schaden einschließlich Überheilung und Übertrefferschaden beachten. Keine Übungsziele als Energiequelle. Bosskontrollschutz bleibt. PvP separat dämpfen. Ziel sind rund 15–20 % mehr Wirksamkeit in der gewählten Rolle bei optimalen legendären Runen. Alte Schutzgravuren erreichten 18 % Minderung plus Rüstung, deshalb die Übergangsbalance separat vergleichen.
+
+## Runenwörter
+
+Drei passende Runen ab selten. Die schwächste bestimmt die Stärke. Hinweise im Buch, in Inschriften, Schriftrollen und Gesprächen erleichtern die Suche. Eine passende Kombination wirkt auch ohne vorherigen Hinweis. Entdeckte Wörter dauerhaft im Buch markieren, fehlende Runen zeigen. Die letzten vier ergänzen die acht beschlossenen Beispiele.
+
+| Name | Kombination | Wirkung |
+|---|---|---|
+| Unbeugsam | Eisen · Kraft · Freiheit | Bei wenig Leben Bewegungshemmnisse lösen |
+| Blutmond | Blut · Berserker · Leben | Bei wenig Leben stärkerer Lebensentzug |
+| Winterjäger | Frost · Präzision · Wind | Kritischer Treffer gegen gebremstes Monster gibt Ausdauer |
+| Sturmbringer | Sturm · Geschick · Ausdauer | Jede fünfte erfolgreiche Waffentechnik ruft einen Blitz |
+| Licht der Hoffnung | Heilung · Leben · Freiheit | Kurzer Schild beim Heilen eines schwer verletzten Verbündeten |
+| Asche und Glut | Glut · Jagd · Fokus | Glut springt beim Tod eines brennenden Monsters einmal über |
+| Nachtwanderer | Blut · Schatten · Präzision | Erster Angriff aus Tarnung gibt Ausdauer |
+| Segen der Eiche | Gemeinschaft · Ausdauer · Eisen | Hilfe für Verbündete stärkt kurz die eigene Abwehr |
+| Morgenwacht | Spiegel · Geist · Geschick | Nach abgewehrter Magie etwas Mana zurück |
+| Dornenpfad | Dornen · Wanderung · Kraft | Nach einem Sprint kurz weniger Nahkampfschaden |
+| Letzte Bastion | Wächter · Erneuerung · Ausdauer | Auslaufender Wächter schützt mit kurzer Regeneration |
+| Felsenbruch | Spaltung · Präzision · Freiheit | Kritischer Treffer erleichtert kurz den nächsten Hieb gegen gepanzerte Monster |
+
+## Werkstatt und Wirtschaft
+
+Tharion arbeitet in Goldhain nahe Schloss Abendrot, mit Abstand zu Taron. In Lichtfurt bearbeitet sein Lehrling Aufträge bis einschließlich seltener Ergebnisqualität. Runen werden gefunden, gehandelt oder aus anderen verbunden. Kein Rohstoffrezept für neue Runen.
+
+| Güte | Einsetzen Gold + Staub | Entnehmen Gold + Staub | Zerlegen in Staub | Drei gleiche zur nächsten Stufe, Gold + Staub |
+|---|---|---|---|---|
+| Gewöhnlich | 10 + 2 | 5 + 1 | 5 | 25 + 5 |
+| Ungewöhnlich | 25 + 5 | 15 + 3 | 15 | 75 + 15 |
+| Selten | 75 + 15 | 40 + 8 | 45 | 250 + 50 |
+| Episch | 200 + 40 | 100 + 20 | 135 | 750 + 150 |
+| Legendär | 500 + 100 | 250 + 50 | 405 | Nur besonderes Ritual |
+| Mythisch | 1.000 + 200 | 500 + 100 | Gesperrt | – |
+
+81 gewöhnliche Exemplare ergeben über vier Stufen eine legendäre Rune. Alternativ drei beliebige Runen desselben Platzes und derselben Güte gegen eine gewählte derselben Güte umformen. Inschriftenkunde ab 25 senkt Einsetzgold um 10 %, ab 50 Verschmelzungsstaub um 10 %, ab 75 beide Entnahmekosten um 20 %, bei 100 eigene Signatur. Alchemie 50 / 100 liefert 10 / 20 % mehr Staub. Arbeit bleibt ohne Fertigkeiten möglich.
+
+## Jagd und Beute
+
+| Quelle | Chance | Güte |
+|---|---|---|
+| Kleine / mittlere / große Monster | 0,5 / 2 / 4 % | Gewöhnlich bis weiß / grün / blau |
+| Elite | 8 % | Grün bis blau |
+| Dungeonmonster | 5 % | Weiß bis blau |
+| Champion | 25 % | Grün bis violett |
+| Dungeonwächter | 50 % | Blau bis violett |
+| Kronenschatz | 35 % | Blau bis violett |
+| Weltboss | 100 % bei vollem Beitrag | 75 % selten, 23 % episch, 2 % legendär |
+
+Unabhängig von bestehender Beute. Beim Weltboss persönliche Vergabe mit Beitragsgewicht, bei der Hälfte der Funde Orientierung an der Kampfschule einschließlich effektiver Heilung. Feuerwesen bevorzugen Glut und Berserker, Frostwesen Frost und Freiheit, Orks Kraft und Eisen, Untote Blut und Schatten, Golems Eisen und Spaltung, Waldwesen Leben und Erneuerung, Magiewesen Fokus und Geist, Harpyien Sturm und Wind. Quellen im Bestiarium anzeigen.
+
+## Mythische Runen
+
+Eine passende legendäre Rune, fünf persönliche Fragmente desselben Bosses, 500 Staub und 2.500 Gold. Bei vollem Beitrag 25 % Fragmentchance. Nach acht Fehlschlägen garantiert der neunte entsprechende Sieg ein Fragment. Pro Figur und Boss speichern. Bei Taron ein wählbares Fragment für zehn Bossmarken. Ringchance bleibt unverändert.
+
+| Boss | Rune | Zusatzeffekt |
+|---|---|---|
+| Wurzelkönig | Herz der Eiche | Schutzwurzeln und Regeneration bei starker Verwundung |
+| Torbrecher | Eid des Unbeugsamen | Schutz nach schweren Treffern |
+| Frostklaue | Ewiger Winter | Kleines Frostfeld unter dem getroffenen Monster |
+| Nachtzahn | Seele der Nacht | Schutzschleier beim Verlassen der Tarnung |
+| Rauchnarbe | Atem der Asche | Kleine Feuerwelle |
+| Grimmfaust | Ruf der Horde | Kritische Treffer fördern Ausdauer naher Teammitglieder |
+| Eisenschmied | Herz aus Stein | Schutz wächst im Stand im Kampf |
+| Graurücken | Zorn des Nordens | Bei niedrigem Leben nächster direkter Angriff gestärkt |
+
+## Bedienung, Grafik und Klang
+
+Rucksackfilter, Reiter bei der Ausrüstung und Werkbank ohne zusätzliche dauerhafte HUD-Taste. Vorher und nachher vergleichen, Drehansicht, Zahlung bestätigen, kurze überspringbare Verschmelzung. Runder Steintisch, schwebende Runen, Tiegel, Bücher, Kristalle. Tharion prüft die Zeichen durch eine Lupe, bearbeitet sie mit Werkzeug, Funken und dezentem Klang.
+
+Weiß graviert, Grün glimmt, Blau pulsiert alle 10–15 s, Violett wandert mit wenigen Partikeln, Gold bekommt Elementbewegung, Rot eine individuelle Reaktion. Glut wandert vom Griff zur Spitze, Frost bildet Kristalle, Sturm springt zwischen Bogenenden, Blut pulsiert zum Griff, Heilung funkelt golden, Herz der Eiche wächst als Rankenmuster. Bestehende Modelle, Blender und lokale GPU bevorzugen. Gemeinsame Texturen und Shader statt Kopien jeder Kombination. Kostenpflichtige Bildgenerierung nur gezielt einsetzen. Keine dynamische Lichtquelle pro Rune. Zeitversetzte Effekte, bei etwa 12 m vereinfachen, ab 25 m nur Gravur. Grafikeinstellung und iPad-Lasttest.
+
+## Wechsel und Betrieb
+
+Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindestens einer solchen Gravur erhält außerdem eine seltene Wahlrune mit einmaligem kostenlosem Einsetzen und einen Brief Tharions mit dem Betrag. Alte Boni entfernen. Reiserunen, Runenstahl, Meisterstücke und Signaturen erhalten. Keine Umwandlung von Reiserunen. Fortsetzbare, versionsgesicherte Migration vor Freischaltung auf Kopie prüfen, einschließlich Todesbeutel, Handel, zweitem Laden und Rollen. Sicherung vor Live-Wechsel. Keine Spielstände im Repository.
+
+## Zwischenstand 1.3.25 · 26. Dezember 2026
+
+R01–R04 umfassen bisher 125 lose Runen, Handel und Markt, eine persönliche Staubmenge, Sperren gegen Bearbeitung, eigene Beutewürfe und die Werkstätten. Sivra in Lichtfurt arbeitet bis Blau. Tharion in Goldhain beherrscht alle fünf regulären Stufen. Das Umformen kostet wie das geplante Einsetzen. Bei vollem Beitrag bringen Weltbosse zusätzlich fünf Staub, Champions und Wächter mit 50 % drei Staub, andere zugelassene Quellen mit 5 % einen Staub. Spieler prüfen das Ergebnis mit den Kosten vor der Bestätigung. Der Server prüft erneut und verwirft veraltete Aufträge.
+
+R07 und R12 bieten eine zweisprachige Vorschau unter [Runen in 3D](https://eichenwacht.klue.de/#runen). Alle losen Steine haben eine drehbare [Einzelansicht](AUSRUESTUNG_3D.md). Die Prüfung von Glut, Frost und Sturm am Gerät steht aus. Die Auswahl der Wörter und die Effekte auf der Homepage dienen der Vorschau.
+
+Weiter mit der durchgängigen Einzelstückzuordnung aus R01/R02, auch in Hauslager, Beutel, Handel und Ausrüstung, dann R04/R05 gemeinsam prüfen. Die Proberoutinen in `server/runeMigration.js` greifen im laufenden Spiel nicht ein. Bestehende Gravuren behalten ihre Wirkung. Vor der echten Umstellung Kampfwerte, Entnahme, Brief, Wahlrune und Wiederanmeldung gemeinsam prüfen.

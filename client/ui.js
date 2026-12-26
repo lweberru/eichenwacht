@@ -1,3 +1,4 @@
+import { workshop, smithNear } from './runeWorkshop.js'
 import { diagnostics, stalls } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality } from './quality.js'
@@ -155,6 +156,7 @@ const titles = {
   guidebook: 'Bestiarium',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
+  runeForge: 'Runenwerkstatt',
   bossShop: 'Taron · Markenhändler',
 }
 export const menus = {
@@ -475,6 +477,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     e.stopPropagation()
   })
   const freshPack = () => ({ group: 'Alle', sort: 'Gruppe', search: '' })
+  const forge = workshop()
   let pack = freshPack()
   function refreshPack(reset) {
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
@@ -638,6 +641,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
+    if (page === 'runeForge') forge.reset()
     if (page === 'bag') pack = freshPack()
     sheet =
       page === 'armory'
@@ -678,7 +682,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('#badge').innerHTML = icon(
       page === 'material'
         ? 'bag'
-        : page === 'trade' || page === 'bossShop'
+        : page === 'trade' || page === 'bossShop' || page === 'runeForge'
           ? 'market'
           : page === 'cups' ? 'market'
           : ['chronicle','voyage'].includes(page)
@@ -713,6 +717,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.look && state?.me.bag[b.dataset.look] > 0) {
+      const id = b.dataset.look
+      import('./itemViewer.js').then(({ inspectItem }) => {
+        if (b.isConnected && !state?.me.death && !state?.me.jail) inspectItem(id)
+      }).catch(() => notice('3D · Fehler'))
+      return
+    }
+    if (page === 'runeForge' && b.dataset.forge) {
+      forge.click(b.dataset.forge, item, state.me, send)
+      signature = ''
+      if (['select','review'].includes(b.dataset.forge)) main.scrollTop = 0
+      return render()
+    }
     if (b.dataset.guide === 'resume' && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
       if (b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
@@ -1241,6 +1258,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
+      page === 'runeForge' ? [p.bag, p.runeDust, p.forgeRevision, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
       page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
@@ -1303,7 +1321,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ]
                   : [
                       p.bag,
-                      page === 'bag' && [p.artSupplies, p.arts, p.bossMarks],
+                      page === 'bag' && [p.artSupplies, p.arts, p.bossMarks, p.runeDust],
                       p.skills,
                       p.practice,
                       p.discoveries,
@@ -1704,6 +1722,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '<p>Bei Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       html += companionList(p, state.now, row, button)
     }
+    if (page === 'runeForge') html = forge.render(p)
     if (page === 'bossShop') {
       const shelf = markShelves.find(s => s.title === tab) || markShelves[0]
       const here = !p.room && dist(p, markTrader) <= tradeRange

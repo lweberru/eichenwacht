@@ -1,3 +1,4 @@
+import { runeNames } from './runeLore.js'
 import { choices, looks, values, normalized, pets, spellNames, titles } from './gmData.js'
 import { gear } from './equipment.js'
 import { mounts } from './mounts.js'
@@ -12,7 +13,7 @@ const commands = [
 const personal = new Set(['test', 'tp', 'teleport', 'verbrauch', 'costs', 'für', 'fuer', 'for', 'admin', 'hilfe', 'help'])
 const all = { all: 'alle' }
 const table = {
-  item: names, skill: { ...skills, ...all }, wert: values, stat: values, value: values, tier: pets, pet: pets,
+  item: { ...names, ...runeNames }, skill: { ...skills, ...all }, wert: values, stat: values, value: values, tier: pets, pet: pets,
   zauber: { ...spellNames, ...all }, reittier: { ...titles(mounts), ...all }, ausrusten: titles(gear), look: looks,
 }
 table.mount = table.reittier

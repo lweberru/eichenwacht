@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Runenwerkstatt und Ausrüstung · 1.3.25
+
+[Runenkunst](RUNENKUNST.md) und [3D-Ausrüstung](AUSRUESTUNG_3D.md) führen die parallelen Arbeitspakete. Werkstatt und Beute nutzen `server/runeForge.js`, `client/runeLore.js` und `client/runeWorkshop.js`. Die 3D-Ansicht im Spiel lädt `client/itemViewer.js` bei Bedarf. Grafiken bei Katalogänderungen über `tools/waffen-icons.mjs` erneuern. Nächste Schritte sind die visuelle Abnahme der drei Runen, die eindeutige Zuordnung von Sockeln zu einzelnen Exemplaren und ein Bildzeitvergleich mit vielen Figuren. Die Konvertierung in `server/runeMigration.js` bleibt eine Probe auf einer Kopie.
+
 ## Übungsziele, Weltverwaltung, Teamstatus und Musik · 1.3.24
 
 Bei `dummy` hält `client/strikepad.js` den Grundangriff frei. In `client/client.js` wählt der erste Tipp das Ziel, ein weiterer greift an. Andere Interaktionen bleiben über E oder direktes Antippen möglich. Serverregeln, Übungsfortschritt und Kosten bleiben unverändert.

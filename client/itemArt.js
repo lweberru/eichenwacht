@@ -1,3 +1,5 @@
+import { catalog } from './martialEconomy.js'
+import { runeItems } from './runeLore.js'
 import { martialItems } from './martial.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
@@ -10,19 +12,18 @@ const runePaths = {
   focus: 'M5 1.8V14.2M5 3.5L12 7M5 7.5L11.5 11',
 }
 
-// Names follow the painted rows, from left to right. Higher tiers share a
-// silhouette, with a matching rarity edge and numeral in the lower left.
+// Atlas rows are read from left to right. Rarity and rune marks are separate overlays.
 const artwork = new Map()
 for (const k of ['grain', 'meat', 'roast', 'loaf', 'lute', 'flute'])
   artwork.set(k, 'background-image:url(art/' + k + '.svg);background-size:cover')
-function register(file, width, keys, height = width) {
+function register(file, width, keys, height = width, target = artwork) {
   keys
     .trim()
     .split(/\s+/)
     .forEach((key, index) => {
       const column = index % width,
         row = Math.floor(index / width)
-      artwork.set(
+      target.set(
         key,
         'background-image:url(art/' +
           file +
@@ -108,7 +109,7 @@ weaponAtlasRows.forEach((base, row) => {
     const id = tier ? base + tier : base
     artwork.set(
       id,
-      'background-image:url(art/waffen.webp);background-size:500% 800%;background-position:' +
+      'background-image:url(art/waffen-3d.webp);background-size:500% 800%;background-position:' +
         (tier * 100) / 4 +
         '% ' +
         (row * 100) / 7 +
@@ -122,7 +123,7 @@ armorAtlasRows.forEach((base, row) => {
     const id = tier ? base + tier : base
     artwork.set(
       id,
-      'background-image:url(art/ruestung.webp);background-size:500% 1000%;background-position:' +
+      'background-image:url(art/ruestung-3d.webp);background-size:500% 1000%;background-position:' +
         (tier * 100) / 4 +
         '% ' +
         (row * 100) / 9 +
@@ -130,11 +131,26 @@ armorAtlasRows.forEach((base, row) => {
     )
   }
 })
+register('reliquien-3d.webp', 4, Object.values(gear).filter(v => v.boss).map(v => v.id).join(' '), 2)
+// Keep ability buttons and effects on the school artwork even where they share an ID.
+const supplies = new Map()
+const stock = Object.keys(catalog(true).names).filter(id => !gear[id] && !runeItems[id]).sort()
+register('vorrat-3d.webp', 10, stock.join(' '), 9, supplies)
 export function martialIcon(id) {
   return artwork.get(id) || ''
 }
 
 export function art(id, runeId) {
+  const stone = runeItems[id]
+  if (stone) {
+    const hue = qualities[stone.tier].color
+    return '<span class="art token rune-gem" aria-hidden="true" style="border-color:' + hue +
+      ';color:' + hue + ';background-image:radial-gradient(ellipse at 42% 33%,' + hue +
+      '42,#0b1421 70%)"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor">' +
+      '<path stroke-opacity=".65" d="M22 2 37 10 40 29 22 42 4 29 7 10Z M22 2 22 6 34 12 36 28 22 38 8 28 10 12 22 6M7 10 10 12M4 29 8 28M40 29 36 28M34 12 37 10"/>' +
+      '<path transform="translate(16 12)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3" d="' + stone.path +
+      '"/></svg><b>' + ['I','II','III','IV','V'][stone.tier] + '</b></span>'
+  }
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)
   const fallbackTierKey = piece?.base && piece.tier >= 4 ? piece.base + '4' : piece?.base
@@ -143,7 +159,7 @@ export function art(id, runeId) {
     : fallbackTierKey && artwork.has(fallbackTierKey)
       ? fallbackTierKey
       : piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
-  const style = artwork.get(key)
+  const style = supplies.get(id) || artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier
   const tierClass = piece ? ' tier-' + (rank || 0) : ''

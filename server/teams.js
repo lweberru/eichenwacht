@@ -1,3 +1,4 @@
+import { runeDrop, dustReward } from './runeForge.js'
 import { combatEffects } from '../client/martialRack.js'
 import { perform } from './performance.js'
 import { monsterName, treasure, grant } from './rewards.js'
@@ -311,13 +312,22 @@ export class Teams {
     share(bag, recipients, g.shareRoll)
     for (const { p, weight, items, training } of recipients) {
       if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)
+      let dust = 0
+      if (source && g.runecraft && !g.arena) {
+        const stone = runeDrop(source, monster.type, weight, training?.weapon, g.runeRoll)
+        if (stone) items[stone] = 1
+        dust = dustReward(source, weight, g.runeRoll)
+        if (dust) p.runeDust = (p.runeDust || 0) + dust
+      }
       let log = from + ' besiegt'
       if (source && weight < 1) {
         const percent = Math.floor(weight * 10000) / 100
         log += ' · ' + (percent ? percent.toLocaleString('de-DE') : '< 0,01') + ' % der Tabellenchance'
       } else if (source && recipients.length > 1) log += ' · volle Beutechance'
       if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills)
+      if (dust) log += ' · +' + dust + ' Runenstaub'
       if (Object.keys(items).length) grant(g, p, items, from, log)
+      else if (dust) g.note(p, log, 'gold')
       else g.online.get(p.id)?.send({ log: log + ' · Kein Fund', tone: 'sys' })
     }
   }

@@ -57,6 +57,12 @@ export function readLook(root) {
   return { look, color: +root.querySelector('[name=color]:checked').value }
 }
 let renderer
+export function drawItemScene(canvas, scene, camera) {
+  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
+  renderer.setSize(canvas.width, canvas.height, false)
+  renderer.render(scene, camera)
+  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
+}
 export function modelPreview(holder, p, angle, kit = equipmentView(p)) {
   draw(p.look, p.color, p.outfit, false, kit, p.weapon, angle, true)
   const canvas = document.createElement('canvas')

@@ -1,3 +1,4 @@
+import { plates } from './plates.js'
 import * as T from './vendor/three.module.min.js'
 import { hairpiece } from './portrait.js'
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js'
@@ -153,7 +154,24 @@ function signet(tier, glow) {
   const band = new T.TorusGeometry(0.78, 0.22, 8, 20).rotateX(PI / 2)
   const bezel = new T.CylinderGeometry(0.62, 0.8, 0.37, 8).rotateX(PI / 2).translate(0, 0, 0.75)
   const stone = new T.IcosahedronGeometry(0.55).scale(1, 1, 0.62).translate(0, 0, 1)
-  return [[band, metal[tier]], [bezel, trim[tier]], [stone, glow || jewel[tier]]]
+  const parts = [[band, metal[tier]], [bezel, trim[tier]], [stone, glow || jewel[tier]]]
+  if (tier > 0) {
+    const points = glow ? 5 + glow % 8 : 3 + tier
+    const radius = 0.53 + tier * 0.024
+    parts.push([new T.TorusGeometry(radius, 0.055, 5, points * 2).translate(0, 0, 0.96), trim[tier]])
+    for (let i=0; i<points; i++) {
+      const a=i*circle/points
+      parts.push([new T.OctahedronGeometry(0.055+0.021*tier).translate(radius*sin(a),radius*cos(a),1), i%2 ? trim[tier] : glow || jewel[tier]])
+    }
+  }
+  return parts
+}
+
+export function regaliaMesh({slot, tier, glow = 0}) {
+  if (slot === 'ring') return ornament('ring' + tier + ':' + glow, () => signet(tier, glow))
+  if (slot === 'amulet') return ornament('amulet' + tier, () => pendant(tier))
+  if (slot === 'helm') return ornament('helm' + tier, () => headgear(tier))
+  return ornament(slot + tier, () => plates(slot, tier))
 }
 
 // The rig exporter stores the A pose in [-1, 1] from sole to crown. Sample

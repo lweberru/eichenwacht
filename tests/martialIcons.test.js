@@ -19,7 +19,8 @@ function checkAtlas(suffix, width, height) {
     assert.ok(style.includes('url(art/' + file + ')'), id)
     assert.ok(style.includes('background-size:' + width * 100 + '% ' + height * 100 + '%'), id)
     assert.ok(style.includes('background-position:' + x / (width - 1) + '% ' + y / (height - 1) + '%'), id)
-    assert.ok(art(id).includes(style), id)
+    if (martialItems[id]) assert.match(art(id), /vorrat-3d\.webp/)
+    else assert.ok(art(id).includes(style), id)
     return id
   })
 }
@@ -43,7 +44,8 @@ test('Martial inventory, instructors and will have dedicated artwork, with six m
       const book = 'book' + id[0] + tier
       assert.ok(ids.includes(book), key)
       assert.equal(martialIcon(key), martialIcon(book), key)
-      assert.equal(art(key), art(book), key)
+      assert.match(art(key), /vorrat-3d\.webp/)
+      assert.notEqual(art(key), art(book), key)
       manuals.set(key, book)
     }
   }

@@ -1,3 +1,5 @@
+import { forge, runeDrop } from './runeForge.js'
+import { smiths } from '../client/runeLore.js'
 import { ownVoiceById } from '../client/voicePresets.js'
 import { channelAudience, hearChannel } from './agentChat.js'
 import { sendChat } from './translation.js'
@@ -193,7 +195,8 @@ export class Game {
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     // Local course switches are never part of editable or persisted world settings.
-    const { martial, trialKit, ...worldRules } = rules
+    const { martial, trialKit, runecraft, ...worldRules } = rules
+    this.runecraft = martial === true && runecraft === true
     this.martial = martial === true
     if (this.martial) {
       this.war = new WarriorEffects(this)
@@ -1225,6 +1228,7 @@ export class Game {
     s.next = now + 110
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
+    if (m.op === 'forge') return forge(this, s, m)
     if (m.op === 'redeemMarks') {
       if (!this.martial || this.arena || p.instance || p.room || p.hp <= 0) return
       if (!reach(p, markTrader, tradeRange) || !sight(p, markTrader))
@@ -1577,6 +1581,11 @@ export class Game {
     }
     if (key === 0) {
       if (this.martial && !this.arena && !p.room && !p.instance) {
+        const smith = this.runecraft && m.id && nearest(smiths, tradeRange)
+        if (smith) {
+          face(smith)
+          return s.send({ panel: 'runeForge', shop: smith.id })
+        }
         if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
           face(markTrader)
           return s.send({ panel: 'bossShop' })
@@ -1725,6 +1734,10 @@ export class Game {
           const underground = depthAt(p)
           const items = { gold, rune: 1 }
           if (o.vault) items.core = 1
+          if (o.vault && this.runecraft) {
+            const stone = runeDrop('vault', null, 1, null, this.runeRoll)
+            if (stone) items[stone] = 1
+          }
           train(p, 'locks')
           rollScroll(items, underground ? 'depth' : 'chest')
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
@@ -2694,6 +2707,7 @@ export class Game {
       .filter(near)
       .map(({ phase, ...n }) => n)
     if (this.martial && !this.arena && !p.room && !p.instance) {
+      if (this.runecraft) for (const smith of smiths) if (near(smith)) entities.push({ ...smith })
       if (near(markTrader)) entities.push({ ...markTrader })
       for (const teacher of instructors) if (near(teacher)) entities.push({ ...teacher, instructor: true })
       for (const target of practiceTargets) if (near(target))
@@ -2843,6 +2857,7 @@ export class Game {
           : boatSiteProblem(p, this.db.boats, this.elements.ice),
       worldEvent: this.events.snapshot(),
       rules: this.rules,
+      runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
       me: bench || p.voyage || p.cupResult || freeCombat(this, p)

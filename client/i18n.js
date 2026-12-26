@@ -1,3 +1,4 @@
+import { runeEnglish } from './runeLore.js'
 import { startEnglish } from './startLanguage.js'
 import { english as catalog } from './english.js'
 import { martialEnglish } from './martialLanguage.js'
@@ -40,7 +41,7 @@ export function addPhrases(dict) {
   for (const rows of phrases.values()) rows.sort((a, b) => b[0].length - a[0].length)
 }
 addPhrases(catalog)
-addPhrases(martialEnglish)
+addPhrases({ ...martialEnglish, ...runeEnglish })
 addPhrases(startEnglish)
 function translate(text) {
   if (Object.hasOwn(english, text)) return english[text]

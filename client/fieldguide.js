@@ -1,3 +1,4 @@
+import { favoredRunes, runeKinds } from './runeLore.js'
 import { species, floors as depths } from './depths.js'
 import { regions } from './bestiary.js'
 import { affinitySummary, monsterAffinities } from './affinity.js'
@@ -151,6 +152,8 @@ export function guide(filter, button, player) {
             .filter(Boolean)
             .join(' · ')) +
       '</small>' +
+      (s.dmg && player?.arts && favoredRunes[k] ? '<small class="find-focus">Runen · ' +
+        favoredRunes[k].map(id => runeKinds[id].name).join(' · ') + '</small>' : '') +
       (s.dmg && monsterAffinities[k] ? '<small class="sys">' + affinitySummary(k) + '</small>' : '') +
       (s.dmg ? '<small class="find-focus">Bevorzugt · ' + preferences(k) + '</small>' : '') +
       '</section></article>'

@@ -394,6 +394,7 @@ document.addEventListener('click', e => {
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
+    document.getElementById('gear-viewer')?.close()
     lobby.disconnect()
     setTimeout(connect, 1800)
   }
@@ -488,6 +489,7 @@ function connect() {
       }
       if (aiming?.art && (aiming.weapon !== m.me.weapon || !m.artActions || m.me.death || m.me.trip ||
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
+      if (m.me.death || m.me.jail) document.getElementById('gear-viewer')?.close()
       state = m
       if (!trial) {
         trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim, cast, !!m.artActions)
@@ -673,7 +675,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || lobby.managing || gm.open || editor.active || state?.me.death || state?.me.jail) return
+  if (e.defaultPrevented || document.getElementById('gear-viewer')?.open || lobby.managing || gm.open || editor.active || state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -1429,7 +1431,7 @@ function overlays(arr, now) {
     } else if (o.type === 'dummy') {
       const stats = o.tries ? ' · ' + o.damage + ' Schaden · ' + o.hits + '/' + o.tries + ' Treffer' : ' · Übungsziel'
       tag(o.id, o.x, o.z, 2.85, (o.id === focus ? '◆ ' : '') + o.name + stats, o.id === focus ? 'deliver' : 'patron')
-    } else if (o.instructor || o.markTrader) {
+    } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'npc') {
       const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id)

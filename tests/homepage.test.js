@@ -270,6 +270,8 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.doesNotMatch(preview, /\bautoplay\b/)
   assert.match(homeHtml, /"duration": "PT27S"/)
   // The listening room has no autoplay or eager downloads.
+  assert.ok(homeHtml.includes('id="rune-lab"'))
+  assert.ok(homeHtml.includes('href="#runen"'))
   assert.match(homeHtml, /href="#hoerraum"/)
   assert.match(homeHtml, /<audio preload="none" controls hidden><\/audio>/)
   assert.ok(!homeHtml.includes('.mp3'))

@@ -4,6 +4,16 @@ import { ornament } from './avatarRegalia.js'
 // The trial uses existing clothed character rigs, including the resident
 // greeting and speech poses. No trial character enters the regular NPC pool.
 export const instructorStyles = {
+  tharion: {
+    color: 3, hat: 'band', cloth: 0x653324,
+    kit: { look: { gender: 0, race: 2, hair: 1, skin: 1 }, outfit: 2, accessories: 'amulet3,cloak',
+      weapon: 'magic', weaponTier: 3, weaponRune: 'focus', armorTier: 2 },
+  },
+  sivra: {
+    color: 1, hat: 'feather', cloth: 0x296062,
+    kit: { look: { gender: 1, race: 0, hair: 2, skin: 1 }, outfit: 2, accessories: 'amulet1,cloak',
+      weapon: 'magic', weaponTier: 1, weaponRune: 'frost' },
+  },
   taron: {
     color: 3, hat: 'feather', cloth: 0x383975,
     kit: { look: { gender: 0, race: 0, hair: 1, skin: 2 }, outfit: 2, accessories: 'amulet1,cloak',

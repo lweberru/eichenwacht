@@ -1,3 +1,4 @@
+import { runeNames } from '../client/runeLore.js'
 import { skills, names, zone } from '../client/world.js'
 import { t } from '../client/i18n.js'
 import { attributes, maxima } from '../client/progression.js'
@@ -123,7 +124,7 @@ function alter(g, p, op, arg) {
       return index < 0 ? { type, xp: 0 } : remaining.splice(index, 1)[0]
     })
   } else if (op === 'item') {
-    const k = lookup(names, key)
+    const k = lookup(names, key) || (g.runecraft && lookup(runeNames, key))
     if (!k || !inRange(n, 0, 1000000)) return 'Nutze /item Holz 30. Erlaubt sind 0 bis 1.000.000.'
     if (!n && gear[k]?.damage && p.equipment?.[gear[k].place] === k && combatTime(p, g.now))
       return 'Waffenwechsel erst nach Kampfende möglich.'

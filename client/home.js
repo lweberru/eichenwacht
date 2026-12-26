@@ -125,3 +125,15 @@ setInterval(() => {
 }, 30_000)
 
 if (document.querySelector('#hoerraum')) import('./listening.js')
+
+// Keep Three.js and the weapon assets off the critical path of the homepage.
+const runes = document.querySelector('#rune-lab')
+if (runes) {
+  const load = () => import('./runeLab.js').then(m=>m.runeLab(runes,en))
+  const observer = new IntersectionObserver(entries=>{
+    if (!entries.some(e=>e.isIntersecting)) return
+    observer.disconnect()
+    load()
+  }, {rootMargin:'240px'})
+  observer.observe(runes)
+}

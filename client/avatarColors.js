@@ -1,3 +1,4 @@
+import { finishes } from './plates.js'
 import * as T from './vendor/three.module.min.js'
 import { skins, hairs, outfits } from './appearance.js'
 import { colors } from './world.js'
@@ -257,7 +258,8 @@ function shade(mesh, profile, uniforms, face, atlas) {
   bindMask(mesh.geometry, profile)
   if (portrait) mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
   const shaderKind = portrait ? 'dyes-portrait' : face ? 'dyes-face' : profile.knight ? 'dyes-plate' : 'dyes-body'
-  mat.customProgramCacheKey = () => shaderKind + (profile.race === 1)
+  const fitted = !face && !!uniforms.plateDyes
+  mat.customProgramCacheKey = () => shaderKind + (profile.race === 1) + (fitted ? '-fitted' : '')
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     if (!face) {
@@ -273,6 +275,26 @@ function shade(mesh, profile, uniforms, face, atlas) {
       declarations = flags + braidShader + trimShader + declarations
       vertex += 'varying vec3 vTailor;\n'
       assign += 'vTailor = position * 0.5 + vec3(0.0, 0.5, 0.0);'
+    }
+    if (fitted) {
+      vertex += 'uniform vec4 plateDyes[6]; uniform vec4 seams; varying vec4 vPlate;\n'
+      declarations += 'varying vec4 vPlate;\n'
+      // The fit is in bind space. Expanding positions (not split normals)
+      // keeps the seams closed through skinning, even on the elbows.
+      assign += `
+        float xFit = abs(vTailor.x);
+        float yFit = vTailor.y;
+        vPlate = vec4(0.0);
+        if (yFit < seams.y && dyeMask.r + dyeMask.g < 0.35) {
+          if (yFit < seams.x - 0.05) {
+            vPlate = yFit < seams.x * 0.44 ? plateDyes[0] : plateDyes[1];
+          } else if (xFit > seams.w * 0.85) {
+            if (yFit > seams.y - 0.134) vPlate = plateDyes[2];
+            else if (yFit > seams.z && yFit < seams.z + 0.15) vPlate = plateDyes[3];
+          } else if (yFit > seams.y - 0.071) vPlate = plateDyes[4];
+          else if (yFit > seams.x + 0.022) vPlate = plateDyes[5];
+        }
+      `
     }
     const source = portrait ? 'bodyAtlas, portrait.xy' : 'map, vMapUv'
     let sample = `vec4 surface = texture2D(${source}); vec4 zones = vDye;`
@@ -295,8 +317,32 @@ function shade(mesh, profile, uniforms, face, atlas) {
       } else sample += 'zones = texture2D(portraitMask, vMapUv);'
     }
     shader.vertexShader = vertex + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n' + assign)
-    shader.fragmentShader = declarations + shader.fragmentShader.replace('#include <map_fragment>',
-      sample + 'diffuseColor *= vec4(applyDyes(surface.rgb, zones), surface.a);')
+    sample += 'diffuseColor *= vec4(applyDyes(surface.rgb, zones), surface.a);'
+    if (fitted) {
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float relief = vPlate.a * 0.008;
+        if (xFit > seams.w * 0.85 && yFit > seams.y - 0.134) {
+          transformed.x += sign(position.x) * relief;
+          transformed.y += relief * 0.64;
+        }
+        transformed.z += position.z * relief * 3.2;
+      `)
+      sample += `
+        float edge = abs(fract((vTailor.y - abs(vTailor.x) * 0.36) * 16.0) - 0.5);
+        float gilt = 1.0 - smoothstep(0.01, 0.055, edge);
+        float weight = smoothstep(0.1, 0.96, vPlate.a);
+        vec3 pigment = mix(vPlate.rgb, vec3(1.,.72,.35), gilt * 0.15 * vPlate.a);
+        // Repeat the raised central lozenge of the inspection model.
+        vec2 chest = vec2(abs(vTailor.x), vTailor.y - mix(cut.x, cut.y, 0.46));
+        float stamp = chest.x * 1.3 + abs(chest.y);
+        float front = smoothstep(0.025, 0.053, vTailor.z);
+        vec3 inset = mix(vec3(1.,.76,.32), vec3(.73,.08,.019), 1.0 - smoothstep(.018,.021,stamp));
+        pigment = mix(pigment, inset, front * smoothstep(2.5,4.5,vPlate.a) * (1.0 - smoothstep(.03,.034,stamp)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, pigment * (0.25 + 2.2 * dot(surface.rgb, vec3(.3,.6,.1))), weight * 0.72);
+      `
+    }
+    shader.fragmentShader = declarations + shader.fragmentShader.replace('#include <map_fragment>', sample)
   }
 }
 
@@ -305,7 +351,7 @@ function dye(target, hex, strength) {
   return target.set((hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, strength)
 }
 
-export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4() }) {
+export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4() }, tiers = {}) {
   const profile = avatarProfile(key)
   const { race, female } = profile
   const uniform = () => ({ value: new T.Vector4() })
@@ -318,6 +364,16 @@ export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4()
     naturalLight: { value: new T.Vector2(
       [0.62, 0.68, 0.57, 0.55][race], [female ? 0.28 : 0.36, 0.65, 0.34, 0.15][race],
     ) },
+  }
+  const panels = ['boots', 'legs', 'shoulders', 'bracers', 'gorget', 'armor']
+  if (panels.some(slot => tiers[slot] != null)) {
+    uniforms.seams = { value: new T.Vector4(...tailoring[race]) }
+    uniforms.plateDyes = { value: panels.map(slot => {
+      const t = tiers[slot]
+      if (t == null) return new T.Vector4(0, 0, 0, 0)
+      const ink = new T.Color(finishes[t][0])
+      return new T.Vector4(ink.r, ink.g, ink.b, t + 1)
+    }) }
   }
   if (body?.material.map) shade(body, profile, uniforms, false)
   if (face?.material.map) shade(face, profile, uniforms, true, body?.material.map)

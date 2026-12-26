@@ -1,3 +1,4 @@
+import { runeItems, sockets, grades, fee, words, runeKinds } from '../client/runeLore.js'
 import { martialGuide } from '../server/martialGuide.js'
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
@@ -287,6 +288,12 @@ out.push(
 )
 const trial = martialGuide('de')
 out.push('## ' + trial.title, '', ...trial.paragraphs.flatMap(p => [p, '']))
+table('Runenwerkstatt · Grundpreise vor Fertigkeitsrabatten', ['Güte','Zerlegen in Staub','Verschmelzen in Gold + Staub','Umformen in Gold + Staub'],
+  grades.slice(0,5).map((grade,i)=>[grade,-fee('grind',i)[1],fee('merge',i)?.join(' + ') || '–',fee('reshape',i).join(' + ')]))
+table('Vorschau · Runen auf legendärer Stufe', ['Platz','Rune','Geplante Wirkung'],
+  Object.values(runeItems).filter(o=>o.tier===4).map(o=>[sockets[o.slot],o.name,o.effect]))
+table('Vorschau · Runenwörter ab seltener Güte', ['Wort','Kombination','Geplante Wirkung'],
+  words.map(o=>[o.name,o.kinds.map(k=>runeKinds[k].name).join(' · '),o.effect]))
 for (const { intro, lesson, rows } of trial.books) {
   table(intro, trial.headers, rows)
   out.push('**Übungsfolge** · ' + lesson, '')

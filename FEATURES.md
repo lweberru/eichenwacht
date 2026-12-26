@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.24 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.25 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Runenwerkstatt und Ausrüstung in 3D · 1.3.25
+
+- [x] [Runenkunst](docs/RUNENKUNST.md) mit 25 Zeichen in fünf regulären Güten, persönlicher Beute, Handel, Runenstaub, Schutz vor Verarbeitung und bestätigten Aufträgen bei Sivra und Tharion. Die [Homepage](https://eichenwacht.klue.de/#runen) zeigt Glut, Frost, Sturm und die geplanten Runenwörter. Anleitung und Tabellen unterscheiden Vorschau und Spiel.
+- [x] [Ausrüstung in 3D](docs/AUSRUESTUNG_3D.md) für alle 306 Gegenstände. Im Rucksack oder Charakterfenster über **3D** drehen, zoomen und reguläre Güten vergleichen. Neue Inventarbilder, gestufte Waffen und Schilde, sichtbare Rüstungsbereiche auf der Figur.
+- [ ] Neue Runen einzeln einsetzen und entfernen, Kampfwirkungen, Runenwörter und mythische Beute freischalten. Alte Gravuren bleiben bis dahin erhalten.
+- [ ] Sichtprüfung und Bildzeitvergleich auf dem iPad im Mehrspielerkampf. Detaillierte Platten bisher in der Einzelansicht, am Körper vereinfachte Formen und Verzierungen.
 
 ## Übungsziele, Weltverwaltung, Teamstatus und Musik · 1.3.24
 

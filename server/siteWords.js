@@ -1,5 +1,12 @@
 // Public templates only. Keep the text of each German node or attribute as the key.
 export const english = {
+  "Wähle im Rucksack oder im Charakterfenster einen Gegenstand und tippe auf „3D“. Ziehe zum Drehen, nutze + und − zum Zoomen. I bis V zeigen die regulären Qualitätsstufen zum Vergleich. Das verändert deine Ausrüstung nicht. Das Spiel läuft weiter. Schließe die Ansicht mit × oder Escape.": "Select an item in your backpack or character panel and tap “3D”. Drag to rotate and use + and − to zoom. I to V compare standard quality tiers without changing your equipment. The game keeps running. Close the view with × or Escape.",
+  "Runen in 3D ausprobieren": "Try runes in 3D",
+  "Tharions Werkstatt": "Tharion’s workshop",
+  "Runen im Licht der Schmiede": "Runes in the light of the forge",
+  "Erbeute Runen, tausche sie und veredle sie in Lichtfurt oder Goldhain. Probiere hier die geplanten Kampfboni, Runenwörter und drei Leuchteffekte aus.": "Collect runes, trade them and refine them in Lichtfurt or Goldhain. Preview the planned combat bonuses, rune words and three lighting effects here.",
+  "Drehbare Waffe mit Runengravur": "Rotatable weapon with a rune engraving",
+  "Leuchten auslösen": "Trigger glow",
   "Sieh dir Angriffe und Flächenzauber in Zeitlupe an. Höre alle 24 Spezialangriffe oder wechsle zur Bewegungsansicht.": "Watch attacks and area spells in slow motion. Listen to all 24 special attacks or switch to movement.",
   "Vergleiche die vier Völker, färbe Haare und Kleidung und probiere Waffen und Werkzeuge in Bewegung aus.": "Compare all four peoples, choose hair and clothing colors and try out weapons and tools in motion.",
   "für ein neues Konto (Kontoname 3–24 Zeichen, Passwort 12–128 Zeichen). Eine E-Mail-Adresse ist nicht nötig. Bewahre den einmal angezeigten Wiederherstellungscode sicher auf. Bei „Passwort vergessen“ kannst du damit ein neues Passwort setzen. Danach bekommst du einen neuen Code.": "to create a new account (username 3–24 characters, password 12–128 characters). No email address is needed. Keep the recovery code shown once in a safe place. Use it under “Forgot password?” to set a new password. You will then receive a new code.",

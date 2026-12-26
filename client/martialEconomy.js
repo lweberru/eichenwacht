@@ -1,3 +1,4 @@
+import { runeNames } from './runeLore.js'
 import { names, price, recipes, sellPrice } from './world.js'
 import { arts, martialItems } from './martial.js'
 
@@ -5,7 +6,7 @@ import { arts, martialItems } from './martial.js'
 // ordinary game concurrently, and both must validate their own item keys.
 const regular = { names, price, recipes, sellPrice }
 const trial = {
-  names: { ...names, ...martialItems },
+  names: { ...names, ...martialItems, ...runeNames },
   price: { ...price, leather: 6 },
   recipes: { ...recipes },
   sellPrice: (p, key) => sellPrice(p, key, resale),
