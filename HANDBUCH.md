@@ -243,6 +243,8 @@ Am Schießstand bei Elara in Lichtfurt wählst du einen Bogen oder eine Armbrust
 
 Runenwerkstatt · Öffne die Werkstatt im Rucksack. Sivra in Lichtfurt (7, −9) bearbeitet Aufträge bis zur seltenen Güte. Tharion in Goldhain (−144, 206) beherrscht alle fünf regulären Stufen. Geh bis auf 2,45 m heran und beende zuerst den Kampf.
 
+Tippe in der Nähe auf den Namen oder auf Runen. Mit Leihsteinen üben lässt dich alle 25 Arten kostenlos ausprobieren. Vom Rucksack aus kannst du den Weg zur Werkstatt markieren oder die Werkstatt direkt für eine ausgewählte Rune öffnen.
+
 Zerlege eine Rune für 5, 15, 45, 135 oder 405 persönlichen Runenstaub. Verschmilz drei identische Runen zur nächsthöheren Güte. Beim Umformen wählst du für drei Runen desselben Platzes und derselben Güte eine andere dieser Art. Prüfe den Preis und bestätige. Eine Sperre schützt den Stapel vor der Verarbeitung. Lose Runen bleiben handelbar, lassen sich einlagern und können mit deinem Gepäck verloren gehen.
 
 Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monster haben 0,5 %, 2 % oder 4 % Chance. Für Elitegegner gelten 8 %, für Dungeonmonster 5 %, für Champions 25 %, für Dungeonwächter 50 % und für den Kronenschatz 35 %. Bei vollem Weltbossbeitrag erhältst du fünf Staub und eine persönliche Rune, zu 75 % selten, 23 % episch oder 2 % legendär. Bei geringerem Beitrag sinkt die Fundchance.

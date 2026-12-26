@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.27** · Öffne die **Runenwerkstatt** im Rucksack und wähle den Weg zu Sivra oder Tharion. Vor Ort öffnet ein Tipp auf den Namen oder **Runen** die Werkstatt. Unter **Mit Leihsteinen üben** kannst du jede der 25 Runenarten kostenlos verschmelzen und in 3D ansehen.
+
 **Neu in 1.3.26** · Vergleiche die Formen der Ausrüstung von I bis V und wähle in der 3D-Ansicht **Anprobieren**. Die Runenwerkstatt zeigt dir unter **Sockelvorschau** passende Stücke samt Kosten. Nach einem KI-Angriff kannst du zwölf Sekunden lang ohne Zielwahl zurückschlagen. Mit ausgewähltem Gegner heilst du dich selbst.
 
 **Neu in 1.3.25** · Wähle im Rucksack oder Charakterfenster einen Gegenstand und öffne **3D**. Ziehen dreht ihn, + und − zoomen. Vergleiche I bis V ohne Umrüsten. Über **Rucksack → Runenwerkstatt** kannst du neue Runen prüfen und schützen. Sivra in Lichtfurt und Tharion in Goldhain zerlegen, verschmelzen und formen sie um. [Runen in 3D ausprobieren](https://eichenwacht.klue.de/#runen) · [Runenkunst](docs/RUNENKUNST.md) · [3D-Ausrüstung](docs/AUSRUESTUNG_3D.md)

@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.26 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.27 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Einstieg in die Runenwerkstatt · 1.3.27
+
+- Tharion und Sivra öffnen die Werkstatt per Namensschild, Aktionstaste oder E auch während der kurzen Pause nach einer Aktion. Erst die Arbeit mit eigenen Runen erfordert Kampfende. Die Werkstatt im Rucksack kann beide Wege auf der Karte markieren.
+- Eine freiwillige Übung zeigt die Verschmelzung aller 25 Arten mit Leihsteinen und drehbarem Ergebnis. Sie verbraucht und verschenkt nichts. Reiserunen und Gravuren werden separat erklärt.
+- Für echte Aufträge öffnet der Rucksack die gewählte Rune. Ohne Auswahl schlägt die Werkstatt eine bezahlbare Verschmelzung vor, sofern eine möglich ist. Fehlende Beträge, Staubertrag und die zweite Bestätigung sind sichtbar.
+- Das Einsetzen und Entnehmen bleibt eine Vorschau. Die alten Gravuren gelten bis zur gemeinsamen Umstellung weiter. Gerätetest am iPad offen.
 
 ## 3D-Anprobe, Gegenwehr und Ausweichen · 1.3.26
 

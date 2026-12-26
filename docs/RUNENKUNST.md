@@ -149,3 +149,11 @@ Weiter mit der durchgängigen Einzelstückzuordnung aus R01/R02, auch in Hauslag
 R01, R02 und R04 verwenden in der **Sockelvorschau** den gemeinsamen Schlüssel aus `client/runeSockets.js`. Die Simulation trennt genau ein Exemplar aus dem Stapel, berechnet Einsetzen und Entnahme mit den Fertigkeiten der Figur und lässt den echten Besitz unverändert. Die Werkstatt zeigt passende Ausrüstung und setzt einen drehbaren Stein auf die Modelloberfläche. Aus der Vorschau lässt sich keine Serveraktion auslösen.
 
 Vor der Freigabe des Bindens den Rückweg über Hauslager, Beutel, Handel, Tod und Wiederanmeldung mit mehreren gleichen Stücken prüfen. Kampfwerte, Bestätigung und Migration bleiben gemeinsam vorzubereiten. Bestehende Gravuren gelten weiter.
+
+## Zwischenstand 1.3.27 · 26. Dezember 2026
+
+R04 und R10 haben eine freiwillige Einführung bei beiden Schmieden. Bei leerem Bestand zeigt die Werkstatt den Unterschied zwischen losen Runen, Gravuren und Reiserunen. **Mit Leihsteinen üben** zeigt für jede der 25 Arten das Ergebnis der ersten Verschmelzung einschließlich der persönlichen Kosten eines echten Auftrags. Die Übung sendet keine Inventaraktion. Für eigene Steine bleiben Verschmelzen, Umformen und Zerlegen mit Bestätigung verfügbar.
+
+Der Einstieg war mit leerem Bestand auf einen Beutehinweis beschränkt. Ein Tipp auf den Namen per Maus konnte daneben gehen, auch die Aktionspause konnte Anfragen verschlucken. Die Werkstatt prüft die Entfernung am Server vor dem Öffnen und bei jedem Auftrag erneut. Die angezeigte Rune aus dem Rucksack wird übernommen. Sperren, fehlende Beträge und die Lehrlingsgrenze bleiben sichtbar. Die Navigation führt vom Rucksack zur gewählten Werkstatt.
+
+R01/R02 und die echte Aktivierung der Sockel mit R05 bleiben offen. Keine automatische Vergabe von Steinen und keine Änderung der Beutequoten oder laufender Gravuren.

@@ -185,7 +185,7 @@ export function inspectItem(id, owner, previewStone) {
         ? en
           ? 'Preview · ' + stone.en
           : 'Vorschau · ' + stone.name
-        : key === id
+        : key === id && owner
           ? en
             ? 'Inventory'
             : 'Im Besitz'

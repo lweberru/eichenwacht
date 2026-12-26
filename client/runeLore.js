@@ -391,6 +391,29 @@ export function forgePlan(p, shop, action, inputs, output) {
 }
 
 Object.assign(runeEnglish, {
+  'Mit Leihsteinen üben': 'Practice with borrowed runes',
+  'Die Steine sind geliehen. Dein Gold, dein Staub und deine Runen bleiben erhalten':
+    'These stones are on loan. You keep all your gold, dust and runes',
+  'Geschafft! Die drei Steine ergeben eine stärkere Rune. Die Leihgabe bleibt in der Werkstatt':
+    'Success! The three stones form a stronger rune. The practice rune stays in the workshop',
+  'Noch einmal üben': 'Practice again',
+  'Mit eigenen Runen kostet das': 'Cost with your own runes',
+  'Kostenlos verschmelzen': 'Fuse for free',
+  'Zur Werkstatt': 'Back to workshop',
+  'Andere Rune ausprobieren': 'Try another rune',
+  'Wähle einen Weg zur Werkstatt. Dort kannst du auch ohne eigene Runen üben':
+    'Choose a route to a workshop. You can practise there even without your own runes',
+  'Runen finden': 'Find runes',
+  'Einsetzen und Entnehmen sind Vorschauen. Deine bisherigen Gravuren wirken weiter':
+    'Inserting and extracting runes are previews. Existing engravings still work',
+  'Noch keine losen Runen': 'No loose runes yet',
+  'Eine Rune kannst du zu Staub zerlegen. Drei gleiche ergeben eine stärkere. Drei vom selben Platz und derselben Güte kannst du umformen':
+    'Salvage one rune for dust. Fuse three identical runes into a stronger one. Transmute three runes of the same slot and grade',
+  'Reiserunen und Gravuren zählen hier nicht': 'Travel runes and engravings do not count here',
+  'Wähle die gewünschte Rune': 'Choose the rune you want',
+  'Weitere passende Runen auswählen': 'Select more matching runes',
+  'Es fehlen': 'Missing',
+  Übung: 'Practice',
   Runen: 'Runes',
   Runenstaub: 'Rune dust',
   Runenwerkstatt: 'Rune workshop',

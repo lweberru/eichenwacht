@@ -1,3 +1,6 @@
+import { guideSmith, journeyLabel } from '../client/visits.js'
+import { worldAction, interactionRange } from '../client/touch.js'
+import { interactionIcon } from '../client/strikepad.js'
 import { simulateSocket, socketParts } from '../client/runeSockets.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -308,4 +311,74 @@ test('Socket preview separates two identical weapons and returns only the select
   shop.click('select', ember, p)
   assert.match(shop.render(p), /data-look="sword" data-stone="glyph_ember_0"/)
   assert.deepEqual(p, original)
+})
+
+test('Beide Werkstätten sind ohne Beute, ohne Ziel und während der Angriffspause ansprechbar', () => {
+  const { g, p, s, move, out } = setup()
+  for (const shop of smiths) {
+    move(shop)
+    p.z = shop.z + 2.4
+    s.next = g.now + 500
+    const next = s.next
+    for (const id of [undefined, shop.id]) {
+      out.length = 0
+      g.handle(s, { op: 'act', key: 0, id })
+      assert.deepEqual(out.at(-1), { panel: 'runeForge', shop: shop.id })
+      assert.equal(s.next, next)
+    }
+    assert.equal(worldAction('touch', shop, 2.4), 'use')
+    assert.equal(interactionRange(shop), 2.45)
+    assert.equal(interactionIcon({ combat: 0 }, shop), 'craft')
+    p.z += 0.4
+    out.length = 0
+    g.handle(s, { op: 'act', key: 0, id: shop.id })
+    assert.equal(out.at(-1).panel, undefined)
+    guideSmith(shop)
+    assert.ok(journeyLabel(p, g.now).includes(shop.name))
+    move(shop)
+    assert.match(journeyLabel(p, g.now), /Runenwerkstatt/)
+  }
+})
+
+test('Mit Leihsteinen alle 25 Rezepte in beiden Werkstätten ohne Besitzänderung üben', () => {
+  const { p, move } = setup()
+  const w = workshop()
+  const click = (action, item) => w.click(action, item, p, () => assert.fail('Übung sendet keine Aufträge'))
+  for (const shop of smiths) {
+    move(shop)
+    const before = structuredClone(p)
+    assert.match(w.render(p), /Noch keine losen Runen/)
+    for (const kind of Object.keys(runeKinds)) {
+      click('lesson', stoneId(kind, 0))
+      assert.match(w.render(p), /Kostenlos verschmelzen/)
+      click('practice')
+      click('commit')
+      assert.ok(w.render(p).includes('data-loan="' + stoneId(kind, 1) + '"'))
+      click('back')
+    }
+    assert.deepEqual(p, before)
+    click('lesson')
+    p.x += 10
+    assert.doesNotMatch(w.render(p), /Kostenlos verschmelzen/)
+  }
+})
+
+test('Ein ausführbarer Auftrag geht vor einer einzelnen seltenen Rune, Kosten und Bestätigung bleiben aktuell', () => {
+  const { p, send } = setup()
+  const w = workshop()
+  const click = (action, item) => w.click(action, item, p, send)
+  p.bag = { gold: 25, [ember]: 3, [stoneId('storm', 2)]: 1 }
+  p.runeDust = 5
+  assert.match(w.render(p), /Auftrag prüfen/)
+  click('review')
+  assert.match(w.render(p), /Verbindlich bestätigen/)
+  assert.doesNotMatch(w.render(p, true), /Verbindlich bestätigen/)
+  click('commit')
+  assert.equal(p.bag[ember], 3)
+  p.runeDust = 2
+  assert.match(w.render(p), /Es fehlen 3 Runenstaub/)
+  click('mode', 'reshape')
+  assert.match(w.render(p), /1 \/ 3/)
+  click('mode', 'merge')
+  assert.match(w.render(p), /Es fehlen 3 Runenstaub/)
 })

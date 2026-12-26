@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Werkstattzugang · 1.3.27
+
+Tharion und Sivra können mit leerem Rucksack helfen. In `client/runeWorkshop.js` arbeitet die Übung mit einem isolierten Rezept und ausgeliehenen Steinen. Für Besitzänderungen gilt ausschließlich `server/runeForge.js`. Die Werkstatt lässt sich während der Aktionspause öffnen, ohne diese zu verkürzen. `client/visits.js` und `client/ui.js` zeigen die Route und übernehmen die konkrete Auswahl aus dem Rucksack. Die weiteren Schritte zur Einzelstückzuordnung und zur gemeinsamen Umstellung stehen in [Runenkunst](RUNENKUNST.md).
+
 ## Anprobe und KI-Kampf · 1.3.26
 
 `client/wardrobe.js` ersetzt das komplette Bild bei jeder Drehung. `client/itemViewer.js` verwendet eine lokale Kopie der Ausrüstungsansicht für die Anprobe. Verzierungen, Entfernungsstufen und Messwerte stehen in [3D-Ausrüstung](AUSRUESTUNG_3D.md). Die [Sockelvorschau](RUNENKUNST.md) bleibt ohne Schreibzugriff. Als Nächstes Einzelstücke bei Handel, Lagerung, Tod und Wiederanmeldung prüfen.

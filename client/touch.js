@@ -1,7 +1,7 @@
 // A small swipe should rotate even when the finger is lifted between frames.
 const tapSlop = 6
 
-export const interactionRange = (target) => (target.r || 0) + 2.35
+export const interactionRange = (target) => target.runeSmith ? 2.45 : (target.r || 0) + 2.35
 
 // Use the event source, since a tablet can also have a mouse or trackpad.
 // Only clicks can create a destination. Taps resolve immediately or select a target.

@@ -1243,6 +1243,18 @@ export class Game {
       if (this.martial) requestArt(this, s, m, pay, castBufferMs)
       return
     }
+    // Opening the workshop is read-only. A preceding attack must not swallow a tap.
+    if (this.runecraft && !this.arena && !p.room && !p.instance && m.op === 'act' && m.key === 0) {
+      const smith = m.id
+        ? smiths.find(o => o.id === m.id)
+        : smiths.find(o => reach(p, o, tradeRange) && sight(p, o))
+      if (smith) {
+        if (!reach(p, smith, tradeRange) || !sight(p, smith)) return err('Geh näher heran.')
+        if (!s.art) p.a = Math.atan2(smith.x - p.x, smith.z - p.z)
+        return s.send({ panel: 'runeForge', shop: smith.id })
+      }
+    }
+    if (m.op === 'forge' && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
     if (s.art) return
     if (s.saddle || now < s.next) {
       if (m.op !== 'cast') return
@@ -1611,11 +1623,6 @@ export class Game {
     }
     if (key === 0) {
       if (this.martial && !this.arena && !p.room && !p.instance) {
-        const smith = this.runecraft && m.id && nearest(smiths, tradeRange)
-        if (smith) {
-          face(smith)
-          return s.send({ panel: 'runeForge', shop: smith.id })
-        }
         if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
           face(markTrader)
           return s.send({ panel: 'bossShop' })

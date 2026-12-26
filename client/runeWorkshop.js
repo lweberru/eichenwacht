@@ -56,29 +56,96 @@ function socketPreview(p, stone) {
   return '<details><summary>' + heading + ' (' + matches.length + ')</summary>' + body + '</details>'
 }
 
+// A practice order borrows three stones from the workshop. Its recipe is
+// the real one, but neither a balance nor an inventory ever goes to the server.
+const lessons = Object.keys(runeKinds).map((kind) => stoneId(kind, 0))
+
+function lessonView(p, shop, loan, finished, button) {
+  const borrowed = { bag: { [loan]: 3 }, skills: p.skills }
+  const plan = forgePlan(borrowed, shop, 'merge', [loan, loan, loan])
+  const result = runeItems[plan.result]
+  const stone = finished ? plan.result : loan
+  return (
+    '<div class="rune-shop"><h3>' +
+    shop.name +
+    ' · Übung</h3>' +
+    '<p>Die Steine sind geliehen. Dein Gold, dein Staub und deine Runen bleiben erhalten.</p>' +
+    '<div class="rune-bill"><div class="rune-summary">' +
+    art(stone) +
+    '<div><strong>' +
+    (finished ? '1' : '3') +
+    ' × ' +
+    runeNames[stone] +
+    '</strong><small>' +
+    runeItems[stone].effect +
+    '</small></div>' +
+    '<button data-loan="' +
+    stone +
+    '">3D</button></div>' +
+    (finished
+      ? '<p>Geschafft! Die drei Steine ergeben eine stärkere Rune. Die Leihgabe bleibt in der Werkstatt.</p>' +
+        button('lesson', loan, 'Noch einmal üben')
+      : '<strong>→ ' +
+        runeNames[plan.result] +
+        '</strong><small>' +
+        result.effect +
+        '</small><p>Mit eigenen Runen kostet das ' +
+        plan.gold +
+        ' Gold · ' +
+        plan.dust +
+        ' Runenstaub</p>' +
+        button('practice', '', 'Kostenlos verschmelzen')) +
+    button('back', '', 'Zur Werkstatt') +
+    '</div>' +
+    '<h3>Andere Rune ausprobieren</h3><div class="rune-list">' +
+    lessons
+      .map((id) =>
+        button('lesson', id, art(id) + '<span>' + runeItems[id].name + '</span>', false, id === loan),
+      )
+      .join('') +
+    '</div></div>'
+  )
+}
+
 export function workshop() {
   let selected,
     action = 'merge',
     inputs = [],
     output,
+    loan,
+    teacher,
+    finished,
     confirm
   function reset() {
-    selected = output = confirm = undefined
+    loan = teacher = finished = selected = output = confirm = undefined
+    action = 'merge'
     inputs = []
   }
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (op === 'lesson' && shop) {
+      confirm = undefined
+      loan = lessons.includes(item) ? item : lessons[0]
+      teacher = shop.id
+      finished = false
+      return
+    }
+    if (loan) {
+      if (op === 'practice') finished = true
+      if (op === 'back') loan = undefined
+      return
+    }
     const plan = shop && forgePlan(p, shop, action, inputs, output)
     if (op === 'select' && runeItems[item]) {
-      if (selected !== item) action = 'merge'
       reset()
       selected = item
       inputs = action === 'merge' ? [item, item, item] : [item]
     }
     if (op === 'mode') {
       action = item
-      if (selected) click('select', selected, p, send)
+      inputs = action === 'merge' ? [selected, selected, selected] : [selected]
+      output = undefined
     }
     if (op === 'add' && inputs.length < 3) inputs.push(item)
     if (op === 'undo') {
@@ -114,14 +181,24 @@ export function workshop() {
         ? { revision, shop: shop.id, gold: plan.gold, dust: plan.dust }
         : undefined
   }
-  function render(p) {
+  function render(p, fighting = false) {
     const keys = Object.keys(p.bag)
       .filter((k) => runeItems[k] && p.bag[k] > 0)
       .sort((a, b) => runeItems[b].tier - runeItems[a].tier)
     const shop = smithNear(p)
-    if (!keys.includes(selected)) {
+    if (teacher !== shop?.id) loan = undefined
+    if (!shop || fighting || confirm?.shop !== shop.id) confirm = undefined
+    if (!keys.includes(selected) && !loan) {
       reset()
-      if (keys.length) click('select', keys[0], p)
+      const ready = keys.find((id) => forgePlan(p, shop || smiths[0], 'merge', [id, id, id])?.affordable)
+      if (keys.length)
+        click(
+          'select',
+          ready ||
+            keys.find((id) => !p.lockedRunes?.includes(id) && runeItems[id].tier <= (shop?.limit ?? 4)) ||
+            keys[0],
+          p,
+        )
     }
     const current = runeItems[selected]
     const lock = (id) => p.lockedRunes?.includes(id)
@@ -144,6 +221,22 @@ export function workshop() {
         false,
         op === 'result' ? id === output : id === selected,
       )
+    if (loan && shop) return lessonView(p, shop, loan, finished, button)
+    const guides = smiths
+      .filter((s) => s !== shop)
+      .map(
+        (s) =>
+          '<button data-smith="' +
+          s.id +
+          '">↗ ' +
+          s.name +
+          ' · ' +
+          s.city +
+          ' · ' +
+          (s.limit === 2 ? 'bis Selten' : 'bis Legendär') +
+          '</button>',
+      )
+      .join('')
     let html =
       '<div class="rune-shop"><h3>' +
       (shop ? shop.name + ' · ' + shop.job : 'Runenwerkstatt') +
@@ -152,13 +245,24 @@ export function workshop() {
       (p.bag.gold || 0) +
       ' Gold · ' +
       (p.runeDust || 0) +
-      ' Runenstaub</p>' +
-      '<small>Sivra · Lichtfurt · X 7 / Z −9 · bis Selten</small><small>Tharion · Goldhain · X −144 / Z 206 · bis Legendär</small>' +
-      '<p>Du kannst Runen sammeln, tauschen und veredeln. Die Kampfeffekte sind eine Vorschau. Deine bisherigen Gravuren wirken weiter.</p>'
+      ' Runenstaub</p>'
+    if (shop) {
+      html += button('lesson', '', 'Mit Leihsteinen üben')
+      if (fighting) html += '<p>Besuche die Runenwerkstatt außerhalb des Kampfes.</p>'
+    } else
+      html += '<p>Wähle einen Weg zur Werkstatt. Dort kannst du auch ohne eigene Runen üben.</p>' + guides
+    const footer =
+      '<details><summary>Runen finden</summary>' +
+      '<p>Besiege Monster oder öffne den Kronenschatz. Im Bestiarium findest du die bevorzugten Runen.</p>' +
+      '<button data-go="guidebook">Bestiarium</button></details>' +
+      (shop ? guides : '') +
+      '<small>Einsetzen und Entnehmen sind Vorschauen. Deine bisherigen Gravuren wirken weiter.</small></div>'
     if (!current)
       return (
         html +
-        '<p>Besiege Monster oder öffne den Kronenschatz. Im Bestiarium findest du die bevorzugten Runen.</p><button data-go="guidebook">Bestiarium</button></div>'
+        '<h3>Noch keine losen Runen</h3><p>Eine Rune kannst du zu Staub zerlegen. Drei gleiche ergeben eine stärkere. Drei vom selben Platz und derselben Güte kannst du umformen.</p>' +
+        '<p>Reiserunen und Gravuren zählen hier nicht.</p><button data-loot-guide="true">Beutechancen ›</button>' +
+        footer
       )
     const siblings = Object.values(runeKinds)
       .filter((k) => k.slot === current.slot)
@@ -186,7 +290,7 @@ export function workshop() {
         [
           ['merge', 'Verschmelzen'],
           ['reshape', 'Umformen'],
-          ['grind', 'Zerlegen'],
+          ['grind', 'Zerlegen · +' + -fee('grind', current.tier, p.skills)[1] + ' Runenstaub'],
         ]
           .map(([key, title]) => button('mode', key, title, false, key === action))
           .join('') +
@@ -223,9 +327,20 @@ export function workshop() {
           (plan.result ? runeNames[plan.result] : '+' + -plan.dust + ' Runenstaub') +
           '</h3>'
         if (plan.result) html += '<p>−' + plan.gold + ' Gold · −' + plan.dust + ' Runenstaub</p>'
-        if (!shop) html += '<small>Besuche die Runenwerkstatt außerhalb des Kampfes.</small>'
-        else if (!plan.affordable) html += '<small>Gold oder Runenstaub fehlt.</small>'
-        else if (
+        if (!shop || fighting) html += '<small>Besuche die Runenwerkstatt außerhalb des Kampfes.</small>'
+        else if (!plan.affordable) {
+          const missing = [
+            [plan.gold - (p.bag.gold || 0), 'Gold'],
+            [plan.dust - (p.runeDust || 0), 'Runenstaub'],
+          ]
+          html +=
+            '<small>Es fehlen ' +
+            missing
+              .filter(([value]) => value > 0)
+              .map(([value, label]) => value + ' ' + label)
+              .join(' · ') +
+            '</small>'
+        } else if (
           confirm &&
           confirm.revision === (p.forgeRevision || 0) &&
           confirm.shop === shop.id &&
@@ -240,13 +355,24 @@ export function workshop() {
         html += '</div>'
       } else if (shop?.limit === 2 && (current.tier > 2 || (action === 'merge' && current.tier === 2)))
         html += '<p>Für höhere Güten besuche Tharion in Goldhain.</p>'
-      else if (action === 'merge' && current.tier < 4) html += '<small>' + p.bag[selected] + ' / 3</small>'
+      else if (action === 'merge' && current.tier < 4) {
+        const [gold, dust] = fee('merge', current.tier, p.skills)
+        html += '<small>' + p.bag[selected] + ' / 3 · ' + gold + ' Gold · ' + dust + ' Runenstaub</small>'
+      } else if (action === 'reshape') {
+        html +=
+          '<small>' +
+          inputs.length +
+          ' / 3 · ' +
+          (inputs.length === 3 ? 'Wähle die gewünschte Rune.' : 'Weitere passende Runen auswählen.') +
+          '</small>'
+      }
     }
     return (
       html +
       '<h3>Runen</h3><div class="rune-list">' +
       keys.map((id) => tile('select', id, p.bag[id])).join('') +
-      '</div></div>'
+      '</div>' +
+      footer
     )
   }
   return { render, click, reset }

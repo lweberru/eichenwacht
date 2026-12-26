@@ -184,7 +184,7 @@ function description(p, now, k, { button, tags }) {
   if (runeItems[k]) {
     const r = runeItems[k]
     detail = sockets[r.slot] + ' · Vorschau · ' + r.effect
-    use = '<button data-go="runeForge">Runenwerkstatt</button>'
+    use = '<button data-go="runeForge" data-stone="' + k + '">Runenwerkstatt</button>'
   } else if (lesson) {
     const studied = p.arts?.includes(id)
     const school = lesson.group === 'melee' ? 'Kriegerbuch' : 'Jägerbuch'

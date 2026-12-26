@@ -868,28 +868,21 @@ function all() {
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
   ]
 }
-function pick(x, y, touchLabel = false) {
+function pick(x, y, touchLabel) {
   if (!ready) return
   let best,
     weight = 1.1
   const candidates = all()
-  if (touchLabel && !aiming) {
+  if (touchLabel !== undefined && !aiming) {
     // Match the visible name on release, without a DOM overlay that would intercept camera swipes.
     const byId = new Map(candidates.map((o) => [o.type === 'stall' ? o.id + 'shop' : o.id, o]))
     for (const [id, el] of [...labels].reverse()) {
       const o = byId.get(id)
-      if (
-        !o ||
-        !(
-          o.type === 'player' ||
-          ['cow', 'pig', 'farmer', 'guard'].includes(o.type) ||
-          species[o.type]?.dmg ||
-          o.hostile ||
-          verbs[o.type]
-        ) ||
-        dist(o, player) > 38
-      )
-        continue
+      if (!o || dist(o, player) > 38) continue
+      if (!o.runeSmith && !(touchLabel && (
+        ['player', 'cow', 'pig', 'farmer', 'guard'].includes(o.type) ||
+        species[o.type]?.dmg || o.hostile || verbs[o.type]
+      ))) continue
       const box = el.getBoundingClientRect()
       if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return o
     }
@@ -1073,6 +1066,10 @@ function choose(e) {
             : 'Leertaste · Angriff · T Diebstahl'),
       )
     return
+  }
+  if (o?.runeSmith && distance <= interactionRange(o)) {
+    goal = null
+    return act(0, o.id)
   }
   if (action === 'select') {
     if (hostile) return notice(targetText(o))
@@ -1641,6 +1638,10 @@ function updateAction(arr) {
       msg = 'Mit ' + mayors[state.me.room.station].name + ' sprechen'
     }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
+    if (o.runeSmith) {
+      msg = o.name + ' · Runenwerkstatt'
+      caption = 'Runen'
+    }
     if (o.type === 'patron') {
       caption = 'Reden'
       msg = o.role + ' ansprechen'

@@ -13,6 +13,9 @@ export let route
 export function follow(id, i) {
   route = id ? directions(signs.find((o) => o.id === id))[i] : undefined
 }
+export function guideSmith(smith) {
+  route = { smith: smith.id, name: smith.name, points: [smith] }
+}
 export function guideHall(h) {
   route = { hall: h.id, name: 'Gildenhaus', points: [{ x: h.x, z: h.z, m: 0 }], distance: 0 }
 }
@@ -29,7 +32,7 @@ export function guideMate(id) {
 }
 export function paintRoute(g, X, Z, scale) {
   if (!route || route.hall || route.home || route.boat || route.mate) return
-  if (route.inn != null) {
+  if (route.inn != null || route.smith) {
     const inn=route.points[0]
     g.save()
     g.font='bold 24px serif'
@@ -76,6 +79,16 @@ export function journeyLabel(p, now, party) {
         : 'Ankunft in ' + Math.max(0, Math.ceil((arrival - now) / 1000))) +
       ' s'
     )
+  }
+  if (route?.smith) {
+    const smith = route.points[0]
+    if (p.room) return smith.name + ' · Ins Freie gehen'
+    if (depthAt(p)) return smith.name + ' · Zur Oberfläche'
+    if (dist(p, smith) <= 2.45 && !p.boat) {
+      route = undefined
+      return smith.name + ' · Runenwerkstatt'
+    }
+    return smith.name + ' · ' + smith.city + ' · ' + direction(p, smith, false)
   }
   if (route?.mate) {
     const mate = party.members.find((q) => q.id === route.mate)

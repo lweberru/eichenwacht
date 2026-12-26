@@ -1,3 +1,4 @@
+import { runeItems, smiths } from './runeLore.js'
 import { workshop, smithNear } from './runeWorkshop.js'
 import { diagnostics, stalls } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
@@ -26,6 +27,7 @@ import {
   guideInn,
   journeyLabel,
   follow,
+  guideSmith,
   guideHall,
   guideHome,
   guideBoat,
@@ -641,7 +643,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
-    if (page === 'runeForge') forge.reset()
+    if (page === 'runeForge') {
+      forge.reset()
+      if (shopID && state.me.bag[shopID] > 0) forge.click('select', shopID, state.me, send)
+    }
     if (page === 'bag') pack = freshPack()
     sheet =
       page === 'armory'
@@ -717,6 +722,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (page === 'runeForge' && runeItems[b.dataset.loan]) {
+      const id = b.dataset.loan
+      import('./itemViewer.js').then(({ inspectItem }) => {
+        if (b.isConnected && page === 'runeForge') inspectItem(id)
+      }).catch(() => notice('3D · Fehler'))
+      return
+    }
     if (b.dataset.look && state?.me.bag[b.dataset.look] > 0) {
       const id = b.dataset.look
       import('./itemViewer.js').then(({ inspectItem }) => {
@@ -724,11 +736,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }).catch(() => notice('3D · Fehler'))
       return
     }
+    if (page === 'runeForge' && b.dataset.smith) {
+      const target = smiths.find(s => s.id === b.dataset.smith)
+      if (target) {
+        guideSmith(target)
+        open('')
+      }
+      return
+    }
     if (page === 'runeForge' && b.dataset.forge) {
       forge.click(b.dataset.forge, item, state.me, send)
       signature = ''
-      if (['select','review'].includes(b.dataset.forge)) main.scrollTop = 0
-      return render()
+      render()
+      if (['select','lesson','practice','back','commit'].includes(b.dataset.forge)) main.scrollTop = 0
+      if (['review','result'].includes(b.dataset.forge))
+        main.querySelector('.rune-bill')?.scrollIntoView({block:'nearest'})
+      return
     }
     if (b.dataset.guide === 'resume' && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
@@ -887,7 +910,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (go) {
       if (go === 'magic' && (page === 'quests' || page === 'dialogue'))
         return open('magic', undefined, null, { school: 'magic', instructor: 'alrik' })
-      open(go)
+      open(go, go === 'runeForge' ? b.dataset.stone : undefined)
       return
     }
     if (b.dataset.trade) {
@@ -1258,7 +1281,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'runeForge' ? [p.bag, p.runeDust, p.forgeRevision, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
+      page === 'runeForge' ? [p.bag, p.runeDust, p.forgeRevision, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
       page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
@@ -1722,7 +1745,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '<p>Bei Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       html += companionList(p, state.now, row, button)
     }
-    if (page === 'runeForge') html = forge.render(p)
+    if (page === 'runeForge') html = forge.render(p, !!state.combat)
     if (page === 'bossShop') {
       const shelf = markShelves.find(s => s.title === tab) || markShelves[0]
       const here = !p.room && dist(p, markTrader) <= tradeRange

@@ -966,6 +966,17 @@
 }
 
 #panel .rune-shop small { display:block; line-height:1.45 }
+#panel .rune-shop > h3:first-child {margin-top:0}
+#panel .rune-shop > .options {justify-content:flex-start;gap:6px;flex-wrap:wrap}
+#panel .rune-shop > .options [data-forge="mode"] {flex:1 1 auto;padding-inline:7px}
+#panel .rune-shop [data-forge="practice"],
+#panel .rune-shop > [data-forge="lesson"],
+#panel .rune-shop [data-forge="review"] {background:#16413e;border-color:#78998b}
+#panel .rune-shop [data-smith] {display:block;width:100%;margin:7px 0}
+#panel .rune-shop .rune-bill {scroll-margin:10px}
+#panel .rune-shop .rune-bill h3 {margin:.5em 0}
+#panel .rune-shop .rune-bill .rune-summary {margin-top:0;border-top:0}
+#panel .rune-shop > button {min-height:44px}
 .rune-summary, .rune-list button { display:flex; align-items:center; gap:8px; text-align:left }
 .rune-summary { margin:12px 0; padding-block:9px; border-block:1px solid #cfa36670 }
 .rune-summary div { flex:1 }
