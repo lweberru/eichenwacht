@@ -278,6 +278,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.50** aus [4392f76](https://github.com/lweberru/eichenwacht/commit/4392f764243711ff0a9b96a196c418b33f8a017f) mit Build `b1c84f941535…` live. [KI-Abenteurer](https://github.com/lweberru/eichenwacht/blob/main/docs/KI-SPIELER.md) lernen aus Bossniederlagen und verstehen Warnungen wie „Greift Graurücken nicht an!“ in Region, Team und Gilde. 1.384 Tests bestanden. Sicherungen vor und nach dem Update mit Prüfsumme und Ladeprobe. Konten und Atlanten erhalten. Bei den geprüften menschlichen Figurenfeldern gab es einen gestiegenen Rucksackbestand, keinen Rückgang. Außerdem änderten sich KI-Fertigkeiten und KI-Rucksäcke. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+
+Nächste Beobachtung im gemischten Team und im Regionschat mit zwei KI-Figuren. Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** den Grund für die ausgelassene Jagd ansehen.
+
+## Vorheriger KI-Ausbau
+
 Am **26. Dezember 2026** ging **1.3.48** aus [f0d1e93](https://github.com/lweberru/eichenwacht/commit/f0d1e93777b6ce6741fb40bd03d27bf05890d38d) mit Build `afbdb2e7f784…` live. K01 bis K11 sind in [KI-Spieler](https://github.com/lweberru/eichenwacht/blob/main/docs/KI-SPIELER.md) beschrieben. 1.374 Tests bestanden. Vor und nach Aktivierung Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert, Konten erhalten. Je eine Änderung bei KI-Fertigkeiten und KI-Inventar. Datenträger, Dienste, HTTPS, WebSocket und geänderte Clientdatei bestätigt. Folgeplan leer.
 
 Nächste Beobachtungen im gemischten Team am Torbrecher und im Dungeon, bei PvP und auf dem iPad. Marktentwicklung über mehrere Tage prüfen. Diagnose unter **Welt verwalten → KI-Abenteurer → Aktualisieren**.
