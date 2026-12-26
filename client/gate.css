@@ -1493,3 +1493,13 @@ main .meet {
   padding-block: 8px;
   margin-top: 0;
 }
+
+#traffic { margin: .8rem 0; text-align: left; }
+#traffic summary { cursor: pointer; color: #f6d395; padding: .8rem; background: #193438; border-radius: .5rem; }
+#traffic h4 { margin: 1rem 0 .4rem; color: #ecc880; }
+#traffic button[aria-pressed=true] { outline: 2px solid #edcb89; }
+.traffic-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr)); gap: .45rem; }
+.traffic-cards div { background: #153235; padding: .7rem; border-radius: .45rem; font-size: .85rem; }
+.traffic-cards strong { display: block; font-size: 1.6rem; color: #ffdc99; }
+.traffic-row { display: grid; grid-template-columns: 41% 1fr auto; align-items: center; gap: .5em; overflow-wrap: anywhere; }
+.traffic-row meter { width: 100%; min-width: 0; }

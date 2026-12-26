@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Statistik & Marketing · 1.3.30
+
+Lokal geprüft mit 1.304 Tests, Handbuchprüfung und Chromium. Veröffentlichung und Live-Prüfung stehen aus. Der zuletzt bestätigte Live-Stand ist 1.3.29.
+
+Die Zähler in `server/traffic.js` sind von der Spielwelt getrennt. Nur die Adminaktion `traffic` in `server/accounts.js` liefert die Übersicht. Kein öffentlicher Leseendpunkt. Der Startseitenklick nutzt ein leeres Beacon an `/api/home-play`. Quellen und Kampagnen werden nur beim Startseitenaufruf gruppiert. Die Vorperiode braucht vollständige Tage. Nach einer Änderung der festen Kategorien auch die Kurzanleitung im README prüfen. Tests in `tests/traffic.test.js` und `tests/network.test.js`. Die vorhandene Sicherung der Spielwelt enthält die getrennten Zähler nicht.
+
 ## Runenwörter und Einführung · 1.3.29
 
 R06 ist umgesetzt. `client/runeLore.js` enthält die stabilen Wortkennungen, Werte und Dialoge für beide Sprachen. `client/runeWords.js` bestimmt die aktiven Kombinationen anhand der getragenen Ausrüstung. `server/runeWords.js` verwaltet Entdeckungen, Zeitfenster und Auslösepausen. `knownWords` und `preferredWord` gehören zur Figur. `trialWord` ist nur für das Adminprofil. Bei Änderungen an den Ausrüstungsplätzen auch Ablegen, Waffenwechsel, Tod und Testende prüfen.

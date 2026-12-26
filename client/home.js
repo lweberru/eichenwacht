@@ -137,3 +137,10 @@ if (runes) {
   }, {rootMargin:'240px'})
   observer.observe(runes)
 }
+
+// A click is distinct from a login or a successful entry into the world.
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]')
+  if (link && link.origin === location.origin && link.pathname === '/spielen' && !event.defaultPrevented)
+    navigator.sendBeacon?.('/api/home-play')
+})

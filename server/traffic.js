@@ -1,0 +1,73 @@
+import fs from 'node:fs'
+
+// Only fixed categories ever reach disk. Never retain URLs, IPs, account IDs or user agents.
+const channels = {
+  instagram: ['instagram.com'], youtube: ['youtube.com', 'youtu.be'],
+  reddit: ['reddit.com', 'redd.it'], google: ['google.com', 'google.de'],
+  facebook: ['facebook.com', 'fb.com'], bing: ['bing.com'],
+}
+const campaigns = ['vorstellung', 'spielwelt', 'musik', 'magie', 'team', 'chat', 'fertigkeiten', 'haus', 'bosse', 'aldren']
+export const shortcuts = new Map([
+  ['/insta', 'instagram'], ['/youtube', 'youtube'], ['/reddit', 'reddit'],
+  ['/insta/welt', 'instagram&utm_campaign=spielwelt'],
+])
+function source(req) {
+  const params = new URLSearchParams(req.url.split('?')[1])
+  const tag = params.get('utm_source')?.toLowerCase()
+  if (Object.hasOwn(channels, tag)) return tag
+  try {
+    const host = new URL(req.headers.referer).hostname
+    if (host === req.headers.host?.split(':')[0]) return 'internal'
+    for (const [channel, names] of Object.entries(channels))
+      if (names.some(name => host === name || host.endsWith('.' + name))) return channel
+    return 'other'
+  } catch { return 'unknown' }
+}
+
+const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
+const day = 86400000
+export function traffic(file, clock = Date.now) {
+  let days = {}, dirty = false
+  try {
+    if (fs.existsSync(file)) days = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch { console.warn('Statistik nicht lesbar. Neue Zählung beginnt.') }
+  function today() {
+    const key = date.format(clock())
+    if (!days[key]) {
+      const first = new Date(Date.parse(key) - 59 * day).toISOString().slice(0, 10)
+      for (const k of Object.keys(days)) if (k < first || k > key) delete days[k]
+      days[key] = {}
+      dirty = true
+    }
+    return days[key]
+  }
+  function count(key) {
+    const row = today()
+    row[key] = (row[key] || 0) + 1
+    dirty = true
+  }
+  function visit(req, page) {
+    if (req.method !== 'GET' || /bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers['user-agent']) ||
+        /prefetch/i.test(req.headers['sec-purpose'] || req.headers.purpose)) return
+    count('page_' + page)
+    if (page !== 'home') return
+    const channel = source(req)
+    count('src_' + channel)
+    const campaign = new URLSearchParams(req.url.split('?')[1]).get('utm_campaign')
+    if (campaigns.includes(campaign)) count('tag_' + campaign)
+  }
+  function flush() {
+    today()
+    if (!dirty) return
+    try {
+      fs.writeFileSync(file + '.tmp', JSON.stringify(days), { mode: 0o600 })
+      fs.renameSync(file + '.tmp', file)
+      dirty = false
+    } catch { console.warn('Statistik konnte nicht gespeichert werden.') }
+  }
+  function report() {
+    today()
+    return { today: date.format(clock()), days }
+  }
+  return { visit, count, flush, report }
+}

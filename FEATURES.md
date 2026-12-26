@@ -1,12 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.29 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.30 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Statistik & Marketing · 1.3.30 · 26. Dezember 2026
+
+- [x] Alle Admins öffnen die Statistik in der Weltverwaltung. Der Server prüft jede Anfrage. Die Ansicht zeigt die Startseite pro Tag, Quellen, Kampagnen, Seitenaufrufe, Spielklicks, neue Konten und Welteintritte für einen, sieben oder 30 Tage mit Vorperiodenvergleich.
+- [x] Feste Kategorien und Tagessummen über 60 Kalendertage. Kein Nutzerprofil, keine Zuordnung von Konten zu Kampagnen. Deutsche und englische Datenschutzhinweise aktualisiert.
+- [x] Alle 1.304 Tests und die Handbuchprüfung bestanden. Chromium mit isolierter Welt und Touch prüfte den Weg von der markierten Startseite zur Registrierung und zur Adminstatistik. Auf 390 Pixel Breite kein horizontaler Überlauf. Offen bleibt die Prüfung am echten iPad.
 
 ## Runenwörter und Tharions Einführung · 1.3.29
 

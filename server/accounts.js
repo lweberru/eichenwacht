@@ -29,7 +29,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -271,6 +271,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       } else {
         session = game.login(k, send)
         if (!session) return fail('Figur nicht verfügbar.')
+        stats?.count('entries')
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
@@ -529,6 +530,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         }
         db.accounts[a.id] = a
         noteRegistration(ip)
+        stats?.count('registrations')
         save()
       } else if (op !== 'login' || !a || db.accounts[a.id] !== a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')
@@ -580,6 +582,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       }
       if (session && (session.match || session.away || game.online.get(session.p.id) !== session))
         return fail('Verwaltung gerade nicht verfügbar.')
+      if (m.action === 'traffic') return send({ traffic: stats.report() })
       c.adminView = !['spawns', 'spawn', 'removeSpawn'].includes(m.action)
       const target =
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null

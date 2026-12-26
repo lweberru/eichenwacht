@@ -157,6 +157,8 @@ test(
       state = (m) => m.state
     await a.secret({ op: 'resume', token: randomBytes(32).toString('base64') }, deny)
     await a.request({ op: 'select', id: old.id }, deny)
+    const trafficRequest = { op: 'admin', action: 'traffic' }
+    await a.request(trafficRequest, deny)
     const first = await a.secret({ op: 'register', name, password, legacy: [legacy] })
     assert.equal(first.admin, false)
     assert.equal(first.old[0].name, old.name)
@@ -170,6 +172,14 @@ test(
     const second = await a.request({ op: 'create', name: 'Jarla', color: 2 }, roster)
     assert.equal(second.chars.length, 2)
     const other = await b.secret({ op: 'register', name: 'Heiler', password, legacy: [legacy] })
+    await b.request(trafficRequest, deny)
+    const redirect = await fetch(url + '/insta/welt')
+    assert.equal(redirect.status, 200)
+    const report = (await a.request(trafficRequest, m => m.traffic)).traffic
+    const today = report.days[report.today]
+    assert.equal(today.registrations, 2)
+    assert.equal(today.src_instagram, 1)
+    assert.equal(today.tag_spielwelt, 1)
     assert.equal(other.old.length, 0)
     assert.equal(other.bootstrap, false)
     await b.secret({ op: 'activate', code }, deny)
@@ -220,6 +230,7 @@ test(
     assert.equal((await b.wait((m) => m.role)).role, true)
     const role = await manage(b, 'list', '', (m) => m.adminState)
     assert.equal(role.canPromote, false)
+    assert.ok((await b.request(trafficRequest, m => m.traffic)).traffic)
     await manage(b, 'demote', stats.founder, deny)
     await manage(b, 'demote', target.id, deny)
     const point = {
@@ -255,6 +266,7 @@ test(
     assert.equal(activeTest.survey, undefined)
     await manage(a, 'demote', target.id)
     await b.wait((m) => m.role === false)
+    await b.request(trafficRequest, deny)
     await b.request({ op: 'admin', action: 'list' }, deny)
     assert.ok((await b.request({ op: 'gm', complete: true }, gm)).gm.error)
     await b.request(point, deny)

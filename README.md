@@ -1167,6 +1167,14 @@ Melde dich mit deinem eigenen Konto an. Öffne in der Figurenwahl **Serververwal
 
 Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Weltmeldungen senden, Registrierungen und PvP steuern, den Ertrag für Holz, Erz und Fisch ändern, Wetter setzen und eine Sicherung anlegen. Die gemeinsame Verwaltung öffnest du in der Figurenwahl über **Welt verwalten** und im Spiel über **Chat → Admin** oder **O → Spiel & Figur → Welt verwalten**. Unter **Weltereignisse** kannst du zum Beispiel die Orkbande starten. Deine Figur bleibt in der laufenden Welt und kann weiterhin angegriffen werden.
 
+### Statistik & Marketing
+
+Alle aktiven Admins können in **Welt verwalten → Statistik & Marketing** die Tageswerte für heute, sieben oder 30 Tage einschließlich heute abrufen. Eine Zeitraumtaste lädt die Werte neu. Die Vorperiode erscheint erst, wenn der vorherige Zeitraum vollständig vorliegt. Kalendertage richten sich nach Berlin.
+
+Gezählt werden Aufrufe der aufgeführten Seiten, Klicks auf die Spielverweise der Startseite, erfolgreiche Registrierungen und Eintritte mit einer Figur. Wiederholte Aufrufe und Eintritte zählen erneut. Automatische Abrufe können die Zahlen beeinflussen. Die Kategorien für Herkunft und Kampagnen beziehen sich nur auf die Startseite. Sie liefern keine Zuordnung einzelner Konten. Fehlt der Herkunftshinweis, erscheint „Direkt / unbekannt“.
+
+Für geteilte Links gibt es die Weiterleitungen `/insta`, `/youtube`, `/reddit` und `/insta/welt`. Beispiel für einen markierten Beitrag ist `/?utm_source=instagram&utm_medium=social&utm_campaign=vorstellung`. Nur die festen Quellen und Kampagnennamen in `server/traffic.js` werden als solche angezeigt. Die Statistik führt ausschließlich Tagessummen der letzten 60 Kalendertage in einer eigenen Datei neben dem Spielstand (`SAVE_FILE` mit Zusatz `.traffic.json`). Die Welt bleibt auch ohne diese Datei spielbar.
+
 ### KI-Abenteurer verwalten
 
 1. Öffne in der Weltverwaltung **KI-Abenteurer → KI-Figur anlegen**.

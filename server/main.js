@@ -10,6 +10,7 @@ import { createSTT } from './stt.js'
 import { releaseInfo, transfers } from './updates.js'
 import { createDirectory, startHeartbeat } from './directory.js'
 import { createPages, resolveOrigin } from './pages.js'
+import { traffic, shortcuts } from './traffic.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -27,6 +28,7 @@ const root = fileURLToPath(new URL('../client/', import.meta.url))
 const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json', import.meta.url))
 fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
 const release = releaseInfo(path.dirname(path.resolve(root)))
+const stats = traffic(file + '.traffic.json')
 const handoff = transfers(file, release.build)
 const index = Buffer.from(
   fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build),
@@ -140,6 +142,15 @@ const app = secure
   : http.createServer()
 app.on('request', async (req, res) => {
   let name = req.url.split('?')[0]
+  if (shortcuts.has(name)) {
+    res.writeHead(302, { Location: '/?utm_medium=social&utm_source=' + shortcuts.get(name), 'Cache-Control': 'no-store' })
+    return res.end()
+  }
+  if (name === '/api/home-play' && req.method === 'POST') {
+    if (req.headers['sec-fetch-site'] === 'same-origin') stats.count('clicks')
+    res.writeHead(204)
+    return res.end()
+  }
   if (name === '/game.webmanifest' && requestLanguage(req) === 'en') {
     const app = JSON.parse(fs.readFileSync(path.join(root, 'game.webmanifest'), 'utf8'))
     return sendBuffer(req, res, 200, mime['.webmanifest'], Buffer.from(JSON.stringify({ ...app, lang:'en' })), {
@@ -211,6 +222,7 @@ app.on('request', async (req, res) => {
     : ['/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
     : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
   if (gamePage || page) {
+    stats.visit(req, gamePage ? 'spielen' : page)
     const lang = requestLanguage(req)
     const body = gamePage ? (lang === 'en' ? englishIndex : index) : pages.render(page, req, lang)
     if (languageQuery(req)) res.setHeader('Set-Cookie', 'ew_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax')
@@ -279,7 +291,7 @@ const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
-const attach = accounts({ file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+const attach = accounts({ stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
@@ -334,6 +346,7 @@ ws.on('connection', (sock, req) => {
   sock.on('error', () => sock.terminate())
 })
 function save() {
+  stats.flush()
   fs.writeFileSync(file + '.tmp', JSON.stringify(game.db), { mode: 0o600 })
   fs.renameSync(file + '.tmp', file)
 }
