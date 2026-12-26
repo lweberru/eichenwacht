@@ -94,18 +94,22 @@ for (const role of ['mcp_player', 'mcp_reader'])
     async function consent() {
       const page = await authorize()
       assert.equal(page.status, 200)
+      assert.equal(page.headers.get('referrer-policy'), 'strict-origin')
       const cookie = page.headers.get('set-cookie').split(';')[0]
       const request = (await page.text()).match(/name="request" value="([^"]+)"/)[1]
-      const approve = (cookie, extended) =>
+      const approve = (cookie, extended, source = origin) =>
         fetch(origin + '/mcp-consent', {
           method: 'POST',
-          headers: { cookie, origin },
+          headers: { cookie, origin: source },
           body: new URLSearchParams({ pair, request, choice: 'allow', extended }),
           redirect: 'manual',
         })
-      assert.equal((await approve('')).status, 403)
+      const validRole = role === 'mcp_reader' ? 'yes' : 'no'
+      assert.equal((await approve('', validRole)).status, 403)
+      for (const source of ['null', 'https://other.example'])
+        assert.equal((await approve(cookie, validRole, source)).status, 403)
       assert.equal((await approve(cookie, role === 'mcp_reader' ? 'no' : 'yes')).status, 403)
-      return approve(cookie, role === 'mcp_reader' ? 'yes' : 'no')
+      return approve(cookie, validRole)
     }
     const redirect = await consent()
     assert.equal(redirect.status, 303)

@@ -103,6 +103,9 @@ export function oauth(path, resource, read) {
         path: '/',
         maxAge: 600000,
       })
+      // no-referrer makes browsers send Origin: null on the consent form POST.
+      // Keep the origin for the CSRF check without forwarding the OAuth query.
+      res.set('Referrer-Policy', 'strict-origin')
       res.type('html').send(`<!doctype html><html lang="de"><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1"><title>Eichenwacht · Zugriff erlauben</title>
         <style>body{background:#102329;color:#f5ebd4;font:17px/1.6 system-ui;max-width:34rem;margin:6vh auto;padding:1.2rem;overflow-wrap:anywhere}
