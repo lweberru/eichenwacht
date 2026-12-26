@@ -1,3 +1,4 @@
+import { avatarFit, platePattern } from './avatarFit.js'
 import { finishes } from './plates.js'
 import * as T from './vendor/three.module.min.js'
 import { skins, hairs, outfits } from './appearance.js'
@@ -201,12 +202,28 @@ vec3 trimGarment(vec3 base, vec3 albedo, vec4 zones) {
 
 // The cloak keeps its item-tier colour. The inner stripe follows the pleated
 // outline in the cloak GLB's own normalized coordinates (-1..1).
-export function cloakBraid(material, accentDye) {
-  material.customProgramCacheKey = () => 'cloak-braid'
+export function cloakBraid(material, accentDye, saddle) {
+  material.customProgramCacheKey = () => saddle ? 'cloak-saddle' : 'cloak-braid'
   material.onBeforeCompile = shader => {
     shader.uniforms.accentDye = accentDye
     shader.vertexShader = 'varying vec3 vTailor;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTailor = position;')
+    if (saddle) {
+      // Bend the lower pleats over the saddle. The shoulder mantle and the
+      // embroidery coordinates stay fixed as the rider mounts or dismounts.
+      shader.uniforms.saddle = saddle
+      shader.vertexShader = 'uniform float saddle;\n' + shader.vertexShader.replace(
+        '#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        float drop = max(0., .34 - position.y);
+        float bend = min(1., drop / .42);
+        float tilt = bend * saddle;
+        objectNormal.yz = mix(objectNormal.yz,
+          mat2(.4, .92, -.92, .4) * objectNormal.yz, tilt);`,
+      ).replace('vTailor = position;', `vTailor = position;
+        float arc = (drop - .21 * bend) * tilt;
+        transformed.y += .61 * arc - .48 * position.z * tilt;
+        transformed.z -= 1.14 * arc + .64 * position.z * tilt;`)
+    }
     shader.fragmentShader = braidShader + shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
       float y = vTailor.y;
@@ -252,13 +269,14 @@ vec3 applyDyes(vec3 albedo, vec4 masks) {
 
 // The face's second UV set points into the body atlas. Blend the mask by
 // the same amount as the artwork so the temples have no sharp colour seam.
-function shade(mesh, profile, uniforms, face, atlas) {
+function shade(mesh, profile, uniforms, face, atlas, fit) {
   const mat = mesh.material
   const portrait = !!(face && mesh.geometry.attributes.uv2 && mesh.geometry.attributes.uv1 && atlas)
   bindMask(mesh.geometry, profile)
   if (portrait) mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
   const shaderKind = portrait ? 'dyes-portrait' : face ? 'dyes-face' : profile.knight ? 'dyes-plate' : 'dyes-body'
   const fitted = !face && !!uniforms.plateDyes
+  if (fitted) platePattern(mesh, fit, tailoring[profile.race][0])
   mat.customProgramCacheKey = () => shaderKind + (profile.race === 1) + (fitted ? '-fitted' : '')
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
@@ -277,24 +295,9 @@ function shade(mesh, profile, uniforms, face, atlas) {
       assign += 'vTailor = position * 0.5 + vec3(0.0, 0.5, 0.0);'
     }
     if (fitted) {
-      vertex += 'uniform vec4 plateDyes[6]; uniform vec4 seams; varying vec4 vPlate;\n'
+      vertex += 'uniform vec4 plateDyes[6]; attribute vec4 plateFit; varying vec4 vPlate;\n'
       declarations += 'varying vec4 vPlate;\n'
-      // The fit is in bind space. Expanding positions (not split normals)
-      // keeps the seams closed through skinning, even on the elbows.
-      assign += `
-        float xFit = abs(vTailor.x);
-        float yFit = vTailor.y;
-        vPlate = vec4(0.0);
-        if (yFit < seams.y && dyeMask.r + dyeMask.g < 0.35) {
-          if (yFit < seams.x - 0.05) {
-            vPlate = yFit < seams.x * 0.44 ? plateDyes[0] : plateDyes[1];
-          } else if (xFit > seams.w * 0.85) {
-            if (yFit > seams.y - 0.134) vPlate = plateDyes[2];
-            else if (yFit > seams.z && yFit < seams.z + 0.15) vPlate = plateDyes[3];
-          } else if (yFit > seams.y - 0.071) vPlate = plateDyes[4];
-          else if (yFit > seams.x + 0.022) vPlate = plateDyes[5];
-        }
-      `
+      assign += 'vPlate = plateFit.w < 0.0 ? vec4(0.0) : plateDyes[int(max(plateFit.w, 0.0))];'
     }
     const source = portrait ? 'bodyAtlas, portrait.xy' : 'map, vMapUv'
     let sample = `vec4 surface = texture2D(${source}); vec4 zones = vDye;`
@@ -321,12 +324,9 @@ function shade(mesh, profile, uniforms, face, atlas) {
     if (fitted) {
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
-        float relief = vPlate.a * 0.008;
-        if (xFit > seams.w * 0.85 && yFit > seams.y - 0.134) {
-          transformed.x += sign(position.x) * relief;
-          transformed.y += relief * 0.64;
-        }
-        transformed.z += position.z * relief * 3.2;
+        float relief = vPlate.a * (0.008 / 127.0);
+        transformed.xy += plateFit.xy * relief;
+        transformed.z += plateFit.z * relief;
       `)
       sample += `
         float edge = abs(fract((vTailor.y - abs(vTailor.x) * 0.36) * 16.0) - 0.5);
@@ -351,7 +351,7 @@ function dye(target, hex, strength) {
   return target.set((hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, strength)
 }
 
-export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4() }, tiers = {}) {
+export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4() }, tiers = {}, fit = avatarFit(key)) {
   const profile = avatarProfile(key)
   const { race, female } = profile
   const uniform = () => ({ value: new T.Vector4() })
@@ -367,7 +367,6 @@ export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4()
   }
   const panels = ['boots', 'legs', 'shoulders', 'bracers', 'gorget', 'armor']
   if (panels.some(slot => tiers[slot] != null)) {
-    uniforms.seams = { value: new T.Vector4(...tailoring[race]) }
     uniforms.plateDyes = { value: panels.map(slot => {
       const t = tiers[slot]
       if (t == null) return new T.Vector4(0, 0, 0, 0)
@@ -375,7 +374,7 @@ export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4()
       return new T.Vector4(ink.r, ink.g, ink.b, t + 1)
     }) }
   }
-  if (body?.material.map) shade(body, profile, uniforms, false)
+  if (body?.material.map) shade(body, profile, uniforms, false, undefined, fit)
   if (face?.material.map) shade(face, profile, uniforms, true, body?.material.map)
   return (skin, hair, cloth, accent) => {
     // Preserve the orc's olive undertone even on warm and pale skin settings.

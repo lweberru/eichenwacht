@@ -108,12 +108,39 @@ Besonders zu prüfen sind zehn unterschiedlich ausgestattete Figuren vor dem Sch
 - [ ] A01 · Prüfkatalog mit allen IDs, Bericht über vorhandene Modelle und Symbole, Referenzmessungen und feste Kamerapositionen erstellen.
 - [ ] A02 · Pilot mit fünf Schwertern, fünf Brustteilen und fünf Armschienen. Je ein Vergleichsbild am selben Körper von vorn, hinten und im Kampf sowie die zugehörigen 15 kleinen Symbole erzeugen.
 - [x] A03 · Einzelansicht mit Drehung, Zoom, Anprobe, Rückkehr und Ladefehlern in beiden Sprachen an Rucksack und Charakter anbinden.
-- [ ] A04 · Verdeckte Flächen, Passform und Austausch am laufenden Skelett auf allen 24 Vorlagen prüfen. Pilot mit Glut, Frost und Sturm auf dem iPad abnehmen.
+- [x] A04 · Gelenkpositionen, Sitz der sichtbaren Ausrüstung und Oberflächen auf allen 24 Vorlagen und den zwölf abgeleiteten Formen geprüft.
+- [ ] A04 · Reittiere und Pilot mit Glut, Frost und Sturm auf dem iPad abnehmen. Wechsel direkt am selben Skelett für alle Teile bleibt ein eigener Ausbau.
 - [ ] A05 · Übrige sechs Waffenfamilien und Schild abschließen. Nahkampf, Fernkampf, Zaubern, Arbeitsgeräte und Waffenwechsel testen.
 - [ ] A06 · Helm, Beinzeug, Stiefel, Schultern, Kragen, Umhang, Ringe und Amulett einschließlich aller acht Siegelringe abschließen. Damit sind 98 Ausrüstungsstücke abgedeckt.
 - [ ] A07 · 63 übrige Gegenstände und 20 Lehrbücher in Serien herstellen. Alle Inventar- und Handelsansichten auf die neuen Symbole umstellen.
 - [ ] A08 · 125 reguläre Runen mit R07/R08 abschließen. Mit R09 die später hinzukommenden IDs ergänzen. Vollständigkeit gegen den dann aktuellen Katalog prüfen.
 - [ ] A09 · Mehrspieler-, Geräte- und Langzeittest, deutsche und englische Anleitung, Homepage mit drehbaren Beispielen, Funktionsstand und Übergabe aktualisieren.
+
+## Passform in 1.3.37 · 26. Dezember 2026
+
+Im [Völkervergleich](https://eichenwacht.klue.de/voelker.html?set=5) ein Set wählen. Die Rolle legt weiterhin das Grundmodell fest. Ritter tragen den Brustpanzer, Magier und Waldläufer behalten Robe und Wams. Helm, Schmuck, Umhang und Schild lassen sich danach einzeln anpassen. Werkzeug, Waffe und Bewegungen können bei gleicher Körperform gewechselt werden. „Zurücksetzen“ stellt die Grundausstattung wieder her.
+
+- `node tools/avatar-fit.mjs` misst die neutralen Oberflächen der 24 ausgelieferten GLB-Dateien sowie die zwölf mit `bodyVariant` abgeleiteten Formen. Die Tabelle in `client/avatarMeasurements.js` enthält Maße in Millimetern vor der Skalierung auf die Volksgröße. Die 3D-Vorschau, das Charakterbild und die Spielwelt verwenden dieselben Werte. Die Körpermodelle werden weiter nach Bedarf geladen.
+- `client/avatarFit.js` berechnet die sechs Rüstungsbereiche einmal je geladener Geometrie aus der Gelenkzuordnung und den Maßen. Vier zusätzliche Bytes je Körperpunkt enthalten Richtung und Stärke der Erhebung sowie den Platz. Die unveränderte Oberfläche unter dem Panzer verhindert eine zweite Schicht an den Gelenken. Das Spiel verwendet weiterhin das vorhandene Skelett und die Qualitätsstufen für entfernte Figuren. Ein Ausrüstungswechsel kann die Figur weiterhin neu aufbauen. Das Modell teilt dann die Geometrien mit der vorigen Instanz.
+- Zu Pferd biegt der Vertex-Shader die unteren Falten des Umhangs über den Sattel. Der Übergang folgt dem Aufsitzen, der Körperform und dem Galopp. Die Stickerei bleibt am Stoff. Figuren zu Fuß verwenden weiterhin den einfacheren Umhang-Shader. Für den Sitz wurde der Auenschecke im Stand und im Galopp geprüft.
+- Am linken Handschuh der Bergzwerg-Magierin verbanden 31 Dreiecke die Hand mit dem Gürtel. Die beiden Öffnungen sind mit 27 Dreiecken getrennt geschlossen. Texturen und Gelenke blieben erhalten. `tests/held_gear.test.js` prüft Schwert- und Bogengriff im Stand, beim Angriff und im Lauf, Abstand des Umhangsaums vom Boden, UV-Nähte, freie Finger, die sechs Bereiche und die gemeinsame Nutzung von Effektgeometrien.
+- `node tools/avatar-check.mjs front` erzeugt eine Tafel mit 24 Figuren. Weitere Ansichten heißen `back`, `bow`, `sprint`, `mounted` und `runes`. Für den Vergleich `bench` im jeweiligen Checkout ausführen. Playwright mit Chromium ist erforderlich. `PLAYWRIGHT_MODULE` darf auf eine vorhandene Installation verweisen.
+
+### Messung in der lokalen Testszene
+
+Zehn Figuren mit Set V in Bewegung, 720 × 360 Pixel, Chromium mit Software-WebGL, keine Spielwelt, Schatten oder Netzwerkverbindung. Nach fünf Aufwärmbildern folgen drei Durchgänge zu je 100 Bildern und zwei Serien mit je 20 neu aufgebauten Figuren. Das Auslesen eines Pixels nach jedem Bild erzwingt die Fertigstellung der Grafikarbeit. Die Zeiten sind keine Prognose für das iPad Air. Die Zähler beziehen sich auf registrierte Geometrien und Texturen im Renderer, nicht auf den gesamten Grafikspeicher.
+
+| Messwert | 1.3.36 | 1.3.37 |
+| --- | ---: | ---: |
+| Median der drei mittleren Bildzeiten | 105,2 ms | 104,1 ms |
+| p95 je Durchgang in ms | 114,8 / 108,7 / 111,6 | 115,2 / 110,8 / 108,6 |
+| p99 je Durchgang in ms | 117,3 / 121,9 / 112,9 | 119,3 / 117,7 / 112,7 |
+| Zeichenaufrufe im letzten Bild der Messreihe | 107 | 107 |
+| Dreiecke im selben Bild | 476.372 | 476.372 |
+| Geometrien vor / nach 20 / nach 40 Wechseln | 100 / 217 / 337 | 43 / 43 / 43 |
+| Texturen / Shaderprogramme | 54 / 12 | 54 / 12 |
+
+Bei den Wechseln wird dieselbe Ausrüstung wieder aufgebaut, damit die Zähler keine neuen Modelle enthalten. Die Zahl der Aufrufe variiert mit der Leuchtphase. Am Ende beider Wechselserien waren es in beiden Versionen 216 Aufrufe und 480.428 Dreiecke. In diesem Versuch bleibt der Median der p95-Werte innerhalb des 3-%-Ziels. Für die Spielwelt sind weiterhin Reittiere, Bosskampf und Schatten auf dem iPad zu messen.
 
 ## Umsetzungsstand 1.3.26
 

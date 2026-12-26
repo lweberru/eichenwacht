@@ -147,3 +147,119 @@ test('A lunge leaves the belt and gloves intact on all 24 rigs', async (t) => {
     }
   }
 })
+
+test('Shipped hand surfaces, cloak seams and fitted panels follow the moving skeleton on every body', async (t) => {
+  localAssets(t)
+  const { avatarDyes } = await import('../client/avatarColors.js')
+  const { avatarFit } = await import('../client/avatarFit.js')
+  const keys = new Set()
+  for (let race = 0; race < 4; race++)
+    for (const gender of [0, 1, 2])
+      for (const style of [{}, { armorTier: 4 }, { poseWeapon: 'magic' }]) {
+        const kit = {
+          ...style,
+          look: { race, gender },
+          accessories: 'helm4,cloak4,ring4,amulet4,legs4,boots4,bracers4,shoulders4,gorget4',
+        }
+        for (const weapon of ['blade', 'archery']) {
+          await preloadAvatar('hero', kit, weapon)
+          const actor = realisticHero('hero', 0, weapon, '', kit)
+          const key = resolveHeroKey('', kit, weapon)
+          const fit = avatarFit(key, gender === 2)
+          keys.add(fit)
+          const left = weapon === 'archery'
+          const hand = actor.getObjectByName(left ? 'hand_l' : 'hand_r')
+          assert.equal(actor.getObjectByName('grip').parent.parent, hand)
+          let body
+          actor.traverse((m) => {
+            if (m.material?.name === 'Material_0' && m.isSkinnedMesh) body = m
+          })
+          const { position, skinIndex } = body.geometry.attributes
+          const fingers = body.skeleton.bones.map(
+            (b) => /hand|index|middle|pinky|ring|thumb/.test(b.name) && b.name.endsWith(left ? '_l' : '_r'),
+          )
+          const glove = []
+          for (let i = 0; i < position.count; i++) if (fingers[skinIndex.getX(i)]) glove.push(i)
+          // A fused thumb and belt used to pull the left glove 14 cm away
+          // from the grip on the female dwarf mage during a bow shot.
+          const cloak = actor.getObjectByName('cloak')
+          assert.equal(cloak.parent.parent.parent.name, 'spine_03')
+          actor.updateMatrixWorld(true)
+          const hem = new T.Box3().setFromObject(cloak, true).min.y / actor.children[0].scale.y
+          assert.ok(hem > fit.height * 0.19 && hem < fit.height * 0.24, key + ' hem ' + hem)
+          if (!left) {
+            // The test loader omits the texture, so attach a dummy atlas to exercise
+            // the production panel selection on the real skin indices.
+            body.material.map = new T.Texture()
+            avatarDyes(body, null, key, undefined, { boots: 0 }, fit)
+            const { plateFit } = body.geometry.attributes
+            const counts = [0, 0, 0, 0, 0, 0]
+            const seams = new Map()
+            let split = 0
+            for (let i = 0; i < position.count; i++) {
+              const slot = plateFit.getW(i)
+              if (slot >= 0) counts[slot]++
+              const id = position.getX(i) + 65536 * position.getY(i) + 4294967296 * position.getZ(i)
+              if (seams.has(id) && seams.get(id) !== slot) split++
+              seams.set(id, slot)
+            }
+            assert.ok(
+              counts.every((n) => n > 60),
+              key + ' panels ' + counts,
+            )
+            assert.equal(split, 0, key + ' split seam')
+            assert.ok(glove.every((i) => plateFit.getW(i) === -1))
+          }
+          actor.motion = { weapon, slot: 0, ms: 1000, began: 0 }
+          for (const [t, move] of [
+            [0, 0],
+            [0.58, 0],
+            [1.2, 1],
+          ]) {
+            actor.animate(t, move, 0, 0, 0, move, 0.8, 1, 0, false, move)
+            actor.updateMatrixWorld(true)
+            const palm = actor.weaponGrip()
+            const box = new T.Box3()
+            const v = new T.Vector3()
+            for (const i of glove)
+              box.expandByPoint(body.getVertexPosition(i, v).applyMatrix4(body.matrixWorld))
+            const error = box.getCenter(v).distanceTo(palm)
+            assert.ok(
+              box.containsPoint(palm) && error < 0.065,
+              key + ' ' + gender + ' ' + weapon + ' palm offset ' + error,
+            )
+          }
+        }
+      }
+  assert.equal(keys.size, 36)
+})
+
+test('Repeated equipment swaps reuse effects and dispose only per-actor materials', async (t) => {
+  localAssets(t)
+  const kit = {
+    armorTier: 4,
+    weaponTier: 4,
+    armorRune: 'ward',
+    weaponRune: 'ember',
+    accessories: 'cloak4,helm4,bracers4',
+    lit: true,
+  }
+  await preloadAvatar('hero', kit, 'blade')
+  let shared
+  for (let i = 0; i < 22; i++) {
+    const actor = realisticHero('hero', 0, 'blade', '', kit)
+    const geometries = []
+    let disposed = 0
+    actor.traverse((m) => {
+      if (!m.isMesh) return
+      geometries.push(m.geometry)
+      if (m.isSkinnedMesh) m.material.addEventListener('dispose', () => disposed++)
+    })
+    if (!shared) shared = geometries
+    assert.equal(geometries.length, shared.length)
+    assert.ok(geometries.every((g, i) => g === shared[i]))
+    actor.disposeAvatar()
+    actor.disposeAvatar()
+    assert.equal(disposed, 2)
+  }
+})

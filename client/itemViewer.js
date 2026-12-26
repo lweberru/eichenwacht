@@ -125,11 +125,12 @@ export function inspectItem(id, owner, previewStone) {
     if (model?.userData.mark) return release(model.userData.mark)
     if (model?.userData.fitting) {
       // The GLB and prop caches own the shared geometries and materials.
+      model.disposeAvatar?.()
       const skeletons = new Set()
       model.traverse((o) => {
         if (o.isSkinnedMesh) {
           skeletons.add(o.skeleton)
-          o.material.dispose()
+          if (!model.disposeAvatar) o.material.dispose()
         }
       })
       for (const skeleton of skeletons) skeleton.dispose()

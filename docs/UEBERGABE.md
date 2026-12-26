@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Passform · 1.3.37
+
+[3D-Ausrüstung](AUSRUESTUNG_3D.md) und [Völkervergleich](https://eichenwacht.klue.de/voelker.html?set=5). Bei geänderten GLB-Vorlagen oder Proportionen die Maße mit `node tools/avatar-fit.mjs` erneuern. Die Prüfung in `npm test` entdeckt veraltete Tabellen. Beim Ersetzen von `hero-dwarf-mage-f.glb` darauf achten, dass der linke Handschuh getrennt bleibt. Den Bogenschuss und den Umhang auf der Rückseite vergleichen. Die Gerätetests auf dem iPad Air stehen aus.
+
 ## Mythische Runen · 1.3.36
 
 [Runenkunst R08–R12](RUNENKUNST.md). `client/mythic.js` hält die acht Rezepte und Wirkungen. `server/fragments.js` verwaltet Fragmente und Fehlversuche je Figur und Boss. `server/mythicCombat.js` steuert die eine zusätzliche Kraft. `server/agentRunes.js` beauftragt die Werkstatt über den gleichen Weg wie menschliche Spieler. Keine neuen Netzwerkbefehle für KI-Aufträge. Die Prüfung umfasst `tests/runeMythic.test.js` und `node tools/martial-pve.mjs --runen`.

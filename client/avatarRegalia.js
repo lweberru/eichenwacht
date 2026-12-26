@@ -14,7 +14,6 @@ const alloy = new T.MeshStandardMaterial({
   vertexColors: true, metalness: 0.46, roughness: 0.37, side: T.DoubleSide,
 })
 const designs = new Map()
-const fittings = new WeakMap()
 
 // Keep the fluting, inlay and rivets in the same mesh. The five designs can
 // share geometry across all bodies, and only the transform varies per head.
@@ -175,95 +174,33 @@ export function regaliaMesh({slot, tier, glow = 0}) {
   return ornament(slot + tier, () => plates(slot, tier))
 }
 
-// The rig exporter stores the A pose in [-1, 1] from sole to crown. Sample
-// it once per shared GLB in thousandths of body height, before animation.
-// The donor finger bones alone can be several centimetres off the glove.
-function measure(model, race) {
-  const skin = []
-  model.traverse((part) => {
-    if (part.isSkinnedMesh) skin.push(part.geometry)
-  })
-  if (!skin.length) return
-  const key = skin[0]
-  if (fittings.has(key)) return fittings.get(key)
-  const dwarf = race === 2
-  const brow = dwarf ? 61 : race === 3 ? 55 : 47
-  const hand = [], chest = []
-  let front = 0, back = 0
-  for (const geometry of skin) {
-    const attr = geometry.getAttribute('position')
-    for (let i = 0; i < attr.count; i++) {
-      const x = attr.getX(i) * 500, y = 500 - attr.getY(i) * 500, z = attr.getZ(i) * 500
-      if (Math.abs(y - brow) < 14 && Math.abs(x) < 33) {
-        front = Math.max(front, z)
-        back = Math.min(back, z)
-      }
-      if (y > 130 && y < 410 && Math.abs(x) < 126) chest.push({ x, y, z })
-      if (x > (dwarf ? 212 : 177) && y > 460 && y < 710) hand.push({ x, y, z })
-    }
-  }
-  const surface = (x, y) => {
-    let z = 0
-    for (const p of chest) {
-      const d = Math.hypot(p.x - x, p.y - y)
-      z = Math.max(z, p.z - 0.8 * Math.max(0, d - 9))
-    }
-    return z
-  }
-  const chain = []
-  const fall = dwarf ? 316 : race === 3 ? 264 : 245
-  const width = dwarf ? 100 : race === 3 ? 85 : 72
-  for (let i = -6; i <= 6; i++) {
-    const u = Math.abs(i / 6), x = width * i / 6
-    const y = fall - (dwarf ? 102 : 80) * u ** 1.32
-    chain.push(vector(x, -y, surface(x, y) + 6))
-  }
-  const left = chain[0], right = chain.at(-1)
-  chain.unshift(vector(-width, left.y - 20, -23), vector(-width, left.y + 9, left.z * 0.6))
-  chain.push(vector(width, right.y + 9, right.z * 0.6), vector(width, right.y - 20, -23))
-  const finger = new T.Box3()
-  const tip = hand.reduce((best, p) => Math.max(best, p.y), 0)
-  for (const p of hand) if (Math.abs(tip - 24 - p.y) < 9) finger.expandByPoint(vector(p.x, -p.y, p.z))
-  const ring = finger.getCenter(vector())
-  ring.x = finger.max.x - 7
-  const runeY = fall + 74
-  const fit = {
-    brow, center: (front + back) / 2, depth: (front - back) / 2 + 10,
-    ring, chain, chains: new Map(), rune: vector(0, -runeY, surface(0, runeY) + 8),
-  }
-  fittings.set(key, fit)
-  return fit
-}
-
-export function attachRegalia({ model, race, female, tiers, relicGlow, bones, joint, attachWorld, inscription, hat, cut, hood }) {
+// Surface anchors are baked in the neutral pose by tools/avatar-fit.mjs.
+export function attachRegalia({ fit, race, tiers, relicGlow, bones, joint, attachWorld, inscription, hat, cut, hood }) {
   if (tiers.helm == null && tiers.amulet == null && tiers.ring == null && !inscription && !hat && !cut) return
-  const fit = measure(model, race)
-  if (!fit) return
-  const unit = (female ? 2.3 : 2.4) / 1000
+  const unit = fit.height / 1000
   function wear(name, bone, item, point, turn = 0) {
-    const offset = point.clone().add(vector(0, 1000, 0)).multiplyScalar(unit).sub(joint(bone))
+    const offset = point.clone().sub(joint(bone))
     item.name = name
     attachWorld(bones.get(bone), item, ...offset.toArray(), 0, turn)
   }
   if (hat || tiers.helm != null) {
     const cap = hat || ornament('helm' + tiers.helm, () => headgear(tiers.helm))
-    cap.scale.set([66, 61, 90, 58][race], fit.brow + 17, fit.depth).multiplyScalar(unit)
+    cap.scale.set(fit.width, fit.brow + 17 * unit, fit.depth)
     cap.castShadow = true
-    wear(hat ? 'headdress' : 'helm', 'head', cap, vector(0, -fit.brow, fit.center))
+    wear(hat ? 'headdress' : 'helm', 'head', cap, vector(0, fit.height - fit.brow, fit.center))
   }
   if ([1, 2, 3].includes(cut) && (cut === 3 || (!hat && tiers.helm == null))) {
-    wear('hairpiece', 'head', hairpiece(cut, fit, unit, race, hood), vector(0, hood && cut === 3 ? -18 : 0, fit.center))
+    wear('hairpiece', 'head', hairpiece(cut, fit, unit, race, hood), vector(0, fit.height - (hood && cut === 3 ? 18 * unit : 0), fit.center))
   }
   if (tiers.amulet != null) {
     const tier = tiers.amulet
     const amulet = ornament('amulet' + tier, () => pendant(tier))
     const size = 14 + tier * 1.45
     amulet.scale.set(size, size * 1.19, size).multiplyScalar(unit)
-    if (!fit.chains.has(tier)) fit.chains.set(tier, craft([[tube(fit.chain, 1.95), trim[tier]]]))
+    if (!fit.chains.has(tier)) fit.chains.set(tier, craft([[tube(fit.chain, 1.95 * unit), trim[tier]]]))
     const chain = new T.Mesh(fit.chains.get(tier), alloy)
-    chain.scale.setScalar(unit)
     wear('chain', 'spine_03', chain, vector(0, 0, 0))
-    wear('amulet', 'spine_03', amulet, fit.chain[8].clone().add(vector(0, -size * 1.35, 3)))
+    wear('amulet', 'spine_03', amulet, fit.chain[8].clone().add(vector(0, -size * 1.35 * unit, 3 * unit)))
   }
   if (tiers.ring != null && Number.isFinite(fit.ring.x)) {
     const ring = ornament('ring' + tiers.ring + ':' + relicGlow, () => signet(tiers.ring, relicGlow))

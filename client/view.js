@@ -306,6 +306,7 @@ export function createView(canvas) {
     m.removeFromParent()
     // Skinning textures belong to one instance, geometry and maps to the template.
     m.disposeFoe?.()
+    m.disposeAvatar?.()
     m.traverse((part) => {
       part.skeleton?.dispose()
       part.disposeTack?.()

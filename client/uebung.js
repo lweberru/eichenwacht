@@ -133,6 +133,10 @@ function choose(index) {
   const show = (next) => {
     if (figure !== next) {
       figure?.disposeFoe?.()
+      if (figure?.disposeAvatar) {
+        figure.disposeAvatar()
+        figure.traverse(part => part.skeleton?.dispose())
+      }
       if (figure) scene.remove(figure)
       figure = next
       scene.add(figure)

@@ -1,3 +1,4 @@
+import { avatarFit } from './avatarFit.js'
 import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
@@ -472,6 +473,14 @@ function hexStr(n) {
   return '#' + (n & 0xffffff).toString(16).padStart(6, '0')
 }
 
+// Geometry is immutable. Opacity, position and animation phase belong to the wearer.
+const scriptPlane = new T.PlaneGeometry(1, 1)
+const sparkCore = new T.OctahedronGeometry(0.048)
+const sparkHalo = new T.TorusGeometry(0.088, 0.009, 6, 16)
+const sparkMote = new T.OctahedronGeometry(0.024)
+const torchShaft = new T.CylinderGeometry(0.018, 0.015, 0.52, 7)
+const torchTip = new T.ConeGeometry(0.06, 0.16, 7)
+
 function runePlate(runeId, w, h) {
   const spec = RUNE_SCRIPTS[runeId] || runeScript(runeItems[runeId])
   if (!spec) return null
@@ -499,7 +508,9 @@ function runePlate(runeId, w, h) {
       }),
     )
   }
-  return new T.Mesh(new T.PlaneGeometry(w, h), runeMatCache.get(runeId))
+  const mesh = new T.Mesh(scriptPlane, runeMatCache.get(runeId))
+  mesh.scale.set(w,h,1)
+  return mesh
 }
 
 function dancingWisp(colorHex) {
@@ -511,13 +522,12 @@ function dancingWisp(colorHex) {
     blending: T.AdditiveBlending,
     depthWrite: false,
   })
-  const core = new T.Mesh(new T.OctahedronGeometry(0.048), mat)
-  const halo = new T.Mesh(new T.TorusGeometry(0.088, 0.009, 6, 16), mat)
+  const core = new T.Mesh(sparkCore, mat)
+  const halo = new T.Mesh(sparkHalo, mat)
   group.add(core, halo)
   const trail = []
-  const moteGeo = new T.OctahedronGeometry(0.024)
   for (let i = 0; i < 4; i++) {
-    const m = new T.Mesh(moteGeo, mat)
+    const m = new T.Mesh(sparkMote, mat)
     group.add(m)
     trail.push(m)
   }
@@ -837,6 +847,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const template = templates.get(heroKey)
   if (!template) return null
 
+  const fit = avatarFit(heroKey, look.gender === 2)
   const root = new T.Group()
   const bodyWrap = new T.Group()
   const model = cloneSkinned(template)
@@ -873,6 +884,13 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const accentHex = parseInt((paletteColors[tint] || '#0f8c94').slice(1), 16)
 
   // Collect bones and compute EXACT root-space X/Y/Z axis vectors in each bone's local space!
+  // The GLB, maps, ornaments and shader geometry outlive any one actor.
+  // Keep the original material references even if concealment replaces them.
+  const owned = new Set()
+  root.disposeAvatar = () => {
+    for (const material of owned) material.dispose()
+    owned.clear()
+  }
   const bones = new Map()
   const rest = new Map()
   const axes = new Map()
@@ -899,6 +917,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       o.receiveShadow = true
       if (o.material) {
         o.material = o.material.clone()
+        owned.add(o.material)
         o.material.side = T.DoubleSide
         if (o.material.name === 'Mat_Face') face = o
         if (o.material.name === 'Material_0') body = o
@@ -907,7 +926,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   })
 
   const accentDye = { value: new T.Vector4() }
-  const dyes = avatarDyes(body, face, heroKey, accentDye, { ...pieceTiers, armor: kit.armorTier })
+  const dyes = avatarDyes(body, face, heroKey, accentDye, { ...pieceTiers, armor: kit.armorTier }, fit)
   // Measure before attaching gear and before applying the first pose.
   const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
   const legs = ['l', 'r'].map((side) =>
@@ -918,17 +937,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
 
-  // Palm centres measured in the bind pose, relative to full model height.
-  // The wrist joint alone leaves the grip floating above short forearms.
-  const [palmX, palmY, palmZ] = [
-    look.gender === 1 ? [0.254, 0.493, 0.061] : [0.25, 0.488, 0.059],
-    [0.206, 0.468, 0.037],
-    [0.24, 0.369, 0.039],
-    [0.237, 0.43, 0.038],
-  ][race]
-  const palm = (left) => new T.Vector3(left ? palmX : -palmX, palmY, palmZ)
-    .multiplyScalar(look.gender === 1 ? 2.3 : 2.4)
-    .sub(joint(left ? 'hand_l' : 'hand_r'))
+  // The gloves can be offset from the rig, even on bodies sharing a skeleton.
+  const palm = left => fit.palm[left ? 1 : 0].clone().sub(joint(left ? 'hand_l' : 'hand_r'))
 
   // World-aligned bone attachment helper (compensates for both rig scale & bone roll!)
   const attachWorld = (bone, obj, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
@@ -1048,6 +1058,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
   // Removable 3D medieval pleated Cloak — STRICTLY ONLY visible when a Cloak is equipped!
   let cloakPivot = null
+  const drape = rider ? { value: 0 } : null
   if (bSpine3 && Object.hasOwn(pieceTiers, 'cloak')) {
     const cloakTpl = templates.get('cloak')
     if (cloakTpl) {
@@ -1058,8 +1069,9 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       cm.traverse((c) => {
         if (c.isMesh && c.material) {
           c.material = c.material.clone()
+          owned.add(c.material)
           c.material.color.setHex(cloakTint)
-          if (c.material.map) cloakBraid(c.material, accentDye)
+          if (c.material.map) cloakBraid(c.material, accentDye, drape)
           c.material.roughness = 0.86
           c.material.metalness = 0.04
           c.material.side = T.DoubleSide
@@ -1067,16 +1079,19 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
           c.receiveShadow = true
         }
       })
-      // Drape cleanly across shoulders & down back without clipping chest!
-      cm.scale.set(0.92, 0.96, 0.72)
-      cm.position.set(0, 0.04, -0.15)
+      // Pivot at the actual shoulder line. The exported hem is 1.433 m
+      // below the pivot, and the mantle extends ~0.17 m behind it.
+      const shoulder = fit.shoulder + .023
+      const anchor = new T.Vector3(0, shoulder, fit.back + .065).sub(joint('spine_03'))
+      cm.name = 'cloak'
+      cm.scale.set(fit.across * 2.38, (shoulder - fit.height * .215) / 1.433, .72)
       cloakPivot.add(cm)
-      attachWorld(bSpine3, cloakPivot, 0, 0.28, -0.02)
+      attachWorld(bSpine3, cloakPivot, ...anchor.toArray())
     }
   }
 
   attachRegalia({
-    model, race, female: look.gender === 1, tiers: pieceTiers,
+    fit, race, tiers: pieceTiers,
     relicGlow, bones, joint, attachWorld,
     hat: kit.hat, cut: look.cut, hood: heroKey === 'ranger',
     inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
@@ -1089,11 +1104,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       const anchor = attachWorld(bones.get(bone), new T.Group(), ...delta.toArray())
       sockets.push(socketEffect(anchor, id, slot, size))
     }
-    for (const side of ['r', 'l']) {
+    for (const [i, side] of ['r', 'l'].entries()) {
       if (kit.bracersRune) bind(kit.bracersRune, 2, 'lowerarm_'+side,
-        joint('hand_'+side).sub(joint('lowerarm_'+side)).multiplyScalar(.62).add(new T.Vector3(0,0,.088)), .25)
+        fit.cuff[i].clone().sub(joint('lowerarm_'+side)), .25)
       if (kit.bootsRune) bind(kit.bootsRune, 3, 'calf_'+side,
-        joint('foot_'+side).sub(joint('calf_'+side)).multiplyScalar(.82).add(new T.Vector3(0,0,.115)), .28)
+        fit.shin[i].clone().sub(joint('calf_'+side)), .28)
     }
     const chest = model.getObjectByName('armorRune'), pendant = model.getObjectByName('amulet')
     bind(kit.armorRune, 1, 'spine_03', chest?.position || new T.Vector3(0,-.1,.22), .51)
@@ -1111,9 +1126,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   let flame = null
   if (kit.lit && bSpine3) {
     const torch = new T.Group()
-    const stick = new T.Mesh(new T.CylinderGeometry(0.018, 0.015, 0.52, 7), makeMat(0x5c361e, { roughness: 0.8 }))
-    flame = new T.Mesh(new T.ConeGeometry(0.06, 0.16, 7), new T.MeshBasicMaterial({ color: 0xffa438 }))
+    const stick = new T.Mesh(torchShaft, makeMat(0x5c361e, { roughness: 0.8 }))
+    flame = new T.Mesh(torchTip, new T.MeshBasicMaterial({ color: 0xffa438 }))
     flame.position.y = 0.31
+    owned.add(stick.material)
+    owned.add(flame.material)
     torch.add(stick, flame)
     attachWorld(bSpine3, torch, 0.24, 0.24, -0.18, 0, 0, -0.35)
   }
@@ -1124,10 +1141,12 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     bodyWisp = null
   if (handWeapon && (kit.weaponTier || 0) >= 4) {
     weaponWisp = dancingWisp((kit.weaponTier || 0) >= 5 ? 0xff8fa8 : 0xffe478)
+    owned.add(weaponWisp.userData.mat)
     handWeapon.add(weaponWisp)
   }
   if (maxWearTier >= 4 && bSpine3) {
     bodyWisp = dancingWisp(maxWearTier >= 5 ? 0xff8fa8 : 0xffe478)
+    owned.add(bodyWisp.userData.mat)
     attachWorld(bSpine3, bodyWisp)
   }
 
@@ -1575,7 +1594,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (cloakPivot) {
       // The shoulders carry the cloak. Its hem trails the stride and eases back on landing.
       const speedBillow = effort * 0.12 + footRun * 0.21 + rideRun * 0.24 + airborne * 0.19
-      cloakPivot.rotation.x = 0.06 + speedBillow + 0.018 * sin(phase - 0.8) * groundStride
+      // A shorter or wider torso leaves a different gap above the cantle.
+      if (drape) drape.value = sit * (race === 2 ? 0.81 : race === 3 ? 0.92 : 1) * (1 - 0.49 * rideRun)
+      const billow = rider ? speedBillow * (1 - 0.82 * sit) : speedBillow
+      cloakPivot.rotation.x = 0.06 + billow + 0.018 * sin(phase - 0.8) * groundStride
       cloakPivot.rotation.y = 0.045 * sin(phase - 0.6) * groundStride
     }
 

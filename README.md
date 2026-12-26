@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.37** · [Ausrüstung an vier Völkern vergleichen](https://eichenwacht.klue.de/voelker.html?set=5). Wähle eine Rolle, ein Körpermodell und ein Set von I bis V. Umhang, Helm und Schmuck kannst du einzeln ändern. Beobachte den Sitz beim Sprint und beim Bogenschuss. Die Vorschau verändert deine Spielfigur nicht.
+
 **Neu in 1.3.36** · [Acht mythische Runen ansehen](https://eichenwacht.klue.de/#runen). Wähle **Mythisch** und wechsle das Ausrüstungsteil. Im Spiel zeigt **Rucksack → Runenwerkstatt → Mythische Rituale** die passenden legendären Runen und deine Fragmente. Taron verkauft Fragmente für Bossmarken. Tharion führt das Ritual in Goldhain aus. Unter **Einstellungen → Anzeige → Runeneffekte** kannst du die Effekte gesondert regeln. Im Adminprofil unter **Test-Runen → Mythisch** lässt sich jede Kraft ohne Verbrauch testen.
 
 **Neu in 1.3.34** · [Alle 25 Runen in 3D vergleichen](https://eichenwacht.klue.de/#runen). Wähle eine Waffe, Brustschutz, Armschienen, Stiefel oder ein Amulett. Pro Platz stehen fünf Runen zur Auswahl. Wähle **Legendär** und tippe auf **Leuchten auslösen**. Die Blutrune pulsiert zum Griff, die Wächterrune zeichnet einen Schild und die Windrune umspielt die Knöchel. Im Spiel bestimmt die Güte der eingesetzten Rune den Effekt. In der 3D-Ansicht wiederholt **Ansicht zurücksetzen** die Animation.

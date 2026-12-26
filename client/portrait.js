@@ -8,6 +8,9 @@ const bodies = new WeakMap()
 export function bodyVariant(source) {
   if (bodies.has(source)) return bodies.get(source)
   const shape = source.clone()
+  // The new proportions need their own surface masks, independent of load order.
+  shape.deleteAttribute('dyeMask')
+  shape.deleteAttribute('plateFit')
   const p = shape.getAttribute('position')
   const band = (value, mid, width) => Math.exp(-(((value - mid) / width) ** 2))
   for (let i = 0; i < p.count; i++) {
@@ -128,8 +131,8 @@ function style(cut, hood) {
 export function hairpiece(cut, fit, unit, race, hood) {
   const mesh = new T.Mesh(style(cut, hood), hairMaterial())
   mesh.castShadow = true
-  const factor = fit.brow / 47
-  mesh.scale.set([1, 0.92, 1.33, 1.05][race], factor, fit.depth / 61).multiplyScalar(unit)
+  const factor = fit.brow / (47 * unit)
+  mesh.scale.set([1, 0.92, 1.33, 1.05][race], factor, fit.depth / (61 * unit)).multiplyScalar(unit)
   return mesh
 }
 

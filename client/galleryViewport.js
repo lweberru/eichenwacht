@@ -12,6 +12,7 @@ export function measure(model) {
 export function release(model) {
   model.removeFromParent()
   model.disposeFoe?.()
+  model.disposeAvatar?.()
   model.traverse((part) => part.skeleton?.dispose())
 }
 

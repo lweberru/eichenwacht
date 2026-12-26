@@ -262,7 +262,7 @@ function release(group) {
   group.disposeTown?.()
   group.removeFromParent()
   if (group.release) return group.release()
-  group.traverse(part => { part.skeleton?.dispose(); part.disposeTack?.() })
+  group.traverse(part => { part.disposeAvatar?.(); part.skeleton?.dispose(); part.disposeTack?.() })
 }
 let current, revision = 0
 async function show() {

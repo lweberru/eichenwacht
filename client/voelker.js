@@ -130,12 +130,22 @@ byId('customize').onclick = () => {
 byId('restore').onclick = () => {
   for (const id of Object.keys(dyes)) byId(id).value = ''
   byId('helm').value = ''
+  byId('suit').value = ''
   byId('jewelry').checked = false
   byId('runes').checked = false
   byId('cloak').checked = false
   explicit = false
   repeat.checked = false
   outfit()
+}
+function suit() {
+  const grade = pick('suit')
+  byId('helm').value = slots.helm[grade] || ''
+  byId('cloak').checked = byId('jewelry').checked = grade !== undefined
+}
+byId('suit').onchange = () => {
+  suit()
+  show()
 }
 async function show(demo = false) {
   const current = ++revision
@@ -147,6 +157,8 @@ async function show(demo = false) {
   const { weapon, work } = selection
   const enchanted = byId('runes').checked
   byId('rune-option').hidden = !!work && role !== 'knight'
+  const grade = pick('suit')
+  const worn = ['legs','boots','bracers','gorget','shoulders']
   const kits = races.map((_, race) => ({
     look: { gender, race, cut: pick('cut') },
     poseWeapon: baseWeapon(),
@@ -154,12 +166,15 @@ async function show(demo = false) {
     weaponRune: enchanted && !work ? (weapon === 'magic' ? 'focus' : 'ember') : undefined,
     shieldRune: enchanted ? 'ward' : undefined,
     armorRune: enchanted ? 'ward' : undefined,
-    armorTier: role === 'knight' ? 0 : undefined,
-    shieldTier: !shield.disabled && shield.checked ? 0 : undefined,
+    armorTier: role === 'knight' ? grade ?? 0 : undefined,
+    weaponTier: work ? undefined : grade,
+    shieldTier: !shield.disabled && shield.checked ? grade ?? 0 : undefined,
     accessories: [
-      byId('cloak').checked && 'cloak',
+      ...worn.map(slot => slots[slot][grade]),
+      byId('cloak').checked && slots.cloak[grade ?? 0],
       byId('helm').value,
-      byId('jewelry').checked && 'ring4,amulet4',
+      byId('jewelry').checked && slots.ring[grade ?? 4],
+      byId('jewelry').checked && slots.amulet[grade ?? 4],
     ].filter(Boolean).join(','),
   }))
   await Promise.all(kits.map((kit) => preloadAvatar(gender === 1 ? 'female' : 'male', kit, weapon)))
@@ -170,6 +185,7 @@ async function show(demo = false) {
     return
   }
   for (const model of models) {
+    model.disposeAvatar()
     model.traverse((part) => part.skeleton?.dispose())
     scene.remove(model)
   }
@@ -217,6 +233,11 @@ repeat.onchange = () => { if (repeat.checked) perform() }
 byId('close').onchange = () => {
   repeat.checked = false
   stopAction()
+}
+const initialSet = new URLSearchParams(location.search).get('set')
+if (/^[1-5]$/.test(initialSet)) {
+  byId('suit').value = String(Number(initialSet)-1)
+  suit()
 }
 outfit()
 

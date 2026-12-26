@@ -181,6 +181,10 @@ function draw(
   rim.position.set(-4, 3, -4)
   scene.add(body, key, rim, new T.HemisphereLight(0xe4efff, 0xcdaca1, 1.9))
   renderer.render(scene, camera)
+  if (realistic) {
+    body.disposeAvatar()
+    body.traverse(part => part.skeleton?.dispose())
+  }
 }
 export const tailorAt = (p) => tailors.find((o) => dist(o, p) <= o.r + 2.3)
 export function wardrobe(p, button, row) {

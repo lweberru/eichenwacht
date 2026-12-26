@@ -1,3 +1,4 @@
+import { avatarFit } from '../client/avatarFit.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -14,7 +15,7 @@ const loader = new GLTFLoader().register((parser) => ({
   },
 }))
 
-async function avatar(name, race, female) {
+async function avatar(name, race) {
   const raw = readFileSync(new URL('../client/art/avatars/hero-' + name + '.glb', import.meta.url))
   const { scene: model } = await loader.parseAsync(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), '')
   const bones = new Map()
@@ -25,7 +26,7 @@ async function avatar(name, race, female) {
     const worn = {}
     const joint = (key) => bones.get(key).getWorldPosition(new T.Vector3())
     attachRegalia({
-      model, race, female, tiers, relicGlow, bones, joint, inscription,
+      fit: avatarFit(name), race, tiers, relicGlow, bones, joint, inscription,
       attachWorld(bone, item, x, y, z) {
         item.position.copy(joint(bone.name)).add(new T.Vector3(x, y, z))
         item.userData.joint = bone.name
@@ -42,7 +43,7 @@ test('Regalia fits all 24 shipped bodies and leaves space for chest runes', asyn
       for (const female of [false, true]) {
         const name = prefix + style + (female ? '-f' : '')
         const height = female ? 2.3 : 2.4
-        const wear = await avatar(name, race, female)
+        const wear = await avatar(name, race)
         const { helm, chain, amulet, ring, armorRune } = wear({ helm: 0, amulet: 4, ring: 1 }, 0, new T.Mesh())
         assert.equal(helm.userData.joint, 'head', name)
         assert.ok(helm.position.y > height * 0.9 && helm.position.y < height, name)
@@ -60,7 +61,7 @@ test('Regalia fits all 24 shipped bodies and leaves space for chest runes', asyn
 })
 
 test('Only worn pieces appear, with distinct designs per tier and relic, reused on re-equip', async () => {
-  const wear = await avatar('knight', 0, false)
+  const wear = await avatar('knight', 0)
   assert.deepEqual(wear({}), {})
   for (const place of ['helm', 'ring', 'amulet']) {
     const designs = new Set()

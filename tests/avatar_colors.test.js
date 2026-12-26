@@ -114,3 +114,21 @@ test('All five preview accents reach the cloak without changing its base colour 
   setDyes()
   assert.equal(applied.w, 0)
 })
+
+test('Only mounted cloaks bend over the saddle and each rider controls their own fold', () => {
+  const versions = [undefined, { value: 0.3 }, { value: 1 }].map(saddle => {
+    const material = new T.MeshStandardMaterial()
+    const shader = {
+      uniforms: {},
+      vertexShader: '#include <beginnormal_vertex>\n#include <begin_vertex>',
+      fragmentShader: '#include <map_fragment>',
+    }
+    cloakBraid(material, { value: new T.Vector4() }, saddle)
+    material.onBeforeCompile(shader)
+    assert.equal(shader.uniforms.saddle, saddle)
+    assert.equal(shader.vertexShader.includes('transformed.z -='), !!saddle)
+    return material.customProgramCacheKey()
+  })
+  assert.notEqual(versions[0], versions[1])
+  assert.equal(versions[1], versions[2])
+})
