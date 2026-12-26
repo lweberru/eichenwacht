@@ -164,6 +164,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.29** aus [baa8204](https://github.com/lweberru/eichenwacht/commit/baa82048c374baf3ada5f14e75a93937b68f45cd) mit Build `f4d92ea770a1…` live. Alle 1.303 Tests bestanden. In einer isolierten Welt führte Tharion in Chromium durch alle fünf Abschnitte und das Runenbuch aktivierte probeweise Winterjäger in epischer Güte. Die Darstellung der Werkstatt wurde mit Chromium und WebKit bei 310 und 400 Pixel Fensterbreite geprüft. Piper erzeugte alle zehn Lehrtexte auf Deutsch und Englisch. Die Abnahme auf einem echten iPad und längere Balancetests sind offen.
+
+Beide Sicherungen bestanden den Prüfsummenvergleich mit dem Server. Die Ladeprobe und der Vergleich der Spielstände vor und nach dem Neustart waren erfolgreich. HTTPS, WebSocket, 13 Clientressourcen, die zwölf Wörter im Handbuch in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Aktive Runen · 1.3.28
+
 Am **26. Dezember 2026** ging **1.3.28** aus [628d7ea](https://github.com/lweberru/eichenwacht/commit/628d7eac5bf5947c1cc3fd035edc6c9498aa5e71) mit Build `5aaed1f9d1f6…` live. Alle 1.291 Tests bestanden. Chromium prüfte das Adminprofil mit zwei kombinierten Test-Runen und bei Tharion das Einsetzen und Entnehmen am Bogen. WebKit prüfte bei Sivra per Touch eine seltene Wahlrune aus Beta 50 samt Einsetzen, 3D-Ansicht und Entnahme am Sternenast. Die Browserprüfungen liefen in isolierten Testwelten. Die Darstellung der Auswahl wurde in beiden Browsern bei 310 und 400 Pixel Fensterbreite geprüft. Die Abnahme auf einem echten iPad steht noch aus.
 
 Die Sicherungen vor und nach dem Neustart wurden jeweils mit der Prüfsumme auf dem Server verglichen. Die Gravurumstellung, das erneute Laden und der Vergleich der Spielstände bestanden. HTTPS, WebSocket, 27 Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.

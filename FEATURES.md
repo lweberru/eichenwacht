@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [Alle zwölf Wörter](docs/RUNENKUNST.md) wirken ab drei passenden angelegten Runen mindestens seltener Güte. Die schwächste legt die Stärke fest. Das Buch merkt sich Entdeckungen pro Figur. Bei mehreren Treffern ist genau ein Wort aktiv. Wechsel außerhalb des Kampfes.
 - Die Figur und die Werkstatt führen zum Runenbuch. Es zeigt passende und fehlende Runen, deren Plätze und die Wirkung. Inschriften, Schriftrollen und Gespräche geben Hinweise. Im Adminprofil sind drei Testgüten für jedes Wort verfügbar. Der Test lässt das echte Buch und Gepäck unverändert.
 - Tharion erklärt in fünf freiwilligen Abschnitten das Sammeln, die Plätze, die Kosten, das Verschmelzen und Winterjäger. Die Einführung lässt sich auf Deutsch und Englisch lesen und anhören. Das letzte Blatt führt zum Buch oder zum Üben mit Leihsteinen.
+- Live mit Build `f4d92ea770a1…`. 1.303 Tests bestanden. Alle zwölf Wörter, das Adminprofil und Tharions fünf zweisprachige Sprechtexte geprüft.
 - Offen bleiben der Vergleich der Rollen in längeren PvE- und PvP-Kämpfen, die Abnahme auf dem iPad sowie eigene 3D-Effekte und mythische Steine.
 
 ## Einsetzen, Entnehmen und Kampfboni · 1.3.28
