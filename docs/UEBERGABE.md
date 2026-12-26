@@ -114,6 +114,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.21** aus [a30a59c](https://github.com/lweberru/eichenwacht/commit/a30a59c976862e21974caf1b267951abd79bf162) mit Build `e7e785a064ca…` live. Alle 1.231 Tests bestanden. In isolierten Welten die Bedienung mit Touch in Chromium und WebKit bei fünf Fenstergrößen geprüft, außerdem Maus und Tastatur in Chromium. Die Bildschirmtastatur am echten iPad und das Verhalten bei Mehrfingergesten im Kampf sind noch offen.
+
+Sicherungen vor und nach dem Neustart per Prüfsumme geprüft und den vorherigen Spielstand isoliert geladen. Der Vergleich der geprüften Spielstandsfelder einschließlich Rollen, Inventar, Fähigkeiten, Favoriten und Karten nach dem Neustart war erfolgreich. Die Dienste, HTTPS, WebSocket, geänderten Clientdateien und die deutschen und englischen Hilfetexte sind geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Lagerfeuer und Minikarte · 1.3.20
+
 Am **25. Dezember 2026** ging **1.3.20** aus [4643825](https://github.com/lweberru/eichenwacht/commit/4643825c5563384647b06e98b1443b7ea9b424f0) mit Build `363f5f8ec193…` live. 1.226 Tests und Handbuchprüfung bestanden. Lagerfeuer, Doppeltipp und Schlafen in Chromium (DE und EN) und WebKit (DE) per Touch geprüft. Das lange Ziel im Sanktum der Sterne war auf 1.280, 1.024 und 690 Pixel Breite vollständig lesbar. Die Karte blieb im Hoch- und Querformat mit gespeicherter Leiste erreichbar. In WebKit wurden Fokus, Sichtbarkeit und Seitenrückkehr simuliert. Der Test auf einem echten iPad Air bleibt offen.
 
 Sicherungen vor und nach dem Neustart per Prüfsumme geprüft und den alten Stand isoliert geladen. Die einzige Inventardifferenz im laufenden Spiel passt vollständig zu den geänderten Zauberabklingzeiten und einem weiteren Lebensstrom bei zwei Heilübungen. Spiel, Webserver und Sicherungstimer aktiv. HTTPS und WebSocket melden denselben Build, Handbuch in beiden Sprachen geprüft, abschließender OpenTofu-Plan ohne Änderungen.

@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] Links stehen Weltereignis und Weltboss als Karten. Farbige Zeilen zeigen Einstieg und Aufträge mit eigener Richtungsangabe. Ein Tipp öffnet die Details. Oben bleiben manuelle Ziele und Reisen.
 - [x] Der transparente Verlauf unter den Aufträgen zeigt farbige Nachrichten. Über Chat bei den Skills öffnet sich die Eingabe mit eigenen Entwürfen für Welt, Region, Team, Gilde und private Adminbefehle. Region reicht 40 Meter und respektiert Räume und Instanzen. Auch vor der Zustellung einer Übersetzung prüft der Server die Empfänger.
 - [x] Tiersteuerung direkt unter dem Porträt, Willenskraft im Kampfblock, kompakte Favoriten für alle drei Kampfschulen. Der Stern öffnet das Buch. Die vollständige Aktionsliste ist auf Touchgeräten in den Einstellungen erreichbar.
+- [x] 1.231 Tests bestanden. In isolierten Testwelten Chat, Tiersteuerung, Willenskraft und Buch per Touch in Chromium und WebKit geprüft. Zusätzlich in Chromium per Maus und Tastatur getestet. Die Live-Prüfung umfasste auch Spielstände, Dienste, HTTPS und WebSocket.
 - [ ] Auf dem physischen iPad das Zusammenspiel von Bildschirmtastatur, Chat, Bewegung und laufendem Kampf prüfen.
 
 ## Lagerfeuer, Auftragsanzeige und Minikarte · 1.3.20
