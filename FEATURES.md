@@ -2,12 +2,13 @@
 
 **Version 1.3.62 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Musikwünsche im Wirtshaus · 1.3.62
+## Musikwünsche im Wirtshaus · 1.3.62 live
 
 - [x] An allen sieben Orten das örtliche Repertoire hören, per Titel oder Nummer wählen und per Sprache oder Schaltfläche bestätigen. Alle fünf Bandmitglieder können antworten.
 - [x] Fünf Gold oder ein Getreide für einen Krug von der Wirtin. Einmalige Bestätigung, keine Abbuchung bei konkurrierenden Wünschen, Abbruch oder schon laufendem Lied.
 - [x] Gemeinsame Liedfolge mit sanftem Wechsel, geschütztem Wunschlied, lokaler Sprachfassung und synchroner Bühnenbewegung.
 - [x] Browserprobe in beiden Sprachen in Lichtfurt mit Touch und eingespeisten Transkripten. Kauf mit beiden Zahlungsmitteln, Abbruch bei allen fünf Bandmitgliedern, Musikwechsel mit echten Audiodateien. Separate Spracherkennung mit synthetischen Stimmen.
+- [x] Alle 1.446 Tests bestanden, Sicherungen und Live-Stand mit Build `5959d040dee7…` geprüft.
 - [ ] Auf dem iPad mit echten Stimmen, Wirtshausmusik und Freihand-Mikrofon testen.
 
 ## Einladungen im Regionschat · 1.3.61

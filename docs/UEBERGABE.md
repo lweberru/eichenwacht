@@ -356,6 +356,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.62** aus [cd60402](https://github.com/lweberru/eichenwacht/commit/cd60402c57f3392d0d96552f5be12c9bc2916aa9) mit Build `5959d040dee7…` live. Alle 1.446 Tests bestanden. In der isolierten Browserprobe mit Touch und eingespeisten Transkripten wurden beide Zahlungswege und der Abbruch bei allen fünf Bandmitgliedern auf Deutsch und Englisch geprüft. Separat geprüft wurden der Musikwechsel mit echten Audiodateien sowie die Spracherkennung mit synthetischen Stimmen. „Ja, spielt los“ und „Nein danke“ wurden zuverlässiger erkannt als die kurzen Formen. Der Test mit echtem iPad-Mikrofon und laufender Musik steht aus.
+
+OpenTofu ersetzte nur Release und Aktivierung. Dienste, Prüfsummen und beide Ladeproben waren in Ordnung. Konten und Karten erhalten. Bei den geprüften Feldern änderten sich nur ein KI-Inventar und die Fertigkeiten einer KI-Figur. HTTPS und WebSocket funktionieren. Die ausgelieferten Dateien für Band, Abspieler und Oberfläche stimmen mit dem Commit überein. Abschlussplan leer.
+
+## Vorherige Veröffentlichung 1.3.61
+
 Am **27. Dezember 2026** ging **1.3.61** aus [0dc3fdf](https://github.com/lweberru/eichenwacht/commit/0dc3fdff3a36f8b60d0eb73d0d69ae2b87f55829) mit Build `d61661ebc742…` live. Die Teamänderungen aus [1.3.60](https://github.com/lweberru/eichenwacht/commit/24c9f287cd16dd7eea0770253b2e1f1df7f4a5e6) gingen im selben Neustart online. Alle 1.440 Tests bestanden. Isolierte Modellprobe mit zwei erfundenen Figuren, natürlicher Anrede, Schweigen, freiwilliger Teilnahme und Ablehnung trotz angebotener Heilung. Touch und simulierte Diktate in Chromium auf Deutsch und Englisch geprüft. Physisches iPad und echte Mikrofonnamen bleiben für den Spieltest offen.
 
 OpenTofu ersetzte nur Release und Aktivierung. Mount, Dienste, Sicherungstimer, Prüfsummen und beide Ladeproben waren in Ordnung. Konten und Karten erhalten. Bei den geprüften Feldern änderten sich nur drei KI-Inventare und die Aufträge einer KI-Figur. HTTPS, WebSocket und die ausgelieferten Chatdateien wurden geprüft. Abschlussplan leer.
