@@ -1,3 +1,4 @@
+import { meetForMusic } from './agentFriends.js'
 import { bridge } from '../client/land.js'
 import { clear, nearby, dist, town } from '../client/world.js'
 import { venues } from '../client/provinces.js'
@@ -67,15 +68,39 @@ export function regroup(g, r, leader, party) {
   return true
 }
 
+export function followToInn(g,r,leader) {
+  const {p}=r.s
+  if (!leader || p===leader || !p.team || leader.team!==p.team || leader.room?.kind!=='inn' ||
+      !g.connected(leader.id) || r.innLeaderAt>g.now || p.karma<0 || p.mount || p.boat ||
+      combatTime(p,g.now) || r.profile.retrieval) return false
+  const inn=inns.find(o=>o.id===leader.room.venue)
+  if (!inn || dist(p,inn)>18) return false
+  r.task='Folgt der Teamleitung ins Wirtshaus'
+  if (approach(g,r,inn,inn.r+1.9)) {
+    g.handle(r.s,{op:'act',key:0,id:inn.id})
+    r.innLeaderAt=g.now+120000
+    if (p.room?.kind==='inn') r.visit={inn,friend:leader.id,leader:leader.id,until:g.now+90000,seatUntil:g.now+5000}
+  }
+  return true
+}
+
 export function tavernBreak(g,r) {
   const {s} = r, {p} = s
   if (p.room?.kind === 'inn') {
     // Includes returning from sleep or a server restart with no active visit.
-    if (!r.visit || r.visit.until <= g.now || p.team || s.invite || g.hunts.boss || g.events.data.active) {
+    const leader=r.visit?.leader && g.online.get(r.visit.leader)?.p
+    const together=leader && p.team && leader.team===p.team && leader.room?.venue===p.room.venue &&
+      g.connected(leader.id)
+    if (!r.visit || r.visit.until <= g.now || ((p.team || r.visit.leader) && !together) || s.invite ||
+        (!together && (g.hunts.boss || g.events.data.active))) {
       g.handle(s,{op:'exit'})
       r.visit = null
       r.task = 'Kehrt auf die Straße zurück'
-    } else if (s.innSeat) r.task = 'Hört der Wirtshausband zu'
+    } else if (s.innSeat) {
+      const guest = g.online.get(r.visit.friend)
+      r.task = guest?.innSeat && guest.p.room?.venue === p.room.venue ?
+        'Hört mit einem Freund der Band zu' : 'Hört der Wirtshausband zu'
+    }
     else if (r.visit.seatUntil <= g.now) {
       r.visit.until = g.now
     } else {
@@ -98,7 +123,10 @@ export function tavernBreak(g,r) {
   if (!r.visit && g.now >= r.restAt && !(r.innAt > g.now)) {
     r.innAt = g.now + 240000
     const inn = inns.find(o => dist(p,o) < 8 + 4*r.profile.traits.social)
-    if (inn) r.visit = {inn,until:g.now+15000}
+    if (inn) {
+      r.visit = {inn,until:g.now+15000}
+      meetForMusic(g,r,inn)
+    }
   }
   if (!r.visit) return false
   if (r.visit.until <= g.now) {

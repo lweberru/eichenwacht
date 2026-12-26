@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.44 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.45 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Freundschaften · 1.3.45
+
+[K08](docs/KI-SPIELER.md). Bekannte KI-Figuren treffen sich im Wirtshaus. Bitte im Team eine befreundete Figur mit „Merle, schreib mir“ um einen privaten Brief beim nächsten Login. Verwende den tatsächlichen Namen. „Merle, keine Post“ widerruft die Bitte.
 
 ## Dungeon-Expeditionen · 1.3.44
 

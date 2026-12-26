@@ -1273,3 +1273,68 @@ test('Zwei ausgeruhte KI-Mitglieder erkunden gemeinsam eine Ebene, ohne eine Fig
   assert.equal(p.seals[floor.x],3)
   assert.equal(other.p.seals[floor.x],3)
 })
+
+test('Ein Brief kommt nur auf ausdrückliche Bitte, privat und genau einmal', async () => {
+  const {experience}=await import('../server/agentBonds.js')
+  const {deliverLetters}=await import('../server/agentFriends.js')
+  const {g,r,p,caller,other,say}=calledParty()
+  experience(g,p,caller.p,'rescue')
+  const letters = s=>s.messages.filter(m=>m.log?.includes('Brief von'))
+  say('Schreib mir')
+  deliverLetters(g,caller.p)
+  assert.equal(letters(caller).length,0)
+  g.now+=1000
+  say('Merle, schreib mir')
+  const saved=JSON.parse(JSON.stringify(g.db))
+  const copy=new Game(saved)
+  const messages=[]
+  copy.login('Stina',m=>messages.push(m))
+  assert.equal(letters({messages}).length,1)
+  g.now+=1000
+  say('Merle, keine Post')
+  deliverLetters(g,caller.p)
+  assert.equal(letters(caller).length,0)
+  g.now+=1000
+  say('Merle Bach, schreib mir')
+  deliverLetters(g,caller.p)
+  deliverLetters(g,caller.p)
+  assert.equal(letters(caller).length,1)
+  assert.equal(letters(other).length,0)
+  assert.ok(!r.profile.bonds[0].letter)
+})
+test('Gemeinsame Wirtshausrast erfordert gegenseitige Bekanntschaft und freie Zeit', async () => {
+  const {meetForMusic}=await import('../server/agentFriends.js')
+  const {experience}=await import('../server/agentBonds.js')
+  const {g,p,r}=setup()
+  g.agents.manage({...profile,name:'Liese'})
+  const id=g.agents.report()[1].id
+  g.agents.manage({action:'agentOn',id})
+  const q=g.agents.active.get(id), inn={x:p.x,z:p.z}
+  r.visit={inn}
+  q.innAt=0
+  experience(g,p,q.s.p,'victory')
+  meetForMusic(g,r,inn)
+  assert.ok(!q.visit)
+  experience(g,q.s.p,p,'victory')
+  meetForMusic(g,r,inn)
+  assert.equal(q.visit.friend,p.id)
+  assert.equal(r.visit.friend,id)
+})
+test('Teammitglied kommt mit in die Gaststube und geht nach der Teamleitung wieder hinaus', async () => {
+  const {venues}=await import('../client/provinces.js')
+  const {streetExit}=await import('../server/visits.js')
+  const {g,r,p,caller,step}=calledParty()
+  const inn=venues.find(o=>o.kind==='inn')
+  const door=streetExit(inn,[],inn)
+  Object.assign(p,door)
+  Object.assign(caller.p,door)
+  g.now+=1000
+  g.handle(caller,{op:'act',key:0,id:inn.id})
+  step()
+  assert.equal(p.room?.venue,inn.id)
+  for(let i=0;i<50 && !r.s.innSeat;i++) g.tick(0.1,g.now+100)
+  assert.ok(r.s.innSeat)
+  g.handle(caller,{op:'exit'})
+  step()
+  assert.ok(!p.room && !r.s.innSeat)
+})

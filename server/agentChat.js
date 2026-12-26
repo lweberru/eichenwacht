@@ -1,3 +1,4 @@
+import { letter } from './agentFriends.js'
 import { greeting } from './agentBonds.js'
 import { parseReply } from './agentReply.js'
 import { maxima } from '../client/progression.js'
@@ -142,6 +143,10 @@ export async function hearChannel(g, sender, channel, text) {
   }
   const name = named && normalize(named.s.p.name)
   const addressed = named ? address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
+  if (channel==='team' && named) {
+    const answer=letter(g,named,sender,addressed,en)
+    if (answer) return reply(named,answer)
+  }
   const order = request(addressed) || request(input)
   if (channel === 'team' && /^(?:bitte )?(?:heil[e]? mich|heilt mich|heal me|please heal me)(?: bitte| please)?$/.test(addressed)) {
     const healer = candidates.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&

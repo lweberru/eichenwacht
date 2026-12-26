@@ -1,7 +1,7 @@
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
-import { regroup, tavernBreak } from './agentDaily.js'
+import { regroup, tavernBreak, followToInn } from './agentDaily.js'
 import { relationship } from './agentBonds.js'
 import { motivation } from './personality.js'
 import { visitSmith } from './agentRunes.js'
@@ -283,6 +283,7 @@ export function decide(controller, r, a) {
   }
   // Inside an instance stay with the expedition instead of picking an overworld job.
   if (underground) return expedition(g,r,underground,party,foes,fight)
+  if (!order && followToInn(g,r,leader)) return
   if (!order && !a.retrieval && (!call || depthAt(party[0] || p)) && joinExpedition(g,r,party)) return
   if (a.retrieval) {
     if (a.retrieval.escort || r.guarded)

@@ -1,3 +1,4 @@
+import { relationship } from './agentBonds.js'
 import { perform } from './performance.js'
 import { hearChannel } from './agentChat.js'
 import { sendChat } from './translation.js'
@@ -264,7 +265,8 @@ export class Guilds {
       )
       // A new invitation from a current teammate uses the normal acceptance checks.
       const agent = invite && game.agents.active.get(target.id)
-      if (agent && p.team && target.team === p.team)
+      if (agent && ((p.team && target.team === p.team) ||
+          relationship(agent.profile,p.id,game.now)?.status==='Freundschaft'))
         game.handle(agent.s, { op: 'guild', action: 'accept', guild: g.id, id: g.requests.at(-1).id })
       return this.refresh(g, [target])
     }

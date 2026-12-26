@@ -1,3 +1,4 @@
+import { deliverLetters } from './agentFriends.js'
 import { experience } from './agentBonds.js'
 import { mythDefense, mythTick, mythBlow, mythStrike } from './mythicCombat.js'
 import { buyFragment } from './fragments.js'
@@ -567,6 +568,7 @@ export class Game {
     if (p.boat) this.boats.rejoin(p)
     this.watch.release(s)
     this.guilds.remind(p)
+    deliverLetters(this,p)
     if (!this.guiding(p)) {
       if (this.events.data.active) this.events.announce('join', send)
       if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
