@@ -3,7 +3,7 @@ import { planGoal, goalSummary } from './agentGoals.js'
 import { bondReport } from './agentBonds.js'
 import { randomUUID, randomInt } from 'node:crypto'
 import { profiles, storyLimit, ethics } from '../client/agents.js'
-import { catalog } from '../client/progression.js'
+import { catalog, weapons } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
 import { address, overhear, situation } from './agentSocial.js'
@@ -39,10 +39,14 @@ export class Autonomy {
         r = this.active.get(p.id)
       const { lessons, retrieval, bonds, wins, ...profile } = a
       const style = disposition(a)
+      const weapon = weapons[p.weapon]?.group
+      const role = weapon === 'magic' ? (p.book?.includes('heal') ? 'Magie und Heilung' : 'Magie') :
+        weapon === 'ranged' ? 'Fernkampf' : 'Nahkampf'
+      const context = r ? [role,r.reason].filter(Boolean).join(' · ') + ' · ' : ''
       return {
         ...profile,
         relationships: bondReport(g, a),
-        behavior: (outlaw(a,p) ? outlaw(a,p) + ' · ' : '') + (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
+        behavior: context + (outlaw(a,p) ? outlaw(a,p) + ' · ' : '') + (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
           Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
         lastDefeat: lastLesson(a, g.now),
         id: p.id,

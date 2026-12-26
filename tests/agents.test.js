@@ -1447,3 +1447,27 @@ test('K10 Vorräte, Handwerk und Grenzen für Angebote am Markt',()=>{
   g.now+=120001
   assert.equal(sellSurplus(g,r),false)
 })
+
+test('K11 Verwaltung erklärt Ausrüstungsbedarf ohne gespeicherte Diagnose',()=>{
+  const {g,r,p,step}=setup()
+  r.supplyAt=g.now
+  step()
+  const view=g.agents.report()[0]
+  assert.match(view.behavior,/Eigener Ausrüstungsbedarf/)
+  assert.match(view.behavior,/Nahkampf|Fernkampf|Magie/)
+  assert.ok(!JSON.stringify(g.db.agents).includes('Eigener Ausrüstungsbedarf'))
+  g.agents.manage({action:'agentOff',id:p.id})
+  assert.doesNotMatch(g.agents.report()[0].behavior,/Eigener Ausrüstungsbedarf/)
+})
+test('K11 Freier Sammler bringt echten Überschuss zum Markt und behält Vorräte',()=>{
+  const {g,p,r}=setup()
+  const {x,z}=markets[0]
+  Object.assign(p,{x:x+6,z})
+  r.profile.since=g.now-61000
+  r.profile.weights.wood=5
+  p.bag.wood=20
+  for (let i=0;i<180&&!g.db.offers.length;i++) g.tick(.05,g.now+50)
+  assert.equal(g.db.offers[0]?.item,'wood')
+  assert.equal(p.bag.wood,19)
+  assert.ok(dist(p,markets[0])<3.8)
+})

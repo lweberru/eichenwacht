@@ -25,10 +25,9 @@ function reserve(p,project,item) {
   return n + (item==='potion' || item==='bread' ? 2 : 5)
 }
 
-export function sellSurplus(g,r) {
+export function sellSurplus(g,r,preview=false) {
   const {p}=r.s, a=r.profile
-  if (r.marketAt>g.now || !markets.some(m=>dist(m,p)<=3.5)) return false
-  r.marketAt=g.now+120000
+  if (r.marketAt>g.now || (!preview && !markets.some(m=>dist(m,p)<=3.5))) return false
   const offers=g.db.offers
   if (offers.filter(o=>o.owner===p.id).length>=2) return false
   const project=r.project || nextProject(p,a)
@@ -42,6 +41,9 @@ export function sellSurplus(g,r) {
     if (free(item)<=0) {
       const recipe=recipes[item]
       if (!recipe || !Object.entries(recipe.cost).every(([k,n])=>free(k)>=n)) continue
+      if (preview) return true
+      r.marketAt=g.now+120000
+      r.reason='Handwerk mit freien Zutaten'
       r.task='Fertigt '+names[item]+' für den Markt'
       g.handle(r.s,{op:'craft',item})
       return true
@@ -49,6 +51,9 @@ export function sellSurplus(g,r) {
     const gold=Math.round(price[item]*(0.8+0.04*a.traits.greed-0.08*listed.length))
     // Give cheaper human stock a chance to clear first.
     if (listed.some(o=>o.gold<=gold)) continue
+    if (preview) return true
+    r.marketAt=g.now+120000
+    r.reason='Überschuss nach Abzug der Vorräte'
     r.task='Bietet '+names[item]+' für '+gold+' Gold an'
     g.handle(r.s,{op:'offer',item,gold})
     return true

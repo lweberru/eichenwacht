@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.47 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.48 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## KI-Verhalten nachvollziehen · 1.3.48
+
+[K11](docs/KI-SPIELER.md). Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** siehst du die aktuelle Aufgabe, die Bewaffnung als Kampfrolle und je nach Situation den Grund für die Entscheidung. Freie Abenteurer bringen Überschüsse auch gezielt zum nahen Markt. 1.374 Tests bestanden.
 
 ## Berufe und Spielerhandel · 1.3.47
 
@@ -728,7 +732,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 - [ ] Neue Teamsuche auf langen Wegen zu Weltbossen mit menschlicher Teamleitung erproben. Begrüßungen in belebten Orten und Materialverbrauch bei langen Einsätzen beobachten.
 
 - [ ] Seltenen Browserzoom unter echter iPadOS-Web-App mit mehreren Fingern im Kampf und nach App-Wechsel über längere Zeit prüfen.
-- [ ] Auswirkungen dauerhaft aktiver KI-Figuren auf Rohstoffvorräte, Handel, PvP und Serverlast messen. Wegfindung für größere Umwege, Berufsrezepte und Gruppenverhalten ausbauen.
+- [ ] [KI-Abenteurer](docs/KI-SPIELER.md) im gemischten Team am Torbrecher und bei Dungeon-Rückwegen erproben. PvP-Schutz, Marktbestände und Serverlast über mehrere Tage beobachten. Bedienung und Bildzeiten auf dem iPad prüfen.
 - [ ] Ausbeute und Karma auf Höfen mit mehreren gleichzeitigen Spielern abstimmen.
 
 - [ ] Hände bei wechselnden Abständen zu Öfen, Feuerstellen und Tieren genauer am jeweiligen Objekt ausrichten. Überdeckungen mit großen Schulterteilen und langen Umhängen auf physischen Tablets prüfen.
@@ -1067,6 +1071,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.38 bis 1.3.48** vom 26. Dezember 2026 erweitern die [KI-Abenteurer](docs/KI-SPIELER.md) um Charakterzüge, persönliche Beziehungen, Absprachen, Gruppenreisen, Berufe und eine Diagnose in der Verwaltung.
 
 - **0.38.3** vom 20. Dezember 2026 gibt KI-Charakteren eigene deutsche TTS-Stimmen, lässt sie lokalen Chat in 12 m Nähe direkt aufgreifen und frei über Bitten entscheiden, führt optionale Spracheingabe (STT) mit direkter Ausführung erkannter Zauber und Fähigkeiten ein und halbiert Anzahl und Größe der animierten Fische.
 

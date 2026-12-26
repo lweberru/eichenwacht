@@ -85,11 +85,17 @@ export function decide(controller, r, a) {
   }
   const underground = depthAt(p)
   const order = mission(g, r)
+  // Transient admin diagnosis only. Never copy a chat message or a target name.
+  r.reason = ''
   if (p.death) {
+    r.reason = 'Niederlage'
     if (reviveAgent(g, r, a)) finish()
     return
   }
-  if (p.room?.kind === 'inn' && !p.jail && !p.trip) return tavernBreak(g,r)
+  if (p.room?.kind === 'inn' && !p.jail && !p.trip) {
+    r.reason = 'Wirtshausbesuch'
+    return tavernBreak(g,r)
+  }
   if (p.jail || p.trip || p.room) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
@@ -105,6 +111,7 @@ export function decide(controller, r, a) {
         halt(g, r)
         r.restUntil = r.detour = 0
         r.escape = r.stroke = null
+        r.reason = 'Teamportal in Reichweite'
         r.task = 'Durch das Teamportal gereist'
       }
     }
@@ -119,6 +126,7 @@ export function decide(controller, r, a) {
   const swimmerThreat = () =>
     distance(p, g.mobs, (m) => m.hp > 0 && dist(p, m) < 18 && (m.target === p.id || species[m.type]?.aquatic))
   if (inWater) {
+    r.reason = 'Wasserquerung'
     const enemy = swimmerThreat()
     if (p.hp < maxima(p).hp * r.style.drink && p.bag.potion && !(p.cooldowns?.potion > now) && !(s.next > now)) act(8)
     if (
@@ -142,12 +150,13 @@ export function decide(controller, r, a) {
       if (p.stunnedUntil > now) return
     }
   }
-  if (evade(g, r) || s.art) return
+  if (evade(g, r)) { r.reason = 'Gefahrenfläche'; return }
+  if (s.art) { r.reason = 'Laufende Kampfkunst'; return }
   if (s.invite) send('team', { action: 'accept', id: s.invite.id })
   if (s.taming) return halt(g, r)
   if (r.detour > now) return
-  if (now < s.next) return
-  if (p.karma < 0 && avoidWatch(g, r)) return
+  if (now < s.next) { r.reason = 'Aktionspause'; return }
+  if (p.karma < 0 && avoidWatch(g, r)) { r.reason = 'Stadtwache in der Nähe'; return }
   if (r.blocked.size > 0) for (const [id, t] of r.blocked) if (t <= now) r.blocked.delete(id)
   r.onMission = false
   const full = maxima(p)
@@ -212,11 +221,13 @@ export function decide(controller, r, a) {
     }
   }
   if (p.hp < full.hp * r.style.drink) {
+    r.reason = 'Leben unter persönlicher Heilgrenze'
     if (p.bag.potion && !(p.cooldowns?.potion > now)) {
       act(8)
       return
     }
     if (food && (!g.martial || !threat && !combatTime(p, now))) return send('eat', { item: food })
+    r.reason = ''
   }
   if (s.bond?.trust?.until > now) {
     const token = s.bond.trust.token
@@ -257,6 +268,8 @@ export function decide(controller, r, a) {
     else act(1, m, Math.random() < 0.28 ? maneuver(p, now) : undefined)
   }
   if (threat) {
+    r.reason = threat === r.rival?.player ? 'Überfall' :
+      threat === r.revenge?.player || threat.target === p.id ? 'Selbstverteidigung' : 'Team in Gefahr'
     r.restUntil = 0
     callForAid(g,r,party)
     r.afterFight = now + 25000
@@ -275,17 +288,22 @@ export function decide(controller, r, a) {
   }
   if (p.sp < 10 && food) return send('eat', { item: food })
   if (p.sp < 8) {
+    r.reason = 'Ausdauer unter 8'
     r.task = 'Holt Luft'
     return halt(g, r)
   }
   // Inside an instance stay with the expedition instead of picking an overworld job.
-  if (underground) return expedition(g,r,underground,party,foes,fight)
+  if (underground) {
+    r.reason = 'Dungeon-Expedition'
+    return expedition(g,r,underground,party,foes,fight)
+  }
+  r.reason = order ? 'Teamabsprache' : call ? 'Öffentlicher Ruf' : ''
   if (!order && followToInn(g,r,leader)) return
   if (!order && !a.retrieval && (!call || depthAt(party[0] || p)) && joinExpedition(g,r,party)) return
   if (a.retrieval) {
     if (a.retrieval.escort || r.guarded)
       recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
-    if (retrieve(g, r, a, r.escorted)) return
+    if (retrieve(g, r, a, r.escorted)) { r.reason = 'Gepäck nach Niederlage'; return }
   }
   if (order && (order.place || r.mission.kind === 'wait')) {
     r.onMission = true
@@ -300,6 +318,7 @@ export function decide(controller, r, a) {
   if (!order) recruit(controller, r, call, party)
   // A teammate's map position stays known behind a hill during a detour.
   const following = nearbyPlayer(g, p, leader, order ? Infinity : 1000, false)
+  if (following && !order) r.reason = 'Gemeinsamer Weg mit der Teamleitung'
   if (order && !following) return halt(g, r)
   if (following) {
     if (order?.call && dist(p, leader) > 14 && dist(leader, call.goal) >= 25 &&
@@ -417,8 +436,25 @@ export function decide(controller, r, a) {
     r.task = 'Bleibt bei der Teamleitung'
     return halt(g, r)
   }
-  if (!p.team && !call && !order && !r.guided && now >= a.since + 60000 &&
-      r.intent !== 'trade' && sellSurplus(g,r)) return halt(g,r)
+  // A short trip on a free turn. Never interrupt a specific request, the
+  // party or a model instruction. Re-evaluate the stock and market on arrival.
+  if (!p.team && !order && !r.guided && !a.retrieval && !r.companion &&
+      now >= a.since + 60000 && !(r.marketAt > now) && r.intent !== 'trade') {
+    if (!(r.checkMarket > now) && !r.marketTrip) {
+      r.checkMarket = now + 30000
+      const shop = distance(p, markets, unblocked)
+      if (shop && dist(p,shop)<85 && sellSurplus(g,r,true))
+        r.marketTrip = { shop, until:now+30000 }
+    }
+    if (r.marketTrip?.until > now && unblocked(r.marketTrip.shop)) {
+      r.reason = 'Überschuss für den Markt'
+      r.task = 'Auf dem Weg zum Markt'
+      if (!approach(g,r,r.marketTrip.shop,3.5)) return
+      r.marketTrip = null
+      if (sellSurplus(g,r)) return
+    }
+    r.marketTrip = null
+  }
   if (!call && !order && !r.guided && visitSmith(g, r, unblocked)) return
   if (g.martial && !call && !r.guided && study(g, r, unblocked)) return
   const quest = p.quests?.[0]
@@ -445,6 +481,9 @@ export function decide(controller, r, a) {
     r.shore = null
   }
   const intent = r.intent
+  r.reason = r.guided ? 'Modellvorschlag' : intent === 'prepare' ? 'Eigener Ausrüstungsbedarf' :
+    r.attempt === intent ? 'Persönliches Vorhaben' : intent === 'quest' ? 'Auftragsrunde' :
+    'Neigung ' + (a.weights[intent] || 0) + '/5'
   r.task =
     intent === 'prepare'
       ? 'Bereitet Ausrüstung vor'

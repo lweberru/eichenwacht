@@ -21,12 +21,12 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - [x] **K07 Expeditionen.** Gruppe zusammenstellen, Vorräte prüfen, Portal, Wegfindung, Siegel, Ebenenwechsel, Boss, Bergung und Rückkehr. Erst mit menschlicher Leitung, danach eigenständige Expeditionen. Instanzgrenzen und verschlossene Tore prüfen.
 - [x] **K08 Sozialleben.** Wiederkehrende Freundesgruppen, gemeinsame Wirtshausbesuche, Gilden, Einladungen und Post mit Zustimmung und Ruhezeiten. Nur erlebte oder öffentliche Ereignisse erzählen. Keine Endlosschleifen zwischen KI-Figuren.
 - [x] **K09 Geächtete.** Wegelagerer, Opportunisten, Rivalenjäger, Banditen, Einzelgänger und reumütige Spieler. Flucht, Wachen, Gegenhilfe, Sühne und Schutz vor wiederholten Überfällen auch nach Wiederbelebung prüfen. Kein Zugriff auf verborgene Ziele.
-- [ ] **K10 Berufe und Wirtschaft.** Spezialisierung, Marktpreise, Herstellung und Aufträge mit echten Beständen. Angebotsgrenzen gegen Marktflutung, keine abgesprochenen Scheingeschäfte. Gold, Vorräte und Rohstoffe in einer längeren Simulation vergleichen.
-- [ ] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, später Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
+- [x] **K10 Berufe und Wirtschaft.** Spezialisierung, Marktpreise, Herstellung und Aufträge mit echten Beständen. Angebotsgrenzen gegen Marktflutung, keine abgesprochenen Scheingeschäfte. Gold, Vorräte und Rohstoffe in einer längeren Simulation vergleichen.
+- [ ] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
 
 ## Einstieg in den Code
 
-`server/autonomy.js` verwaltet Zeitpläne und Profile, `client/agents.js` die Verwaltung. `server/decisions.js` priorisiert Notsituationen, Gruppen und freie Ziele. `agentSocial.js` und `agentChat.js` behandeln Dialog und Kanäle. `agentMartial.js`, `agentEvasion.js`, `agentDefeat.js`, `agentGear.js` und `agentRunes.js` enthalten die jeweiligen Spielaktionen. Für Tests isolierte Welten in `tests/agents.test.js` verwenden.
+`server/autonomy.js` verwaltet Zeitpläne und Profile, `client/agents.js` die Verwaltung. `server/decisions.js` priorisiert Notsituationen, Gruppen und freie Ziele. `agentSocial.js` und `agentChat.js` behandeln Dialog und Kanäle. `agentMartial.js`, `agentEvasion.js`, `agentDefeat.js`, `agentGear.js` und `agentRunes.js` enthalten die jeweiligen Spielaktionen. Die neuen Fachmodule sind nach Aufgaben getrennt. Persönlichkeit und Ziele in `personality.js` und `agentGoals.js`, Beziehungen und Briefe in `agentBonds.js` und `agentFriends.js`, Alltag und Markt in `agentDaily.js` und `agentMarket.js`, Taktik, Überfälle und Expeditionen in `agentTactics.js`, `agentOutlaws.js` und `agentDepths.js`. Für Tests isolierte Welten in `tests/agents.test.js` verwenden.
 
 ## Prüfstand
 
@@ -87,3 +87,24 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - **Probe** Ein menschlicher Verkäufer bietet Holz für vier Gold an. Eine KI am Markt braucht für ihren Bogen noch ein Holz. Das Gold wechselt den Besitzer und das Holz verschwindet bei der Herstellung. Weitere Tests prüfen Vorräte, den Heiltrank und die Angebotsgrenzen.
 - **Regeln** Holz, Erz, Fisch, Kräuter, Brot und Heiltränke. Hohe Neigungen bestimmen die Auswahl. Abzug für geplante Ausrüstung, laufende Aufträge und Eigenbedarf. Tränke und Brot werden mit echten Zutaten hergestellt. Angebote hängen von Persönlichkeit und Konkurrenz ab. Höchstens zwei je Figur, eines pro Ware, keine zusätzliche KI-Offerte ab drei vorhandenen Angeboten derselben Ware. Eine Marktaktion für den Verkauf alle zwei Minuten. Kein Ankauf bei anderen KI-Figuren, Team oder Gilde. Nur fehlende Zutaten bis zum Ladenpreis.
 - **Prüfung** 1.372 Tests bestanden. Die erste Zehn-Minuten-Probe mit zwölf Startfiguren ergab keine Angebote aus zufälligen Marktbesuchen. K11 prüft deshalb auch gezielte Wege zum Markt. Die bisherigen NPC-Aufträge bleiben die Grundlage der Produktion. Es gibt keine automatische Bestellung auf Kosten eines Menschen.
+
+### K11 · 1.3.48
+
+- **Probe** Als Admin unter **Welt verwalten → KI-Abenteurer → Aktualisieren** zwei verschieden ausgerüstete Figuren vergleichen. Aufgabe, Waffenrolle, Gründe wie Selbstverteidigung oder Teambitte, Vorhaben und Beziehungen werden gemeinsam angezeigt. Kurze Aktionspausen können das Ergebnis der Momentaufnahme sein. Die Gründe bleiben im Arbeitsspeicher. Es wird kein Verlauf der Gespräche aufgezeichnet.
+- **Markt** Freie Figuren mit Überschuss können nach der ersten Minute einen sicheren Markt in weniger als 85 Metern Entfernung ansteuern. Die Suche läuft höchstens alle 30 Sekunden, der Versuch dauert höchstens 30 Sekunden. Bei Ankunft gelten die aktuellen Preise, Angebote und Vorräte. Im gezielten Test brachte ein Sammler ein Holz zum Stand und behielt 19.
+- **Lastprobe** `node tools/ki-probe.mjs` misst nur die KI-Steuerung. `--welt` simuliert zehn Minuten mit Monstern, Bewegung, Quests und Kampf. `--ausfall` lässt einen lokalen Ersatz für den Planer immer scheitern. Keine Live-Daten, externen Modellaufrufe, menschlichen Clients oder Bildmessungen. Die Welt ist zufällig, die Werte sind Stichproben.
+- **Mit simuliertem Ausfall** Zwölf KI-Figuren, 841 Monster zu Beginn, 51 fehlgeschlagene Planungen. Bei 12.000 Takten lag der Median bei 1,17 ms, P95 bei 3,44 ms und das Maximum bei 23,71 ms. Profile von 10.958 auf 17.966 Byte. Rucksäcke zusammen zu Beginn und am Ende in Stück bzw. Gold.
+
+| Gold | Erz | Holz | Fisch | Kräuter | Heiltränke | Brot | Angebote |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 120 → 2.757 | 0 → 19 | 0 → 55 | 0 → 37 | 24 → 37 | 12 → 7 | 12 → 7 | 0 → 1 |
+
+- **Ohne Planer** Gleiche Dauer und Besetzung in einer zweiten Welt. Median 1,08 ms, P95 3,24 ms, Maximum 24,40 ms. Profile von 10.958 auf 20.160 Byte. Zusammen 2.537 Gold und kein Angebot nach zehn Minuten. Wenige oder ausbleibende Angebote bei frischen Figuren sind möglich. Aufträge, Kampf und Eigenbedarf haben Vorrang. Die Goldsumme enthält auch reguläre Belohnungen. Die beiden Stichproben erlauben keine Aussage zur Ursache der Unterschiede oder zur langfristigen Inflation.
+- **Prüfung** 1.374 Tests bestanden. In beiden Lastproben blieb jeder der jeweils 12.000 simulierten Takte unter 50 ms.
+
+## Offene Praxisprüfungen und mögliche Erweiterungen
+
+- [ ] Auf dem iPad im Team Warteauftrag und Abbruch, Wirtshausbesuch, Heilung und anschließenden Brief prüfen. In der Verwaltung zwei verschiedene Persönlichkeiten vergleichen.
+- [ ] Torbrecher mit gemischter Vierergruppe spielen. Bei einem PvP-Überfall Schonzeit nach Wiederbelebung und Sichtschutz prüfen. Bei Dungeon-Rückwegen auf Nachzügler achten.
+- [ ] Marktbestand, Gold und Serverlast über mehrere Tage mit echten Spielern beobachten. Bei dauerhaft zu wenigen Angeboten zuerst Wege, Vorräte und reale Nachfrage prüfen.
+- [ ] Als mögliche Erweiterung weitere persönliche Vorhaben für Runenwörter und Weltbosse ausarbeiten. Hausbau und Gildengründung bleiben für KI gesperrt.

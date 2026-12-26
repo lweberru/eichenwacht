@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.48** · Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** siehst du die aktuelle Aufgabe, die Bewaffnung als Kampfrolle und je nach Situation den Grund für die Entscheidung. Freie Abenteurer bringen Überschüsse auch gezielt zum nahen Markt.
+
 **Neu in 1.3.47** · KI-Figuren können am Markt überschüssige Waren aus ihrem Beruf anbieten und fehlende Zutaten für die eigene Herstellung von Menschen kaufen. Jede Figur bezahlt mit ihrem eigenen Gold.
 
 **Neu in 1.3.46** · Je nach Persönlichkeit wählen Geächtete ihre Ziele unterschiedlich. Nach einer Wiederbelebung meiden sie dich zwei Minuten. Gute KI-Gefährten helfen gegen einen beobachteten Überfall durch eine rote KI.
@@ -1223,6 +1225,12 @@ Bis zu zwölf Zeitpläne können gleichzeitig aktiv sein. Die Figuren tragen die
 Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Teamleitung schon bei leichteren Verletzungen. **Böse Figuren dürfen selbst angreifen** und fremdes Eigentum stehlen. Für Angriffe auf Spieler muss PvP aktiv sein. Beide Seiten müssen sich außerhalb von Schutzzonen befinden. Team- und Gildenschutz gelten weiterhin. Eine KI sucht sich keine abgemeldeten Figuren als Opfer. Nach einem begonnenen Überfall bleibt das Ziel zehn Minuten vor neuen KI-Überfällen geschützt, auch über eine Abmeldung oder einen Neustart hinweg.
 
 ### Mit KI-Abenteurern unterwegs
+
+**Vertrauen und Absprachen.** Gemeinsam gewonnene Kämpfe und wirksame Heilung prägen die Beziehung. Probiere im Team „Bereit?“, „Warte hier 2 Minuten“, „Treffpunkt hier“, „Folge mir“ oder „Heile mich bitte“. Ein Name vor der Bitte spricht die einzelne Figur an. „Abbrechen“ hebt eine Absprache auf. Nach positiven Erlebnissen kannst du mit „Merle, schreib mir“ einmalig einen privaten Brief beim nächsten Login innerhalb von 24 Stunden erbitten. „Merle, keine Post“ widerruft die Bitte. Ersetze Merle durch den Namen deines Gegenübers.
+
+**Dungeon.** Geht gemeinsam zum Eingang. Halte an einem Siegel, bevor du nach Freischaltung absteigst. Verliert die Gruppe den Anschluss, kann sie umkehren.
+
+**Markt.** Abenteurer kaufen fehlende Zutaten bis zum Ladenpreis von Menschen außerhalb des eigenen Teams und der Gilde. Sie bieten überschüssige Rohstoffe oder selbst hergestellte Waren an. Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** können Admins Vorhaben, Beziehungen und Entscheidungsgründe prüfen.
 
 **Am Wasser.** KI-Figuren suchen einen Weg um Seen. Schwimmst du als Teamleitung hinaus, kann eine Begleitfigur am Ufer warten. Bei kurzen Querungen schwimmt sie weiter. Greift ein Seemonster im Wasser an, hat der Weg an Land Vorrang. Auch ein Heiltrank garantiert dabei kein Überleben.
 
