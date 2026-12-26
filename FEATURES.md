@@ -2,12 +2,13 @@
 
 **Version 1.3.63 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Gespräche mit der Band · 1.3.63
+## Gespräche mit der Band · 1.3.63 live
 
 - [x] Freie Gespräche per Text oder Sprache mit allen fünf Musikern. Jede Rolle hat eigene Vorlieben, die letzten vier Gesprächsrunden bleiben vorübergehend in der Sitzung.
 - [x] Alle 28 Titel können als Gastlied angeboten werden. Regulärer Preis, Gegenangebot und Freirunde werden erst nach ausdrücklicher Bestätigung wirksam.
 - [x] Eine vereinbarte Gesangssprache gilt für alle im Raum für genau ein Lied, anschließend kehren Ortsprogramm und persönliche Sprache zurück.
 - [x] Browserprobe mit Spielmodell und isolierter Welt in beiden Sprachen. Nachträgliche Sprachwahl bei gleichbleibendem Titel und Goldpreis, Gegenangebote, Abbruch, geschützte Sprachausgabe und echte Audiodateien geprüft. Separate Mikrofonprobe mit synthetischen Stimmen, einzelne Wörter wurden falsch erkannt.
+- [x] Alle 1.452 Tests bestanden, Sicherungen und Live-Stand mit Build `3e4cbe77a9f9…` geprüft.
 - [ ] Freihandprobe auf einem echten iPad mit Musik und verschiedenen menschlichen Stimmen.
 
 ## Musikwünsche im Wirtshaus · 1.3.62 live

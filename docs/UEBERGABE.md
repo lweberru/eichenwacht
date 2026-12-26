@@ -360,6 +360,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.63** aus [5709ff7](https://github.com/lweberru/eichenwacht/commit/5709ff76aa92d3b14d56998a2ee03a0db9c00bc2) mit Build `3e4cbe77a9f9…` live. Alle 1.452 Tests bestanden. Isolierte Browserprobe mit Spielmodell auf Deutsch und Englisch samt nachträglichem Sprachwunsch und bestätigter Buchung. Echte Audiodateien und Bewegungsdaten, separate Spracherkennung mit synthetischen Stimmen. Der iPad-Test mit Musik bleibt offen.
+
+OpenTofu ersetzte nur Release und Aktivierung. Prüfsummen, Dienste und beide Ladeproben waren in Ordnung. Konten und Karten erhalten. Bei den geprüften Feldern änderten sich nur ein KI-Inventar und die Aufträge einer KI-Figur. HTTPS, WebSocket, ausgelieferte Dateien und das zweisprachige Handbuch unter `/handbuch` geprüft. Abschlussplan leer.
+
+## Vorherige Veröffentlichung 1.3.62
+
 Am **27. Dezember 2026** ging **1.3.62** aus [cd60402](https://github.com/lweberru/eichenwacht/commit/cd60402c57f3392d0d96552f5be12c9bc2916aa9) mit Build `5959d040dee7…` live. Alle 1.446 Tests bestanden. In der isolierten Browserprobe mit Touch und eingespeisten Transkripten wurden beide Zahlungswege und der Abbruch bei allen fünf Bandmitgliedern auf Deutsch und Englisch geprüft. Separat geprüft wurden der Musikwechsel mit echten Audiodateien sowie die Spracherkennung mit synthetischen Stimmen. „Ja, spielt los“ und „Nein danke“ wurden zuverlässiger erkannt als die kurzen Formen. Der Test mit echtem iPad-Mikrofon und laufender Musik steht aus.
 
 OpenTofu ersetzte nur Release und Aktivierung. Dienste, Prüfsummen und beide Ladeproben waren in Ordnung. Konten und Karten erhalten. Bei den geprüften Feldern änderten sich nur ein KI-Inventar und die Fertigkeiten einer KI-Figur. HTTPS und WebSocket funktionieren. Die ausgelieferten Dateien für Band, Abspieler und Oberfläche stimmen mit dem Commit überein. Abschlussplan leer.
