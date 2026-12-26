@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from worker import config, context_ids, english_voice, pcm, render, sentences, speak, voice
+from worker import config, context_ids, english_voice, pcm, render, sentences, speak, thorsten_voice, voice
 
 
 class VoiceTests(unittest.TestCase):
@@ -14,6 +14,13 @@ class VoiceTests(unittest.TestCase):
         self.assertGreater(len(speak(22, "Come closer.", "en")), 2400)
         self.assertGreater(len(speak(0, "Welcome! The bells of Lichtfurt are calling us home.", "en")), 10000)
         self.assertEqual(list(sentences("Gute Reise.")), german)
+
+    def test_german_story_roles(self):
+        model = thorsten_voice()
+        self.assertEqual(list(sentences("[[Danke]]", model)), list(sentences("Danke", model)))
+        self.assertGreater(len(speak(22, "Mira schickt dich zum Stillen Hirsch.", profile="thorsten")), 8000)
+        self.assertGreater(len(speak(21, "Komm näher. Ich bin Tharion.", profile="thorsten")), 6000)
+        self.assertGreater(len(speak(28, "Bring Tilo den Löffel zurück.", profile="mira")), 6000)
 
     def test_short_greeting_has_silent_context_and_audible_words(self):
         greeting, = sentences("Komm näher.")

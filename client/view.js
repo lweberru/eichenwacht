@@ -1202,8 +1202,11 @@ export function createView(canvas) {
       m.firstPerson = axes.eyes && remote.id === p.id
       m.visible = inView && !m.firstPerson
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
-      if (m.gearDetail && remote.type === 'player' && remote.id !== p.id)
-        m.gearDetail(Math.hypot(o.x - p.x, o.z - p.z))
+      if (remote.type === 'player' && (m.gearDetail || m.runeEffect)) {
+        const distance = remote.id === p.id ? 0 : Math.hypot(o.x - p.x, o.z - p.z)
+        if (remote.id !== p.id) m.gearDetail?.(distance)
+        if (m.visible) m.runeEffect?.update(t, distance, low)
+      }
       if (m.departureX !== undefined) {
         m.position.x = m.departureX
         m.position.z = m.departureZ
@@ -1444,6 +1447,7 @@ export function createView(canvas) {
         actor.sneak,
         !kit.mount && !kit.boat && !kit.vehicle ? leapPhase(state.me, clock) : 0,
       )
+      hands.kit.root.runeEffect?.update(t, 0, low)
       hands.render(renderer)
     }
     diagnostics?.hitches.phase('gl', performance.now())

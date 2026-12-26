@@ -6,6 +6,16 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32
+
+Der Verlauf in `client/hudChat.js` folgt Größenänderungen auch nach einem zunächst ausgeblendeten HUD. Bei manuellem Hochscrollen pausiert das Nachführen bis zum eigenen Senden oder bis zur Rückkehr ans Ende. `server/teams.js` markiert KI-Teammitglieder für die Namensschaltflächen. `server/agentChat.js` beantwortet kurze Teamfragen lokal. Nur explizite Anreden starten freie Gespräche. Getestet mit `tests/translation.test.js`, `tests/agents.test.js` und in isolierten Touch-Sitzungen mit simuliertem Modelldienst.
+
+R07 ist für Glut, Frost und Sturm umgesetzt. `client/runeEffects.js` animiert gemeinsame Geometrien am lokalen Waffenmodell. `client/view.js` setzt Entfernung und Grafikstufe, `client/itemViewer.js` spielt die kurze Vorschau ab. `client/runeViewer.js` nutzt dieselben Geometrien auf der Homepage. Reduzierte Bewegung respektieren, pro Träger nur die Phase setzen und den geteilten Puffer beim Wechsel der Ichperspektive erhalten. Tests in `tests/runeEffects.test.js` und `tests/weaponGrades.test.js`. Die Kampfwerte und die Speicherstruktur bleiben unverändert.
+
+Nächster Schritt ist der [Gerätevergleich](RUNENKUNST.md) vor R08. Für die Vollansicht die Güte der Rune auf Legendär setzen. Auf dem iPad besonders die vielen gleichzeitig sichtbaren Waffen sowie den Wechsel zwischen nah, zwölf und 25 Metern prüfen.
+
+**Sprechprobe C.** `server/voices.js` wählt das Profil nur für serverseitig zugelassene Rollen. Im Deutschen erhalten Chronist und Tharion Piper Thorsten High, Mira erhält MLS 26 mit eigener Abstimmung. Bestehende Sprecherplätze für Alrik, Ida, eigene Figuren und sämtliche englischen Rollen beibehalten. `server/voice/install.sh` prüft die heruntergeladenen Dateien, `worker.py` lädt die zusätzlichen Modelle bei Bedarf. Der Cache unterscheidet Sprache, Stimme und Profil. Bei Änderungen `tests/voices.test.js`, `tests/voice_english.test.js` und die echten CPU-Modelle mit `check.py` prüfen.
+
 ## Homepage-Statistik · 1.3.31
 
 Die Homepage verlinkt `/statistik` im Fußbereich. `client/statistik.js` verwendet dieselbe Anmeldung wie das Spiel über `client/accountRequest.js`. Die Sitzung mit `dashboard: true` liefert bei erfolgreicher Adminanmeldung die Statistik und akzeptiert danach nur noch `op: 'traffic'` mit erneuter Rollenprüfung. Die bisherige Adminaktion ist entfernt. Bei Änderungen der Anmeldung den Dialog im Spiel sowie die eigenständige Statistikseite prüfen.
@@ -20,7 +30,7 @@ Die Zähler in `server/traffic.js` sind von der Spielwelt getrennt. Seit 1.3.31 
 
 R06 ist umgesetzt. `client/runeLore.js` enthält die stabilen Wortkennungen, Werte und Dialoge für beide Sprachen. `client/runeWords.js` bestimmt die aktiven Kombinationen anhand der getragenen Ausrüstung. `server/runeWords.js` verwaltet Entdeckungen, Zeitfenster und Auslösepausen. `knownWords` und `preferredWord` gehören zur Figur. `trialWord` ist nur für das Adminprofil. Bei Änderungen an den Ausrüstungsplätzen auch Ablegen, Waffenwechsel, Tod und Testende prüfen.
 
-`client/runeBook.js` enthält Buch und Einführung. Die fünf Sprechertexte sind für Tharion in `server/voices.js` freigegeben. Unter `/test 100` im Runenbuch Wort und Güte antippen, dann „Dieses Wort testen“. Regressionen in `tests/runeWords.test.js` und `tests/voices.test.js`. Weiter mit R07 und anschließendem Gerätevergleich gemäß [Runenkunst](RUNENKUNST.md).
+`client/runeBook.js` enthält Buch und Einführung. Die fünf Sprechertexte sind für Tharion in `server/voices.js` freigegeben. Unter `/test 100` im Runenbuch Wort und Güte antippen, dann „Dieses Wort testen“. Regressionen in `tests/runeWords.test.js` und `tests/voices.test.js`.
 
 ## Aktive Runen · 1.3.28
 

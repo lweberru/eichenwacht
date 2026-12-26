@@ -249,6 +249,8 @@ Zerlege eine Rune für 5, 15, 45, 135 oder 405 persönlichen Runenstaub. Verschm
 
 Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monster haben 0,5 %, 2 % oder 4 % Chance. Für Elitegegner gelten 8 %, für Dungeonmonster 5 %, für Champions 25 %, für Dungeonwächter 50 % und für den Kronenschatz 35 %. Bei vollem Weltbossbeitrag erhältst du fünf Staub und eine persönliche Rune, zu 75 % selten, 23 % episch oder 2 % legendär. Bei geringerem Beitrag sinkt die Fundchance.
 
+Waffenrunen · Glut, Frost und Sturm glimmen ab Ungewöhnlich, pulsieren ab Selten und ziehen ab Episch Funken mit sich. Auf Legendär wandert Glut zur Spitze, Eiskristalle wachsen oder ein Blitz springt zwischen den Bogenenden. „Ansicht zurücksetzen“ wiederholt den Effekt in 3D. Bei niedriger Grafik bleibt ein einfaches Leuchten. Das Licht zeigt keinen Treffer an.
+
 Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes beliebige reguläre Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
 
 Wähle eine lose Rune, öffne „Rune einsetzen“ und tippe beim passenden Gegenstand auf „Einsetzen“. Prüfe Gold und Staub und bestätige den Auftrag. Unter „Rune entnehmen“ erhältst du beide Teile unversehrt zurück. Es wirken die aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Die Rune darf höchstens eine Güte über dem Stück liegen. Pro alter Gravur erhältst du 50 Staub. Über Tharions Brief in der Werkstatt wählst du einmal eine seltene Rune und lässt sie einmal gratis einsetzen. Reiserunen bleiben eigenständig.

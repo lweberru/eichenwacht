@@ -173,6 +173,7 @@ export class Teams {
         id: q.id,
         name: q.name,
         online: this.game.connected(q.id),
+        ...(q.automated && { automated: true }),
         effects: q !== p && this.game.connected(q.id) && !this.game.online.get(q.id)?.match ? this.effects(q) : undefined,
         away: !!this.game.online.get(q.id)?.away,
         hp: Math.ceil(q.hp),

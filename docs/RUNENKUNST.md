@@ -16,7 +16,7 @@ Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdienst
 - [x] R04 · Tharion, Lehrling, Werkstatt, Vorschau, Preise und sichere Bestätigung aller Arbeiten.
 - [x] R05 · 25 Runen mit PvE- und PvP-Regeln, Kosten, Abklingzeiten und Waffenwechsel.
 - [x] R06 · Zwölf Runenwörter, dauerhafte Entdeckungen, Hinweise und Wahl bei mehreren Treffern.
-- [ ] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
+- [x] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
 - [ ] R08 · Alle 3D-Effekte, Werkstattanimation, Symbole, Qualitätsregler und Entfernungsstufen.
 - [ ] R09 · Acht mythische Runen, Fragmente, Pechschutz und Taron.
 - [ ] R10 · KI mit denselben Kosten und Regeln, freiwillige Einführung, Brief und Umstellung der Bestandsfiguren.
@@ -138,6 +138,10 @@ Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindeste
 
 ## Runenwörter und Lehre · 1.3.29 · 26. Dezember 2026
 
+**R07 · 1.3.32.** Die drei Waffenprototypen sind bereit für die Sichtprüfung. Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) jeweils Legendär und „Leuchten auslösen“ wählen. Schwert mit Glut drehen und den Weg vom Griff bis zur Spitze verfolgen. Beim Stab mit Frost auf die wachsenden Kristalle achten. Beim Bogen mit Sturm müssen die Blitze beide Enden verbinden. In der Werkstatt und beim Betrachten eingesetzter Steine startet „Ansicht zurücksetzen“ den Effekt erneut. Bei reduzierter Bewegung erfolgt die Wiedergabe nur auf Abruf. Im Adminprofil über `/test 100` jeden Stein auf allen regulären Stufen durchgehen. Die Wahlsteine aus Beta 50 und 75 zeigen die seltene und epische Stufe.
+
+`client/runeEffects.js` enthält die Pfade in lokalen Waffenkoordinaten, die gemeinsam genutzten Geometrien und einen Shader. Ein Durchlauf dauert 2,6 Sekunden und startet alle zwölf Sekunden, zeitversetzt je Träger. Pro sichtbarem Effekt höchstens ein zusätzlicher Zeichenaufruf ohne Lichtquelle oder Schatten. Ab zwölf Metern und bei niedriger Grafik nur 26 Dreiecke, ab 25 Metern keine Effektzeichnung. Gewöhnliche Steine, andere Runenarten und bisherige Gravuren bleiben statisch. Im isolierten Browserlauf ergaben 32 gleichzeitig ausgelöste legendäre Effekte 32 Zeichenaufrufe und 10.512 Dreiecke, vereinfacht 832 Dreiecke. Bei normalem Zeitversatz waren in 24 Stichproben höchstens acht sichtbar. Die visuelle Abnahme und der Lastvergleich im Spiel auf dem iPad bleiben offen. R08 baut auf diesen drei Mustern auf.
+
 **R06.** Alle zwölf Wörter wirken mit den im [Handbuch](../HANDBUCH.md#runenwörter-ab-seltener-güte) aufgeführten Startwerten. Drei angelegte Steine ab Selten reichen aus. Weder ein Hinweis noch ein Besuch der Werkstatt sind dafür nötig. Die schwächste Rune bestimmt die Güte. Bei zwei vollständigen Wörtern hat die letzte noch passende Wahl Vorrang. Sonst gewinnt das stärkere, bei gleicher Güte die Reihenfolge der Tabelle. Eine Wahl lässt sich außerhalb des Kampfes kostenlos ändern. Die Entdeckungen bleiben nach Ablegen, Tod und erneuter Anmeldung erhalten.
 
 **Runenbuch.** Über Figur oder Werkstatt öffnen. Die Auswahl zeigt den Ausrüstungsplatz, die wirksame Güte und Hinweise zu noch fehlenden, losen oder bereits in anderen Stücken eingesetzten Steinen. Im Adminprofil belegt „Dieses Wort testen“ drei virtuelle Plätze in der gewählten Güte und entfernt andere Teststeine. Unbelegte Plätze behalten ihre echten Boni. Permanente Entdeckungen und die echte Wortwahl bleiben im Test unverändert. Beta 50 und 75 nutzen die reguläre Entdeckung mit ihren Wahlrunen.
@@ -146,7 +150,7 @@ Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindeste
 
 **PvP.** Halbe Zusatzwerte bei Blutmond, Sturmbringer, Nachtwanderer, Morgenwacht, Segen der Eiche und Dornenpfad. Die Herkunft des Wächterschilds bestimmt die Halbierung bei Letzte Bastion. Licht der Hoffnung prüft den PvP-Zustand des Empfängers. Unbeugsam hat im PvP die doppelte Pause. Winterjäger, Asche und Glut und Felsenbruch gelten gegen Monster.
 
-**R10 anteilig.** „Tharion, erklär mir die Runen“ in Goldhain öffnet fünf freiwillige, wiederholbare Seiten mit NPC-Stimme und direkter Wahl zwischen Winterjäger und der kostenlosen Übung. Für Inschriften und Schriftrollen gibt es feste Kombinationshinweise. Die selbständige Arbeit der KI in der Werkstatt bleibt offen. Weiter mit R07.
+**R10 anteilig.** „Tharion, erklär mir die Runen“ in Goldhain öffnet fünf freiwillige, wiederholbare Seiten mit NPC-Stimme und direkter Wahl zwischen Winterjäger und der kostenlosen Übung. Für Inschriften und Schriftrollen gibt es feste Kombinationshinweise. Die selbständige Arbeit der KI in der Werkstatt bleibt offen.
 
 ## Aktiver Stand 1.3.28 · 26. Dezember 2026
 

@@ -10,7 +10,7 @@ import { characterSheet, equipmentAction, showFigure } from './character.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
-import { setupChat } from './hudChat.js'
+import { setupChat, chatHistory } from './hudChat.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
@@ -214,6 +214,7 @@ const tags = {
   chest: 'Zum Hausbau',
   fish: 'Zum Zähmen und Züchten',
 }
+let historyLog
 export function log(text, tone = '', packet) {
   const e = document.createElement('div')
   if (packet) {
@@ -221,11 +222,8 @@ export function log(text, tone = '', packet) {
     chatLine(e, badge ? t(badge) + ' · ' + text : text, packet)
   } else e.textContent = text
   e.className = tone
-  const box = $('#history')
-  const following = box.scrollHeight - box.clientHeight - box.scrollTop < 3
-  box.append(e)
-  if (box.children.length > 100) box.firstChild.remove()
-  if (following) box.scrollTop = box.scrollHeight
+  historyLog ??= chatHistory($('#history'))
+  historyLog.append(e)
 }
 let heraldTimer
 export function announce({ kind, area, message, phase, title: custom }) {
@@ -541,7 +539,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   companion.innerHTML = icon('tame') + '<span></span>'
   const boons = $('#boons')
   saddle.innerHTML = icon('ride') + '<span></span>'
-  const messaging = setupChat($, send, notice, icon)
+  historyLog ??= chatHistory($('#history'))
+  const messaging = setupChat($, send, notice, icon, historyLog)
   const { chat, whisper } = messaging
   function resetGuildChat() {
     messaging.sync()
@@ -2463,7 +2462,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       category = 'Gepäck'
       slot = 1
     }
-    messaging.sync(data.me)
+    messaging.sync(data.me, data.party)
     const attempt = data.taming
     taming.hidden = !attempt
     if (attempt) {

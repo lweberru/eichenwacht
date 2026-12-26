@@ -94,6 +94,20 @@ test('Graded weapons share one base mesh and at most one increasingly ornate fit
   const kit = { weapon: 'blade', weaponTier: 4, weaponRune: 'ember', shieldTier: 3, shieldRune: 'frost' }
   await preloadAvatar('hero', kit)
   const actor = realisticHero('hero', 0, 'blade', '', kit)
+  for (const [mode, key] of Object.entries(combatModels)) {
+    if (mode === 'shield') continue
+    const worn = { ...kit, weapon: mode, weaponRune: 'glyph_frost_4' }
+    await preloadAvatar('hero', worn)
+    const wearer = realisticHero('hero', 0, mode, '', worn)
+    const fx = wearer.runeEffect
+    assert.equal(fx.mesh.parent, wearer.getObjectByName(key))
+    assert.ok(fx.mesh.parent.getObjectByName('weaponRune'))
+    fx.show(0.5)
+    wearer.animate(1, 0, 0)
+    assert.ok(fx.mesh.visible)
+    const clean = gradedWeapon(await weaponTemplate(mode), mode, 4)
+    assert.equal(clean.getObjectByName('runeEffect'), undefined)
+  }
   for (const [mode, grade, name, rune] of [
     ['blade', 4, 'sword-knight', 'weaponRune'],
     ['shield', 3, 'shield', 'shieldRune'],

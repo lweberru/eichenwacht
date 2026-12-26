@@ -1,12 +1,21 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.31 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.32 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32 · 26. Dezember 2026
+
+- Der Chronist und Tharion sprechen auf Deutsch mit Thorsten High. Mira erhält eine ruhigere MLS-Stimme mit eigenen Satzpausen. Die englischen Rollen und die Stimmen der Spieler bleiben unverändert.
+- Nach dem Einblenden oder Umbruch des HUD folgt der Verlauf der neuesten Zeile. Wer ältere Nachrichten liest, behält die Position bis zum eigenen Senden. KI-Teammitglieder lassen sich über **@Name** direkt ansprechen. Kurze Rückfragen nach einer Begrüßung funktionieren ohne Wartezeit des Gesprächsmodells.
+
+- [R07](docs/RUNENKUNST.md) gibt Glut, Frost und Sturm eigene Bewegungen auf Schwert, Bogen, Stab, Axt, Streitkolben, Rapier und Armbrust. Sie sind an der Figur, aus der Ichperspektive, beim Anprobieren und in der Werkstattvorschau sichtbar. Die Homepage zeigt drei Beispielwaffen.
+- Die Güte des Steins bestimmt die Darstellung. Auf niedriger Grafik oder ab zwölf Metern bleibt ein vereinfachtes Leuchten, ab 25 Metern die Gravur. Die Leuchtfolge beeinflusst weder Treffer noch Kampfboni.
+- Die persönliche Sichtprüfung auf dem iPad, der Lasttest mit vielen Trägern und die übrigen Runenarten stehen noch aus.
 
 ## Homepage-Statistik · 1.3.31 · 26. Dezember 2026
 

@@ -867,3 +867,54 @@ test('Teamleiste enthält aktiven Blutungsschaden und echte Bannerreichweite ohn
   p.x += 50
   assert.ok(!g.teams.effects(p).some(([id]) => id === 'N24'))
 })
+
+test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält nur direkte freie Fragen', async () => {
+  const { g, p, caller, other, say } = calledParty()
+  const questions = []
+  g.agents.converse = async (messages) => {
+    questions.push(JSON.parse(messages[1].content).anrede)
+    return 'Ich jage am Fluss.'
+  }
+  assert.ok(g.teams.snapshot(caller).members.find(q => q.id === p.id).automated)
+  for (const [question, answer] of [
+    ['Hallo', /gegrüßt/],
+    ['Wo bist du?', /Ich bin in/],
+    ['Wie geht es dir?', /Mir geht es/],
+    ['Kannst du mich hören?', /Ich bin da/],
+  ]) {
+    say(question)
+    const [echo, reply] = caller.messages.slice(-2)
+    assert.equal(echo.chat, question)
+    assert.equal(echo.id, caller.p.id)
+    assert.equal(reply.id, p.id)
+    assert.equal(reply.channel, 'team')
+    assert.match(reply.chat, answer)
+    g.now += 850
+  }
+  say('Wie war die Jagd?')
+  assert.match(caller.messages.at(-1).log, /@/)
+  assert.deepEqual(questions, [])
+  g.now += 850
+  say('@Merle Bach wie war die Jagd?')
+  await settle()
+  assert.deepEqual(questions, ['@Merle Bach wie war die Jagd?'])
+  assert.equal(caller.messages.at(-1).chat, 'Ich jage am Fluss.')
+  assert.ok(!other.messages.some(m => m.chat || m.guildChat))
+})
+
+test('Teamchat meldet Wartezeiten privat und verwirft eine verspätete Antwort nach Austritt', async () => {
+  const { g, caller, other, say } = calledParty()
+  let answer
+  g.agents.converse = () => new Promise(resolve => { answer = resolve })
+  say('Merle, kennst du den Hafen?')
+  say('Hallo?')
+  assert.match(caller.messages.at(-1).log, /langsamer/)
+  g.now += 800
+  say('Merle, und den See?')
+  assert.match(caller.messages.at(-1).log, /beschäftigt/)
+  g.handle(caller, { op: 'team', action: 'leave' })
+  answer('Ja, dort lebe ich.')
+  await settle()
+  assert.ok(!caller.messages.some(m => m.chat === 'Ja, dort lebe ich.'))
+  assert.ok(!other.messages.some(m => m.chat || m.log?.includes('beschäftigt')))
+})

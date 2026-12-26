@@ -3,6 +3,8 @@ export const english = {
   "Region · Umkreis 40 m": "Local · within 40 m",
   "Region": "Local",
   "Regionschat erst nach der Ankunft.": "Local chat is available after arrival.",
+  "Dein KI-Teammitglied ist gerade beschäftigt. Versuche es gleich noch einmal": "Your AI teammate is busy. Please try again in a moment",
+  "Tippe im Teamchat auf den Namen mit @, um deiner KI eine freie Frage zu stellen": "Tap the @name in team chat to ask your AI teammate an open question",
   "Nur an dein Team": "Team only",
   "Du bist nicht in diesem Team.": "You are not on this team.",
   "Reittier und Begleiter": "Mount and companion",

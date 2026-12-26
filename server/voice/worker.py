@@ -1,4 +1,4 @@
-"""One serial CPU worker for German MLS and English LibriTTS-R. No dialogue on disk."""
+"""One serial CPU worker for German MLS, Thorsten High and English LibriTTS-R. No dialogue on disk."""
 import base64
 from functools import cache
 import json
@@ -10,7 +10,7 @@ import lameenc
 import numpy as np
 import onnxruntime as ort
 from piper import PiperVoice
-from piper.config import PiperConfig
+from piper.config import PiperConfig, SynthesisConfig
 
 os.nice(8)
 home = Path(sys.argv[1])
@@ -42,6 +42,17 @@ def english_voice():
         str(model), sess_options=opt, providers=["CPUExecutionProvider"]))
 
 
+@cache
+def thorsten_voice():
+    model = home / "de_DE-thorsten-high.onnx"
+    with model.with_suffix(".onnx.json").open(encoding="utf-8") as f:
+        cfg = PiperConfig.from_dict(json.load(f))
+    if cfg.sample_rate != config.sample_rate or cfg.num_speakers != 1:
+        raise ValueError("Unexpected Thorsten High model")
+    return PiperVoice(config=cfg, session=ort.InferenceSession(
+        str(model), sess_options=opt, providers=["CPUExecutionProvider"]))
+
+
 def sentences(text, model=voice):
     # Brackets in chat are literal text, never Piper raw phoneme instructions.
     for phrase in model.phonemize(text.replace("[", " ").replace("]", " ")):
@@ -58,7 +69,13 @@ def sentences(text, model=voice):
         yield phrase
 
 
-def render(speaker, phrase, model=voice):
+def render(speaker, phrase, model=voice, profile=None):
+    if profile == "thorsten":
+        # Single speaker without the MLS context mask. Keep the same bounded
+        # sentence processing and sample normalization as in the audition.
+        audio = model.phoneme_ids_to_audio(model.phonemes_to_ids(phrase), SynthesisConfig(
+            length_scale=1.03, noise_scale=0.55, noise_w_scale=0.56))
+        return audio / max(float(np.max(np.abs(audio))), 1e-8)
     if model is not voice:
         # LibriTTS-R handles short lines directly, without the MLS duration mask.
         ids = model.phonemes_to_ids(phrase)
@@ -76,10 +93,13 @@ def render(speaker, phrase, model=voice):
 
     # Lower timing noise, with a little more time for the faster voices.
     length = 1.26 if speaker in (5, 12, 17, 34, 39) else 1.17
+    scales = [0.38, length, 0.27]
+    if profile == "mira":
+        speaker, scales = 26, [0.49, 1.08, 0.4]
     signal, frames = voice.session.run(None, {
         "input": np.array([ids], dtype=np.int64),
         "input_lengths": np.array([len(ids)], dtype=np.int64),
-        "scales": np.array([0.38, length, 0.27], dtype=np.float32),
+        "scales": np.array(scales, dtype=np.float32),
         "sid": np.array([speaker], dtype=np.int64),
         "spoken": spoken,
     })
@@ -106,8 +126,14 @@ def pcm(signal):
     return (signal * 32767).astype(np.int16).tobytes()
 
 
-def speak(speaker, text, lang="de"):
-    model = english_voice() if lang == "en" else voice
+def speak(speaker, text, lang="de", profile=None):
+    model, pause = voice, 0.145
+    if lang == "en":
+        model, profile = english_voice(), None
+    elif profile == "thorsten":
+        model, pause = thorsten_voice(), 0.255
+    elif profile == "mira":
+        pause = 0.275
     encoder = lameenc.Encoder()
     encoder.set_bit_rate(80)
     encoder.set_in_sample_rate(config.sample_rate)
@@ -116,8 +142,8 @@ def speak(speaker, text, lang="de"):
     result = bytearray()
     for i, phrase in enumerate(sentences(text, model)):
         if i:
-            result.extend(encoder.encode(bytes(2 * int(config.sample_rate * 0.145))))
-        result.extend(encoder.encode(pcm(render(speaker, phrase, model))))
+            result.extend(encoder.encode(bytes(2 * int(config.sample_rate * pause))))
+        result.extend(encoder.encode(pcm(render(speaker, phrase, model, profile))))
     if not result:
         raise ValueError("No speech")
     result.extend(encoder.flush())

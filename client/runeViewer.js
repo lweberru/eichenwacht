@@ -1,3 +1,5 @@
+import { runeDuration, weaponEffect } from './runeEffects.js'
+import { stoneId } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 
@@ -33,8 +35,8 @@ export function runeViewer(canvas, fail) {
     visible = false,
     start = 0,
     shown,
-    index,
-    mode,
+    effect,
+    request = 0,
     grade
   const files = ['sword-knight', 'bow-ranger', 'staff-mage']
   async function load(i) {
@@ -92,25 +94,6 @@ export function runeViewer(canvas, fail) {
     })
     return pivot
   }
-  const count = 32
-  const particles = new T.BufferGeometry(),
-    xyz = new T.BufferAttribute(new Float32Array(count * 3), 3)
-  particles.setAttribute('position', xyz)
-  const sparks = new T.Points(
-    particles,
-    new T.PointsMaterial({ size: 0.024, transparent: true, blending: T.AdditiveBlending, depthWrite: false }),
-  )
-  sparks.frustumCulled = false
-  turn.add(sparks)
-  const arcGeo = new T.BufferGeometry(),
-    arcPositions = new T.BufferAttribute(new Float32Array(33 * 3), 3)
-  arcGeo.setAttribute('position', arcPositions)
-  const arc = new T.Line(
-    arcGeo,
-    new T.LineBasicMaterial({ color: 0xe5ddff, transparent: true, depthWrite: false }),
-  )
-  arc.frustumCulled = false
-  turn.add(arc)
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
@@ -134,41 +117,13 @@ export function runeViewer(canvas, fail) {
     if (!visible || document.hidden || !shown) return
     if (now - last < 33) return draw()
     last = now
-    const elapsed = (now - start) * 0.001
-    const phase = grade < 2 || (reduced.matches && elapsed > 2.6) ? 0 : Math.min(1, (elapsed % 12) / 2.6)
+    const elapsed = Math.max(0, (now - start) * 0.001)
+    const phase = grade < 2 || (reduced.matches && elapsed > runeDuration) ? 0 : Math.min(1, (elapsed % 12) / runeDuration)
     params.phase.value = phase
     turn.rotation.y = angle + (reduced.matches ? 0 : 0.19 * Math.sin(now * 0.00078))
-    const energy = Math.sin(Math.PI * phase)
-    sparks.visible = grade >= 3 && energy > 0.02
-    arc.visible = mode === 2 && grade === 4 && energy > 0.22
-    if (sparks.visible) {
-      sparks.material.opacity = energy * 0.95
-      const y = mode === 1 ? 1 - 2 * phase : 2 * phase - 1
-      for (let j = 0; j < count; j++) {
-        const a = j * 7.7 + phase * 6
-        const r = 0.055 + (j % 8) * 0.026
-        xyz.setXYZ(j, Math.cos(a) * r, y + Math.sin(j * 12.7 + phase * 5) * 0.24, Math.sin(a) * r)
-      }
-      xyz.needsUpdate = true
-    }
-    if (arc.visible) {
-      arc.material.opacity = energy * 0.88
-      for (let j = 0; j <= 32; j++) {
-        const t = j / 32
-        const jitter =
-          Math.sin(Math.floor(now / 160) * 83 + j * j * 2.2) * 0.045 +
-          Math.cos(j * 2.8 + Math.floor(now / 160)) * 0.025
-        arcPositions.setXYZ(
-          j,
-          (index === 1 ? -0.115 : 0.05) + Math.sin(Math.PI * t) * (0.12 + jitter),
-          t * 1.82 - 0.91,
-          0.06,
-        )
-      }
-      arcPositions.needsUpdate = true
-    }
+    effect?.show(phase)
     renderer.render(scene, camera)
-    if (!reduced.matches || (grade >= 2 && elapsed < 2.6)) draw()
+    if (!reduced.matches || (grade >= 2 && elapsed < runeDuration)) draw()
   }
   function trigger() {
     start = performance.now() - 1
@@ -176,17 +131,18 @@ export function runeViewer(canvas, fail) {
     draw()
   }
   async function show(i, key, tier) {
-    index = i
-    grade = tier
-    mode = ['ember', 'frost', 'storm'].indexOf(key)
-    params.runeColor.value.set([0xff6826, 0x52deff, 0xa38aff][mode])
-    sparks.material.color.copy(params.runeColor.value)
-    params.runeMode.value = mode
-    params.runeGrade.value = tier
+    const seq = ++request
     try {
       const next = await (cache[i] ??= load(i))
-      if (i !== index) return
+      if (seq !== request) return
+      grade = tier
+      const mode = ['ember', 'frost', 'storm'].indexOf(key)
+      params.runeColor.value.set([0xff6826, 0x52deff, 0x9b79ff][mode])
+      params.runeMode.value = mode
+      params.runeGrade.value = tier
+      effect?.mesh.removeFromParent()
       if (shown) turn.remove(shown)
+      effect = weaponEffect(next.children[0], ['blade', 'archery', 'magic'][i], stoneId(key, tier))
       turn.add(next)
       shown = next
       if (reduced.matches) {
@@ -195,7 +151,7 @@ export function runeViewer(canvas, fail) {
         draw()
       } else trigger()
     } catch {
-      fail()
+      if (seq === request) fail()
     }
   }
   canvas.onpointerdown = (e) => {

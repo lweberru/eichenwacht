@@ -228,6 +228,19 @@
   color: #fbe5be;
   font-size: 13px;
 }
+#team-addresses:not([hidden]) {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  touch-action: pan-x;
+  margin: 4px 0;
+}
+#team-addresses button {
+  white-space: nowrap;
+  min-height: 40px;
+  color: #aaffb0;
+  font-size: 13px;
+}
 #hud #channels button.on { background: #22504f; color: #baffef; box-shadow: none; }
 #hud #channels #fold { min-width: 40px; font-size: 19px; }
 #hud #send textarea { font-size: 16px; }

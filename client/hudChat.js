@@ -32,7 +32,45 @@ export function chatViewport(hud, height, viewport) {
   }
 }
 
-export function setupChat($, send, notice, icon) {
+// The first messages often arrive while the HUD is still hidden. A change in
+// width or height can wrap old lines without the user having scrolled up.
+export function chatHistory(box, win = window) {
+  let reading = false, previous = 0
+  function bottom() {
+    if (reading) return
+    box.scrollTop = box.scrollHeight
+    previous = box.scrollTop
+  }
+  box.addEventListener('scroll', () => {
+    const top = box.scrollTop
+    if (box.scrollHeight - box.clientHeight - top <= 3) reading = false
+    else if (top < previous) reading = true
+    previous = top
+  })
+  new win.ResizeObserver(bottom).observe(box)
+  return {
+    append(line) {
+      if (!box.childElementCount) reading = false
+      box.append(line)
+      if (box.childElementCount > 100) box.firstChild.remove()
+      bottom()
+    },
+    sent() {
+      reading = false
+      bottom()
+      // The quest column can itself scroll on shorter tablets.
+      win.requestAnimationFrame(() => {
+        if (reading) return
+        const column = box.parentElement
+        const bounds = column.getBoundingClientRect()
+        const delta = box.getBoundingClientRect().bottom - bounds.bottom
+        if (delta > 0 && bounds.height) column.scrollTop += delta * column.offsetHeight / bounds.height
+      })
+    },
+  }
+}
+
+export function setupChat($, send, notice, icon, history) {
   const panel = $('#chat'), toggle = $('#chat-toggle')
   const tabs = [...panel.querySelectorAll('[data-channel]')]
   const drafts = new Map()
@@ -192,6 +230,7 @@ export function setupChat($, send, notice, icon) {
   function choose(next) {
     drafts.set(channel, input.value)
     channel = next
+    showAddresses()
     input.value = drafts.get(channel) || ''
     if (channel === 'admin' && !input.value) input.value = '/'
     input.placeholder = t(placeholders[channel])
@@ -202,7 +241,33 @@ export function setupChat($, send, notice, icon) {
     }
     previewCommands()
   }
-  function sync(me) {
+  // The address stays visible and editable. Never forward a whole team
+  // conversation to the dialogue service implicitly.
+  const addresses = $('#team-addresses')
+  let members, listed
+  function showAddresses() {
+    const list = channel === 'team' && members ? members.filter(q => q.automated && q.online && !q.away).map(q => q.name) : []
+    const key = list.join('|')
+    if (key === listed) return
+    listed = key
+    addresses.hidden = !list.length
+    addresses.replaceChildren()
+    for (const name of list) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = '@' + name
+      button.onclick = () => {
+        if (hasCommand(input.value)) return
+        const previous = list.find(n => input.value.startsWith('@' + n + ' '))
+        const draft = previous ? input.value.slice(previous.length + 2) : input.value
+        input.value = '@' + name + ' ' + draft
+        input.focus({ preventScroll: true })
+        previewCommands()
+      }
+      addresses.append(button)
+    }
+  }
+  function sync(me, party) {
     const changed = player?.id !== me?.id
     if (changed || !me) {
       close()
@@ -224,6 +289,8 @@ export function setupChat($, send, notice, icon) {
       panel.querySelector('[data-channel=' + key + ']').hidden = !me?.[key]
     }
     player = me
+    members = party?.members
+    if (!panel.hidden) showAddresses()
   }
   function chat(next = channel, recipient, focus = true) {
     if (!player) return
@@ -280,6 +347,7 @@ export function setupChat($, send, notice, icon) {
       if (!packet) return
       if (new TextEncoder().encode(JSON.stringify(packet)).length > 8192)
         return notice('Befehlsliste zu groß. Bitte in zwei Teilen senden.', 'bad')
+      history.sent()
       send(packet)
     }
     input.value = ''
@@ -287,7 +355,10 @@ export function setupChat($, send, notice, icon) {
   }
   function transcript(text, talking) {
     const packet = chatPacket(talking ? 'world' : channel, text, player)
-    if (packet) send(packet)
+    if (packet) {
+      history.sent()
+      send(packet)
+    }
   }
   return { chat, whisper, sync, restoreCommands, commandRoster, forgetRoster, transcript, close }
 }

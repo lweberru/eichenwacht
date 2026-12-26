@@ -1,3 +1,4 @@
+import { weaponEffect } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
 import { combatModels, gradedWeapon } from './weaponGrades.js'
@@ -1001,6 +1002,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       }
       tip.position.set(0, isRod ? 2.12 : weapon === 'magic' ? 1.05 : isCrossbow ? 0.13 : 0.96, isCrossbow ? 0.56 : 0)
     }
+    root.runeEffect = weaponEffect(handWeapon, weapon, rune, template ? 'prop' : 'simple')
     grip.add(handWeapon)
     if (isBow) {
       tip.position.set(0.02, 0.03, 0.46)

@@ -151,7 +151,7 @@ const englishSamples = new Set(voiceSamples.values())
 
 function worker(home) {
   let child
-  return (speaker, text, lang) =>
+  return (speaker, text, lang, profile) =>
     new Promise((resolve, reject) => {
       if (!child) {
         const proc = spawn(
@@ -193,7 +193,7 @@ function worker(home) {
       }, 45000)
       reader.once('line', finish)
       reader.once('close', fail)
-      proc.stdin.write(JSON.stringify({ speaker, text, lang }) + '\n')
+      proc.stdin.write(JSON.stringify({ speaker, text, lang, profile }) + '\n')
     })
 }
 
@@ -217,8 +217,8 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       total -= f.size
     }
   }
-  async function render(speaker, text, lang, cache) {
-    const key = digest(JSON.stringify([revision, lang, speaker, text]))
+  async function render(speaker, text, lang, cache, profile) {
+    const key = digest(JSON.stringify([revision, lang, speaker, profile, text]))
     if (cache?.has(key)) return cache.get(key)
     const file = !cache && path.join(dir, key + '.mp3')
     if (!cache) {
@@ -235,7 +235,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
     const id = cache ? Symbol() : key
     const task = next
       .then(async () => {
-        const data = await synthesize(speaker, text, lang)
+        const data = await synthesize(speaker, text, lang, profile)
         if (!cache) {
           await mkdir(dir, { recursive: true, mode: 0o700 })
           await writeFile(file + '.tmp', data, { encoding: 'base64', mode: 0o600 })
@@ -338,7 +338,12 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       pending++
       try {
         const slot = lang === 'en' ? (englishSpeakers[speaker] ?? speaker + 50) : speaker
-        const bytes = await render(slot, text, lang, common ? null : cache)
+        // German roles can share an MLS slot with unrelated residents and
+        // player presets. Only the server-authorized role selects the model.
+        const profile = lang === 'en' ? undefined
+          : id === 'chronist' || id === 'tharion' ? 'thorsten'
+          : id === 'mira' ? 'mira' : undefined
+        const bytes = await render(slot, text, lang, common ? null : cache, profile)
         if (!closed) send({ clip, bytes })
       } catch {
         // Only a validated line can fall back to a local device voice.

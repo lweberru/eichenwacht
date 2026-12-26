@@ -332,3 +332,42 @@ test('Die Chat-Eingabe trennt Welt, Region, Team, Gilde und private Befehle', as
   assert.equal(chatPacket('guild','Hi',{}), undefined)
   assert.deepEqual(chatPacket('admin','/admin',me), { op:'chat', text:'/admin' })
 })
+
+test('Chat folgt nach Einblenden und Umbruch, bewahrt die Leseposition bis zum eigenen Senden', async () => {
+  const { chatHistory } = await import('../client/hudChat.js')
+  let resize, scroll
+  const win = {
+    ResizeObserver: class {
+      constructor(fn) { resize = fn }
+      observe() {}
+    },
+    requestAnimationFrame: fn => fn(),
+  }
+  const box = {
+    visible: false, childElementCount: 0, top: 0, clientHeight: 95,
+    parentElement: { scrollTop: 0, offsetHeight: 150, getBoundingClientRect: () => ({ height: 150, bottom: 220 }) },
+    getBoundingClientRect: () => ({ bottom: 250 }),
+    addEventListener(event, fn) { if (event === 'scroll') scroll = fn },
+    get scrollHeight() { return this.visible ? this.childElementCount * 38 : 0 },
+    get scrollTop() { return this.top },
+    set scrollTop(y) { this.top = Math.max(0, Math.min(this.scrollHeight - this.clientHeight, y)) },
+    append() { this.childElementCount++ },
+  }
+  const history = chatHistory(box, win)
+  for (let i = 0; i < 6; i++) history.append('Start')
+  box.visible = true
+  resize()
+  assert.equal(box.scrollTop, 133)
+  box.clientHeight = 76
+  resize()
+  assert.equal(box.scrollTop, 152)
+  box.scrollTop = 34
+  scroll()
+  history.append('Incoming')
+  assert.equal(box.scrollTop, 34)
+  history.sent()
+  history.append('Echo')
+  history.append('Answer')
+  assert.equal(box.scrollTop, box.scrollHeight - box.clientHeight)
+  assert.equal(box.parentElement.scrollTop, 30)
+})

@@ -1,3 +1,4 @@
+import { weaponEffect } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
 import { innFor } from './tavern.js'
 import { doorHeight } from './facades.js'
@@ -3074,7 +3075,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }
     })
   }
-  if (hand && weaponRune) {
+  if (hand && weaponRune && !kit.workTool) {
+    root.runeEffect = weaponEffect(hand, weapon, weaponRune, 'block')
     const plate = runePlate(weaponRune, bow ? 0.32 : 0.42, 0.14)
     if (plate) {
       if (bow) {

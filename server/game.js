@@ -431,7 +431,11 @@ export class Game {
     }
   }
   scopedChat(s, { channel, text, team }) {
-    if (typeof text !== 'string' || hasCommand(text) || this.now < s.chatAt) return
+    if (typeof text !== 'string' || hasCommand(text)) return
+    if (this.now < s.chatAt) {
+      if (channel === 'team') this.note(s.p, 'Bitte schreibe etwas langsamer im Chat.', 'bad')
+      return
+    }
     const msg = text.trim().slice(0, 160)
     if (!msg) return
     const p = s.p

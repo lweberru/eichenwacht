@@ -7,7 +7,7 @@ export const english = {
   "Runen in 3D ausprobieren": "Try runes in 3D",
   "Tharions Werkstatt": "Tharion’s workshop",
   "Runen im Licht der Schmiede": "Runes in the light of the forge",
-  "Setze in Lichtfurt oder Goldhain Runen in deine Ausrüstung ein. Vergleiche hier die Kampfboni und drei Leuchteffekte. Entdecke zwölf Runenwörter. Tharion erklärt dir in Goldhain, wie sie wirken.": "Socket runes in your gear in Lichtfurt or Goldhain. Compare combat bonuses and three glow effects here. Discover twelve rune words. Tharion explains how they work in Goldhain.",
+  "Setze in Lichtfurt oder Goldhain Runen in deine Ausrüstung ein. Wähle für den Vergleich die Güte „Legendär“. Dann siehst du wandernde Glut, wachsende Eiskristalle und verzweigte Blitze. Entdecke zwölf Runenwörter. Tharion erklärt dir in Goldhain, wie sie wirken.": "Socket runes in your gear in Lichtfurt or Goldhain. Choose Legendary to compare travelling embers, growing ice crystals and forked lightning. Discover twelve rune words. Tharion explains how they work in Goldhain.",
   "Drehbare Waffe mit Runengravur": "Rotatable weapon with a rune engraving",
   "Leuchten auslösen": "Trigger glow",
   "Sieh dir Angriffe und Flächenzauber in Zeitlupe an. Höre alle 24 Spezialangriffe oder wechsle zur Bewegungsansicht.": "Watch attacks and area spells in slow motion. Listen to all 24 special attacks or switch to movement.",

@@ -1,3 +1,4 @@
+import { runeDuration, weaponEffect } from './runeEffects.js'
 import { preloadAvatar, realisticHero } from './realisticHero.js'
 import { hero } from './models.js'
 import * as T from './vendor/three.module.min.js'
@@ -142,14 +143,19 @@ export function inspectItem(id, owner, previewStone) {
   function fail() {
     status.textContent = en ? '3D view unavailable' : '3D-Ansicht nicht verfügbar'
   }
+  let preview, started, timer
   function redraw() {
     if (frame || !dialog.open || !object) return
-    frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame((now) => {
       frame = 0
       camera.zoom = zoom
       camera.updateProjectionMatrix()
       try {
+        clearTimeout(timer)
+        const elapsed = (now - started) / 1000
+        if (preview) preview.show(Math.min(1, elapsed / runeDuration))
         drawItemScene(canvas, scene, camera)
+        if (preview && elapsed < runeDuration) timer = setTimeout(redraw, 32)
       } catch {
         fail()
       }
@@ -230,9 +236,16 @@ export function inspectItem(id, owner, previewStone) {
       pivot.scale.setScalar(
         wearing ? 1.86 / Math.max(...box.getSize(new T.Vector3()).toArray()) : 1.97 / size,
       )
+      // Measure the solid model first. Only the short demonstration needs
+      // continuous frames. Reset replays it without rebuilding the model.
+      const effect = wearing ? next.runeEffect : v?.damage && stone && weaponEffect(next.children[0], v.slot, stone.id)
+      preview = effect?.tier >= 2 ? effect : undefined
+      started = matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now()
       pivot.add(next)
       canvas.style.visibility = ''
-      status.textContent = en ? 'Drag to rotate' : 'Zum Drehen ziehen'
+      status.textContent = preview
+        ? en ? 'Drag to rotate · Reset to replay' : 'Ziehen zum Drehen · Zurücksetzen für erneuten Effekt'
+        : en ? 'Drag to rotate' : 'Zum Drehen ziehen'
       redraw()
     } catch {
       if (request === sequence) fail()
@@ -254,7 +267,10 @@ export function inspectItem(id, owner, previewStone) {
   }
   minus.onclick = () => magnify(-0.25)
   plus.onclick = () => magnify(0.25)
-  home.onclick = reset
+  home.onclick = () => {
+    started = performance.now()
+    reset()
+  }
   function turn(dx, dy) {
     pivot.rotation.y += dx
     pivot.rotation.x = T.MathUtils.clamp(pivot.rotation.x + dy, -1.55, 1.55)
@@ -290,6 +306,7 @@ export function inspectItem(id, owner, previewStone) {
   get('.view-close').onclick = () => dialog.close()
   dialog.onclose = () => {
     sequence++
+    clearTimeout(timer)
     cancelAnimationFrame(frame)
     if (unique) release(object)
     pivot.clear()

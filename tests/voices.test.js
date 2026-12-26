@@ -34,8 +34,8 @@ async function fixture(t, limit) {
     createVoices({
       dir,
       limit,
-      synthesize: async (speaker, text) => {
-        calls.push({ speaker, text })
+      synthesize: async (speaker, text, lang, profile) => {
+        calls.push({ speaker, text, lang, profile })
         await new Promise((resolve) => setImmediate(resolve))
         return Buffer.from('fake mp3 ' + speaker + ' ' + text).toString('base64')
       },
@@ -48,6 +48,20 @@ async function fixture(t, limit) {
     open: (service = init()) => service({ id: 'hero' }, (m) => out.push(m)),
   }
 }
+test('German casting follows the authorized role, including Tharion and Alrik sharing MLS slot 21', async t => {
+  const { open, calls } = await fixture(t)
+  for (const id of ['chronist', 'tharion', 'alrik', 'mira', 'ida']) {
+    await open().read({ id, text: sample, clip: 1, profile: 'thorsten' }, 'de')
+    await open().read({ id, text: sample, clip: 2, profile: 'thorsten' }, 'en')
+  }
+  assert.deepEqual(calls.filter(c => c.lang === 'de').map(c => [c.speaker, c.profile]), [
+    [22, 'thorsten'], [21, 'thorsten'], [21, undefined], [28, 'mira'], [26, undefined],
+  ])
+  const english = calls.filter(c => c.lang === 'en')
+  assert.deepEqual(english.map(c => c.speaker), [44, 34, 0, 10])
+  assert.ok(english.every(c => c.profile === undefined))
+})
+
 test('Public MP3s are shared across sockets and restarts, by voice and normalized line', async (t) => {
   const { init, calls, out, open, dir } = await fixture(t)
   const service = init()

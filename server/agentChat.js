@@ -1,4 +1,5 @@
 import { parseReply } from './agentReply.js'
+import { maxima } from '../client/progression.js'
 import { dist, zone } from '../client/world.js'
 import { depthAt } from '../client/depths.js'
 import { events } from '../client/events.js'
@@ -31,7 +32,7 @@ export function occasion(g, kind) {
     return { id: e.id, name: events[e.kind].title, goal: e, event: e }
 }
 
-const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim()
+const normalize = (s) => s.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim()
 const namedGoals = [
   ...Object.values(events).map(({ title }) => ['event', title]),
   ...Object.values(bosses).map((title) => ['boss', title]),
@@ -70,7 +71,7 @@ export function mission(g, r) {
 function speak(g, r, channel, text, lang, valid = () => true) {
   const { s } = r, { p } = s
   const allowed = channelAudience(s, channel)
-  if (!text || hasCommand(text) || !valid() || g.now < s.chatAt || !g.checkChat(s, text)) return
+  if (!text || hasCommand(text) || !valid() || g.now < s.chatAt || !g.checkChat(s, text, { duplicate: channel !== 'team' })) return
   s.chatAt = g.now + 650
   const packet = channel === 'guild' ? { guildChat: text, guild: p.guild, name: p.name }
     : { chat: text, channel, team: channel === 'team' ? p.team : undefined, name: p.name, id: p.id }
@@ -107,16 +108,23 @@ export async function hearChannel(g, sender, channel, text) {
   const agents = [...g.agents.active.values()].filter(eligible)
   if (!agents.length) return
   const input = normalize(text)
-  const named = agents.find(({ s }) => {
-    const name = normalize(s.p.name), first = name.split(' ')[0]
-    const address = input.replace(/^(hallo|hey|hi|hello|liebe|lieber) /, '') + ' '
-    return address.startsWith(name + ' ') || (first.length >= 3 && address.startsWith(first + ' '))
-  })
+  const address = input.replace(/^(hallo|hey|hi|hello|liebe|lieber) /, '') + ' '
+  const named = agents.find(({ s }) => address.startsWith(normalize(s.p.name) + ' ')) ||
+    agents.find(({ s }) => {
+      const first = normalize(s.p.name).split(' ')[0]
+      return first.length >= 3 && address.startsWith(first + ' ')
+    })
   if (!named && text.startsWith('@')) return
   const candidates = named ? [named] : agents.sort((a, b) => dist(sender.p, a.s.p) - dist(sender.p, b.s.p))
   const en = sender.lang === 'en'
-  const reply = (r, line) => speak(g, r, channel, line, en ? 'en' : 'de', () =>
-    g.online.get(sender.p.id) === sender && !sender.away && eligible(r))
+  const current = (r) => g.online.get(sender.p.id) === sender && !sender.away && eligible(r)
+  const busy = (r) => {
+    if (channel === 'team' && current(r))
+      g.note(sender.p, 'Dein KI-Teammitglied ist gerade beschäftigt. Versuche es gleich noch einmal.', 'sys')
+  }
+  const reply = (r, line) => {
+    if (!speak(g, r, channel, line, en ? 'en' : 'de', () => current(r))) busy(r)
+  }
   const order = request(input)
   if (order) {
     const call = order.kind === 'event' || order.kind === 'boss' ? occasion(g, order.kind) : null
@@ -144,16 +152,32 @@ export async function hearChannel(g, sender, channel, text) {
     return reply(speaker, order.kind === 'cancel' ? (en ? 'Understood, standing down.' : 'Verstanden, wir brechen ab.')
       : who + (title ? ' · ' + (en ? english[title] || title : title) : '') + '!')
   }
-  const r = candidates.find((r) => !r.speaking && !r.s.p.death && !(r.s.chatAt > g.now))
-  if (!r || sender.nextAgentTalk > g.now) return
-  const where = /\b(wo (bist du|seid ihr)|where are you)\b/.test(input)
-  const hello = /^(hallo|hi|hey|grusse|hello|greetings)\b/.test(input)
-  const ready = /\b(bereit|ready|jemand da|anyone there)\b/.test(input)
-  if (!named && !where && !hello && !ready) return
-  sender.nextAgentTalk = g.now + 6000
+  const team = channel === 'team'
+  const where = /\b(wo (bist du|seid ihr|steckst du|steckt ihr)|where are you)\b/.test(input)
+  const hello = /^(hallo|hi|hey|grusse|gruss dich|moin|servus|hello|greetings)\b/.test(input)
+  const ready = /\b(bereit|ready|jemand da|bist du da|seid ihr da|horst du mich|hort ihr mich|kannst du mich (horen|lesen)|anyone there|are you there|can you (hear|read) me)\b/.test(input)
+  const well = team && /\b(wie geht( es| s)? (dir|euch)|wie gehts( dir| euch)?|wie geht es$|how are you)\b/.test(input)
+  const local = where || ready || well || (hello && (!named || !text.includes('?')))
+  if (!named && !local) {
+    // No implicit model calls, even in a two-person party.
+    if (team && text.includes('?') && g.teams.members(sender.p).every(q => q === sender.p || q.automated))
+      g.note(sender.p, 'Tippe im Teamchat auf den Namen mit @, um deiner KI eine freie Frage zu stellen.', 'sys')
+    return
+  }
+  const r = candidates.find(r => !r.speaking && !r.s.p.death && !(r.s.chatAt > g.now))
+  if (!r) return busy(candidates[0])
+  // Simple team questions already share the normal chat rate limit. Do not
+  // consume the separate model budget or block a follow-up after a greeting.
+  if (!team || !local) {
+    if (sender.nextAgentTalk > g.now) return busy(r)
+    sender.nextAgentTalk = g.now + 6000
+  }
   if (where) return reply(r, (en ? 'I am in ' : 'Ich bin in ') + zone(r.s.p) + '.')
   if (ready) return reply(r, en ? 'I am here!' : 'Ich bin da!')
-  if (!named || (hello && !text.includes('?'))) return reply(r, en ? 'Greetings!' : 'Sei gegrüßt!')
+  if (well) return reply(r, r.s.p.hp < maxima(r.s.p).hp * .4
+    ? en ? 'I am hurt. Can you heal me?' : 'Ich bin verwundet. Kannst du mich heilen?'
+    : en ? 'I am well, thank you. And you?' : 'Mir geht es gut, danke. Und dir?')
+  if (local) return reply(r, en ? 'Greetings!' : 'Sei gegrüßt!')
   if (!g.agents.converse) return reply(r, en ? 'Let me think about that.' : 'Darüber muss ich nachdenken.')
   // Only an explicit address goes to the dialogue model. No private memories or other chat history.
   const revision = r.revision
