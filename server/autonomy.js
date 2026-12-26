@@ -155,6 +155,7 @@ export class Autonomy {
       s,
       profile: a,
       style: disposition(a),
+      innAt: g.now + 60000,
       restAt: g.now + 30000 + randomInt(25000),
       supplyAt: g.now + 25000,
       next: 0,

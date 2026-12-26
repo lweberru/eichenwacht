@@ -1,3 +1,4 @@
+import { regroup, tavernBreak } from './agentDaily.js'
 import { relationship } from './agentBonds.js'
 import { motivation } from './personality.js'
 import { visitSmith } from './agentRunes.js'
@@ -83,6 +84,7 @@ export function decide(controller, r, a) {
     if (reviveAgent(g, r, a)) finish()
     return
   }
+  if (p.room?.kind === 'inn' && !p.jail && !p.trip) return tavernBreak(g,r)
   if (p.jail || p.trip || p.room) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
@@ -254,6 +256,8 @@ export function decide(controller, r, a) {
   }
   if (threat) {
     r.restUntil = 0
+    r.afterFight = now + 25000
+    r.visit = null
     const song = p.hp < full.hp * 0.35 ? 'peace' : 'discord'
     if (
       canSingAt(threat, song) &&
@@ -389,6 +393,10 @@ export function decide(controller, r, a) {
         return approach(g, r, target, 26)
       return halt(g, r)
     }
+  }
+  if (!call && !order && !a.retrieval) {
+    if ((following || leader === p) && regroup(g,r,leader,party)) return
+    if (!p.team && !r.companion && tavernBreak(g,r)) return
   }
   if (pause(controller, r, a, call)) return
   if (following) {

@@ -1098,3 +1098,37 @@ test('Ein Überfall wirkt nach, gemeinsame Hilfe kann ihn ausgleichen, die Liste
   assert.equal(r.profile.bonds.length,32)
   assert.equal(view(),undefined)
 })
+
+test('Alle sieben Gaststuben – freier Platz und sichere Rückkehr nach einer kurzen Rast', async () => {
+  const { venues } = await import('../client/provinces.js')
+  const { streetExit } = await import('../server/visits.js')
+  const { tavernBreak } = await import('../server/agentDaily.js')
+  for (const inn of venues.filter(o=>o.kind==='inn')) {
+    const {g,p,r,s} = setup()
+    const door = streetExit(inn, [], inn)
+    Object.assign(p,door)
+    r.innAt = r.restAt = g.now
+    assert.ok(tavernBreak(g,r),inn.title)
+    assert.equal(p.room?.kind,'inn',inn.title)
+    for (let i=0;i<60 && !s.innSeat;i++) g.tick(0.1,g.now+100)
+    assert.ok(s.innSeat, inn.title)
+    r.visit.until = g.now
+    for (let i=0;i<20 && p.room;i++) g.tick(0.1,g.now+100)
+    assert.ok(!p.room && !s.innSeat)
+    assert.ok(dist(p,door)<0.1)
+  }
+})
+test('Gruppenplätze liegen versetzt, Engstellen und Wasser haben Vorrang', async () => {
+  const {positionInParty,regroup} = await import('../server/agentDaily.js')
+  const {g,p,r,caller,other}=calledParty()
+  for (const q of [p,caller.p,other.p]) Object.assign(q,{x:79,z:-17,a:0})
+  const party = [caller.p,p,other.p]
+  const x = positionInParty(g,p,caller.p,party), y = positionInParty(g,other.p,caller.p,party)
+  assert.ok(x && y && x.x < p.x && y.x > p.x)
+  g.db.homes.push({...x,r:1})
+  assert.equal(positionInParty(g,p,caller.p,party),undefined)
+  caller.p.x += 15
+  assert.ok(regroup(g,r,p,[p,caller.p]))
+  g.now+=9000
+  assert.equal(regroup(g,r,p,[p,caller.p]),false)
+})

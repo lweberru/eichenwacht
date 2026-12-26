@@ -424,6 +424,12 @@ export function pause(controller, r, a, call) {
   const { g } = controller,
     { p } = r.s
   if (!calm(g, p)) return false
+  if (!call && !p.team && r.afterFight > g.now && !(r.restUntil > g.now) && !r.guided &&
+      !a.retrieval && !r.companion && !(r.s.work?.until > g.now) && p.hp < maxima(p).hp * 0.75) {
+    r.afterFight = 0
+    r.restUntil = g.now + 2500 + a.traits.patience * 500
+    r.restAt = r.restUntil + 65000
+  }
   if (r.restUntil > g.now) {
     r.task = r.speaking || r.talkingUntil > g.now ? 'Unterhält sich' : 'Macht eine Rast'
     halt(g, r)

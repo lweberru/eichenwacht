@@ -1,6 +1,6 @@
 import { airTime, mountAirTime, slope } from '../client/relief.js'
 import { clear, dist, localObjects, nearby, travelSpeed } from '../client/world.js'
-import { swimming, fishing, lakeEdge, bank, faceWater } from '../client/land.js'
+import { road, swimming, fishing, lakeEdge, bank, faceWater } from '../client/land.js'
 
 // A short search handles trees, rocks and houses. Only if a lake cuts
 // across the route do we also plan a longer series of shore waypoints.
@@ -53,7 +53,8 @@ export function route(g, p, target, radius, avoid = [], coarse = false, allowLak
         // Prefer a detour around remembered danger, but keep narrow roads passable.
         const risk = avoid.some((h) => dist(h, { x, z }) < 14) ? 3 : 1
         const wet = swimming(end, ice) || (coarse && swimming(mid, ice))
-        const cost = parent.cost + dist(parent, end) * (wet && !allowLake ? 3 : 1) * risk
+        const paved = !coarse && !wet && !allowLake && road(x,z) < 0
+        const cost = parent.cost + dist(parent, end) * (wet && !allowLake ? 3 : paved ? 0.88 : 1) * risk
         queue.push({ x, z, i, j, cost, score: cost + 1.24 * dist({ x, z }, target), parent })
       }
   }

@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.39 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.40 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Unterwegs · 1.3.40
+
+[K03](docs/KI-SPIELER.md). Versetzte Gruppenplätze, kurze Wartezeiten, Straßenwahl und Wirtshausrast. Sitzplatz und Rückweg in allen sieben Gaststuben geprüft. 1.354 Tests bestanden.
 
 ## Beziehungen · 1.3.39
 
