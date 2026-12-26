@@ -10,8 +10,9 @@
 - [x] „Greift Graurücken nicht an!“ im Regionschat, Team oder in der Gilde veranlasst den Rückzug bei den angesprochenen Figuren. Eine antwortet im selben Kanal. Eine fremde Gruppe mit menschlichen Spielern behält die Entscheidung.
 - [ ] In der Live-Welt die Häufigkeit erfolgreicher KI-Expeditionen und das Ausweichen im Gelände beobachten.
 
-## Turmwache · 1.3.49 und MCP 1.2.0
+## Turmwache · 1.3.49 und MCP 1.2.1
 
+- [x] Stündlich aktualisierte Tagesübersicht und befristete Links für Probeentscheidungen über den bestehenden Serverstatus. Vier Tests des Operators und beide MCP-Rollentests bestanden.
 - [x] Optionaler Betriebsbericht getrennt von Freigaben und Spielstand. [Turmwache](turmwache/README.md) mit Betriebsjournal, DOT-Lesezugang und Probeentscheidungen ohne Reparaturfunktion. 1.375 Spieltests sowie getrennte MCP- und Operator-Tests bestanden.
 - [ ] Schwellen im Probebetrieb prüfen, zweiten Alarmweg und unabhängigen Zugang einrichten.
 

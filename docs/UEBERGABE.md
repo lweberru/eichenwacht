@@ -10,7 +10,9 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 [KI-Abenteurer](KI-SPIELER.md) · `server/agentHunts.js` bewertet die KI-Gruppe und merkt sich je Bossart den letzten gescheiterten Auftritt. 1.384 Tests bestanden. `server/agentChat.js` verarbeitet Warnungen vor den positiven Bitten. Ein erneuter ausdrücklicher Ruf kann eine KI zum Mitkommen bewegen. In der Verwaltung ist der Grund für eine ausgelassene Jagd zu sehen. Bei Tests bitte neben der selbständigen Bosswahl auch auf den Rückweg bei gemischten Teams achten.
 
-## Turmwache · 1.3.49 und MCP 1.2.0
+## Turmwache · 1.3.49 und MCP 1.2.1
+
+Am 26. Dezember 2026 wurde [1.3.49](https://github.com/lweberru/eichenwacht/commit/27cc480ed1cb5649e839c81aaa0a2f43307f9485) mit Build `229dc263d58a…` nach erneuter Planung und Sicherung aktiviert. Vor und nach Aktivierung Prüfsumme und Ladeprobe. Die geprüften Änderungen an Rucksäcken und Karten betrafen nur KI-Figuren. HTTPS und WebSocket bestätigt, Folgeplan leer. [MCP 1.2.1](https://github.com/lweberru/eichenwacht/commit/e1d6761) separat veröffentlicht. Serverstatus mit Tagesübersicht und Erholung der beiden Einrichtungsmeldungen über die gebundene Verbindung live geprüft. Einmalentscheidung mit Testdaten geprüft. Keine Live-Freigabe ausgelöst. Die Turmwache erfordert bei Archivinstallation lesbare Moduldateien für ihre Dienstgruppe.
 
 [Betrieb und Grenzen](../turmwache/README.md). Beobachtung ohne Schreibzugriff auf Spiel oder GitHub. Eine Probeentscheidung ist niemals eine Freigabe für eine spätere Reparatur. Spieltests, MCP-Rollen und Journal gesondert prüfen. Auch den Widerruf, Erholung, Fristablauf und Doppelzustellung testen.
 
