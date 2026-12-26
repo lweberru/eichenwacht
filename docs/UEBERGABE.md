@@ -320,6 +320,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.58** aus [fd16800](https://github.com/lweberru/eichenwacht/commit/fd16800380c3bab52faf50b3b778e7ef175bf955) mit Build `1580c26d8680…` live. 1.422 Tests bestanden. Chromium mit Touch-Eingabe für Teamgründung, Anfrage und Annahme bei 40 m Abstand und 12 m Sichtweite. [Runenprobe](RUNENKUNST.md) auf Deutsch und Englisch bei 390 und 1180 Pixeln Breite. Acht Fallbewegungen, Aufprallzeiten und die Freigabe des Modells nach einem echten Treffer in einer isolierten Spielwelt geprüft. Der Test am physischen iPad steht aus.
+
+OpenTofu ersetzte nur Release und Aktivierung. Die Sicherungen vor und nach dem Update bestanden Prüfsummen und Ladeproben. Unterschiede unter den geprüften Feldern gab es nur bei KI-Gepäck und KI-Aufträgen. Konten, Karten und geprüfte menschliche Spielfelder blieben erhalten. Dienste, HTTPS und WebSocket bestätigt. Neun ausgelieferte JavaScript-Dateien stimmen mit dem Release überein. Folgeplan ohne Änderungen.
+
+## Vorherige Veröffentlichung 1.3.57
+
 Am **26. Dezember 2026** ging **1.3.57** aus [2eb0516](https://github.com/lweberru/eichenwacht/commit/2eb0516bd8dbfff8e346f223047f9161c7804f93) mit Build `a27fd4655578…` live. 1.413 Spieltests bestanden. [Wirtshausmusik](AUDIO.md) in Chromium mit allen sieben Orten und beiden Sprachen in der Testwelt geprüft. Die vier ausgelieferten Skripte waren bytegleich. Die Probe mit dem öffentlichen Abspieler und zwei zeitversetzten Einstiegen bei vorgegebener gemeinsamer Uhr ergab rund 19 ms Abstand der Abspielpositionen. Kein physischer iPad-Test.
 
 OpenTofu ersetzte nur Release und Aktivierung. Vorher und nachher Sicherung, Prüfsummen und Ladeprobe erfolgreich. Abweichung unter den geprüften Spielfeldern nur beim Gepäck einer laufenden KI-Figur. Konten, Karten und geprüfte menschliche Spielfelder erhalten. HTTPS und WSS bestätigt, Folgeplan ohne Änderungen.
