@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { depths, depthAt } from '../client/depths.js'
 import { Game } from '../server/game.js'
-import { biases, storyLimit } from '../client/agents.js'
+import { biases, storyLimit, agentPanel, agentInput, traits } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
 import { approach } from '../server/navigation.js'
 import { river, markets, price, recipes, dist } from '../client/world.js'
@@ -989,5 +989,51 @@ test('An AI can jump or swim at the same stream and saves its jump when the cros
     assert.equal(p.litUntil > g.now, jump)
     if (jump) assert.ok(!swimming(p) && p.x > x && !p.swimMeters && p.cooldowns.leap > g.now)
     else assert.ok(p.swimMeters > 0)
+  }
+})
+
+test('Persönlichkeit bleibt bei alten Spielständen, Neustart und Umbenennung erhalten', () => {
+  const { g, p, r } = setup()
+  const original = { ...r.profile.traits }
+  assert.equal(Object.keys(original).length, 10)
+  delete r.profile.traits
+  const loaded = new Game(structuredClone(g.db))
+  assert.deepEqual(loaded.agents.report()[0].traits, original)
+  for (const traits of [null, [], { courage: 0 }, { greed: 5.2 }, { risk: '1' }, { admin: 5 }])
+    assert.ok(loaded.agents.manage({ ...profile, id: p.id, traits }))
+  assert.equal(loaded.agents.manage({ ...profile, id: p.id, name: 'Feline' }), undefined)
+  assert.deepEqual(loaded.agents.report()[0].traits, original)
+})
+
+test('Admin kann einzelne Werte setzen, automatisch belassen und laufende Entscheidungen ändern', () => {
+  const { g, r, p } = setup()
+  const html = agentPanel({ agents: g.agents.report() }, String, () => '')
+  const values = { ...profile }
+  for (const key of Object.keys(traits)) {
+    assert.ok(html.includes('name="trait-' + key + '"'))
+    values['trait-' + key] = 'auto'
+  }
+  for (const [k,v] of Object.entries(profile.weights)) values['pref-' + k] = String(v)
+  const save = n => {
+    values['trait-courage'] = String(n)
+    const input = agentInput({ dataset: { agent: p.id } }, values)
+    assert.deepEqual(input.traits, { courage: n })
+    assert.equal(g.agents.manage(input), undefined)
+    return r.style.drink
+  }
+  assert.ok(save(1) > save(5))
+  assert.deepEqual(situation(g, r, r.profile).Persönlichkeit, r.profile.traits)
+  assert.match(g.agents.report()[0].behavior, /40 %/)
+})
+
+test('Gleiche Wunde, andere Entscheidung – Mut bestimmt den Trankeinsatz', () => {
+  for (const courage of [1,5]) {
+    const { p, r, g, step } = setup()
+    assert.equal(g.agents.manage({ ...profile, id: p.id, traits: { courage } }), undefined)
+    p.hp = 50
+    p.bag.potion = 1
+    r.s.next = 0
+    step(2000)
+    assert.equal(p.bag.potion || 0, courage === 1 ? 0 : 1)
   }
 })

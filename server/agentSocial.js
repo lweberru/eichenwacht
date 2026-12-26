@@ -50,6 +50,7 @@ export function situation(g, r, a) {
     story: a.story,
     ethic: a.ethic,
     profile: a.profile,
+    Persönlichkeit: a.traits || r.profile.traits,
     Neigungen: a.weights,
     ranks: p.skills,
     health: p.hp,
@@ -118,7 +119,7 @@ export function recruit(controller, r, call, party) {
     if (call) {
       if (call.id === occasion(g)?.id) rally(g, r, call)
       r.inviteAt = now
-      r.searchUntil = now + 50000
+      r.searchUntil = now + r.style.wait
     }
   }
   if (p.team && (party[0] !== p || party.length >= teamLimit)) return
@@ -133,7 +134,7 @@ export function recruit(controller, r, call, party) {
   }
   if (!call && p.team) return
   if (now < r.inviteAt || (!call && r.restUntil > now)) return
-  r.inviteAt = now + (call ? 9000 : 120000)
+  r.inviteAt = now + (call ? 9000 : r.style.invite)
   const candidates = g.players.filter(
     (q) =>
       !q.team &&
@@ -272,7 +273,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
         {
           role: 'system',
           content:
-            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.'.replace('Sprich Deutsch', lang === 'en' ? 'Sprich Englisch' : 'Sprich Deutsch'),
+            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Persönlichkeit, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.'.replace('Sprich Deutsch', lang === 'en' ? 'Sprich Englisch' : 'Sprich Deutsch'),
         },
         {
           role: 'user',

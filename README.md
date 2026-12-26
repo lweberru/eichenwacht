@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.38** · [KI-Abenteurer](docs/KI-SPIELER.md) unterscheiden sich in zehn Charakterzügen. In der Weltverwaltung unter **KI-Abenteurer → Profil und Zeiten bearbeiten → Persönlichkeit** kannst du jeden Wert von 1 bis 5 wählen. Automatisch leitet ihn aus der Figur, Vorlage und Gesinnung ab. Bestehende Figuren erhalten feste Werte. Unter **Aktualisieren** siehst du die Schwellen für Tränke, Teamheilung und Teamsuche.
+
 **Neu in 1.3.37** · [Ausrüstung an vier Völkern vergleichen](https://eichenwacht.klue.de/voelker.html?set=5). Wähle eine Rolle, ein Körpermodell und ein Set von I bis V. Umhang, Helm und Schmuck kannst du einzeln ändern. Beobachte den Sitz beim Sprint und beim Bogenschuss. Die Vorschau verändert deine Spielfigur nicht.
 
 **Neu in 1.3.36** · [Acht mythische Runen ansehen](https://eichenwacht.klue.de/#runen). Wähle **Mythisch** und wechsle das Ausrüstungsteil. Im Spiel zeigt **Rucksack → Runenwerkstatt → Mythische Rituale** die passenden legendären Runen und deine Fragmente. Taron verkauft Fragmente für Bossmarken. Tharion führt das Ritual in Goldhain aus. Unter **Einstellungen → Anzeige → Runeneffekte** kannst du die Effekte gesondert regeln. Im Adminprofil unter **Test-Runen → Mythisch** lässt sich jede Kraft ohne Verbrauch testen.

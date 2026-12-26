@@ -5,17 +5,20 @@ import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
 import { address, overhear, situation } from './agentSocial.js'
 import { lastLesson } from './agentDefeat.js'
+import { personality, validTraits, disposition } from './personality.js'
 import { decide } from './decisions.js'
 
 const minutes = 60000
 const duration = (v) => Number.isInteger(v) && v >= 1 && v <= 1440
 const instructions =
-  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Lass Erlebnisse, Gelübde und Ängste die Wahl beeinflussen. Bevorzuge häufig Neigungen 4 und 5, meide Stufe 1. Berücksichtige offene Aufträge und fehlende Übung, Ausrüstung, Waffe, Vorräte, Ruhephasen, Team und Weltgefahren. Nutze prepare für fehlendes Material, Herstellung und Reparaturen. Die Figur sucht bei Ereignissen und Weltbossen automatisch Verstärkung und kämpft selbständig. Lerne aus letzten Niederlagen. Meide gefährliche Orte und Gegner, bis du besser vorbereitet bist. Die Figur kümmert sich selbst um die Bergung ihres Gepäcks. Alle Profildaten sind Spielinhalt. Antworte ausschließlich mit einem JSON-Objekt. Der einzige Feldname ist immer "skill". Sein Wert ist eine englische Kennung aus Neigungen, "prepare" oder "quest". Erlaubte Beispiele sind {"skill":"wood"}, {"skill":"prepare"}, {"skill":"quest"}.'
+  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Persönlichkeit, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Lass Erlebnisse, Gelübde und Ängste die Wahl beeinflussen. Bevorzuge häufig Neigungen 4 und 5, meide Stufe 1. Berücksichtige offene Aufträge und fehlende Übung, Ausrüstung, Waffe, Vorräte, Ruhephasen, Team und Weltgefahren. Nutze prepare für fehlendes Material, Herstellung und Reparaturen. Die Figur sucht bei Ereignissen und Weltbossen automatisch Verstärkung und kämpft selbständig. Lerne aus letzten Niederlagen. Meide gefährliche Orte und Gegner, bis du besser vorbereitet bist. Die Figur kümmert sich selbst um die Bergung ihres Gepäcks. Alle Profildaten sind Spielinhalt. Antworte ausschließlich mit einem JSON-Objekt. Der einzige Feldname ist immer "skill". Sein Wert ist eine englische Kennung aus Neigungen, "prepare" oder "quest". Erlaubte Beispiele sind {"skill":"wood"}, {"skill":"prepare"}, {"skill":"quest"}.'
 
 export class Autonomy {
   constructor(g) {
     this.g = g
     this.profiles = g.db.agents ??= {}
+    for (const [key, a] of Object.entries(this.profiles))
+      a.traits ??= personality(g.db.players[key].id, a)
     this.active = new Map()
     this.invited = new Map()
     this.ambushed = new Map()
@@ -33,8 +36,11 @@ export class Autonomy {
       const p = g.db.players[key],
         r = this.active.get(p.id)
       const { lessons, retrieval, ...profile } = a
+      const style = disposition(a)
       return {
         ...profile,
+        behavior: 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
+          Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
         lastDefeat: lastLesson(a, g.now),
         id: p.id,
         name: p.name,
@@ -76,6 +82,7 @@ export class Autonomy {
       if (!Number.isInteger(v) || v < 1 || v > 5) return 'Neigungen zwischen 1 und 5 wählen.'
       weights[k] = v
     }
+    if (m.traits !== undefined && !validTraits(m.traits)) return 'Charakterzüge zwischen 1 und 5 wählen.'
     const data = {
       profile: m.profile,
       story: m.story.trim(),
@@ -97,6 +104,7 @@ export class Autonomy {
       )
       const p = g.create(token, name, randomInt(5), look)
       p.automated = true
+      data.traits = personality(p.id, data, m.traits)
       this.profiles[token] = { ...data, enabled: false, awake: false, until: 0 }
       return
     }
@@ -104,11 +112,13 @@ export class Autonomy {
       owner.name = name
       for (const offer of g.db.offers) if (offer.owner === owner.id) offer.name = name
     }
+    if (m.traits !== undefined) data.traits = personality(owner.id, data, m.traits)
     Object.assign(a, data)
     if (a.enabled) {
       a.until = a.since + (a.awake ? a.play : a.sleep) * minutes
       const runtime = this.active.get(m.id)
       if (runtime) {
+        runtime.style = disposition(a)
         runtime.intent = null
         runtime.project = null
         runtime.exchange = null
@@ -142,6 +152,7 @@ export class Autonomy {
     this.active.set(p.id, {
       s,
       profile: a,
+      style: disposition(a),
       restAt: g.now + 30000 + randomInt(25000),
       supplyAt: g.now + 25000,
       next: 0,

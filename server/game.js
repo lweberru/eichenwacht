@@ -836,7 +836,7 @@ export class Game {
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
     if (killer?.name) this.incoming(killer, p)
     const brain = p.automated && this.agents.active.get(p.id)
-    if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + 12000 }
+    if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + brain.style.revenge }
     const defense = []
     if (Object.keys(p.equipment || {}).some((k) => worn(p, k)?.needs.includes('armoring')))
       defense.push('armoring')

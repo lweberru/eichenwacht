@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.37 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.38 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## KI-Abenteurer · 1.3.38
+
+[Entwicklungsplan K01–K11](docs/KI-SPIELER.md). Die zehn Charakterzüge verändern die lokalen Entscheidungen und ergänzen den Kontext bestehender Modellaufrufe. Keine zusätzlichen Anfragen. 1.349 Tests bestanden, Profiländerung mit Touch in Chromium geprüft.
 
 ## Projekt und Mitarbeit
 

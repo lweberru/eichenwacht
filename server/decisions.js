@@ -1,3 +1,4 @@
+import { motivation } from './personality.js'
 import { visitSmith } from './agentRunes.js'
 import { evade, skirt } from './agentEvasion.js'
 import { catalog, maxima, rank, weapons } from '../client/progression.js'
@@ -53,7 +54,7 @@ const distance = (p, items, ok = () => true) => {
 function interest(a, p) {
   const weights = Object.entries(a.weights)
     .filter(([k]) => k !== 'steal' || a.ethic === 'evil')
-    .map(([skill, w]) => [skill, (w * w) / (1 + rank(p, skill) / 80)])
+    .map(([skill, w]) => [skill, w * w * motivation(a.traits, skill, rank(p, skill))])
   let pick = Math.random() * weights.reduce((sum, [, w]) => sum + w, 0)
   return weights.find(([, w]) => (pick -= w) <= 0)?.[0] || 'map'
 }
@@ -111,7 +112,7 @@ export function decide(controller, r, a) {
     distance(p, g.mobs, (m) => m.hp > 0 && dist(p, m) < 18 && (m.target === p.id || species[m.type]?.aquatic))
   if (inWater) {
     const enemy = swimmerThreat()
-    if (p.hp < maxima(p).hp * 0.48 && p.bag.potion && !(p.cooldowns?.potion > now) && !(s.next > now)) act(8)
+    if (p.hp < maxima(p).hp * r.style.drink && p.bag.potion && !(p.cooldowns?.potion > now) && !(s.next > now)) act(8)
     if (
       !enemy &&
       r.intent === 'swim' &&
@@ -204,7 +205,7 @@ export function decide(controller, r, a) {
       }
     }
   }
-  if (p.hp < full.hp * 0.48) {
+  if (p.hp < full.hp * r.style.drink) {
     if (p.bag.potion && !(p.cooldowns?.potion > now)) {
       act(8)
       return
@@ -297,7 +298,7 @@ export function decide(controller, r, a) {
       r.task = 'Wartet auf das Team · ' + call.name
       return halt(g, r)
     }
-    if (dist(p, leader) > (order?.call ? 14 : 6) && !(order?.call && dist(leader, call.goal) < 25)) {
+    if (dist(p, leader) > (order?.call ? 14 : r.style.follow) && !(order?.call && dist(leader, call.goal) < 25)) {
       r.restUntil = 0
       r.onMission = true
       if (
@@ -314,7 +315,7 @@ export function decide(controller, r, a) {
     }
     if (
       dist(p, leader) <= 6 && sight(p, leader) &&
-      leader.hp < maxima(leader).hp * (a.ethic === 'good' ? 0.85 : 0.57) &&
+      leader.hp < maxima(leader).hp * r.style.heal &&
       p.mp > 20 &&
       p.book.includes('heal') &&
       !(p.cooldowns?.heal > now) &&
@@ -514,7 +515,7 @@ export function decide(controller, r, a) {
       g.mobs,
       (m) =>
         eligible(m) &&
-        (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * 1.6),
+        (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * r.style.hunt),
     )
     if (!monster) return finish()
     const mode = weapons[intent]

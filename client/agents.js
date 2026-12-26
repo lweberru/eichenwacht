@@ -3,6 +3,11 @@ import { catalog, groups } from './progression.js'
 export const storyLimit = 1800
 export const inspirationLimit = 200
 export const ethics = { good: 'Gut', neutral: 'Neutral', evil: 'Böse' }
+export const traits = {
+  courage: 'Mut', helpful: 'Hilfsbereitschaft', greed: 'Gier', loyalty: 'Loyalität',
+  ambition: 'Ehrgeiz', social: 'Geselligkeit', grudge: 'Nachtragendheit',
+  curiosity: 'Neugier', patience: 'Geduld', risk: 'Risikobereitschaft',
+}
 export const profiles = {
   explorer: ['Entdecker', 'map track swim climb ride hide stealth locks'],
   gatherer: ['Sammler', 'wood fish ore herb tame lore vet firemaking cooking'],
@@ -48,6 +53,13 @@ export function agentPanel(state, esc, button) {
  }
  </section>
  <label>Hintergrundgeschichte<textarea rows="6" name="story" required maxlength="${storyLimit}" placeholder="Auf der Suche nach seiner verschollenen Schwester folgt Enno den Spuren der Wölfe.">${esc(a.story || '')}</textarea></label>
+ <details><summary>Persönlichkeit</summary>
+ <p>1 bedeutet schwach ausgeprägt, 5 sehr stark. Automatisch wählt beim Speichern einen festen Wert für diese Figur.</p>
+ <div class="agent-grid">${Object.entries(traits).map(([k, name]) =>
+   '<label>' + name + '<select name="trait-' + k + '">' +
+   options({ auto: 'Automatisch', 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, String(a.traits?.[k] ?? 'auto')) +
+   '</select></label>').join('')}</div>
+ </details>
  <details><summary>Neigungen für ${Object.keys(catalog).length} Fertigkeiten</summary>
  <p>1 bedeutet selten, 5 besonders gerne. Eine andere Vorlage setzt alle Neigungen neu.</p>
  ${Object.entries(groups)
@@ -83,6 +95,7 @@ export function agentPanel(state, esc, button) {
  <div class="topline"><b>${esc(a.name)}</b>${button(a.enabled ? 'Deaktivieren' : 'Aktivieren', a.enabled ? 'agentOff' : 'agentOn', a.id)}</div>
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
+ ${a.behavior ? '<p>' + esc(a.behavior) + '</p>' : ''}
  ${a.lastDefeat ? '<p><b>Letzte Niederlage</b> · ' + esc(a.lastDefeat) + '</p>' : ''}
  <details><summary>Profil und Zeiten bearbeiten</summary>${form(a)}</details>
  </article>`,
@@ -103,6 +116,8 @@ export function agentInput(form, values) {
     ethic: values.ethic,
     play: Number(values.play),
     sleep: Number(values.sleep),
+    traits: Object.fromEntries(Object.keys(traits).filter(k => values['trait-' + k] !== 'auto')
+      .map(k => [k, Number(values['trait-' + k])])),
     weights,
   }
 }

@@ -1,0 +1,37 @@
+# KI-Spieler in Eichenwacht
+
+Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verlässliche Gruppenmitglieder werden. Wer gestern mit einer Figur unterwegs war, soll heute am Verhalten merken, dass sie sich kennen. Die Kennzeichnung als KI bleibt sichtbar.
+
+## Arbeitsweise und Grenzen
+
+- In kleinen spielbaren Schritten entwickeln. Ein Haken bedeutet, dass der beschriebene Umfang geprüft und live bestätigt ist. Teilschritte und Messwerte unten eintragen. Neue Chats lesen zuerst diese Seite und die [Übergabe](UEBERGABE.md).
+- Alle Aktionen laufen über dieselben Serverregeln, Ressourcen, Sichtweiten, Einladungen und Kampfsperren wie bei Menschen. Wissen aus eigener Wahrnehmung, erlaubter Teamkarte und öffentlichen Ereignissen. Keine versteckten Fallen verraten. Niemals Belohnungen für simulierte Abwesenheit.
+- Die vorhandenen bis zu zwölf Zeitpläne laufen auch ohne menschliche Zuschauer. Ausfälle werden übersprungen. Sofortentscheidungen lokal im vorhandenen 300-ms-Takt, langfristige Planung selten und zeitversetzt. Dialoge und Modellimpulse bleiben optional. Kosten und Ausfälle des Modells dürfen Kämpfe nicht beeinflussen.
+- Dauerhafte Daten klein halten. Für Beziehungen nur Figurenkennungen und belegte Erlebnisse verwenden, keine Chatprotokolle oder Kontokennungen. Löschung, Umbenennung, Teamwechsel, Schlaf, Neustart und alte Spielstände berücksichtigen. Keine Weitergabe privater Gespräche in Gruppen.
+- Jede spielbare Phase erhält eigene Tests, eine kurze Spielprobe und einen Eintrag in der Verwaltung bzw. Anleitung. Dann Gesamttests, GitHub, geprüfter OpenTofu-Plan, private Sicherung mit Ladeprobe, Aktivierung und Prüfung von Spielstand, HTTPS, WebSocket und Folgeplan. Bei Problemen aktive Welt und Sicherungen erhalten.
+
+## Phasen und Abnahme
+
+- [ ] **K01 Persönlichkeit.** Zehn stabile und einzeln editierbare Charakterzüge ergänzen Biografie, Gesinnung und 47 Neigungen. Mut prägt das Durchhalten, Hilfsbereitschaft die Heilung, Gier die Rohstoffwahl, Loyalität das Zusammenbleiben, Ehrgeiz die Trainingsziele, Geselligkeit die Kontaktaufnahme, Nachtragendheit die Dauer der Gegenwehr, Neugier die Erkundung, Geduld das Warten und Risikobereitschaft die Jagd. Zwei gleich ausgerüstete Figuren mit gegensätzlichen Werten in derselben Lage vergleichen.
+- [ ] **K02 Beziehungen und Erlebnisse.** Vertrauen, Sympathie, Respekt, Dankbarkeit, Rivalität und Feindschaft aus tatsächlicher Hilfe, Kämpfen und gemeinsamen Erfolgen entwickeln. Wiederholungen begrenzen, Versöhnung zulassen. Einen Gefährten retten, erneut einloggen und an seiner Einladung oder Begrüßung die Erinnerung erkennen.
+- [ ] **K03 Bewegung und Alltag.** Versetzte Plätze, Aufholen und Warten auf Nachzügler, Blickkontakt, Begrüßen, Rast nach Kämpfen, sichere Wege und Wirtshausbesuch. Auf Brücken und an Türen darf die Formation niemanden blockieren.
+- [ ] **K04 Gruppenkampf.** Rollen aus Waffen, erlernten Fähigkeiten und Vorräten ableiten. Beschützen, Gegner binden, Fokusziel, Abstand, Heilen, Gefahren meiden und geordnet zurückziehen. Am Torbrecher mit Tank, zwei Schadensausteilern und Heiler testen. Keine festen Zugangssperren.
+- [ ] **K05 Absprachen.** Treffpunkt, Warten, Folgen, Hilfe, Bereitschaft und Abbruch in Deutsch und Englisch. Nur erfüllbare Zusagen, klare Fristen und Rückmeldung bei Problemen. Im ursprünglichen Kanal antworten, wenig Kampfmeldungen. Abbruch, abgelaufenes Ereignis und Gruppenwechsel prüfen.
+- [ ] **K06 Lebensziele und Lernen.** Ein erreichbares Vorhaben über mehrere Sitzungen mit nächsten Schritten, Fortschritt und Alternativen. Etwa Handwerk, Reittier, Runenwort, Haus oder Boss. Eigene Erfolge und Niederlagen für Vorbereitung und Gruppenwahl nutzen. Keine Erfolge erfinden.
+- [ ] **K07 Expeditionen.** Gruppe zusammenstellen, Vorräte prüfen, Portal, Wegfindung, Siegel, Ebenenwechsel, Boss, Bergung und Rückkehr. Erst mit menschlicher Leitung, danach eigenständige Expeditionen. Instanzgrenzen und verschlossene Tore prüfen.
+- [ ] **K08 Sozialleben.** Wiederkehrende Freundesgruppen, gemeinsame Wirtshausbesuche, Gilden, Einladungen und Post mit Zustimmung und Ruhezeiten. Nur erlebte oder öffentliche Ereignisse erzählen. Keine Endlosschleifen zwischen KI-Figuren.
+- [ ] **K09 Geächtete.** Wegelagerer, Opportunisten, Rivalenjäger, Banditen, Einzelgänger und reumütige Spieler. Flucht, Wachen, Gegenhilfe, Sühne und Schutz vor wiederholten Überfällen auch nach Wiederbelebung prüfen. Kein Zugriff auf verborgene Ziele.
+- [ ] **K10 Berufe und Wirtschaft.** Spezialisierung, Marktpreise, Herstellung und Aufträge mit echten Beständen. Angebotsgrenzen gegen Marktflutung, keine abgesprochenen Scheingeschäfte. Gold, Vorräte und Rohstoffe in einer längeren Simulation vergleichen.
+- [ ] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, später Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
+
+## Einstieg in den Code
+
+`server/autonomy.js` verwaltet Zeitpläne und Profile, `client/agents.js` die Verwaltung. `server/decisions.js` priorisiert Notsituationen, Gruppen und freie Ziele. `agentSocial.js` und `agentChat.js` behandeln Dialog und Kanäle. `agentMartial.js`, `agentEvasion.js`, `agentDefeat.js`, `agentGear.js` und `agentRunes.js` enthalten die jeweiligen Spielaktionen. Für Tests isolierte Welten in `tests/agents.test.js` verwenden.
+
+## Prüfstand
+
+### K01 · 1.3.38
+
+- **Probe** In der Weltverwaltung eine Figur mit Mut 1 und eine mit Mut 5 vergleichen. Bei halbem Leben und bereitem Heiltrank trinkt die erste, die zweite spart ihren Trank. Die anderen Heil- und Nahrungsquellen beachten. Eine sehr loyale Figur holt ab vier Metern auf, auch die unabhängigste bleibt innerhalb von sechs Metern. Hilfsbereitschaft beeinflusst die Heilung der Teamleitung außerhalb des Kampfes.
+- **Technik** Charakterzüge zwischen 1 und 5, Vorgaben aus unveränderlicher Figurenkennung, Vorlage und Gesinnung. Eingestellte Werte bleiben bei Umbenennung und Neustart erhalten. Einstellbar in der Adminansicht, zusätzliche Anfragen an das Sprachmodell entfallen. Kein Bonus auf Werte oder Beute.
+- **Messung** `node tools/ki-probe.mjs`, zwölf aktive Figuren, 120 simulierte Sekunden, nur lokale Steuerung ohne Weltbewegung. 400 Runden während des Testlaufs, Median 0,50 ms, P95 3,88 ms, Maximum 12,60 ms. Profildaten blieben bei 10.171 Bytes. Diese Stichprobe misst weder einen kompletten Servertakt noch Bildzeiten.
