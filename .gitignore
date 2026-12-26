@@ -45,3 +45,4 @@ crash.log
 /tools/studio/generate_turnaround.mjs
 /tools/studio/sources/
 /tools/blender/build_avatars.py
+*.mcp-readers

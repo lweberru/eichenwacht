@@ -1,3 +1,4 @@
+import { population } from './infoFeed.js'
 import { deleteOwned, deletionRoster } from './deletion.js'
 import { gameMaster } from './gm.js'
 import { preferences, validLanguage, localPacket, prepareQuests } from './language.js'
@@ -29,7 +30,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ stats, game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -116,6 +117,7 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       keys,
       busy = false,
       legacy = []
+    c.inWorld = () => !!session && !session.away && !session.p.automated && game.online.get(session.p.id) === session
     function issue() {
       keys = nacl.box.keyPair()
       send({
@@ -166,6 +168,7 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       deletion = { ticket: randomUUID(), roster: deletionRoster(db, a) }
       send({
         roster: true,
+        knowledgeEnabled: !!feed,
         deletionTicket: deletion.ticket,
         successors: db.founder === a.id
           ? list().filter(u => u !== a && u.admin && !u.blocked).map(({ id, name }) => ({ id, name }))
@@ -275,6 +278,7 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
+      c.inputAt = Date.now()
       controllers.set(session, { mark: Symbol(), account: a.id, detach })
       offered.clear()
       handoff.revoke(a.id, id)
@@ -539,7 +543,7 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
         if (!a.admin) return fail('Nur für Administratoren.')
         c.dashboard = true
         c.acc = a
-        return send({ traffic: stats.report() })
+        return send({ traffic: stats.report(), readers: feed?.list() })
       }
       c.acc = a
       if (Array.isArray(input.legacy))
@@ -714,11 +718,16 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
     return async (m) => {
       if (!m || typeof m !== 'object' || busy) return
       try {
-        // A dashboard connection may only refresh aggregates, never enter or manage the game.
+        // A dashboard connection may read aggregates and manage reader access, never enter or manage the game.
         if (c.dashboard) {
-          if (m.op !== 'traffic' || !c.acc?.admin || c.acc.blocked || db.accounts[c.acc.id] !== c.acc)
+          if (!c.acc?.admin || c.acc.blocked || db.accounts[c.acc.id] !== c.acc)
             return fail('Nur für Administratoren.')
-          return send({ traffic: stats.report() })
+          if (m.op === 'reader' && feed) {
+            try { return send(feed.change(c.acc, m.action, m.name)) }
+            catch { return send({ readerError: true }) }
+          }
+          if (m.op !== 'traffic') return fail('Nur für Administratoren.')
+          return send({ traffic: stats.report(), readers: feed?.list() })
         }
         if (m.op === 'secret') {
           busy = true
@@ -727,6 +736,12 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'knowledge' && feed && !session && db.accounts[a.id] === a) {
+          if (c.lastPair && Date.now() - c.lastPair < 1000 && m.action === 'issue') return fail('Bitte kurz warten.')
+          c.lastPair = Date.now()
+          try { return send(feed.personal(a, m.action)) }
+          catch { return fail('Freigabe nicht verfügbar.') }
+        }
         if (m.op === 'preferences') {
           if (validLanguage(m.lang)) a.lang = m.lang
           if (typeof m.translateChat === 'boolean') a.translateChat = m.translateChat
@@ -770,6 +785,8 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
         if (session) {
           if (m.op === 'read') return session.voice?.read(m, session.lang)
           if (m.op === 'stt') return session.stt?.hear(m, session.lang)
+          if ((m.op === 'move' && (m.dx || m.dz || m.stop)) ||
+              ['act', 'chat', 'cast', 'attack', 'interact'].includes(m.op)) c.inputAt = Date.now()
           game.handle(session, m)
           return
         }
@@ -809,5 +826,6 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       }
     }
   }
+  attach.population = () => population(connections, db.accounts, Date.now())
   return attach
 }

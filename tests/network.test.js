@@ -43,6 +43,7 @@ test(
           PORT: '0',
           HOST: '127.0.0.1',
           SAVE_FILE: file,
+          MCP_EXPORT: file + '.summary',
         },
       })
       child.stderr.pipe(process.stderr)
@@ -177,6 +178,10 @@ test(
     const second = await a.request({ op: 'create', name: 'Jarla', color: 2 }, roster)
     assert.equal(second.chars.length, 2)
     const other = await b.secret({ op: 'register', name: 'Heiler', password, legacy: [legacy] })
+    const knowledge = await b.request({ op:'knowledge', action:'issue', role:'mcp_reader' }, m=>m.knowledgeAccess)
+    assert.equal(knowledge.code.length,24)
+    assert.equal(knowledge.readers,undefined)
+    assert.ok((await b.request({op:'knowledge',action:'revoke'}, m=>m.knowledgeAccess)).knowledgeAccess)
     await reader.secret(dashboardAccess, deny)
     const founderReader = await client()
     const redirect = await fetch(url + '/insta/welt')
@@ -184,8 +189,13 @@ test(
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
     await founderReader.request({ op: 'admin', action: 'list' }, deny)
     await a.request({ op: 'admin', action: 'traffic' }, deny)
-    founderReader.close()
+    const issue = { op: 'reader', action: 'issue', name: 'Dot' }
+    const grant = await founderReader.request(issue, m => m.readers)
+    assert.equal(grant.code.length, 24)
+    assert.deepEqual(grant.readers, ['Dot'])
+    assert.deepEqual((await founderReader.request({ ...issue, action:'revoke' }, m => m.readers)).readers, [])
     const today = report.days[report.today]
+    founderReader.close()
     assert.equal(today.registrations, 2)
     assert.equal(today.src_instagram, 1)
     assert.equal(today.tag_spielwelt, 1)
@@ -276,6 +286,7 @@ test(
     assert.equal(activeTest.survey, undefined)
     await manage(a, 'demote', target.id)
     await b.wait((m) => m.role === false)
+    await reader.request(issue, deny)
     await reader.request(trafficRequest, deny)
     reader.close()
     await b.request({ op: 'admin', action: 'list' }, deny)

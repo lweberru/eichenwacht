@@ -31,3 +31,7 @@ Die Auswahl vor einer Übertragung lässt sich auf dem eingerichteten Server mit
 Der optionale Sprachdienst nutzt eine OpenAI-kompatible Schnittstelle. Setze `OPENAI_BASE_URL`, `OPENAI_MODEL` und `OPENAI_API_KEY` ausschließlich in der privaten Serverumgebung. Die Sprachausgabe ist separat konfigurierbar.
 
 Das [Sicherungsprogramm](../server/backup-s3.mjs) verschlüsselt die Welt vor der Übertragung an einen S3-kompatiblen Objektspeicher. Setze `BACKUP_ENDPOINT` auf die eigene HTTPS-Adresse, `BACKUP_REGION` auf die passende Signaturregion und `BACKUP_BUCKET` auf den eigenen Speicher. Zugangsschlüssel und Verschlüsselungsschlüssel (`BACKUP_ACCESS_KEY`, `BACKUP_SECRET_KEY`, `BACKUP_ENCRYPTION_KEY`) gehören nur in den Sicherungsdienst. Bewahre den Schlüssel zur Wiederherstellung getrennt von den Backups auf. Die Standardaufbewahrung beträgt 14 Tage. Prüfe Wiederherstellungen mit einer isolierten Kopie.
+
+## MCP-Dienst
+
+[Installation und eigene Releases](../mcp/README.md) erfolgen über mcp/deploy.sh. Das Spiel liefert den Export über ein systemd-Drop-in. web.sh bindet die separaten Nginx-Routen ein. Nach einem Serverwechsel den Dienst und die Freigaben ebenfalls einrichten.

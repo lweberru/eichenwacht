@@ -23,3 +23,8 @@ button:disabled { opacity: .6; }
 .traffic-row { display: grid; grid-template-columns: min(40%,14rem) 1fr auto; align-items: center; gap: .85em; overflow-wrap: anywhere; }
 .traffic-row meter { width: 100%; min-width: 0; }
 @media (max-width: 760px) { .traffic-cards { grid-template-columns: repeat(2, minmax(0,1fr)); overflow-wrap: anywhere; } }
+#readers { background:var(--surface); border-radius:1rem; padding:1rem; margin-top:1rem; }
+#readers summary { color:var(--gold); cursor:pointer; font-weight:bold; }
+#readers label { max-width:22rem; }
+#pairing { display:block; user-select:all; font:1.1rem monospace; color:var(--gold-bright); overflow-wrap:anywhere; margin:1rem 0; }
+#readerList div { display:flex; align-items:center; justify-content:space-between; overflow-wrap:anywhere; gap:1rem; padding:.5rem 0; }

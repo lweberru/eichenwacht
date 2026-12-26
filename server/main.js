@@ -1,3 +1,4 @@
+import { infoFeed } from './infoFeed.js'
 import { requestLanguage, languageQuery } from './language.js'
 import { chatTranslator, questTranslator } from './translation.js'
 import { biographer } from './biography.js'
@@ -299,7 +300,8 @@ const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
-const attach = accounts({ stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+const feed = process.env.MCP_EXPORT ? infoFeed({ file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
+const attach = accounts({ feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
@@ -369,6 +371,7 @@ setInterval(() => {
 }, 50)
 let presence = 0
 setInterval(() => {
+  if (feed) feed.sample(attach.population())
   save()
   if (presence !== game.presence) {
     presence = game.presence

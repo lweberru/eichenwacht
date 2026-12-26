@@ -69,5 +69,17 @@ export function traffic(file, clock = Date.now) {
     today()
     return { today: date.format(clock()), days }
   }
-  return { visit, count, flush, report }
+  function sample({ signedIn, inWorld, active5m }) {
+    const row = today()
+    row.samples = (row.samples || 0) + 1
+    row.sumPlaying = (row.sumPlaying || 0) + inWorld
+    row.peakSignedIn = Math.max(row.peakSignedIn || 0, signedIn)
+    if (row.peakPlaying === undefined || inWorld > row.peakPlaying) {
+      row.peakPlaying = inWorld
+      row.peakPlayingAt = new Date(clock()).toISOString()
+    }
+    row.peakActive = Math.max(row.peakActive || 0, active5m)
+    dirty = true
+  }
+  return { visit, count, flush, report, sample }
 }

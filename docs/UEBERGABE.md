@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## MCP 1.1.0 und Spiel 1.3.35
+
+[Anleitung und Betrieb](../mcp/README.md). Der separate Dienst liest einen Export aus server/infoFeed.js. Spieler erhalten ausschließlich statisches Wissen aus mcp/build.js. Nur die zusätzliche Freigabe über /statistik erlaubt Auswertungen. Bei Änderungen an Rollen beide OAuth-Tests in mcp und die Netzwerk- und Exporttests des Spiels wiederholen. Kein persönlicher Dot-Zugang im Repository.
+
 ## Alle regulären Runeneffekte · 1.3.34
 
 [Runenkunst R08](RUNENKUNST.md) umfasst nun 25 animierbare Runenarten. Die Platznummern aus `client/runeLore.js` verbinden Ausrüstungsansicht, Werkstatt und Homepage. `client/runeMotifs.js` definiert die Formen, `client/runeEffects.js` die gemeinsamen Geometrien und den Shader. `client/runeMount.js` setzt Steine in der Einzelansicht ein. Die Befestigung an der Figur liegt in `realisticHero.js`, `models.js` und `gauntlets.js`. Die Tests für den Wechsel, die Beschriftung und die Entfernung stehen in `tests/runeEffects.test.js`.

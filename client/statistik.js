@@ -20,6 +20,7 @@ function clear() {
   socket = key = null
   previous?.close()
   panel.replaceChildren()
+  resetReaders()
   panel.hidden = logout.hidden = login.disabled = true
   form.hidden = false
   form.reset()
@@ -42,6 +43,8 @@ function connect() {
   ws.onmessage = event => {
     if (socket !== ws) return
     const m = JSON.parse(event.data)
+    if (m.readers) showReaders(m)
+    if (m.readerError) pairing.textContent = en ? "Check name and limit." : "Name und Anzahl der Zugänge prüfen."
     if (m.challenge) {
       key = Uint8Array.from(atob(m.challenge), c => c.charCodeAt(0))
       if (!status.dataset.busy) {
@@ -86,4 +89,47 @@ panel.onclick = event => {
 logout.onclick = connect
 window.addEventListener('pagehide', clear)
 window.addEventListener('pageshow', event => { if (event.persisted) connect() })
+const readers = q('#readers'), pairing = q('#pairing'), list = q('#readerList')
+let expiry, names = []
+function resetReaders() {
+  readers.hidden = true
+  readers.open = false
+  pairing.textContent = ''
+  list.replaceChildren()
+  clearTimeout(expiry)
+  names = []
+}
+q('#readerHelp').textContent = en
+  ? 'Connect to ' + location.origin + '/mcp with OAuth. Enter the single-use code only on the Eichenwacht consent page within ten minutes. Read-only access to traffic, player counts, servers and world events.'
+  : 'Verbinde deinen Client per OAuth mit ' + location.origin + '/mcp. Gib den Einmalcode innerhalb von zehn Minuten nur auf der Eichenwacht-Freigabeseite ein. Reiner Lesezugriff auf Besucherzahlen, Spielerzahlen, Server und Weltereignisse.'
+if (en) {
+  readers.querySelector('summary').textContent = 'MCP · Reader access'
+  q('#readerLabel').textContent = 'Access name'
+  q('#issue').textContent = 'Create one-time code'
+}
+function change(action, name) {
+  if (names.some(n => n.toLowerCase() === name.toLowerCase()) &&
+      !confirm((en ? 'Revoke the existing access for ' : 'Bestehenden Zugang widerrufen für ') + name + '?')) return
+  pairing.textContent = ''
+  socket.send(JSON.stringify({op:'reader', action, name}))
+}
+q('#issue').onclick = () => change('issue', q('#readerName').value.trim())
+function showReaders(m) {
+  readers.hidden = false
+  names = m.readers
+  list.replaceChildren()
+  for (const name of names) {
+    const row = document.createElement('div'), revoke = document.createElement('button')
+    row.textContent = name
+    revoke.textContent = en ? 'Revoke' : 'Widerrufen'
+    revoke.onclick = () => change('revoke', name)
+    row.append(revoke)
+    list.append(row)
+  }
+  if (m.code) {
+    pairing.textContent = m.code
+    clearTimeout(expiry)
+    expiry = setTimeout(() => { pairing.textContent = '' }, 600000)
+  }
+}
 connect()

@@ -30,6 +30,7 @@ server {
     ssl_certificate /etc/letsencrypt/live/$cert/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/$cert/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/eichenwacht-modules/*.conf;
     location / {
         proxy_pass http://127.0.0.1:$backend;
         proxy_http_version 1.1;

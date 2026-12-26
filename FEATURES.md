@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.34 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.35 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## KI über MCP · Spiel 1.3.35 und MCP 1.1.0 · 26. Dezember 2026
+
+- [x] [Spielwissen für angemeldete Konten](mcp/README.md), OAuth mit Einmalcode und Widerruf. Eigene Freigabe für Admin-Auswertungen über die Statistikseite. Ausschließlich Lesezugriff.
+- [x] Spielerzahlen alle fünf Sekunden, Tageshöchststände, Mittelwert und maximal 60 Tage Verlauf. Eigener Dienst mit separatem Release.
+- [x] Beide Rollen lokal mit dem MCP-Client geprüft, einschließlich verbotener Direktaufrufe. Beide Freigaben im Browser erstellt und widerrufen.
+- [ ] Verbindung im persönlichen Dot-Client prüfen. Spielwissen bei neuen Regeln mit dem nächsten MCP-Release aktualisieren.
 
 ## Alle regulären Runen in 3D · 1.3.34 · 26. Dezember 2026
 

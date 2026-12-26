@@ -243,6 +243,10 @@ export function gate(transmit, leave, audio) {
           '</div>'
       html += '<button type="button" class="primary" data-do="new">+ Neue Figur</button>'
     }
+    if (a.knowledgeEnabled) html += '<details class="recovery-panel"><summary>KI verbinden · MCP</summary>' +
+      '<p>Nur Spielwissen. Der Einmalcode gilt zehn Minuten und ersetzt den bisherigen KI-Zugang. Gib ihn nur auf der Eichenwacht-Freigabeseite ein.</p>' +
+      button('Einmalcode erstellen', 'knowledge', 'issue') + button('KI-Zugang widerrufen', 'knowledge', 'revoke') +
+      '<p id="knowledge-code" role="status" translate="no" style="user-select:all;overflow-wrap:anywhere"></p></details>'
     if (a.admin) html += button('Welt verwalten', 'admin')
     html +=
       '<details class="recovery-panel"' +
@@ -442,6 +446,7 @@ export function gate(transmit, leave, audio) {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (op === 'knowledge') return transmit({ op, action: id })
     if (['agentDraft', 'applyDraft', 'discardDraft'].includes(op)) {
       q('#account-error').textContent = ''
       return drafts.click(b)
@@ -528,6 +533,14 @@ export function gate(transmit, leave, audio) {
         playing = false
       }
       if (playing && !world.open && (m.adminState || m.adminOK || m.spawnState || m.agentDraft)) return true
+      if (m.knowledgeAccess) {
+        const field = q('#knowledge-code')
+        if (field) {
+          field.textContent = m.code || t('KI-Zugang widerrufen.')
+          if (m.code) setTimeout(() => { if (field.textContent === m.code) field.textContent = '' }, 600000)
+        }
+        return true
+      }
       if (Number.isInteger(m.population)) {
         online = m.population
         const n = root.querySelector('[data-online]')

@@ -1159,6 +1159,10 @@ Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.
 
+## KI verbinden
+
+In der Figurenwahl unter **KI verbinden · MCP** kannst du deiner KI Lesezugriff auf Spielregeln, Rezepte und Gegenstände geben. [Verbindung und Widerruf](mcp/README.md) erklären auch, wie Admins auf der Statistikseite einen separaten Zugang für aggregierte Spielerzahlen, Homepage, Server und Welt einrichten.
+
 ## Homepage-Statistik
 
 Öffne unten auf der Homepage **Homepage-Statistik · Admins** oder direkt [/statistik](https://eichenwacht.klue.de/statistik). Melde dich mit Kontoname und Passwort deines Admin-Kontos an. Du kannst die Auswertung ohne Spielstart oder Figurenwahl nutzen. Die Anmeldung auf der Statistikseite ist von einer laufenden Spielpartie unabhängig. Über **Abmelden** schließt du die Statistik und löschst die Ansicht.
@@ -1167,7 +1171,7 @@ Die Übersicht zeigt die Tageswerte für heute, sieben oder 30 Tage einschließl
 
 Gezählt werden Aufrufe der aufgeführten Seiten, Klicks auf die Spielverweise der Startseite, erfolgreiche Registrierungen und Eintritte mit einer Figur. Wiederholte Aufrufe und Eintritte zählen erneut. Automatische Abrufe können die Zahlen beeinflussen. Die Kategorien für Herkunft und Kampagnen beziehen sich nur auf die Startseite. Sie liefern keine Zuordnung einzelner Konten. Fehlt der Herkunftshinweis, erscheint „Direkt / unbekannt“.
 
-Für geteilte Links gibt es die Weiterleitungen `/insta`, `/youtube`, `/reddit` und `/insta/welt`. Beispiel für einen markierten Beitrag ist `/?utm_source=instagram&utm_medium=social&utm_campaign=vorstellung`. Nur die festen Quellen und Kampagnennamen in `server/traffic.js` werden als solche angezeigt. Die Statistik führt ausschließlich Tagessummen der letzten 60 Kalendertage in einer eigenen Datei neben dem Spielstand (`SAVE_FILE` mit Zusatz `.traffic.json`). Die Welt bleibt auch ohne diese Datei spielbar.
+Für geteilte Links gibt es die Weiterleitungen `/insta`, `/youtube`, `/reddit` und `/insta/welt`. Beispiel für einen markierten Beitrag ist `/?utm_source=instagram&utm_medium=social&utm_campaign=vorstellung`. Nur die festen Quellen und Kampagnennamen in `server/traffic.js` werden als solche angezeigt. Die Statistik führt Tageswerte der letzten 60 Kalendertage in einer eigenen Datei neben dem Spielstand (`SAVE_FILE` mit Zusatz `.traffic.json`). Die Welt bleibt auch ohne diese Datei spielbar.
 
 ## Ersten Admin einrichten
 

@@ -26,6 +26,14 @@
         <button id="login" disabled>Anmelden</button>
       </form>
       <p role="status" id="status"></p>
+      <details id="readers" hidden>
+        <summary>MCP · Lesezugänge</summary>
+        <p id="readerHelp"></p>
+        <label><span id="readerLabel">Name des Zugangs</span><input id="readerName" autocomplete="off" maxlength="32" value="Dot"></label>
+        <button id="issue" type="button">Einmalcode erstellen</button>
+        <output id="pairing" aria-live="polite"></output>
+        <div id="readerList"></div>
+      </details>
       <div id="traffic" hidden></div>
     </section>
   </main>
