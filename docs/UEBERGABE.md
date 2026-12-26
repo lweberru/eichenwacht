@@ -140,6 +140,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.25** aus [c32379e](https://github.com/lweberru/eichenwacht/commit/c32379e28f3e22a24b01bdfe36f1859b16dbe2f0) mit Build `14fe10868686…` live. Alle 1.263 Tests bestanden. Chromium und WebKit zeigten die Werkstatt und die drehbare Ansicht in einer isolierten Spielwelt. Die alte Gravur bleibt aktiv. Die spätere Staubumstellung wurde auf Kopien mit wiederholtem Aufruf geprüft.
+
+Sicherungen mit Prüfsummen vor und nach dem Neustart, Spielstandvergleich, Dienste, HTTPS und WebSocket, 36 geänderte Clientdateien, deutsche und englische Homepage und Anleitung sowie der abschließende leere OpenTofu-Plan sind bestätigt. Auf dem iPad sind die Bildzeiten noch zu vergleichen.
+
+### Übungsziele, Weltverwaltung und Teamstatus · 1.3.24
+
 Am **26. Dezember 2026** ging **1.3.24** aus [79ee5c1](https://github.com/lweberru/eichenwacht/commit/79ee5c151c0670517641e46e94482ca0106f7533) mit Build `ed303957acd3…` live. Alle 1.251 Tests bestanden. Chromium und WebKit prüften in einer lokalen Welt Musikwechsel, Effekte, Vorschläge und Ereignisstart mit aktiver Figur. In Chromium neben Elara die Zielauswahl simuliert und drei registrierte Treffer mit Bogen und Armbrust geprüft. Hör- und Touchprüfung am physischen iPad bleiben offen.
 
 Sicherungen vor und nach dem Neustart per Prüfsumme bestätigt, vorherigen Spielstand isoliert geladen und geprüfte Felder verglichen. Dienste, HTTPS und WebSocket, 22 Clientressourcen, Handbücher auf Deutsch und Englisch samt Trainingsanleitung, 107 Übungslinks, zehn Szenen und Audiostreaming geprüft. Abschließender OpenTofu-Plan leer.

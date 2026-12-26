@@ -10,6 +10,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 ## Runenwerkstatt und Ausrüstung in 3D · 1.3.25
 
+**Live geprüft am 26. Dezember 2026** · 1.263 Tests bestanden. Werkstatt, Einzelansicht und Qualitätsvergleich in isolierter Welt mit Chromium und WebKit geprüft. Sicherungen, Spielstände, HTTPS, WebSocket, beide Sprachfassungen und abschließender OpenTofu-Plan in Ordnung.
+
 - [x] [Runenkunst](docs/RUNENKUNST.md) mit 25 Zeichen in fünf regulären Güten, persönlicher Beute, Handel, Runenstaub, Schutz vor Verarbeitung und bestätigten Aufträgen bei Sivra und Tharion. Die [Homepage](https://eichenwacht.klue.de/#runen) zeigt Glut, Frost, Sturm und die geplanten Runenwörter. Anleitung und Tabellen unterscheiden Vorschau und Spiel.
 - [x] [Ausrüstung in 3D](docs/AUSRUESTUNG_3D.md) für alle 306 Gegenstände. Im Rucksack oder Charakterfenster über **3D** drehen, zoomen und reguläre Güten vergleichen. Neue Inventarbilder, gestufte Waffen und Schilde, sichtbare Rüstungsbereiche auf der Figur.
 - [ ] Neue Runen einzeln einsetzen und entfernen, Kampfwirkungen, Runenwörter und mythische Beute freischalten. Alte Gravuren bleiben bis dahin erhalten.

@@ -122,6 +122,18 @@ Besonders zu prüfen sind zehn unterschiedlich ausgestattete Figuren vor dem Sch
 - [x] `client/weaponGrades.js` formt sieben Waffenarten und Schilde pro Stufe einmal aus den GLB-Vorlagen. Handposition, Indexdaten, UV-Koordinaten und Texturen bleiben erhalten. `client/avatarColors.js` integriert sechs Rüstungsbereiche in die vorhandene animierte Oberfläche. Der Shader ändert Farbe, Relief und Zierlinien in der Bindepose. Das detailliertere Modell in `client/plates.js` bleibt der Einzelansicht und den Icons vorbehalten. Amulett, Helm und Ring nutzen gemeinsame Geometrien. Umhänge verwenden das eingefärbte Grundmodell.
 - [x] `node tools/waffen-icons.mjs` erzeugt die WebP-Tafeln für 181 Ausrüstungs- und Inventargegenstände lokal mit Playwright und Chromium. Die übrigen 125 Symbole nutzen dieselben Vektorpfade wie die erhabenen Zeichen der 3D-Runen. Bei Katalogänderungen Anordnung prüfen und Tafeln neu erzeugen.
 
+### Geometrievergleich am 26. Dezember 2026
+
+Zehn identische Elfinnen mit Klinge, Schild und allen Rüstungsteilen in derselben Güte. Zählung mit `traverseVisible` direkt nach dem Aufbau der realistischen Figur, ohne Texturen und ohne tatsächliches Zeichnen. Ausgangsstand `af6886a`, Vergleich `c32379e`.
+
+| Güte | Sichtbare Meshes vorher und nachher | Dreiecke vorher | Dreiecke danach |
+| --- | ---: | ---: | ---: |
+| Gewöhnlich | 90 | 478.880 | 478.880 |
+| Selten | 90 | 486.560 | 487.960 |
+| Legendär | 210 | 488.640 | 490.600 |
+
+Das zusätzliche Relief am Ring erhöht die Dreieckszahl bei legendären Teilen um rund 0,4 %. Die Lichtpartikel der legendären Ausrüstung gab es bereits. Für Aussagen über Bildzeiten, Shaderkosten und reale Zeichenaufrufe ist der Gerätetest erforderlich. Bei Lehrbüchern gleicher Schule und Stufe sind die feinen Unterschiede auf 40 Pixeln schwer zu erkennen.
+
 **Nächster Schritt** ist der direkte Vergleich am Gerät mit drei identischen Szenen. Sichtbarkeit der unterschiedlichen Brustteile und Armschienen in typischer Spielentfernung prüfen, dann zusätzliche Konturteile nur innerhalb des gemessenen Budgets ergänzen. Die Vergleichsansicht tauscht keine getragene Ausrüstung. Anprobe, zusätzliche Entfernungsstufen und die vollständige Sichtprüfung aller Körpervarianten bleiben offen.
 
 Für Änderungen die bestehenden Prüfungen in `tests/held_gear.test.js`, `tests/avatar_regalia.test.js`, `tests/avatar_colors.test.js`, `tests/graphics.test.js` und `tests/equipment.test.js` erweitern. Neue Tests in die explizite Liste von `npm test` aufnehmen. Zusätzlich alle IDs, fehlende Dateien, falsche Griffe, vertauschte Körperteile, Ausblenden, Wiederanmeldung und veraltete Ladeantworten prüfen. Eine bestandene automatische Prüfung ersetzt die Sichtabnahme von Händen, Gesichtern, Kleidung und Bewegungen auf dem Gerät nicht.
