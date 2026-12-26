@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { bandFee, innPosition, innPrograms, requestedSong } from './../client/innPrograms.js'
 import { innFor, innLayout, innRoom, nextClue, innStories } from '../client/tavern.js'
 
 // A seated character is centred inside a solid stool. Step into the aisle
@@ -73,4 +75,42 @@ export function innAction(g, s, m, venue) {
   Object.assign(p, { x: target.x, z: target.z, a: target.a })
   Object.assign(s, { innSeat: target.id, dx: 0, dz: 0, run: false, goal: null, work: null })
   s.send({ reset: true, log: target.place + ' · Zum Aufstehen einfach losgehen.' })
+}
+
+// Only the confirmed, single-use offer can change the shared performance.
+// A guest can call over to the stage from any table in this particular inn.
+export function bandAction(g,s,m,venue,pay) {
+  const { p } = s, { station, id } = venue
+  if (venue.kind !== 'inn' || !innRoom(p.room) || p.room.venue !== id || m.venue !== id ||
+      p.room.station !== station || !Number.isSafeInteger(m.request)) return
+  const send = (status, data) => s.send({ bandResult:{ venue:id, request:m.request, status, ...data } })
+  if (m.action === 'cancel') {
+    delete s.bandQuote
+    return
+  }
+  let { index, payment } = m
+  if (m.action === 'confirm') {
+    const offer = s.bandQuote
+    if (!offer || offer.room !== p.room || offer.ticket !== m.ticket || offer.until <= g.now) return send('expired')
+    delete s.bandQuote
+    index = offer.index
+    payment = offer.payment
+  } else if (m.action !== 'offer') return
+  else delete s.bandQuote
+  if (!Number.isInteger(index) || !innPrograms[station]?.[index] ||
+      typeof payment !== 'string' || !Object.hasOwn(bandFee,payment)) return send('expired')
+  const show = g.db.innShows?.[station]
+  if (requestedSong(station,g.now,show)) return send('busy')
+  if (innPosition(station,g.now,show).index === index) return send('playing')
+  const amount = bandFee[payment]
+  if (!(p.bag[payment] >= amount)) return send(payment === 'gold' ? 'poor' : 'empty')
+  if (m.action === 'offer') {
+    const ticket = randomUUID()
+    s.bandQuote = { room:p.room, index, payment, ticket, until:g.now+45000 }
+    return send('confirm',{ ticket })
+  }
+  if (!pay(p,{ [payment]:amount })) return send('expired')
+  g.db.innShows ??= {}
+  g.db.innShows[station] = { start:g.now, index }
+  send('done')
 }

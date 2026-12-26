@@ -693,3 +693,16 @@ test('AI team speech uses the private NPC queue, drops late clips after leaving 
   device.synth.teamLine(line)
   assert.equal(device.lines.length,0)
 })
+
+test('Die Spracherkennung erhält im Wirtshaus nur die vier Titel des aktuellen Orts und der gewählten Sprache',async()=>{
+  const {innPrograms}=await import('../client/innPrograms.js')
+  const calls=[]
+  const transcriber=createSTT({transcribe:async (...args)=>{calls.push(args);return 'Hallo Band'}})
+  for(const [lang,station] of [['de',0],['en',6],['de',null]]) {
+    const player={id:'player',room:station===null?undefined:{kind:'inn',station}}
+    const session=transcriber(player,()=>{})
+    session.hear({id:1,pcm:Buffer.alloc(5000).toString('base64'),songs:['Fake']},lang)
+    assert.deepEqual(calls.at(-1)[4],innPrograms[station]?.map(song=>song[lang]))
+    session.close()
+  }
+})

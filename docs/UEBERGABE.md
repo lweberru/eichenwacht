@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Musikwünsche · 1.3.62
+
+[Musik und Prüfpfad](AUDIO.md) · `client/band.js` betreut den zweisprachigen Dialog, `server/tavern.js` die einmalige Bestätigung. Neue Textzeilen je Stimme über dieselbe Liste in `server/voices.js` freigeben. `server/stt.js` leitet ausschließlich die örtlichen Titel als Erkennungshilfe weiter. `db.innShows` ist optional und enthält je Ort nur den letzten Start und Index. Keine Migration und keine neuen Aufnahmen. Auf echten Geräten die Spracheingabe bei laufender Musik prüfen.
+
 ## Regionsrufe · 1.3.61
 
 `server/agentRegionPlans.js` erkennt Einladungen, wählt ein gemeinsames Ziel und prüft die Lage beim Antworten erneut. Die KI entscheidet je Figur mit eigenem Modellbudget. Nur ein ausgesprochenes `join` löst die Verabredung aus. `server/decisions.js` führt zum Lager, wartet auf den Rufer und prüft erreichbare Orks. Bei Fragen zu Reichweite, Überreden oder Grenzen siehe [KI-Spieler K05](KI-SPIELER.md). Kein Umbau des Spielstands.
@@ -48,7 +52,7 @@ Nur das bestätigte Todessignal aus `server/game.js` übergibt das bisherige Mod
 
 ## Durchlaufende Wirtshausmusik · 1.3.57
 
-[Audio](AUDIO.md) · `client/client.js` übergibt die fortgeschriebene Serverzeit an `soundscape`. `client/innPrograms.js` enthält die zweisprachig identischen Laufzeiten. `client/innMusic.js` ermittelt die laufende Passage beim Eintritt und nach Unterbrechungen. Manuelles Weiterschalten gilt bis zum Verlassen nur lokal. Keine neuen Audiodateien, Spielstandfelder oder Netzwerkpakete. Tests in `tests/innMusic.test.js`.
+[Audio](AUDIO.md) · `client/client.js` übergibt die fortgeschriebene Serverzeit an `soundscape`. `client/innPrograms.js` enthält die zweisprachig identischen Laufzeiten. `client/innMusic.js` ermittelt die laufende Passage beim Eintritt und nach Unterbrechungen. Manuelles Weiterschalten gilt bis zum nächsten Musikwunsch oder bis zum Verlassen nur lokal. Keine neuen Audiodateien, Spielstandfelder oder Netzwerkpakete. Tests in `tests/innMusic.test.js`.
 
 ## Einzelfreigabe · 1.3.56 und MCP 1.4.0
 

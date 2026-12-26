@@ -545,3 +545,98 @@ test('Alle 105 Wirtshausplätze führen beim Aufstehen und Loslaufen auf einen b
     op('exit')
   }
 })
+
+test('Musikwunsch wird erst nach Bestätigung einmalig bezahlt und gilt nur für das eigene Wirtshaus', async () => {
+  const {innPosition, innPrograms} = await import('../client/innPrograms.js')
+  const {g,s,p,op,visit,messages} = setup()
+  const origin = station('inn'), other = station('inn',1)
+  const offer = {action:'offer',venue:origin.id,request:1,index:2,payment:'gold'}
+  const ask = data => {
+    messages.length=0
+    op('band',{ ...offer,...data })
+    return messages.find(m=>m.bandResult)?.bandResult
+  }
+  assert.equal(ask(),undefined)
+  visit(origin)
+  g.now=Math.ceil(g.now/556000)*556000+10000
+  assert.equal(ask({index:0}).status,'playing')
+  assert.equal(ask({index:4}).status,'expired')
+  assert.equal(ask({payment:'__proto__'}).status,'expired')
+  assert.equal(ask({venue:other.id}),undefined)
+  const cancelled=ask().ticket
+  ask({action:'cancel'})
+  assert.equal(ask({action:'confirm',ticket:cancelled}).status,'expired')
+  const ticket=ask().ticket
+  assert.ok(ticket)
+  assert.equal(p.bag.gold,100)
+  const confirm={action:'confirm',ticket,index:1,payment:'grain'}
+  assert.equal(ask({...confirm,ticket:'wrong'}).status,'expired')
+  assert.equal(ask(confirm).status,'done')
+  assert.equal(p.bag.gold,95)
+  const started=g.now
+  assert.equal(ask(confirm).status,'expired')
+  assert.equal(ask({index:3}).status,'busy')
+  assert.equal(p.bag.gold,95)
+  const guest=g.create('guest','Nele'), b=g.login('guest',()=>{})
+  const enter = where => {
+    g.now+=500
+    Object.assign(guest,approach(where))
+    g.handle(b,{op:'act',key:0,id:where.id})
+  }
+  enter(other)
+  assert.ok(!g.snapshot(b).innShow)
+  g.now+=500
+  g.handle(b,{op:'exit'})
+  enter(origin)
+  const show=g.snapshot(s).innShow
+  assert.deepEqual(g.snapshot(b).innShow,show)
+  assert.deepEqual(innPosition(0,started+25000,show),{index:2,time:25})
+  assert.deepEqual(innPosition(0,started+1000*innPrograms[0][2].duration,show),{index:3,time:0})
+  assert.deepEqual(new Game(structuredClone(g.db)).db.innShows[0],show)
+})
+
+test('Bier für die Band, abgelaufene Angebote und konkurrierende Gäste in allen sieben Gaststuben', async () => {
+  const {innPrograms} = await import('../client/innPrograms.js')
+  const {g,s,p,visit,op,messages} = setup()
+  const other=g.create('guest','Nele'), out=[], b=g.login('guest',m=>out.push(m))
+  other.bag.gold=90
+  p.bag.grain=7
+  for (let i=0;i<7;i++) {
+    const inn=station('inn',i)
+    visit(inn)
+    Object.assign(other,approach(inn))
+    g.handle(b,{op:'act',key:0,id:inn.id})
+    const period=innPrograms[i].reduce((ms,song)=>ms+song.duration*1000,0)
+    g.now=Math.ceil(g.now/period)*period+1000
+    function offer(user,action='offer',ticket) {
+      const buf=user===s?messages:out
+      buf.length=0
+      g.now+=180
+      g.handle(user,{op:'band',venue:inn.id,request:i,action,ticket,index:1,payment:user===s?'grain':'gold'})
+      return buf.find(m=>m.bandResult)?.bandResult
+    }
+    let ticket=offer(s).ticket
+    op('exit')
+    visit(inn)
+    assert.equal(offer(s,'confirm',ticket).status,'expired')
+    if (!i) {
+      ticket=offer(s).ticket
+      g.now+=46000
+      assert.equal(offer(s,'confirm',ticket).status,'expired')
+    }
+    ticket=offer(s).ticket
+    const stock=p.bag.grain
+    p.bag.grain=0
+    assert.equal(offer(s,'confirm',ticket).status,'empty')
+    p.bag.grain=stock
+    ticket=offer(s).ticket
+    const rival=offer(b).ticket
+    assert.equal(offer(s,'confirm',ticket).status,'done')
+    assert.equal(offer(b,'confirm',rival).status,'busy')
+    assert.equal(p.bag.grain||0,6-i)
+    assert.equal(p.bag.gold,100)
+    assert.equal(other.bag.gold,90)
+    op('exit')
+    g.handle(b,{op:'exit'})
+  }
+})

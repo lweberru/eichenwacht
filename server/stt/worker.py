@@ -76,7 +76,7 @@ def trim_silence(audio: np.ndarray) -> np.ndarray:
     return audio[start:end]
 
 
-def transcribe_pcm(raw: bytes, lang: str = "de"):
+def transcribe_pcm(raw: bytes, lang: str = "de", songs=None):
     if len(raw) < 3200 or len(raw) % 2 != 0:
         return "", False
     audio = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
@@ -85,6 +85,11 @@ def transcribe_pcm(raw: bytes, lang: str = "de"):
         return "", False
 
     short = trimmed.size < int(2.6 * SR)
+    prompt = PROMPT_EN if lang == "en" else PROMPT
+    if songs:
+        prompt += (" Band, what songs can you play? Number two, please. A beer for the band. Gold. "
+                   if lang == "en" else " Band, was könnt ihr spielen? Das zweite Lied bitte. Ein Bier für die Band. Gold. ")
+        prompt += ", ".join(songs) + "."
     segments, _ = model.transcribe(
         trimmed,
         language=lang,
@@ -95,7 +100,7 @@ def transcribe_pcm(raw: bytes, lang: str = "de"):
         without_timestamps=True,
         no_speech_threshold=0.65,
         max_new_tokens=24 if short else 80,
-        initial_prompt=PROMPT_EN if lang == "en" else PROMPT,
+        initial_prompt=prompt,
     )
     text = " ".join(seg.text.strip() for seg in segments if seg.text).strip()
     text = re.sub(r"\s+", " ", text)
@@ -117,7 +122,7 @@ for line in sys.stdin:
         else:
             raw = base64.b64decode(req["pcm"], validate=True)
             lang = "en" if req.get("lang") == "en" else "de"
-            text, cached = transcribe_pcm(raw, lang)
+            text, cached = transcribe_pcm(raw, lang, req.get("songs"))
             out = {"text": text, "cached": cached}
     except Exception as exc:
         out = {"error": str(exc)[:120]}

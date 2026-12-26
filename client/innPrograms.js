@@ -47,9 +47,22 @@ export const innPrograms = [
 // Both languages share the same arrangement and length in seconds. Use
 // absolute server milliseconds so neither empty rooms nor restarts stop a set.
 const periods = innPrograms.map(list => list.reduce((ms,song) => ms + 1000 * song.duration, 0))
-export function innPosition(station, now) {
+export const bandFee = { gold:5, grain:1 }
+
+export function requestedSong(station, now, show) {
+  const song = innPrograms[station]?.[show?.index]
+  return song && now < show.start + song.duration * 1000 ? song : undefined
+}
+
+export function innPosition(station, now, show) {
   const list = innPrograms[station]
+  // The last paid downbeat anchors the whole programme, including restarts.
   let ms = now % periods[station]
+  if (show && list[show.index] && now >= show.start) {
+    ms = now - show.start
+    for (let i=0; i<show.index; i++) ms += list[i].duration * 1000
+    ms %= periods[station]
+  }
   for (let index = 0; index < list.length; index++) {
     const length = list[index].duration * 1000
     if (ms < length) return { index, time: ms / 1000 }

@@ -1,3 +1,4 @@
+import { bandMember } from './band.js'
 import { mayors, localOrders, councilOrder } from './council.js'
 import { talkButton } from './dialogue.js'
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
@@ -214,6 +215,7 @@ export function visitPanel(state, page, id, button, row, read, selection) {
         ? 'Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen.'
         : 'Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen. Gäste mit ✦ haben einen Hinweis. Im Auftragsbuch findest du die Wirtshausgeschichten.') +
       '</p><p>Der Eintopf füllt Leben und Ausdauer auf. Übernachten ist kostenlos.</p>' +
+      button('♫ Musikwunsch', 'bandTalk') + ' ' +
       button('Eintopf · 4 Gold', 'meal', '', gold < 4) +
       ' ' +
       button('Übernachten & Figur wechseln', 'sleep')
@@ -366,6 +368,7 @@ function visitGuest(state, guest, index, venue, button, read) {
     '“</p>' +
     read(id, line) +
     '</div>'
+  if (bandMember(guest)) text += button('♫ Musikwunsch','bandTalk',index)
   if (story) {
     const step = innLead(p, chat.index)
     text +=

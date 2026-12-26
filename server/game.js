@@ -1168,7 +1168,7 @@ export class Game {
     const venue = currentVenue(p)
     if (
       p.room &&
-      !(venue && ['buy', 'sell', 'mend', 'board', 'meal', 'innTale', 'council'].includes(m.op)) &&
+      !(venue && ['buy', 'sell', 'mend', 'board', 'meal', 'innTale', 'band', 'council'].includes(m.op)) &&
       ![
         'dialogue',
         'act',
@@ -1310,6 +1310,10 @@ export class Game {
         if (!s.art) p.a = Math.atan2(smith.x - p.x, smith.z - p.z)
         return s.send({ panel: 'runeForge', shop: smith.id })
       }
+    }
+    if (m.op === 'band') {
+      if (venue?.kind === 'inn') return service(this,s,m,venue,pay)
+      return
     }
     if (m.op === 'forge' && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
     if (s.art) return
@@ -2953,6 +2957,7 @@ export class Game {
       guided,
       voyage: guided ? undefined : voyageView(this, p),
       cup: this.cups.view(s),
+      innShow: p.room?.kind === 'inn' ? this.db.innShows?.[p.room.station] : undefined,
       innChat: p.room?.kind === 'inn' ? s.innChat : undefined,
       innSeat: p.room?.kind === 'inn' ? s.innSeat : bench?.id,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,

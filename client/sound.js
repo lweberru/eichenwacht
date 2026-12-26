@@ -29,7 +29,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     concert,
     streaming = false,
     bossPlayer, bossTheme, bossLevel = 0, away = true, warned,
-    station,
+    station, innShow,
     venueId,
     active = false,
     weather = 'sun',
@@ -225,7 +225,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     else if (scene === 'gate') program = scene
     // Avoid starting an extra battle download while the boss layers load.
     else if (Object.hasOwn(battles, scene) && (!bossLevel || bossPlayer.failed)) program = scene
-    const stream = concert.schedule(program, language())
+    const stream = concert.schedule(program, language(), innShow)
     if (!stream) band.schedule(scene, wasPlaying || streaming, concert.finishedPiece)
     streaming = stream
   }
@@ -780,6 +780,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     }
   }
   function follow(p, sky, mount, state, horizontal) {
+    innShow = p?.room?.kind === 'inn' ? state?.innShow : undefined
     area = sceneFor(p, state)
     away = !p || !!(p.room || p.trip || p.instance || state?.me?.death || state?.me?.jail || state?.me?.hp <= 0)
     bossLevel = away ? 0 : bossStage(p, state)

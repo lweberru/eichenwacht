@@ -310,3 +310,14 @@
   color: #f0dfc0;
 }
 #command-choices button:first-of-type { background: #194945; border-color: #92dec8; color: white; }
+
+.band-talk .band-songs { display: grid; gap: .45rem; margin: .7rem 0; }
+.band-talk .band-songs button {
+  display: grid; grid-template-columns: 1.6em 1fr auto; gap: .5em;
+  align-items: center; text-align: left; min-height: 46px; white-space: normal;
+}
+.band-talk .band-songs b { color: #e8c585; font-family: Georgia,serif; font-size: 1.25em; }
+.band-talk .band-songs small { color: #86dcc8; font-variant-numeric: tabular-nums; }
+.band-talk .band-songs button:disabled { opacity: .8; background: #193c3d; }
+.band-talk > button { margin: .25rem .25rem .25rem 0; min-height: 44px; }
+.band-talk button[data-band="confirm"] { background: #22504f; color: #fff1cb; }

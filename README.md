@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.62** · Im Wirtshaus kannst du dir für die ganze Gaststube [ein Lied wünschen](#musikwünsche). Alle fünf Bandmitglieder nehmen Wünsche an, auch per Sprache.
+
 **Neu in 1.3.61** · „Wer mag mit zum Orklager?“ im Regionschat erreicht KI-Figuren im Umkreis von 40 Metern. Sie antworten dort und können dich begleiten. Ohne Ortsnamen gilt das nächste Lager. Mit „Region, wer kommt mit zur Dornenwacht?“ kannst du auch beim Diktieren ein bestimmtes Lager wählen.
 
 **Neu in 1.3.60** · Im Teamchat genügt die normale Nachricht. „Merle, kommst du mit?“ spricht eine Figur direkt an. Bei „Wer kommt mit?“ entscheiden die KI-Gefährten einzeln, ob sie antworten. Das funktioniert auch beim Diktieren.
@@ -428,6 +430,17 @@ Erst nach 2,4 Sekunden im neuen Gebiet blendet die Musik zum nächsten Thema üb
 Jeder Weltboss hat ein eigenes Erkennungsmotiv. Beim Eisenschmied hörst du schon von Weitem Glockenschläge, bei Nachtzahn eine Flöte über Harfenklängen. Im Nahbereich setzt mit dem ersten Schaden am Boss die rhythmische Begleitung ein. Bei 65 Prozent Leben kommt das Schlagwerk dazu, bei 30 Prozent spielt das volle Orchester. Die Musik wechselt zum nächsten Takt. Die drei Warntöne vor dem Weltenbeben hörst du sofort über den Effektregler. Auf den bestätigten Sieg folgt das Siegesstück des jeweiligen Gegners. Bei Ladeproblemen bleibt die regionale Musik verfügbar.
 
 Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Browser in einer gemeinsamen Datei von rund 2,9 MB. Falls sie nicht verfügbar ist, spielt er die Stimmen mit einfacheren Klängen. **Spielton neu starten & testen** versucht erneut, die Instrumente zu laden.
+
+### Musikwünsche
+
+Wähle im Wirtshausmenü oder bei einem Bandmitglied **♫ Musikwunsch**. Mit eingeschalteter Spracheingabe und NPC-Stimmen kannst du den ganzen Dialog vom Tisch aus sprechen. Warte nach jedem Satz auf die Antwort.
+
+1. „Hallo Band, was könnt ihr spielen?“ Die Band stellt ihre vier Lieder vor. Mit „Liste“ kannst du sie erneut hören.
+2. Sag den Titel oder etwa „Nummer zwei“. Das laufende Lied ist gekennzeichnet.
+3. „Gold“ für fünf Gold oder „Ein Bier für die Band“. Die Wirtin nimmt ein Getreide für den Krug.
+4. Bestätige mit „Ja, spielt los“ oder brich mit „Nein danke“ ab. Erst bei der Bestätigung wird bezahlt.
+
+Das Wunschlied beginnt für alle Gäste und ist bis zum Ende vor weiteren Wünschen geschützt. Anschließend folgt das nächste Stück im örtlichen Programm. Jede Figur hört die eigene Sprachfassung. „Nächstes Stück“ in den Einstellungen bleibt persönlich, bis die Band einen Wunsch spielt oder du das Haus verlässt.
 
 ### Raumklang und Leistungsanzeige
 

@@ -7,7 +7,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
   const instrumental = gain(output, 1)
   const cursors = new Map()
   let audio, source, volume, current, playing = false, blocked = false, paused = false
-  let generation = 0
+  let generation = 0, innShow
   // Alternate pieces on successive encounters, but keep progressing through
   // both of them even when an encounter lasts only a few seconds.
   const battlePositions = new Map()
@@ -83,7 +83,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
   // hidden tab. A new song may already be playing by the time we can seek.
   function align(entry, tolerance, buffering = false) {
     if (!entry.live) return true
-    const pos = innPosition(entry.station, worldTime())
+    const pos = innPosition(entry.station, worldTime(), entry.show)
     if (pos.index !== entry.cursor.index) {
       // Some decoders signal the end a fraction before the nominal boundary.
       if (pos.index === entry.previous && entry.list[pos.index].duration - pos.time < .5) return true
@@ -113,7 +113,9 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
   function select(station, lang, action) {
     const skip = action === 'skip'
     const same = current?.station === station
-    if (!action && same) {
+    const show = Number.isInteger(station) ? innShow : undefined
+    const requested = same && show?.start !== current.show?.start
+    if (!action && same && !requested) {
       if (current.lang === lang) return
       if (current.battle) {
         current.lang = lang
@@ -122,10 +124,10 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       }
     }
     const battle = Object.hasOwn(battles, station)
-    const blend = !skip && current && current.station !== station && (battle || region) &&
+    const blend = requested ? .32 : !skip && current && current.station !== station && (battle || region) &&
       (current.battle || current.landscape) ? (battle ? .38 : .95) : 0
     // A personal skip lasts for this visit only, including language changes.
-    const live = Number.isInteger(station) && !skip && (!same || current.live)
+    const live = Number.isInteger(station) && !skip && (!same || requested || current.live)
     const previous = action === 'ended' ? current.cursor.index : undefined
     stop(blend)
     const list = battle ? battles[station] : region ? [landscapes[region]] :
@@ -134,7 +136,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
     if (live) {
-      const pos = innPosition(station, worldTime())
+      const pos = innPosition(station, worldTime(), show)
       cursor.index = pos.index === previous && list[pos.index].duration - pos.time < .5
         ? (pos.index + 1) % list.length : pos.index
     } else if (!battle && skip) {
@@ -144,7 +146,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     const song = list[cursor.index]
     if (battle) cursor.index = (cursor.index + 1) % list.length
     const entry = {
-      station, lang, song, cursor, battle, blend, live, previous, list, landscape: !!region, level: region === 'market' ? .72 : .85,
+      station, lang, song, show, cursor, battle, blend, live, previous, list, landscape: !!region, level: region === 'market' ? .72 : .85,
       checkAt: ctx.currentTime + 5,
       grace: ctx.currentTime + (tail && !tail.until ? 1.8 : battle ? .2 : region ? .36 : .8),
     }
@@ -247,7 +249,8 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     finishedPiece() {
       return !!region && orchestraTurn.delete(region)
     },
-    schedule(station, lang) {
+    schedule(station, lang, show) {
+      innShow = show
       if (tail?.until <= ctx.currentTime) finishTail()
       // Crossing the snow line while chasing an enemy must not restart
       // the stream. Dungeon transitions can still switch immediately.

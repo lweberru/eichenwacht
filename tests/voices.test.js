@@ -428,3 +428,24 @@ test('A fallback voice waits its turn, rejected or damaged clips never block lat
   assert.deepEqual(played,[1,5])
   assert.equal(spoken.length,1)
 })
+
+test('Die Wirtshausband spricht aus ihrem eigenen zweisprachigen Repertoire',async t=>{
+  const { bandLines, bandVoice, bandMember }=await import('../client/band.js')
+  const { company }=await import('../client/tavern.js')
+  const { open, calls, out, init }=await fixture(t)
+  const service=init()
+  for (const venue of venues.filter(v=>v.kind==='inn')) {
+    for (const [i,guest] of company.entries()) {
+      if (!bandMember(guest)) continue
+      const id=bandVoice(venue.id,i), session=open(service)
+      for (const lang of ['de','en']) {
+        const text=bandLines(venue.station,lang).intro
+        await session.read({id,text,clip:1},lang)
+        assert.ok(out.at(-1).bytes)
+        assert.equal(calls.at(-1).text,text)
+      }
+      await session.read({id,text:bandLines((venue.station+1)%7,'de').intro,clip:2},'de')
+      assert.equal(out.at(-1).bytes,null)
+    }
+  }
+})

@@ -455,3 +455,50 @@ test('A fresh server snapshot corrects a stale wake-up clock, with no seeking du
   assert.match(a.src,/03de\.mp3$/)
   assert.equal(a.currentTime,14)
 })
+
+test('Wunschlied überblendet auch lokales Weiterschalten und bleibt für später Eintretende synchron', () => {
+  const clock={currentTime:0,now:5000}
+  const {music,instances}=setup(clock)
+  music.schedule(0,'de')
+  const old=instances[0]
+  music.next()
+  assert.match(old.src,/02de\.mp3$/)
+  const show={index:3,start:clock.now}
+  music.schedule(0,'de',show)
+  assert.equal(instances.length,2)
+  const request=instances[1]
+  assert.match(request.src,/04de\.mp3$/)
+  clock.currentTime=5
+  clock.now+=11000
+  music.schedule(0,'de',{...show})
+  assert.equal(request.currentTime,11)
+  assert.ok(old.paused)
+  const newcomer=setup(clock)
+  newcomer.music.schedule(0,'en',show)
+  assert.match(newcomer.instances[0].src,/04en\.mp3$/)
+  assert.equal(newcomer.instances[0].currentTime,11)
+  clock.now=show.start+153000
+  request.onended()
+  assert.match(request.src,/01de\.mp3$/)
+  assert.equal(request.currentTime,0)
+  assert.equal(instances.length,2)
+})
+
+test('Gesprochene Titel, Nummern, Bezahlung und ausdrückliche Bestätigung in DE und EN', async () => {
+  const {bandCommand}=await import('../client/band.js')
+  for (const [station,songs] of innPrograms.entries())
+    for (const [index,song] of songs.entries())
+      for (const lang of ['de','en'])
+        assert.equal(bandCommand(song[lang],station,true),'song'+index,song[lang])
+  for (const phrase of ['Hallo Band','Was könnt ihr spielen?', 'Band, eure Liste!', 'Könnt ihr ein anderes Lied spielen?', 'Could you play another song?'])
+    assert.equal(bandCommand(phrase,0),'list',phrase)
+  for (const phrase of ['Team, ich gebe fünf Gold.', 'Nochmal.', 'Bier', 'Spielt los!'])
+    assert.equal(bandCommand(phrase,0),undefined,phrase)
+  for (const [phrase,action] of [
+    ['Das zweite Lied bitte','song1'],['Ich nehme Nummer drei','song2'],['4.','song3'],
+    ['The first one','song0'],['Band, spielt die Mühle lacht!','song1'],['Ich zahl mit Gold','gold'],
+    ['Ein Bier für die Band!','grain'],['Gold oder Bier?','help'],['nein danke','cancel'],
+    ['Musikfrei.','confirm'],['Nein, danke.','cancel'],['Spielt nicht los','help'],['Ja, spielt los!','confirm'],['play it','confirm'],
+    ['Ich habe „Spielt los“ gesagt','help'],['Ja','help'],['Hinterher','help'],
+  ]) assert.equal(bandCommand(phrase,0,true),action,phrase)
+})

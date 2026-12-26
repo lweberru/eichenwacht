@@ -1,3 +1,4 @@
+import { bandDialogue, bandCommand } from './band.js'
 import { practiceNear } from './runePractice.js'
 import { previewDummy } from './runePreview.js'
 import { myths, ritual } from './mythic.js'
@@ -311,6 +312,30 @@ export function setText(el, t) {
 export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery, toggleMeter) {
   let folio, pick={stake:0, mask:0, to:'house'}
   const reading = panelSpeech(speech, animateSpeech)
+  const inBand = () => page === 'venue' && shop === 'band' && state?.me.room?.kind === 'inn'
+  const band = bandDialogue(send, () => {
+    reading.close()
+    signature = ''
+    main.scrollTop = 0
+    render()
+  }, () => open(''))
+  function talkToBand(guest) {
+    band.reset(guest)
+    open('venue','band')
+  }
+  function bandVoiceInput(text) {
+    const room = state?.me.room
+    if (room?.kind !== 'inn') return false
+    const action = bandCommand(text,room.station,inBand())
+    if (!action) return false
+    if (!inBand()) {
+      if (action === 'cancel') return true
+      talkToBand()
+      if (action === 'list' || action === 'help') return true
+    }
+    band.choose(action,state)
+    return true
+  }
   let advanced
   let trainingFilter = 'Alle'
   let skillGroup = 'Alle'
@@ -622,6 +647,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     render()
   }
   function open(k, shopID, incoming = null, { school, instructor, lesson } = {}) {
+    if (inBand()) band.cancel(state)
     const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
     trial?.close()
     bookGroup = k === 'magic' && trial && school ? school : 'magic'
@@ -711,7 +737,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       ? 'map'
                       : page,
     )
-    $('h2').textContent = page === 'venue' && state.me.room?.kind === 'council'
+    $('h2').textContent = inBand() ? t('Musikwunsch') : page === 'venue' && state.me.room?.kind === 'council'
       ? 'Ratssaal' : shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     if (page === 'magic' && trial) {
@@ -727,6 +753,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (op === 'bandTalk' && state?.me.room?.kind === 'inn') return talkToBand(Number(item))
+    if (inBand() && b.dataset.band) return band.choose(b.dataset.band,state)
     if (page === 'runeForge' && runeItems[b.dataset.loan]) {
       const id = b.dataset.loan
       import('./itemViewer.js').then(({ inspectItem }) => {
@@ -1371,7 +1399,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.discoveries,
                       page === 'venue' && p.royalRide,
                       story,
-                      page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council],
+                      page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council, state.innShow,
+                        inBand() && band.position(state)],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
                       page === 'craft' && [craftTab, craftFilter],
@@ -1443,11 +1472,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const pos = main.scrollTop
     reading.begin()
     let html = ''
-    if (['venue', 'sign', 'relic'].includes(page))
+    if (inBand()) html = band.view(state,language(),reading.line)
+    else if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'cups') html=cupPage(state,pick)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
-    if (page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
+    if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team')
       html = state.lobby || state.duel ? duels(state) : partyPanel(state) + duels(state)
@@ -1467,7 +1497,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
       html += journal(state, dialog, art, stories, reading.line, advanced)
     }
-    if (!state.guided && ['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
+    if (!inBand() && !state.guided && ['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
       if (
         ready &&
@@ -2266,8 +2296,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : '') +
         '</div>' +
         html
-    if (page !== 'voyage' && story) html = story + html
-    if (!state.guided && (['chronicle', 'quests','voyage'].includes(page) || (page === 'runeForge' && forge.teaching())) && !speech.enabled('npc')) {
+    if (!inBand() && page !== 'voyage' && story) html = story + html
+    if ((inBand() || (!state.guided && (['chronicle', 'quests','voyage'].includes(page) || (page === 'runeForge' && forge.teaching())))) && !speech.enabled('npc')) {
       html =
         '<button data-op="enableNarration">' +
         (sound.enabled ? 'NPC-Stimmen einschalten' : 'Spielton und NPC-Stimmen einschalten') +
@@ -2822,7 +2852,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     commandRoster: messaging.commandRoster,
     forgetRoster: messaging.forgetRoster,
     transcript: messaging.transcript,
-    voiceRoute: messaging.voiceRoute,
+    voiceRoute: () => messaging.voiceRoute()+':'+(state?.me.room?.venue || '')+':'+(inBand()?band.revision:''),
+    inBand,
+    bandVoiceInput,
+    bandResult(data) {
+      if (inBand()) band.result(data,state)
+    },
     guildUpdate(m) {
       if (m.guildChat) {
         if (!state?.me.guild || m.guild !== state.me.guild) return

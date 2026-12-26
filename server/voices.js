@@ -1,3 +1,4 @@
+import { bandMember, bandLines } from './../client/band.js'
 import { tharionLessons } from '../client/runeLore.js'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -137,6 +138,13 @@ for (const v of venues.filter((v) => v.kind === 'inn')) {
       : guest.action === 'fiddle' ? ownVoiceById.m1.speaker
       : localVoice(['inn', v.station, guest.id].join('/'))
     register(id, guest.text)
+    if (bandMember(guest)) {
+      const en = bandLines(v.station,'en')
+      for (const [key,text] of Object.entries(bandLines(v.station,'de'))) {
+        shared.set(pair(id,text),en[key])
+        sharedEnglish.add(pair(id,en[key]))
+      }
+    }
     for (const tale of innStories)
       for (const [station, person, line] of tale.steps)
         if (station === v.station && i === person) register(id, line)

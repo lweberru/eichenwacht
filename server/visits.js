@@ -1,6 +1,6 @@
 import { perform } from './performance.js'
 import { councilAction } from './council.js'
-import { innAction } from './tavern.js'
+import { innAction, bandAction } from './tavern.js'
 import { clear, nearby, town, dist } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { venues, venueInterior, venueX } from '../client/provinces.js'
@@ -95,6 +95,7 @@ export function advanceTrip(s, now) {
 }
 export function service(g, s, m, o, pay) {
   const p = s.p
+  if (m.op === 'band') return bandAction(g,s,m,o,pay)
   if (m.op === 'council') return councilAction(g, s, m, o, pay)
   const fail = (text) => g.note(p, text, 'bad')
   if (
@@ -106,6 +107,7 @@ export function service(g, s, m, o, pay) {
   if (m.op === 'exit' || (m.op === 'act' && m.key === 0 && (m.id === 'exit' || (!m.id && p.z >= 3)))) {
     const q = p.room.door
     if (p.voyage?.id === 'gast') delete p.voyage
+    delete s.bandQuote
     delete s.innChat
     delete s.innSeat
     delete p.room

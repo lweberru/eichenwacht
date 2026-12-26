@@ -1,3 +1,4 @@
+import { innPrograms } from './../client/innPrograms.js'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline'
@@ -129,12 +130,12 @@ function spawnWorker(home) {
 
   return {
     preload: () => start(),
-    run(pcm, sid = '', cache = true, lang = 'de') {
+    run(pcm, sid = '', cache = true, lang = 'de', songs) {
       if (queue.length >= MAX_QUEUE) return Promise.reject(new Error('Spracherkennung ausgelastet.'))
       return start().then(
         () =>
           new Promise((resolve, reject) => {
-            queue.push({ payload: { pcm, sid, cache, lang }, resolve, reject, timer: null })
+            queue.push({ payload: { pcm, sid, cache, lang, songs }, resolve, reject, timer: null })
             pump()
           }),
       )
@@ -193,7 +194,10 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
         busy = true
         lastAt = now
         recent.push(now)
-        Promise.resolve(run(m.pcm, sid, m.cache !== false, lang))
+        // Only use our own programme as recognition hints. Never bias the
+        // decoder toward a payment confirmation, or trust client hints.
+        const songs = player.room?.kind === 'inn' ? innPrograms[player.room.station]?.map(s=>s[lang]) : undefined
+        Promise.resolve(run(m.pcm, sid, m.cache !== false, lang, songs))
           .then((text) => {
             busy = false
             const clean = String(text || '')

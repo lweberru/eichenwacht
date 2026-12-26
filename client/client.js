@@ -271,13 +271,14 @@ $('#talk-end')?.addEventListener('click', () => {
 })
 const stt = speechInput(window, {
   getWeapon: () => state?.me?.weapon,
-  isTalking: () => !!activeTalkNpc,
+  isTalking: () => !!activeTalkNpc || ui.inBand(),
   voiceRoute: () => ui.voiceRoute() + ':' + (activeTalkNpc || ''),
   isSpeaking: () => speech.isSpeaking(),
   onMicDuck: (mode) => audio.setMicDuck(mode),
   onTranscript({ text, command }) {
     if (!ready || !state || state.me.death || state.me.jail) return
     const msg = text.trim().slice(0, 160)
+    if (msg && (ui.inBand() || !activeTalkNpc) && ui.bandVoiceInput(msg)) return
     if (msg && ui.transcript(msg, !!activeTalkNpc)) return
     if (!command) return
     if (activeTalkNpc && command.type !== 'stop') return
@@ -581,6 +582,8 @@ function connect() {
       }
     } else if (m.instructor && trial) {
       trial.teach(m.instructor)
+    } else if (m.bandResult) {
+      ui.bandResult(m.bandResult)
     } else if (m.runePractice) {
       ui.runeResult(m.runePractice)
     } else if (m.fusion) {
