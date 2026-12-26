@@ -14,7 +14,7 @@
 ## Turmwache · Befehlspläne · MCP 1.6.0 · 26. Dezember 2026
 
 - [x] [Stufe 6](turmwache/README.md) mit einzeln signierten Befehlslisten, separatem Ausführungsdienst und Protokoll je Schritt. KI-Auswahl für TLS-Zeitgeber, Zertifikatserneuerung, nginx und MCP. Andere Eingriffe bleiben manuell.
-- [x] 35 Turmwache-Tests, zwei MCP-Rollentests, Modellproben und Browserprüfung mit sechs simulierten Befehlen.
+- [x] Live aktiviert. 1.433 Spieltests auf Basis 1.3.59, 35 Turmwache-Tests, zwei MCP-Rollentests, Modellproben und Browserprüfung mit sechs simulierten Befehlen.
 - [ ] Erste echte Plananzeige und Wirkung nach ausdrücklicher Admin-Freigabe in DOT prüfen.
 
 ## Turmwache · Planfreigabe · MCP 1.5.0 · 26. Dezember 2026

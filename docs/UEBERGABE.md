@@ -16,6 +16,8 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 [Stufe 6](../turmwache/README.md) verwendet `turmwache/commands.mjs` als gemeinsamen Katalog. Änderungen an den Befehlen immer zusammen mit dem Ausführungsdienst, der Polkit-Regel und dem Admin-Ablauf prüfen. MCP 1.6.0 signiert nur nach Admin-Anmeldung und Bestätigung. Bei geänderten Befehlen, Zeitablauf oder unbekanntem Ergebnis nie automatisch wiederholen. Die Backuplogik bleibt getrennt.
 
+Commit `607c181` auf main veröffentlicht. Live geprüft sind MCP 1.6.0, die Anzeige von Befehlsfreigabe und verbundenem Ausführungsdienst über den DOT-Zugang, die Schlüsselzuordnung, das aktive Freigabeabo, die Journalsicherung und die Polkit-Grenzen. Spiel 1.3.59 lief durch.
+
 Die Modellproben liefen mit synthetischen Daten. Im isolierten Chromium-Test waren alle sechs Befehle in der DOT-Antwort, im Admin-Formular und beim simulierten Ausführungsdienst identisch. Keine Freigabe für einen echten Eingriff im Rahmen der Tests.
 
 ## Turmwache · Planfreigabe vom 26. Dezember 2026
