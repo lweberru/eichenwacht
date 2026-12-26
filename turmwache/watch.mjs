@@ -71,6 +71,7 @@ loop('GitHub', 120, () => github(j))
 loop('Analyse', 60, () => analyse(j, ai.token, ai.model))
 loop('Journal', 3600, () => {
   j.clean()
+  j.report()
   j.check(
     'KI-Zugang',
     Date.parse(ai.expires) - Date.now() < 7 * 86400000,

@@ -66,6 +66,10 @@ export function tools(read, role, ops) {
             modus: info.modus,
             zeit: info.zeit,
             stand: info.stand,
+            messung: info.host?.at ?? null,
+            tagesbericht: info.tagesbericht,
+            hinweis:
+              'Nur neue Vorfälle oder Änderungen melden. Offene Probeentscheidung dem Betreiber als privaten Link zeigen. Keine Reparatur möglich.',
             offen: info.offen,
             ereignisse: info.ereignisse,
             ausfuehrung: false,

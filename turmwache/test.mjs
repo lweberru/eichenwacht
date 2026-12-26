@@ -75,3 +75,20 @@ test('Meldungen sind Hinweise, keine Aufträge', () => {
   assert.equal(classify('Server offline'), 'Betriebsverdacht')
   assert.equal(classify('mein Passwort, Server offline'), 'vertraulich')
 })
+
+test('Veraltete Messwerte und geänderte Lage entwerten Probeentscheidungen', () => {
+  let t = Date.now()
+  const j = journal(':memory:', () => t)
+  j.sample('host', { cpu: 35, ramFrei: 20 })
+  j.sample('extern', { https: true, buildPasst: true })
+  const d = j.report()
+  assert.equal(d.pruefungen, 1)
+  assert.equal(d.erfolgreich, 1)
+  assert.equal(d.cpuSpitze, 35)
+  j.check('Backup', true, 'Test')
+  const [b] = j.access('updates').offen
+  t += 40000
+  assert.equal(j.access('entscheidung', { ...b, wahl: 'ja' }).angenommen, false)
+  assert.equal(j.access('vorfall', b).entscheidung, 'verfallen')
+  j.close()
+})

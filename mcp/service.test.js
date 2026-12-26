@@ -55,7 +55,16 @@ for (const role of ['mcp_player', 'mcp_reader'])
           fall: 42,
           modus: 'Beobachtung',
           ausfuehrung: false,
-          offen: [],
+          offen: [
+            {
+              fall: 42,
+              anfrage: 'request',
+              dienst: 'Test',
+              befund: '<script>test</script>',
+              vorschlag: 'MCP starten',
+              frist: new Date(Date.now() + 900000).toISOString(),
+            },
+          ],
           ereignisse: [],
           stand: 5,
           anfrage: 'request',
@@ -233,6 +242,9 @@ for (const role of ['mcp_player', 'mcp_reader'])
       const link = async () =>
         (await call('betrieb_entscheiden', { fall: 42 })).structuredContent.bestaetigung
       const url = await link()
+      const compact = (await call('server_status')).structuredContent.turmwache.offen[0]
+      assert.equal(compact.bestaetigung, url)
+      assert.equal(compact.anfrage, undefined)
       const html = await (await fetch(url)).text()
       assert.doesNotMatch(html, /<script>/)
       const proof = html.match(/name="proof" value="([^"]+)"/)[1]

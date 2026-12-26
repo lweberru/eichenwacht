@@ -12,7 +12,7 @@ Die Turmwache überwacht Eichenwacht auf einer eigenen Maschine. Sie kann weder 
 
 ## DOT
 
-Nur die Kombination aus explizit eingerichtetem Admin-Lesezugang und gebundenem OAuth-Client sieht die Erweiterung. Der reguläre Serverstatus enthält für diese Verbindung den Stand der Turmwache. Für eine vollständige Abfrage verwendet DOT zusätzlich die folgenden Werkzeuge.
+Nur die Kombination aus explizit eingerichtetem Admin-Lesezugang und gebundenem OAuth-Client sieht die Erweiterung. Der reguläre Serverstatus enthält für diese Verbindung den Stand der Turmwache. Ab MCP 1.2.1 enthält er bei einer offenen Anfrage auch den privaten Bestätigungslink und eine stündlich erneuerte Übersicht über die letzten 24 Stunden. Sie zeigt die Zahl der erfolgreichen Proben und der Messungen seit Beginn der jeweiligen Beobachtungszeit. Aus Lücken wird keine Verfügbarkeit abgeleitet. Für eine vollständige Abfrage verwendet DOT zusätzlich die folgenden Werkzeuge.
 
 1. `betrieb_updates` mit der zuletzt verarbeiteten Ereignisnummer in `seit`. Solange `weitere` gilt, mit `stand` fortsetzen. Bei einer Lücke die offenen Fälle mit dem Verlauf abgleichen. Messzeiten prüfen. Fehlende Daten bedeuten „unbekannt“.
 2. `betrieb_vorfall` mit der numerischen Fallnummer zeigt Befund, Maßnahmen, Entscheidungen und frühere Fälle. `betrieb_verlauf` liefert die Chronik rückwärts mit `vor` als exklusiver Grenze.

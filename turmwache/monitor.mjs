@@ -46,6 +46,16 @@ function storage(j, key, x) {
 export function host(j, h) {
   const age = Math.abs(Date.now() - h.time)
   if (!Number.isFinite(age) || age > 30000) throw Error('Zeitabweichung')
+  const prev = j.last('host')
+  if (
+    prev &&
+    (prev.start !== h.start ||
+      (prev.version && h.version && h.version !== prev.version) ||
+      prev.mounted !== h.mounted ||
+      prev.readonly !== h.readonly ||
+      h.time - prev.time > 35000)
+  )
+    j.invalidate('Betriebslage geändert')
   j.sample('host', h)
   j.check('Messkanal', false)
   for (const name of ['root', 'world', 'releases']) storage(j, name, h[name])
@@ -62,7 +72,8 @@ export function host(j, h) {
   )
   j.check('nginx', !h.nginx, 'Webserver inaktiv', 30000)
   j.check('MCP', !h.mcp, 'MCP-Dienst inaktiv', 60000)
-  j.check('MCP-Export', h.exportAge == null || h.exportAge > 30, 'Export fehlt oder ist veraltet', 15000)
+  if (h.pulse)
+    j.check('MCP-Export', h.exportAge == null || h.exportAge > 30, 'Export fehlt oder ist veraltet', 15000)
   j.check('Spiel', !h.game, 'Spielprozess inaktiv', 30000)
   j.check('Neustarts', h.starts >= 3, 'Mindestens drei Dienststarts in zehn Minuten')
   j.check('Sprachdienste', h.modelErrors > 0, 'Modell- oder Sprachdienst meldet Fehler', 30000)

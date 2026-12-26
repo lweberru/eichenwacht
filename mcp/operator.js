@@ -121,22 +121,40 @@ export function observer(app, origin, opts, valid) {
     const query = async (op, args) => {
       const data = await opts.query(op, args)
       if (!valid(grant)) throw Error()
+      // Cached clients may only know server_status. Return the very same
+      // expiring link as the dedicated tool without making a decision.
+      if (op === 'updates')
+        for (const i of data.offen) {
+          if (i.anfrage && Date.parse(i.frist) > Date.now()) i.bestaetigung = ticket(i)
+          delete i.anfrage
+        }
       return data
+    }
+    function ticket(i) {
+      if (!i.anfrage || !Number.isFinite(Date.parse(i.frist)) || Date.parse(i.frist) <= Date.now())
+        throw Error()
+      let key
+      for (const [k, v] of tickets) {
+        if (v.expires <= Date.now()) tickets.delete(k)
+        else if (v.anfrage === i.anfrage && v.fall === i.fall) key = k
+      }
+      if (!key) {
+        if (tickets.size >= 128) throw Error()
+        key = nonce()
+        tickets.set(key, { ...i, grant, expires: Date.parse(i.frist), proof: nonce() })
+      }
+      return origin + route + '?ticket=' + key
     }
     const preview = async ({ fall }) => {
       const i = await query('vorfall', { fall })
-      if (!i.anfrage || i.fall !== fall || Date.parse(i.frist) <= Date.now()) throw Error()
-      for (const [k, v] of tickets) if (v.expires <= Date.now()) tickets.delete(k)
-      if (tickets.size >= 128) throw Error()
-      const key = nonce()
-      tickets.set(key, { ...i, grant, expires: Date.parse(i.frist), proof: nonce() })
+      if (i.fall !== fall) throw Error()
       return {
         fall,
         modus: i.modus,
         ausfuehrung: false,
         vorschlag: i.vorschlag,
         frist: i.frist,
-        bestaetigung: origin + route + '?ticket=' + key,
+        bestaetigung: ticket(i),
       }
     }
     return { query, preview }

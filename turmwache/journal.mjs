@@ -52,6 +52,8 @@ export function journal(path, clock = Date.now) {
   }
   const active = (topic) => get('SELECT * FROM incidents WHERE topic=? AND closed IS NULL', topic)
   function expire() {
+    const data = last('host')
+    if (data && clock() - Date.parse(data.at) > 35000) invalidate('Messwerte veraltet')
     for (const i of rows('SELECT id FROM incidents WHERE vote IS NULL AND until<=?', clock())) {
       run("UPDATE incidents SET vote='abgelaufen' WHERE id=?", i.id)
       event(i.id, 'Frist abgelaufen', 'Keine Ausführung')
@@ -122,6 +124,42 @@ export function journal(path, clock = Date.now) {
         : {}),
     }
   }
+  function invalidate(reason) {
+    for (const i of rows('SELECT id FROM incidents WHERE request IS NOT NULL AND vote IS NULL')) {
+      run("UPDATE incidents SET vote='verfallen' WHERE id=?", i.id)
+      event(i.id, 'Anfrage ungültig', reason)
+    }
+  }
+  function report() {
+    // One rolling summary per hour, including the observation window. Never
+    // extrapolate successful checks into availability during missing coverage.
+    const now = clock()
+    const probes = get(
+      `SELECT count(*) AS anzahl, min(t) AS von,
+      count(*) FILTER(WHERE json_extract(data,'$.buildPasst')=1 AND json_extract(data,'$.https')=1) AS erfolgreich
+      FROM samples WHERE source='extern' AND t>=?`,
+      now - day,
+    )
+    const peak = get(
+      `SELECT max(json_extract(data,'$.cpu')) AS cpuSpitze,
+      min(json_extract(data,'$.ramFrei')) AS ramFreiMinimum
+      FROM samples WHERE source='host' AND t>=?`,
+      now - day,
+    )
+    const cases = get('SELECT count(*) AS anzahl FROM incidents WHERE opened>=?', now - day)
+    const d = {
+      bis: iso(now),
+      ab: probes.von ? iso(probes.von) : null,
+      pruefungen: probes.anzahl,
+      erfolgreich: probes.erfolgreich,
+      ...peak,
+      neueFaelle: cases.anzahl,
+      letzterUpload: last('host')?.backup ?? null,
+      reparaturen: 0,
+    }
+    sample('bericht', d)
+    return d
+  }
   function access(op, args = {}) {
     return atomic(() => {
       expire()
@@ -179,6 +217,7 @@ export function journal(path, clock = Date.now) {
         luecke: args.seit != null && (args.seit > head || events[0]?.nummer > args.seit + 1),
         offen: rows('SELECT * FROM incidents WHERE closed IS NULL ORDER BY id DESC').map(describe),
         ereignisse: events,
+        tagesbericht: last('bericht'),
         host: last('host'),
         extern: last('extern'),
         github: last('github'),
@@ -201,6 +240,8 @@ export function journal(path, clock = Date.now) {
   return {
     atomic,
     remember,
+    invalidate,
+    report,
     memory,
     event,
     sample,
