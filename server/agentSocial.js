@@ -1,3 +1,4 @@
+import { relationship } from './agentBonds.js'
 import { dist, safe, zone, weatherNames, names } from '../client/world.js'
 import { events } from '../client/events.js'
 import { depthAt, sight } from '../client/depths.js'
@@ -142,8 +143,11 @@ export function recruit(controller, r, call, party) {
       !(controller.invited.get(q.id) > now) &&
       !(g.online.get(q.id).invite?.until > now),
   )
-  candidates.sort((x, y) => Number(!!x.automated) - Number(!!y.automated) || dist(p, x) - dist(p, y))
-  const other = candidates[0]
+  const ranked = candidates.map(q => ({ q, value: relationship(r.profile, q.id, now)?.value || 0 }))
+    .filter(o => o.value >= 0)
+  ranked.sort((x, y) => Number(!!x.q.automated) - Number(!!y.q.automated) ||
+    y.value - x.value || dist(p, x.q) - dist(p, y.q))
+  const other = ranked[0]?.q
   if (!other) return
   g.handle(s, { op: 'team', action: 'invite', id: other.id })
   const invite = g.online.get(other.id).invite
@@ -279,6 +283,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
           role: 'user',
           content: JSON.stringify({
             situation: situation(g, r, a),
+            beziehung: question && !overheard ? relationship(a, listener.id, g.now) : undefined,
             erinnerungenAnSpieler: recall(g, listener.id, 'agent:' + p.id),
             handbuchWissen: lookupHandbook(question, 3, p.id),
             zuletzt: thread,

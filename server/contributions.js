@@ -1,3 +1,4 @@
+import { experience } from './agentBonds.js'
 import { samePlane } from './instances.js'
 import { bossPractice, bossTraining } from './bossProgress.js'
 import { maxima, weapons } from '../client/progression.js'
@@ -89,6 +90,9 @@ export class Contributions {
     const missing = Math.max(0, maxima(patient).hp - patient.hp)
     const outstanding = Math.min(total, missing)
     const restored = Math.min(outstanding, Math.max(0, amount))
+    if (patient.automated && caster && caster !== patient && restored >= 5 &&
+        samePlane(caster, patient) && open.some(({m}) => samePlane(patient, m)))
+      experience(this.game, patient, caster, patient.hp <= maxima(patient).hp * 0.3 ? 'rescue' : 'aid')
     for (const { m, r } of open) {
       const fraction = r.wound / total
       r.wound = (outstanding - restored) * fraction

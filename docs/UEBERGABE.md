@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Beziehungen · 1.3.39
+
+[K02](KI-SPIELER.md) in `server/agentBonds.js`. Die Ereignisse stammen aus der Kampfbeteiligung, dem Teamabschluss und tatsächlichem PvP-Schaden. Löschung über `server/deletion.js`. In der Adminansicht werden aktuelle Figurennamen aufgelöst. Tests in `tests/agents.test.js` und `tests/security_backup.test.js`.
+
 ## KI-Abenteurer · 1.3.38
 
 [Phasen und Prüfstand](KI-SPIELER.md). Charakterzüge in `server/personality.js`, Profilvalidierung und gespeicherte Werte in `server/autonomy.js`. Die abgeleiteten Schwellen werden nur beim Start oder Bearbeiten eines Profils berechnet.
@@ -227,6 +231,8 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **26. Dezember 2026** ging **1.3.38** aus [3a3c187](https://github.com/lweberru/eichenwacht/commit/3a3c187) mit Build `267d9a9cd432…` live. K01, 1.349 Tests, Touch-Formular in Chromium. Sicherung samt Prüfsumme und Ladeprobe vor und nach dem Update. Alle geprüften Felder der menschlichen Figuren und die Atlanten unverändert. Eine bewegte KI verbrauchte Munition und erhielt Beute. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
 Am **26. Dezember 2026** ging **1.3.37** aus [8ec0ae8](https://github.com/lweberru/eichenwacht/commit/8ec0ae879d65ed6f87627d72da7a7ca851336e52) mit Build `0bb3ed56dbbd…` live. [Passform A04](AUSRUESTUNG_3D.md) für 24 Körpervorlagen und zwölf abgeleitete Formen, neuer [Setvergleich](https://eichenwacht.klue.de/voelker.html?set=5), korrigierter Handschuh und Umhang beim Reiten. Alle 1.346 Tests bestanden. Bei zehn Figuren blieben die Bildzeiten im lokalen Rendervergleich ähnlich. Nach 40 Wechseln blieben 43 Geometrien registriert. Die Messung auf dem iPad Air steht aus.
 

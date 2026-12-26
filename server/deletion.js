@@ -113,6 +113,7 @@ export function deleteOwned(game, account, input, save) {
       exclude(db.teams, key, gone)
       if (!db.teams[key].length) set(db.teams, key)
     }
+    for (const a of Object.values(db.agents || {})) exclude(a, 'bonds', b => gone(b.id))
     exclude(db.events?.active, 'participants', gone)
     for (const mob of game.mobs) if (gone(mob.target)) set(mob, 'target')
     for (const bag of db.loot) exclude(bag.claim, 'ids', gone)

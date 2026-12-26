@@ -1,3 +1,4 @@
+import { bondReport } from './agentBonds.js'
 import { randomUUID, randomInt } from 'node:crypto'
 import { profiles, storyLimit, ethics } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
@@ -35,10 +36,11 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
-      const { lessons, retrieval, ...profile } = a
+      const { lessons, retrieval, bonds, ...profile } = a
       const style = disposition(a)
       return {
         ...profile,
+        relationships: bondReport(g, a),
         behavior: 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
           Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
         lastDefeat: lastLesson(a, g.now),

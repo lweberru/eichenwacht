@@ -1037,3 +1037,64 @@ test('Gleiche Wunde, andere Entscheidung – Mut bestimmt den Trankeinsatz', () 
     assert.equal(p.bag.potion || 0, courage === 1 ? 0 : 1)
   }
 })
+
+test('Nur echte Hilfe zählt, übersteht Neustart und verändert den Teamgruß', () => {
+  const { g, r, p, caller, say } = calledParty()
+  const mob = { id: 'bear', type: 'bear', hp: 100, x: p.x, z: p.z }
+  g.support(caller.p, p, 20, true)
+  assert.equal(r.profile.bonds, undefined)
+  g.teams.contributions.hurt(p, mob, 80)
+  p.hp = 20
+  g.support(p, p, 10, true)
+  assert.equal(r.profile.bonds, undefined)
+  g.support(caller.p, p, 12, true)
+  g.support(caller.p, p, 12, true)
+  const [bond] = g.agents.report()[0].relationships
+  assert.equal(bond.thanks, 5)
+  assert.equal(bond.name, caller.p.name)
+  const restored = new Game(JSON.parse(JSON.stringify(g.db)))
+  assert.deepEqual(restored.agents.report()[0].relationships, [bond])
+  say('Hallo')
+  assert.ok(caller.messages.some(m => m.id === p.id && /Danke fürs Heilen/.test(m.chat)))
+  assert.equal(g.agents.report()[0].bonds, undefined)
+})
+
+test('Gemeinsamer Sieg benötigt Beiträge und die KI lädt einen vertrauten Mitstreiter zuerst ein', () => {
+  const { g, r, p, caller, other, step } = calledParty()
+  const m = { id: 'bear', type: 'bear', hp: 100, max: 100, x: p.x, z: p.z }
+  g.teams.contributions.hit(m, p, 100)
+  g.teams.reward(m, {})
+  assert.equal(r.profile.bonds, undefined)
+  g.teams.contributions.hit(m, p, 60)
+  g.teams.contributions.hit(m, caller.p, 40)
+  g.teams.reward(m, {})
+  assert.equal(g.agents.report()[0].relationships[0].respect, 2)
+  g.handle(caller, {op:'team', action:'leave'})
+  if (p.team) g.handle(r.s, {op:'team', action:'leave'})
+  caller.p.x = 5
+  other.p.x = 1
+  r.inviteAt = 0
+  step()
+  assert.equal(caller.invite?.owner, p.id)
+  assert.ok(!other.invite)
+})
+
+test('Ein Überfall wirkt nach, gemeinsame Hilfe kann ihn ausgleichen, die Liste ist begrenzt', async () => {
+  const { experience, relationship } = await import('../server/agentBonds.js')
+  const { g, r, p, join } = setup([], { pvp: true })
+  const q = join('Vera').p
+  for (const actor of [p,q]) Object.assign(actor,{x:79,z:-17})
+  g.hurt(p, 15, q)
+  g.hurt(p, 15, q)
+  const view = () => relationship(r.profile, q.id, g.now)
+  assert.equal(view().hostility, 3)
+  assert.equal(view().status, 'Feindschaft')
+  r.profile.traits.grudge = 1
+  assert.equal(relationship(r.profile,q.id,g.now + 86400000).value, 0)
+  experience(g,p,q,'rescue')
+  experience(g,p,q,'boss')
+  assert.ok(view().value > 0)
+  for (let i=0;i<34;i++) experience(g,p,g.create('fake'+i,'Test '+i),'aid')
+  assert.equal(r.profile.bonds.length,32)
+  assert.equal(view(),undefined)
+})

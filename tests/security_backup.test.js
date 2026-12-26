@@ -488,6 +488,7 @@ test('Löschung bewahrt andere Figuren, fremdes Gepäck und Gildentruhen und üb
   db.accounts = { own: owner, other: { id: 'other', name: 'Zweites', admin: true, chars: ['two'] } }
   db.founder = owner.id
   const erase = { op: 'deleteAccount', confirmation: owner.name }
+  db.agents = { example: { bonds: [{ id: p.id }, { id: q.id }] } }
   const remove = (save) => deleteOwned(game, owner, erase, save)
   const noop = () => {}
   assert.match(remove(noop), /Admin/)
@@ -528,6 +529,7 @@ test('Löschung bewahrt andere Figuren, fremdes Gepäck und Gildentruhen und üb
   assert.equal(game.teams.characters.get(p.id), p)
   assert.ok(game.online.has(p.id))
   assert.equal(remove(noop), undefined)
+  assert.deepEqual(db.agents.example.bonds, [{ id: q.id }])
   assert.equal(db.founder, 'other')
   assert.equal(game.online.has(p.id), false)
   assert.deepEqual(db.teams.t, [q.id])

@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.39** · KI-Spieler erinnern sich an Heilung im Kampf, gemeinsame Siege und Überfälle. Grüße nach einem Kampf dein KI-Teammitglied mit „Hallo“ im Teamchat. In der Weltverwaltung zeigt **KI-Abenteurer → Beziehungen** die letzten Erlebnisse und wie vertraut euch die Figur ist.
+
 **Neu in 1.3.38** · [KI-Abenteurer](docs/KI-SPIELER.md) unterscheiden sich in zehn Charakterzügen. In der Weltverwaltung unter **KI-Abenteurer → Profil und Zeiten bearbeiten → Persönlichkeit** kannst du jeden Wert von 1 bis 5 wählen. Automatisch leitet ihn aus der Figur, Vorlage und Gesinnung ab. Bestehende Figuren erhalten feste Werte. Unter **Aktualisieren** siehst du die Schwellen für Tränke, Teamheilung und Teamsuche.
 
 **Neu in 1.3.37** · [Ausrüstung an vier Völkern vergleichen](https://eichenwacht.klue.de/voelker.html?set=5). Wähle eine Rolle, ein Körpermodell und ein Set von I bis V. Umhang, Helm und Schmuck kannst du einzeln ändern. Beobachte den Sitz beim Sprint und beim Bogenschuss. Die Vorschau verändert deine Spielfigur nicht.

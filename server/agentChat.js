@@ -1,3 +1,4 @@
+import { greeting } from './agentBonds.js'
 import { parseReply } from './agentReply.js'
 import { maxima } from '../client/progression.js'
 import { dist, zone } from '../client/world.js'
@@ -177,7 +178,10 @@ export async function hearChannel(g, sender, channel, text) {
   if (well) return reply(r, r.s.p.hp < maxima(r.s.p).hp * .4
     ? en ? 'I am hurt. Can you heal me?' : 'Ich bin verwundet. Kannst du mich heilen?'
     : en ? 'I am well, thank you. And you?' : 'Mir geht es gut, danke. Und dir?')
-  if (local) return reply(r, en ? 'Greetings!' : 'Sei gegrüßt!')
+  if (local) {
+    const familiar = team && greeting(r.profile, sender.p.id, g.now, en)
+    return reply(r, familiar || (en ? 'Greetings!' : 'Sei gegrüßt!'))
+  }
   if (!g.agents.converse) return reply(r, en ? 'Let me think about that.' : 'Darüber muss ich nachdenken.')
   // Only an explicit address goes to the dialogue model. No private memories or other chat history.
   const revision = r.revision

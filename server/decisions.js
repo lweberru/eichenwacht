@@ -1,3 +1,4 @@
+import { relationship } from './agentBonds.js'
 import { motivation } from './personality.js'
 import { visitSmith } from './agentRunes.js'
 import { evade, skirt } from './agentEvasion.js'
@@ -193,7 +194,8 @@ export function decide(controller, r, a) {
       const victim = distance(
         p,
         g.players,
-        (q) => combatant(q) && dist(p, q) < 10 && !(controller.ambushed.get(q.id) > now),
+        (q) => combatant(q) && dist(p, q) < 10 && !(controller.ambushed.get(q.id) > now) &&
+          !(relationship(a, q.id, now)?.value > 0),
       )
       if (victim) {
         r.prowl = now + 90000

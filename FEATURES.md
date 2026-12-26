@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.38 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.39 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Beziehungen · 1.3.39
+
+[K02](docs/KI-SPIELER.md). KI-Abenteurer berücksichtigen frühere gemeinsame Erlebnisse bei Einladungen, Teamgrüßen, Überfällen und privaten Gesprächen. Bis zu 32 Beziehungen je Profil. 1.352 Tests bestanden.
 
 ## KI-Abenteurer · 1.3.38
 

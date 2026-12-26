@@ -1,3 +1,4 @@
+import { experience } from './agentBonds.js'
 import { fragmentDrop } from './fragments.js'
 import { transferDetails } from './gearTransfer.js'
 import { runeDrop, dustReward } from './runeForge.js'
@@ -312,6 +313,13 @@ export class Teams {
     const g = this.game
     const from = monsterName(monster)
     const recipients = this.contributions.finish(monster)
+    for (const {p, weight} of recipients) {
+      if (!p.automated || !p.team || weight < 0.2) continue
+      for (const ally of recipients) {
+        if (ally.p !== p && ally.weight >= 0.2 && allied(p, ally.p) && dist(p, ally.p) <= 35)
+          experience(g, p, ally.p, monster.elite === 'boss' ? 'boss' : 'victory')
+      }
+    }
     share(bag, recipients, g.shareRoll)
     for (const { p, weight, items, training } of recipients) {
       if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)

@@ -96,6 +96,11 @@ export function agentPanel(state, esc, button) {
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
  ${a.behavior ? '<p>' + esc(a.behavior) + '</p>' : ''}
+ ${a.relationships?.length ? '<details><summary>Beziehungen · ' + a.relationships.length + '</summary>' +
+   a.relationships.map(b => '<p><b>' + esc(b.name) + '</b> · ' + esc(b.status) + ' · ' + esc(b.last) +
+    '<br>Vertrauen ' + b.trust + ' · Sympathie ' + b.liking + ' · Respekt ' + b.respect +
+    '<br>Dankbarkeit ' + b.thanks + ' · Rivalität ' + b.rivalry + ' · Feindschaft ' + b.hostility + '</p>').join('') +
+    '</details>' : ''}
  ${a.lastDefeat ? '<p><b>Letzte Niederlage</b> · ' + esc(a.lastDefeat) + '</p>' : ''}
  <details><summary>Profil und Zeiten bearbeiten</summary>${form(a)}</details>
  </article>`,

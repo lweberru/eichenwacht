@@ -1,3 +1,4 @@
+import { experience } from './agentBonds.js'
 import { mythDefense, mythTick, mythBlow, mythStrike } from './mythicCombat.js'
 import { buyFragment } from './fragments.js'
 import { syncWords, mitigatedMagic, wordDefense, assistWord, spreadEmbers, wordTick, wordSprint, rockDamage } from './runeWords.js'
@@ -849,6 +850,9 @@ export class Game {
     if (magic && d > damage && !area && killer) mitigatedMagic(this,p,!!killer.name)
     damage = wordDefense(this,p,damage,killer,magic,ranged,area)
     const dealt = this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
+    if (brain && killer?.name && dealt > 0 &&
+        !(brain.rival?.player === killer && brain.rival.until > this.now))
+      experience(this, p, killer, 'clash')
     if (!magic && !ranged && !area) reflect(this, p, killer, dealt)
     return dealt
   }
