@@ -15,15 +15,16 @@ import { action, encounter, move, player, stream } from './arena.mjs'
 // --schulen compares two trial worlds, e.g. P08 vs P08b. The normal
 // invocation still compares the current trial with unmodified 1.1.9.
 const options = process.argv.slice(2)
-const rolesTest = options.includes('--rollen')
+const runeTest = options.includes('--runen')
+const rolesTest = runeTest || options.includes('--rollen')
 const both = rolesTest || options.includes('--schulen')
-const [directory = '../base119', count = '128', pattern = '.', candidate] = options.filter(a => a !== '--schulen' && a !== '--rollen')
+const [directory = '../base119', count = '128', pattern = '.', candidate] = options.filter(a => a !== '--schulen' && a !== '--rollen' && a !== '--runen')
 const runs = Number(count)
 if (!Number.isInteger(runs) || runs < 1) throw Error('Positive Anzahl Startwerte nötig.')
-if (JSON.parse(readFileSync(resolve(directory, 'package.json'))).version !== '1.1.9')
+if (!runeTest && JSON.parse(readFileSync(resolve(directory, 'package.json'))).version !== '1.1.9')
   throw Error('Verzeichnis mit Version 1.1.9 angeben.')
-const { Game: Reference } = await import(pathToFileURL(resolve(directory, 'server/game.js')))
-const { Game } = await import(candidate ? pathToFileURL(resolve(candidate, 'server/game.js')) : '../server/game.js')
+const { Game: Reference } = runeTest ? {} : await import(pathToFileURL(resolve(directory, 'server/game.js')))
+const { Game } = await import(!runeTest && candidate ? pathToFileURL(resolve(candidate, 'server/game.js')) : '../server/game.js')
 if (Game === Reference) throw Error('Getrennte Serververzeichnisse nötig.')
 
 const roles = ['blade', 'archery', 'magic']
@@ -150,7 +151,7 @@ function run(Server, config, seed, distance, mobile) {
   const spawns = elite ? [] : [spawn]
   if (kind === 'pack') spawns.push({ ...spawn, id: 'guards', type: 'orc', count: 3 })
   Math.random = stream(seed ^ 0x85ebca6b)
-  const g = new Server({ spawns }, { weather: 'sun', martial: both || Server === Game })
+  const g = new Server({ spawns }, { weather: 'sun', martial: both || Server === Game, runecraft:runeTest })
   if (both && !g.martial) throw Error('Beide Stände müssen die Kampfprobe unterstützen.')
   g.events.data.enabled = false
   for (const [i, key] of ['attack', 'damage', 'crit', 'status', 'loot', 'martial'].entries())
@@ -164,8 +165,9 @@ function run(Server, config, seed, distance, mobile) {
   const foes = elite ? [encounter(g, kind, type, rolesTest ? selectBoss : undefined)] : [...g.mobs]
   if (foes.length !== (kind === 'pack' ? 4 : 1)) throw Error('Unerwartete Gegnerzahl')
   const bots = party.map((role, i) => equip(g,
-    { role, rank, tier: Math.floor(rank / 25), stats: Math.max(25, rank) }, i,
+    { role, rank, tier: runeTest ? (rank===50?3:4) : Math.floor(rank / 25), stats: Math.max(25, rank) }, i,
     { x: center.x - distance, z: center.z + [0, -2.5, 2.5, -4.5, 4.5][i] }, seed, kind))
+  if(config.fit) for(const b of bots) config.fit(b.p,b.role)
   const team = bots.map(b => b.p)
   if (rolesTest) for (const p of team) p.bag.mana = 6
   for (const b of bots.slice(1)) {
@@ -216,7 +218,11 @@ function run(Server, config, seed, distance, mobile) {
 const random = Math.random, now = Date.now
 try {
   Date.now = () => rolesTest ? 1800000720000 : 1800000000000
-  for (const config of scenarios) {
+  if (runeTest) {
+    const {benchmark,archeryCheck}=await import('./rune-balance.mjs')
+    if (process.env.RUNE_ARCHERY) archeryCheck(Game)
+    else benchmark(Game,run)
+  } else for (const config of scenarios) {
     if (!new RegExp(pattern).test([config.kind, config.rank, config.profile || config.party[0]].join('/'))) continue
     for (let i = 0; i < runs; i++) {
       const seed = createHash('sha256').update('P08-PvE/' + i).digest().readUInt32LE(0)

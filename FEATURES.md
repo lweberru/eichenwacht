@@ -1,12 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.35 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.36 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Mythische Runen · 1.3.36 · 26. Dezember 2026
+
+- [x] [Runenkunst R08–R12](docs/RUNENKUNST.md) mit acht Bosskräften, sechs Güten, Fragmenten pro Figur, Pechschutz, Taron, Ritual bei Tharion, Adminvorschau und KI-Werkstattbesuchen. Die Wurfchancen für Ringe bleiben gleich.
+- [x] [3D-Vergleich](https://eichenwacht.klue.de/#runen), einstellbare Leuchteffekte, überspringbare Verschmelzung und zweisprachige Erklärung. 128 simulierte Bosskämpfe und 576 Duelle. Die Vergleichstabelle steht im Konzept.
+- [ ] Wirkung und Bildzeiten auf dem iPad Air prüfen. Bei Duellen auf Rang 50 mit menschlichen Spielern besonders Bogen gegen Magie beobachten.
 
 ## MCP 1.1.2 · 26. Dezember 2026
 

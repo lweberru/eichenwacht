@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Mythische Runen · 1.3.36
+
+[Runenkunst R08–R12](RUNENKUNST.md). `client/mythic.js` hält die acht Rezepte und Wirkungen. `server/fragments.js` verwaltet Fragmente und Fehlversuche je Figur und Boss. `server/mythicCombat.js` steuert die eine zusätzliche Kraft. `server/agentRunes.js` beauftragt die Werkstatt über den gleichen Weg wie menschliche Spieler. Keine neuen Netzwerkbefehle für KI-Aufträge. Die Prüfung umfasst `tests/runeMythic.test.js` und `node tools/martial-pve.mjs --runen`.
+
+Am iPad das Ritual anhand der kostenlosen Übung und im Adminprofil die mythischen Kräfte prüfen. Die Beta-Startstufen bleiben bei seltenen und epischen Steinen. Für den Langzeittest fehlen reale Erwerbszeiten, menschliche Bossgruppen und die Bildzeiten auf dem Gerät. Die Werkstatt zeigt die Verschmelzung am Steintisch, eine zusätzliche Inszenierung direkt am NPC bleibt ein möglicher Ausbau.
+
 ## MCP 1.1.2 · 26. Dezember 2026
 
 [44d6156](https://github.com/lweberru/eichenwacht/commit/44d6156703cc1fd2d3fa3bdd2fd94d036a024b0a) separat live ohne Spielneustart. In Chromium setzte no-referrer beim Formularversand Origin auf null. Nur die Freigabeseite verwendet jetzt strict-origin. Mit beiden Rollen lokal vor dem Update 403 und danach 303 geprüft. Tests für ungültige Herkunft und fehlendes Cookie bestanden. Live erreichte Chromium die Prüfung eines absichtlich ungültigen Codes. Für Dot die OAuth-Anmeldung neu beginnen.
@@ -22,7 +28,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 [Runenkunst R08](RUNENKUNST.md) umfasst nun 25 animierbare Runenarten. Die Platznummern aus `client/runeLore.js` verbinden Ausrüstungsansicht, Werkstatt und Homepage. `client/runeMotifs.js` definiert die Formen, `client/runeEffects.js` die gemeinsamen Geometrien und den Shader. `client/runeMount.js` setzt Steine in der Einzelansicht ein. Die Befestigung an der Figur liegt in `realisticHero.js`, `models.js` und `gauntlets.js`. Die Tests für den Wechsel, die Beschriftung und die Entfernung stehen in `tests/runeEffects.test.js`.
 
-Beim nächsten iPad-Test mehrere Plätze auf Legendär tragen, laufen und kämpfen, dann auf niedrige Grafik wechseln. Besonders auf Armschienen in der Ichperspektive und alte Effekte nach dem Ablegen achten. Die Werkstattanimation und ein separater Regler bleiben offen. Die geplanten mythischen Runen gehören zu R09.
+Beim nächsten iPad-Test mehrere Plätze auf Legendär tragen, laufen und kämpfen, dann auf niedrige Grafik wechseln. Besonders auf Armschienen in der Ichperspektive und alte Effekte nach dem Ablegen achten. Werkstattanimation, Regler und mythische Runen folgten mit 1.3.36.
 
 ## Stadtwachen und Speicherverwaltung · 1.3.33
 

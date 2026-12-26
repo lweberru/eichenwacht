@@ -179,7 +179,7 @@ export function inspectItem(id, owner, previewStone) {
     : gear[id] && !gear[id].boss
       ? slots[gear[id].slot]
       : runeItems[id]
-        ? qualities.slice(0, 5).map((_, i) => stoneId(runeItems[id].kind, i))
+        ? qualities.map((_, i) => stoneId(runeItems[id].kind, i)).filter(k=>runeItems[k])
         : []
   async function show(key) {
     activeKey = key
@@ -262,7 +262,7 @@ export function inspectItem(id, owner, previewStone) {
   for (const [i, key] of variants.entries()) {
     const b = document.createElement('button')
     b.value = key
-    b.textContent = ['I', 'II', 'III', 'IV', 'V'][i]
+    b.textContent = ['I', 'II', 'III', 'IV', 'V', 'VI'][i]
     b.style.color = qualities[i].color
     b.title = en ? gradeEN[i] : qualities[i].name
     b.onclick = () => show(key)

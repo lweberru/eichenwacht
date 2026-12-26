@@ -1,3 +1,4 @@
+import { syncMyth } from './mythicCombat.js'
 import { runeWords } from '../client/runeWords.js'
 import { maxima } from '../client/progression.js'
 import { species, sight } from '../client/depths.js'
@@ -14,6 +15,7 @@ export function clearWord(p) {
 // A trial never writes to the real book, even with partly real equipment.
 export function syncWords(p) {
   if (!p.bag || (!p.runeVersion && !p.runeTrial)) return
+  syncMyth(p)
   const { active, ready, power } = runeWords(p)
   if (!p.runeTrial)
     for (const word of ready) {

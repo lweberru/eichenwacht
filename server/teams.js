@@ -1,3 +1,4 @@
+import { fragmentDrop } from './fragments.js'
 import { transferDetails } from './gearTransfer.js'
 import { runeDrop, dustReward } from './runeForge.js'
 import { combatEffects } from '../client/martialRack.js'
@@ -327,6 +328,8 @@ export class Teams {
         log += ' · ' + (percent ? percent.toLocaleString('de-DE') : '< 0,01') + ' % der Tabellenchance'
       } else if (source && recipients.length > 1) log += ' · volle Beutechance'
       if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills)
+      if (g.runecraft && !g.arena && source==='boss' && fragmentDrop(p,monster.type,weight,g.runeRoll))
+        log+=' · +1 Fragment'
       if (dust) log += ' · +' + dust + ' Runenstaub'
       if (Object.keys(items).length) grant(g, p, items, from, log)
       else if (dust) g.note(p, log, 'gold')

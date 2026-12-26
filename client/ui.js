@@ -1,8 +1,10 @@
+import { myths, ritual } from './mythic.js'
+import { fusion } from './runeFusion.js'
 import { runeItems, smiths } from './runeLore.js'
 import { workshop, smithNear } from './runeWorkshop.js'
 import { diagnostics, stalls } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
-import { lowQuality, rememberQuality } from './quality.js'
+import { lowQuality, rememberQuality, cycleRunes, runeQuality } from './quality.js'
 import { farms } from './farms.js'
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
@@ -477,7 +479,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     e.stopPropagation()
   })
   const freshPack = () => ({ group: 'Alle', sort: 'Gruppe', search: '' })
-  const forge = workshop()
+  const forge = workshop((result, inputs) => fusion(result, inputs, sound))
   let pack = freshPack()
   function refreshPack(reset) {
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
@@ -1145,6 +1147,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       open('market', item)
       return
     }
+    if (op === 'fragment') {
+      const offer = myths.find(m => m.boss === item)
+      const balance = state.me.bossMarks
+      if (!offer || !(balance >= ritual.marks)) return
+      if (confirm(language()==='en' ? 'Spend 10 tokens on one fragment for '+offer.en+'?' :
+        'Für ein Fragment von „'+offer.name+'“ 10 Bossmarken ausgeben?'))
+        send({op:'redeemMarks',fragment:item,balance})
+      return
+    }
     if (op === 'redeemMarks') {
       const cost = markPrices.get(item)
       const balance = state.me.bossMarks
@@ -1164,6 +1175,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (op === 'performance') {
       toggleMeter()
+      signature = ''
+      render()
+      return
+    }
+    if (op === 'runeQuality') {
+      cycleRunes()
       signature = ''
       render()
       return
@@ -1282,8 +1299,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'runeForge' ? [p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
-      page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
+      page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
+      page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
@@ -1748,14 +1765,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (page === 'runeForge') html = forge.render(p, !!state.combat,reading.line)
     if (page === 'bossShop') {
-      const shelf = markShelves.find(s => s.title === tab) || markShelves[0]
+      const en = language()==='en'
+      const shelves = state.runecraft ? [...markShelves, {title:en?'Fragments':'Fragmente',cost:ritual.marks,items:[],fragments:true}] : markShelves
+      const shelf = shelves.find(s => s.title === tab) || shelves[0]
       const here = !p.room && dist(p, markTrader) <= tradeRange
       const marks = p.bossMarks || 0
       html = '<h3>Bossmarken · ' + marks + ' · an diese Figur gebunden</h3>' +
         (here ? '' : '<p>Besuche Taron vor Schloss Abendrot.</p>') +
-        '<div class="tabs">' + markShelves.map(s =>
+        '<div class="tabs">' + shelves.map(s =>
           '<button class="' + (s === shelf ? 'on' : '') + '" data-op="tab" data-item="' + s.title + '">' +
           s.title + ' · ' + s.cost + '</button>').join('') + '</div>'
+      if(shelf.fragments) for (const m of myths) {
+        html += '<div class="row"><span>'+ (en?m.en:m.name)+'<small>'+(en?m.bossEN:m.bossName)+' · '+(p.fragments?.[m.boss]||0)+' / 5</small></span>'+
+          button(en?'10 tokens':'10 Bossmarken','fragment',m.boss,!here||marks<ritual.marks||!!p.runeTrial)+'</div>'
+      }
       for (const id of shelf.items) {
         const lesson = arts[manuals[id]]
         const name = lesson ? catalog(true).names[id] : gearName(id)
@@ -2177,6 +2200,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
+          button((language() === 'en' ? 'Rune effects · ' + ({auto:'Automatic',high:'High',low:'Low',off:'Off'})[runeQuality]
+            : 'Runeneffekte · ' + ({auto:'Automatisch',high:'Hoch',low:'Sparsam',off:'Aus'})[runeQuality]), 'runeQuality') +
           button(diagnostics ? 'Leistungsanzeige ausblenden' : 'Leistungsanzeige einblenden', 'performance') +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +
           (document.body.classList.contains('touch') && !p.trip
@@ -2761,6 +2786,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
   }
   return {
+    fused({result, inputs}) {
+      if (page === 'runeForge') fusion(result, inputs, sound)
+    },
     open, book, setTrial(value) {
       if (!value && page === 'magic') open('')
       trial = value

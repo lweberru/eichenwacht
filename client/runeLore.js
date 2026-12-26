@@ -1,3 +1,4 @@
+import { myths, byBase, ritual } from './mythic.js'
 // Stable inventory identifiers. Travel runes ("rune") and the original engravings
 // have separate namespaces. This module also drives the public, offline preview.
 export const grades = ['Gewöhnlich', 'Ungewöhnlich', 'Selten', 'Episch', 'Legendär', 'Mythisch']
@@ -13,7 +14,7 @@ export const smiths = [
     x: -144,
     z: 206,
     a: 1.55,
-    limit: 4,
+    limit: 5,
     color: 3,
   },
   {
@@ -229,9 +230,24 @@ for (const [i, [kind, name, en, glyph, deEffect, enEffect, max]] of entries.entr
   }
 }
 
+for (const myth of myths) {
+  const { id, base, name, en, boss, detail, detailEN } = myth
+  const parent = runeItems[base]
+  const effect = parent.effect + ' · ' + detail
+  const effectEN = parent.effectEN + ' · ' + detailEN
+  runeItems[id] = { ...parent, id, name, en, boss, tier: 5, effect, effectEN }
+  runeNames[id] = name + ' · ' + grades[5]
+  runeEnglish[name] = en
+  runeEnglish[runeNames[id]] = en + ' · ' + gradeEN[5]
+  runeEnglish[effect] = effectEN
+  runeEnglish[sockets[parent.slot] + ' · ' + effect] = socketEN[parent.slot] + ' · ' + effectEN
+  runeEnglish[sockets[parent.slot] + ' · Vorschau · ' + effect] =
+    socketEN[parent.slot] + ' · Preview · ' + effectEN
+}
+
 export function runeScript(stone) {
   if (!stone) return
-  const hue = ['#e4dfcb', '#8cde96', '#77ccff', '#d7a1ff', '#ffbe59'][stone.tier]
+  const hue = ['#e4dfcb', '#8cde96', '#77ccff', '#d7a1ff', '#ffbe59', '#ff8699'][stone.tier]
   return [stone.glyph + ' ᚱ ' + stone.glyph, hue, '#fff6dc']
 }
 
@@ -412,7 +428,7 @@ export function wordMatches(ids) {
   return words.map((word) => {
     const found = word.kinds.map((kind) => stones.find((s) => s.kind === kind && s.tier >= 2))
     const missing = word.kinds.filter((_, i) => !found[i])
-    return { ...word, missing, tier: missing.length ? -1 : Math.min(...found.map((r) => r.tier)) }
+    return { ...word, missing, tier: missing.length ? -1 : Math.min(4, ...found.map((r) => r.tier)) }
   })
 }
 
@@ -480,12 +496,36 @@ export function fee(action, tier, skills = {}) {
 // Prices are shown before committing. The server recomputes this plan from
 // inventory, workshop and skills. No quantity or currency comes from the client.
 export function forgePlan(p, shop, action, inputs, output) {
-  if (!Array.isArray(inputs) || inputs.length !== (action === 'grind' ? 1 : 3)) return
+  if (!Array.isArray(inputs)) return
+  if (action === 'ritual') {
+    const m = byBase.get(inputs[0])
+    if (
+      !m ||
+      inputs.length !== 1 ||
+      shop.id !== 'tharion' ||
+      output !== m.id ||
+      !(p.bag[m.base] >= 1) ||
+      p.lockedRunes?.includes(m.base)
+    )
+      return
+    const { gold, dust, fragments } = ritual
+    return {
+      spent: { [m.base]: 1 },
+      result: m.id,
+      gold,
+      dust,
+      fragments,
+      boss: m.boss,
+      affordable: p.bag.gold >= gold && p.runeDust >= dust && p.fragments?.[m.boss] >= fragments,
+    }
+  }
+  if (inputs.length !== (action === 'grind' ? 1 : 3)) return
   const spent = {}
   let first
   for (const id of inputs) {
     const stone = typeof id === 'string' && runeItems[id]
-    if (!stone || p.lockedRunes?.includes(id)) return
+    if (!stone || stone.tier === 5 || (action === 'merge' && stone.tier === 4) || p.lockedRunes?.includes(id))
+      return
     first ??= stone
     if (stone.slot !== first.slot || first.tier !== stone.tier) return
     if (action === 'merge' && first !== stone) return
@@ -505,6 +545,7 @@ export function forgePlan(p, shop, action, inputs, output) {
 }
 
 Object.assign(runeEnglish, {
+  Fragmente: 'Fragments',
   'Mit Leihsteinen üben': 'Practice with borrowed runes',
   'Die Steine sind geliehen. Dein Gold, dein Staub und deine Runen bleiben erhalten':
     'These stones are on loan. You keep all your gold, dust and runes',
@@ -532,6 +573,7 @@ Object.assign(runeEnglish, {
   Runenmeister: 'Runesmith',
   Runenlehrling: 'Runesmith’s apprentice',
   'bis Selten': 'up to rare',
+  'bis Mythisch': 'up to mythic',
   'bis Legendär': 'up to legendary',
   'Prüfe deine Runenauswahl': 'Check your rune selection',
   'Besuche die Runenwerkstatt außerhalb des Kampfes': 'Visit a runesmith outside combat',

@@ -10,7 +10,7 @@ Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdienst
 
 ## Arbeitspakete
 
-- [ ] R01 · Gegenstandsschlüssel, sechs Qualitäten, fünf Plätze, getrennte Exemplare und einmalige Migration mit Probe auf einer Kopie.
+- [x] R01 · Gegenstandsschlüssel, sechs Qualitäten, fünf Plätze, getrennte Exemplare und einmalige Migration mit Probe auf einer Kopie.
 - [x] R02 · Stapel, Staub, Handel, Hauslager, Beutel, Sperren, Suche und Figurenansicht.
 - [x] R03 · Eigener Beutewurf, Vorlieben, Quellen im Bestiarium und persönliche Bossbelohnung.
 - [x] R04 · Tharion, Lehrling, Werkstatt, Vorschau, Preise und sichere Bestätigung aller Arbeiten.
@@ -18,11 +18,40 @@ Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdienst
 - [x] R06 · Zwölf Runenwörter, dauerhafte Entdeckungen, Hinweise und Wahl bei mehreren Treffern.
 - [x] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
 - [x] R08 · 25 reguläre 3D-Effekte, Zeichen, Vorschau, Anprobe und Entfernungsstufen.
-- [ ] R08 · Werkstattanimation, separater Qualitätsregler und Praxistest auf dem iPad.
-- [ ] R09 · Acht mythische Runen, Fragmente, Pechschutz und Taron.
-- [ ] R10 · KI mit denselben Kosten und Regeln, freiwillige Einführung, Brief und Umstellung der Bestandsfiguren.
-- [ ] R11 · Simulationen auf 50/75/100, Vierergruppen, Solo-Magier, PvP, iPad und Spielstandvergleich.
-- [ ] R12 · Homepage, Handbuch, deutsche und englische Bedienung, Tests und Veröffentlichung je Stand.
+- [x] R08 · Überspringbare Verschmelzung am Steintisch und separater Qualitätsregler.
+- [ ] R08 · Praxistest auf dem iPad. Die Werkstattszene mit Lupe und Werkzeug am NPC bleibt als grafischer Ausbau offen.
+- [x] R09 · Acht mythische Runen, Fragmente, Pechschutz und Taron.
+- [x] R10 · KI mit denselben Kosten und Regeln, freiwillige Einführung, Brief und Umstellung der Bestandsfiguren.
+- [x] R11 · Simulationen auf 50/75/100, Vierergruppen, Solo-Magier, PvP und Spielstandtest mit Wiederanmeldung.
+- [ ] R11 · Gerätemessung auf dem iPad und Vergleich mit menschlichen Gruppen.
+- [x] R12 · Homepage, Handbuch, deutsche und englische Bedienung, Tests und Veröffentlichung je Stand.
+
+## Spielstand 1.3.36 · 26. Dezember 2026
+
+**R08.** Unter Einstellungen → Anzeige schaltet „Runeneffekte“ zwischen Automatisch, Sparsam, Aus und Hoch um. Automatisch übernimmt die Grafikstufe. Aus unterdrückt die Effekte in der Welt und die Werkstattanimation. Die bewusst gestartete 3D-Vorschau bleibt verfügbar. Die Verschmelzung erscheint nach bestätigtem Auftrag oder lokaler Übung, ist antippbar und dauert höchstens 1,9 Sekunden. Die Einstellung zur Bewegungsreduktion wird berücksichtigt.
+
+**R09.** Die acht Steine der sechsten Güte behalten den legendären Grundbonus und die Zugehörigkeit zu Runenwörtern. Die Wortstärke endet bei Legendär. Eine zusätzliche Bosskraft gilt in der Reihenfolge aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Ein virtueller mythischer Stein im Adminprofil hat Vorrang. Die laufende Abklingzeit bleibt beim Ausrüstungswechsel erhalten. Der Siegelring ist unabhängig. Die Zuordnung und die Startwerte stehen in `client/mythic.js` und im [Handbuch](../HANDBUCH.md).
+
+Der Beutewurf in `server/fragments.js` ist unabhängig von den Ringen. Teilbeiträge erhalten eine anteilige Chance, nur volle Fehlschläge zählen für die Garantie. Ein erfolgreicher Fund setzt nur den Zähler dieses Bosses zurück. Der Kauf bei Taron berührt den Zähler nicht. Fragmente werden bei der Figur gespeichert. Das fertige Ritual verbraucht eine lose legendäre Rune, fünf Fragmente, 2.500 Gold und 500 Staub. Die Werkstatt zeigt die Rechnung vorab, der Server prüft Besitz, Sperren, Preis, Ort und Auftragsversion. Die höchste Güte darf weder umgeformt noch zerlegt werden.
+
+**R10.** Freie KI-Figuren suchen in bis zu 38 m Entfernung eine passende Werkstatt auf. Sie nutzen die regulären Werkstattaufträge und setzen nur auf passenden leeren Plätzen ein. Bei der Verarbeitung lassen sie 50 Gold übrig, geben keine Bossmarken aus und greifen im Team oder Kampf nicht ein. Tharion kann auch ihr Ritual ausführen, sofern sie danach die Kosten des Einsetzens tragen können.
+
+**R11.** Reproduzierbar mit `node tools/martial-pve.mjs --runen`. Je Zeile acht unterschiedliche Weltbosse für den Solomagier und dieselben acht für Klinge, Bogen, Heilung und Magie. Je 18 PvP-Duelle mit vertauschten Seiten, drei Startabständen und festen Startwerten. Reguläre Steine auf Rang 50 sind episch, auf 75 und 100 legendär. Der mythische Vergleich tauscht je Figur einen Stein aus. Das Profil auf Rang 50 trägt epische Ausrüstung, die keine mythischen Runen aufnehmen kann.
+
+| Rang | Steine | Solo gewonnen | Team gewonnen | Sekunden bis zum Team-Ergebnis im Mittel | PvP-Siege Klinge / Bogen / Magie |
+|---|---|---:|---:|---:|---|
+| 50 | Keine | 0/8 | 0/8 | 55 | 8 / 5 / 5 |
+| 50 | Regulär | 0/8 | 0/8 | 48 | 10 / 2 / 6 |
+| 75 | Keine | 0/8 | 6/8 | 39 | 7 / 8 / 3 |
+| 75 | Regulär | 0/8 | 8/8 | 35 | 5 / 7 / 6 |
+| 75 | Mythisch | 0/8 | 8/8 | 35 | 5 / 7 / 6 |
+| 100 | Keine | 0/8 | 8/8 | 27 | 5 / 8 / 5 |
+| 100 | Regulär | 0/8 | 8/8 | 25 | 5 / 8 / 5 |
+| 100 | Mythisch | 0/8 | 8/8 | 25 | 5 / 8 / 5 |
+
+Die Zeiten enthalten Niederlagen. Bei 50 endet der Kampf früher mit einer Niederlage. Die kleine Vergleichsreihe rechtfertigt keine pauschale Anpassung der Bosswerte. Die acht Einzelmechaniken sind separat in `tests/runeMythic.test.js` geprüft. Der automatische Durchlauf ersetzt keine menschliche Gruppe.
+
+**Zusatztest auf Rang 50.** `RUNE_ARCHERY=1 node tools/martial-pve.mjs --runen` kombiniert drei Abstände, drei Taktiken, sechs Startwerte und beide Seiten. Von je 108 Duellen gegen Klinge gewann der Bogen 29 ohne Runen und 33 mit epischen Runen. Gegen Magie waren es 38 ohne und 25 mit Runen. Der Bogen lag also schon ohne Steine zurück. Die Unterschiede können von der getesteten Ausrüstung und Spielweise abhängen. Vor einer Änderung an den Klassenwerten mit menschlichen Spielern nachprüfen.
 
 ## Plätze und Gegenstände
 
@@ -167,9 +196,9 @@ Isolierte WebKit-Messung mit 32 Trägern, je fünf legendären Runen, gemischten
 
 **PvP.** Halbe Zusatzwerte bei Blutmond, Sturmbringer, Nachtwanderer, Morgenwacht, Segen der Eiche und Dornenpfad. Die Herkunft des Wächterschilds bestimmt die Halbierung bei Letzte Bastion. Licht der Hoffnung prüft den PvP-Zustand des Empfängers. Unbeugsam hat im PvP die doppelte Pause. Winterjäger, Asche und Glut und Felsenbruch gelten gegen Monster.
 
-**R10 anteilig.** „Tharion, erklär mir die Runen“ in Goldhain öffnet fünf freiwillige, wiederholbare Seiten mit NPC-Stimme und direkter Wahl zwischen Winterjäger und der kostenlosen Übung. Für Inschriften und Schriftrollen gibt es feste Kombinationshinweise. Die selbständige Arbeit der KI in der Werkstatt bleibt offen.
+**R10 anteilig.** „Tharion, erklär mir die Runen“ in Goldhain öffnet fünf freiwillige, wiederholbare Seiten mit NPC-Stimme und direkter Wahl zwischen Winterjäger und der kostenlosen Übung. Für Inschriften und Schriftrollen gibt es feste Kombinationshinweise. Die selbständige Arbeit der KI kam mit 1.3.36 hinzu.
 
-## Aktiver Stand 1.3.28 · 26. Dezember 2026
+## Historischer Stand 1.3.28 · 26. Dezember 2026
 
 **Werkstatt.** Bei Sivra bis Selten und bei Tharion bis Legendär. „Rune wählen“ zeigt bei mehreren Stapeln die Auswahl. „Rune einsetzen“ listet die passenden Stücke mit angelegten zuerst. „Rune entnehmen“ zeigt alle gebundenen Runen, auch bei leerem Vorrat an losen Steinen. Die Vorschau in 3D bleibt kostenlos. Vor der Bestätigung sind beide Teile und der konkrete Preis sichtbar. Das Entfernen gibt beide unversehrt zurück. Die Sperre schützt lose Steine vor Verbrauch in der Werkstatt.
 
@@ -177,7 +206,7 @@ Isolierte WebKit-Messung mit 32 Trägern, je fünf legendären Runen, gemischten
 
 **Beta-Start.** Für bereits aktive und neue Figuren gilt die aktuelle Beta-Stufe. Mit 50 gibt es pro Platz eine seltene Rune bei Sivra oder Tharion, mit 75 pro Platz eine epische bei Tharion. Jede Wahl ist einzeln zu bestätigen und bringt die regulären Kosten für einen Ein- und Ausbau mit den aktuellen Rabatten. Bei Inschriftenrang 50 sind das 108 Gold und 23 Staub je Rune, bei 75 sind es 260 Gold und 56 Staub. Danach gelten normale Preise und Spielregeln. Das Upgrade auf 75 eröffnet die epische Auswahl auch bei zuvor genutztem Rang 50. Offene seltene Ansprüche verfallen beim Upgrade.
 
-**R01 und R10.** Der Umstieg erfolgt pro Figur mit Versionsmarke. Der persönliche Brief ist bis zur Nutzung des kostenlosen Einsetzens in der Werkstatt zu lesen. Die Wahl ist einmalig und die Ermäßigung an Art und Güte des gewählten Steins gebunden. Wer ihn vorher tauscht oder verbraucht, kann später eine gleichartige seltene Rune kostenlos einsetzen. R01 ist für alle regulären Steine umgesetzt. Die sechste Güte kommt mit R09. Die KI kann bestückte Stücke regulär ausrüsten. Eigenständige Aufträge der KI beim Schmied sind offen.
+**R01 und R10.** Der Umstieg erfolgt pro Figur mit Versionsmarke. Der persönliche Brief ist bis zur Nutzung des kostenlosen Einsetzens in der Werkstatt zu lesen. Die Wahl ist einmalig und die Ermäßigung an Art und Güte des gewählten Steins gebunden. Wer ihn vorher tauscht oder verbraucht, kann später eine gleichartige seltene Rune kostenlos einsetzen. R01 ist für alle regulären Steine umgesetzt. Die sechste Güte folgte mit R09. Die KI kann bestückte Stücke regulär ausrüsten. Eigenständige Aufträge folgten mit R10.
 
 **Aufbewahrung.** Der Schlüssel verbindet die ID des Ausrüstungsstücks und die Runen-ID mit einer Tilde. Gleiche Kombinationen stapeln. Das erste Exemplar wird angelegt, bearbeitet oder übertragen. Weitere Exemplare mit abweichenden Metadaten liegen in `gearCopies`. Die Signatur der Herstellung und die der Runenkunst sind getrennt. Der Hauszustand bleibt unabhängig vom Zustand eingelagerter Waffen.
 
@@ -191,7 +220,7 @@ R01–R04 umfassen bisher 125 lose Runen, Handel und Markt, eine persönliche St
 
 R07, R08 und R12 bieten eine zweisprachige Vorschau unter [Runen in 3D](https://eichenwacht.klue.de/#runen). Alle losen Steine haben eine drehbare [Einzelansicht](AUSRUESTUNG_3D.md). Die Prüfung aller fünf Plätze am Gerät steht aus. Die Auswahl der Wörter und die Effekte auf der Homepage dienen der Vorschau.
 
-Weiter mit der durchgängigen Einzelstückzuordnung aus R01/R02, auch in Hauslager, Beutel, Handel und Ausrüstung, dann R04/R05 gemeinsam prüfen. Die Proberoutinen in `server/runeMigration.js` greifen im laufenden Spiel nicht ein. Bestehende Gravuren behalten ihre Wirkung. Vor der echten Umstellung Kampfwerte, Entnahme, Brief, Wahlrune und Wiederanmeldung gemeinsam prüfen.
+Damals geplant war die durchgängige Einzelstückzuordnung aus R01/R02, auch in Hauslager, Beutel, Handel und Ausrüstung, dann R04/R05 gemeinsam prüfen. Die Proberoutinen in `server/runeMigration.js` greifen im laufenden Spiel nicht ein. Bestehende Gravuren behalten ihre Wirkung. Vor der echten Umstellung Kampfwerte, Entnahme, Brief, Wahlrune und Wiederanmeldung gemeinsam prüfen.
 
 ## Zwischenstand 1.3.26 · 26. Dezember 2026
 
@@ -205,4 +234,4 @@ R04 und R10 haben eine freiwillige Einführung bei beiden Schmieden. Bei leerem 
 
 Der Einstieg war mit leerem Bestand auf einen Beutehinweis beschränkt. Ein Tipp auf den Namen per Maus konnte daneben gehen, auch die Aktionspause konnte Anfragen verschlucken. Die Werkstatt prüft die Entfernung am Server vor dem Öffnen und bei jedem Auftrag erneut. Die angezeigte Rune aus dem Rucksack wird übernommen. Sperren, fehlende Beträge und die Lehrlingsgrenze bleiben sichtbar. Die Navigation führt vom Rucksack zur gewählten Werkstatt.
 
-R01/R02 und die echte Aktivierung der Sockel mit R05 bleiben offen. Keine automatische Vergabe von Steinen und keine Änderung der Beutequoten oder laufender Gravuren.
+R01/R02 und die echte Aktivierung der Sockel mit R05 folgten ab 1.3.28. Keine automatische Vergabe von Steinen und keine Änderung der Beutequoten oder laufender Gravuren.

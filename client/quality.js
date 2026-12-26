@@ -19,3 +19,25 @@ export function rememberQuality(low, win = window) {
     return false
   }
 }
+
+// A device preference for the game world. Explicit inventory previews are independent.
+const runeKey = 'eichenwacht.runeQuality'
+const levels = ['auto', 'low', 'off', 'high']
+export let runeQuality = 'auto'
+try {
+  const saved = globalThis.localStorage?.getItem(runeKey)
+  if (levels.includes(saved)) runeQuality = saved
+} catch {
+  /* private browsing */
+}
+export function cycleRunes() {
+  runeQuality = levels[(levels.indexOf(runeQuality) + 1) % levels.length]
+  try {
+    globalThis.localStorage?.setItem(runeKey, runeQuality)
+  } catch {
+    /* session only */
+  }
+}
+export function updateRunes(fx, t, distance, low) {
+  fx?.update(t, runeQuality === 'off' ? 25 : distance, runeQuality === 'auto' ? low : runeQuality === 'low')
+}

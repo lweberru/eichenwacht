@@ -148,7 +148,7 @@ export function art(id, runeId) {
       ';color:' + hue + ';background-image:radial-gradient(ellipse at 42% 33%,#303945,#0b1421 70%)"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor">' +
       '<path stroke-opacity=".65" d="M22 2 37 10 40 29 22 42 4 29 7 10Z M22 2 22 6 34 12 36 28 22 38 8 28 10 12 22 6M7 10 10 12M4 29 8 28M40 29 36 28M34 12 37 10"/>' +
       '<path transform="translate(16 12)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3" d="' + stone.path +
-      '"/></svg><b>' + ['I','II','III','IV','V'][stone.tier] + '</b></span>'
+      '"/></svg><b>' + ['I','II','III','IV','V','VI'][stone.tier] + '</b></span>'
   }
   const piece = gear[id]
   if (piece?.plain) id = piece.plain

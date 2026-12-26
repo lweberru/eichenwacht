@@ -570,6 +570,8 @@ function connect() {
       }
     } else if (m.instructor && trial) {
       trial.teach(m.instructor)
+    } else if (m.fusion) {
+      ui.fused(m.fusion)
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)

@@ -1,5 +1,6 @@
+import { myths, byBase } from './mythic.js'
 import { wordLink, introView, bookView } from './runeBook.js'
-import { gear } from './gear.js'
+import { gear, activeMyth } from './gear.js'
 import { betaTier, socketKey, socketPlan } from './runeSockets.js'
 import { language } from './i18n.js'
 import { art } from './itemArt.js'
@@ -88,7 +89,9 @@ function choices(op, tier, slot, button, disabled, current) {
   return (
     '<div class="rune-list rune-effects">' +
     lessons
-      .filter((id) => slot == null || runeItems[id].slot === slot)
+      .filter(
+        (id) => runeItems[stoneId(runeItems[id].kind, tier)] && (slot == null || runeItems[id].slot === slot),
+      )
       .map((id) => {
         const key = stoneId(runeItems[id].kind, tier)
         return button(
@@ -164,7 +167,7 @@ function trialPanel(p, tier, slot, fighting, button) {
       (en ? socketEN : sockets).map((name, i) => (p.runeTrial[i] ? '✓ ' : '') + name),
       slot,
     ) +
-    tabs('trialTier', (en ? gradeEN : grades).slice(0, 5), tier) +
+    tabs('trialTier', en ? gradeEN : grades, tier) +
     choices('trial', tier, slot, button, fighting, p.runeTrial[slot]) +
     '<p>' +
     Object.values(p.runeTrial)
@@ -261,7 +264,7 @@ function lessonView(p, shop, loan, finished, button) {
   )
 }
 
-export function workshop() {
+export function workshop(celebrate) {
   let chapter,
     book,
     focus,
@@ -331,7 +334,10 @@ export function workshop() {
       return
     }
     if (loan) {
-      if (op === 'practice') finished = true
+      if (op === 'practice' && !finished && shop?.id === teacher) {
+        finished = true
+        celebrate?.(stoneId(runeItems[loan].kind, 1), [loan, loan, loan])
+      }
       if (op === 'back') loan = undefined
       return
     }
@@ -376,12 +382,16 @@ export function workshop() {
     if (op === 'select' && runeItems[item]) {
       reset()
       selected = item
+      if (byBase.has(item)) {
+        action = 'ritual'
+        output = byBase.get(item).id
+      }
       inputs = action === 'merge' ? [item, item, item] : [item]
     }
     if (op === 'mode') {
       action = item
       inputs = action === 'merge' ? [selected, selected, selected] : [selected]
-      output = undefined
+      output = action === 'ritual' ? byBase.get(selected)?.id : undefined
     }
     if (op === 'add' && inputs.length < 3) inputs.push(item)
     if (op === 'undo') {
@@ -411,6 +421,7 @@ export function workshop() {
         confirmed: true,
       })
       reset()
+      if (plan.result) pending = { id: plan.result, revision }
     }
     confirm =
       op === 'review' && plan?.affordable
@@ -482,7 +493,7 @@ export function workshop() {
           ' · ' +
           s.city +
           ' · ' +
-          (s.limit === 2 ? 'bis Selten' : 'bis Legendär') +
+          (s.limit === 2 ? 'bis Selten' : 'bis Mythisch') +
           '</button>',
       )
       .join('')
@@ -565,6 +576,46 @@ export function workshop() {
         (language() === 'en' ? 'Test runes' : 'Test-Runen') + ' · ' + Object.keys(p.runeTrial).length + '/5',
       )
     } else html += betaPanel(p, fighting ? null : shop, button)
+    const english = language() === 'en'
+    const active = activeMyth(p)
+    html +=
+      '<details class="rune-rituals"><summary>' +
+      (english ? 'Mythic rituals' : 'Mythische Rituale') +
+      (active ? ' · ✦ ' + (english ? active.en : active.name) : '') +
+      '</summary><p>' +
+      (english
+        ? 'Tharion needs a matching loose legendary rune, 5 fragments, 2,500 gold and 500 dust. Taron sells fragments for 10 tokens each. One boss power at a time, in slot order. Other stones retain legendary bonuses.'
+        : 'Tharion braucht eine passende lose legendäre Rune, 5 Fragmente, 2.500 Gold und 500 Staub. Taron verkauft Fragmente für je 10 Marken. Eine Bosskraft wirkt, in der Reihenfolge der Plätze. Weitere Steine behalten ihre legendären Boni.') +
+      '</p>' +
+      myths
+        .map(
+          (m) =>
+            '<div class="rune-bill"><strong>' +
+            (english ? m.en : m.name) +
+            '</strong><small>' +
+            (english ? m.bossEN : m.bossName) +
+            ' · ' +
+            (p.fragments?.[m.boss] || 0) +
+            '/5 · ' +
+            (english ? 'Misses' : 'Fehlversuche') +
+            ' ' +
+            (p.fragmentMisses?.[m.boss] || 0) +
+            '/8</small><p>' +
+            (english ? m.detailEN : m.detail) +
+            '</p>' +
+            button(
+              'select',
+              m.base,
+              art(m.base) +
+                (english ? runeItems[m.base].en : runeItems[m.base].name) +
+                ' · ' +
+                (p.bag[m.base] || 0),
+              !p.bag[m.base],
+            ) +
+            '</div>',
+        )
+        .join('') +
+      '</details>'
     html += letter(p, shop, button)
     if (shop) {
       html += button('lesson', '', 'Mit Leihsteinen üben')
@@ -614,17 +665,44 @@ export function workshop() {
       '</div>' +
       socketOptions(p, fighting ? null : shop, selected, button, lock)
     if (lock(selected)) html += '<p>Dieser Stapel ist gegen Verarbeitung gesperrt.</p>'
+    else if (current.boss)
+      html +=
+        '<p>' +
+        (english
+          ? 'Only Tharion can set or extract this stone.'
+          : 'Nur Tharion kann diesen Stein einsetzen oder entnehmen.') +
+        '</p>'
     else {
       html +=
         '<div class="options">' +
         [
-          ['merge', 'Verschmelzen'],
+          ...(byBase.has(selected)
+            ? [['ritual', 'Ritual']]
+            : current.tier < 4
+              ? [['merge', 'Verschmelzen']]
+              : []),
           ['reshape', 'Umformen'],
           ['grind', 'Zerlegen · +' + -fee('grind', current.tier, p.skills)[1] + ' Runenstaub'],
         ]
           .map(([key, title]) => button('mode', key, title, false, key === action))
           .join('') +
         '</div>'
+      if (action === 'ritual' && byBase.has(selected)) {
+        const m = byBase.get(selected)
+        html +=
+          '<p>' +
+          art(m.id) +
+          (english ? m.en : m.name) +
+          ' · ' +
+          (english ? m.bossEN : m.bossName) +
+          ' · ' +
+          (p.fragments?.[m.boss] || 0) +
+          '/5 ' +
+          (english ? 'fragments' : 'Fragmente') +
+          '</p><p>' +
+          (english ? m.detailEN : m.detail) +
+          '</p>'
+      }
       if (action === 'merge')
         html +=
           '<p>' +
@@ -656,10 +734,21 @@ export function workshop() {
           '<h3>→ ' +
           (plan.result ? runeNames[plan.result] : '+' + -plan.dust + ' Runenstaub') +
           '</h3>'
+        if (plan.boss)
+          html +=
+            '<p>−5 ' +
+            (english ? 'fragments' : 'Fragmente') +
+            ' · ' +
+            (english ? byBase.get(selected).bossEN : byBase.get(selected).bossName) +
+            '</p>'
         if (plan.result) html += '<p>−' + plan.gold + ' Gold · −' + plan.dust + ' Runenstaub</p>'
-        if (!shop || fighting) html += '<small>Besuche die Runenwerkstatt außerhalb des Kampfes.</small>'
+        if (plan.boss && p.runeTrial) html += '<small>Beende zuerst das Testprofil.</small>'
+        else if (!shop || fighting) html += '<small>Besuche die Runenwerkstatt außerhalb des Kampfes.</small>'
         else if (!plan.affordable) {
           const missing = [
+            ...(plan.boss
+              ? [[5 - (p.fragments?.[plan.boss] || 0), english ? 'fragments' : 'Fragmente']]
+              : []),
             [plan.gold - (p.bag.gold || 0), 'Gold'],
             [plan.dust - (p.runeDust || 0), 'Runenstaub'],
           ]

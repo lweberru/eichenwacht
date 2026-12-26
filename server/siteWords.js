@@ -13,7 +13,7 @@ export const english = {
   "Runen in 3D ausprobieren": "Try runes in 3D",
   "Tharions Werkstatt": "Tharion’s workshop",
   "Runen im Licht der Schmiede": "Runes in the light of the forge",
-  "Drehe die Ausrüstung und vergleiche alle 25 Runen. Wähle „Legendär“, um Blut zur Hand zurückfließen, Dornen aus dem Brustschutz wachsen oder goldene Sterne am Amulett aufleuchten zu sehen. In Goldhain erklärt dir Tharion die zwölf Runenwörter.": "Rotate the equipment and compare all 25 runes. Choose Legendary to see blood flow back to the grip, thorns grow from a breastplate or golden stars sparkle on an amulet. In Goldhain, Tharion explains the twelve rune words.",
+  "Drehe die Ausrüstung und vergleiche alle 25 Runen und ihre acht mythischen Varianten. Wähle „Mythisch“ und probiere am Brustschutz die Schutzwurzeln des Wurzelkönigs oder an einer Waffe das Feuer von Rauchnarbe. Tharion in Goldhain erklärt die zwölf Runenwörter.": "Rotate the equipment and compare all 25 runes and their eight mythic variants. Select Mythic to try the Root King’s protective vines on chest armour or Smokescar’s fire on a weapon. Tharion in Goldhain explains the twelve rune words.",
   "Drehbare Ausrüstung mit Runengravur": "Rotatable equipment with a rune engraving",
   "Leuchten auslösen": "Trigger glow",
   "Sieh dir Angriffe und Flächenzauber in Zeitlupe an. Höre alle 24 Spezialangriffe oder wechsle zur Bewegungsansicht.": "Watch attacks and area spells in slow motion. Listen to all 24 special attacks or switch to movement.",

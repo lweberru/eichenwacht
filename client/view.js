@@ -8,7 +8,7 @@ import { resourceInstances } from './resourceInstances.js'
 import { diagnostics, performanceMeter } from './performanceMeter.js'
 import { meadowLod } from './meadowLod.js'
 import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
-import { lowQuality } from './quality.js'
+import { lowQuality, updateRunes } from './quality.js'
 import { activityTime } from './activity.js'
 import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
@@ -1208,7 +1208,7 @@ export function createView(canvas) {
       if (remote.type === 'player' && (m.gearDetail || m.runeEffect)) {
         const distance = remote.id === p.id ? 0 : Math.hypot(o.x - p.x, o.z - p.z)
         if (remote.id !== p.id) m.gearDetail?.(distance)
-        if (m.visible) m.runeEffect?.update(t, distance, low)
+        if (m.visible) updateRunes(m.runeEffect, t, distance, low)
       }
       if (m.departureX !== undefined) {
         m.position.x = m.departureX
@@ -1450,7 +1450,7 @@ export function createView(canvas) {
         actor.sneak,
         !kit.mount && !kit.boat && !kit.vehicle ? leapPhase(state.me, clock) : 0,
       )
-      hands.kit.root.runeEffect?.update(t, 0, low)
+      updateRunes(hands.kit.root.runeEffect, t, 0, low)
       hands.render(renderer)
     }
     diagnostics?.hitches.phase('gl', performance.now())

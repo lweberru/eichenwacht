@@ -409,7 +409,7 @@ test('Staff spell, mana, cost of a paid combat art and actual regeneration on a 
   assert.ok(p.sp < 1)
 })
 
-test('Admin can switch all 125 trial bonuses without generating goods, stacking or persisting them', () => {
+test('Admin can switch all 133 trial bonuses without generating goods, stacking or persisting them', () => {
   const { g, p, send } = setup()
   const w = workshop()
   const use = (stone) => send({ op: 'forge', action: 'trial', stone, revision: p.forgeRevision || 0 })

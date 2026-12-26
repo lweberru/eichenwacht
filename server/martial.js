@@ -319,7 +319,7 @@ function strike(g, s, a, target) {
       g.war.flash(id, p, m, false, contact)
       return
     }
-    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id, {crit:rolled.crit, hidden:a.hidden && a.count===1})
+    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id, art.target==='area'?undefined:{crit:rolled.crit, hidden:a.hidden && a.count===1})
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
       practice(a, p)

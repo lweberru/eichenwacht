@@ -177,6 +177,15 @@ export function activeStone(p, slot) {
   const piece = worn(p, place)
   if (piece && (slot || piece.slot === p.weapon)) return runeItems[stone]
 }
+// One additional boss power. A temporary admin choice takes precedence.
+// Other equipped stones keep the underlying legendary stats and word.
+export function activeMyth(p) {
+  if (p.runeTrial) for (const id of Object.values(p.runeTrial)) if (runeItems[id]?.boss) return runeItems[id]
+  for(let i=0;i<5;i++){
+    const r=activeStone(p,i)
+    if(r?.boss) return r
+  }
+}
 export function runePower(p, kind) {
   const r = activeStone(p, runeKinds[kind].slot)
   return r?.kind === kind ? r.power / 100 : 0

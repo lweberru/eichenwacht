@@ -1,3 +1,5 @@
+import { mythDefense, mythTick, mythBlow, mythStrike } from './mythicCombat.js'
+import { buyFragment } from './fragments.js'
 import { syncWords, mitigatedMagic, wordDefense, assistWord, spreadEmbers, wordTick, wordSprint, rockDamage } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
 import { absorb, attackFactor, boostDuration, hinder, onStrike, reflect } from './runeCombat.js'
@@ -851,7 +853,7 @@ export class Game {
     return dealt
   }
   receive(p, damage, killer, defense) {
-    damage = absorb(this, p, damage, killer)
+    damage = mythDefense(this,p,absorb(this, p, damage, killer),killer)
     const dealt = Math.max(0, Math.min(p.hp, damage))
     if (damage > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
@@ -874,8 +876,11 @@ export class Game {
     if (m.holding) return this.farms.hit(p, m, d)
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
+    const primary = !periodic && m.type!=='dummy' && (directStone || contact)
+    if(primary && !m.name && m.hp>0) d=mythBlow(this,p,m,d)
     if (m.name) {
       const dealt = this.hurt(m, d, p, magic, 0, ranged, periodic)
+      if(primary) mythStrike(this,p,m,dealt,directStone,contact)
       if (directStone) onStrike(this, p, m, dealt, directStone, contact)
       return
     }
@@ -931,6 +936,7 @@ export class Game {
       this.teams.reward(m, bag, source)
     }
     if (m.eventId) this.events.contribute(p, m)
+    if(primary) mythStrike(this,p,m,dealt,directStone,contact)
     if (directStone) onStrike(this,p,m,dealt,directStone,contact)
   }
   handle(s, m) {
@@ -1310,6 +1316,11 @@ export class Game {
       if (!this.martial || this.arena || p.instance || p.room || p.hp <= 0) return
       if (!reach(p, markTrader, tradeRange) || !sight(p, markTrader))
         return err('Besuche Taron vor Schloss Abendrot.')
+      if (m.fragment !== undefined) {
+        if (!this.runecraft || this.db.testProfiles?.[p.id]) return
+        if (!buyFragment(p,m.fragment,m.balance)) return err('Prüfe deinen Bossmarkenstand.')
+        return this.note(p,'+1 Fragment · −10 Bossmarken','gold')
+      }
       const cost = markPrices.get(k)
       if (!itemOK || !cost) return
       // A repeated confirmation must never spend a second stack of marks.
@@ -2312,6 +2323,7 @@ export class Game {
         delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
       if (p.wordState || (this.runecraft && this.tickCount % 20 === 0)) wordTick(this, p)
+      if(p.mythPower) mythTick(this,p)
       if (p.lifeflow) pulseLife(this, p)
       if (s.pendingCast && now >= pending.at) {
         delete s.pendingCast

@@ -1,3 +1,4 @@
+import { byBoss } from './mythic.js'
 import { runeTints } from './runeMotifs.js'
 import {
   runeItems,
@@ -42,7 +43,7 @@ export function runeLab(root, en) {
         ? ['Sword', 'Bow', 'Staff', 'Chest', 'Bracers', 'Boots', 'Amulet']
         : ['Schwert', 'Bogen', 'Zauberstab', 'Brustschutz', 'Armschienen', 'Stiefel', 'Amulett'],
     ) +
-    select(text('Güte', 'Quality'), 'rune-grade', names.slice(0, 5), 4) +
+    select(text('Güte', 'Quality'), 'rune-grade', names, 4) +
     '</div>' +
     '<div class="inscription"><h3>' +
     text('Gravur', 'Engraving') +
@@ -75,18 +76,21 @@ export function runeLab(root, en) {
     const tier = +grade.value
     const stone = runeItems[stoneId(kind, tier)]
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.stone === kind))
-    const [, dust] = fee('grind', tier)
+    const dust = fee('grind', tier)?.[1]
     box.querySelector('p').textContent =
-      effect(stone) + ' · ' + text('Zerlegen', 'Salvage') + ' +' + -dust + text(' Staub', ' dust')
+      effect(stone) +
+      (stone.boss
+        ? ' · ' + (en ? byBoss.get(stone.boss).bossEN : byBoss.get(stone.boss).bossName)
+        : ' · ' + text('Zerlegen', 'Salvage') + ' +' + -dust + text(' Staub', ' dust'))
     const entry = words[+word.value]
-    const combo = wordMatches(entry.kinds.map((k) => stoneId(k, tier)))[+word.value]
+    const combo = wordMatches(entry.kinds.map((k) => stoneId(k, Math.min(4, tier))))[+word.value]
     box.querySelector('div:last-of-type').innerHTML =
       '<strong>' +
       entry.kinds.map((k) => label(runeKinds[k])).join(' · ') +
       '</strong><p>' +
       (combo.tier < 2
         ? text('Alle drei Runen müssen mindestens selten sein.', 'All three runes must be rare or better.')
-        : wordDetail(entry, tier, en)) +
+        : wordDetail(entry, combo.tier, en)) +
       '</p>'
     stage.querySelector('span').innerHTML =
       '<svg width="20" height="25" viewBox="-3 -2 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' +
@@ -95,7 +99,10 @@ export function runeLab(root, en) {
       label(stone) +
       ' · ' +
       names[tier]
-    stage.style.setProperty('--ember', '#' + runeTints[kind].toString(16).padStart(6, '0') + '42')
+    stage.style.setProperty(
+      '--ember',
+      stone.boss ? '#ff244a42' : '#' + runeTints[kind].toString(16).padStart(6, '0') + '42',
+    )
     pulse.disabled = tier < 2 || !viewer
     viewer?.show(+weapon.value, kind, tier)
   }
@@ -111,14 +118,18 @@ export function runeLab(root, en) {
   }
   function changeItem() {
     const slot = Math.max(0, +weapon.value - 2)
-    for (const b of buttons) b.hidden = runeKinds[b.dataset.stone].slot !== slot
-    if (runeKinds[kind].slot !== slot) {
-      kind = stones.find((stone) => stone.slot === slot).kind
+    for (const b of buttons) {
+      const r = runeItems[stoneId(b.dataset.stone, +grade.value)]
+      b.hidden = r?.slot !== slot
+      if (!b.hidden) b.textContent = label(r)
+    }
+    if (runeItems[stoneId(kind, +grade.value)]?.slot !== slot) {
+      kind = [...buttons].find((b) => !b.hidden).dataset.stone
       selectWord()
     }
     display()
   }
-  box.onchange = (e) => (e.target === weapon ? changeItem() : display())
+  box.onchange = (e) => (e.target === word ? display() : changeItem())
   changeItem()
   const fail = () => {
     pulse.hidden = true

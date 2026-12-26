@@ -1041,3 +1041,31 @@
 #panel .rune-shop [data-forge] {white-space:normal;overflow-wrap:anywhere}
 #panel .rune-book .options {flex-wrap:wrap}
 #panel .rune-book button {min-height:44px}
+
+.rune-fusion {
+  position:fixed; z-index:9999; inset:0; margin:auto; width:min(290px,86vw); height:min(242px,68vh);
+  display:grid; justify-items:center; align-content:end; gap:4px; padding:14px;
+  pointer-events:auto; border-radius:24px; color:#ffe7b0; background:radial-gradient(ellipse at 50% 40%,#604529,#16202a 66%);
+  border:1px solid #c7995d; box-shadow:0 10px 38px #000b; isolation:isolate; perspective:380px;
+  animation:forgeFade 1.9s both; overflow:hidden;
+}
+.rune-fusion > i,.rune-fusion .forge-star,.forge-disc {position:absolute; top:39%;left:50%;display:grid;place-items:center}
+.rune-fusion .art {width:48px;height:48px}
+.forge-disc {width:164px;height:164px; border-radius:50%; border:6px double #c49a58;
+  transform:translate(-50%,-44%) rotateX(56deg); background:repeating-conic-gradient(#dbb57c44 0 2deg,#2b2521 2deg 15deg);
+  box-shadow:0 9px 0 #645342,0 13px 10px #000a,inset 0 0 0 15px #544331;}
+.rune-fusion > i {animation:forgeOrbit .94s ease-in both}
+.rune-fusion .forge-star {animation:forgeSpark 1.18s .7s both}
+.rune-fusion .forge-star:before {content:'';position:absolute; width:150px;height:150px;border-radius:50%;z-index:-1;
+  background:repeating-conic-gradient(#ffd27f 0 1deg,transparent 1deg 13deg); mask-image:radial-gradient(#000 12%,transparent 71%)}
+@keyframes forgeOrbit {
+  from{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-59px) rotateY(48deg)}
+  to{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 215deg)) translateY(0) scale(.3);opacity:0}
+}
+@keyframes forgeSpark {
+  from{transform:translate(-50%,-50%) scale(.12);opacity:0}
+  33%{filter:drop-shadow(0 0 9px gold); transform:translate(-50%,-50%) scale(1.54)}
+  to{transform:translate(-50%,-50%) scale(1.2)}
+}
+@keyframes forgeFade {0%,100%{opacity:0} 10%,87%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.rune-fusion{display:none}}

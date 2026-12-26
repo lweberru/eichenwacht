@@ -95,7 +95,14 @@ export function forge(g, s, m) {
       delete p.trialWord
     } else if (!r) return
     else if (p.runeTrial[r.slot] === r.id) delete p.runeTrial[r.slot]
-    else p.runeTrial[r.slot] = r.id
+    else {
+      if (r.boss)
+        for (const [slot, id] of Object.entries(p.runeTrial)) {
+          const old = runeItems[id]
+          if (old?.boss) p.runeTrial[slot] = stoneId(old.kind, 4)
+        }
+      p.runeTrial[r.slot] = r.id
+    }
     p.forgeRevision = m.revision + 1
     clampGearEffects(p)
     g.rankedAt = 0
@@ -155,9 +162,11 @@ export function forge(g, s, m) {
     perform(g, p, 'inscription')
     return g.note(p, (plan.to ? gear[plan.to].name : runeNames[m.stone]) + ' · +1', 'gold')
   }
+  if (m.action === 'ritual' && g.db.testProfiles?.[p.id]) return fail('Beende zuerst das Testprofil.')
   const plan = forgePlan(p, shop, m.action, m.inputs, m.output)
   if (!plan || !plan.affordable || m.confirmed !== true || plan.gold !== m.gold || plan.dust !== m.dust)
     return fail('Prüfe deine Runenauswahl.')
+  if (plan.boss) p.fragments[plan.boss] -= plan.fragments
   for (const [id, n] of Object.entries(plan.spent)) {
     p.bag[id] -= n
     if (!p.bag[id]) delete p.bag[id]
@@ -167,5 +176,6 @@ export function forge(g, s, m) {
   p.forgeRevision = m.revision + 1
   if (plan.result) p.bag[plan.result] = (p.bag[plan.result] || 0) + 1
   perform(g, p, 'inscription')
+  if (plan.result && !p.automated) s.send?.({ fusion: { result: plan.result, inputs: m.inputs } })
   g.note(p, plan.result ? runeNames[plan.result] + ' · +1' : 'Runenstaub · +' + -plan.dust, 'gold')
 }

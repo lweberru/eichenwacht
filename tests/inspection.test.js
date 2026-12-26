@@ -20,9 +20,9 @@ function dimensions(model, id) {
   )
 }
 
-test('All 98 equipment icons resolve to their own baked cell and all 125 stones have 3D geometry', async () => {
+test('All 98 equipment icons resolve to their own baked cell and all 133 stones have 3D geometry', async () => {
   const icons = new Set()
-  assert.equal(Object.keys(catalog(true).names).length, 306)
+  assert.equal(Object.keys(catalog(true).names).length, 314)
   for (const [id, v] of Object.entries(gear)) {
     const icon = art(id)
     assert.match(icon, /-3d\.webp/)

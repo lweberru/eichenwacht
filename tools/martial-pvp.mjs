@@ -52,6 +52,7 @@ function fighter(g, scenario, role, seat) {
     p.arenaSpeed = true
   }
   for (const key of supplies) p.bag[key] = stock ? 40 : 0
+  scenario.fit?.(p,role)
   bot.control = bot.run = bot.escaped = 0
   bot.chains = {}
   return bot
@@ -76,7 +77,7 @@ export function duel(engine, trial, config, reverse) {
   const { a, b, seed, mobile, stock, tactic } = config
   try {
     Math.random = stream(seed ^ 0x85ebca6b)
-    const g = new engine({ spawns: [] }, { weather: 'sun', martial: trial })
+    const g = new engine({ spawns: [] }, { weather: 'sun', martial: trial, runecraft:!!config.fit })
     g.arena = true
     g.mobs = []
     g.watch.posts = []

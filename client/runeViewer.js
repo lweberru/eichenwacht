@@ -148,7 +148,7 @@ export function runeViewer(canvas, fail) {
       if (seq !== request) return
       grade = tier
       const mode = ['ember', 'frost', 'storm', 'blood', 'split'].indexOf(key)
-      params.runeColor.value.set(runeTints[key])
+      params.runeColor.value.set(tier===5?0xff244a:runeTints[key])
       params.runeMode.value = mode
       params.runeGrade.value = tier
       if (effect?.detach) effect.detach()

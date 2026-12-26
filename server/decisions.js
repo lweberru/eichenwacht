@@ -1,3 +1,4 @@
+import { visitSmith } from './agentRunes.js'
 import { evade, skirt } from './agentEvasion.js'
 import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
@@ -402,6 +403,7 @@ export function decide(controller, r, a) {
     r.task = 'Bleibt bei der Teamleitung'
     return halt(g, r)
   }
+  if (!call && !order && !r.guided && visitSmith(g, r, unblocked)) return
   if (g.martial && !call && !r.guided && study(g, r, unblocked)) return
   const quest = p.quests?.[0]
   if (now >= r.supplyAt && !r.guided && r.intent !== 'prepare') {

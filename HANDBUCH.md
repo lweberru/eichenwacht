@@ -251,7 +251,27 @@ Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monst
 
 Waffenrunen und Ausrüstung · Alle 25 Runen glimmen ab Ungewöhnlich, pulsieren ab Selten und ziehen ab Episch Funken mit sich. Ab Legendär hat jede Rune ihre eigene Bewegung. Blut fließt zur Hand zurück, ein Schild zeichnet sich auf dem Brustschutz ab und Wind umspielt die Stiefel. „Ansicht zurücksetzen“ wiederholt den Effekt in 3D. Bei niedriger Grafik bleibt ein einfaches Leuchten. Das Licht zeigt keinen Treffer an.
 
-Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes beliebige reguläre Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
+Mythische Rituale · Jeder Weltboss kann ein persönliches Fragment hinterlassen. Bei vollem Beitrag beträgt die Chance 25 %. Nach acht vollen Fehlschlägen ist der nächste volle Sieg garantiert erfolgreich. Taron verkauft ein wählbares Fragment für 10 Bossmarken. Tharion benötigt fünf Fragmente desselben Bosses, die passende lose legendäre Rune, 2.500 Gold und 500 Staub. Unter „Mythische Rituale“ siehst du deinen Fortschritt.
+
+Nutze legendäre Ausrüstung. Einsetzen kostet vor Rabatten 1.000 Gold und 200 Staub, Entnehmen 500 und 100. Mythische Runen lassen sich weder zerlegen noch umformen. Nur eine Bosskraft wirkt. Vorrang haben Waffe, Brustschutz, Armschienen, Stiefel und Amulett in dieser Reihenfolge. Weitere Steine behalten ihre legendären Boni. Mythischer Schutz, Heilung und Ausdauer sind im PvP halbiert. Unter Anzeige kannst du Runeneffekte unabhängig von der Grafikstufe einstellen. Ein Tipp überspringt die Verschmelzung.
+
+Der Wurzelkönig · Herz der Eiche · Lebensrune · Unter 30 % Leben schützen Wurzeln 5 s lang vor 15 % Schaden und heilen insgesamt 10 % Leben. Alle 60 s.
+
+Der Torbrecher · Eid des Unbeugsamen · Wächterrune · Nach einem Treffer ab 15 % deines maximalen Lebens erleidest du 4 s lang 20 % weniger Schaden. Alle 30 s.
+
+Frostklaue · Ewiger Winter · Frostrune · Ein direkter Treffer erzeugt für 3 s ein Frostfeld von 3,6 m um ein Monster. Verlangsamt gewöhnliche Gegner. Alle 18 s.
+
+Nachtzahn · Seele der Nacht · Schattenrune · Nach Ende der Tarnung erleidest du 4 s lang 18 % weniger Schaden. Alle 30 s.
+
+Rauchnarbe · Atem der Asche · Glutrune · Eine Feuerwelle trifft bis zu drei weitere Monster in 3 m für je 20 % des direkten Schadens, höchstens 30. Alle 12 s.
+
+Grimmfaust · Ruf der Horde · Gemeinschaftsrune · Kritische Treffer geben Teammitgliedern in 10 m je 6 Ausdauer. Alle 10 s.
+
+Der Eisenschmied · Herz aus Stein · Eisenrune · Im Kampf steigt der Schutz im Stand pro Sekunde um 2 % bis auf 10 %. Bewegung setzt ihn zurück.
+
+Graurücken · Zorn des Nordens · Berserkerrune · Unter 35 % Leben verursacht der nächste direkte Angriff auf ein Monster 25 % Zusatzschaden. Alle 20 s.
+
+Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes reguläre oder mythische Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
 
 Wähle eine lose Rune, öffne „Rune einsetzen“ und tippe beim passenden Gegenstand auf „Einsetzen“. Prüfe Gold und Staub und bestätige den Auftrag. Unter „Rune entnehmen“ erhältst du beide Teile unversehrt zurück. Es wirken die aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Die Rune darf höchstens eine Güte über dem Stück liegen. Pro alter Gravur erhältst du 50 Staub. Über Tharions Brief in der Werkstatt wählst du einmal eine seltene Rune und lässt sie einmal gratis einsetzen. Reiserunen bleiben eigenständig.
 
@@ -291,7 +311,7 @@ Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfs
 | Episch | 135 | 750 + 150 | 200 + 40 | 200 + 40 | 100 + 20 |
 | Legendär | 405 | – | 500 + 100 | 500 + 100 | 250 + 50 |
 
-Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen ohne Anmeldung vergleichen. Wähle zuerst ein Ausrüstungsteil und dann eine der fünf passenden Runen. Mit „Leuchten auslösen“ wiederholst du die Animation ab der Güte Selten.
+Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen und acht mythische Varianten ohne Anmeldung vergleichen. Wähle zuerst ein Ausrüstungsteil und dann eine passende Rune. Mit „Leuchten auslösen“ wiederholst du die Animation ab der Güte Selten.
 
 ## Runen auf legendärer Stufe
 

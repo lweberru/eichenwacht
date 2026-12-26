@@ -1,3 +1,4 @@
+import { clearMyth } from './mythicCombat.js'
 import { clearWord } from './runeWords.js'
 import { transferDetails } from './gearTransfer.js'
 import { endTest } from './testProfile.js'
@@ -37,6 +38,7 @@ export function fall(game, p, killer) {
   delete p.fire
   delete p.lifeflow
   clearWord(p)
+  clearMyth(p)
   delete p.hopeHP
   delete p.hopeUntil
   delete p.guardianHP

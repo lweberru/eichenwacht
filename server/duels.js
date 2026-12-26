@@ -1,3 +1,4 @@
+import { mythTimers, syncMyth } from './mythicCombat.js'
 import { wordTimers } from './runeWords.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
@@ -125,7 +126,7 @@ export class Duels {
   // characters live in the persistent world, including in the middle of a save.
   start(l, entries) {
     const g = this.g
-    const arena = new g.constructor({ spawns: [] }, { martial: g.martial })
+    const arena = new g.constructor({ spawns: [] }, { martial: g.martial, runecraft:g.runecraft })
     arena.now = g.now
     arena.critRoll = g.critRoll
     arena.arena = true
@@ -167,9 +168,10 @@ export class Duels {
         'leap',
         'mount',
         'petProgress',
-        'duelUntil', 'guardianUntil', 'guardianHP', 'hopeUntil', 'hopeHP', 'wordState', ...wordTimers,
+        'duelUntil', 'guardianUntil', 'guardianHP', 'hopeUntil', 'hopeHP', 'wordState', ...wordTimers, ...mythTimers, 'mythPower', 'mythReady',
       ])
         delete p[key]
+      if (arena.runecraft) syncMyth(p)
       if (arena.martial) p.arenaSpeed = true
       const side = l.mode === 'solo' ? p.id : e.side ? 'Rot' : 'Blau'
       const a = (i / entries.length) * 2 * Math.PI

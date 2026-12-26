@@ -50,7 +50,7 @@ export class Fields {
       p.a = a
       const maxActive = zonesOfMagic[key].limit
       if (maxActive) {
-        const mine = this.active.filter((f) => f.owner === p && f.area.key === key && !f.area.blast)
+        const mine = this.active.filter((f) => f.owner === p && f.area.key === key && !f.area.rune && !f.area.blast)
         while (mine.length >= maxActive) {
           const oldest = mine.shift()
           const idx = this.active.indexOf(oldest)
@@ -63,10 +63,29 @@ export class Fields {
       if (!zonesOfMagic[key].trigger) this.pulse(instance)
     }
   }
+  // The rune borrows the ice surface only. It cannot deal spell damage,
+  // count towards a caster's field limit or be shattered for extra hits.
+  winter(owner, m) {
+    const area={key:'frostfield',rune:true,x:m.x,z:m.z,instance:owner.instance||null,a:0,start:this.g.now,until:this.g.now+3000}
+    const field={area,owner,next:this.g.now}
+    this.active.push(field)
+    this.chill(field)
+    this.g.event(owner,'frostfield',area)
+  }
+  chill(f){
+    const g=this.g
+    f.next=g.now+400
+    for(const m of g.mobs){
+      if(m.hp>0 && !m.pet && !m.elite && !species[m.type]?.dungeonBoss && species[m.type]?.dmg &&
+        !safe(m) && samePlane(f.area,m) && insideField(f.area,m) && sight(f.area,m) &&
+        !(m.willUntil>g.now) && g.hunts.canHit(f.owner,m))
+        m.slow=Math.max(m.slow||0,Math.min(f.area.until,g.now+550))
+    }
+  }
   iceOverlap(p) {
     const g = this.g, r = arts.N22.radius
     return this.active.filter(({ area, owner }) => {
-      if (area.key !== 'frostfield' || area.until <= g.now || area.start > g.now ||
+      if (area.rune || area.key !== 'frostfield' || area.until <= g.now || area.start > g.now ||
           area.cuts?.length >= maxIceCuts || owner === p || !allied(p, owner) ||
           !samePlane(p, area) || !samePlane(owner, area) || !sight(p, area) ||
           dist(p, area) >= r + zonesOfMagic.frostfield.r) return false
@@ -123,6 +142,11 @@ export class Fields {
         g.now >= o.until
       )
         return false
+      if(o.rune){
+        if(p.mythPower!=='drake')return false
+        if(g.now>=f.next)this.chill(f)
+        return true
+      }
       if (o.blast) return true
       const def = zonesOfMagic[o.key]
       if (def.trigger) {

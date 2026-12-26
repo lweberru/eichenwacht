@@ -126,7 +126,7 @@ const profiles = {
 }
 const cache = new Map()
 const { PI, sin, cos } = Math
-function create(path, kind, full, horizontal, emblem = false) {
+function create(path, kind, full, horizontal, emblem = false, boss) {
   const pos = [],
     offsets = [],
     uv = [],
@@ -150,8 +150,10 @@ function create(path, kind, full, horizontal, emblem = false) {
     for (const y of [-1, 1]) for (const x of [-1, 1]) vertex(p, d, x, y, t, type, seed)
   }
   // Emblems sit in front of the metal, with a different depth for each strand.
-  if (emblem && full) {
-    motif(kind, (points, turn, width = 0.032) => {
+  if ((emblem || boss) && full) {
+    const center = emblem ? new T.Vector3() : curve.getPoint(0.74)
+    const size = emblem ? 1 : 0.39
+    motif(boss || kind, (points, turn, width = 0.032) => {
       for (let i = 0; i < points.length; i++) {
         const [x, y, z = 0] = points[i]
         const a = points[Math.max(0, i - 1)],
@@ -161,7 +163,15 @@ function create(path, kind, full, horizontal, emblem = false) {
         const w = width / (Math.hypot(dx, dy) || 1)
         if (i < points.length - 1) quad(pos.length / 3)
         for (const side of [-1, 1])
-          vertex([x, y, z], [-dy * w, dx * w, 0], side, 0, i / (points.length - 1), 5, turn)
+          vertex(
+            [x * size, y * size, z * size],
+            [-dy * w * size, dx * w * size, center.y],
+            side,
+            center.x,
+            i / (points.length - 1),
+            5,
+            turn,
+          )
       }
     })
   }
@@ -309,7 +319,8 @@ const material = new T.ShaderMaterial({
      float a=seed*(phase-.5);
      float grow=smoothstep(.02,.38,phase)*(1.-smoothstep(.72,1.,phase));
      vec2 q=(p.xy+uv.x*offset.xy)*(.6+.4*grow+.04*sin(phase*19.));
-     p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
+     p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q + vec2(uv.y,offset.z);
+     if(grade>4.)grow*=smoothstep(-.2,.12,phase*2.-t);
      p.z+=.055+.065*grow+.035*sin(6.283*t+phase*8.);
      power=grow*(.6+.4*wave);
    }else if(feature==6.){
@@ -427,8 +438,10 @@ function makeEffect(host, mode, rune, profile) {
       ]
     : profiles[profile]?.[mode] || paths[mode]
   function meshData(level) {
-    const key = mode + '/' + profile + '/' + level
-    if (!cache.has(key)) cache.set(key, create(path, level, level !== 'glow', mode === 'crossbow', emblem))
+    const boss = level === 'glow' ? undefined : rune.boss
+    const key = mode + '/' + profile + '/' + level + '/' + (boss || '')
+    if (!cache.has(key))
+      cache.set(key, create(path, level, level !== 'glow', mode === 'crossbow', emblem, boss))
     return cache.get(key)
   }
   const glow = meshData('glow')
@@ -440,7 +453,7 @@ function makeEffect(host, mode, rune, profile) {
   host.add(mesh)
   let phase = 0
   mesh.onBeforeRender = () => {
-    uniforms.tint.value.set(colors[kind])
+    uniforms.tint.value.set(rune.boss ? 0xff244a : colors[kind])
     uniforms.phase.value = phase
     uniforms.grade.value = tier
     uniforms.fork.value = Number(bow)

@@ -294,7 +294,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
       interruptWindUp(g, m, p)
     if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
     g.hit(p, m, d, magic, rangedHit, false, mode, m === target ? stone?.id : undefined,
-      m === target && stone ? {crit:hits[0].crit,hidden,technique:!!t} : undefined)
+      m === target ? {crit:hits[0].crit,hidden,technique:!!t} : undefined)
     if (!m.name && m.hp > 0 && elem.element && !['ember','frost'].includes(stone?.kind)) {
       const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
       if (status && status !== 'ice') g.event(m, status, m)

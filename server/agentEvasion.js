@@ -14,7 +14,7 @@ function hazards(g, p) {
       (!g.arena && duel !== p.id) ||
       area.until <= g.now ||
       area.start > g.now ||
-      area.blast ||
+      area.rune || area.blast ||
       zonesOfMagic[area.key].trigger ||
       dist(area, p) > 12
     )

@@ -45,7 +45,7 @@ function setup(db = { spawns: [] }) {
 }
 
 test('Rune catalogue, distinct slots, words, bilingual inventory and trade', () => {
-  assert.equal(Object.keys(runeItems).length, 125)
+  assert.equal(Object.keys(runeItems).length, 133)
   assert.equal(Object.keys(runeKinds).length, 25)
   assert.equal(words.length, 12)
   for (const [id, r] of Object.entries(runeItems)) {
