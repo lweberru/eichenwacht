@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [R08](docs/RUNENKUNST.md) ergänzt Blut und Spalt auf allen sieben Waffen sowie 20 Motive auf Brustschutz, Armschienen, Stiefeln und Amuletten. Auch die Anprobe, die Hände in der Ichperspektive und der [öffentliche Vergleich](https://eichenwacht.klue.de/#runen) zeigen die jeweils sichtbaren Plätze. Die Kampfwerte bleiben gleich.
 - Erhabene Zeichen auf den Steinen und Gravuren am Avatar teilen sich alle 25 Konturen. Die Animation folgt den Gelenken. Fünf Plätze starten versetzt im Abstand von 2,4 Sekunden.
+- Live mit Build `deb2ac2a78e8…`. 1.331 Tests bestanden, davon der Neustarttest im zweiten Lauf. Spielstand, Versionswechsel, HTTPS und WebSocket geprüft.
 - Lokal in Chromium und WebKit geprüft. Im isolierten WebKit-Test mit 32 vollständig bestückten Figuren und 24 Stichproben blieben bei niedriger Grafik maximal 936 zusätzliche Dreiecke pro Bild. Die Sichtprüfung und eine Messung im laufenden Spiel auf dem iPad stehen aus.
 
 ## Stadtwachen und automatische Bereinigung · 1.3.33 · 26. Dezember 2026

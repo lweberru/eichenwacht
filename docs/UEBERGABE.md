@@ -198,6 +198,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.34** aus [363ecdd](https://github.com/lweberru/eichenwacht/commit/363ecdddc3a6dda8562e18106bc69e417f61e033) mit Build `deb2ac2a78e8…` live. 1.330 von 1.331 Tests bestanden im Gesamtlauf. Der Netzwerk- und Neustarttest erreichte bei paralleler Last sein Zeitlimit und bestand im separaten Lauf ohne Änderung. Chromium und WebKit zeigten alle 25 legendären Effekte. Anprobe, Einzelansicht, bewegliche Figur sowie die Touch-Bedienung bei reduzierter Bewegung wurden lokal geprüft. Die isolierte Messung der Effektkosten steht in [RUNENKUNST.md](RUNENKUNST.md).
+
+Spielstand vor und nach dem Wechsel gesichert und Prüfsummen verglichen. Ladeprobe und Vergleich der geprüften Felder bestanden. Dienste, Datenträger, 16 Clientdateien, HTTP über TLS, WebSocket, deutscher und englischer Runenvergleich und die Anleitungen geprüft. Alle drei aufbewahrten Builds bestätigt. Abschließender OpenTofu-Plan leer.
+
+### Stadtwachen und Speicherverwaltung · 1.3.33
+
 Am **26. Dezember 2026** ging **1.3.33** aus [1b02e37](https://github.com/lweberru/eichenwacht/commit/1b02e376d0c7ca8a445d7b7ac9e50720ccdbe0c2) mit Build `e6f9633da9fb…` live. Alle 1.327 Tests einschließlich Handbuchprüfung bestanden. Die isolierte Spielwelt prüfte unter anderem die Verfolgung über 27 Meter, Freigang nach Haft, Schleichen und Aufdeckung, den Verbrauch von Zauberzutaten und Schattenstaub, zwei Bachquerungen mit unterschiedlicher Wegwahl, Landungen mit Fackel und die Festnahme durch den Bauern. Der persönliche Spieltest mit negativem Karma steht noch aus.
 
 Die Bereinigung entfernte vor der Übertragung 23 alte Installationen und nach erfolgreichem Start eine weitere. Die Build-Kennungen aller drei verbliebenen Versionen (1.3.33, 1.3.32, 1.3.31) wurden auf dem Server aus den Dateien neu berechnet und stimmten überein. Freier Platz auf der Systemplatte von rund 4.387 auf 11.283 MiB gestiegen, Belegung von 77 auf 40 Prozent gesunken. Bei einem fehlgeschlagenen Wechsel erfolgt keine automatische Rücksetzung der Welt. Die Fehlerfälle wurden in isolierten Testverzeichnissen geprüft.
