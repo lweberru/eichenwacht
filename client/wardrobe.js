@@ -59,9 +59,16 @@ export function readLook(root) {
 let renderer
 export function drawItemScene(canvas, scene, camera) {
   renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
-  renderer.setSize(canvas.width, canvas.height, false)
+  if (renderer.domElement.width !== canvas.width || renderer.domElement.height !== canvas.height)
+    renderer.setSize(canvas.width, canvas.height, false)
   renderer.render(scene, camera)
-  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
+  copyItemFrame(canvas, renderer.domElement)
+}
+export function copyItemFrame(canvas, frame) {
+  // Transparent pixels must replace the last pose too. The canvas is reused on every drag.
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(frame, 0, 0)
 }
 export function modelPreview(holder, p, angle, kit = equipmentView(p)) {
   draw(p.look, p.color, p.outfit, false, kit, p.weapon, angle, true)

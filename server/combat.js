@@ -67,6 +67,7 @@ export function freePoint(p, heading, range) {
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
+  if (target.name && p.automated) g.incoming(p, target)
   if (target.name && g.war?.dodge(target, fx !== 'swing', true)) return false
   if (fx !== 'swing' && p.smokeUntil > g.now) bonus -= 40
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0

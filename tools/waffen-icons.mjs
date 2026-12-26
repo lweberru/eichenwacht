@@ -35,18 +35,20 @@ try {
     ]
     const ringPose = [52, 15, 215, 6]
     const armorPoses = [
-      ['armor', 13, 18, 0],
+      ['armor', 13, 27, 0],
       ['helm', 12, 21, 0],
       ['shoulders', 12, 24, 0],
-      ['cloak', 19, -25, 16],
+      ['cloak', 9, -12, 6],
       ['legs', 8, 24, 0],
-      ['boots', 10, 38, 0],
+      ['boots', 12, 31, 0],
       ['gorget', 17, 15, 0],
-      ['bracers', 16, 24, 24],
+      ['bracers', 16, 15, 20],
       ['ring', ...ringPose],
       ['amulet', 12, 18, 12],
     ]
-    const accents = ['#51616f', '#277358', '#235c94', '#65358b', '#a06526']
+    // The equipment finish and UI badge identify rarity on a neutral backdrop.
+    const backdrop = '#39434d'
+    const grades = 5
     const size = 128
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')
@@ -70,7 +72,7 @@ try {
     async function render(piece, pitch, yaw, roll, distance = 2.7) {
       const model = typeof piece === 'string' ? treasure(piece) : await regaliaItem(piece)
       if (!model) throw new Error('Missing 3D model for ' + (piece.id || piece))
-      key.intensity = piece.slot === 'cloak' ? 13 : piece.slot === 'ring' ? 2.45 : 4.3
+      key.intensity = piece.slot === 'ring' ? 2.45 : 4.3
       // Frame by projected vertices. A rotated bounding box would leave a
       // large unused border around e.g. a curved bow or the staff's crystal.
       const bounds = new T.Box3().setFromObject(model, true)
@@ -107,19 +109,19 @@ try {
       stage.remove(model)
     }
 
-    function tile(row, column, accent, tier = column) {
+    function tile(row, column, tier = column, accent) {
       ctx.save()
       ctx.translate(column * size, row * size)
       ctx.beginPath()
       ctx.rect(0, 0, size, size)
       ctx.clip()
       const bg = ctx.createRadialGradient(57, 48, 0, 64, 64, 84)
-      bg.addColorStop(0, accent)
+      bg.addColorStop(0, accent ?? backdrop)
       bg.addColorStop(1, '#080e16')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, size, size)
       // Deterministic dust in the light, increasingly dense at higher grades.
-      for (let n = 0; n < 8 + tier * 9; n++) {
+      for (let n = 0; n < 8 + tier * 4; n++) {
         const a = n * 2.4 + row,
           r = 22 + ((n * 17) % 42)
         ctx.fillStyle = n % 5 ? '#fff5df42' : '#fff5dfa6'
@@ -131,7 +133,7 @@ try {
       ctx.shadowBlur = 6
       ctx.shadowOffsetY = 3
       ctx.drawImage(renderer.domElement, 0, 0, size, size)
-      ctx.shadowColor = '#ffffdcb0'
+      ctx.shadowColor = accent ? '#ffffdcb0' : '#ecf5ff99'
       ctx.shadowBlur = 2
       ctx.shadowOffsetY = -1
       ctx.drawImage(renderer.domElement, 0, 0, size, size)
@@ -140,11 +142,11 @@ try {
 
     const encode = () => canvas.toDataURL('image/webp', 0.91)
     async function families(poses, distance) {
-      start(accents.length, poses.length)
+      start(grades, poses.length)
       for (const [row, [base, pitch, yaw, roll, range]] of poses.entries()) {
-        for (const [tier, accent] of accents.entries()) {
+        for (let tier = 0; tier < grades; tier++) {
           await render(gear[base + (tier || '')], pitch, yaw, roll, range ?? distance)
-          tile(row, tier, accent)
+          tile(row, tier)
         }
       }
       return encode()
@@ -157,7 +159,7 @@ try {
     if (relics.length !== 8) throw new Error('Review mythic atlas layout')
     for (const [index, relic] of relics.entries()) {
       await render(relic, ...ringPose)
-      tile(Math.floor(index / 4), index % 4, '#a02b4c', relic.tier)
+      tile(Math.floor(index / 4), index % 4, relic.tier)
     }
     const reliquien = encode()
 
@@ -216,7 +218,7 @@ try {
         accent = '#23584b'
       }
       await render(id, ...pose)
-      tile(Math.floor(index / 10), index % 10, accent, 0)
+      tile(Math.floor(index / 10), index % 10, 0, accent)
     }
     return { waffen, ruestung, reliquien, vorrat: encode() }
   })

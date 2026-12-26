@@ -1202,6 +1202,8 @@ export function createView(canvas) {
       m.firstPerson = axes.eyes && remote.id === p.id
       m.visible = inView && !m.firstPerson
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
+      if (m.gearDetail && remote.type === 'player' && remote.id !== p.id)
+        m.gearDetail(Math.hypot(o.x - p.x, o.z - p.z))
       if (m.departureX !== undefined) {
         m.position.x = m.departureX
         m.position.z = m.departureZ

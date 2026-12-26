@@ -1,3 +1,4 @@
+import { evade, skirt } from './agentEvasion.js'
 import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
   dist,
@@ -129,8 +130,8 @@ export function decide(controller, r, a) {
       if (!(p.cooldowns?.will > now)) return send('will')
       if (p.stunnedUntil > now) return
     }
-    if (s.art) return
   }
+  if (evade(g, r) || s.art) return
   if (s.invite) send('team', { action: 'accept', id: s.invite.id })
   if (s.taming) return halt(g, r)
   if (r.detour > now) return
@@ -228,8 +229,9 @@ export function decide(controller, r, a) {
     if (!chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
-    if (g.martial && martialAttack(g, r, m, party)) return
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
+    if (skirt(g, r, m, range)) return
+    if (g.martial && martialAttack(g, r, m, party)) return
     if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, range)))
       return
     if (

@@ -201,7 +201,7 @@ const actionArt = {
 }
 export function interactionIcon(state, target, hostile, selected) {
   // Keep the instructor on E while the large button fires at the selected target.
-  if (selected?.type === 'dummy') return
+  if (selected?.type === 'dummy' || target?.type === 'player' && target.hostile) return
   if (state.combat > 0 || !target) return
   if (hostile && !['tree', 'rock', 'herb', 'fish'].includes(target.type)) return
   if (target.burning) return 'water'

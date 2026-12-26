@@ -676,6 +676,10 @@ export class Game {
     this.hunterFields?.clear(p)
     if (this.martial) reveal(this, p)
     const session = this.online.get(p.id)
+    if (session) {
+      delete session.attacks
+      delete session.underAttackUntil
+    }
     if (session?.art) interruptArt(this, session)
     if (this.arena) {
       p.hp = 0
@@ -761,6 +765,31 @@ export class Game {
     p.aidedAt = this.now
     this.events.support(p, q)
   }
+  // The right to reply belongs to these two live sessions, never to a colour or a guild.
+  incoming(attacker, victim) {
+    if (this.arena || !attacker.automated || victim.automated) return
+    const from = this.online.get(attacker.id), to = this.online.get(victim.id)
+    if (from?.p !== attacker || to?.p !== victim) return
+    from.attacks ??= new WeakMap()
+    to.underAttackUntil = this.now + 12000
+    from.attacks.set(to, to.underAttackUntil)
+  }
+  aggressor(p, range) {
+    const s = this.online.get(p.id)
+    if (this.arena || p.automated || !s?.underAttackUntil || s.underAttackUntil <= this.now) return
+    let best, nearest = Infinity
+    for (const other of this.online.values()) {
+      if (!(other.attacks?.get(s) > this.now) || other.away) continue
+      const q = other.p
+      if (q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !sight(p, q)) continue
+      const d = dist(p, q)
+      if (d < nearest) {
+        best = q
+        nearest = d
+      }
+    }
+    return best
+  }
   // Town protection applies at both ends, even when the local guard is dead.
   canPvP(p, q, area = false) {
     return (
@@ -784,6 +813,7 @@ export class Game {
     if (this.online.get(p.id)?.match) return
     if (killer?.name && !this.canPvP(killer, p, area)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
+    if (killer?.name) this.incoming(killer, p)
     const brain = p.automated && this.agents.active.get(p.id)
     if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + 12000 }
     const defense = []
@@ -1859,6 +1889,10 @@ export class Game {
   }
   enemy(p, id, range, heading, locked) {
     if (p.room || (depthAt(p) && safe(p))) return null
+    if (!id && !locked) {
+      const attacker = this.aggressor(p, range)
+      if (attacker) return attacker
+    }
     const guard = this.watch.posts.find(
       (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
     )
@@ -2726,7 +2760,8 @@ export class Game {
         type: 'player',
         away: !!away,
         automated: q.automated || undefined,
-        hostile: (this.arena && this.canPvP(p, q)) || undefined,
+        hostile: ((this.arena || (s.underAttackUntil > this.now && session.attacks?.get(s) > this.now && !away)) &&
+          this.canPvP(p, q)) || undefined,
         side: this.arena ? q.team : undefined,
         grouped: q.team ? true : undefined,
         guildmate: guildmates(p, q) || undefined,

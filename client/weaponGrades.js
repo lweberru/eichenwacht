@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js'
+import { weaponOrnaments } from './weaponOrnaments.js'
 
 export const combatModels = Object.freeze({
   archery: 'bow-ranger',
@@ -161,6 +162,7 @@ export function gradedWeapon(template, mode, tier = 0) {
     model.traverse((node) => {
       if (node.isMesh) gradeMesh(node, key, tier)
     })
+    model.add(weaponOrnaments(key, tier, finishes[tier], sweeps[tier]))
     grades.set(id, model)
   }
   return grades.get(id).clone(true)

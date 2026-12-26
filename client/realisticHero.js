@@ -542,6 +542,13 @@ const mounts = {
 function engrave(model, rune, [x, y, depth, width, height, side], shield = false) {
   const plate = runePlate(rune, width, height)
   if (!plate) return
+  // Float the lettering just above the raised bow jewel and shield bezel.
+  if (model.getObjectByName('weaponOrnaments')) {
+    if (shield) {
+      y = 0.159
+      depth = 0.069
+    } else if (model.name === 'bow-ranger') depth = 0.044
+  }
   plate.name = shield ? 'shieldRune' : 'weaponRune'
   plate.rotation.z = shield ? 0 : PI / 2
   plate.rotation.y = side ? PI / 2 : 0
@@ -1102,6 +1109,27 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     attachWorld(bSpine3, bodyWisp)
   }
 
+  // Cache only small attachments. No traversal, mesh creation or shader
+  // switching when a remote avatar moves across a detail threshold.
+  const fine = [], jewelry = []
+  root.traverse(node => {
+    if (node.name === 'weaponOrnaments') fine.push(node)
+    if (['amulet', 'ring', 'chain'].includes(node.name)) jewelry.push(node)
+  })
+  let detailed = true, showJewelry = true
+  root.gearDetail = distance => {
+    const near = distance <= (detailed ? 18 : 15)
+    const middle = distance <= (showJewelry ? 26 : 23)
+    if (near !== detailed) {
+      detailed = near
+      for (const piece of fine) piece.visible = near
+    }
+    if (middle !== showJewelry) {
+      showJewelry = middle
+      for (const piece of jewelry) piece.visible = middle
+    }
+  }
+
   // Exact world-axis bone rotation helper so legs & arms ALWAYS swing cleanly forward/backward!
   const qX = new T.Quaternion(),
     qY = new T.Quaternion(),
@@ -1535,7 +1563,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       const pulse = cycle < 0.56 ? sin((cycle / 0.56) * PI) : 0
       const u = cycle / 0.56
       const { core, halo, trail, mat: wMat } = weaponWisp.userData
-      weaponWisp.visible = pulse > 0.01
+      weaponWisp.visible = detailed && pulse > 0.01
       if (weaponWisp.visible) {
         wMat.opacity = 0.88 * pulse
         const ang = u * PI * 4.5
@@ -1556,7 +1584,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       const pulse = cycle < 0.52 ? sin((cycle / 0.52) * PI) : 0
       const u = cycle / 0.52
       const { core, halo, trail, mat: bMat } = bodyWisp.userData
-      bodyWisp.visible = pulse > 0.01
+      bodyWisp.visible = detailed && pulse > 0.01
       if (bodyWisp.visible) {
         bMat.opacity = 0.72 * pulse
         const ang = u * PI * 3.2

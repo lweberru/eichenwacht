@@ -1,9 +1,59 @@
+import { gear } from './gear.js'
+import { socketKey, simulateSocket } from './runeSockets.js'
+import { language } from './i18n.js'
 import { art } from './itemArt.js'
 import { dist } from './world.js'
-import { forgePlan, smiths, runeKinds, runeItems, runeNames, stoneId, sockets } from './runeLore.js'
+import { fee, forgePlan, smiths, runeKinds, runeItems, runeNames, stoneId, sockets } from './runeLore.js'
 
 export function smithNear(p) {
   return !p.room && !p.instance && !p.boat && smiths.find((o) => dist(o, p) <= 2.45)
+}
+
+function socketPreview(p, stone) {
+  const en = language() === 'en'
+  const matches = Object.keys(p.bag).filter(
+    (id) => Number.isSafeInteger(p.bag[id]) && p.bag[id] > 0 && socketKey(id, stone),
+  )
+  const heading = en ? 'Socket preview' : 'Sockelvorschau'
+  const label = en
+    ? 'Only a preview. No items or currency are spent.'
+    : 'Nur Vorschau. Gegenstände und Guthaben bleiben erhalten.'
+  let body = en
+    ? 'No matching equipment. The rune can be at most one grade higher.'
+    : 'Keine passende Ausrüstung. Die Rune darf höchstens eine Stufe höher sein.'
+  if (matches.length) {
+    const plan = simulateSocket(p, matches[0], stone)
+    const [gold, dust] = fee('extract', runeItems[stone].tier, p.skills)
+    const costs = (g, d) => g + ' Gold + ' + d + (en ? ' dust' : ' Staub')
+    body =
+      '<p>' +
+      label +
+      '</p><small>' +
+      (en ? 'Insert' : 'Einsetzen') +
+      ' · ' +
+      costs(plan.gold, plan.dust) +
+      '<br>' +
+      (en ? 'Extract' : 'Entnehmen') +
+      ' · ' +
+      costs(gold, dust) +
+      '</small><div class="rune-list">' +
+      matches
+        .map(
+          (id) =>
+            '<button data-look="' +
+            id +
+            '" data-stone="' +
+            stone +
+            '">' +
+            art(id) +
+            '<span>' +
+            gear[id].name +
+            ' · 3D</span></button>',
+        )
+        .join('') +
+      '</div>'
+  }
+  return '<details><summary>' + heading + ' (' + matches.length + ')</summary>' + body + '</details>'
 }
 
 export function workshop() {
@@ -127,7 +177,8 @@ export function workshop() {
       current.effect +
       '</small></div>' +
       button('lock', selected, lock(selected) ? 'Freigeben' : 'Sperren') +
-      '</div>'
+      '</div>' +
+      socketPreview(p, selected)
     if (lock(selected)) html += '<p>Dieser Stapel ist gegen Verarbeitung gesperrt.</p>'
     else {
       html +=

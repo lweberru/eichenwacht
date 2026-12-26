@@ -998,3 +998,11 @@
 #gear-viewer [role=status] {color:#b4c5c6;font-size:13px}
 #gear-viewer .view-tiers:not(:empty), #gear-viewer .view-actions {display:flex;justify-content:center;gap:6px;margin-top:8px}
 #gear-viewer [aria-pressed=true] {border-color:var(--tone);background:#304658}
+
+#gear-viewer .view-actions { flex-wrap:wrap }
+#gear-viewer .view-fit { border:1px solid #a48a55; border-radius:7px; padding:0 10px }
+#gear-viewer .view-fit[hidden] { display:none }
+
+.rune-shop details {margin:8px 0 14px}
+.rune-shop summary {color:#ebcc89;cursor:pointer;padding:9px 0}
+.rune-shop details .rune-list {margin-top:8px}

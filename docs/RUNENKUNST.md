@@ -143,3 +143,9 @@ R01–R04 umfassen bisher 125 lose Runen, Handel und Markt, eine persönliche St
 R07 und R12 bieten eine zweisprachige Vorschau unter [Runen in 3D](https://eichenwacht.klue.de/#runen). Alle losen Steine haben eine drehbare [Einzelansicht](AUSRUESTUNG_3D.md). Die Prüfung von Glut, Frost und Sturm am Gerät steht aus. Die Auswahl der Wörter und die Effekte auf der Homepage dienen der Vorschau.
 
 Weiter mit der durchgängigen Einzelstückzuordnung aus R01/R02, auch in Hauslager, Beutel, Handel und Ausrüstung, dann R04/R05 gemeinsam prüfen. Die Proberoutinen in `server/runeMigration.js` greifen im laufenden Spiel nicht ein. Bestehende Gravuren behalten ihre Wirkung. Vor der echten Umstellung Kampfwerte, Entnahme, Brief, Wahlrune und Wiederanmeldung gemeinsam prüfen.
+
+## Zwischenstand 1.3.26 · 26. Dezember 2026
+
+R01, R02 und R04 verwenden in der **Sockelvorschau** den gemeinsamen Schlüssel aus `client/runeSockets.js`. Die Simulation trennt genau ein Exemplar aus dem Stapel, berechnet Einsetzen und Entnahme mit den Fertigkeiten der Figur und lässt den echten Besitz unverändert. Die Werkstatt zeigt passende Ausrüstung und setzt einen drehbaren Stein auf die Modelloberfläche. Aus der Vorschau lässt sich keine Serveraktion auslösen.
+
+Vor der Freigabe des Bindens den Rückweg über Hauslager, Beutel, Handel, Tod und Wiederanmeldung mit mehreren gleichen Stücken prüfen. Kampfwerte, Bestätigung und Migration bleiben gemeinsam vorzubereiten. Bestehende Gravuren gelten weiter.

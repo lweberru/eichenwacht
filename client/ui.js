@@ -720,7 +720,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (b.dataset.look && state?.me.bag[b.dataset.look] > 0) {
       const id = b.dataset.look
       import('./itemViewer.js').then(({ inspectItem }) => {
-        if (b.isConnected && !state?.me.death && !state?.me.jail) inspectItem(id)
+        if (b.isConnected && state && !state.me.death && !state.me.jail) inspectItem(id, state.me, b.dataset.stone)
       }).catch(() => notice('3D · Fehler'))
       return
     }

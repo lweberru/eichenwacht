@@ -155,7 +155,6 @@ function cast(spell) {
   if (state?.me.weapon !== 'magic') {
     return notice('Lege zuerst deinen Zauberstab an.')
   }
-  const target = state?.entities.find((o) => o.id === focus && !o.pet)
   const isMate = teammate(state, focus)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
@@ -169,8 +168,7 @@ function cast(spell) {
     return notice('Dieses Ziel gehört zu deiner Gilde.')
   }
   const activeTarget = state?.entities.find((o) => o.id === focus && !o.pet)
-  if (singleSupport && activeTarget?.type === 'player' && activeTarget.id !== state.me.id && !isMate)
-    return notice('Nur Teammitglieder können einzeln geheilt oder geschützt werden.')
+  // Keep the hostile focus for the next attack. Only an explicit teammate redirects support.
   send({
     op: 'cast',
     spell,

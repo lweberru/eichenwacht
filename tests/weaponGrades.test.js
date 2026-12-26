@@ -6,7 +6,7 @@ import { combatModels, gradedWeapon } from '../client/weaponGrades.js'
 import { preloadAvatar, realisticHero, weaponTemplate } from '../client/realisticHero.js'
 import { qualities } from '../client/gear.js'
 
-test('All equipped weapon grades retain the original one-mesh budget and share their resources', async (t) => {
+test('Graded weapons share one base mesh and at most one increasingly ornate fitting', async (t) => {
   const loader = new GLTFLoader().register((parser) => ({
     name: 'skip-images',
     beforeRoot() {
@@ -23,11 +23,12 @@ test('All equipped weapon grades retain the original one-mesh budget and share t
     assert.equal(await weaponTemplate(key), template)
     const source = template.children[0]
     const positions = source.geometry.attributes.position
-    let previous = source
+    let previous = source,
+      ornamentCount = 0
     for (const tier of qualities.keys()) {
       const model = gradedWeapon(template, mode, tier)
       const part = model.children[0]
-      assert.equal(model.children.length, 1)
+      assert.equal(model.children.length, tier ? 2 : 1)
       assert.notEqual(part, source)
       assert.equal(part.geometry.index, source.geometry.index)
       assert.equal(part.geometry.attributes.uv, source.geometry.attributes.uv)
@@ -36,7 +37,21 @@ test('All equipped weapon grades retain the original one-mesh budget and share t
         assert.equal(part.geometry, source.geometry)
         continue
       }
-      const copy = gradedWeapon(template, key, tier).children[0]
+      const second = gradedWeapon(template, key, tier)
+      const decoration = model.getObjectByName('weaponOrnaments')
+      const detail = decoration.geometry
+      const { position, normal, color } = detail.attributes
+      assert.equal(position.count, normal.count)
+      assert.equal(position.count, color.count)
+      assert.ok(position.count > ornamentCount, key + ' ' + tier)
+      assert.ok(position.count <= 3 * 720, key + ' budget')
+      ornamentCount = position.count
+      assert.ok(position.array.every(Number.isFinite))
+      assert.equal(decoration.material.vertexColors, true)
+      assert.equal(second.children[1].geometry, detail)
+      assert.equal(second.children[1].material, decoration.material)
+      assert.equal(detail.groups.length, 0)
+      const copy = second.children[0]
       assert.notEqual(copy, part)
       assert.equal(copy.geometry, part.geometry)
       assert.equal(copy.material, part.material)
@@ -87,6 +102,17 @@ test('All equipped weapon grades retain the original one-mesh budget and share t
     const mounted = actor.getObjectByName(name)
     assert.equal(mounted.children[0].geometry, preview.children[0].geometry)
     assert.equal(mounted.children[0].material, preview.children[0].material)
+    assert.equal(mounted.getObjectByName('weaponOrnaments').geometry, preview.children[1].geometry)
+    for (const [d, visible] of [
+      [17, true],
+      [19, false],
+      [17, false],
+      [14, true],
+    ]) {
+      actor.gearDetail(d)
+      assert.equal(mounted.getObjectByName('weaponOrnaments').visible, visible)
+      assert.ok(mounted.children[0].visible)
+    }
     assert.ok(mounted.getObjectByName(rune))
     assert.equal(preview.getObjectByName(rune), undefined)
   }

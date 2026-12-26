@@ -1,12 +1,20 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.25 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.26 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## 3D-Anprobe, Gegenwehr und Ausweichen · 1.3.26
+
+- Die drehbare Ansicht löscht jede alte Pose vollständig. In der Einzelansicht und auf den 98 neu gerenderten Ausrüstungsbildern unterscheiden sich die Stufen durch zusätzliche Bauteile wie Zacken, Schuppen und Fassungen. Die Symbole haben einen neutralen Hintergrund. **Anprobieren** zeigt das Stück an der eigenen Figur, ohne etwas anzulegen. In der Welt behalten nahe Waffen und Schilde ihre Verzierungen. Feine Rüstungsdetails sind für die Einzelansicht und Symbole ausgearbeitet.
+- Die **Sockelvorschau** zeigt geeignete Kombinationen und geplante Preise für Einsetzen und Entnahme. Das eigentliche Binden und die Umstellung alter Gravuren bleiben offen.
+- Zwölf Sekunden nach einem KI-Angriff kann man ohne eigenes Ziel den nächsten erreichbaren Angreifer bekämpfen. Reichweite, Sicht und Schutzregeln gelten weiterhin. Bei einem ausgewählten Gegner wirken Heilung, Lebensstrom und Mondschutz auf die eigene Figur. Ein gewähltes Teammitglied bleibt Empfänger.
+- KI-Figuren suchen auch in Angriffspausen einen Ausweg aus gefährlichen Zauber- und Jägerflächen. Fesseln und Betäubung gelten weiterhin. Sie kennen keine versteckten Fallen im Voraus.
+- Geräteabnahme und Messung der Bildrate auf dem iPad stehen aus.
 
 ## Runenwerkstatt und Ausrüstung in 3D · 1.3.25
 

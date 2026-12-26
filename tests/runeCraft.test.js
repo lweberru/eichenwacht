@@ -1,3 +1,4 @@
+import { simulateSocket, socketParts } from '../client/runeSockets.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -272,4 +273,39 @@ test('Out of range, active combat, invalid quality and insufficient funds never 
   assert.equal(p.bag.gold, 25)
   assert.equal(p.runeDust, 5)
   assert.equal(p.bag[ember], 3)
+})
+
+test('Socket preview separates two identical weapons and returns only the selected rune without changing live stock', () => {
+  const { p } = setup()
+  p.bag = { sword: 2, [ember]: 1, [frost]: 1, gold: 100 }
+  p.skills.inscription = 75
+  const original = structuredClone(p)
+  const one = simulateSocket(p, 'sword', ember)
+  assert.equal(one.gold, 9)
+  assert.equal(one.bag.sword, 1)
+  assert.equal(one.bag[one.key], 1)
+  assert.equal(one.bag[ember], undefined)
+  const two = simulateSocket({ ...p, bag: one.bag }, 'sword', frost)
+  assert.equal(two.bag.sword, undefined)
+  assert.equal(two.bag[one.key], 1)
+  assert.equal(two.bag[two.key], 1)
+  assert.deepEqual(socketParts(two.key), { item: 'sword', stone: frost })
+  assert.equal(socketParts(two.key + '~bad'), undefined)
+  assert.equal(simulateSocket({ ...p, bag: two.bag }, 'sword', ember), undefined)
+  const recovered = simulateSocket(
+    { ...p, bag: JSON.parse(JSON.stringify(two.bag)) },
+    'sword',
+    frost,
+    'extract',
+  )
+  assert.equal(recovered.gold, 4)
+  assert.equal(recovered.bag[one.key], 1)
+  assert.equal(recovered.bag[frost], 1)
+  assert.equal(recovered.bag[ember], undefined)
+  assert.equal(recovered.bag.sword, 1)
+  assert.deepEqual(simulateSocket({ ...p, bag: recovered.bag }, 'sword', ember, 'extract').bag, original.bag)
+  const shop = workshop()
+  shop.click('select', ember, p)
+  assert.match(shop.render(p), /data-look="sword" data-stone="glyph_ember_0"/)
+  assert.deepEqual(p, original)
 })

@@ -1,3 +1,5 @@
+import { copyItemFrame } from '../client/wardrobe.js'
+import { fitting } from '../client/itemViewer.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../client/vendor/three.module.min.js'
@@ -66,4 +68,37 @@ test('Six separate garment zones share the existing skinned surface and shader p
     }
   assert.equal(programs.size, 1)
   assert.equal(body.children.length, 0)
+})
+
+test('Trying on all qualities changes only the preview and replaces the same slot once', () => {
+  const p = {
+    bag: { ring: 1, boots: 1, wand: 1 },
+    equipment: { ring: 'ring', boots: 'boots', magic: 'wand' },
+    weapon: 'magic',
+    look: { race: 1, gender: 1 },
+    skills: {},
+  }
+  const before = structuredClone(p)
+  assert.equal(fitting(p, gear.ring4).accessories, 'boots,ring4')
+  assert.equal(fitting(p, gear.sword4).weapon, 'blade')
+  assert.equal(fitting(p, gear.armor4).armorTier, 4)
+  assert.equal(fitting(p, gear.shield4).shieldTier, 4)
+  assert.deepEqual(p, before)
+})
+
+test('Drehen leert auch die transparenten Bereiche vor jedem neuen Bild', () => {
+  const ops = []
+  const ctx = {
+    clearRect: (...args) => ops.push(['clear', ...args]),
+    drawImage: (...args) => ops.push(['draw', ...args]),
+  }
+  const canvas = { width: 900, height: 812, getContext: () => ctx }
+  copyItemFrame(canvas, 'front')
+  copyItemFrame(canvas, 'side')
+  assert.deepEqual(ops, [
+    ['clear', 0, 0, 900, 812],
+    ['draw', 'front', 0, 0],
+    ['clear', 0, 0, 900, 812],
+    ['draw', 'side', 0, 0],
+  ])
 })

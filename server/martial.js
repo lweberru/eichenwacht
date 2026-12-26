@@ -131,6 +131,10 @@ export function requestArt(g, s, m, pay, buffer) {
     if (reason) return fail(reason)
   }
   const range = art.range ?? weapons[p.weapon].range
+  if (m.id === undefined && (art.target === 'area' || art.field)) {
+    const attacker = g.aggressor(p, art.range || art.radius || range)
+    if (attacker) m = { ...m, id: attacker.id }
+  }
   const heading = Number.isFinite(m.heading) ? m.heading : p.a || 0
   // Named targets still need full validation. Free casts carry a direction,
   // never a fabricated combatant or a client-supplied impact position.
@@ -194,7 +198,7 @@ export function interruptArt(g, s, reason) {
 
 function areaTargets(g, p, id, focus, victims = new Set(), center = p) {
   const { radius, limit } = arts[id]
-  // Outside duels only an explicitly selected player can enter the area attack.
+  // Outside duels only the selected player or the current AI attacker can enter the area attack.
   const opponent = focus && g.online.get(focus)?.p
   const pool = g.arena ? g.players : opponent ? [...g.mobs, opponent] : g.mobs
   const list = pool.filter(m =>

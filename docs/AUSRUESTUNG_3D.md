@@ -107,13 +107,28 @@ Besonders zu prüfen sind zehn unterschiedlich ausgestattete Figuren vor dem Sch
 - [x] A00 · Katalog, Familien, Qualitätsstufen, bestehende Montagepunkte, Lücken und Schnittstelle zu Runen erfassen.
 - [ ] A01 · Prüfkatalog mit allen IDs, Bericht über vorhandene Modelle und Symbole, Referenzmessungen und feste Kamerapositionen erstellen.
 - [ ] A02 · Pilot mit fünf Schwertern, fünf Brustteilen und fünf Armschienen. Je ein Vergleichsbild am selben Körper von vorn, hinten und im Kampf sowie die zugehörigen 15 kleinen Symbole erzeugen.
-- [ ] A03 · Einzelansicht mit Drehung, Zoom, Anprobe, Rückkehr und Ladefehlern in beiden Sprachen an Rucksack und Charakter anbinden.
+- [x] A03 · Einzelansicht mit Drehung, Zoom, Anprobe, Rückkehr und Ladefehlern in beiden Sprachen an Rucksack und Charakter anbinden.
 - [ ] A04 · Verdeckte Flächen, Passform und Austausch am laufenden Skelett auf allen 24 Vorlagen prüfen. Pilot mit Glut, Frost und Sturm auf dem iPad abnehmen.
 - [ ] A05 · Übrige sechs Waffenfamilien und Schild abschließen. Nahkampf, Fernkampf, Zaubern, Arbeitsgeräte und Waffenwechsel testen.
 - [ ] A06 · Helm, Beinzeug, Stiefel, Schultern, Kragen, Umhang, Ringe und Amulett einschließlich aller acht Siegelringe abschließen. Damit sind 98 Ausrüstungsstücke abgedeckt.
 - [ ] A07 · 63 übrige Gegenstände und 20 Lehrbücher in Serien herstellen. Alle Inventar- und Handelsansichten auf die neuen Symbole umstellen.
 - [ ] A08 · 125 reguläre Runen mit R07/R08 abschließen. Mit R09 die später hinzukommenden IDs ergänzen. Vollständigkeit gegen den dann aktuellen Katalog prüfen.
 - [ ] A09 · Mehrspieler-, Geräte- und Langzeittest, deutsche und englische Anleitung, Homepage mit drehbaren Beispielen, Funktionsstand und Übergabe aktualisieren.
+
+## Umsetzungsstand 1.3.26
+
+A03 ist umgesetzt. Beim Drehen leert die Ansicht vor jedem Bild die gesamte transparente Fläche. Anprobieren verwendet die geladene Figur mit einer lokalen Auswahl und gibt eigene Skelettdaten beim Wechsel frei. Die 98 Ausrüstungssymbole stammen aus der neuen Einzelansicht. Die Atlasdateien erzeugt `tools/waffen-icons.mjs`. Feine Schuppen, Schmuck und Stickerei bleiben auf die Einzelansicht und Bilder beschränkt. Waffen und Schilde erhalten ab II zusätzlich echte Geometrie am Körper.
+
+Zehn gleich ausgerüstete Elfen mit Schwert, Schild und vollständiger Ausrüstung V, jeweils in derselben Pose bei Zeit null. Gezählt sind sichtbare Meshes und Dreiecke im Szenengraphen, keine GPU-Messung.
+
+| Variante | Meshes | Dreiecke |
+| --- | ---: | ---: |
+| 1.3.25 | 150 | 488 280 |
+| 1.3.26 nah | 170 | 497 480 |
+| 1.3.26 bei 20 m | 90 | 485 960 |
+| 1.3.26 bei 28 m | 60 | 461 360 |
+
+Andere Figuren verlieren oberhalb von 18 m feine Verzierungen und Lichteffekte, oberhalb von 26 m kleinen Schmuck. Auf dem Rückweg erscheinen diese Details bei 15 bzw. 23 m wieder. Die eigene Figur bleibt ausgenommen. Offen sind Passform und Bildrate am iPad sowie der Vergleich aller Körpervorlagen.
 
 ## Umsetzungsstand 1.3.25
 
@@ -134,6 +149,6 @@ Zehn identische Elfinnen mit Klinge, Schild und allen Rüstungsteilen in derselb
 
 Das zusätzliche Relief am Ring erhöht die Dreieckszahl bei legendären Teilen um rund 0,4 %. Die Lichtpartikel der legendären Ausrüstung gab es bereits. Für Aussagen über Bildzeiten, Shaderkosten und reale Zeichenaufrufe ist der Gerätetest erforderlich. Bei Lehrbüchern gleicher Schule und Stufe sind die feinen Unterschiede auf 40 Pixeln schwer zu erkennen.
 
-**Nächster Schritt** ist der direkte Vergleich am Gerät mit drei identischen Szenen. Sichtbarkeit der unterschiedlichen Brustteile und Armschienen in typischer Spielentfernung prüfen, dann zusätzliche Konturteile nur innerhalb des gemessenen Budgets ergänzen. Die Vergleichsansicht tauscht keine getragene Ausrüstung. Anprobe, zusätzliche Entfernungsstufen und die vollständige Sichtprüfung aller Körpervarianten bleiben offen.
+**Nächster Schritt** ist der direkte Vergleich am Gerät mit drei identischen Szenen. Sichtbarkeit der unterschiedlichen Brustteile und Armschienen in typischer Spielentfernung prüfen, dann zusätzliche Konturteile nur innerhalb des gemessenen Budgets ergänzen. Die Vergleichsansicht tauscht keine getragene Ausrüstung. Die vollständige Sichtprüfung aller Körpervarianten bleibt offen.
 
 Für Änderungen die bestehenden Prüfungen in `tests/held_gear.test.js`, `tests/avatar_regalia.test.js`, `tests/avatar_colors.test.js`, `tests/graphics.test.js` und `tests/equipment.test.js` erweitern. Neue Tests in die explizite Liste von `npm test` aufnehmen. Zusätzlich alle IDs, fehlende Dateien, falsche Griffe, vertauschte Körperteile, Ausblenden, Wiederanmeldung und veraltete Ladeantworten prüfen. Eine bestandene automatische Prüfung ersetzt die Sichtabnahme von Händen, Gesichtern, Kleidung und Bewegungen auf dem Gerät nicht.
