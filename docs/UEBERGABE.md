@@ -364,6 +364,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.64** aus [fd35dd4](https://github.com/lweberru/eichenwacht/commit/fd35dd44235a80e8183256ebfe9c74c4d18a0c53) mit Build `b2c6914615de…` live. Alle 1.462 Tests bestanden. Isolierte Touch-Browserprobe auf Deutsch und Englisch mit Handwerk, Teilserie, Übungsstand und Zauberleiste. Die Testwege auf dem iPad stehen aus.
+
+OpenTofu ersetzte nur Release und Aktivierung. Vorher und nachher stimmten Prüfsummen und isolierte Ladeproben. Konten, menschliche Figuren und ihre Karten blieben erhalten. Ein KI-Inventar änderte sich um genau einen Ansatz Brandspitzen. Zwei KI-Karten änderten sich. Alle Figuren tragen die Markierung für die Startgutschrift. Dienste, Sicherungstimer, HTTPS, WebSocket, beide Sprachen der Homepage und des Handbuchs sowie die neuen Clientmodule geprüft. Der Nachplan war leer.
+
+## Vorherige Veröffentlichung 1.3.63
+
 Am **27. Dezember 2026** ging **1.3.63** aus [5709ff7](https://github.com/lweberru/eichenwacht/commit/5709ff76aa92d3b14d56998a2ee03a0db9c00bc2) mit Build `3e4cbe77a9f9…` live. Alle 1.452 Tests bestanden. Isolierte Browserprobe mit Spielmodell auf Deutsch und Englisch samt nachträglichem Sprachwunsch und bestätigter Buchung. Echte Audiodateien und Bewegungsdaten, separate Spracherkennung mit synthetischen Stimmen. Der iPad-Test mit Musik bleibt offen.
 
 OpenTofu ersetzte nur Release und Aktivierung. Prüfsummen, Dienste und beide Ladeproben waren in Ordnung. Konten und Karten erhalten. Bei den geprüften Feldern änderten sich nur ein KI-Inventar und die Aufträge einer KI-Figur. HTTPS, WebSocket, ausgelieferte Dateien und das zweisprachige Handbuch unter `/handbuch` geprüft. Abschlussplan leer.

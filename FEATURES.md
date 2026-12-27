@@ -2,7 +2,7 @@
 
 **Version 1.3.64 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Kampfvorrat und Alchemie · 27. Dezember 2026
+## Kampfvorrat und Alchemie · 1.3.64 live
 
 - [x] [Konzept mit Kosten aller 75 Buchfähigkeiten und Vergleichsrechnung](docs/KAMPFVORRAT.md). Je eine Materialsorte, vier Alchemierezepte ab Rang 0, berechnete Anwendungen im Buch für Magie sowie auf Favoriten und Schnellplätzen aller Schulen.
 - [x] Handwerk mit Verbrauchsschätzung, anpassbaren Zielmengen, Ersatzpflanzen, Fundorten und abbrechbarer Serie mit Bestandsbalken und Übungsanzeige. Mehr Ertrag beim Sammeln abhängig von Fertigkeit und Glück.
