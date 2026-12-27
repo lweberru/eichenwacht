@@ -16,7 +16,6 @@ import { activityTime } from './activity.js'
 import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
 import { stride } from './locomotion.js'
-import { zones } from './provinces.js'
 import { ORIGIN, piers, streamBridges } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
@@ -38,6 +37,7 @@ import { activated } from './labyrinth.js'
 import { friendly } from './cooperation.js'
 import { inFront } from './facing.js'
 import { depthAt, species } from './depths.js'
+import { millRace } from './millRace.js'
 import * as T from './vendor/three.module.min.js'
 import { townScenery } from './lichtfurtStreet.js'
 import { streetscape } from './pavement.js'
@@ -52,7 +52,7 @@ import { auraTexture, sorcery } from './sorcery.js'
 import { instructorStyles, practiceModel } from './martialGrounds3d.js'
 import { residentRevision, residentModel } from './residents3d.js'
 import { traders } from './quests.js'
-import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
+import { plot, objects, BRIDGES, localObjects } from './world.js'
 import { rideDeck, wavePose } from './vessels.js'
 import { boatWearStage, launchSpot } from './boats.js'
 import { hillsideWater } from './brooks.js'
@@ -210,7 +210,9 @@ export function createView(canvas) {
   water.rotation.x = -Math.PI / 2
   water.position.set(ORIGIN, 0.026, ORIGIN)
   scene.add(water)
-  const brooks = hillsideWater(scene,water.material.uniforms)
+  const brooks = hillsideWater(scene, water.material.uniforms)
+  const mill = millRace(water.material.uniforms)
+  scene.add(mill)
   const worldBorder = createWorldBorder(scene, time, water.material.uniforms.grain.value)
   const float = fishingFloat(scene)
   const syncBridges = bridgeViews(scene, [
@@ -227,19 +229,6 @@ export function createView(canvas) {
     const dock = jetty()
     dock.position.set(p.x, 0, p.z)
     scene.add(dock)
-  }
-  const edge = new T.Mesh(
-    new T.RingGeometry(SAFE - 0.043, SAFE + 0.043, 180),
-    new T.MeshBasicMaterial({ color: 0xffe39e, transparent: true, opacity: 0.76 }),
-  )
-  edge.rotation.x = -Math.PI / 2
-  edge.position.y = 0.075
-  scene.add(edge)
-  for (const t of zones.slice(1)) {
-    const m = edge.clone()
-    m.position.set(t.x, altitude(t) + 0.075, t.z)
-    m.scale.setScalar(t.r / SAFE)
-    scene.add(m)
   }
   const glowTex = auraTexture()
   let martial
@@ -924,6 +913,7 @@ export function createView(canvas) {
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
     brooks(p, !!p.room || !!underground)
+    mill.visible = !p.room && !underground && Math.hypot(p.x + 19, p.z + 3) < 92
     fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)

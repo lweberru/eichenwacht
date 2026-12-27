@@ -1,3 +1,4 @@
+import { millRace } from './millRace.js'
 import * as T from './vendor/three.module.min.js'
 import { language } from './i18n.js'
 import { river } from './land.js'
@@ -106,6 +107,8 @@ async function start() {
   const fog = new T.Fog(0xd8e6e8, 24, 76)
   const kit = { look: { gender: 1, race: 0 }, poseWeapon: 'magic' }
   streets(scene)
+  const race = millRace()
+  scene.add(race)
   const [{ templates: buildings, lanterns }] = await Promise.all([
     homes(scene),
     preloadAvatar('hero', kit, 'magic'),
@@ -299,6 +302,7 @@ async function start() {
       camera.lookAt(x + sin * 3, height + Math.tan(pitch) * 3, z + cos * 3)
     }
     buildings.get('wood')?.updateTown?.(t)
+    race.updateTown(t, night ? 1 : 0)
     const mill = buildings.get('windmill')
     if (mill?.rotor) mill.rotor.rotation.z = t * 0.42
     buildings.get('hall')?.setHour?.(night ? 21 : 10)

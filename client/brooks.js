@@ -67,7 +67,8 @@ export function brookGeometry(s, rocks = brookStones(s)) {
         const wake = smooth(along) * smooth(1 - along / 6) * smooth(1 - Math.abs(across - 0.78) / 1.15)
         const turbulence = Math.max(bow, wake)
         const lift = 0.08 * fall * (1 - side * side) + 0.022 * bow
-        pos.push(p.x, ground(p.x, p.z) + 0.047 + lift, p.z)
+        const surface = s.height ? s.height(p.z) : ground(p.x, p.z) + 0.047
+        pos.push(p.x, surface + lift, p.z)
         uv.push(sign * f, travel)
         flow.push(side, d - s.fall, speed, turbulence)
         const k = pos.length / 3 - 1
@@ -83,7 +84,7 @@ export function brookGeometry(s, rocks = brookStones(s)) {
   return geo
 }
 
-export function hillsideWater(scene, shared) {
+export function brookMaterial(shared) {
   const material = new T.ShaderMaterial({
     uniforms: {
       ...T.UniformsUtils.clone(T.UniformsLib.fog),
@@ -142,6 +143,11 @@ export function hillsideWater(scene, shared) {
       }`,
   })
   material.forceSinglePass = true
+  return material
+}
+
+export function hillsideWater(scene, shared) {
+  const material = brookMaterial(shared)
   // One shared mesh for wet boulders and uneven clusters of bank gravel.
   const stones = new T.DodecahedronGeometry(1, 1)
   const vertices = stones.attributes.position

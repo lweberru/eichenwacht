@@ -2,6 +2,7 @@ import { regions } from './regionalPlans.js'
 import { isRegional } from './regionalBuildings.js'
 import { catalogue } from './architectureCatalogue.js'
 import { en, label, galleryLanguage } from './galleryLanguage.js'
+import { millRace } from './millRace.js'
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
@@ -227,13 +228,22 @@ async function townView(key) {
       scene.add(road)
       tiles.push(road)
     }
+  const mill = key === 'town0' ? millRace() : null
+  if (mill) {
+    mill.position.set(-x, 0, -z)
+    scene.add(mill)
+  }
   scene.disposeTown = () => {
+    mill?.disposeTown()
     grass.geometry.dispose()
     grass.material.dispose()
     for (const road of tiles) road.geometry.dispose()
   }
   const animated=[]
-  scene.updateTown = t => {for (const item of animated) item.updateTown(t)}
+  scene.updateTown = t => {
+    mill?.updateTown(t, night)
+    for (const item of animated) item.updateTown(t)
+  }
   for (const o of props) {
     const key = buildingKeyFor(o)
     const item = (key && realisticProp(key, o)) || model(o)
@@ -250,6 +260,17 @@ async function preview(key) {
   const site = featured.get(key)
   if (site) {
     const item = realisticProp(buildingKeyFor(site), { ...site, x:0, z:0, a:0 })
+    if (key === 'ort-lichtfurt') {
+      const section = millRace(null, true)
+      section.position.set(-site.x, 0, -site.z)
+      item.add(section)
+      const wheel = item.updateTown
+      item.updateTown = t => {
+        wheel(t)
+        section.updateTown(t, night)
+      }
+      item.disposeTown = section.disposeTown
+    }
     return withVisitor(item, site, [-1.52, .015, site.parcel.depth * .42 + .65])
   }
   const plan = plans.get(key)

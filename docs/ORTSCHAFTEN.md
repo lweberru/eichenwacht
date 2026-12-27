@@ -2,6 +2,13 @@
 
 Stand vom 27. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
 
+## Mühlbach und Schutzzonen mit 1.3.87
+
+- [x] Das Wasser tritt im Westen von Lichtfurt bei X −18 und Z −17 aus dem Bogen an der Nordmauer. Es treibt das Rad der Zimmerei bei X −19 und Z −5 an. Hinter den Schaufeln bildet sich Schaum. Unter der Kutschenstraße zwischen Z −1,69 und Z 3,1 läuft der Bach verdeckt. Südlich davon mündet er nach einer Biegung bei Z 10,43 in einen vergitterten Ablauf.
+- [x] Spielwelt, [Rundgang](https://eichenwacht.klue.de/lichtfurt.html?lang=de) und Ortsmodell teilen sich die Geometrie. Die [einzelne Zimmerei](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-lichtfurt) zeigt den Ausschnitt am Rad. Westmühle und Goldmühle verwenden Windflügel.
+- [x] Kein Fluss, keine neue Kollision, keine Schwimm-, Angel- oder Geräuschzone. Die zwei Wasserstücke teilen sich ein Material, das Mauerwerk ist ein gemeinsames Netz. Die Spielwelt blendet den Bach ab 92 m, in Innenräumen und unter der Erde aus.
+- [x] Die Bodenkreise für Schutzzonen sind überall entfallen. Die Anzeige unter dem Ortsnamen und die tatsächlichen Zonengrenzen gelten unverändert.
+
 ## Zweite Ausbauphase · Regionale Architektur
 
 Die Entwürfe zeigen jeweils ein Leitgebäude im Maßstab der Spielfigur. Jeder Ort soll schon aus der Entfernung an Dach und Baukörper erkennbar sein. Der bestehende Ortsplan, Gartenwege, Übungsplätze, Durchgänge und die Beschränkung der Stadtmauer auf den Außenrand bleiben verbindlich. Alle zehn Stile wurden abgenommen und für die Grundstücke in der Spielwelt ausgearbeitet.

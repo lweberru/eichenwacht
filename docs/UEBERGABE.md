@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · in Prüfung
+
+[Ortsplan](ORTSCHAFTEN.md). client/millRace.js nutzt die Strömung aus client/brooks.js und die Architekturbauteile für die steinerne Rinne. Die Geometrie liegt außerhalb des ausblendbaren Gebäudemodells. Beim Versetzen der Zimmerei den Verlauf im Westen von Lichtfurt mitprüfen. tests/millRace.test.js prüft die tatsächliche Schaufelposition, Strömungsrichtung, Pflaster, Schutzstatus und die beiden Windmühlen. In client/view.js entfällt nur die Markierung der Schutzzonen am Boden.
+
+Offen für die Textpflege bleibt der Widerspruch zwischen den Windflügeln der West- und Goldmühle und einzelnen Erwähnungen von Wasserrädern in Miras Geschichte und „Der Klang der Tiefe“. Diese Änderung betrifft nur die Darstellung.
+
 ## Zehn regionale Ortsbilder · 1.3.86 · 27. Dezember 2026 · live
 
 Alle zehn Stile sind vom Betreiber abgenommen. [Ortsliste und Messwerte](ORTSCHAFTEN.md). client/regionalPlans.js folgt der Reihenfolge von districts und ordnet jedem Ort einen animierten Betrieb zu. client/regionalBuildings.js erzeugt für die 246 Gebäude gemeinsame Profile über architectureKit.js und architectureStyles.js. Realistische Einzelbauten und Spielerhäuser behalten ihren bisherigen Aufbau. Die originale Ansicht bleibt unter #stil-… erhalten. #ort-… zeigt dasselbe Modell wie die Welt. Die Modellansicht und der Spaziergang durch Lichtfurt verwenden den gemeinsamen Fensterzyklus.

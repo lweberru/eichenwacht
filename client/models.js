@@ -38,6 +38,7 @@ import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
 import { ground } from './relief.js'
 import { furrow, fieldKey } from './fieldSoil.js'
+import { atMillRace } from './millRace.js'
 import { brookAt } from './springs.js'
 import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
@@ -1839,7 +1840,7 @@ export function meadow(X, Z, lite = false) {
       0.62
     )
       continue
-    if (pavingAt(x, z, 0.42) || brookAt(x, z, true)) continue
+    if (pavingAt(x, z, 0.42) || brookAt(x, z, true) || atMillRace(x, z)) continue
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue

@@ -265,8 +265,7 @@ function lichtfurt(k) {
   box(0, 5.96, 3.31, 1.96, 0.21, 1.18, 0x95362a)
   windowBay(k, 0, 4.69, 3.77, wood)
   windowBay(k, 0, 7.3, 3.07, wood, 0.89, 1.1)
-  if (k.world) for (const x of [3.77, 5.27]) box(x, 0.066, 0, 0.139, 0.21, 5.89, stone, 2)
-  box(4.53, 0.047, 0, 1.82, 0.094, 5.88, 0x4c8794)
+  if (!k.world) box(4.53, 0.047, 0, 1.82, 0.094, 5.88, 0x4c8794)
   drum(4.02, 1.87, 0, 0.19, 2.51, dark, 1, turn(pi / 2))
   k.move(
     4.55,
