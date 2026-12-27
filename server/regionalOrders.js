@@ -11,7 +11,7 @@ import {
   activeLimit,
   day,
   heroCount,
-  contact,
+  contact, contactRange, regions,
   homeRegion,
   itinerary,
   storyRoute,
@@ -20,6 +20,8 @@ import {
   commissionValue,
   standing,
 } from '../client/reputation.js'
+import { remember } from './memories.js'
+import { lore } from './lore.js'
 import { changeKarma } from './karma.js'
 import { questReward } from './rewards.js'
 import { record } from './journeys.js'
@@ -117,6 +119,12 @@ export function localOrder(g, s, m, pay) {
     now = g.now
   const city = homeRegion(p)
   const fail = (text) => g.note(p, text, 'bad')
+  function present(q) {
+    const n = contact(q)
+    const speaker = g.quests.people.find(o => o.id === n?.id)
+    if (speaker && speaker.id === m.npc && dist(p,speaker) <= contactRange && !p.death) return speaker
+    if (n) fail('Sprich vor Ort mit ' + n.name + '.')
+  }
   const current = p.quests?.find((q) => q.region)
   if (m.action === 'commission') {
     if (!city || current || g.guiding(p) || p.trip || p.death) return
@@ -138,7 +146,10 @@ export function localOrder(g, s, m, pay) {
       speech: '',
       done: 0,
     }
-    const origin = contact(q)
+    const speaker = present(q)
+    if (!speaker) return
+    q.giver = speaker.id
+    const origin = regions.find(o => o.name === city)
     if (choice.story) q.story = true
     if (role === 'hunt' || role === 'patrol') {
       q.hunt = huntingGround(g, origin, tier)
@@ -161,7 +172,7 @@ export function localOrder(g, s, m, pay) {
     p.quests ??= []
     p.quests.push(q)
     recordOrder(g, p, q, 'started')
-    g.note(p, 'Angenommen · ' + city, 'gold')
+    g.note(p, 'Angenommen · ' + speaker.name + ' · ' + city, 'gold')
     return
   }
   if (!current || m.id !== current.id) return
@@ -172,7 +183,8 @@ export function localOrder(g, s, m, pay) {
   }
   if (m.action !== 'turnIn' || current.region !== city || !readyForReward(current, p.bag) || g.guiding(p)) return
   const q = current
-  if (q.story && p.townStories?.[city]) return
+  const speaker = present(q)
+  if (!speaker || (q.story && p.townStories?.[city])) return
   if (!pay(p, { [q.item]: q.count })) return
   p.quests.splice(p.quests.indexOf(q), 1)
   const { tier, fame, lo, hi, gold } = terms(p, q, now)
@@ -190,8 +202,9 @@ export function localOrder(g, s, m, pay) {
   } else rememberOrder(p, q.key, now)
   addFame(p, city, fame)
   recordAdventure(g, p, 'order')
-  record(g, p, 'order', q.npc)
+  record(g, p, 'order', speaker.id)
+  remember(g,p.id,'npc:'+speaker.id,'Half mir beim Ortsauftrag in '+city+'.')
   questReward(g, p, { gold }, payouts[tier][6], city)
   changeKarma(g, p, karmaFor(p, tier, now), city)
-  g.note(p, city + ' · +' + gold + ' Gold' + (dust ? ' · +' + dust + ' Runenstaub' : ''), 'gold')
+  g.note(p, speaker.name + ' · ' + lore[speaker.id].thanks + ' · +' + gold + ' Gold' + (dust ? ' · +' + dust + ' Runenstaub' : ''), 'gold')
 }

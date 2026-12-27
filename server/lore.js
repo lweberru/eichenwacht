@@ -2,6 +2,61 @@ export const history = `Die fünf Orte Eichenwachts lebten vom Fährbund. Unter 
 
 // Shared canon above, individual knowledge and voice below.
 export const lore = {
+  "silja": {
+    "everyday": "Vor dem ersten Wagen klopfe ich jeden Träger ab.",
+    "past": "Ich habe die alte Brücke mit meinem Vater gebaut. Im Hochwasser hielt nur sein letzter Pfeiler.",
+    "bond": "Mira liefert mir trockene Keile aus der Mühle.",
+    "aim": "Die Kinder sollen den Bach auch bei Hochwasser sicher überqueren.",
+    "voice": "Praktisch und warm. Erkläre an Holz und Werkzeug.",
+    "call": "Prüf den Steg!",
+    "greeting": "Hörst du das Holz singen?",
+    "question": "Warum singt der Steg?",
+    "thanks": "Das hält bis zum Frühjahr."
+  },
+  "levin": {
+    "everyday": "Ich prüfe morgens die Farbe des ersten Kruges.",
+    "past": "Auf dem Bärenpfad fand ich im Dürresommer den zweiten Zulauf.",
+    "bond": "Ida brachte mir bei, die bitteren Wurzeln zu erkennen.",
+    "aim": "Die Quelle soll bis zum Frost klar bleiben.",
+    "voice": "Leise und genau. Achte auf Farbe und Geschmack.",
+    "call": "Frisches Quellwasser!",
+    "greeting": "Probier einen Schluck aus der Quelle.",
+    "question": "Wo entspringt das Wasser?",
+    "thanks": "Jetzt können wir die Krüge füllen."
+  },
+  "yrsa": {
+    "everyday": "Ich flicke die Netze auf einer umgedrehten Kiste.",
+    "past": "Mein erstes eigenes Netz holte im Eis eine verlorene Schiffsglocke hoch.",
+    "bond": "Senn und ich kennen denselben Knoten mit der kurzen Schlaufe.",
+    "aim": "Ich will die Mannschaften vor dem Packeis warnen.",
+    "voice": "Kurz angebunden, mit trockenem Humor und Seemannssprache.",
+    "call": "Haltet die Leinen fest!",
+    "greeting": "Setz dich zu mir an die Netze.",
+    "question": "Wer hat dir das Knüpfen gezeigt?",
+    "thanks": "Damit kommen die Boote heim."
+  },
+  "samir": {
+    "everyday": "Ich sortiere die Fläschchen im Schatten der Arkaden.",
+    "past": "Ein Sturm hat mir einmal die ganze Lieferung zerschlagen. Seitdem wickle ich jede Flasche einzeln ein.",
+    "bond": "Levin sendet mir getrocknete Wurzeln aus Hochquell.",
+    "aim": "Jedes auslaufende Schiff braucht eine gefüllte Arzneikiste.",
+    "voice": "Höflich und anschaulich. Erkenne Düfte und Gewürze.",
+    "call": "Heilkräuter für die Reise!",
+    "greeting": "Was fehlt dir auf See?",
+    "question": "Woher stammen deine Kräuter?",
+    "thanks": "Die Krankenstube dankt dir."
+  },
+  "ivar": {
+    "everyday": "Ich schichte trockene Scheite unter das Vordach.",
+    "past": "In meiner ersten Wache habe ich einen verirrten Schlitten mit Funken heimgeholt.",
+    "bond": "Nele und ich tauschen über die Kuriere Nachrichten zu den Leuchtfeuern aus.",
+    "aim": "Auch in der längsten Nacht soll der Heimweg erkennbar sein.",
+    "voice": "Ruhig, knapp, zähle Zeit in Nachtwachen.",
+    "call": "Holz für die Nachtwache!",
+    "greeting": "Siehst du das Licht über der Bucht?",
+    "question": "Wie hältst du das Feuer am Leben?",
+    "thanks": "Heute Nacht bleibt das Feuer an."
+  },
   adelheid: {
     call: 'Herein, der Ofen ist noch warm!',
     greeting: 'Auf dem Ratstisch liegt Mehl. Hab ich schon wieder die Schürze vergessen?',

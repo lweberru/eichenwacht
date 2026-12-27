@@ -693,17 +693,24 @@ export function decide(controller, r, a) {
   }
   if (intent === 'quest') {
     const city = homeRegion(p)
-    if(!quest && city && (r.turn%3===0 || !patrons.some(o=>o.city===city))){
+    if(!quest && city && r.turn%3===0){
       const choice = preferredOrder(a,p,city,now)
-      if(choice) return send('quest',{ action:'commission',id:choice.key })
+      if(choice){
+        const giver = contact({region:city,role:choice.role},g.quests.people)
+        if (giver && unblocked(giver)) {
+          r.task = 'Besucht ' + giver.name
+          if (approach(g,r,giver,2.1)) send('quest',{ action:'commission',id:choice.key,npc:giver.id })
+          return
+        }
+      }
     }
-    const n = (quest?.region && contact(quest)) || distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))
+    const n = (quest?.region && contact(quest,g.quests.people)) || distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))
     if (!n) return finish()
     if (!quest || readyForReward(quest, p.bag)) {
       r.task = (quest ? 'Liefert bei ' : 'Besucht ') + n.name
       if(quest?.region){
-        if(city!==quest.region) return approach(g,r,n,5)
-        send('quest',{action:'turnIn',id:quest.id})
+        if(!approach(g,r,n,2.1)) return
+        send('quest',{action:'turnIn',id:quest.id,npc:n.id})
         return finish()
       }
       if (!approach(g, r, n, 2.1) || s.waiting) return

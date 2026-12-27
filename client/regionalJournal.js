@@ -1,12 +1,12 @@
 import { localStories } from './localStories.js'
 import { language, t } from './i18n.js'
-import { names, skills } from './world.js'
+import { dist, names, skills } from './world.js'
 import { direction, readyForReward } from './quests.js'
 import {
   activeLimit,
   regions,
   homeRegion,
-  contact,
+  contact, contactRange,
   standing,
   reputation,
   localChoices,
@@ -30,7 +30,7 @@ const labels = {
     accept: 'Annehmen',
     turnIn: 'Abgeben',
     cancel: 'Aufgeben',
-    tip: 'Im Freien im Ort annehmen und abgeben. Ein Ortsauftrag zur Zeit.',
+    tip: 'Sprich zur Annahme und Abgabe mit der genannten Person. Ein Ortsauftrag zur Zeit.',
     weapon: 'Waffenfertigkeit',
     stops: 'Reiseziele',
     trade: 'Einkauf',
@@ -53,7 +53,7 @@ const labels = {
     accept: 'Accept',
     turnIn: 'Deliver',
     cancel: 'Abandon',
-    tip: 'Accept and deliver outdoors in town. One local contract at a time.',
+    tip: 'Speak to the named resident to accept and deliver. One local contract at a time.',
     weapon: 'Weapon skill',
     stops: 'Stops',
     trade: 'Purchases',
@@ -76,7 +76,7 @@ const labels = {
     accept: 'Accepter',
     turnIn: 'Livrer',
     cancel: 'Abandonner',
-    tip: 'Acceptez et livrez en plein air en ville. Un contrat local à la fois.',
+    tip: 'Parlez à la personne indiquée pour accepter et livrer. Un contrat local à la fois.',
     weapon: 'Maîtrise des armes',
     stops: 'Étapes',
     trade: 'Achats',
@@ -99,7 +99,7 @@ const labels = {
     accept: 'Aceptar',
     turnIn: 'Entregar',
     cancel: 'Abandonar',
-    tip: 'Acepta y entrega al aire libre en la ciudad. Un encargo local a la vez.',
+    tip: 'Habla con la persona indicada para aceptar y entregar. Un encargo local a la vez.',
     weapon: 'Dominio de armas',
     stops: 'Paradas',
     trade: 'Compras',
@@ -154,13 +154,23 @@ export function regionalTitle(q) {
   if (q.story) return localStories[q.region][language()][0] + ' · ' + q.region
   return labels[language()][q.role] + ' · ' + q.region
 }
-export function reputationPanel(state) {
+export function reputationPanel(state, speaker) {
   const { me: p, now } = state
   if (!p || state.guided) return ''
   const l = labels[language()],
     words = stories[language()]
   const city = homeRegion(p),
     quest = p.quests?.find((q) => q.region)
+  if (speaker && (speaker.city !== city || (quest && contact(quest)?.id !== speaker.id))) return ''
+  const owner = (role) => contact({ region: city, role })
+  const at = (n) => state.entities?.find(o => o.id === n.id) || n
+  const nearby = (n) => homeRegion(p) === n.city && dist(p,at(n)) <= contactRange
+  const locate = (n) => {
+    const label = esc(n.name) + ' · ' + esc(t(direction(p, at(n), false)))
+    return nearby(n)
+      ? '<button data-op="talk" data-item="' + n.id + '">' + label + '</button>'
+      : '<small>' + label + '</small>'
+  }
   const line = (name) => {
     const score = reputation(p, name),
       tier = standing.filter((n) => score >= n).length - 1
@@ -187,7 +197,7 @@ export function reputationPanel(state) {
     )
   }
   const button = (action, key, text, disabled = false) =>
-    '<button data-op="quest" data-action="' +
+    '<button data-op="quest" data-npc="' + (speaker?.id || '') + '" data-action="' +
     action +
     '" data-item="' +
     esc(key) +
@@ -218,7 +228,7 @@ export function reputationPanel(state) {
     const q = quest,
       h = q.hunt,
       ready = readyForReward(q, p.bag),
-      atHome = city === q.region
+      giver = contact(q)
     const tier = q.tier === 4 && heroCount(p, now) >= 3 ? 3 : q.tier
     html +=
       '<h3>' +
@@ -249,16 +259,17 @@ export function reputationPanel(state) {
         ' ' +
         (1 + q.route.length) +
         '</p>'
-    if (!atHome) html += '<p>' + l.back + ' ' + q.region + ' · ' + esc(t(direction(p, contact(q)))) + '</p>'
+    if (!speaker) html += '<p>' + l.back + ' ' + q.region + ' · ' + locate(giver) + '</p>'
     html +=
       '<small>' +
       reward(tier, commissionValue(q, tier, now)) +
       '</small><div class="orderActions">' +
-      button('turnIn', q.id, l.turnIn, !ready || !atHome) +
+      (speaker ? button('turnIn', q.id, l.turnIn, !ready || !nearby(giver)) : '') +
       button('cancel', q.id, l.cancel) +
       '</div>'
   } else if (city) {
-    const choices = localChoices(p, city)
+    const choices = localChoices(p, city).filter(o => !speaker || owner(o.role)?.id === speaker.id)
+    if (!choices.length) return ''
     const paths = choices.filter((o) => o.story)
     if (paths.length) {
       const story = localStories[city],
@@ -287,7 +298,7 @@ export function reputationPanel(state) {
           esc(t(names[path.item])) +
           (path.role === 'patrol' ? ' + ' + l.hunt : '') +
           '</div>' +
-          button('commission', path.key, l.accept, p.quests?.length >= activeLimit) +
+          (speaker ? button('commission', path.key, l.accept, !nearby(speaker) || p.quests?.length >= activeLimit) : locate(owner(path.role))) +
           '</div>'
       }
       html += '<small>' + reward(2, '200–450') + '</small></details>'
@@ -302,6 +313,7 @@ export function reputationPanel(state) {
       '</small>'
     for (const [tier, required] of thresholds.entries()) {
       const items = choices.filter((o) => !o.story && o.tier === tier)
+      if (!items.length) continue
       const bonus = tier === 4 && heroCount(p, now) >= 3 ? 3 : tier
       const [min, max] = payouts[bonus]
       html +=
@@ -340,18 +352,19 @@ export function reputationPanel(state) {
               ? '<br>✦ ' + words.scout
               : '') +
           '</small></div>' +
-          button(
+          (speaker ? button(
             'commission',
             o.key,
             wait > 0 ? wait + ' min' : l.accept,
-            !o.eligible || wait > 0 || p.quests?.length >= activeLimit,
-          ) +
+            !nearby(speaker) || !o.eligible || wait > 0 || p.quests?.length >= activeLimit,
+          ) : locate(owner(o.role))) +
           '</div>'
       }
       html += '</details>'
     }
     html += '</details>'
   }
+  if (speaker) return html + '</article>'
   html +=
     '<details class="ui-fold" data-fame="towns"><summary>' +
     l.all +

@@ -1,3 +1,4 @@
+import { contact } from '../client/reputation.js'
 import { languageOrDefault } from '../client/languages.js'
 import { bossConcern } from './agentHunts.js'
 import { goalSummary } from './agentGoals.js'
@@ -99,6 +100,7 @@ export function situation(g, r, a) {
     missing: shortages(p, project),
     localReputation: p.localFame, townStories:p.townStories,
     quests: p.quests?.map((q) => ({
+      giver: contact(q)?.name || q.npc,
       item: q.item,
       count: q.count,
       done: q.done,

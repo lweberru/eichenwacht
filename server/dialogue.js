@@ -1,4 +1,5 @@
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
+import { contact, localChoices } from '../client/reputation.js'
 import { councilOrder } from '../client/council.js'
 import { perform } from './performance.js'
 import { invisible } from './karma.js'
@@ -26,10 +27,16 @@ const talkRange = n => n.venue ? 4.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6
 function prompt(game, n, p, turns, text, lang) {
   const role = lore[n.id]
   const guided = game.guiding(p)
+  const localJob = !guided && p.quests?.find(q => q.region && contact(q)?.id === n.id)
   const job = !guided && p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
   const order = n.venue && councilOrder(p, n)
   const state = {
+    BeiMirImOrt: !guided && n.items ? {
+      Angebot: [...new Set(localChoices(p,n.city).filter(o => o.eligible && contact({region:n.city,role:o.role})?.id === n.id).map(o=>o.role))],
+      Auftrag: localJob && { Ware:names[localJob.item], Menge:localJob.count, Ziel:localJob.visited ? undefined : localJob.site?.title, Jagd:localJob.hunt?.name, Abgabebereit:readyForReward(localJob,p.bag) },
+      Hinweis:'Annahme und Abgabe von Ortsaufträgen nur direkt bei mir im Auftragsfenster. Keine Belohnung im Gespräch vergeben.'
+    } : undefined,
     Ortsruf: !guided && n.city ? { Ort:n.city, Punkte:p.localFame?.[n.city]||0, HeldAb:1500, Ortsgeschichte:p.townStories?.[n.city] } : undefined,
     Ortsauftrag: !guided && n.venue ? order ? {
       Titel: order.task.title, Bitte: order.task.text, Ziel: order.detail, Lieferung: order.delivery,

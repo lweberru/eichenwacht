@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { homeRegion, regions, localChoices, payouts, shopPrice, day, heroCount } from '../client/reputation.js'
+import { contact, homeRegion, regions, localChoices, payouts, shopPrice, day, heroCount } from '../client/reputation.js'
 import { markets } from '../client/world.js'
 import { venues } from '../client/provinces.js'
 import { collectTrackedQuests } from '../client/questTracker.js'
@@ -21,7 +21,13 @@ function setup(db) {
   const p = g.db.players.one || g.create('one', 'Kornelius')
   const s = g.login('one', () => {})
   g.handleOnboarding(s, { action: 'dismiss' })
-  const send = (action, id) => g.handle(s, { op: 'quest', action, id, gold: 999999, tier: 4 })
+  const send = (action, id) => {
+    const [i, role] = id.split('/')
+    const q = action==='commission' ? { region:regions[i]?.name, role } : p.quests?.find(q => q.id===id)
+    const n = contact(q,g.quests.people)
+    if (n && homeRegion(p)===q.region && action !== 'cancel') move(p,n)
+    g.handle(s, { op: 'quest', action, id, npc:n?.id, gold: 999999, tier: 4 })
+  }
   return { g, p, s, send }
 }
 function move(p, { x, z }) {
@@ -31,7 +37,7 @@ function collect(g, p, q) {
   p.bag[q.item] = q.count
   g.quests.collect(p, q.item, q.count)
 }
-test('All ten towns support local contracts, independent of NPCs, with server-side ranks and return checks', () => {
+test('All ten towns support local contracts, with personal hand-ins, server-side ranks and return checks', () => {
   const { g, p, send } = setup()
   assert.equal(regions.length, 10)
   for (const [i, town] of regions.entries()) {
@@ -51,7 +57,7 @@ test('All ten towns support local contracts, independent of NPCs, with server-si
     collect(g, p, q)
     move(p, regions[(i + 1) % 10])
     const state = { me: p, entities: [], now: g.now }
-    assert.ok(questPins(state).some((pin) => pin.key === 'return' && pin.title === town.name))
+    assert.ok(questPins(state).some((pin) => pin.key === 'return' && pin.title === contact(q).name))
     assert.ok(collectTrackedQuests(state).items.some((row) => row.ready && row.title.includes(town.name)))
     assert.match(reputationPanel(state), /Zurück nach/)
     send('turnIn', q.id)
@@ -326,5 +332,72 @@ test('Beginner journeys stay local even from remote ports and after many complet
       assert.ok(q.metres <= 330, city.name + ' ' + role + ' ' + q.metres)
       send('cancel', q.id)
     }
+  }
+})
+
+test('Ortsaufträge brauchen die zugeordnete Figur in Reichweite, auch für KI und Altaufträge',()=>{
+  for (const automated of [false,true]) {
+    const {g,p,s}=setup()
+    p.automated=automated
+    const mira=g.quests.people.find(n=>n.id==='mira')
+    const other=g.quests.people.find(n=>n.id==='tilda')
+    const submit=(action,id,npc)=>g.handle(s,{op:'quest',action,id,npc})
+    const key='0/gather/0'
+    move(p,{x:mira.x,z:mira.z+6})
+    submit('commission',key,'mira')
+    assert.ok(!p.quests?.length)
+    move(p,mira)
+    submit('commission',key,'tilda')
+    submit('commission',key)
+    assert.ok(!p.quests?.length)
+    submit('commission',key,'mira')
+    const q=p.quests[0]
+    assert.equal(q.giver,'mira')
+    collect(g,p,q)
+    delete q.giver
+    const old=p.bag.gold
+    move(p,other)
+    submit('turnIn',q.id,'tilda')
+    submit('turnIn',q.id,'mira')
+    assert.equal(p.bag.gold,old)
+    assert.equal(p.quests.length,1)
+    move(p,mira)
+    submit('turnIn',q.id,'mira')
+    submit('turnIn',q.id,'mira')
+    assert.equal(p.bag.gold,old+q.reward.gold)
+    assert.equal(p.quests.length,0)
+  }
+})
+
+test('Das Buch führt zur Person, nur das passende Gespräch zeigt persönliche Aktionen',()=>{
+  const {g,p,send}=setup()
+  const mira=contact({region:'Lichtfurt',role:'peace'})
+  const tilda=contact({region:'Lichtfurt',role:'scout'})
+  p.localFame={Lichtfurt:750}
+  move(p,mira)
+  const state={me:p,entities:g.quests.people,now:g.now}
+  const book=reputationPanel(state)
+  assert.match(book,/data-op="talk" data-item="mira"/)
+  assert.doesNotMatch(book,/data-action="commission"/)
+  assert.match(reputationPanel(state,mira),/data-npc="mira" data-action="commission" data-item="0\/peace\/2"/)
+  assert.doesNotMatch(reputationPanel(state,tilda),/0\/peace\/2/)
+  send('commission','0/gather/0')
+  collect(g,p,p.quests[0])
+  assert.doesNotMatch(reputationPanel(state),/data-action="turnIn"/)
+  assert.equal(reputationPanel(state,tilda),'')
+  assert.match(reputationPanel(state,mira),/data-npc="mira" data-action="turnIn"/)
+})
+
+test('Alle Angebote in allen zehn Orten gehören erreichbaren Bewohnern, beide Wege derselben Geschichte derselben Person',()=>{
+  const {g,p}=setup()
+  for (const town of regions) {
+    p.localFame={[town.name]:1500}
+    const giver=role=>contact({region:town.name,role})
+    for(const choice of localChoices(p,town.name)) {
+      const n=giver(choice.role)
+      assert.ok(g.quests.people.some(o=>o.id===n.id))
+      assert.equal(homeRegion(n),town.name)
+    }
+    assert.equal(giver('patrol').id,giver('peace').id)
   }
 })

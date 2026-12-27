@@ -91,7 +91,15 @@
 #quest-column .qt-series { color: #e9c3ff; }
 #quest-column .ready { color: #b6ff92; }
 #quest-column #onboarding button { color: #8dffed; min-height: 40px; }
-#quest-column .qt-task { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#quest-column .qt-task {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  padding-block: 3px;
+  font-variant-numeric: tabular-nums;
+}
 #quest-column :is(.qt-nav,.start-route) {
   flex: none;
   max-width: 53%;
@@ -100,6 +108,7 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+#quest-column .qt-nav { white-space: normal; line-height: 1.2; }
 #quest-column .quest-line:hover { color: white; }
 #quest-column :is(.qt-title,.qt-toggle,.qt-story,.qt-more) { text-shadow: inherit; color: #ffe1a5; }
 #quest-column :is(.qt-story,.qt-more) { font-size: 12px; min-height: 26px; }

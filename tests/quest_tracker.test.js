@@ -72,7 +72,7 @@ test('collectTrackedQuests lists quests with title, direction and distance, prio
   // Hunt quest includes direction & distance to the hunt area.
   const huntItem = view.items.find((o) => o.key === 'q:q2')
   if (huntItem) {
-    assert.match(huntItem.detail, /Jagd 1\/3/)
+    assert.match(huntItem.detail, /Waldwolf besiegen · 1\/3/)
     assert.match(huntItem.nav, /↑.*120 m/)
   }
 
@@ -148,4 +148,88 @@ test('one-line tracker preserves the bearing separately and keeps full goals in 
     assert.ok(html.includes('class="qt-task">' + short + '</span>'))
     assert.ok(html.includes('class="qt-nav">↓ S · 10 m</span>'))
   }
+})
+
+import { journeys } from '../client/journeys.js'
+import { goodsTarget } from '../client/markers.js'
+import { setLanguage } from '../client/i18n.js'
+import { direction } from '../client/quests.js'
+
+function activeState() {
+  const me = { x: 0, z: 0, crown: { stage: chapters.length, ending: 0, gift: 'ring' }, quests: [], bag: {} }
+  return { me, entities: [], spent: [] }
+}
+// Only the visible text counts. A tooltip is unavailable on a touch screen.
+function quick(state) {
+  return renderTrackerHtml(collectTrackedQuests(state, 20)).replace(/<[^>]+>/g, ' ')
+}
+
+test('Regionale Schnellansicht führt von Jagd über Besuch und Ware bis zur Abgabe', () => {
+  const s = activeState()
+  const q = { id: 'regional', region: 'Lichtfurt', role: 'hunt', item: 'wood', count: 8, done: 5,
+    hunt: { name: 'Waldwolf', x: 80, z: 0, kills: 1, count: 3 },
+    visit: true, site: { title: 'Westmühle', x: -19, z: 19 } }
+  s.me.quests.push(q)
+  s.me.bag.wood = 2
+  assert.match(quick(s), /Waldwolf besiegen · 1\/3.*→ O · 80 m/)
+  q.hunt.kills = 3
+  assert.match(quick(s), /Westmühle besuchen.*↙ SW/)
+  q.visited = true
+  assert.match(quick(s), /Holz sammeln · 2\/8/)
+  q.done = s.me.bag.wood = 8
+  assert.match(quick(s), /Abgeben bei Alrik · Lichtfurt/)
+})
+
+test('Parallelaufträge verwenden eigene Warenziele und berücksichtigen fehlende Zutaten', () => {
+  const s = activeState()
+  s.me.quests = ['wood', 'ore', 'bread'].map(item => ({id:item, item, npc:'mira', count:2, done:0}))
+  const view = collectTrackedQuests(s)
+  for(const item of ['wood','ore']) {
+    const row = view.items.find(o => o.key === 'q:'+item)
+    const target = goodsTarget(item,s)
+    assert.ok(row.nav.includes(direction(s.me, target.point, false)))
+    assert.ok(row.nav.endsWith(target.title))
+  }
+  assert.match(quick(s), /Brot herstellen · 0\/2/)
+  assert.doesNotMatch(quick(s), /undefined|NaN/)
+})
+
+test('Aktive Nebenreihe folgt dem offenen Ziel statt dem ersten beliebigen Kartenpin', () => {
+  const s = activeState()
+  const j = {step:0,counts:[1,0]}
+  s.me.journeys = { [journeys[0].id]:j }
+  assert.match(quick(s), /Schwimmen · 1\/4 m/)
+  j.counts[0]=4
+  assert.match(quick(s), /Westmühle besuchen.*↙ SW/)
+  j.counts[1]=1
+  assert.match(quick(s), /Abgeben bei Mira/)
+  j.step=2
+  j.counts=[0]
+  assert.match(quick(s), /Auftrag abgeben bei Nele/)
+})
+
+test('Beide Hauptgeschichten zeigen Jagdfortschritt neben der Richtung', () => {
+  const s = activeState()
+  s.me.crown = {stage: chapters.findIndex(c => c.hunt?.type==='wolf'), kills:1}
+  s.voyage = {task:'Tor sichern',progress:'2 / 4',point:{x:0,z:-14},turn:1}
+  assert.match(quick(s), /Waldwolf besiegen · 1 \/ 3/)
+  assert.match(quick(s), /2 \/ 4 · Tor sichern.*↑ N · 14 m/)
+  for(const [stage,c] of chapters.entries()){
+    for(const trail of [0,1]){
+      s.me.crown={stage,trail}
+      assert.doesNotMatch(quick(s), /undefined|NaN/, c.title)
+    }
+  }
+})
+
+test('Aufgabe und Zähler sind in allen vier Sprachen direkt lesbar', () => {
+  const s = activeState()
+  s.me.quests=[{id:'a',npc:'mira',item:'wood',count:3,done:1}]
+  s.me.bag.wood=1
+  try {
+    for(const [lang, text] of Object.entries({de:'Holz sammeln · 1/3',en:'Gather 1/3 Wood',fr:'Récolter 1/3 Bois',es:'Recoger 1/3 Madera'})){
+      setLanguage(lang)
+      assert.ok(quick(s).includes(text), quick(s))
+    }
+  } finally {setLanguage('de')}
 })

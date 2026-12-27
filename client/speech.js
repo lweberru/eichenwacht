@@ -5,6 +5,8 @@ import { language, t } from './i18n.js'
 // Alternate positions in the current language's voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
 const profiles = {
+  silja: [30, 1.05, 0.99], levin: [31, 0.91, 0.94], yrsa: [32, 1.03, 1.01],
+  samir: [33, 0.93, 1.05], ivar: [34, 0.83, 0.93],
   adelheid: [22, 1.01, 0.94],
   torben: [23, 0.8, 0.97],
   jette: [24, 1.14, 1.06],

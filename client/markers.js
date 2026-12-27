@@ -40,6 +40,19 @@ function source(item, s) {
   if (point) last[item] = { x: p.x, z: p.z, point }
   return point
 }
+// The HUD and the map must resolve the same ingredient for this particular task.
+// A shared map pin can represent several orders and has no quest identity.
+export function goodsTarget(item, s) {
+  const recipe = recipes[item]
+  if (recipe) {
+    item = Object.keys(recipe.cost).find((k) => (s.me.bag[k] || 0) < recipe.cost[k])
+    if (!item) {
+      if (recipe.skill === 'cooking' && s.fires?.length) return { point: s.fires[0], title: 'Lagerfeuer' }
+      return
+    }
+  }
+  return { point: source(item, s), title: names[item] || 'Wasser' }
+}
 export function questPins(s) {
   const p = s.me,
     points = []
@@ -57,18 +70,11 @@ export function questPins(s) {
     return points
   }
   function goods(item, key) {
-    const recipe = recipes[item]
-    if (recipe) {
-      item = Object.keys(recipe.cost).find((k) => (p.bag[k] || 0) < recipe.cost[k])
-      if (!item) {
-        if (recipe.skill === 'cooking') add(s.fires?.[0], key, 'Lagerfeuer')
-        return
-      }
-    }
-    add(source(item, s), key, names[item] || 'Wasser')
+    const target = goodsTarget(item, s)
+    if (target) add(target.point, key, target.title)
   }
   for (const q of p.quests || []) {
-    const n = contact(q) || getNpc(q.npc)
+    const n = contact(q, s.entities) || getNpc(q.npc)
     if (readyForReward(q, p.bag)) {
       add(n, 'return', n.name)
       continue

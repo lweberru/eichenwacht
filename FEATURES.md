@@ -1,5 +1,11 @@
 # Eichenwacht · Funktionsstand
 
+## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · in Prüfung
+
+- [x] 16 Auftraggeber in zehn Orten. Silja, Levin, Yrsa, Samir und Ivar haben eigene Kleidung, Dialoge und Stimmenprofile. Auch Ortsaufträge und Ortsgeschichten nimmt man direkt bei der jeweiligen Person an und gibt sie dort ab.
+- [x] Direkt im Spiel stehen Handlung, Ziel und Fortschritt neben der Richtung. Die Zeile bleibt rahmenlos und lange Ziele dürfen umbrechen. Bei mehreren Aufträgen gehört der Pfeil zur angezeigten Aufgabe.
+- [ ] Abschlusstests und Live-Prüfung.
+
 ## Spieleverzeichnisse · 1.3.91 und MCP 1.9.0 · 27. Dezember 2026 · live
 
 Adminbereich Statistik → Besucher → Spieleverzeichnisse zeigt für browsergames.top, Browsergame Index und BrowserMMORPG die Aufrufe von Start- und Spielseite, neue Konten und Welteintritte heute oder über 7 bzw. 30 Tage. Keine personenbezogenen Berichte. Alle 1592 Tests bestanden. Chromium mit lokaler Testfigur bis zum Welteintritt und Auswertung in vier Sprachen geprüft. MCP 1.9.0 liefert die vier Tagessummen je Portal in `homepage_statistik` unter `daily[].values.directories` für freigeschaltete Leser. Beide MCP-Tests und Live-Abruf erfolgreich. Vor dem 27.12.2026 keine Erhebung, erster Tag unvollständig.

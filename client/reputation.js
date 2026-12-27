@@ -1,7 +1,7 @@
 import { localStories } from './localStories.js'
 import { settlements, ports, sights, signs } from './provinces.js'
 import { town, recipes, price, dist, landmarks } from './world.js'
-import { supplies } from './quests.js'
+import { patrons, supplies } from './quests.js'
 import { weapons } from './skillCatalog.js'
 import { depthAt } from './depths.js'
 
@@ -19,7 +19,22 @@ export function shopPrice(p, shop, price) {
       : (shop.harbor !== undefined || shop.kind === 'port' ? ports : settlements)[shop.station]?.name
   return price - Math.floor((price * discount(p, city)) / 100)
 }
-export const contact = (q) => (q.region ? regions.find((o) => o.name === q.region) : null)
+// Keep the regional slot separate from each resident's personal order.
+// Persist the giver on new jobs. Older saves resolve by city and role.
+const assignments = {
+  Lichtfurt: { hunt: 'alrik', scout: 'tilda' },
+  Frostwacht: { craft: 'arvo', peace: 'arvo', patrol: 'arvo' },
+  Dornhafen: { gather: 'senn', scout: 'senn' },
+  Goldhain: { gather: 'lene', scout: 'lene', peace: 'lene', patrol: 'lene' },
+  Falkenfels: { hunt: 'kuno', scout: 'kuno' },
+}
+export const contactRange = 2.6
+export function contact(q, people) {
+  if (!q?.region) return
+  const id = q.giver || assignments[q.region]?.[q.role]
+  const person = patrons.find(n => n.city === q.region && (!id || id === n.id))
+  return people?.find(n => n.id === person?.id) || person
+}
 export const activeLimit = 5
 export const day = (now) => Math.floor(now / 86400000)
 export const heroCount = (p, now) => (p.heroDay === day(now) ? p.heroCount || 0 : 0)

@@ -21,6 +21,7 @@ import { lore } from './lore.js'
 
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
 const roles = {
+  silja: 18, levin: 24, yrsa: 30, samir: 33, ivar: 38,
   adelheid: 1, torben: 2, jette: 3, eckart: 4, ragna: 9, wilm: 11, selma: 15,
   aldren: 7, tharion: 21,
   siva: 19,
@@ -371,7 +372,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
             : roles[id]
       pending++
       try {
-        const female = [1,3,9,15,19,28,10,26,40,12,36,17,5,27,14,31,16].includes(speaker)
+        const female = [1,3,9,15,19,28,10,26,40,12,36,17,5,27,14,31,16,18,30].includes(speaker)
         const slot = lang === 'fr' ? (frenchSpeakers[speaker] ?? speaker % 125)
           : lang === 'es' ? Number(speaker >= 50 ? speaker % 2 : female)
           : lang === 'en' ? (englishSpeakers[speaker] ?? speaker + 50) : speaker

@@ -77,3 +77,22 @@ Der Vergleich aller 220 Angebote zeigte für eine einfache Jagd ab Nordlicht 110
 - [x] Isolierte Prüfungen für zehn Orte, beide Wege, Erreichbarkeit am Ziel, Rückkehr, Speicherung und KI-Wahl.
 - [x] Anonyme Summen nach Ort, Stufe, Tätigkeit und Spieler/KI. Lokal mit `node tools/ortsauftraege.mjs PFAD_ZUR_SICHERUNG` prüfen. Zeiten von Annahme bis Abgabe enthalten Pausen. Abgaben nach über einer Stunde zählen als Abschluss und bleiben aus Zeit und Gold pro Minute heraus. Der Warenwert wird abgezogen. Es werden keine Namen, Texte oder individuellen Verläufe in die Statistik aufgenommen.
 - [ ] Echte iPad-Runde und Auswertung bei genügend natürlichen Abschlüssen. Zielkorridore mit Ergebnissen vergleichen. Sehr kurze Aufträge auf Bündelung, lange auf Wege und Abbrüche prüfen. Keine automatische Preisänderung.
+
+### Persönliche Vergabe ab 1.3.92
+
+- [x] **J → Ortsruf** dient als Wegweiser. Jede Annahme und Abgabe findet bei der genannten Person statt. Die frühere ortsweite Übergabe aus N02 ist damit abgelöst. Die Person muss im selben Ort im Freien und höchstens 2,6 m entfernt sein. Abbrechen bleibt im Buch möglich.
+- [x] Bestehende Zusagen behalten Ziele, Belohnung und Fortschritt. Der Server leitet für sie den Kontakt aus Ort und Rolle ab. Neue Zusagen speichern die Kennung. Beide Wege jeder Ortsgeschichte gehören derselben Person.
+- [x] Die Schnellansicht nennt Handlung und Ziel, zeigt den Fortschritt und führt zur Rückgabe. Auch KI-Figuren suchen die Person auf. Eine Übergabe zählt für eine passende Nebenreihe bei diesem Bewohner.
+
+| Ort | Versorgung und Handwerk | Jagd und Erkundung | Geschichte |
+| --- | --- | --- | --- |
+| Lichtfurt | Mira | Alrik und Tilda | Mira |
+| Frostwacht | Jorik und Arvo | Jorik | Arvo |
+| Dornhafen | Senn und Nele | Nele und Senn | Nele |
+| Goldhain | Lene und Ida | Ida und Lene | Lene |
+| Falkenfels | Brann | Kuno | Brann |
+| Weidenbrück | Silja | Silja | Silja |
+| Hochquell | Levin | Levin | Levin |
+| Eisbucht | Yrsa | Yrsa | Yrsa |
+| Südkap | Samir | Samir | Samir |
+| Nordlicht | Ivar | Ivar | Ivar |

@@ -991,8 +991,8 @@ Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein dire
 | Dornhafen | Nele · Leuchtfeuerhüterin, Senn · Fährmann | Tamo · Schiffsausrüster |
 | Goldhain | Ida · Kräuterkundige, Lene · Papiermacherin | Pera · Gewürzhändlerin |
 | Falkenfels | Brann · Schlosser, Kuno · Bote | Vale · Pfandleiher |
-| Weidenbrück | – | Ilka · Holzhändlerin |
-| Hochquell | – | Bent · Salzhändler |
+| Weidenbrück | Silja · Brückenbauerin | Ilka · Holzhändlerin |
+| Hochquell | Levin · Quellhüter | Bent · Salzhändler |
 
 Im Kronensaal von Schloss Abendrot im Nordwesten von Goldhain findest du König Aldren (König von Eichenwacht), Siva (Hofarchivarin), Ruen (Hauptmann der Wache). **E** öffnet das Kapitel und den Zugang zum freien Gespräch.
 
@@ -1146,16 +1146,21 @@ Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag
 | Lene · Papiermacherin | Goldhain | 2 × Sternkraut, 4 × Holz, 1 × Brot | Sonnenuhr der Steppe |
 | Alrik · Zaubermeister | Lichtfurt | 2 × Sternkraut, 1 × Heiltrank, 1 × Brot | Schrein der alten Eiche |
 | Kuno · Bote | Falkenfels | 1 × Brot, 2 × Forelle, 2 × Dietrich | Klippenmonolith |
+| Silja · Brückenbauerin | Weidenbrück | 4 × Holz, 2 × Sternkraut, 1 × Brot | Die singende Esche |
+| Levin · Quellhüter | Hochquell | 2 × Sternkraut, 1 × Heiltrank, 4 × Holz | Bärenpfad |
+| Yrsa · Netzflickerin | Eisbucht | 2 × Forelle, 2 × Dietrich, 4 × Holz | Klippenmonolith |
+| Samir · Hafenapotheker | Südkap | 1 × Heiltrank, 2 × Sternkraut, 2 × Forelle | Südwacht |
+| Ivar · Feuerwart | Nordlicht | 4 × Holz, 3 × Eisenerz, 2 × Forelle | Walknochen |
 
 Eine Lieferung kann auch eine Jagd oder einen Ortsbesuch umfassen. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold mit Verband. Ein Besuch gibt stattdessen 20 Gold über Warenwert, einen Wegzuschlag ab 40 m und eine Reiserune. Eine Jagd gibt 12 Gold über Warenwert plus 16 je Ziel und zwei Verbände.
 
 ### Ortsruf und regionale Aufträge
 
-Unter **J → Ortsruf** kannst du zusätzlich im Freien einen regionalen Auftrag annehmen und dort im selben Ort wieder abgeben. Sammeln, Herstellung, Jagd und ab 100 Ruf Erkundung. Bei mehrteiligen Reisen wechselt die Markierung nach jedem besuchten Ziel. Bis zu fünf Einzelaufträge einschließlich eines regionalen Auftrags dürfen gleichzeitig laufen. Für dieselbe Aufgabe gelten 30 Minuten Pause nach Abschluss. Es gibt keine Tagesgrenze für die Zahl der Aufträge.
+Unter **J → Ortsruf** findest du die Angebote deines Ortes. Sprich zum Annehmen und Abgeben mit der angegebenen Person in höchstens 2,6 m Entfernung. In ihrer Nähe kannst du sie auch über ihren Namen im Ortsangebot ansprechen. Die Schnellansicht führt dich von Ziel zu Ziel und zur Übergabe zurück. In Lichtfurt etwa vertraut dir Mira die Geschichte der Westmühle an. Sammeln, Herstellung, Jagd und ab 100 Ruf Erkundung. Bei mehrteiligen Reisen wechselt die Markierung nach jedem besuchten Ziel. Bis zu fünf Einzelaufträge einschließlich eines regionalen Auftrags dürfen gleichzeitig laufen. Für dieselbe Aufgabe gelten 30 Minuten Pause nach Abschluss. Es gibt keine Tagesgrenze für die Zahl der Aufträge.
 
 Je Ort gelten fünf Rufstufen bei 0, 100, 300, 750 und 1500. Ab 300 erhältst du fünf Prozent Einkaufsrabatt beim örtlichen Händler, abgerundet auf ganze Goldstücke. Die Auftragsstufen erfordern 0, 25, 50, 75 oder 90 in der zugehörigen Fertigkeit. Meisterhaft erfordert zusätzlich 750 Ruf, Heroisch 1500. Nach den ersten drei heroischen Abschlüssen am UTC-Tag gilt bis zum Tageswechsel die Meisterbelohnung. Häufige leichte Wiederholungen geben weniger Karma. [Zahlen und Chancen](docs/NEBENQUESTS.md).
 
-Ab 750 Ruf kannst du unter **J → Ortsruf → Ortsgeschichte** je Ort einmal zwischen Versorgung und Jagd wählen. Besuche die beiden markierten Stationen und gib die Aufgabe im Ausgangsort ab. Ein Abbruch lässt beide Wege offen. Dein Andenken erscheint im Buch, bei 1500 Ruf auch ein Ehrensiegel. Bei Handwerksaufträgen kannst du für schnelle Abgabe mehr Gold erhalten, bei Erkundungen für das Erreichen aller Ziele im Verborgenen. Der Bonus reicht bis zur Goldobergrenze der Stufe. Die Eilfrist läuft auch bei Abmeldung weiter. Du kannst den Auftrag danach regulär abgeben.
+Ab 750 Ruf zeigt **J → Ortsruf → Ortsgeschichte** die Geschichte des Ortes. Wähle im Gespräch einmalig zwischen Versorgung und Jagd. Besuche die beiden markierten Stationen und kehre zur selben Person zurück. Ein Abbruch lässt beide Wege offen. Dein Andenken erscheint im Buch, bei 1500 Ruf auch ein Ehrensiegel. Bei Handwerksaufträgen kannst du für schnelle Abgabe mehr Gold erhalten, bei Erkundungen für das Erreichen aller Ziele im Verborgenen. Der Bonus reicht bis zur Goldobergrenze der Stufe. Die Eilfrist läuft auch bei Abmeldung weiter. Du kannst den Auftrag danach regulär abgeben.
 
 Bei Auftragsreihen zeigt **Zurück zu …** nach erfüllten Zielen die Kontaktperson an. Geh bis auf 2,6 m heran und wähle im Gespräch oder unter **J → Auftragsreihen** einen Weg oder schließe das Kapitel ab. Bei der Übergabe gibst du die geforderte Menge aus deinem Rucksack ab.
 

@@ -1,4 +1,4 @@
-import { settlements } from '../client/provinces.js'
+import { settlements, ports } from '../client/provinces.js'
 import { palace } from '../client/crown.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -39,7 +39,7 @@ test('Each town has at least two walking contacts and a reachable merchant with 
     prompts.push(messages)
     return 'Guten Tag.'
   })
-  assert.equal(residents.length, 28)
+  assert.equal(residents.length, 33)
   assert.deepEqual(Object.keys(lore).sort(), residents.map((r) => r.id).sort())
   for (const k of ['past', 'bond', 'aim', 'voice', 'everyday', 'question', 'greeting'])
     assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, residents.length)
@@ -58,7 +58,7 @@ test('Each town has at least two walking contacts and a reachable merchant with 
       assert.ok(
         dist(
           p,
-          settlements.find((t) => t.name === n.city),
+          [...settlements,...ports].find((t) => t.name === n.city),
         ) < 15,
       )
       assert.ok(clear(p, nearby(p)), n.name)

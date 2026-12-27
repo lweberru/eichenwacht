@@ -14,6 +14,11 @@ function costume(gender, race, skin, hair, outfit, color, hat, cloth, accessorie
   }
 }
 export const residents3D = {
+  silja: costume(1, 0, 1, 3, 1, 2, 'wrap', 0x597c58),
+  levin: costume(0, 1, 0, 3, 3, 3, 'band', 0x43888e, 'amulet'),
+  yrsa: costume(1, 2, 0, 1, 4, 1, 'cap', 0x51789a),
+  samir: costume(0, 0, 3, 4, 3, 4, 'wrap', 0xc27b43, 'amulet1'),
+  ivar: costume(0, 2, 1, 1, 1, 0, 'cap', 0x974736),
   mira: costume(1, 0, 0, 0, 0, 2, 'wrap', 0xe7be87),
   jorik: costume(0, 0, 1, 0, 1, 0, '', 0, 'helm1', 'blade', 1),
   nele: costume(1, 0, 3, 1, 4, 3, 'wrap', 0x34628b, 'amulet2'),

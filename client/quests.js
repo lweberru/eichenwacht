@@ -1,6 +1,6 @@
 import { species } from './depths.js'
 import { marketWalk } from './streets.js'
-import { settlements } from './provinces.js'
+import { settlements, ports, sights } from './provinces.js'
 import { mayors } from './council.js'
 import { court } from './crown.js'
 import { colors, markets, towns, landmarks, names, recipes, dist } from './world.js'
@@ -34,6 +34,19 @@ export const patrons = [
     site: landmarks.find((o) => o.title === place),
   }
 })
+
+// The outer settlements have their own residents. Their short walks are
+// relative to the village or harbour, just off the through road.
+for (const [town, id, name, job, place, items, dx, dz, color] of [
+  [settlements[5], 'silja', 'Silja', 'Brückenbauerin', 'Die singende Esche', ['wood','herb','bread'], -5, 4, 2],
+  [settlements[6], 'levin', 'Levin', 'Quellhüter', 'Bärenpfad', ['herb','potion','wood'], -3, 6, 3],
+  [ports[1], 'yrsa', 'Yrsa', 'Netzflickerin', 'Klippenmonolith', ['fish','lockpick','wood'], -5, 4, 1],
+  [ports[2], 'samir', 'Samir', 'Hafenapotheker', 'Südwacht', ['potion','herb','fish'], -5, 4, 4],
+  [ports[3], 'ivar', 'Ivar', 'Feuerwart', 'Walknochen', ['wood','ore','fish'], -5, 4, 0],
+]) {
+  patrons.push({ id, name, job, city: town.name, items, color, x: town.x + dx, z: town.z + dz,
+    walkRadius: 0.8, site: [...landmarks, ...sights].find(o => o.title === place) })
+}
 
 export const traders = [
   ['hanne', 'Hanne', 'Kornhändlerin'],

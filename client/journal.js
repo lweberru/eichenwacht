@@ -1,4 +1,5 @@
 import { language as uiLanguage } from './i18n.js'
+import { reputationPanel } from './regionalJournal.js'
 import { questHint } from './finds.js'
 import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
@@ -269,6 +270,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
       (n.id === 'alrik'
         ? '<button class="meet" data-go="magic">Zauber lernen · Schriftrollen lesen</button>'
         : '') +
+      reputationPanel(s, n) +
       chain +
       (chain ? '<h3>Einzelauftrag</h3>' : '') +
       detail(n, q || dialog.quest, !!q) +

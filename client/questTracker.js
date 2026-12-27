@@ -1,12 +1,13 @@
 import { regionalTitle } from './regionalJournal.js'
 import { contact } from './reputation.js'
 import { dist, names, recipes } from './world.js'
-import { depthAt } from './depths.js'
+import { language, t } from './i18n.js'
+import { depthAt, species } from './depths.js'
 import { patrons, direction, readyForReward } from './quests.js'
-import { journeys, chapter, delivered, waypoints } from './journeys.js'
+import { journeys, chapter, delivered } from './journeys.js'
 import { chapterFor, objective } from './questTargets.js'
 import { localOrders } from './council.js'
-import { questPins } from './markers.js'
+import { goodsTarget } from './markers.js'
 
 export const TRACKER_LIMIT = 4
 
@@ -40,12 +41,98 @@ function navLine(p, point, label = '') {
   return arrow + ' ' + dir + (label ? ' · ' + label : '')
 }
 
+const words = {
+  de: {
+    gather: 'sammeln', craft: 'herstellen', hunt: 'besiegen', visit: 'besuchen', swim: 'Schwimmen',
+    hand: 'Abgeben bei', order: 'Auftrag abgeben bei', free: 'befreien',
+    talk: 'sprechen', inspect: 'untersuchen', seals: 'Siegel aktivieren', near: 'In der Nähe',
+    enemies: 'Gegner besiegen', coach: 'Post in Lichtfurt', bring: 'mitbringen',
+  },
+  en: {
+    gather: 'Gather', craft: 'Craft', hunt: 'Hunt', visit: 'Visit', swim: 'Swim',
+    hand: 'Turn in to', order: 'Turn in an order to', free: 'Rescue',
+    talk: 'Talk to', inspect: 'Inspect', seals: 'Activate seals', near: 'Nearby',
+    enemies: 'Defeat enemies', coach: 'Lichtfurt coach', bring: 'Bring',
+  },
+  fr: {
+    gather: 'Récolter', craft: 'Fabriquer', hunt: 'Chasser', visit: 'Visiter', swim: 'Nager',
+    hand: 'Remettre à', order: 'Rendre une quête à', free: 'Libérer',
+    talk: 'Parler à', inspect: 'Examiner', seals: 'Activer les sceaux', near: 'À proximité',
+    enemies: 'Vaincre les ennemis', coach: 'Relais de Lichtfurt', bring: 'Apporter',
+  },
+  es: {
+    gather: 'Recoger', craft: 'Fabricar', hunt: 'Cazar', visit: 'Visitar', swim: 'Nadar',
+    hand: 'Entregar a', order: 'Entregar un encargo a', free: 'Rescatar a',
+    talk: 'Hablar con', inspect: 'Examinar', seals: 'Activar sellos', near: 'Cerca',
+    enemies: 'Derrotar enemigos', coach: 'Posta de Lichtfurt', bring: 'Llevar',
+  },
+}
+
+function line(action, target, progress) {
+  const w = words[language()]
+  if (action === w.swim) return action + ' · ' + progress + ' m'
+  if (language() === 'de') {
+    if (action === w.talk) return 'Mit ' + target + ' sprechen'
+    if ([w.gather, w.craft, w.hunt, w.visit, w.inspect, w.free, w.bring].includes(action)) {
+      return (target ? target + ' ' : '') + action + (progress ? ' · ' + progress : '')
+    }
+  }
+  return [action, progress, target].filter(Boolean).join(' ')
+}
+
+function goodsStep(state, item, have, count) {
+  const w = words[language()]
+  const source = goodsTarget(item, state)
+  const name = names[item] || item
+  const label = source?.title
+  const task = line(recipes[item] ? w.craft : w.gather, t(name), have + '/' + count)
+  const detail = label && label !== name ? task + ' → ' + t(label) : task
+  return { point: source?.point, label, detail }
+}
+
+function seriesStep(state, g, done, at) {
+  const p = state.me
+  const w = words[language()]
+  if (g.type === 'goods') return goodsStep(state, g.item, Math.min(done, p.bag[g.item] || 0), g.count)
+  if (g.type === 'swim') {
+    return { point: goodsTarget('swim', state)?.point, detail: line(w.swim, null, Math.floor(done) + '/' + g.count) }
+  }
+  if (g.type === 'order') {
+    const npc = at(getNpc(g.npc))
+    return { point: npc, label: npc.name, detail: line(w.order, npc.name) }
+  }
+  const floor = depthAt(g.point)
+  const point = floor && !depthAt(p) ? floor.gate : g.point
+  return { point, label: g.point.title, detail: line(w.visit, t(g.point.title)) }
+}
+
+function crownStep(c, goal, p) {
+  const w = words[language()]
+  const cost = Object.entries(c.cost || {}).map(([item, count]) =>
+    line(w.bring, t(names[item]), Math.min(count, p.bag?.[item] || 0) + '/' + count))
+  let action
+  if (c.hunt) action = line(w.hunt, t(species[c.hunt.type].name), goal.progress)
+  else if (c.crypt || c.floor) {
+    const parts = []
+    if (goal.progress) parts.push(line(w.enemies, goal.progress))
+    if (goal.tip !== 'Alle Siegel aktiv') parts.push(w.seals)
+    if (goal.point) parts.push(t(goal.label))
+    action = parts.join(' · ')
+  } else if (c.person || c.who) {
+    const destination = goal.label === 'Freifahrt · Post Lichtfurt' ? w.coach : t(goal.point && goal.label)
+    action = goal.place && goal.point === goal.place
+      ? line(w.talk, t(goal.place.name))
+      : line(w.visit, destination || t(goal.place?.name))
+  } else action = line(c.venue ? w.visit : w.inspect, t(goal.place?.title || goal.label))
+  return [action, ...cost].filter(Boolean).join(' · ')
+}
+
 // Compute all active individual quests and journey chapters with live status, readiness,
 // target navigation (direction + distance) and priority sorting (completed/ready orders first).
 export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   const p = state?.me
   if (!p || state.guided) return { items: [], total: 0, readyCount: 0, readyList: [] }
-  const pins = questPins(state)
+  const w = words[language()]
   const at = (n) => state.entities?.find((o) => o.id === n?.id) || n
   const all = []
   const floor = depthAt(p)
@@ -53,7 +140,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     const cell = floor.rescue
     all.push({
       key: 'rescue:' + floor.x, kind: 'order', title: 'Rettungsauftrag · ' + cell.person,
-      ready: false, npcName: cell.person, detail: 'Befreien',
+      ready: false, npcName: cell.person, detail: line(w.free, cell.person),
       nav: navLine(p, cell, floor.hall), distance: Math.round(dist(p, cell)),
     })
   }
@@ -63,26 +150,26 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     const npcPos = npc ? at(npc) : null
     const ready = readyForReward(q, p.bag)
     let point = npcPos
-    let targetLabel = npc ? npc.name : ''
+    let targetLabel = npc?.name || ''
     let detail = ''
 
     if (ready) {
-      detail = 'Abgeben bei ' + (npc?.name || 'Auftraggeber')
+      detail = line(w.hand, npc?.name || t('Auftraggeber')) + (q.region ? ' · ' + q.region : '')
     } else if (q.hunt && q.hunt.kills < q.hunt.count) {
       point = q.hunt
       targetLabel = q.hunt.name
-      detail = `Jagd ${q.hunt.kills}/${q.hunt.count}`
+      detail = line(w.hunt, t(q.hunt.name), q.hunt.kills + '/' + q.hunt.count)
     } else if (q.visit && !q.visited) {
       const site = q.site || npc?.site
       point = site
       targetLabel = site?.title || 'Zielort'
-      detail = 'Ort besuchen'
+      detail = line(w.visit, t(targetLabel))
     } else {
       const have = Math.min(q.count, Math.min(q.done || 0, p.bag?.[q.item] || 0))
-      const pin = pins.find((o) => o.key === 'order')
-      point = pin || npcPos
-      targetLabel = names[q.item] || q.item
-      detail = `${recipes[q.item] ? 'Herstellen' : 'Sammeln'} ${have}/${q.count} ${names[q.item] || q.item}`
+      const goal = goodsStep(state, q.item, have, q.count)
+      point = goal.point
+      targetLabel = goal.label
+      detail = goal.detail
     }
 
     all.push({
@@ -92,13 +179,16 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
       ready,
       npcName: npc?.name || '',
       detail,
-      nav: navLine(p, point, ready ? npc?.name || '' : targetLabel),
+      nav: point ? navLine(p, point, targetLabel) : '',
       distance: point ? Math.round(dist(p, point)) : Infinity,
     })
   }
 
-  for (const {mayor, task, index, point, detail, ready} of localOrders(p)) {
-    const inside = point.id === p.room?.venue
+  for (const { mayor, task, index, point, stop, ready } of localOrders(p)) {
+    const inside = p.room && p.room.venue === mayor.hall.id
+    const supply = !stop && !ready ? goodsStep(state, task.item, p.bag[task.item] || 0, task.count) : null
+    const target = supply ? supply.point : point
+    const detail = supply ? supply.detail : ready ? line(w.hand, mayor.name) : line(w.visit, t(stop.title))
     all.push({
       key: 'city:' + mayor.station + ':' + index,
       kind: 'order',
@@ -106,8 +196,8 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
       ready,
       npcName: mayor.name,
       detail,
-      nav: inside ? 'Am Ratstisch' : navLine(p, point, mayor.city),
-      distance: inside ? 0 : Math.round(dist(p, point)),
+      nav: ready && inside ? 'Am Ratstisch' : target ? navLine(p, target, supply?.label || stop?.title || mayor.city) : '',
+      distance: ready && inside ? 0 : target ? Math.round(dist(p, target)) : Infinity,
     })
   }
   for (const series of journeys) {
@@ -118,23 +208,11 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     const ready = delivered(ch, j, p.bag)
     const npc = getNpc(ch.npc)
     const npcPos = npc ? at(npc) : null
-    let point = npcPos
-    let targetLabel = npc?.name || ''
-    let detail = ''
-
-    if (ready) {
-      detail = 'Kapitel abgeben bei ' + (npc?.name || '')
-    } else {
-      const openIdx = ch.goals.findIndex(
-        (v, i) => j.counts[i] < v.count || (v.type === 'goods' && (p.bag?.[v.item] || 0) < v.count)
-      )
-      const g = ch.goals[openIdx >= 0 ? openIdx : 0]
-      const done = j.counts[openIdx >= 0 ? openIdx : 0] || 0
-      const wps = waypoints(p)
-      point = wps[0] || pins.find((o) => o.key === 'series') || npcPos
-      targetLabel = point?.title || point?.name || ''
-      detail = g ? `${done}/${g.count}` : 'Unterwegs'
-    }
+    const index = ch.goals.findIndex((g, i) =>
+      j.counts[i] < g.count || (g.type === 'goods' && (p.bag[g.item] || 0) < g.count))
+    const { point, label, detail } = ready
+      ? { point: npcPos, label: npc?.name, detail: line(w.hand, npc?.name) }
+      : seriesStep(state, ch.goals[index], j.counts[index] || 0, at)
 
     all.push({
       key: 'j:' + series.id + ':' + j.step,
@@ -143,7 +221,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
       ready,
       npcName: npc?.name || '',
       detail,
-      nav: navLine(p, point, ready ? npc?.name || '' : targetLabel),
+      nav: point ? navLine(p, point, label) : '',
       distance: point ? Math.round(dist(p, point)) : Infinity,
     })
   }
@@ -152,6 +230,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   const readyList = all.filter((o) => o.ready)
   // A chapter can be ready to read without a reward. Keep it out of the
   // completed-order banner and reserve a slot even if all other orders are ready.
+  const mainChapter = chapterFor(p)
   const track = (page, number, start, detail, goal, action) => {
     const nav =
       action ||
@@ -160,6 +239,8 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
         .join(' · ')
     all.unshift({
       key: page,
+      task: page === 'chronicle' && goal ? crownStep(mainChapter, goal, p) : undefined,
+      progress: goal?.progress,
       kind: 'main',
       page,
       title: (start ? 'Neu · ' : '') + 'Hauptgeschichte ' + number,
@@ -169,10 +250,9 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
       ready: false,
     })
   }
-  const chapter = chapterFor(p)
-  if (chapter) {
+  if (mainChapter) {
     const goal = objective(p, state.entities)
-    track('chronicle', 'I', !p.crown?.stage, chapter.title, goal, goal.ready ? 'Öffnen' : '')
+    track('chronicle', 'I', !p.crown?.stage, mainChapter.title, goal, goal.ready ? 'Öffnen' : '')
   } else if (Number.isInteger(p.crown?.ending) && !p.crown.gift) {
     track('chronicle', 'I', false, 'Die achte Glocke', null, 'Königsgabe wählen')
   }
@@ -231,12 +311,17 @@ export function renderTrackerHtml(view, collapsed = false) {
       const main = item.kind === 'main'
       const mark = item.ready ? '✓' : main ? '⚜ ' + (item.page === 'voyage' ? 'II' : 'I') : item.kind === 'series' ? '◆' : '!'
       const bearing = trackerBearing(item.nav)
-      const title = [item.title, item.detail, item.nav].filter(Boolean).join(' · ')
-      const task = main ? (shortGoals.get(item.detail) || item.detail) : item.title
-      html += '<li><button type="button" class="quest-line qt-' + item.kind + (item.ready ? ' ready' : '') +
+      const title = [t(item.title), main ? t(item.detail) : item.detail, t(item.nav)].filter(Boolean).join(' · ')
+      const task = item.task || (main
+        ? [item.progress, t(shortGoals.get(item.detail) || item.detail)].filter(Boolean).join(' · ')
+        : item.detail || t(item.title))
+      const route = bearing.endsWith(' In der Nähe')
+        ? bearing[0] + ' ' + words[language()].near
+        : t(bearing.match(/(?:Ins Freie|Im Dungeon|An der Oberfläche)$/)?.[0] || bearing)
+      html += '<li><button type="button" translate="no" class="quest-line qt-' + item.kind + (item.ready ? ' ready' : '') +
         '" data-go="' + (main ? item.page : 'quests') + '" title="' + escape(title).replaceAll('"', '&quot;') +
         '"><b>' + mark + '</b><span class="qt-task">' + escape(task) + '</span>' +
-        '<span class="qt-nav">' + escape(bearing) + '</span></button></li>'
+        '<span class="qt-nav">' + escape(route) + '</span></button></li>'
     }
     html += '</ul>'
     if (view.hiddenCount > 0) {
