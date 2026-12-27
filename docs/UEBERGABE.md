@@ -6,9 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Entwicklung auf feature/fr-es · 27. Dezember 2026
+## Vier Sprachen, Landschaft und Monster · 1.3.74
 
-Ausgangspunkt ist 1.3.72. [Sprachen](SPRACHEN.md), 56 neue Gesangsmischungen, Runenmeldungen ab Selten, [Hochland und Quellbäche](../client/springs.js) sowie Elementarhinweise gemeinsam prüfen und erst vollständig einspielen. Der Höhenaufschlag erfolgt nach der Verteilung der Rohstoffe. Die Bäche folgen dem Boden ohne Einfluss auf Schwimmen und Angeln. Die Monsteranzeige verwendet die bestehende Affinitätstabelle. Derzeit noch kein geänderter Live-Stand.
+[Prüfplan](SPRACHEN.md) und [Liedtexte](WIRTSHAUS-FR-ES.md). Rückmeldungen zu Übersetzungen, freien KI-Dialogen und Aussprache sammeln. Die 56 neuen Gesangsfassungen sind technisch geprüft. Die Filme behalten die bisherigen Tonspuren. Weltweite Fundmeldungen für Runen ab Selten und Ausrüstung ab Episch ohne Änderung der Beutechancen.
+
+[Hochland und Quellbäche](../client/springs.js) verändern die Höhe nach der Verteilung der Rohstoffe. Die Bäche folgen dem Boden ohne Einfluss auf Schwimmen und Angeln. Zum Testen bei Falkenfels X −255, Z 13 aufsuchen. Die Monsteranzeige übernimmt Schwächen und Widerstände aus der Kampftabelle. Neutrale Arten erhalten keine Zeile.
 
 ## Rückmeldungen · 1.3.73 und MCP 1.7.0
 
@@ -413,6 +415,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.74** aus [1ee87f6](https://github.com/lweberru/eichenwacht/commit/1ee87f6488619de6a49749807f1c8e904e8d8561) mit Build 9e374396a8d8… live. 1.536 Tests bestanden. HTTPS, WebSocket, Spielmodule, Stichproben der Gesangsdateien und beide neuen Sprachen im Browser geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Alle Konten, Figuren und Karten erhalten. Unterschiede bei Rucksack und Buch einer Figur sowie KI-Fertigkeiten, Rucksack und Ausrüstung. Abschließender OpenTofu-Plan ohne Änderungen. Zu 1.3.73 siehe den Abschnitt Rückmeldungen.
+
+## Vorherige Veröffentlichung 1.3.72
 
 Am **27. Dezember 2026** ging **1.3.72** aus [9d822d7](https://github.com/lweberru/eichenwacht/commit/9d822d7467855cac5a1e741eb988896e292c97de) mit Build `f5ef2226abd9…` live. 1.525 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Alle Konten und Karten erhalten, Änderungen nur bei KI-Fertigkeiten und KI-Inventaren. Film und Titelbild stimmen bytegenau mit Git überein. Teilabrufe, Wiedergabe und Sprung zu Sekunde 16 bei 1280 und 390 Pixel Breite live in Chromium geprüft. Die Teamrollen wurden mit simulierten Modellantworten getestet. Eine gesprochene Absprache mit dem Live-Modell steht noch aus.
 

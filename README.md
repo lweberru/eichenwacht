@@ -6,7 +6,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Im Entwicklungszweig** · Die Band singt in vier Sprachen. Du kannst im Wirtshaus eine andere Gesangssprache wünschen. Unter den Lebensbalken zeigen Monster ihre elementaren Schwächen und Widerstände. Runen ab Selten werden weltweit gemeldet. Zehn kleine Bäche führen aus dem Hochland zu den bestehenden Gewässern. Sie lassen sich zu Fuß überqueren.
+**Neu in 1.3.74** · Die Band singt in vier Sprachen. Du kannst im Wirtshaus eine andere Gesangssprache wünschen. Unter den Lebensbalken zeigen Monster ihre elementaren Schwächen und Widerstände. Runen ab Selten werden weltweit gemeldet. Zehn kleine Bäche führen aus dem Hochland zu den bestehenden Gewässern. Sie lassen sich zu Fuß überqueren.
 
 **Neu in 1.3.70** · Der Autoangriff unterstützt dich gegen bereits beteiligte Gegner. Wer selbst angreift, nutzt die volle Waffenreichweite und das volle Tempo.
 
@@ -220,7 +220,7 @@ Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeig
 
 In der [Videogalerie](https://eichenwacht.klue.de/#filme) wählst du über die Pfeile oder das Menü zwischen Spielszenen, Kurzfilmen und Trailern. Nur die Vorschaubilder wechseln automatisch. Sobald du einen Film auswählst oder startest, bleibt er stehen, bis du selbst weiterblätterst. Unter dem Player findest du Instagram und YouTube.
 
-Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Unter [Direkt aus dem Spiel](https://eichenwacht.klue.de/medien#spielvideos) findest du drei Spielszenen und weitere Kurzfilme zum Aufklappen. Dort kannst du jeden Film und sein Titelbild einzeln herunterladen. Die Dateien stehen auch auf GitHub unter [Presse](client/presse) und [Filme](client/filme).
+Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung. Die Filme behalten ihre bisherigen Tonspuren. Unter [Direkt aus dem Spiel](https://eichenwacht.klue.de/medien#spielvideos) findest du drei Spielszenen und weitere Kurzfilme zum Aufklappen. Dort kannst du jeden Film und sein Titelbild einzeln herunterladen. Die Dateien stehen auch auf GitHub unter [Presse](client/presse) und [Filme](client/filme).
 
 Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau aus Version 1.1.0 zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.
 

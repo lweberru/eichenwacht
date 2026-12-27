@@ -1,13 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-## Entwicklung am 27. Dezember 2026
+## Vier Sprachen, Hochland und Kampfhinweise · 1.3.74 live
 
 - [x] [Vier Spielsprachen](docs/SPRACHEN.md) mit öffentlichem Handbuch, Spracheingabe, KI-Gesprächen und getrennten Übersetzungen für gemischte Teams.
 - [x] Runenfunde ab Selten und Ausrüstung ab Episch erscheinen weltweit. Die Chancen auf Beute bleiben gleich. Monsternamen zeigen bekannte Schwächen und Widerstände unter der Lebensleiste.
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
-- [ ] Gemeinsamer Abschlusstest und Veröffentlichung.
+- [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
 
-**Version 1.3.73 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.74 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
@@ -1287,6 +1287,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.74** vom 27. Dezember 2026 ergänzt Französisch und Spanisch einschließlich 56 neuer Gesangsfassungen, zehn Quellbäche mit Wasserfällen, höher gelegene Orte, Elementarhinweise und weltweite Runenmeldungen ab Selten.
 
 - **1.3.38 bis 1.3.48** vom 26. Dezember 2026 erweitern die [KI-Abenteurer](docs/KI-SPIELER.md) um Charakterzüge, persönliche Beziehungen, Absprachen, Gruppenreisen, Berufe und eine Diagnose in der Verwaltung.
 
