@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Quellbäche · 1.3.78 in Prüfung
+## Quellbäche · 1.3.78 live
 
 client/springs.js erzeugt das Längsprofil und misst das Gefälle am fertigen Bodenraster. Die daraus geschätzte Geschwindigkeit bestimmt Breite und Laufzeit der Strömung. client/brooks.js führt zwei Teilflächen um die festen Steine. Textur und Schaum laufen auf der GPU. Die dekorativen Bäche bleiben begehbar. Tests in tests/highlands.test.js. Bei Falkenfels liegen ein Stein bei /tp -251 -1 und das Becken nahe /tp -255 16.
 
@@ -441,6 +441,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.78** aus [4d0df75](https://github.com/lweberru/eichenwacht/commit/4d0df756b9208e983300e5780d4a232430be4cd8) mit Build 78cea29df6dc… live. Alle 1.548 Tests bestanden. In einer temporären Spielwelt Anmelden, Figur anlegen und Eintritt in die 3D-Welt geprüft. In der Browserprobe Wasserfall, ruhigeres Becken und Umströmung am Stein bei Falkenfels angesehen. Nach Aktivierung Spielstart und Neuladen bis zum Passwortfeld in Chromium, HTTPS in vier Sprachen, Spielverbindung und die geänderten Clientdateien geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten und Erkundungskarten blieben erhalten. Ein KI-Inventar hatte sich verändert. Abschließender OpenTofu-Plan ohne Änderungen.
+
+## Vorherige Veröffentlichung 1.3.77
 
 Am **27. Dezember 2026** ging **1.3.77** aus [33b5d85](https://github.com/lweberru/eichenwacht/commit/33b5d859371ce087ea54edd3e7cec7a4372c3b38) mit Build aa5c46bfdbd1… live. 60 gezielte Grafik-, Sprach- und Geländetests bestanden. Nach Aktivierung Spielstart und Neuladen bis zum Passwortfeld in Chromium, HTTPS in vier Sprachen, Spielverbindung und die geänderten Clientdateien geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten und Erkundungskarten blieben erhalten. Abweichungen nur bei KI-Fertigkeiten und KI-Inventar. Abschließender OpenTofu-Plan ohne Änderungen.
 

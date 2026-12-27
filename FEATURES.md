@@ -1,9 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Quellbäche · 1.3.78 in Prüfung
+## Quellbäche · 1.3.78 live
 
 - [x] Zehn Bäche mit flacheren und steileren Abschnitten, engeren Stromschnellen und breiteren Becken. Das Gefälle bestimmt die Fließgeschwindigkeit.
 - [x] Die Wasserfläche teilt sich an einzelnen Steinen im Bach, mit Schaum an den Flanken und einer kurzen Spur stromabwärts. Kies und Ufersteine werden gemeinsam gezeichnet.
+- [x] 1.548 Tests bestanden, alle zehn Bachläufe und 56 Teilungen der Wasserfläche geprüft. Browserstart und Neuladen lokal und live bestätigt.
 
 ## Spielstart · 1.3.77
 
@@ -34,7 +35,7 @@
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
 
-**Version 1.3.77 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.78 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
