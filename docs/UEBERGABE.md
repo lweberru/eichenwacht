@@ -404,6 +404,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.72** aus [9d822d7](https://github.com/lweberru/eichenwacht/commit/9d822d7467855cac5a1e741eb988896e292c97de) mit Build `f5ef2226abd9…` live. 1.525 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Alle Konten und Karten erhalten, Änderungen nur bei KI-Fertigkeiten und KI-Inventaren. Film und Titelbild stimmen bytegenau mit Git überein. Teilabrufe, Wiedergabe und Sprung zu Sekunde 16 bei 1280 und 390 Pixel Breite live in Chromium geprüft. Die Teamrollen wurden mit simulierten Modellantworten getestet. Eine gesprochene Absprache mit dem Live-Modell steht noch aus.
+
+## Vorherige Veröffentlichung 1.3.71
+
 Am **27. Dezember 2026** ging **1.3.71** aus [10144cf](https://github.com/lweberru/eichenwacht/commit/10144cfd9180f1ed358a90d4dc9efd00636a9bc3) mit Build `e5b1aca89af2…` live. 1.521 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten blieben erhalten. Im Vergleich änderten sich nur Fertigkeiten, Inventar und Aufträge von KI-Figuren. In einer isolierten 20-Sekunden-Probe mit vier abwechselnden Angreifern und 40 gleich starken Treffern sank die Zahl der Zielwechsel beim Champion Frosttroll von 39 auf 0. Der Film „Vier gegen den Frosttroll“ zeigt weiter den früheren Stand.
 
 ## Vorherige Veröffentlichung 1.3.70

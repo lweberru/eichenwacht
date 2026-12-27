@@ -2,8 +2,9 @@
 
 **Version 1.3.72 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## KI-Teamrollen und Frosttroll · 1.3.72
+## KI-Teamrollen und Frosttroll · 1.3.72 live
 
+- [x] 1.525 Tests bestanden. Spielverbindung, Anleitung in beiden Sprachen und beide Sicherungen geprüft.
 - [x] Im Teamchat per Sprache und Text Rollen vorschlagen, selbst übernehmen und abfragen. Die KI kann ablehnen. Zusagen gelten bis zum Wechsel, Austritt oder Sitzungsende.
 - [x] KI-Fernkämpfer fächern sich hinter dem Nahkämpfer auf. Heilung und Verspotten berücksichtigen die abgesprochenen Rollen. Sonderangriffe beachten ihre Reichweite.
 - [x] „Vier gegen den Frosttroll“ mit vier KI-Figuren neu aufgenommen. 27 Sekunden ungeschnittener Kampf mit neuem Titelbild und synchronisiertem Spielton auf Start- und Presseseite.
