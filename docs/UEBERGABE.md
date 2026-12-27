@@ -394,6 +394,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.70** aus [13f0049](https://github.com/lweberru/eichenwacht/commit/13f0049ff32278adc55a07c10e321369cec39bd7) mit Build `597b53a26960…` live. 1.518 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Die geprüften Spielfelder und Karten waren identisch, alle Konten blieben erhalten. Die Zwischenstände 1.3.68 und 1.3.69 sind oben unter Videogalerie und Medien und Presse dokumentiert. Im isolierten Test auf Rang 75 mit konstanten Ressourcen über 30 Sekunden lag der Bogen bei 38 manuellen, 29 automatischen und 19 automatischen Angriffen in Bewegung. Beim Magier waren es 34, 25 und 18. Die Praxisprobe auf dem iPad steht noch aus.
+
+## Vorherige Veröffentlichung 1.3.67
+
 Am **27. Dezember 2026** ging **1.3.67** aus [ba49783](https://github.com/lweberru/eichenwacht/commit/ba49783ae97bfb508ca91a3e689cc8c30ad96384) mit Build `f7618fb8f55e…` live. 1.498 Tests bestanden. HTTPS, WebSocket, neue Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten erhalten. Im Vergleich änderten sich ausschließlich die Inventare zweier KI-Figuren. Tests mit simulierter Touchsteuerung in Chromium bestanden. Sonnenhof als Testort für die Schusslinie von X −90, Z 152 auf X −90, Z 164 (Scheune) oder X −82, Z 164 (frei).
 
 ## Vorherige Veröffentlichung 1.3.66
