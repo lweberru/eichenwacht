@@ -83,10 +83,10 @@ export function createDirectory({ game, release, env = process.env, now = () => 
       id: 'local',
       name: cleanText(env.SERVER_NAME, 60) || 'Eichenwacht · Lichtfurt',
       description:
-        (officialWorld ? description.replace('Offizielle deutschsprachige Spielwelt', 'Offizielle deutsch- und englischsprachige Spielwelt') : description) ||
-        'Offizielle deutsch- und englischsprachige Spielwelt mit allen Provinzen, Dungeons, KI-Abenteurern, Sprachausgabe und Freihand-Spracheingabe.',
+        (officialWorld ? description.replace('Offizielle deutschsprachige Spielwelt', 'Offizielle viersprachige Spielwelt') : description) ||
+        'Offizielle viersprachige Spielwelt mit allen Provinzen, Dungeons, KI-Abenteurern, Sprachausgabe und Freihand-Spracheingabe.',
       region: cleanText(env.SERVER_REGION, 40) || 'Deutschland (EU)',
-      language: !language || (officialWorld && language === 'Deutsch') ? 'Deutsch & Englisch' : language,
+      language: !language || (officialWorld && ['Deutsch','Deutsch & Englisch'].includes(language)) ? 'DE · EN · FR · ES' : language,
       url: origin || '/',
       playUrl: '/spielen',
       official: env.SERVER_OFFICIAL !== '0',
@@ -235,7 +235,7 @@ export function startHeartbeat({ game, release, env = process.env, fetchImpl = f
     name: cleanText(env.SERVER_NAME, 60) || 'Eichenwacht · Community',
     description: cleanText(env.SERVER_DESCRIPTION, 180) || 'Freie Spielwelt von Eichenwacht.',
     region: cleanText(env.SERVER_REGION, 40) || 'EU',
-    language: cleanText(env.SERVER_LANGUAGE, 24) || 'Deutsch & Englisch',
+    language: cleanText(env.SERVER_LANGUAGE, 24) || 'DE · EN · FR · ES',
     version: release.version,
     online: Number(game.onlineCount) || 0,
     pvp: Boolean(game.rules?.pvp ?? true),

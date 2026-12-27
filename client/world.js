@@ -1,6 +1,6 @@
 import { registerSockets, runePower } from './gear.js'
 import { seedFarms, farms, onFarm } from './farms.js'
-import { shapeLand, levelPlot, leap, ground } from './relief.js'
+import { shapeLand, finishRelief, levelPlot, leap, ground } from './relief.js'
 import { provinces, zones } from './provinces.js'
 import { buildStreets } from './streets.js'
 import { districts } from './city.js'
@@ -617,6 +617,8 @@ for (const o of objects) {
     }
   }
 }
+// Finish only after seeded ecology placement, preserving every legacy resource ID.
+finishRelief(objects)
 const gatePiers = buildStreets(objects, add)
 skirtDungeonGates()
 // Append after all legacy scenery so spent chests and harvested trees keep their IDs.

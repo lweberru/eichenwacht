@@ -95,6 +95,13 @@ def transcribe_pcm(raw: bytes, lang: str = "de", songs=None):
                   + ", ".join(songs) + ". "
                   + ("Team chat, region chat, world chat, guild chat." if lang == "en" else
                      "Teamchat, Regionschat, Weltchat, Gildenchat."))
+    if lang in ("fr", "es"):
+        prompt = "Eichenwacht, Lichtfurt, Mira, Aldren. " + {
+            "fr": "Discussion de groupe, de guilde, de région et du monde. Soin, boule de feu, ouvre le sac à dos. ",
+            "es": "Chat de grupo, de gremio, regional y mundial. Curación, bola de fuego, abre la mochila. ",
+        }[lang]
+        if songs:
+            prompt += ("Jouez une chanson en français. " if lang == "fr" else "Tocad una canción en español. ") + ", ".join(songs)
     segments, _ = model.transcribe(
         trimmed,
         language=lang,
@@ -126,7 +133,7 @@ for line in sys.stdin:
             out = {"cleared": True}
         else:
             raw = base64.b64decode(req["pcm"], validate=True)
-            lang = "en" if req.get("lang") == "en" else "de"
+            lang = req.get("lang") if req.get("lang") in ("fr", "es", "en") else "de"
             text, cached = transcribe_pcm(raw, lang, req.get("songs"))
             out = {"text": text, "cached": cached}
     except Exception as exc:

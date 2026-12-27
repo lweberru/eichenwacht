@@ -1,3 +1,4 @@
+import { languageOrDefault } from '../client/languages.js'
 import { recordAdventure } from './agentChronicle.js'
 import { prepareQuests } from './language.js'
 import { perform } from './performance.js'
@@ -59,7 +60,9 @@ export function variation(game, p, n, q, slot) {
         sites.filter((o) => o.type === type && dist(o, target) < 30).reduce((a, b) => a + b.count, 0),
       )
       q.hunt = { type, name: species[type].name, x, z, r: 45, count, kills: 0 }
-      q.speech += q.lang === 'en' ? ' Help our guards hunt, too. I have marked the area on your map.' : ' Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert.'
+      q.speech += q.lang === 'fr' ? ' Aide aussi nos gardes à chasser. J’ai marqué la zone sur ta carte.'
+        : q.lang === 'es' ? ' Ayuda también a nuestros guardias a cazar. He marcado la zona en tu mapa.'
+        : q.lang === 'en' ? ' Help our guards hunt, too. I have marked the area on your map.' : ' Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert.'
       q.visit = false
       q.reward = { gold: price[q.item] * q.count + 12 + count * 16, bandage: 2 }
       return
@@ -136,7 +139,7 @@ export class Quests {
       if (this.game.online.get(p.id) !== s || this.game.guiding(p)) return
       const q = contract(patron, choices, answer, complete)
       s.offers ??= new Map()
-      if (q.ai && lang === 'en') q.lang = 'en'
+      if (q.ai && languageOrDefault(lang) !== 'de') q.lang = lang
       variation(this.game, p, patron, q, complete + (p.quests?.length || 0) + s.offers.size)
       s.offers.set(n.id, q)
       if (lang !== s.lang && s.lang) void prepareQuests(this.game,s)

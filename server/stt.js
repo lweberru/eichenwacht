@@ -1,3 +1,4 @@
+import { languageOrDefault } from '../client/languages.js'
 import { innPrograms } from './../client/innPrograms.js'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -173,7 +174,7 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
 
     return {
       hear(m, language) {
-        const lang = language === 'en' ? 'en' : 'de'
+        const lang = languageOrDefault(language)
         if (closed || !m || typeof m.pcm !== 'string') return
         const id = Number.isSafeInteger(m.id) ? m.id : 0
         const reply = (payload) => {

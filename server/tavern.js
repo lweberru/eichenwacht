@@ -1,3 +1,4 @@
+import { languageOrDefault } from '../client/languages.js'
 import { converse, makeOffer, quoteLine } from './band.js'
 import { bandFee, innPosition, innPrograms, requestedSong } from '../client/innPrograms.js'
 import { innFor, innLayout, innRoom, nextClue, innStories } from '../client/tavern.js'
@@ -110,7 +111,7 @@ export function bandAction(g,s,m,venue,pay) {
   const {song,prices,payment} = offer
   if (requestedSong(station,g.now,show)) return send('busy')
   const now = innPosition(station,g.now,show)
-  if (songs[now.index]===song && (!offer.sing || offer.sing===(s.lang==='en'?'en':'de'))) return send('playing')
+  if (songs[now.index]===song && (!offer.sing || offer.sing===(languageOrDefault(s.lang)))) return send('playing')
   if (m.action==='switch') {
     if (!offer.voice || !prices.gold || !['gold','grain'].includes(m.payment)) return send('expired')
     const ticket = makeOffer(g,s,song,m.payment,prices)
@@ -118,7 +119,7 @@ export function bandAction(g,s,m,venue,pay) {
     s.bandQuote.voice = offer.voice
     s.bandQuote.sing = offer.sing
     s.bandQuote.until = offer.until
-    return send('reply',{voice:offer.voice,line:quoteLine(s.bandQuote,s.lang==='en'?'en':'de'),
+    return send('reply',{voice:offer.voice,line:quoteLine(s.bandQuote,languageOrDefault(s.lang)),
       ticket,song:song.id,prices,payment:m.payment,sing:offer.sing})
   }
   const amount = prices[payment]

@@ -3,9 +3,9 @@
 export const normalize = s => s.toLowerCase().replaceAll('ß', 'ss').normalize('NFD')
   .replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-const greeting = /^(?:(?:hallo|hey|hi|hello|liebe|lieber|servus|moin|bitte|please|und|and|also|na) )*$/
+const greeting = /^(?:(?:hallo|hey|hi|hello|bonjour|salut|hola|buenas|liebe|lieber|servus|moin|bitte|please|und|and|also|na) )*$/
 const thirdPerson = /^(?:ist|sind|haben|wollen|kommen|hat|kann|will|soll|sagt|meint|macht|kommt|braucht|war|wird|geht|hilft|steht|wartet|fragt|findet|is|has|said|says|thinks|wants|needs|should)\b/
-const secondPerson = /\b(du|ihr|dich|dir|euch|you|your|bitte|please|komm|kommt|folge|folgt|warte|wartet|hilf|helft|heile|heilt|abbrechen|follow|come|wait|stop|heal|help|cancel)\b/
+const secondPerson = /\b(du|ihr|dich|dir|tu|vous|peux|puedes|suivez|sigueme|curame|soigne|euch|you|your|bitte|please|komm|kommt|folge|folgt|warte|wartet|hilf|helft|heile|heilt|abbrechen|follow|come|wait|stop|heal|help|cancel)\b/
 
 const groupQuestion = /\b(was machen wir|wie geht es weiter|wie war die|wohin jetzt|what should we|how was the|where next)\b/
 const object = /\b(mit|von|fur|uber|bei|an|with|for|about|to|is|ist|kennst du|siehst du|findest du|frag|fragst du|do you know|have you seen)$/

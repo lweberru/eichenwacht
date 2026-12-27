@@ -223,7 +223,7 @@ export function boatsSection(state) {
       plan.seats +
       (plan.seats === 1 ? ' Platz' : ' Plätze') +
       ' · ' +
-      plan.speed.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
+      plan.speed.toLocaleString(uiLanguage()) +
       ' m/s</small><h3>' +
       plan.name +
       ' · ' +
@@ -352,7 +352,7 @@ export function boatsSection(state) {
         plan.seats +
         (plan.seats === 1 ? ' Person' : ' Personen (Team)') +
         ' · ' +
-        plan.speed.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
+        plan.speed.toLocaleString(uiLanguage()) +
         ' m/s · Haltbarkeit ' +
         plan.hp +
         '</h4>' + preview('boat', i, '3D-Ansicht') + '<p>' +

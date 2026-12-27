@@ -1,7 +1,8 @@
+import { t } from './i18n.js'
 const root = document.querySelector('#abenteurer')
 const en = document.documentElement.lang === 'en'
-const lang = en ? 'en' : 'de'
-const l = (de,english) => en ? english : de
+const lang = document.documentElement.lang
+const l = (de,english) => en ? english : t(de,lang)
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const num = n => n.toLocaleString(lang)
 const clock = at => new Date(at).toISOString().slice(11,16)+' UTC'
@@ -219,7 +220,7 @@ const influences = {
 function profileBody(a) {
   const g = a.goal, tr = topTrait(a)
   const changed = a.skills.filter(s=>s.value!==s.from)
-  const ties = a.bonds.map(b=>`<li><b>${esc(b.name)}</b> · ${en?statusEN[b.status]:b.status} · ${l('Vertrauen','Trust')} ${b.trust} · ${l('Rivalität','Rivalry')} ${b.rivalry}${b.reason?' · '+reasons[b.reason]:''}</li>`).join('')
+  const ties = a.bonds.map(b=>`<li><b>${esc(b.name)}</b> · ${en?statusEN[b.status]:t(b.status,lang)} · ${l('Vertrauen','Trust')} ${b.trust} · ${l('Rivalität','Rivalry')} ${b.rivalry}${b.reason?' · '+reasons[b.reason]:''}</li>`).join('')
   return `<p>${origins[a.profile]} ${influences[tr]}${a.skills.length?' '+l('Stärkste Fertigkeit','Top skill')+' · '+esc(a.skills[0].label)+' '+num(a.skills[0].value)+'.':''} ${l('Erfüllte Aufträge insgesamt','Lifetime orders completed')} · ${num(a.orders)}.</p>
     ${g?`<h4>${l('Aktuelles Ziel','Current goal')} · ${esc(g.label)} ${num(g.value)} / ${num(g.target)}</h4>`:''}
     ${section(l('Heute trainiert','Training today'),changed.length?tags(changed.map(s=>s.label+' '+num(s.from)+' → '+num(s.value))):'<p>'+l('Bisher keine Veränderung.','No changes so far.')+'</p>',true)}

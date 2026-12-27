@@ -136,7 +136,7 @@ function matchMonsters(q) {
     const stem = full.length > 6 ? full.slice(0, -1) : full
     const parts = full.split(/[-\s]+/).filter((w) => w.length >= 5)
     const hit =
-      q.includes(full) || q.includes(fold(translate(m.name,'en'))) ||
+      q.includes(full) || localizedMatch(q,m.name) ||
       (stem.length >= 5 && q.includes(stem)) ||
       parts.some((w) => q.includes(w) || (w.length >= 6 && q.includes(w.slice(0, -1))))
     if (hit) found.push(k)
@@ -257,10 +257,22 @@ const topics = [
   },
 ]
 
+function localizedMatch(q,name) {
+  return ['en','fr','es'].some(lang=>q.includes(fold(translate(name,lang))))
+}
+const topicsByTerm = {
+  runes:'rune',runas:'rune',runa:'rune',hechizos:'magie',hechizo:'magie',sorts:'magie',sort:'magie',
+  magie:'magie',magia:'magie',habilidades:'skills',competences:'skills',equipo:'team',equipe:'team',
+  groupe:'team',grupo:'team',combate:'combat',combattre:'combat',soigner:'heal',curar:'heal',
+  carte:'map',mapa:'map',ciudad:'stadt',ville:'stadt',auberge:'inn',taverne:'inn',taberna:'inn',
+  cheval:'horse',caballo:'horse',peche:'fish',pescar:'fish',morir:'death',mort:'death',
+  donjon:'dungeon',mazmorra:'dungeon',fabricar:'craft',artisanat:'craft',maison:'house',casa:'house',
+  oro:'gold',coffre:'chest',cofre:'chest',quetes:'quest',missions:'quest',misiones:'quest',
+}
 function specificFacts(q, viewerId) {
   const out = lookupBestiary(q, viewerId)
   for (const s of Object.values(spells)) {
-    if (q.includes(fold(s.name)) || q.includes(fold(translate(s.name,'en')))) {
+    if (q.includes(fold(s.name)) || localizedMatch(q,s.name)) {
       out.push(
         `Zauber ${s.name}: ${s.mana} Mana, ab Magie ${s.level || 0}${s.range ? ', Reichweite ' + s.range + ' m' : ''}${s.fee ? ', Lerngebühr ' + s.fee + ' Gold bei Alrik' : s.source ? ', Schriftrolle aus ' + s.source : ''}. ${s.desc || ''}`.trim(),
       )
@@ -269,7 +281,7 @@ function specificFacts(q, viewerId) {
   for (const [mode, list] of Object.entries(techniques)) {
     for (let i = 0; i < list.length; i++) {
       const t = list[i]
-      if (q.includes(fold(t.name)) || q.includes(fold(translate(t.name,'en')))) {
+      if (q.includes(fold(t.name)) || localizedMatch(q,t.name)) {
         out.push(
           `Technik ${t.name} (${weapons[mode].name}, ab Rang ${thresholds[i]}): ${t.sp} ${mode === 'magic' ? 'Mana' : 'Ausdauer'}, Abklingzeit ${t.seconds} s, Reichweite ${techniqueRange(mode, t)} m – ${effectText[t.effect]}.`,
         )
@@ -277,12 +289,12 @@ function specificFacts(q, viewerId) {
     }
   }
   for (const w of words) {
-    if (q.includes(fold(w.name)) || q.includes(fold(w.en)))
+    if (q.includes(fold(w.name)) || q.includes(fold(w.en)) || localizedMatch(q,w.name))
       out.push(w.name + ' · ' + w.kinds.map(k=>runeKinds[k].name).join(' + ') + ' · ab Selten · ' + wordDetail(w,2))
   }
   for (const r of Object.values(runeItems)) {
     if (r.tier !== 4) continue
-    if (q.includes(fold(r.name)) || q.includes(fold(translate(r.name,'en')))) {
+    if (q.includes(fold(r.name)) || localizedMatch(q,r.name)) {
       out.push(`Rune ${r.name}: ${sockets[r.slot]} · Legendär · ${r.effect}`)
     }
   }
@@ -296,10 +308,11 @@ export function lookupHandbook(text, limit = 3, viewerId = '') {
   const q = fold(text)
   if (!q || q.length < 3) return undefined
   const hits = specificFacts(q, viewerId)
+  const terms = q+' '+q.split(' ').map(word=>Object.hasOwn(topicsByTerm,word)?topicsByTerm[word]:'').join(' ')
   const scored = []
   for (const t of topics) {
     let score = 0
-    for (const k of t.keys) if (q.includes(k)) score++
+    for (const k of t.keys) if (terms.includes(k)) score++
     if (score > 0) scored.push({ score, text: t.text })
   }
   scored.sort((a, b) => b.score - a.score)

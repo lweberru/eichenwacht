@@ -1,5 +1,7 @@
 # Die Runenkunst von Eichenwacht
 
+Weltweite Fundmeldungen erscheinen ab Selten für Runen und ab Episch für Ausrüstung. Nur neu gewährte Beute zählt. Handel, Gepäckbergung und erneutes Einloggen lösen keine Meldung aus.
+
 Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanleitung](../HANDBUCH.md)
 
 ## Magische Übungspuppe · 1.3.58

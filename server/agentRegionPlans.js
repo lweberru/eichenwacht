@@ -1,3 +1,4 @@
+import { modelLanguages, languageOrDefault } from '../client/languages.js'
 import { camps } from '../client/frontier.js'
 import { dist } from '../client/world.js'
 import { maxima, rank } from '../client/progression.js'
@@ -92,7 +93,7 @@ export async function discussRegion(g,sender,candidates,plan,direct,current,repl
     const party = p.team
     const canJoin = available(g,sender,r,plan)
     const situation = {
-      kanal:'region', sprache:en?'English':'Deutsch', name:p.name, geschichte:a.story,
+      kanal:'region', sprache:modelLanguages[languageOrDefault(sender.lang)], name:p.name, geschichte:a.story,
       persönlichkeit:a.traits, rolle:a.profile, haltung:a.ethic, aufgabe:r.intent,
       beziehung:relationship(a,sender.p.id,g.now)?.status, direktAngesprochen:direct,
       frage:plan.argument ? 'Bleibst du bei deiner Absage?' : 'Möchtest du mitkommen?',

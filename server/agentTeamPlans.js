@@ -1,3 +1,5 @@
+import { t } from './language.js'
+import { modelLanguages, languageOrDefault } from '../client/languages.js'
 import { teamRole } from './teamRoles.js'
 import { clearShot } from '../client/cover.js'
 import { relationship } from './agentBonds.js'
@@ -23,7 +25,7 @@ const veto = /\b(nicht|kein\w*|nie|ohne|aufhoren|statt|anstatt|bevor|spater|morg
 // Require a joint proposal, an action and a single unambiguous species.
 // Match full game names as well as common short names and plural forms.
 const aliases = {
-  bear: ['Bär','bear'], wolf: ['wolf','wolv'], boar: ['keiler','wildschwein','boar'],
+  bear: ['Bär','bear','ours','oso'], wolf: ['wolf','wolv','loup','lobo'], boar: ['keiler','wildschwein','boar'],
   spider: ['spinne','spider'], crab: ['krabbe','crab'], scorpion: ['skorpion','scorpion'],
   orc: ['ork','orc'], troll: ['troll'], bat: ['flatterer','bat'], skeleton: ['skelett','skeleton'],
 }
@@ -32,7 +34,7 @@ function spelling(s) {
     .replace(/[^a-z0-9]+/g,' ').replace(/([aou])e/g,'$1')
 }
 const quarry = Object.entries(species).filter(([,v]) => v.dmg && !v.dungeonBoss).map(([type,v]) => {
-  const names = [v.name, english[v.name], ...(aliases[type] || [])].filter(Boolean).map(spelling)
+  const names = [v.name, english[v.name], t(v.name,'fr'), t(v.name,'es'), ...(aliases[type] || [])].filter(Boolean).map(spelling)
   return [type, new RegExp('\\b(?:' + names.join('|') + ')(?:en|es|s|e|n)?\\b')]
 })
 function huntType(input) {
@@ -134,7 +136,7 @@ function participant(g, caller, r, type, en, address) {
     absprache:r.mission?.kind, bergung:!!a.retrieval, weltbossNahe:!!danger,
     welle:e?.wave, wellen:e?.waves, sekundenBisWelle:e?.arrival ? Math.ceil((e.arrival-g.now)/1000) : undefined,
     sichtbareZiele:[...new Set(nearby.map(m => species[m.type].name))].slice(0,6),
-    kanal:'team', sprache:en ? 'English' : 'Deutsch', teamnachricht:address,
+    kanal:'team', sprache:modelLanguages[languageOrDefault(caller.lang)], teamnachricht:address,
     frage:type ? 'Sollen wir gemeinsam kurz jagen?' : 'Was machen wir als Nächstes?',
     jagdvorschlag:type && species[type].name, anzahl:targets.length, erlaubt:targets.length ? ['none','hunt'] : ['none'],
   }

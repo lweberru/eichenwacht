@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createPages } from '../server/pages.js'
 import { createDirectory } from '../server/directory.js'
-import { englishTemplate } from '../server/siteEnglish.js'
+import { pageTemplate, englishTemplate } from '../server/siteEnglish.js'
 import { t } from '../client/i18n.js'
 
 const root = join(process.cwd(), 'client')
@@ -33,6 +33,14 @@ test('Both languages are served as HTML for all public pages and galleries, incl
     const missing = []
     englishTemplate(readFileSync(join(root, key + '.html'), 'utf8'), (s) => missing.push(s))
     assert.deepEqual(missing, [], key + ' needs English copy in server/siteWords.js')
+    for (const lang of ['fr','es']) {
+      const missing = []
+      pageTemplate(readFileSync(join(root, key+'.html'),'utf8'),lang,s=>missing.push(s))
+      assert.deepEqual(missing, [], key + ' ' + lang)
+      const html = pages.render(key, {}, lang).toString()
+      assert.ok(html.includes('<html lang="'+lang+'">'))
+      assert.doesNotMatch(html, /__(ORIGIN|OPERATOR_BLOCK|YEAR|SERVER_NAME|VERSION)__/)
+    }
     const en = pages.render(key, { headers: { 'accept-language': 'en-GB' } }).toString()
     assert.ok(en.includes('<html lang="en">'), key)
     assert.ok(en.includes(heading), key)
@@ -50,7 +58,7 @@ test('Both languages are served as HTML for all public pages and galleries, incl
   assert.match(home, /rel="canonical" href="https:\/\/world\.example\/\?lang=en"/)
   const data = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
   assert.equal(data['@graph'][0].inLanguage, 'en')
-  assert.deepEqual(data['@graph'][1].inLanguage, ['de', 'en'])
+  assert.deepEqual(data['@graph'][1].inLanguage, ['de', 'en', 'fr', 'es'])
   assert.match(data['@graph'][1].description, /47 skills/)
   assert.doesNotMatch(home, /(?:client|sound|english|i18n)\.js/)
   assert.match(pages.render('handbuch', { url: '/?lang=en' }).toString(), /\+5\.6%/)
@@ -76,7 +84,7 @@ test('English legal texts preserve operator details, link to authoritative Germa
 test('The official listing announces both languages and the gallery translates model names, preserving IDs', () => {
   const game = { onlineCount: 0 }
   const directory = createDirectory({ game, release, env: { SERVER_LANGUAGE: 'Deutsch', PUBLIC_URL: 'https://eichenwacht.klue.de' } })
-  assert.equal(directory.list().servers[0].language, 'Deutsch & Englisch')
+  assert.equal(directory.list().servers[0].language, 'DE · EN · FR · ES')
   const custom = createDirectory({ game, release, env: { ...env, SERVER_LANGUAGE: 'English' } })
   assert.equal(custom.list().servers[0].language, 'English')
   assert.equal(t('Auenschecke', 'en'), 'Meadow Pinto')
@@ -90,7 +98,7 @@ test('Guide uses the active catalog and links every combat entry to its own 3D e
   const { arts } = await import('../client/martial.js')
   const { spells } = await import('../client/world.js')
   const pages = createPages({ root, release, env, martial: true })
-  for (const lang of ['de', 'en']) {
+  for (const lang of ['de', 'en', 'fr', 'es']) {
     const html = pages.render('handbuch', {}, lang).toString()
     assert.doesNotMatch(html, /<strong>(Ziel|Stopp)<\/strong>|Angriffsrad|attack wheel|undefined|NaN/)
     const guide = html.split('<section id="nachschlagen"')[1].split('</section>')[0]
@@ -107,8 +115,8 @@ test('Guide uses the active catalog and links every combat entry to its own 3D e
     const book = guide.split('<details id="runenwoerter">')[1].split('</details>')[0]
     assert.equal(book.match(/<li>/g).length, words.length)
     for (const w of words) {
-      const row = book.split('<strong>' + (lang === 'en' ? w.en : w.name) + '</strong>')[1]?.split('</li>')[0]
-      assert.ok(row?.includes(wordDetail(w, undefined, lang === 'en')), w.id + ' ' + lang)
+      const row = book.split('<strong>' + (lang === 'en' ? w.en : t(w.name,lang)) + '</strong>')[1]?.split('</li>')[0]
+      assert.ok(row?.includes(lang==='en' ? wordDetail(w,undefined,true) : t(wordDetail(w),lang)), w.id + ' ' + lang)
     }
     assert.equal(guide.match(/<li>/g).length, entries.size + words.length +
       Object.keys(skills).length + Object.keys(catalog(true).recipes).length)

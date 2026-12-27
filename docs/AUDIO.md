@@ -2,6 +2,12 @@
 
 **25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse live mit 1.3.12**
 
+## Vier Gesangssprachen und Wasser im Hochland
+
+Die Band spielt 28 ortsgebundene Lieder. Deutsch, Englisch, Französisch und Spanisch teilen sich je Lied Arrangement, Takt, Länge und Strophenfolge. Für jede Fassung gibt es eine eigene CHiAKi-Gesangsspur im fertigen Mix und eigene Mundbewegungen. [Neue Liedtexte](WIRTSHAUS-FR-ES.md). Der Browser lädt nur die aktuelle Fassung. Solostimmen und private Produktionsdateien bleiben außerhalb des Repositories.
+
+Bachläufe und Wasserfälle nutzen die Geräuschkulisse der Spielwelt. Leise Resonanzen und Rauschen blenden bis fünf Meter aus, an Kaskaden bis neun Meter. In Innenräumen und im Untergrund verstummen sie.
+
 ## Verhandeln mit der Band · 1.3.63
 
 - Die Schnellwahl bleibt für die vier örtlichen Titel erhalten. Freie Eingaben gelangen über `bandIntent` und `converse` an das Spielmodell. Nur die fragende Sitzung darf die dynamische Antwort vorlesen. Die letzten vier Runden verfallen nach fünf Minuten Inaktivität, beim Schließen oder Verlassen.

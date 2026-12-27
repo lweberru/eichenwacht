@@ -1,4 +1,5 @@
 // Shared by the homepage player and the server-rendered press kit.
+import { t } from './i18n.js'
 export function filmCatalog(lang) {
   return [
     ['weltspiel', 'Lichtfurt entdecken', 'Exploring Lichtfurt', 'DE', '0:20', 'gameplay'],
@@ -10,7 +11,7 @@ export function filmCatalog(lang) {
     ['streifzug', 'Streifzug durchs Reich', 'Across the realm', 'EN', '0:40', 'landscape'],
     ['krug', 'The Seventh Mug', 'The Seventh Mug', 'EN', '0:27', 'landscape'],
   ].map(([key, de, english, language, duration, format]) => ({
-    key, duration, format, language, title: lang === 'en' ? english : de,
+    key, duration, format, language, title: lang === 'en' ? english : t(de,lang),
     src: '/filme/' + key + '.mp4' + (key === 'frostspiel' ? '?v=1372' : ''),
     poster: '/filme/' + key + '.jpg' + (key === 'frostspiel' ? '?v=1372' : ''),
   }))

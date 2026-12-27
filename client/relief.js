@@ -1,3 +1,4 @@
+import { raiseHighlands } from './springs.js'
 import { undergroundHeight } from './deepWings.js'
 import { bank, road, ORIGIN, SIZE, westWall, northWall, east, south } from './land.js'
 
@@ -80,6 +81,9 @@ export function shapeLand(objects, zones, random) {
       if (wall > data[idx]) data[idx] = wall
     }
   }
+}
+export function finishRelief(objects) {
+  raiseHighlands(data, edge, stride, bank, stamp, ground, objects)
 }
 export function ground(x, z) {
   if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)

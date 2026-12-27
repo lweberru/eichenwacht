@@ -1,10 +1,12 @@
 # Eichenwacht
 
-Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch teilen sich eine Welt. Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
+Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Französisch und Spanisch teilen sich eine Welt. [Sprachumfang und Prüfplan](docs/SPRACHEN.md). Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
+
+**Im Entwicklungszweig** · Die Band singt in vier Sprachen. Du kannst im Wirtshaus eine andere Gesangssprache wünschen. Unter den Lebensbalken zeigen Monster ihre elementaren Schwächen und Widerstände. Runen ab Selten werden weltweit gemeldet. Zehn kleine Bäche führen aus dem Hochland zu den bestehenden Gewässern. Sie lassen sich zu Fuß überqueren.
 
 **Neu in 1.3.70** · Der Autoangriff unterstützt dich gegen bereits beteiligte Gegner. Wer selbst angreift, nutzt die volle Waffenreichweite und das volle Tempo.
 

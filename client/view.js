@@ -52,6 +52,7 @@ import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import { rideDeck, wavePose } from './vessels.js'
 import { boatWearStage, launchSpot } from './boats.js'
+import { hillsideWater } from './brooks.js'
 import { createFishSchool } from './fish.js'
 import { forestFlight } from './songbirds.js'
 import { meadowWind } from './undergrowth.js'
@@ -206,6 +207,7 @@ export function createView(canvas) {
   water.rotation.x = -Math.PI / 2
   water.position.set(ORIGIN, 0.026, ORIGIN)
   scene.add(water)
+  const brooks = hillsideWater(scene,water.material.uniforms)
   const worldBorder = createWorldBorder(scene, time, water.material.uniforms.grain.value)
   const float = fishingFloat(scene)
   const syncBridges = bridgeViews(scene, [
@@ -231,7 +233,7 @@ export function createView(canvas) {
   scene.add(edge)
   for (const t of zones.slice(1)) {
     const m = edge.clone()
-    m.position.set(t.x, 0.075, t.z)
+    m.position.set(t.x, altitude(t) + 0.075, t.z)
     m.scale.setScalar(t.r / SAFE)
     scene.add(m)
   }
@@ -274,7 +276,7 @@ export function createView(canvas) {
   const shopkeepers = new Map()
   for (const { x, z, id, color } of traders) {
     const n = hero('npc', color, undefined, id)
-    n.position.set(x, 0, z)
+    n.position.set(x, ground(x,z), z)
     n.rotation.y = -0.83
     scene.add(n)
     shopkeepers.set(id, n)
@@ -908,6 +910,7 @@ export function createView(canvas) {
     showWarnings(state, clock)
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
+    brooks(p, !!p.room || !!underground)
     fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)

@@ -1,4 +1,4 @@
-"""One serial CPU worker for German MLS, Thorsten High and English LibriTTS-R. No dialogue on disk."""
+"""One serial CPU worker for the four languages. No dialogue on disk."""
 import base64
 from functools import cache
 import json
@@ -53,6 +53,21 @@ def thorsten_voice():
         str(model), sess_options=opt, providers=["CPUExecutionProvider"]))
 
 
+@cache
+def extra_voice(lang):
+    filename, speakers = {
+        "fr": ("fr_FR-mls-medium.onnx", 125),
+        "es": ("es_ES-sharvard-medium.onnx", 2),
+    }[lang]
+    model = home / filename
+    with model.with_suffix(".onnx.json").open(encoding="utf-8") as f:
+        cfg = PiperConfig.from_dict(json.load(f))
+    if cfg.sample_rate != config.sample_rate or cfg.num_speakers != speakers:
+        raise ValueError("Unexpected voice model")
+    return PiperVoice(config=cfg, session=ort.InferenceSession(
+        str(model), sess_options=opt, providers=["CPUExecutionProvider"]))
+
+
 def sentences(text, model=voice):
     # Brackets in chat are literal text, never Piper raw phoneme instructions.
     for phrase in model.phonemize(text.replace("[", " ").replace("]", " ")):
@@ -77,7 +92,11 @@ def render(speaker, phrase, model=voice, profile=None):
             length_scale=1.03, noise_scale=0.55, noise_w_scale=0.56))
         return audio / max(float(np.max(np.abs(audio))), 1e-8)
     if model is not voice:
-        # LibriTTS-R handles short lines directly, without the MLS duration mask.
+        # Vary pace and intonation within the two Spanish base voices.
+        if isinstance(profile, int):
+            pace = (0.96, 1.01, 1.05, 0.99, 1.08)[profile % 5]
+            return model.phoneme_ids_to_audio(model.phonemes_to_ids(phrase), SynthesisConfig(
+                speaker_id=speaker, length_scale=pace, noise_scale=0.49, noise_w_scale=0.333))
         ids = model.phonemes_to_ids(phrase)
         return model.session.run(None, {
             "input": np.array([ids], dtype=np.int64),
@@ -130,6 +149,8 @@ def speak(speaker, text, lang="de", profile=None):
     model, pause = voice, 0.145
     if lang == "en":
         model, profile = english_voice(), None
+    elif lang in ("fr", "es"):
+        model = extra_voice(lang)
     elif profile == "thorsten":
         model, pause = thorsten_voice(), 0.255
     elif profile == "mira":

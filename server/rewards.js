@@ -1,3 +1,4 @@
+import { isDiscovery } from '../client/discovery.js'
 import { earned } from './practice.js'
 import { rollScroll } from './magic.js'
 import { gear, slots } from '../client/gear.js'
@@ -84,7 +85,7 @@ export function grant(game, p, items, from, log = from) {
   }
   game.online.get(p.id)?.send({ pickup: { from, items }, log })
   for (const [id] of entries) {
-    if (gear[id]?.tier >= 3) game.broadcast({ discovery: { player: p.name, item: id, from } })
+    if (isDiscovery(id)) game.broadcast({ discovery: { player: p.name, item: id, from } })
   }
 }
 export function questReward(game, p, base, source, from) {

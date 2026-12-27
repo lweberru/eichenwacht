@@ -1,7 +1,7 @@
 const reference = document.querySelector('#nachschlagen')
 const input = reference.querySelector('input')
 const count = reference.querySelector('output')
-const en = document.documentElement.lang === 'en'
+const lang = document.documentElement.lang
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss')
 const groups = Array.from(reference.querySelectorAll('details'), (group) => ({
   group,
@@ -25,7 +25,7 @@ function filter() {
     group.open = query ? matches > 0 : entry.open
   }
   searching = !!query
-  count.textContent = searching ? hits + (en ? (hits === 1 ? ' result' : ' results') : ' Treffer') : ''
+  count.textContent = searching ? hits + (lang === 'de' ? ' Treffer' : ({ en:' result', fr:' résultat', es:' resultado' })[lang] + (hits === 1 ? '' : 's')) : ''
 }
 input.parentElement.hidden = false
 input.addEventListener('input', filter)

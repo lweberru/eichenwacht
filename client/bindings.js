@@ -81,7 +81,7 @@ for (const [mode, moves] of Object.entries(techniques)) {
         ' ' +
         thresholds[special] +
         ' · ' +
-        techniqueRange(mode, t).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
+        techniqueRange(mode, t).toLocaleString(uiLanguage()) +
         ' m · ',
     })
 }

@@ -1,5 +1,12 @@
 # Eichenwacht · Funktionsstand
 
+## Entwicklung am 27. Dezember 2026
+
+- [x] [Vier Spielsprachen](docs/SPRACHEN.md) mit öffentlichem Handbuch, Spracheingabe, KI-Gesprächen und getrennten Übersetzungen für gemischte Teams.
+- [x] Runenfunde ab Selten und Ausrüstung ab Episch erscheinen weltweit. Die Chancen auf Beute bleiben gleich. Monsternamen zeigen bekannte Schwächen und Widerstände unter der Lebensleiste.
+- [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
+- [ ] Gemeinsamer Abschlusstest und Veröffentlichung.
+
 **Version 1.3.72 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## KI-Teamrollen und Frosttroll · 1.3.72 live

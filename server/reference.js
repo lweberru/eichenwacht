@@ -1,5 +1,5 @@
 import { words, runeKinds, wordDetail } from '../client/runeLore.js'
-import { t } from '../client/i18n.js'
+import { t } from './language.js'
 import { spells } from '../client/world.js'
 import { attributes, catalog as skills, weapons } from '../client/progression.js'
 import { costText, recoverySeconds, techniques, techniqueInfo } from '../client/combat.js'
@@ -11,7 +11,7 @@ export function reference(lang, guide, esc) {
   const en = lang === 'en'
   const label = (s) => t(s, lang)
   const { names, recipes } = catalog(!!guide)
-  const rank = en ? 'Rank ' : 'Rang '
+  const rank = en ? 'Rank ' : label('Rang')+' '
   const costs = (cost) =>
     Object.entries(cost || {})
       .map(([key, n]) => n + ' × ' + label(names[key]))
@@ -31,7 +31,7 @@ export function reference(lang, guide, esc) {
             '&amp;' +
             esc(query) +
             '">' +
-            (en ? 'View in 3D' : 'In 3D ansehen') +
+            (en ? 'View in 3D' : label('In 3D ansehen')) +
             ' →</a>'
         )
       html.push('</li>')
@@ -40,14 +40,14 @@ export function reference(lang, guide, esc) {
   }
   section(
     'training',
-    en ? 'Skills' : 'Fertigkeiten',
+    en ? 'Skills' : label('Fertigkeiten'),
     Object.values(skills).map(([name, attr, how]) => [label(name), [label(attributes[attr])], label(how)])
   )
   section(
     'waffen',
-    en ? 'Weapon attacks' : 'Waffenangriffe',
+    en ? 'Weapon attacks' : label('Waffenangriffe'),
     Object.entries(weapons).flatMap(([id, w]) => [
-      [label(w.name), [en ? 'Basic attack' : 'Standardangriff', label(costText(id))], '', 'waffe=' + id + '&angriff=0'],
+      [label(w.name), [en ? 'Basic attack' : label('Standardangriff'), label(costText(id))], '', 'waffe=' + id + '&angriff=0'],
       ...techniques[id].map((_, i) => [
         label(w.name),
         [label(techniqueInfo(id, i))],
@@ -62,12 +62,12 @@ export function reference(lang, guide, esc) {
     schoolIds.magic.map((id) => {
       const s = spells[id]
       const source = s.scroll
-        ? (en ? 'Scroll · ' : 'Rolle · ') + label(s.source)
+        ? (en ? 'Scroll · ' : label('Rolle')+' · ') + label(s.source)
         : s.fee
-          ? s.fee + ' Gold'
+          ? s.fee + ' ' + label('Gold')
           : en
             ? 'At start'
-            : 'Spielbeginn'
+            : label('Spielbeginn')
       return [
         label(s.name),
         [
@@ -75,7 +75,7 @@ export function reference(lang, guide, esc) {
           source,
           s.mana + ' Mana',
           costs(s.cost),
-          (en ? 'Cooldown ' : 'Pause ') + recoverySeconds[id] + ' s',
+          (en ? 'Cooldown ' : label('Pause')+' ') + recoverySeconds[id] + ' s',
           s.range && s.range + ' m',
           s.shortcut !== '–' && s.shortcut,
         ],
@@ -84,10 +84,10 @@ export function reference(lang, guide, esc) {
       ]
     })
   )
-  if (guide) section('runenwoerter', en ? 'Rune words' : 'Runenwörter',
-    words.map(w=>[en ? w.en : w.name, w.kinds.map(k=>en?runeKinds[k].en:runeKinds[k].name),
-      wordDetail(w,undefined,en)]),
-    en ? 'Effects in order of grade, rare / epic / legendary.' : 'Werte in der Reihenfolge Selten / Episch / Legendär.')
+  if (guide) section('runenwoerter', en ? 'Rune words' : label('Runenwörter'),
+    words.map(w=>[en ? w.en : label(w.name), w.kinds.map(k=>en?runeKinds[k].en:label(runeKinds[k].name)),
+      en ? wordDetail(w,undefined,true) : label(wordDetail(w,undefined,false))]),
+    en ? 'Effects in order of grade, rare / epic / legendary.' : label('Werte in der Reihenfolge Selten / Episch / Legendär.'))
   if (guide)
     for (const { group, intro, lesson, rows } of guide.books) {
       const headers = guide.headers
@@ -105,7 +105,7 @@ export function reference(lang, guide, esc) {
     }
   section(
     'rezepte',
-    en ? 'Crafting recipes' : 'Handwerksrezepte',
+    en ? 'Crafting recipes' : label('Handwerksrezepte'),
     Object.entries(recipes).map(([key, r]) => [
       (r.qty || 1) + ' × ' + label(names[key]),
       [label(skills[r.skill][0]), rank + (r.level || 0)],

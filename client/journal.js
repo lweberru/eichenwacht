@@ -56,12 +56,12 @@ export function journal(s, dialog, art, stories, read, advanced) {
       '<div class="row">' +
       art(q.item) +
       '<div><strong>' +
-      (uiLanguage()==='en' ? (recipes[q.item]?'Craft ':'Gather ') : '') +
+      ({en:recipes[q.item]?'Craft ':'Gather ',fr:recipes[q.item]?'Fabriquer ':'Récolter ',es:recipes[q.item]?'Fabricar ':'Recoger '}[uiLanguage()] || '') +
       q.count +
       ' × ' +
       names[q.item] +
       '</strong> ' +
-      (uiLanguage()==='en' ? '' : recipes[q.item] ? 'herstellen' : 'sammeln') +
+      (uiLanguage()!=='de' ? '' : recipes[q.item] ? 'herstellen' : 'sammeln') +
       (active ? ' · ' + q.done + '/' + q.count : '') +
       '<small>' +
       taskHint(q.item) +
@@ -201,7 +201,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
         const count =
           value >= g.count
             ? '✓'
-            : (g.type === 'swim' ? (Math.floor(value * 10) / 10).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') : value) +
+            : (g.type === 'swim' ? (Math.floor(value * 10) / 10).toLocaleString(uiLanguage()) : value) +
               ' / ' +
               g.count
         body +=

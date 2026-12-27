@@ -940,6 +940,15 @@ body:has(#panel:not([hidden])) #quest-tracker {
   gap: 3px;
   padding: 3px 8px;
 }
+.tag .affinity {
+  display: flex;
+  gap: 8px;
+  font: 600 11px/1.18 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #a0ffcb;
+}
+.tag .affinity b + b { color: #ffc499 }
 .tag .hp-bar {
   display: block;
   width: 82px;

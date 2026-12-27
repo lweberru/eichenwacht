@@ -1,10 +1,13 @@
+import { languages } from './languages.js'
+import { t } from './i18n.js'
 import { battles, landscapes, overtures } from './recordings.js'
 import { innTrack, innPrograms } from './innPrograms.js'
 import { bossScores } from './bossScores.js'
 import { bossMusic } from './rootMusic.js'
 
-const en = document.documentElement.lang === 'en'
-const text = (de, english) => en ? english : de
+const current = document.documentElement.lang
+const en = current === 'en'
+const text = (de, english) => en ? english : t(de, current)
 const room = document.querySelector('#hoerraum')
 const find = selector => room.querySelector(selector)
 const modes = find('.listen-modes'), options = find('.listen-options'), tracks = find('.listen-tracks')
@@ -37,7 +40,7 @@ const stages = [
   text('65 % · Schlagwerk','65% · Drums'), text('30 % · Volles Orchester','30% · Full orchestra'),
 ]
 const error = text('Wiedergabe fehlgeschlagen. Noch einmal antippen.', 'Playback failed. Tap to retry.')
-let mode, bossIndex = 0, town = 0, lang = text('de','en'), generation = 0, context, boss, timer, source
+let mode, bossIndex = 0, town = 0, lang = current, generation = 0, context, boss, timer, source
 const lastVariant = new Map(), clips = new Map()
 function button(parent, caption, fn) {
   const b = document.createElement('button')
@@ -156,22 +159,22 @@ function show(index) {
   tracks.replaceChildren()
   tracks.classList.toggle('compact', mode !== 1)
   if (mode === 0) {
-    for (const song of overtures) track(song[text('de','en')], song.path)
+    for (const song of overtures) track(text(song.de,song.en), song.path)
     for (const song of Object.values(landscapes)) {
-      if (!overtures.includes(song)) track(song[text('de','en')], song.path)
+      if (!overtures.includes(song)) track(text(song.de,song.en), song.path)
     }
     track(text('Drachenhort · Geräuschszene','Dragon lair · Soundscape'),'./recordings/lair.mp3')
     note.textContent = text('Vom Marktplatz bis zum Eispass. Hör dir die KI-generierten Aufnahmen für Eichenwacht an.',
       'From the market square to the ice pass. Listen to the AI-generated recordings for Eichenwacht.')
   } else if (mode === 4) {
     for (const list of Object.values(battles)) {
-      for (const song of list) track(song[text('de','en')], song.path)
+      for (const song of list) track(text(song.de,song.en), song.path)
     }
     note.textContent = text('Je zwei KI-generierte Stücke für das offene Land, den Norden und die Verliese.',
       'Two AI-generated tracks each for the open country, the north and the dungeons.')
   } else if (mode === 1) {
     select(towns,town,text('Ort','Town'),value=>town=value)
-    select(['Deutsch','English'],Number(lang==='en'),text('Gesang','Vocals'),value=>lang=value?'en':'de')
+    select(Object.values(languages),Object.keys(languages).indexOf(lang),text('Gesang','Vocals'),value=>lang=Object.keys(languages)[value])
     for (const song of innPrograms[town]) track(song[lang]+' · '+styles[Number(song.id)-1],innTrack(song.id,lang))
     note.textContent = text('Vier eigene Lieder pro Ort. Gesang mit CHiAKi (DiffSinger).',
       'Four original songs per town. Vocals with CHiAKi (DiffSinger).')
@@ -181,7 +184,7 @@ function show(index) {
       select(bossScores.map(s=>text(s.title,s.en)), bossIndex, text('Weltboss','World boss'), value=>bossIndex=value)
       const score = bossScores[bossIndex]
       list = [...stages, text('Sieg · '+score.victory,'Victory · '+score.victoryEn)]
-    } else list = effects.map(e=>e[en?2:1])
+    } else list = effects.map(e=>text(e[1],e[2]))
     list.forEach((s,i)=>button(tracks,s,()=>live(i,s)))
     note.textContent = mode === 2 ? text('Wähle einen Boss und seine Kampfphase. Neue Instrumente setzen zum nächsten Takt ein.',
       'Choose a boss and a battle phase. Instruments join on the next bar.') :

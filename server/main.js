@@ -1,3 +1,4 @@
+import { gameTitles } from '../client/languages.js'
 import { opsPulse } from './opsPulse.js'
 import { infoFeed } from './infoFeed.js'
 import { requestLanguage, languageQuery } from './language.js'
@@ -42,6 +43,17 @@ const englishIndex = Buffer.from(index.toString()
   .replace('game.webmanifest?v=3', 'game.webmanifest?lang=en')
   .replace('Eichenwacht spielen · Anmeldung &amp; Spielwelt', 'Play Eichenwacht · Sign in &amp; enter the world')
   .replace(/<meta name="description".*?\/>/, '<meta name="description" content="Sign in to Eichenwacht, choose your character and explore Lichtfurt in a shared 3D world in your browser." />'))
+const gameIndexes = { de:index, en:englishIndex }
+for (const lang of ['fr','es']) {
+  const description = lang === 'fr'
+    ? 'Connecte-toi à Eichenwacht, choisis ton personnage et explore Lichtfurt dans un monde en 3D partagé.'
+    : 'Entra en Eichenwacht, elige tu personaje y explora Lichtfurt en un mundo compartido en 3D.'
+  gameIndexes[lang] = Buffer.from(index.toString()
+    .replace('<html lang="de">', '<html lang="' + lang + '">')
+    .replace('game.webmanifest?v=3', 'game.webmanifest?lang=' + lang)
+    .replace('Eichenwacht spielen · Anmeldung &amp; Spielwelt', gameTitles[lang])
+    .replace(/<meta name="description".*?\/>/, '<meta name="description" content="' + description + '" />'))
+}
 const game = new Game(
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
   {
@@ -166,9 +178,9 @@ app.on('request', async (req, res) => {
     res.writeHead(204)
     return res.end()
   }
-  if (name === '/game.webmanifest' && requestLanguage(req) === 'en') {
+  if (name === '/game.webmanifest' && requestLanguage(req) !== 'de') {
     const app = JSON.parse(fs.readFileSync(path.join(root, 'game.webmanifest'), 'utf8'))
-    return sendBuffer(req, res, 200, mime['.webmanifest'], Buffer.from(JSON.stringify({ ...app, lang:'en' })), {
+    return sendBuffer(req, res, 200, mime['.webmanifest'], Buffer.from(JSON.stringify({ ...app, lang:requestLanguage(req) })), {
       'Vary':'Accept-Language, Cookie', 'Cache-Control':'no-cache',
     })
   }
@@ -255,7 +267,7 @@ app.on('request', async (req, res) => {
   if (gamePage || page) {
     stats.visit(req, gamePage ? 'spielen' : page)
     const lang = requestLanguage(req)
-    const body = gamePage ? (lang === 'en' ? englishIndex : index) : pages.render(page, req, lang)
+    const body = gamePage ? gameIndexes[lang] : pages.render(page, req, lang)
     if (languageQuery(req)) res.setHeader('Set-Cookie', 'ew_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax')
     return sendBuffer(req, res, 200, 'text/html; charset=utf-8', body, {
       'Vary': 'Cookie, Accept-Language',

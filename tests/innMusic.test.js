@@ -8,20 +8,20 @@ import { innPrograms, innPosition } from '../client/innPrograms.js'
 import { settlements, venues } from '../client/provinces.js'
 import '../client/world.js'
 
-test('Four exclusive bilingual songs per inn, complete media and ordered singer cues', () => {
+test('Four exclusive songs in four languages per inn, complete media and ordered singer cues', () => {
   const dir = new URL('../client/innSongs/', import.meta.url)
   const stations = venues.filter((o) => o.kind === 'inn').map((o) => o.station)
   assert.equal(innPrograms.length, 7)
   assert.equal(innPrograms.length, settlements.length)
   assert.deepEqual(stations, innPrograms.map((_, i) => i))
-  assert.equal(readdirSync(dir).length, 112)
+  assert.equal(readdirSync(dir).length, 224)
   const titles = new Set(), hashes = new Set(), ids = new Set()
   for (const list of innPrograms) {
     assert.equal(list.length, 4)
     for (const track of list) {
       ids.add(track.id)
       let de
-      for (const lang of ['de', 'en']) {
+      for (const lang of ['de', 'en', 'fr', 'es']) {
         assert.ok(track[lang])
         titles.add(track[lang])
         const file = track.id + lang
@@ -34,7 +34,12 @@ test('Four exclusive bilingual songs per inn, complete media and ordered singer 
         assert.ok(timing.duration > 115 && timing.bar > 1 && timing.bar < 3)
         assert.deepEqual([...new Set(timing.lines.map(([, code]) => code))].sort(), ['1','2','3','4','C'])
         assert.ok(timing.lines.filter(([, code]) => code === 'C').length >= 2)
-        assert.ok(timing.cues.length > 135)
+        // Mouth cues follow the sung syllables, which differ by language.
+        assert.ok(timing.cues.length > (lang==='fr' || lang==='es' ? 120 : 135),file)
+        for(const [bar] of timing.lines) {
+          const start = bar * timing.bar * 1000
+          assert.ok(timing.cues.some(([a])=>a>=start-800 && a<start+timing.bar*4000),file+' bar '+bar)
+        }
         let previous = 0
         for (const [start, end] of timing.cues) {
           assert.ok(end > previous && start < end && end < timing.duration * 1000)
@@ -48,8 +53,8 @@ test('Four exclusive bilingual songs per inn, complete media and ordered singer 
     }
   }
   assert.equal(ids.size, 28)
-  assert.equal(hashes.size, 56)
-  assert.equal(titles.size, 56)
+  assert.equal(hashes.size, 112)
+  assert.equal(titles.size, 112)
 })
 
 function setup(clock = { currentTime: 0 }) {

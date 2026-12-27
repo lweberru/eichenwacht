@@ -1,7 +1,9 @@
 import { filmCatalog } from './filmCatalog.js'
 
 const en = document.documentElement.lang === 'en'
-const label = (de, english) => en ? english : de
+import { t } from './i18n.js'
+const lang = document.documentElement.lang
+const label = (de, english) => en ? english : t(de,lang)
 const films = filmCatalog(document.documentElement.lang).map(film => ({
   ...film, title: film.title + ' · ' + film.language,
 }))
@@ -17,8 +19,8 @@ if (video) {
     ['05-Chat', 'Sprachen im Chat', 'Chat languages'],
     ['06-Browser', 'Im Browser spielen', 'Playing in your browser'],
   ]) {
-    const path = '/presse/Eichenwacht-' + key + (en ? '-EN' : '-DE')
-    films.push({ title: label(de, english), src: path + '.mp4', poster: path + '.jpg' })
+    const path = '/presse/Eichenwacht-' + key + (lang === 'de' ? '-DE' : '-EN')
+    films.push({ title: label(de, english) + (en || lang === 'de' ? '' : ' · EN'), src: path + '.mp4', poster: path + '.jpg' })
   }
 
   const controls = document.querySelector('#film-controls')

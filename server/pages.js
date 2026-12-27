@@ -4,7 +4,8 @@ import path from 'node:path'
 import { requestLanguage } from './language.js'
 import { reference } from './reference.js'
 import { martialGuide } from './martialGuide.js'
-import { englishTemplate } from './siteEnglish.js'
+import { languages } from '../client/languages.js'
+import { pageTemplate } from './siteEnglish.js'
 
 const esc = (s) =>
   String(s)
@@ -29,7 +30,7 @@ function pressFilms(lang, gameplay) {
         <span>${film.duration} · ${format} · ${film.language}</span>
         <div class="p-links">
           <a href="${film.src}" download="${name}.mp4" aria-label="${title} – MP4">↓ MP4</a>
-          <a href="${film.poster}" download="${name}.jpg" aria-label="${title} – JPG">↓ ${en ? 'Poster' : 'Titelbild'}</a>
+          <a href="${film.poster}" download="${name}.jpg" aria-label="${title} – JPG">↓ ${({fr:'Affiche',es:'Cartel',en:'Poster'})[lang] || 'Titelbild'}</a>
         </div>
       </figcaption>
     </figure>`
@@ -56,13 +57,20 @@ function operatorHtml(env, lang) {
           .join('<br />')}</p>`,
       )
     const contact = []
-    if (email) contact.push(`${en ? 'Email' : 'E-Mail'}: <a href="mailto:${esc(email)}">${esc(email)}</a>`)
-    if (phone) contact.push(`${en ? 'Phone' : 'Telefon'}: ${esc(phone)}`)
+    if (email) contact.push(`${({fr:'Courriel',es:'Correo',en:'Email'})[lang] || 'E-Mail'}: <a href="mailto:${esc(email)}">${esc(email)}</a>`)
+    if (phone) contact.push(`${({fr:'Téléphone',es:'Teléfono',en:'Phone'})[lang] || 'Telefon'}: ${esc(phone)}`)
     if (contact.length) lines.push(`<p>${contact.join('<br />')}</p>`)
     if (note) lines.push(`<p>${esc(note)}</p>`)
     return lines.join('\n')
   }
 
+  if (lang === 'fr' || lang === 'es') {
+    const fr = lang === 'fr'
+    return '<div class="legal-notice"><p>' + (fr
+      ? 'Eichenwacht est un projet privé, gratuit, sans publicité et sans but commercial.'
+      : 'Eichenwacht es un proyecto privado y gratuito, sin anuncios ni fines comerciales.') +
+      '</p><a href="https://github.com/lweberru/eichenwacht">' + (fr ? 'Contact et projet sur GitHub' : 'Contacto y proyecto en GitHub') + '</a></div>'
+  }
   if (en) return [
     '<div class="legal-notice">',
     '  <p><strong>Eichenwacht – A private, noncommercial game project</strong></p>',
@@ -98,23 +106,27 @@ export function createPages({ root, release, env = process.env, martial = false 
   const year = String(new Date().getFullYear())
   const today = new Date().toISOString().slice(0, 10)
   const serverName = esc(clean(env.SERVER_NAME) || 'Eichenwacht · Lichtfurt')
-  const templates = { de: {}, en: {} }
+  const templates = Object.fromEntries(Object.keys(languages).map(code => [code, {}]))
   const main = ['home', 'medien', 'handbuch', 'impressum', 'datenschutz']
   const galleries = ['voelker', 'tiere', 'gegner', 'kreaturen', 'ortschaften', 'angriffe', 'vergleich']
 
-  // Pre-render both languages so crawlers, screen readers and visitors without
+  // Pre-render every language so crawlers, screen readers and visitors without
   // JavaScript see the same page. Only the public origin varies per request.
   for (const key of [...main, ...galleries]) {
     const source = fs.readFileSync(path.join(root, key + '.html'), 'utf8')
     const route = key === 'home' ? '/' : '/' + key + (galleries.includes(key) ? '.html' : '')
-    for (const lang of ['de', 'en']) {
+    for (const lang of Object.keys(languages)) {
       const en = lang === 'en'
-      const other = en ? 'de' : 'en'
-      const title = en ? 'Deutsch' : 'English'
-      const switcher = `<a class="site-language" href="?lang=${other}" lang="${other}" hreflang="${other}" title="${title}" aria-label="${title}">${other.toUpperCase()}</a>`
+      const switcher = '<div class="site-languages" translate="no">' +
+        Object.entries(languages).map(([code, name]) =>
+          code === lang ? '<strong aria-current="true">' + code.toUpperCase() + '</strong>' :
+            '<a class="site-language" href="?lang=' + code + '" lang="' + code + '" hreflang="' + code +
+              '" title="' + name + '" aria-label="' + name + '">' + code.toUpperCase() + '</a>'
+        ).join('') + '</div>'
       const canonical = '__ORIGIN__' + route
-      const current = canonical + (en ? '?lang=en' : '')
-      let html = en ? englishTemplate(source) : source
+      const current = canonical + (lang === 'de' ? '' : '?lang=' + lang)
+      let html = pageTemplate(source, lang)
+        .replace('["de", "en"]', JSON.stringify(Object.keys(languages)))
       if (key === 'handbuch') {
         const guide = martial ? martialGuide(lang) : null
         const chapter = guide ? '<h3 id="kampfprobe">' + esc(guide.title) + '</h3>' +
@@ -123,7 +135,7 @@ export function createPages({ root, release, env = process.env, martial = false 
           .replace('<!-- reference -->', () => reference(lang, guide, esc))
       }
       if (key === 'medien') {
-        html = html.replaceAll('__AUDIO__', lang.toUpperCase())
+        html = html.replaceAll('__AUDIO__', lang === 'de' ? 'DE' : 'EN')
           .replace('<!-- gameplay -->', () => pressFilms(lang, true))
           .replace('<!-- shorts -->', () => pressFilms(lang, false))
       }
@@ -132,6 +144,8 @@ export function createPages({ root, release, env = process.env, martial = false 
         .replace('</head>', `<link rel="stylesheet" href="/siteLanguage.css" />
     <link rel="alternate" hreflang="de" href="${canonical}?lang=de" />
     <link rel="alternate" hreflang="en" href="${canonical}?lang=en" />
+    <link rel="alternate" hreflang="fr" href="${canonical}?lang=fr" />
+    <link rel="alternate" hreflang="es" href="${canonical}?lang=es" />
     <script type="module" src="/siteLanguage.js"></script>
   </head>`)
         .replace(`rel="canonical" href="${canonical}"`, `rel="canonical" href="${current}"`)
@@ -144,6 +158,16 @@ export function createPages({ root, release, env = process.env, martial = false 
       if (en && ['impressum', 'datenschutz'].includes(key)) {
         html = html.replace('</h1>', '</h1><p>This English translation is provided for convenience. The <a href="?lang=de" hreflang="de">German version</a> is authoritative.</p>')
       }
+      if (['fr','es'].includes(lang) && ['impressum','datenschutz'].includes(key)) {
+        const notice = lang === 'fr'
+          ? 'Traduction indicative. La <a href="?lang=de" hreflang="de">version allemande</a> fait foi.'
+          : 'Traducción informativa. Prevalece la <a href="?lang=de" hreflang="de">versión alemana</a>.'
+        html = html.replace('</h1>', '</h1><p>' + notice + '</p>')
+      }
+      if (key === 'medien' && ['fr','es'].includes(lang))
+        html = html.replace('</h1>', '</h1><p>' + (lang === 'fr'
+          ? 'Les bandes-annonces sont en anglais. Les autres vidéos indiquent leur langue d’origine.'
+          : 'Los tráileres están en inglés. Los demás vídeos indican su idioma original.') + '</p>')
       templates[lang][key] = html
     }
   }

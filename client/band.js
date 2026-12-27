@@ -1,3 +1,5 @@
+import { languages } from './languages.js'
+import { t } from './i18n.js'
 import { innPosition, innPrograms, innSongs, requestedSong, bandFee } from './innPrograms.js'
 import { company, guestName } from './tavern.js'
 
@@ -9,6 +11,21 @@ export const bandVoice = (venue, index) => venue + '-' + company[index].id
 export function bandLines(station, lang) {
   const en = lang === 'en'
   const songs = innPrograms[station].map(s => s[lang])
+  if (lang === 'fr' || lang === 'es') {
+    const fr = lang === 'fr'
+    const list = songs.map((name,i) => (i+1) + '. ' + name + '.').join(' ')
+    const lines = Object.fromEntries(Object.entries(bandLines(station,'de')).map(([key,line]) => [key, t(line,lang)]))
+    const confirm = fr ? ' Dis « jouez » ou « annuler ».' : ' Di « tocad » o « cancelar ».'
+    lines.intro = fr ? 'Une envie ? Voici nos quatre chansons. '+list+' Donne-moi le titre ou le numéro.'
+      : '¿Alguna petición? Estas son nuestras cuatro canciones. '+list+' Dime el título o el número.'
+    lines.help = fr ? 'Dis un titre, un numéro ou « liste ».' : 'Di el título, el número o « lista ».'
+    songs.forEach((name,i) => {
+      lines['pay'+i] = name + (fr ? ' ! Cinq pièces d’or ou une bière contre un grain ?' : '. ¿Cinco monedas de oro o una cerveza por un grano?')
+      lines['gold'+i] = (fr ? 'On joue '+name+' pour cinq pièces d’or ?' : '¿Tocamos '+name+' por cinco monedas de oro?') + confirm
+      lines['grain'+i] = (fr ? 'On joue '+name+' pour une bière contre un grain ?' : '¿Tocamos '+name+' por una cerveza a cambio de un grano?') + confirm
+    })
+    return lines
+  }
   const list = songs.map((name,i) => (en ? ['One','Two','Three','Four'] : ['Eins','Zwei','Drei','Vier'])[i] + '. ' + name + '.').join(' ')
   return {
     intro:en ? 'A request? Here is what we play. '+list+' Tell me the title or number.' :
@@ -42,35 +59,36 @@ export function bandLines(station, lang) {
 
 const words = text => text.toLowerCase().replaceAll('ß','ss').normalize('NFD')
   .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
-const numbers = ['1|eins|ein|erste|ersten|erstes|one|first','2|zwei|zweite|zweiten|zweites|two|second',
-  '3|drei|dritte|dritten|drittes|three|third','4|vier|vierte|vierten|viertes|four|fourth']
+const numbers = ['1|un|uno|premier|premiere|primera|primero|eins|ein|erste|ersten|erstes|one|first','2|deux|deuxieme|dos|segunda|segundo|zwei|zweite|zweiten|zweites|two|second',
+  '3|trois|troisieme|tres|tercera|tercero|drei|dritte|dritten|drittes|three|third','4|quatre|quatrieme|cuatro|cuarta|cuarto|vier|vierte|vierten|viertes|four|fourth']
   .map(pattern => new RegExp('^(?:'+pattern+')$'))
-const starts = /^(?:(?:hallo|hey|liebe|hello|dear) )?(?:bands?|musikanten|musiker|sangerin|musikwunsch|song request|musicians)\b/
-const list = /\b(was (?:konnt|spielt) ihr|welche (?:lieder|stucke)|repertoire|liste|nochmal|noch einmal|wiederholen|what (?:songs|can you play)|which songs|list|repeat|again)\b/
+const starts = /^(?:(?:bonjour|hola|salut|hallo|hey|liebe|hello|dear) )?(?:groupe|banda|musiciens|musicos|bands?|musikanten|musiker|sangerin|musikwunsch|song request|musicians)\b/
+const list = /\b(was (?:konnt|spielt) ihr|welche (?:lieder|stucke)|repertoire|lista|chansons|canciones|liste|nochmal|noch einmal|wiederholen|what (?:songs|can you play)|which songs|list|repeat|again)\b/
 export function bandCommand(text, station, active = false) {
   let input = words(text)
   if (!active && /^(?:spielt los|spielt es)$/.test(input)) return
-  if (!active && !starts.test(input) && !/^(?:konnt ihr|spielt ihr|wurdet ihr|can you|could you) .*(?:lied|musik|stuck|anderes|song|tune|music)/.test(input) && !/^(?:was konnt ihr spielen|welche (?:lieder|stucke) (?:spielt|konnt) ihr|what songs (?:can|do) you play)\b/.test(input) &&
+  if (!active && !starts.test(input) && !/^(?:jouez|jouez nous|chantez|tocad|cantad|toca|podeis tocar|pouvez vous jouer) (?:une |una |la |le |el )?(?:chanson|cancion|musique|musica|morceau|numero)\b/.test(input) && !/^(?:konnt ihr|spielt ihr|wurdet ihr|can you|could you) .*(?:lied|musik|stuck|anderes|song|tune|music)/.test(input) && !/^(?:was konnt ihr spielen|welche (?:lieder|stucke) (?:spielt|konnt) ihr|what songs (?:can|do) you play)\b/.test(input) &&
       !/^(?:spielt (?:mir |uns |bitte )?|ich (?:wunsche mir|hatte gern ein lied)|play (?:me |us )?a song)/.test(input)) return
   input = input.replace(starts,'').trim().replace(/^(?:bitte|please) | (?:bitte|please)$/g,'')
-  if (/^(abbrechen|abbruch|nein|nein danke|schluss|tschuss|doch nicht|cancel|no|no thanks|never mind|goodbye)$/.test(input)) return 'cancel'
+  if (/^(annuler|annule|non merci|non|cancelar|cancela|no gracias|abbrechen|abbruch|nein|nein danke|schluss|tschuss|doch nicht|cancel|no|no thanks|never mind|goodbye)$/.test(input)) return 'cancel'
   // Only a standalone phrase can spend anything, never a partial match.
-  if (/^(?:ja )?(?:spielt los|spielt es|musik ?frei|aufspielen)$|^(?:yes )?(?:play it|go ahead|confirm)$/.test(input)) return 'confirm'
-  if (/\b(nicht|kein\w*|oder|nein|not|don t|or|no)\b/.test(input)) return 'help'
+  if (/^(?:ja )?(?:spielt los|spielt es|musik ?frei|aufspielen)$|^(?:yes )?(?:play it|go ahead|confirm)$|^(?:oui )?(?:jouez|jouez la|confirmer)$|^(?:si )?(?:tocad|tocadla|confirmar)$/.test(input)) return 'confirm'
+  if (/^(?:en |de l )?or$/.test(input)) return 'gold'
+  if (/\b(pas|jamais|non|sin|nunca|nicht|kein\w*|oder|nein|not|don t|or|no)\b/.test(input)) return 'help'
   const songs = innPrograms[station]
-  const found = songs.filter(song => ['de','en'].some(lang => {
+  const found = songs.filter(song => Object.keys(languages).some(lang => {
     const title = words(song[lang]).replace(/^(der|die|das|the|a) /,'')
     return (' '+input+' ').includes(' '+title+' ')
   }))
   if (found.length === 1) return 'song'+songs.indexOf(found[0])
   if (found.length > 1) return 'help'
   if (list.test(input) || !input || /(?:anderes lied|another song|anderes stuck|anderes spielen)/.test(input)) return 'list'
-  const num = input.replace(/ bitten$/, '').replace(/^(?:wie ware es mit|wie wars mit|ich nehme bitte|how about|let s hear|can we have) /,'').replace(/^(?:(?:ich nehme|ich mochte|ich hatte gerne|ich hatte gern|ich wunsche mir|nehme|nehmt|spielt|spiel|bitte|mir|uns|das|den|die|lied|stuck|titel|nummer|nr|please|play|i want|i d like|the|song|number) )+/,'')
+  const num = input.replace(/ bitten$/, '').replace(/^(?:wie ware es mit|wie wars mit|ich nehme bitte|how about|let s hear|can we have) /,'').replace(/^(?:(?:ich nehme|ich mochte|ich hatte gerne|ich hatte gern|ich wunsche mir|nehme|nehmt|spielt|spiel|bitte|mir|uns|das|den|die|lied|stuck|titel|nummer|nr|jouez|chanson|cancion|numero|la|le|tocad|toca|quiero|please|play|i want|i d like|the|song|number) )+/,'')
     .replace(/ (?:lied|stuck|song|one)$/,'')
   const index = numbers.findIndex(re => re.test(num))
   if (index >= 0) return 'song'+index
-  const beer = /\b(bier|krug|getreide|beer|ale|grain)\b/.test(input)
-  const gold = /\bgold\b/.test(input)
+  const beer = /\b(biere|cerveza|grano|bier|krug|getreide|beer|ale|grain)\b/.test(input)
+  const gold = /\b(gold|oro)\b/.test(input) || /^(?:en |de l )?or$/.test(input)
   if (beer !== gold) return beer ? 'grain' : 'gold'
   return 'help'
 }
@@ -86,8 +104,8 @@ export function bandIntent(text,station,active) {
   if (cmd==='grain' && /^(ich spendiere |ich spend hier |ich nehme )?(ein |a )?(bier|beer|getreide|grain)( fur die band| for the band)?$/.test(phrase)) return cmd
   if (/^song[0-3]$/.test(cmd)) {
     const song = innPrograms[station][Number(cmd.at(-1))]
-    if ([words(song.de),words(song.en)].includes(phrase) ||
-        /^(?:(?:ich nehme|nummer|lied|das|the|number|song|play|spielt|bitte) )*(?:[1-4]|ein[se]|erste|zwei|zweite|drei|dritte|vier|vierte|one|two|three|four|first|second|third|fourth)(?: lied| song| one)?$/.test(phrase)) return cmd
+    if (Object.keys(languages).some(code=>words(song[code])===phrase) ||
+        /^(?:(?:ich nehme|nummer|lied|das|the|number|song|play|spielt|bitte) )*(?:[1-4]|ein[se]|erste|deux|deuxieme|dos|segunda|segundo|zwei|zweite|trois|troisieme|tres|tercera|tercero|drei|dritte|quatre|quatrieme|cuatro|cuarta|cuarto|vier|vierte|one|two|three|four|first|second|third|fourth)(?: lied| song| one)?$/.test(phrase)) return cmd
   }
   return 'talk'
 }
@@ -183,7 +201,7 @@ export function bandDialogue(send, refresh, close) {
     const line = waiting ? (en?'Thinking…':'Überlegt …') : answer?.line || lines[stage]
     const button = (op,label,off=false) => '<button type="button" data-band="'+op+'" '+(off?'disabled':'')+'>'+label+'</button>'
     const bag = state.me.bag
-    const display = line === lines.intro
+    const display = (lang==='fr'||lang==='es') ? (waiting?t(line,lang):line) : line === lines.intro
       ? en ? 'Which tune would you like? Tell me the title or number.' : 'Was dürfen wir für dich spielen? Nenn mir den Titel oder die Nummer.'
       : line
     let body = '<div class="visit-intro"><small>'+(en?'On stage':'Auf der Bühne')+'</small><h3>'+
@@ -208,15 +226,15 @@ export function bandDialogue(send, refresh, close) {
       body += '<p translate="no">♫ '+track[state.innShow?.sing||lang]+'</p>'
     }
     if (!waiting) {
-      const hint = en?'Talk to the band…':'Mit der Band reden …'
+      const hint = en?'Talk to the band…':t('Mit der Band reden …',lang)
       body += '<form class="band-chat" translate="no"><input maxlength="260" autocomplete="off" aria-label="'+hint+
-        '" placeholder="'+hint+'"><button type="submit">'+(en?'Say':'Sagen')+'</button></form>'
+        '" placeholder="'+hint+'"><button type="submit">'+(en?'Say':t('Sagen',lang))+'</button></form>'
       if (stage==='intro'||index!=null||ticket)
         body += '<small translate="no">'+(en?'Ask for a song from another inn, request a language or negotiate the price.':
-          'Frag nach Liedern aus anderen Orten, wünsche dir eine Sprache oder verhandle den Preis.')+'</small>'
+          t('Frag nach Liedern aus anderen Orten, wünsche dir eine Sprache oder verhandle den Preis.',lang))+'</small>'
       if (!ticket && index==null && !answer && !busy && stage!=='done')
         body += '<div class="band-songs" translate="no">'+songs.map((item,i) =>
-          button('song'+i,'<b>'+(i+1)+'</b> '+item[lang]+'<small>'+(i===current?(en?'Playing':'Läuft') :
+          button('song'+i,'<b>'+(i+1)+'</b> '+item[lang]+'<small>'+(i===current?(en?'Playing':t('Läuft',lang)) :
             Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'))+'</small>',i===current)).join('')+'</div>'
     }
     return '<section class="band-talk">'+body+button('cancel',stage==='done'||busy?(en?'Close':'Schließen'):(en?'Cancel':'Abbrechen'))+'</section>'

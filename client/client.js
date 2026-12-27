@@ -30,6 +30,7 @@ import { gameGestures } from './gestures.js'
 import { combatStride, inFront } from './facing.js'
 import { autoAttack } from './autoAttack.js'
 import { cameraControls, keyboardLook } from './camera.js'
+import { updateAffinity } from './affinityLabel.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './bindings.js'
 import { odds } from './taming.js'
@@ -1319,8 +1320,8 @@ function overlays(arr, now) {
     }
     if (style === 'foe raider') {
       // Stack nearby labels so the party can still read the attackers' health.
-      while (pt.y > 26 && raiders.some((q) => Math.abs(pt.x - q.x) < 151 && Math.abs(pt.y - q.y) < 26))
-        pt.y -= 26
+      while (pt.y > 26 && raiders.some((q) => Math.abs(pt.x - q.x) < 151 && Math.abs(pt.y - q.y) < 53))
+        pt.y -= 53
       if (pt.y < 99 && Math.abs(pt.x - innerWidth / 2) < 162) return
       raiders.push(pt)
     }
@@ -1360,6 +1361,7 @@ function overlays(arr, now) {
       el._bar.parentElement.remove()
       el._bar = null
     }
+    updateAffinity(el, bar?.species, language())
   }
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
@@ -1562,7 +1564,7 @@ function overlays(arr, now) {
           o.max,
         o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
         '',
-        { hp: o.hp, max: o.max },
+        { hp: o.hp, max: o.max, species: o.type },
       )
     else if (
       o.hp &&

@@ -21,7 +21,7 @@ const pick = (options,key) => typeof key === 'string' && Object.hasOwn(options,k
 const number = n => Number.isFinite(n) ? n : 0
 const labels = {quest:['Aufträge','Orders'],ride:['Reittier','Mount'],tame:['Begleiter','Companion']}
 function goalLabel(k,lang) {
-  return pick(labels,k) ? labels[k][Number(lang==='en')] :
+  return pick(labels,k) ? (lang === 'en' ? labels[k][1] : t(labels[k][0],lang)) :
     pick(catalog,k) && t(catalog[k][0],lang)
 }
 
@@ -85,7 +85,7 @@ export function directoryCache(g) {
 
 const bossName = (k,lang) => pick(bosses,k) && t(bosses[k],lang)
 const monsterName = (k,lang) => pick(species,k) && t(species[k].name,lang)
-const wordName = (key,lang) => words.find(w=>w.id===key)?.[lang==='en'?'en':'name']
+const wordName = (key,lang) => t(words.find(w=>w.id===key)?.name,lang)
 const runeName = (key,lang) => pick(runeNames,key) && t(runeNames[key],lang)
 const counts = ['wins','bosses','orders','goals','gains','losses']
 const events = new Set(['order','win','boss','loss','rune','party','inn','rank','goal','word','bossLoss'])

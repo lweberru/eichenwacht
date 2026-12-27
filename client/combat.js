@@ -226,7 +226,7 @@ export function techniqueInfo(mode, i, freeCombat = false, p) {
     'Rang ' + thresholds[i],
     Math.round(t.factor * 100) + ' %',
     shapeText(t),
-    techniqueRange(mode, t).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m',
+    techniqueRange(mode, t).toLocaleString(uiLanguage()) + ' m',
     effectText[t.effect],
     costText(mode, t, freeCombat, p),
     'Pause ' + maneuverSeconds(p, t) + ' s',

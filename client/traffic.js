@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 const metrics = {
   page_home: ['Startseitenaufrufe', 'Homepage views'],
   clicks: ['Klicks auf Spielen', 'Play clicks'],
@@ -10,8 +11,7 @@ const names = {
   page_home: ['Startseite', 'Homepage'], page_spielen: ['Spielseite', 'Play page'],
 }
 export function trafficPanel(report, period, en) {
-  const language = en ? 1 : 0
-  const label = (de, english) => en ? english : de
+  const label = (de, english) => en ? english : t(de,globalThis.document?.documentElement?.lang)
   const rows = Array.from({ length: 2 * period }, (_, i) => {
     const key = new Date(Date.parse(report.today) - i * 86400000).toISOString().slice(0, 10)
     return { key, values: report.days[key] }
@@ -24,7 +24,7 @@ export function trafficPanel(report, period, en) {
     const total = items.reduce((n,k) => n + sum(k), 0)
     return '<h4>' + title + '</h4>' + (items.map(k => {
       const raw = k.slice(prefix.length)
-      const name = names[k]?.[language] || raw.charAt(0).toUpperCase() + raw.slice(1)
+      const name = (names[k] && label(...names[k])) || raw.charAt(0).toUpperCase() + raw.slice(1)
       return '<div class="traffic-row"><span>' + name + '</span><meter max="' + total + '" value="' +
         sum(k) + '"></meter><b>' + sum(k) + '</b></div>'
     }).join('') || label('Noch keine Daten', 'No data yet'))
@@ -40,7 +40,7 @@ export function trafficPanel(report, period, en) {
     n + '" aria-pressed="' + (n === period) + '">' + (n === 1 ? label('Heute','Today') : n + label(' Tage',' days')) +
     '</button>').join('') + '</div><p>' + current.at(-1).key + ' – ' + report.today +
     ' · Europe/Berlin</p><div class="traffic-cards">' + Object.entries(metrics).map(([k, title]) =>
-      '<div>' + title[language] + '<strong>' + sum(k) + '</strong>' + label('Vorperiode ', 'Previous ') +
+      '<div>' + label(...title) + '<strong>' + sum(k) + '</strong>' + label('Vorperiode ', 'Previous ') +
       (previous.every(r => r.values) ? sum(k, previous) : '–') + '</div>').join('') +
     '</div><p>' + label('Heute läuft noch. – steht für fehlende Daten. Aufrufe sind keine einzelnen Personen. Konten und Eintritte werden unabhängig von der Quelle gezählt.',
     'Today is incomplete. – indicates missing data. Views are not unique people. Accounts and entries are counted independently of source.') + '</p>' +

@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { byBoss } from './mythic.js'
 import { runeTints } from './runeMotifs.js'
 import {
@@ -16,10 +17,11 @@ export function runeLab(root, en) {
   const stage = root.querySelector('.rune-stage')
   const box = root.querySelector('.rune-controls')
   const pulse = root.querySelector('#rune-pulse')
-  const text = (de, english) => (en ? english : de)
-  const label = (o) => (en ? o.en : o.name)
-  const effect = (o) => (en ? o.effectEN : o.effect)
-  const names = en ? gradeEN : grades
+  const lang = document.documentElement.lang
+  const text = (de, english) => (en ? english : t(de,lang))
+  const label = (o) => (en ? o.en : t(o.name,lang))
+  const effect = (o) => (en ? o.effectEN : t(o.effect,lang))
+  const names = en ? gradeEN : grades.map(g=>t(g,lang))
   const select = (title, id, list, index = 0) =>
     '<label>' +
     title +
@@ -62,7 +64,7 @@ export function runeLab(root, en) {
     '<p aria-live="polite"></p>' +
     select(text('Runenwort ansehen', 'Inspect rune word'), 'rune-word', words.map(label), 5) +
     '<div class="inscription" aria-live="polite"></div><a href="/handbuch?lang=' +
-    (en ? 'en' : 'de') +
+    lang +
     '#kampfprobe">' +
     text('Zur Werkstatt im Handbuch →', 'Workshop guide →') +
     '</a>'
@@ -90,7 +92,7 @@ export function runeLab(root, en) {
       '</strong><p>' +
       (combo.tier < 2
         ? text('Alle drei Runen müssen mindestens selten sein.', 'All three runes must be rare or better.')
-        : wordDetail(entry, combo.tier, en)) +
+        : text(wordDetail(entry, combo.tier), wordDetail(entry, combo.tier,true))) +
       '</p>'
     stage.querySelector('span').innerHTML =
       '<svg width="20" height="25" viewBox="-3 -2 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' +

@@ -1,6 +1,11 @@
-import { gear, qualities } from './gear.js'
-import { names } from './world.js'
+import { qualities } from './gear.js'
+import { catalog } from './martialEconomy.js'
+import { isDiscovery, findItem } from './discovery.js'
+import { t, language } from './i18n.js'
+
 import { art } from './itemArt.js'
+
+const { names } = catalog(true)
 
 function tag(name, text, cls = '') {
   const e = document.createElement(name)
@@ -40,12 +45,14 @@ export function lootFeed(log) {
       return
     }
     const { player, item, from } = queue.shift()
-    const v = gear[item],
+    const v = findItem(item),
       q = qualities[v.tier]
     const banner = tag('div', '', 'find-ribbon')
     banner.style.setProperty('--tint', q.color)
     const copy = tag('div', '', 'find-copy')
-    copy.append(tag('small', q.name + ' · ' + player), tag('strong', v.name), tag('span', from))
+    const author = tag('small', t(q.name) + ' · ' + player)
+    author.translate = false
+    copy.append(author, tag('strong', v.name), tag('span', from))
     banner.append(icon(item), copy)
     ribbon.append(banner)
     ribbon.hidden = false
@@ -53,11 +60,10 @@ export function lootFeed(log) {
   }
   function discovery(data) {
     const { player, item, from } = data
-    if (!(gear[item]?.tier >= 3)) return
-    log(
-      '◆ ' + player + ' erhält ' + names[item] + ' (' + qualities[gear[item].tier].name + ') · ' + from,
-      'gold',
-    )
+    if (!isDiscovery(item)) return
+    const v = findItem(item)
+    const verb = { de:'erhält', en:'receives', fr:'obtient', es:'recibe' }[language()]
+    log('◆ ' + player + ' ' + verb + ' ' + t(v.name) + ' (' + t(qualities[v.tier].name) + ') · ' + t(from), 'gold', {})
     queue.push(data)
     if (ribbon.hidden) show()
   }
@@ -66,9 +72,9 @@ export function lootFeed(log) {
     log(heading + ' · ' + entries.map(([id, n]) => n + ' × ' + names[id]).join(', '), 'gold')
     clearTimeout(fade)
     for (const [id, n] of entries) batch[id] = (batch[id] || 0) + n
-    const sorted = Object.keys(batch).sort((a, b) => (gear[b]?.tier ?? -1) - (gear[a]?.tier ?? -1))
+    const sorted = Object.keys(batch).sort((a, b) => (findItem(b)?.tier ?? -1) - (findItem(a)?.tier ?? -1))
     const top = sorted[0]
-    const main = gear[top]
+    const main = findItem(top)
     tray.replaceChildren()
     const title = tag(
       'strong',

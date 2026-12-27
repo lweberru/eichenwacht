@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { monsterSource, treasure } from '../server/rewards.js'
+import { isDiscovery, findItem } from '../client/discovery.js'
+import { stoneId } from '../client/runeLore.js'
+import { grant, monsterSource, treasure } from '../server/rewards.js'
 import { gear, slots, prepare, bonuses } from '../client/gear.js'
 import { bosses, favored, rates, relicId, totalChance, crownTier } from '../client/finds.js'
 import { species, floors } from '../client/depths.js'
@@ -298,7 +300,28 @@ test('Unequal gold, materials, scrolls and boss cores are never duplicated or lo
   }
 })
 
-test('Rare items stay private and equipping a legendary item or reconnecting cannot trigger a banner', () => {
+test('Rare runes now reach everyone once, while uncommon runes and rare equipment stay private', () => {
+  const g = new Game({ spawns: [] }, { martial: true, runecraft: true })
+  const a = character(g, 'Mira'), b = character(g, 'Tilo')
+  b.p.x += 600
+  const drops = Object.fromEntries([0,1,2,3,4].map(tier => [stoneId('ember', tier), 1]))
+  grant(g, a.p, { ...drops, boots2: 1, helm3: 1, rune: 1 }, 'Champion')
+  const ids = [2,3,4].map(tier => stoneId('ember', tier)).concat('helm3')
+  assert.deepEqual(b.news(), ids.map(item => ({ player:a.p.name, item, from:'Champion' })))
+  assert.deepEqual(a.news(), b.news())
+  assert.equal(a.personal().length, 1)
+  assert.deepEqual(b.personal(), [])
+  assert.equal(findItem(ids[0]).name, 'Glutrune')
+  for (const id of ['rune', 'glyph_ember_999', 'boots2']) assert.equal(isDiscovery(id), false)
+  b.send('discovery', { item:ids[0], player:'Tilo' })
+  assert.equal(a.news().length, ids.length)
+  const copy = new Game(structuredClone(g.db), { martial:true, runecraft:true })
+  const again = character(copy, 'Mira')
+  assert.equal(again.p.bag[ids[0]], 1)
+  assert.deepEqual(again.news(), [])
+})
+
+test('Rare equipment stays private and equipping a legendary item or reconnecting cannot trigger a banner', () => {
   const g = new Game({ spawns: [] }),
     a = character(g, 'Fara'),
     b = character(g, 'Gerd')

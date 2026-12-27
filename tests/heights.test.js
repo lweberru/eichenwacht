@@ -294,7 +294,7 @@ test('Ground picking and GPU triangles agree with simulation across both halves 
 })
 
 test('Level building clearings remain distributed throughout the map and all towns stay level', () => {
-  for (const town of towns) assert.equal(altitude(town), 0)
+  for (const town of towns) assert(levelPlot({ ...town, r: 5 }))
   assert.equal(siteProblem({ x: -70, z: -52, r: 3.75 }, [], [], []), '')
   assert(!levelPlot({ x: -25, z: -39, r: 3.75 }))
   const count = [0, 0, 0, 0]

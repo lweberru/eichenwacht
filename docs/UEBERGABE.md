@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Entwicklung auf feature/fr-es · 27. Dezember 2026
+
+Ausgangspunkt ist 1.3.72. [Sprachen](SPRACHEN.md), 56 neue Gesangsmischungen, Runenmeldungen ab Selten, [Hochland und Quellbäche](../client/springs.js) sowie Elementarhinweise gemeinsam prüfen und erst vollständig einspielen. Der Höhenaufschlag erfolgt nach der Verteilung der Rohstoffe. Die Bäche folgen dem Boden ohne Einfluss auf Schwimmen und Angeln. Die Monsteranzeige verwendet die bestehende Affinitätstabelle. Derzeit noch kein geänderter Live-Stand.
+
 ## KI-Teamrollen und Frosttroll · 1.3.72
 
 `server/roleChat.js` verarbeitet Absprachen im Teamkanal. Nur eine passende strukturierte Zusage aus dem Teammodell vergibt eine KI-Rolle. `server/teamRoles.js` prüft Rolle und Einsatzbereitschaft. Die Sitzung hält Team-ID und Rolle, die Figur speichert sie nicht. Ungebundene Figuren können einspringen. `server/agentTactics.js` richtet die hintere Reihe an der aktiven Front aus, mit etwa 5 m Abstand für Schaden und 7 m für Heilung. Verspotten, Feld- und Weltbossheilung berücksichtigen die Rollen. Tests in `tests/agentBoss.test.js` und `tests/agents.test.js`.

@@ -20,6 +20,10 @@ Französisch und Spanisch bieten denselben Spielumfang wie Deutsch und Englisch.
 - [ ] L09 Homepage einschließlich Hilfe, Handbuch, Serverübersicht, Datenschutz, Presse, Galerie und Hörraum lokalisieren. Originalsprache der Filme kennzeichnen.
 - [ ] L10 Getrennte Testwelt mit vier Sprachen, Wiederanmeldung, gemischten Teams, Sprachwechsel, Stimmen und Band. Bestehende Tests und Vollständigkeitsprüfung müssen bestehen. Erst dann versionieren, sichern, per OpenTofu einspielen und Live-Stand prüfen.
 
+## Herstellung
+
+Die deutschen Originalschlüssel sind die gemeinsame Grundlage. Die französischen und spanischen Kataloge wurden aus den vorhandenen englischen Fassungen mit lokal ausgeführten Übersetzungsmodellen und manueller Terminologiearbeit erstellt. Die technische Prüfung ersetzt kein Lektorat. Neue Handlungstexte bleiben im privaten Serverkatalog. Dynamische Chats und generierte Aufträge verwenden die bestehende Übersetzung mit getrennten Zielsprachen. Die Lieder sind neu getextet und mit CHiAKi über OpenUtau eingesungen. Siehe [Texte](WIRTSHAUS-FR-ES.md) und [Stimmen](../THIRD_PARTY.md).
+
 ## Pflege
 
 Neue Begriffe mit Kontext pflegen. Orts- und Personennamen bleiben erkennbar. Formatparameter, Tasten, Zahlen und Verweise müssen erhalten bleiben. Keine Übersetzung von Spielbefehlen auf dem Transportweg. Keine privaten Chats oder Spielstände für die Erstellung der Sprachdateien verwenden. Modelle, Rohspuren und lokale Zwischendateien bleiben außerhalb des Repositories.

@@ -1,3 +1,5 @@
+import { intentBody } from './intentLanguage.js'
+import { modelLanguages, languageOrDefault } from '../client/languages.js'
 import { rank } from '../client/progression.js'
 import { teamRole, qualified } from './teamRoles.js'
 import { askCompanion } from './agentTeamPlans.js'
@@ -32,7 +34,7 @@ function requested(body, direct) {
 // Only an explicit, legal vote changes a role. No free-text reply can promise
 // it on behalf of someone else. Resolve simultaneous offers in a stable order.
 export function discussRoles(g, sender, agents, roster, text, en, current, reply) {
-  const input = normalize(text), {p} = sender, team = p.team
+  const input = intentBody(normalize(text), sender.lang), {p} = sender, team = p.team
   if (!team) return false
   const report = () => reply(agents[0],names(g,roster,en) ||
     (en ? 'No roles agreed yet.' : 'Wir haben noch keine Rollen vereinbart.'))
@@ -58,11 +60,11 @@ export function discussRoles(g, sender, agents, roster, text, en, current, reply
   // Keep the comma following a spoken name. Split independent requests only.
   if (!general.test(input) && !roles.some(k=>terms[k].test(input))) return false
   const whole = teamAddress(text,roster)
-  const parts = text.split(/(?:[.;!?]+|,?\s+(?:und|and)\s+|,\s*(?=\p{Lu}))/u).filter(s=>s.trim())
+  const parts = text.split(/(?:[.;!?]+|,?\s+(?:und|and|et|y)\s+|,\s*(?=\p{Lu}))/u).filter(s=>s.trim())
   for (const part of parts) {
     const address = teamAddress(part,roster)
     if (address.ambiguous || address.mentioned && !address.ids.size) continue
-    const keys = requested(address.body, address.ids.size > 0)
+    const keys = requested(intentBody(address.body,sender.lang), address.ids.size > 0)
     if (!keys.length) continue
     for (const r of agents) {
       const ids = address.ids.size ? address.ids : whole.ids
@@ -102,7 +104,7 @@ async function negotiate(g,sender,requests,roster,text,en,current,reply) {
     await Promise.all(offers.map(async entry => {
       const {r,q,allowed} = entry
       if (model) entry.result = await askCompanion(model,{
-        rollenfrage:true, kanal:'team', sprache:en?'English':'Deutsch', teamnachricht:text,
+        rollenfrage:true, kanal:'team', sprache:modelLanguages[languageOrDefault(sender.lang)], teamnachricht:text,
         name:q.name, geschichte:r.profile.story, persönlichkeit:r.profile.traits, rolle:r.profile.profile,
         waffe:q.weapon, rang:rank(q,q.weapon), mana:Math.floor(q.mp), heilkräuter:q.bag.herb || 0,
         team:roster.map((p,i)=>({name:p.name,waffe:p.weapon,vereinbart:before[i]})),

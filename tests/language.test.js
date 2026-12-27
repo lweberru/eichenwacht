@@ -52,13 +52,13 @@ import { storyteller } from '../server/story.js'
 import { patrons } from '../client/quests.js'
 
 test('First visit uses supported browser preferences, cookie and explicit link in order', () => {
-  const req = { url: '/spielen', headers: { 'accept-language': 'fr, de-AT;q=0.1, en-US;q=0.9' } }
+  const req = { url: '/spielen', headers: { 'accept-language': 'it, de-AT;q=0.1, en-US;q=0.9' } }
   assert.equal(requestLanguage(req), 'en')
   req.headers.cookie = 'ew_lang=de; other=x'
   assert.equal(requestLanguage(req), 'de')
   req.url = '/spielen?lang=en'
   assert.equal(requestLanguage(req), 'en')
-  req.url = '/spielen?lang=fr'
+  req.url = '/spielen?lang=it'
   assert.equal(requestLanguage(req), 'de')
   assert.equal(requestLanguage({ headers: { 'accept-language': 'en-US;q=0' } }), 'de')
   assert.deepEqual(preferences({}, 'en'), { lang: 'en', translateChat: true })

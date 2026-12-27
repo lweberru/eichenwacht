@@ -306,14 +306,55 @@ const englishKey = (line) => normalizeVoiceText(line)
   .replace(/ please$/, '')
   .replace(/\b(?:an?|the|my)\b/g, '')
   .replace(/\s+/g, '')
-let englishCommands
-function buildEnglish() {
+// Exact localized names are the same ones shown in books and inventories.
+const voicePacks = new Map()
+const localizedKey = (line, lang) => lang === 'en' ? englishKey(line) : normalizeVoiceText(line)
+  .normalize('NFD').replace(/\p{M}/gu, '')
+  .replace(/^(?:s il te plait |por favor |puedes |peux tu )/, '')
+  .replace(/ (?:s il te plait|por favor)$/, '')
+  .replace(/\b(?:la|le|les|el|las|los|mi|mon|ma|un|une|una|l|des|du)\b/g, '')
+  .replace(/\s+/g, '')
+
+const aliases = {
+  'cast': ['lance','lanza'], 'craft': ['fabrique','fabrica'], 'make': ['fabriquer','crear'],
+  'brew': ['prépare','prepara'], 'bake': ['fais cuire','hornea'], 'cook': ['cuisine','cocina'],
+  'forge': ['forge','forja'], 'sew': ['couds','cose'], 'build': ['construis','construye'],
+  'carve': ['taille','talla'], 'write': ['écris','escribe'], 'drink': ['bois','bebe'],
+  'eat': ['mange','come'], 'use': ['utilise','usa'], 'equip': ['équipe','equipa'],
+  'draw': ['sors','saca'], 'open': ['ouvre','abre'], 'show': ['montre','muestra'],
+  'heal': ['soigne','cura'], 'heal me': ['soigne-moi','cúrame'], 'healing': ['soin','curación'],
+  'Sword': ['épée','espada'], 'Bow': ['arc','arco'], 'Staff': ['bâton','bastón'],
+  'Crossbow': ['arbalète','ballesta'], 'Axe': ['hache','hacha'], 'Mace': ['masse','maza'],
+  'Rapier': ['rapière','estoque'], 'Fists': ['poings','puños'],
+  'Backpack': ['sac à dos','mochila'], 'inventory': ['inventaire','inventario'],
+  'Crafting': ['artisanat','artesanía'], 'Spellbook': ['grimoire','grimorio'],
+  'World map': ['carte du monde','mapa del mundo'], 'map': ['carte','mapa'],
+  'Quests': ['quêtes','misiones'], 'Skills': ['compétences','habilidades'],
+  'Guilds': ['guildes','gremios'], 'guild': ['guilde','gremio'], 'Bestiary': ['bestiaire','bestiario'],
+  'Home': ['maison','casa'], 'close menu': ['ferme le menu','cierra el menú'],
+  'gather': ['ramasse','recoge'], 'gather herbs': ['cueille des herbes','recoge hierbas'],
+  'chop wood': ['coupe du bois','corta madera'], 'chop tree': ['abats un arbre','tala un árbol'],
+  'mine ore': ['extrais du minerai','extrae mineral'], 'attack': ['attaque','ataca'],
+  'shoot': ['tire','dispara'], 'fish': ['pêche','pesca'], 'tame': ['apprivoise','doma'],
+  'jump': ['saute','salta'], 'bandage': ['bandage','venda'], 'torch': ['torche','antorcha'],
+  'light torch': ['allume la torche','enciende la antorcha'], 'torch off': ['éteins la torche','apaga la antorcha'],
+  'mount': ['monte','monta'], 'dismount': ['descends','desmonta'], 'campfire': ['feu de camp','hoguera'],
+  'light campfire': ['allume le feu de camp','enciende la hoguera'], 'leave boat': ['débarque','desembarca'],
+  'sleep': ['dors','duerme'], 'rest': ['repose-toi','descansa'], 'stop': ['arrête','para'],
+  'Taunt': ['provoque','provoca'], 'Meditate': ['médite','medita'], 'Track': ['piste','rastrea'],
+  'Hide': ['cache-toi','escóndete'], 'Survey': ['arpente','explora'], 'Play music': ['joue de la musique','toca música'],
+  'Song of peace': ['chant de paix','canto de paz'], 'Discord': ['discorde','discordia'],
+  'Sleight of hand': ['tour de passe-passe','juego de manos'],
+}
+
+function buildCommands(lang) {
   const all = new Map()
-  const en = (name) => t(name, 'en')
+  const en = name => t(name, lang)
+  const local = word => lang === 'en' ? word : aliases[word]?.[lang === 'fr' ? 0 : 1] ?? word
   function register(cmd, phrases, verbs = ['']) {
     for (const phrase of phrases) {
       for (const verb of verbs) {
-        const key = englishKey(verb + ' ' + phrase)
+        const key = localizedKey(local(verb) + ' ' + local(phrase),lang)
         const options = all.get(key) || []
         if (!options.includes(cmd)) options.push(cmd)
         all.set(key, options)
@@ -407,12 +448,12 @@ function buildEnglish() {
 export function matchVoiceCommand(text, currentWeapon, lang = language()) {
   const norm = normalizeVoiceText(text)
   if (!norm) return null
-  if (lang === 'en') {
-    englishCommands ??= buildEnglish()
-    const options = englishCommands.get(englishKey(norm))
+  if (['en','fr','es'].includes(lang)) {
+    if (!voicePacks.has(lang)) voicePacks.set(lang, buildCommands(lang))
+    const options = voicePacks.get(lang).get(localizedKey(norm, lang))
     if (!options) return null
     const command = options.find((c) => c.weapon === currentWeapon) || options[0]
-    return { ...command, phrase: norm, exact: true }
+    return { ...command, label: lang === 'en' ? command.label : norm, phrase: norm, exact: true }
   }
   const compact = norm.replace(/\s+/g, '')
   // Prefer maneuvers matching the player's currently equipped weapon when names collide.

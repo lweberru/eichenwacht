@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { battles, landscapes, overtures } from './recordings.js'
 import { innTrack, innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
 
@@ -283,7 +284,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       return playing || !!(current && !current.failed && !blocked && ctx.currentTime < current.grace)
     },
     activate() { if (blocked) play() },
-    title: () => playing ? current.song[current.singing] + (current.song.path ? '' : ' · CHiAKi') : '',
+    title: () => playing ? (current.song[current.singing] || t(current.song.de, current.singing)) + (current.song.path ? '' : ' · CHiAKi') : '',
     dispose() {
       stop()
       finishTail()

@@ -205,6 +205,8 @@ out.push(
   '',
   '**Musizieren** füllt Ausdauer auf. **Besänftigen** lässt verspottete Gegner in Ruhe. **Missklang** erhöht jeden Treffer um 4 bis 20 Schaden für 11 Sekunden, mit Laute für 14 Sekunden. Die beiden Kampflieder wirken nur auf gewöhnliche Gegner und kosten jeweils 12 Ausdauer. Jeder tatsächlich abgezogene Zusatzpunkt zählt bei der Beute für den Musiker. Der Grundschaden bleibt beim Angreifer.',
   '',
+  'Unter dem Lebensbalken eines Monsters zeigt „Schwach“, welches Element mehr Schaden verursacht. „Resistent“ bedeutet weniger Schaden. Neutrale Gegner haben keine Zusatzzeile. Alle sehen neue Runenfunde ab Selten und Ausrüstungsfunde ab Episch.',
+  '',
   'Monsterbeute geht direkt in den Rucksack. Du kannst durch Angriff, erlittenen Schaden oder wirksame Heilung anderer eine [persönliche Beutechance](#beutechancen) verdienen. Auch mehrere Teams und Einzelspieler können am selben Kampf teilnehmen. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',
   '',
   `Sprinten kostet zu Fuß ${sprintCost({})} Ausdauer je Sekunde. Im Sattel sind es anfangs ${sprintCost({ mount: true, skills: {} })} und bei Reiten 100 noch ${sprintCost({ mount: true, skills: { ride: 100 } })}. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.`,

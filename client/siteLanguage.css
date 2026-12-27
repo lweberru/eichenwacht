@@ -31,3 +31,9 @@ header, .topbar-inner { flex-wrap: wrap }
   header:not(.topbar) a { font-size: 13px }
   header:not(.topbar) .brand span { display: none }
 }
+
+.site-languages { display: inline-flex; gap: 2px; align-items: center; flex-shrink: 0 }
+.site-languages strong { padding: 0 6px; color: #fff3d4; font: bold 14px Inter, sans-serif }
+@media (max-width: 600px) {
+  header .site-languages a.site-language { min-width: 32px; padding: 0 3px }
+}

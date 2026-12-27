@@ -7,6 +7,12 @@ from worker import config, context_ids, english_voice, pcm, render, sentences, s
 
 
 class VoiceTests(unittest.TestCase):
+    def test_new_languages(self):
+        for slot in (0, 124):
+            self.assertGreater(len(speak(slot, "Bienvenue à Lichtfurt. Approche, voyageur !", "fr")), 6000)
+        for slot in (0, 1):
+            self.assertGreater(len(speak(slot, "Acércate, viajero. Las campanas nos llaman.", "es", slot)), 6000)
+
     def test_english_greeting_and_return_to_german(self):
         german = list(sentences("Gute Reise."))
         en = english_voice()

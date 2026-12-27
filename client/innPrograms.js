@@ -3,50 +3,50 @@
 export const innTrack = (id,lang) => './innSongs/' + id + lang + '.mp3?mix=2'
 export const innPrograms = [
   [ // Lichtfurt
-    {"id": "01", "duration": 122, "de": "Der siebte Krug", "en": "The Seventh Mug"},
-    {"id": "02", "duration": 157, "de": "Die Mühle lacht", "en": "The Miller's Reel"},
-    {"id": "03", "duration": 124, "de": "Fünf Augen aus Holz", "en": "Five Wooden Eyes"},
-    {"id": "04", "duration": 153, "de": "Unter der Brücke", "en": "Under the Bridge"},
+    {"id": "01", "duration": 122, "de": "Der siebte Krug", "en": "The Seventh Mug", "fr": "La septième chope", "es": "La séptima jarra"},
+    {"id": "02", "duration": 157, "de": "Die Mühle lacht", "en": "The Miller's Reel", "fr": "Le rire du moulin", "es": "La risa del molino"},
+    {"id": "03", "duration": 124, "de": "Fünf Augen aus Holz", "en": "Five Wooden Eyes", "fr": "Cinq yeux de bois", "es": "Cinco ojos de madera"},
+    {"id": "04", "duration": 153, "de": "Unter der Brücke", "en": "Under the Bridge", "fr": "Sous le pont", "es": "Bajo el puente"},
   ],
   [ // Frostwacht
-    {"id": "05", "duration": 143, "de": "Ruf der weißen Eule", "en": "White Owl Calling"},
-    {"id": "06", "duration": 165, "de": "Das Lied der Erzklopfer", "en": "Iron in the Wall"},
-    {"id": "07", "duration": 127, "de": "Äpfel im Eis", "en": "Apples on Ice"},
-    {"id": "08", "duration": 181, "de": "Nordlicht über Glas", "en": "A Ribbon in the Sky"},
+    {"id": "05", "duration": 143, "de": "Ruf der weißen Eule", "en": "White Owl Calling", "fr": "Le cri de la chouette", "es": "El búho blanco"},
+    {"id": "06", "duration": 165, "de": "Das Lied der Erzklopfer", "en": "Iron in the Wall", "fr": "Le fer dans la roche", "es": "Hierro en la roca"},
+    {"id": "07", "duration": 127, "de": "Äpfel im Eis", "en": "Apples on Ice", "fr": "Pommes sur la glace", "es": "Manzanas sobre hielo"},
+    {"id": "08", "duration": 181, "de": "Nordlicht über Glas", "en": "A Ribbon in the Sky", "fr": "Un ruban dans le ciel", "es": "Una cinta en el cielo"},
   ],
   [ // Dornhafen
-    {"id": "09", "duration": 160, "de": "Salz auf dem Ärmel", "en": "Salt on My Sleeve"},
-    {"id": "10", "duration": 120, "de": "Der König der Möwen", "en": "King of the Gulls"},
-    {"id": "11", "duration": 148, "de": "In der Tiefe schlägt die Uhr", "en": "The Bell Below"},
-    {"id": "12", "duration": 132, "de": "Das Fass mit den Beinen", "en": "A Barrel on the Run"},
+    {"id": "09", "duration": 160, "de": "Salz auf dem Ärmel", "en": "Salt on My Sleeve", "fr": "Du sel sur ma manche", "es": "Sal en la manga"},
+    {"id": "10", "duration": 120, "de": "Der König der Möwen", "en": "King of the Gulls", "fr": "Le roi des mouettes", "es": "El rey de las gaviotas"},
+    {"id": "11", "duration": 148, "de": "In der Tiefe schlägt die Uhr", "en": "The Bell Below", "fr": "La cloche engloutie", "es": "La campana sumergida"},
+    {"id": "12", "duration": 132, "de": "Das Fass mit den Beinen", "en": "A Barrel on the Run", "fr": "Le tonneau en cavale", "es": "El barril a la fuga"},
   ],
   [ // Goldhain
-    {"id": "13", "duration": 126, "de": "Der Imker und die Krone", "en": "Honey for a Crown"},
-    {"id": "14", "duration": 192, "de": "Rosen vor dem Tor", "en": "Roses at the Gate"},
-    {"id": "15", "duration": 126, "de": "Des Bäckers List", "en": "The Baker's Bargain"},
-    {"id": "16", "duration": 161, "de": "Wenn die Kerzen kürzer sind", "en": "When the Candles Burn Low"},
+    {"id": "13", "duration": 126, "de": "Der Imker und die Krone", "en": "Honey for a Crown", "fr": "Du miel pour la couronne", "es": "Miel para la corona"},
+    {"id": "14", "duration": 192, "de": "Rosen vor dem Tor", "en": "Roses at the Gate", "fr": "Roses à la porte", "es": "Rosas en la puerta"},
+    {"id": "15", "duration": 126, "de": "Des Bäckers List", "en": "The Baker's Bargain", "fr": "Le marché du boulanger", "es": "El trato del panadero"},
+    {"id": "16", "duration": 161, "de": "Wenn die Kerzen kürzer sind", "en": "When the Candles Burn Low", "fr": "Quand les bougies s’éteignent", "es": "Cuando se apagan las velas"},
   ],
   [ // Falkenfels
-    {"id": "17", "duration": 131, "de": "Feder im Wind", "en": "Feather on the Wind"},
-    {"id": "18", "duration": 147, "de": "Hufschlag am Pass", "en": "Hooves on the Pass"},
-    {"id": "19", "duration": 142, "de": "Zwei Schatten am Seil", "en": "Two on the Rope"},
-    {"id": "20", "duration": 130, "de": "Pfeif auf den Zoll", "en": "Whistle at the Toll"},
+    {"id": "17", "duration": 131, "de": "Feder im Wind", "en": "Feather on the Wind", "fr": "Plume au vent", "es": "Pluma al viento"},
+    {"id": "18", "duration": 147, "de": "Hufschlag am Pass", "en": "Hooves on the Pass", "fr": "Sabots au col", "es": "Cascos en el paso"},
+    {"id": "19", "duration": 142, "de": "Zwei Schatten am Seil", "en": "Two on the Rope", "fr": "Deux ombres sur la corde", "es": "Dos sombras en la cuerda"},
+    {"id": "20", "duration": 130, "de": "Pfeif auf den Zoll", "en": "Whistle at the Toll", "fr": "Siffle au péage", "es": "Silba en el peaje"},
   ],
   [ // Weidenbrück
-    {"id": "21", "duration": 169, "de": "Der Brückenbauer", "en": "Oak and Willow"},
-    {"id": "22", "duration": 121, "de": "Tanz der Frösche", "en": "The Frogs' Wedding"},
-    {"id": "23", "duration": 143, "de": "Schilfmeer", "en": "The Reed Sea"},
-    {"id": "24", "duration": 154, "de": "Der Wald gibt Antwort", "en": "Answer in the Wood"},
+    {"id": "21", "duration": 169, "de": "Der Brückenbauer", "en": "Oak and Willow", "fr": "Le chêne et le saule", "es": "Roble y sauce"},
+    {"id": "22", "duration": 121, "de": "Tanz der Frösche", "en": "The Frogs' Wedding", "fr": "Les noces des grenouilles", "es": "La boda de las ranas"},
+    {"id": "23", "duration": 143, "de": "Schilfmeer", "en": "The Reed Sea", "fr": "La mer de roseaux", "es": "El mar de juncos"},
+    {"id": "24", "duration": 154, "de": "Der Wald gibt Antwort", "en": "Answer in the Wood", "fr": "La réponse du bois", "es": "Responde el bosque"},
   ],
   [ // Hochquell
-    {"id": "25", "duration": 142, "de": "Wo die Quelle singt", "en": "Where the Spring Sings"},
-    {"id": "26", "duration": 222, "de": "Der letzte Docht", "en": "The Last Wick"},
-    {"id": "27", "duration": 118, "de": "Die Ziege auf dem Dach", "en": "The Goat on the Roof"},
-    {"id": "28", "duration": 172, "de": "Bis die Pässe offen sind", "en": "Till the Pass Is Clear"},
+    {"id": "25", "duration": 142, "de": "Wo die Quelle singt", "en": "Where the Spring Sings", "fr": "Où chante la source", "es": "Donde canta la fuente"},
+    {"id": "26", "duration": 222, "de": "Der letzte Docht", "en": "The Last Wick", "fr": "La dernière mèche", "es": "La última mecha"},
+    {"id": "27", "duration": 118, "de": "Die Ziege auf dem Dach", "en": "The Goat on the Roof", "fr": "La chèvre sur le toit", "es": "La cabra en el tejado"},
+    {"id": "28", "duration": 172, "de": "Bis die Pässe offen sind", "en": "Till the Pass Is Clear", "fr": "Quand le col sera libre", "es": "Hasta que se abra el paso"},
   ],
 ]
 
-// Both languages share the same arrangement and length in seconds. Use
+// All languages share the same arrangement and length in seconds. Use
 // absolute server milliseconds so neither empty rooms nor restarts stop a set.
 const periods = innPrograms.map(list => list.reduce((ms,song) => ms + 1000 * song.duration, 0))
 export const bandFee = { gold:5, grain:1 }

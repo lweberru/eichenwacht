@@ -1,6 +1,7 @@
 import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
 import { cues, dragonCalls, floorSound } from './foley.js'
+import { brookAt } from './springs.js'
 import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
@@ -35,7 +36,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     weather = 'sun',
     wind,
     rain,
-    water,
+    water, nextBubble = 0,
     listener,
     steps = 0,
     enabled = true,
@@ -829,8 +830,16 @@ export function soundscape(host = window, worldTime = Date.now) {
       0.34,
     )
     rain.setTargetAtTime(!active || p?.room ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
+    const brook = !away && sky !== 'cave' ? brookAt(p.x,p.z) : 0
+    // Irregular short resonances above a continuous rush, routed like other water.
+    if (brook > .003 && t >= nextBubble && enabled && !document.hidden) {
+      nextBubble = t + .055 + Math.random()*.17
+      const pitch = 470 + Math.random()*1120
+      noiseSweep('world',pitch,pitch*1.7,brook*.38,.10,6)
+      note('world',pitch,t,.067,brook*.105,'sine',pitch*1.5,.008)
+    }
     water.setTargetAtTime(
-      p?.x !== undefined && !p.room ? Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19 : 0,
+      p?.x !== undefined && !p.room ? Math.max(brook,Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19) : 0,
       t,
       0.19,
     )

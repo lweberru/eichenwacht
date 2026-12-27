@@ -83,7 +83,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
         elixirs[k]?.desc,
         gear[k] && properties(gear[k]),
         gear[k] && weapons[gear[k].slot]?.name,
-      ].map(value=> language()==='en' && value ? value + ' ' + t(value) : value).join(' '),
+      ].map(value=> language()!=='de' && value ? value + ' ' + t(value) : value).join(' '),
     )
     return words.every((w) => text.includes(w))
   })

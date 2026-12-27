@@ -1,3 +1,6 @@
+import { t } from './i18n.js'
+const label = de => t(de,document.documentElement.lang)
+const locale = document.documentElement.lang
 const en = document.documentElement.lang === 'en'
 const officialDescription = document.querySelector('.server-card.official .server-desc')?.textContent.trim()
 const listEl = document.getElementById('server-list')
@@ -22,12 +25,15 @@ const esc = (s) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
-const playerLabel = (n) => en ? `${n} ${n === 1 ? 'player' : 'players'} online` : `${n} Spieler online`
-const serverLabel = (n) => en ? `${n} ${n === 1 ? 'server' : 'servers'} online` : `${n} Server online`
+const playerLabel = (n) => locale === 'fr' ? n + (n===1?' joueur en ligne':' joueurs en ligne')
+  : locale === 'es' ? n + (n===1?' jugador en línea':' jugadores en línea') : en ? `${n} ${n === 1 ? 'player' : 'players'} online` : `${n} Spieler online`
+const serverLabel = (n) => locale === 'fr' ? n + (n===1?' serveur en ligne':' serveurs en ligne')
+  : locale === 'es' ? n + (n===1?' servidor en línea':' servidores en línea') : en ? `${n} ${n === 1 ? 'server' : 'servers'} online` : `${n} Server online`
 
 // Only known defaults are localized. Preserve custom descriptions and server names.
 function directoryText(value) {
-  if (!en) return value
+  if (value?.startsWith('Offizielle viersprachige Spielwelt')) return officialDescription || value
+  if (!en) return value==='Deutschland (EU)' ? ({fr:'Allemagne (UE)',es:'Alemania (UE)'})[locale] || value : value
   switch (value) {
     case 'Deutschland (EU)': return 'Germany (EU)'
     case 'Deutsch': return 'German'
@@ -58,11 +64,11 @@ function renderServer(s) {
   const external = !s.local && /^https?:\/\//.test(href)
   const rel = external ? ' target="_blank" rel="noopener noreferrer"' : ''
   const roleBadge = s.official
-    ? `<span class="badge badge-gold">${en ? 'Official server' : 'Offizieller Server'}</span>`
-    : `<span class="badge">${en ? 'Community server' : 'Community-Server'}</span>`
+    ? `<span class="badge badge-gold">${en ? 'Official server' : label('Offizieller Server')}</span>`
+    : `<span class="badge">${en ? 'Community server' : label('Community-Server')}</span>`
   const pvpText = en
     ? (s.pvp ? 'PvP outside towns' : 'Peaceful (no PvP)')
-    : (s.pvp ? 'PvP außerhalb von Orten' : 'Friedlich (kein PvP)')
+    : (s.pvp ? label('PvP außerhalb von Orten') : label('Friedlich (kein PvP)'))
   const capText = s.capacity ? ` / ${s.capacity}` : ''
   return `<article class="server-card${s.official ? ' official' : ''}">
     <div>
@@ -73,15 +79,15 @@ function renderServer(s) {
       </div>
       <p class="server-desc">${esc(directoryText(s.description || ''))}</p>
       <div class="server-meta">
-        <span>Region: ${esc(directoryText(s.region || 'EU'))}</span>
-        <span>${en ? 'Languages' : 'Sprachen'}: ${esc(directoryText(s.language || 'Deutsch'))}</span>
+        <span>${({fr:'Région',es:'Región'})[locale] || 'Region'}: ${esc(directoryText(s.region || 'EU'))}</span>
+        <span>${en ? 'Languages' : label('Sprachen')}: ${esc(directoryText(s.language || 'Deutsch'))}</span>
         <span>${esc(pvpText)}</span>
         <span>Version ${esc(s.version || '')}</span>
       </div>
     </div>
     <div class="server-action">
       <span class="online-count">${esc(playerLabel(Number(s.online) || 0))}${esc(capText)}</span>
-      <a class="btn btn-primary btn-sm" href="${esc(href)}"${rel}>${en ? 'Play now' : 'Jetzt spielen'} →</a>
+      <a class="btn btn-primary btn-sm" href="${esc(href)}"${rel}>${en ? 'Play now' : label('Jetzt spielen')} →</a>
     </div>
   </article>`
 }
@@ -108,7 +114,7 @@ async function refresh() {
       ? `${local.name} · ${playerLabel(Number(local.online) || 0)}`
       : serverLabel(totalServers)
   } catch {
-    const unavailable = en ? 'Server status unavailable' : 'Serverstatus derzeit nicht verfügbar'
+    const unavailable = en ? 'Server status unavailable' : label('Serverstatus derzeit nicht verfügbar')
     if (summaryEl) summaryEl.textContent = unavailable
     if (heroLiveEl) heroLiveEl.textContent = unavailable
     listEl.innerHTML = fallback

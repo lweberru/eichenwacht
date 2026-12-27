@@ -1,3 +1,4 @@
+import { languageOrDefault, modelLanguages } from '../client/languages.js'
 import { completion } from './model.js'
 import { lore } from './lore.js'
 import { names, weatherNames } from '../client/world.js'
@@ -15,7 +16,7 @@ function prompt(npc, choices, weather, lang) {
       role: 'system',
       content:
         'Du bist eine Figur im deutschen Fantasy-Rollenspiel Eichenwacht. Vergib einen lösbaren Auftrag. Wähle genau eine angebotene Ware. Entscheide mit visit, ob der Spieler zusätzlich den genannten Ort besichtigen soll. Er muss die Ware selbst beschaffen und dir persönlich bringen. Schreibe einen kurzen Titel und zwei lebendige Sätze in direkter Rede, warum du die Ware brauchst. Nenne weder Zahlen noch Belohnungen, weitere Aufgaben oder neue Orte. Nur ein JSON-Objekt mit item (exakte Kennung), visit (boolean), title (max. 55 Zeichen), speech (max. 260 Zeichen).' +
-          (lang === 'en' ? ' Write title and speech in natural English. Keep place and character names unchanged. Preserve item IDs.' : ''),
+          (languageOrDefault(lang) !== 'de' ? ' Write title and speech in natural ' + modelLanguages[lang] + '. Keep place and character names unchanged. Preserve item IDs.' : ''),
     },
     {
       role: 'user',

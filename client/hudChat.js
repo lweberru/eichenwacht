@@ -14,15 +14,17 @@ const placeholders = {
 // A spoken prefix addresses one message. Only an explicit channel switch
 // changes the destination of subsequent dictation.
 const voiceChannels = {
+  groupe:'team', équipe:'team', equipe:'team', grupo:'team', equipo:'team', guilde:'guild', gremio:'guild',
+  région:'region', región:'region', monde:'world', mundo:'world', mundial:'world',
   team:'team', gruppe:'team', party:'team', gilde:'guild', gilden:'guild', guild:'guild',
   region:'region', regions:'region', regional:'region', welt:'world', world:'world',
 }
 export function spokenChat(text) {
-  const match = /^(?:(?:kanal|channel|wechsel zu|switch to|an das|an die|an den|an|in den)[\s,:]+)?((?:ki|ai)[ -]?team|team|gruppe|party|gilden?|guild|region(?:s|al)?|welt|world)(?:[ -]?chat)?(?=$|[\s,.:;!?–—-])([\s,.:;!?–—-]*)(.*)$/iu.exec(text.trim())
+  const match = /^(?:(?:canal|chat de|chat du|chat de la|chat del|chat|discussion de|canal de|canal du|canal del|kanal|channel|wechsel zu|switch to|an das|an die|an den|an|in den)[\s,:]+)?((?:ki|ai)[ -]?team|team|groupe|équipe|equipe|grupo|equipo|guilde|gremio|région|región|monde|mundo|mundial|gruppe|party|gilden?|guild|region(?:s|al)?|welt|world)(?:[ -]?chat)?(?=$|[\s,.:;!?–—-])([\s,.:;!?–—-]*)(.*)$/iu.exec(text.trim())
   if (!match) {
     // Ambiguous channel names heard by Whisper must not fall through to
     // the previously selected audience, especially when that is World.
-    if (/^(?:kanal|channel|switch to|wechsel zu|[a-z]-team|tima|welse|weltchar\w*)(?:[\s,.:;!?]|$)/i.test(text.trim()))
+    if (/^(?:canal|chat|discussion|kanal|channel|switch to|wechsel zu|[a-z]-team|tima|welse|weltchar\w*)(?:[\s,.:;!?]|$)/i.test(text.trim()))
       return { invalid:true }
     return
   }

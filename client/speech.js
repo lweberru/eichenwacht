@@ -1,5 +1,6 @@
 import { voiceStream } from './voiceStream.js'
 import { ownVoices, ownVoiceById, voiceSamples } from './voicePresets.js'
+import { locales } from './languages.js'
 import { language, t } from './i18n.js'
 // Alternate positions in the current language's voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
@@ -99,8 +100,8 @@ export function narrator(host) {
   // Browsers often add voices to the list after the first greeting.
   const chosen = new Map()
   // Keep the original German preference keys for existing installations.
-  const voiceKey = (id) => language() === 'en' ? 'en:' + id : id
-  const defaultVoice = () => language() === 'en' ? 'englishVoice' : 'voice'
+  const voiceKey = (id) => language() !== 'de' ? language() + ':' + id : id
+  const defaultVoice = () => ({ en: 'englishVoice', de: 'voice', fr: 'frenchVoice', es: 'spanishVoice' })[language()]
   function choose(id, localOnly = false) {
     const all = voices().filter((v) => !localOnly || v.localService)
     const assigned = options.assignments[voiceKey(id)]
@@ -136,12 +137,12 @@ export function narrator(host) {
     const voice = choose(speaker, !!signal)
     if (signal && (!voice || signal.aborted)) return false
     const own = speaker === player
-    const words = language() === 'en' ? voiceSamples.get(text) || (own ? text : t(text, 'en')) : text
+    const words = language() === 'en' ? voiceSamples.get(text) || (own ? text : t(text, 'en')) : own && !voiceSamples.has(text) ? text : t(text)
     const line = new host.SpeechSynthesisUtterance(words)
     const [, basePitch, tempo] = profile(speaker)
     const pitch = own && ownVoiceId && ownVoiceById[ownVoiceId] ? ownVoiceById[ownVoiceId].pitch : basePitch
     if (voice) line.voice = voice
-    line.lang = voice?.lang || (language() === 'en' ? 'en-US' : 'de-DE')
+    line.lang = voice?.lang || locales[language()]
     line.rate = Number(options.rate) * tempo
     line.pitch = pitch
     return new Promise((resolve) => {

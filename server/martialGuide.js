@@ -6,7 +6,7 @@ import { courses, manualSource, teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
 import { favoriteLimit, schools, schoolIds } from '../client/martialRack.js'
 import { practiceTargets } from '../client/martialGrounds.js'
-import { t } from '../client/i18n.js'
+import { t } from './language.js'
 
 // Shared by the generated reference and the trial world's /handbuch page.
 export function martialGuide(lang) {
@@ -95,5 +95,6 @@ export function martialGuide(lang) {
   const headers = en
     ? ['Ability', 'Group', 'Rank', 'Learn from', 'Stamina', 'Supplies', 'Cooldown (s)', 'Effect']
     : ['Fähigkeit', 'Gruppe', 'Rang', 'Lernweg', 'Ausdauer', 'Kampfmittel', 'Pause (s)', 'Wirkung']
+  if (lang==='fr' || lang==='es') return {title:label(title),paragraphs:paragraphs.map(label),books,headers:headers.map(label)}
   return { title, paragraphs, books, headers }
 }

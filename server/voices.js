@@ -13,7 +13,8 @@ import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
 import { company, innStories } from '../client/tavern.js'
 import { ownVoiceById, voiceSamples } from '../client/voicePresets.js'
-import { t } from './language.js'
+import { t, questTranslation } from './language.js'
+import { languageOrDefault } from '../client/languages.js'
 import { stops, paragraphs, extraLines, errand } from './passage.js'
 import { mayors } from '../client/council.js'
 import { lore } from './lore.js'
@@ -47,6 +48,14 @@ const roles = {
 }
 // Voice slots stay stable across character saves. Map each named role and preset
 // to a distinct LibriTTS-R speaker of similar pitch. Shops and agents use 100+.
+// Pinned French MLS slots chosen by register on a shared test sentence.
+const frenchSpeakers = {
+  1:3, 2:5, 3:4, 4:6, 5:11, 6:10, 7:27, 8:13, 9:14, 10:18,
+  11:16, 12:19, 13:28, 14:22, 15:23, 16:24, 17:25, 19:29,
+  20:33, 21:35, 22:0, 23:36, 25:40, 26:31, 27:32, 28:34,
+  29:42, 31:37, 32:45, 33:52, 34:63, 36:39, 38:64, 39:65,
+  40:41, 42:74,
+}
 const englishSpeakers = {
   1: 37, 2: 6, 3: 38, 4: 27, 5: 12, 6: 5, 7: 22, 8: 8, 9: 1, 10: 4,
   11: 42, 12: 14, 13: 21, 14: 46, 15: 47, 16: 33, 17: 13, 19: 45,
@@ -86,10 +95,17 @@ const normalize = (text) =>
     .replace(/^“(.*)”$/s, '$1')
 const pair = (id, text) => JSON.stringify([id, normalize(text)])
 const english = (text) => normalize(voiceSamples.get(text) || t(text, 'en'))
+const additional = { fr: new Map(), es: new Map() }
+function authorize(id, text, lang, translation = t(text, lang)) {
+  const spoken = normalize(translation)
+  additional[lang].set(pair(id, text), spoken)
+  additional[lang].set(pair(id, spoken), spoken)
+}
 const shared = new Map()
 const sharedEnglish = new Set()
 function register(id, text) {
   if (!text) return
+  for (const lang of Object.keys(additional)) authorize(id, text, lang)
   const translated = english(text)
   shared.set(pair(id, text), translated)
   sharedEnglish.add(pair(id, translated))
@@ -141,6 +157,7 @@ for (const v of venues.filter((v) => v.kind === 'inn')) {
     if (bandMember(guest)) {
       const en = bandLines(v.station,'en')
       for (const [key,text] of Object.entries(bandLines(v.station,'de'))) {
+        for (const lang of Object.keys(additional)) authorize(id, text, lang, bandLines(v.station,lang)[key])
         shared.set(pair(id,text),en[key])
         sharedEnglish.add(pair(id,en[key]))
       }
@@ -155,6 +172,8 @@ for (const [id, n] of Object.entries(lore)) {
   register(id, n.thanks)
   register(id, n.greeting)
 }
+const localizedSamples = Object.fromEntries(Object.keys(additional).map(lang =>
+  [lang, new Set([...voiceSamples.keys()].map(text => normalize(t(text, lang))))]))
 const englishSamples = new Set(voiceSamples.values())
 
 function worker(home) {
@@ -272,9 +291,13 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       closed = false
     function remember(id, line, localized = false) {
       if (!line) return
-      const translated = localized || id === own ? normalize(line) : english(line)
-      heard.set(pair(id, line), translated)
-      if (translated !== normalize(line)) heard.set(pair(id, translated), translated)
+      const source = normalize(line)
+      const variants = Object.fromEntries(['de','en','fr','es'].map(lang =>
+        [lang, localized || id === own ? source : normalize(t(line, lang))]))
+      heard.set(pair(id, source), variants)
+      for (const label of Object.values(variants)) {
+        if (label !== source) heard.set(pair(id, label), variants)
+      }
       while (heard.size > 128) heard.delete(heard.keys().next().value)
     }
     function hear(m) {
@@ -298,7 +321,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       }
     }
     async function read({ clip, id, text }, language) {
-      const lang = language === 'en' ? 'en' : 'de'
+      const lang = languageOrDefault(language)
       if (closed || !Number.isSafeInteger(clip)) return
       const reject = () => !closed && send({ clip, bytes: null })
       if (Date.now() > since) {
@@ -320,22 +343,24 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       // Check the exact source line or a translation produced here, never a
       // client-supplied target text. Free dialogue stays private in both languages.
       const common = !isAgentVoice(id) && (shared.has(k) || voiceSamples.has(text)
+        || additional[lang]?.has(k) || localizedSamples[lang]?.has(text)
         || (lang === 'en' && (sharedEnglish.has(k) || englishSamples.has(text))))
       if (common) {
+        if (additional[lang]) text = additional[lang].get(k) || t(text, lang)
         if (lang === 'en') text = shared.get(k) || voiceSamples.get(text) || text
       } else if (heard.has(k)) {
-        if (lang === 'en') text = heard.get(k)
+        text = heard.get(k)[lang]
       } else {
         // After reconnect, the original task and its server-generated translation
         // are still on this character; accept only the wording for this language.
         const quest = p.quests?.find((q) => {
           if (q.npc !== id || !q.speech) return false
-          const translated = q.ai && q.translated?.speech && (q.lang || 'de') !== lang
-          if (translated) return normalize(q.translated.speech) === text
-          return normalize(q.speech) === text || (!q.ai && lang === 'en' && english(q.speech) === text)
+          const translated = q.ai && questTranslation(q, lang)?.speech
+          if (translated) return normalize(translated) === text
+          return normalize(q.speech) === text || (!q.ai && lang !== 'de' && normalize(t(q.speech, lang)) === text)
         })
         if (!quest) return reject()
-        if (lang === 'en' && !quest.ai) text = english(quest.speech)
+        if (lang !== 'de' && !quest.ai) text = normalize(t(quest.speech, lang))
       }
       const chosenOwn = p.voice && ownVoiceById[p.voice]?.speaker
       const speaker =
@@ -346,10 +371,13 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
             : roles[id]
       pending++
       try {
-        const slot = lang === 'en' ? (englishSpeakers[speaker] ?? speaker + 50) : speaker
+        const female = [1,3,9,15,19,28,10,26,40,12,36,17,5,27,14,31,16].includes(speaker)
+        const slot = lang === 'fr' ? (frenchSpeakers[speaker] ?? speaker % 125)
+          : lang === 'es' ? Number(speaker >= 50 ? speaker % 2 : female)
+          : lang === 'en' ? (englishSpeakers[speaker] ?? speaker + 50) : speaker
         // German roles can share an MLS slot with unrelated residents and
         // player presets. Only the server-authorized role selects the model.
-        const profile = lang === 'en' ? undefined
+        const profile = lang === 'es' ? speaker % 5 : lang !== 'de' ? undefined
           : id === 'chronist' || id === 'tharion' ? 'thorsten'
           : id === 'mira' ? 'mira' : undefined
         const bytes = await render(slot, text, lang, common ? null : cache, profile)
