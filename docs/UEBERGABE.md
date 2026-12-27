@@ -8,6 +8,8 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Rückmeldungen · 1.3.73 und MCP 1.7.0
 
+Am **27. Dezember 2026** gingen Spiel 1.3.73 und MCP 1.7.0 aus [1968adb](https://github.com/lweberru/eichenwacht/commit/1968adb) live. Isoliert von der Sprachentwicklung ausgeliefert. Beide Sicherungen lesbar, alle Konten und Figuren erhalten, Spielaktivität bei zwei Figuren. Abschließender Plan ohne Änderungen. Auf dem Zielserver alle vier Feedback-Abfragen als Leser geprüft, keine für Spieler und HTTP 401 ohne Anmeldung. Frische Browserprofile mit 390, 1024 und 1440 Pixeln riefen Homepage und Feedback ohne Cookies, Speichereinträge oder externe Anfragen auf.
+
 Formular unter `/feedback`, Auswertung unter `/statistik`. Die private Datei `SAVE_FILE.feedback.json` liegt neben der Spielwelt und ist kein Teil des Welt-JSON. Die Auswertung nutzt höchstens 5.000 Beiträge für 180 Tage. Der Abruf über MCP verwendet eine separate, auf die Revision des Exports abgestimmte Datei `MCP_EXPORT.feedback` ohne Kontokennungen und Löschcodes. Bei einer Änderung von `client/feedbackStats.js` auch den MCP neu bauen. Kommentare nur nach ausdrücklicher Freigabe und als nicht vertrauenswürdige Nutzereingaben behandeln. Das Sprachprojekt auf `feature/fr-es` entwickelt getrennt weiter. Dort auch die neuen Texte und `feedbackStats.js` beim Zusammenführen berücksichtigen.
 
 ## KI-Teamrollen und Frosttroll · 1.3.72

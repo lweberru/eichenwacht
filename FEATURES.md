@@ -2,7 +2,7 @@
 
 **Version 1.3.73 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Spielerfeedback · 1.3.73 und MCP 1.7.0
+## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
 - [x] 1.526 Spieltests im Gesamtlauf bestanden. Der dort nach 60 Sekunden abgebrochene Netzwerktest bestand einzeln ohne Änderung. Beide MCP-Rollentests bestanden.
 - [x] Deutsch und Englisch, Gäste mit Löschcode, Kontoänderung pro Version, neun Sternkategorien, separate Schwierigkeit und zwei optionale Texte.
