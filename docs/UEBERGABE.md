@@ -6,7 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Spielstart · 1.3.77 live
+## Quellbäche · 1.3.78 in Prüfung
+
+client/springs.js erzeugt das Längsprofil und misst das Gefälle am fertigen Bodenraster. Die daraus geschätzte Geschwindigkeit bestimmt Breite und Laufzeit der Strömung. client/brooks.js führt zwei Teilflächen um die festen Steine. Textur und Schaum laufen auf der GPU. Die dekorativen Bäche bleiben begehbar. Tests in tests/highlands.test.js. Bei Falkenfels liegen ein Stein bei /tp -251 -1 und das Becken nahe /tp -255 16.
+
+## Spielstart · 1.3.77
 
 1.3.76 las actors vor der Initialisierung. Im Browser reproduziert. Ein Abruf einzelner Dateien und die Verbindung allein prüfen den Start der 3D-Ansicht nicht. Vor und nach einem Client-Release die vollständige Anmeldung bis zum sichtbaren Passwortfeld aufrufen und neu laden. Mit Playwright und Chromium beispielsweise über `node tools/spielstart.mjs https://eichenwacht.klue.de`.
 

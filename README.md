@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.78** · An steilen Stellen rauschen die Bäche schneller durch schmale Rinnen. Hinter Wasserfällen breiten sie sich in ruhigeren Becken aus. Das Wasser teilt sich vor Steinen und fließt dahinter wieder zusammen.
+
 **Neu in 1.3.76** · Die Weltkarte erklärt ihre Tasten beim Gedrückthalten. In 3D zeigt ein Regler den aktuellen Neigungswinkel in Grad. Am Ufer watest du zunächst und gehst dann fließend ins Schwimmen über. Tempo und Schwimmtraining gelten ab dem ersten Schritt ins Wasser.
 
 **Neu in 1.3.75** · Weltkarte mit Relief und drehbarer 3D-Ansicht. Weizenfelder folgen dem Hang. Die Teleport-Eingabe erkennt auch kopierte Minuszeichen.

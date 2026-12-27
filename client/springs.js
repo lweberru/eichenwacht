@@ -21,17 +21,43 @@ export const springs = [
     dz = (endZ - z) / length
   const bend = (d) =>
     Math.sin(Math.PI * clamp(d / length)) * (1.85 * Math.sin(d * 0.19 + i) + 0.58 * Math.sin(d * 0.46 - i))
-  const width = (d) =>
-    (0.5 +
-      0.11 * Math.sin(d * 0.6 + i) +
-      0.07 * Math.cos(d * 0.87) +
-      0.5 * smooth(1 - Math.abs(d - fall - 2) / 4)) *
-    (0.42 + 0.58 * smooth(d / 2))
+  // Alternate shallow reaches and riffles. Both endpoints stay fixed and the
+  // derivative stays positive. The water below each drop runs into a pool.
+  const run = length - 3
+  const frequency = (2 * Math.PI * (3 + (i % 3))) / run
+  const pool = fall + 3
+  function remaining(d) {
+    const t = clamp(d / run) * run
+    const wave = (Math.sin(frequency * (t - pool)) + Math.sin(frequency * pool)) / frequency
+    return 1 - (t - 0.66 * wave) / run
+  }
+
+  // Cache the measured grade of the finished metre grid, including bends.
+  // This is a visual flow model for the same discharge along each reach.
+  const rates = new Float32Array(Math.ceil(length * 4) + 1).fill(1)
+  function measure(ground) {
+    for (let j = 0; j < rates.length; j++) {
+      const d = j / 4
+      const a = point(Math.max(0, d - 0.8)), b = point(Math.min(length, d + 0.8))
+      const grade = (ground(a.x, a.z) - ground(b.x, b.z)) / Math.hypot(b.x - a.x, b.z - a.z)
+      rates[j] = 0.3 + 2.15 * Math.sqrt(Math.max(0, grade))
+    }
+  }
+  function speed(d) {
+    const t = Math.min(rates.length - 1, Math.max(0, d * 4))
+    const j = Math.floor(t)
+    return rates[j] + ((rates[j + 1] ?? rates[j]) - rates[j]) * (t - j)
+  }
+  function width(d) {
+    const bank = 0.58 + 0.035 * Math.sin(d * 0.77 + i) + 0.022 * Math.cos(d * 1.21 - i)
+    const basin = 0.25 * smooth(1 - Math.abs(d - pool) / 3)
+    return (bank / Math.sqrt(speed(d)) + basin) * (0.44 + 0.56 * smooth(d / 2.4))
+  }
   function point(d, offset = 0) {
     const w = bend(d) + offset
     return { x: x + dx * d - dz * w, z: z + dz * d + dx * w }
   }
-  return { x, z, dx, dz, fall, drop, length, bend, width, point }
+  return { x, z, dx, dz, fall, drop, length, bend, width, point, remaining, measure, speed }
 })
 
 // No map searches or object allocation for distant streams.
@@ -153,9 +179,10 @@ export function raiseHighlands(data, edge, stride, bank, stamp, ground, objects)
       const w = Math.abs(b * s.dx - a * s.dz - s.bend(d))
       if (w > 8 || bank(x, z) < 0.35) return
       const bed =
-        (start - s.drop) * clamp(1 - d / (s.length - 3)) + s.drop * smooth((s.fall + 0.85 - d) / 1.7)
-      const lip = 0.18 * smooth((w - 0.65) / 1.15) * smooth((s.length - 2 - d) / 4)
+        (start - s.drop) * s.remaining(d) + s.drop * smooth((s.fall + 0.85 - d) / 1.7)
+      const lip = 0.18 * smooth((w - 0.94) / 1.15) * smooth((s.length - 2 - d) / 4)
       data[i] += (bed + lip - data[i]) * smooth((8 - w) / 6.7) * smooth(1 + d / 7)
     })
+    s.measure(ground)
   }
 }

@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Spielstart · 1.3.77 live
+## Quellbäche · 1.3.78 in Prüfung
+
+- [x] Zehn Bäche mit flacheren und steileren Abschnitten, engeren Stromschnellen und breiteren Becken. Das Gefälle bestimmt die Fließgeschwindigkeit.
+- [x] Die Wasserfläche teilt sich an einzelnen Steinen im Bach, mit Schaum an den Flanken und einer kurzen Spur stromabwärts. Kies und Ufersteine werden gemeinsam gezeichnet.
+
+## Spielstart · 1.3.77
 
 - [x] Figurenliste vor den Schutzeffekten anlegen. Ein allgemeiner Startfehler löst keinen Hinweis auf Hardwarebeschleunigung mehr aus.
 
@@ -1310,6 +1315,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.78** vom 27. Dezember 2026 passt die Quellbäche an Gefälle und Steine im Bachbett an.
 - **1.3.77** vom 27. Dezember 2026 behebt den Startfehler und trennt Fehler der 3D-Ansicht von WebGL-Problemen.
 - **1.3.76** vom 27. Dezember 2026 ergänzt Kartenhinweise und einen Neigungsregler mit Gradangabe. Figuren waten ins Wasser.
 

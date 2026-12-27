@@ -18,7 +18,7 @@ import { shorePose, shoreHeight } from '../client/shorePose.js'
 import { bank, road, swimming, river, riverWidth } from '../client/land.js'
 import { altitude, ground } from '../client/relief.js'
 import { springs, brookAt } from '../client/springs.js'
-import { brookGeometry, hillsideWater } from '../client/brooks.js'
+import { brookGeometry, brookStones, hillsideWater } from '../client/brooks.js'
 import { Scene } from '../client/vendor/three.module.min.js'
 import { affinityLabel } from '../client/affinityLabel.js'
 import { elementMultiplier, monsterAffinities } from '../client/affinity.js'
@@ -62,6 +62,50 @@ test('All brooks descend into real water and remain walkable. Only nearby listen
   assert.equal(scene.children.length, 1)
   show(springs[0], true)
   assert.equal(scene.children.length, 0)
+})
+
+test('Water speeds up in narrow drops and slows down in wider pools on every brook', () => {
+  for (const s of springs) {
+    const pool = s.fall + 3
+    assert(s.speed(s.fall) > 1.8 * s.speed(pool))
+    assert(s.width(pool) > 1.5 * s.width(s.fall))
+    // Check changes away from the waterfall as well.
+    const rates = []
+    for (let d = 3; d < s.fall - 3; d += 0.25) rates.push(s.speed(d))
+    assert(Math.max(...rates) > Math.min(...rates) * 1.35)
+    assert(Math.abs(s.remaining(0) - 1) < 1e-8)
+    assert(Math.abs(s.remaining(s.length)) < 1e-8)
+  }
+})
+
+test('Flow splits at each submerged rock and rejoins with continuous downstream travel time', () => {
+  for (const s of springs) {
+    const rocks = brookStones(s)
+    assert.deepEqual(rocks, brookStones(s))
+    assert(rocks.length >= 2)
+    const geo = brookGeometry(s, rocks)
+    const { position, uv, flow } = geo.attributes
+    let splits = 0, last = -1
+    for (let i = 0; i < position.count; i += 10) {
+      const time = uv.getY(i)
+      assert(time > last && Number.isFinite(time))
+      last = time
+      const gap = Math.hypot(position.getX(i) - position.getX(i + 5), position.getZ(i) - position.getZ(i + 5))
+      for (let j = 0; j < 10; j++) {
+        assert.equal(uv.getY(i + j), time)
+        assert(Number.isFinite(position.getY(i + j)))
+        if (j % 5) assert((flow.getX(i + j) - flow.getX(i + j - 1)) * (j < 5 ? -1 : 1) > 0)
+      }
+      if (!gap) continue
+      const rock = rocks[splits++]
+      assert(Math.abs(flow.getY(i) + s.fall - rock.d) < 1e-4)
+      assert(gap > 0.8 * rock.radius && gap < rock.radius)
+      assert(flow.getZ(i) > s.speed(rock.d))
+      assert(flow.getW(i + 1) > 0 || flow.getW(i + 6) > 0)
+    }
+    assert.equal(splits, rocks.length)
+    geo.dispose()
+  }
 })
 
 test('Monster labels use the same affinities as hits for each language and omit neutral species', () => {
