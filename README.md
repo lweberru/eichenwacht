@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.75** · Weltkarte mit Relief und drehbarer 3D-Ansicht. Weizenfelder folgen dem Hang. Die Teleport-Eingabe erkennt auch kopierte Minuszeichen.
+
 **Neu in 1.3.74** · Die Band singt in vier Sprachen. Du kannst im Wirtshaus eine andere Gesangssprache wünschen. Unter den Lebensbalken zeigen Monster ihre elementaren Schwächen und Widerstände. Runen ab Selten werden weltweit gemeldet. Zehn kleine Bäche führen aus dem Hochland zu den bestehenden Gewässern. Sie lassen sich zu Fuß überqueren.
 
 **Neu in 1.3.70** · Der Autoangriff unterstützt dich gegen bereits beteiligte Gegner. Wer selbst angreift, nutzt die volle Waffenreichweite und das volle Tempo.
@@ -275,6 +277,12 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 **Aufträge im Team.** Die Auftragsliste bleibt links unter deinen Teammitgliedern. Auf kleinen Bildschirmen kannst du innerhalb der Liste scrollen. Bei sehr wenig Platz scrollen Team und Aufträge gemeinsam. Über **Aufträge** öffnest du jederzeit das vollständige Buch.
 
 **Auftragsbuch und Minimap.** Drücke **J**. Das Buch öffnet neben der runden Karte, bei wenig Platz darüber oder darunter. Ziehe Fenster an der Titelleiste und die Minimap direkt am Kartenbild. Ein kurzer Klick auf die Minimap öffnet die Weltkarte. Die Positionen werden pro Fenster auf dem Gerät gespeichert. Doppelklick auf den Titel setzt dieses Fenster zurück. Bei einer Überschneidung mit der Favoritenleiste weichen Karte und Kameratasten gemeinsam aus. **O → Grafik & Kamera → Fenster, Menü & Minimap zurücksetzen** stellt alle Ausgangspositionen wieder her.
+
+**Weltkarte und Gelände.** Öffne die Karte mit **M** oder über die Minikarte. **Karte** zeigt die klassische Draufsicht. **Relief** ist beim ersten Öffnen aktiv. Die Schattierung macht Hänge sichtbar. **3D** zeigt die Höhen mit Gebäuden, Brücken und Baumgruppen. Die Karte merkt sich Ansicht, Neigung, Höhenlinien und Höhenbetonung auf dem Gerät. Die Erkundung gehört weiterhin zur jeweiligen Figur. Innenräume und Dungeons behalten ihre Grundrisse.
+
+- Ziehe zum Verschieben. Zoome mit zwei Fingern, dem Mausrad, Doppelklick oder **+** und **−**. **◎** zentriert auf die Figur, **⟲** zeigt die ganze Welt. Tippe auf bekanntes Gelände, um unter der Karte die Koordinaten und die Höhe in Metern abzulesen.
+- In **3D** drehe zwei Finger oder verschiebe beide nach oben und unten zum Neigen. Am PC ziehe mit gedrückter Umschalttaste oder rechter Maustaste. **↑** richtet nach Norden aus, **◩** wechselt den Blickwinkel und **↕** betont Höhenunterschiede. Die Höhenangaben bleiben maßstabsgetreu.
+- In Relief und 3D schaltet **≋** die Höhenlinien im Abstand von fünf Metern ein und aus. Beim Hineinzoomen sind Wasserfälle und Ortshöhen beschriftet. Tippe auf das Ortssymbol für die Reiseoptionen.
 
 **Die sechs Menüsymbole** stehen zunächst links neben der Minimap. Ziehe den goldenen Griff oder eines der Symbole mit Finger oder Maus, um alle sechs gemeinsam zu verschieben. Ein kurzer Tipp öffnet das gewählte Fenster. Doppelklick auf den Griff setzt nur den Block zurück. Hoch- und Querformat werden auf deinem Gerät getrennt gespeichert. Auf schmalen Telefonen beginnt der Block unter den Kameratasten. Ortsname, Questziel und Meldungen weichen automatisch aus, wenn du das Menü oder die Minimap verschiebst. Bei wenig Platz rücken die Hinweise unter die Bedienelemente.
 
@@ -1408,7 +1416,7 @@ Alle Fertigkeiten und Grundwerte steigen mindestens auf den Zielrang. Die Figur 
 
 Der letzte Befehl führt zu einem möglichen Bauplatz. Ist er belegt, gehe bis zur grünen Vorschau weiter. Wähle **H → Waldhütte → Haus errichten** und **Aufschließen & eintreten**. Baue unter **H → Einrichtung** ein Bett und einen Steinofen. Wähle im eigenen Haus **Gilde gründen → Gründen**, gib den Namen ein und wähle das Wappen. Bestätige mit **Gildenstein einbauen & gründen**. Haus, Möbel, Gilde und Inventar bleiben nach `/test aus` bestehen.
 
-**Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte.
+**Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte. Zum Wasserfall bei Falkenfels führt im Chat `/tp -255 13`. Im Koordinatenfeld reichen `-255 13` oder `-255 / 13`. Auch das typografische Minus (−), mehrere Leerzeichen, Dezimalpunkt und Dezimalkomma funktionieren.
 
 ### Bauernhöfe und Ernte
 

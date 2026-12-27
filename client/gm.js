@@ -2,7 +2,7 @@ import { names, skills, spells } from './world.js'
 import { gear, equipped } from './equipment.js'
 import { groups, maxima } from './progression.js'
 import { mounts } from './mounts.js'
-import { help, englishHelp, choices, looks, titles, pets, values, bounds, normalized } from './gmData.js'
+import { help, englishHelp, choices, looks, titles, pets, values, bounds, normalized, teleportPoint } from './gmData.js'
 import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 
@@ -42,7 +42,7 @@ function contents(data, page) {
     ]
     let group = ''
     return (
-      '<p>Reise mit deiner eigenen Figur zum Ziel.</p><form data-action="/tp"><input required pattern="-?[0-9]+ -?[0-9]+" placeholder="X Z, z. B. 245 81" aria-label="Koordinaten"><button>Reisen</button></form>' +
+      '<p>Reise mit deiner eigenen Figur zum Ziel.</p><form data-action="/tp"><input required placeholder="X Z · -255 13" aria-label="Koordinaten"><button>Reisen</button></form>' +
       places
         .map(([name, category]) => {
           const title = group === category ? '' : section(category)
@@ -243,7 +243,13 @@ export function gmPanel(send, release, feedback) {
   }
   dialog.onsubmit = (e) => {
     e.preventDefault()
-    run(e.target.dataset.action + ' ' + e.target.elements[0].value.trim())
+    const field = e.target.elements[0]
+    if (e.target.dataset.action === '/tp' && !teleportPoint(field.value)) {
+      dialog.querySelector('output').textContent = t('Koordinaten') + ' · X Z · -255 13'
+      field.focus()
+      return
+    }
+    run(e.target.dataset.action + ' ' + field.value.trim())
   }
   dialog.onclick = (e) => {
     const b = e.target.closest('button')

@@ -122,8 +122,8 @@ export function markOrders(g, s, X, Z, k, full, points) {
   g.textBaseline = 'middle'
   g.font = 'bold ' + Math.round(1.52 * size) + 'px sans-serif'
   for (const o of points) {
-    const x = X(o.x),
-      y = Z(o.z)
+    const x = X(o.x, o.z),
+      y = Z(o.z, o.x)
     if (o.r) {
       g.beginPath()
       g.arc(x, y, o.r * k, 0, Math.PI * 2)
@@ -135,7 +135,7 @@ export function markOrders(g, s, X, Z, k, full, points) {
     }
     if (o.key === 'trail') {
       g.beginPath()
-      g.moveTo(X(s.me.x), Z(s.me.z))
+      g.moveTo(X(s.me.x, s.me.z), Z(s.me.z, s.me.x))
       g.lineTo(x, y)
       g.strokeStyle = s.trail.cache ? '#ffce68' : colors.trail
       g.lineWidth = 4
@@ -147,13 +147,13 @@ export function markOrders(g, s, X, Z, k, full, points) {
     const ratio = full ? 1 : Math.min(1, (h * 0.8) / Math.max(1, Math.hypot(x - h, y - h)))
     let u = h + (x - h) * ratio,
       v = h + (y - h) * ratio
-    const dx = u - X(s.me.x),
-      dy = v - Z(s.me.z),
+    const dx = u - X(s.me.x, s.me.z),
+      dy = v - Z(s.me.z, s.me.x),
       range = Math.hypot(dx, dy)
     if (full && range < 52) {
       const theta = range ? Math.atan2(dy, dx) : -Math.PI / 2
-      u = X(s.me.x) + 53 * Math.cos(theta)
-      v = Z(s.me.z) + 53 * Math.sin(theta)
+      u = X(s.me.x, s.me.z) + 53 * Math.cos(theta)
+      v = Z(s.me.z, s.me.x) + 53 * Math.sin(theta)
       g.beginPath()
       g.moveTo(x, y)
       g.lineTo(u, v)

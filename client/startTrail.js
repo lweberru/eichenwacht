@@ -292,8 +292,8 @@ export function startTrail(send, setText) {
 
 export function paintStart(g, point, X, Z, h, full) {
   if (!point) return
-  const x = X(point.x) - h,
-    z = Z(point.z) - h
+  const x = X(point.x, point.z) - h,
+    z = Z(point.z, point.x) - h
   const factor = full ? 1 : Math.min(1, (h * 0.82) / (Math.hypot(x, z) || 1))
   g.save()
   g.beginPath()

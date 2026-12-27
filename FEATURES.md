@@ -1,5 +1,12 @@
 # Eichenwacht · Funktionsstand
 
+## Gelände und Karte · 1.3.75 in Prüfung
+
+- [x] Umschalten zwischen Karte, Relief und 3D, Zoom bis 10×, Höhenmessung, Höhenlinien, Wasserfälle und dauerhaft sichtbare erkundete Flächen während der Bedienung. Minikarte mit dezenter Schattierung.
+- [x] Geländeangepasste Ackerfurchen und Weizen auf allen sechs Bauernhöfen. Tiergehege unverändert.
+- [x] Admin-Teleport mit kopiertem Minuszeichen, Kartenkoordinaten und Dezimalwerten.
+- [ ] Flüssigkeit und Leserlichkeit auf einem echten iPad Air prüfen.
+
 ## Vier Sprachen, Hochland und Kampfhinweise · 1.3.74 live
 
 - [x] [Vier Spielsprachen](docs/SPRACHEN.md) mit öffentlichem Handbuch, Spracheingabe, KI-Gesprächen und getrennten Übersetzungen für gemischte Teams.
@@ -1287,6 +1294,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.75** vom 27. Dezember 2026 bringt die Geländekarte, korrigiert Felder am Hang und akzeptiert kopierte Koordinaten beim Teleport.
 
 - **1.3.74** vom 27. Dezember 2026 ergänzt Französisch und Spanisch einschließlich 56 neuer Gesangsfassungen, zehn Quellbäche mit Wasserfällen, höher gelegene Orte, Elementarhinweise und weltweite Runenmeldungen ab Selten.
 

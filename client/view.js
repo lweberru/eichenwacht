@@ -624,6 +624,7 @@ export function createView(canvas) {
         if (m) {
           scene.remove(m)
           m.flame?.material.dispose()
+          m.grain?.dispose()
         }
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
@@ -736,6 +737,7 @@ export function createView(canvas) {
       if (!keep.has(k)) {
         scene.remove(m)
         m.flame?.material.dispose()
+        m.grain?.dispose()
         props.delete(k)
       }
     const keepVessels = new Set()

@@ -1,5 +1,12 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "In 3D, twist or tilt with two fingers. On a computer, hold Shift and drag",
+  "Relief": "Relief",
+  "Höhenlinien alle 5 m": "Contours every 5 m",
+  "Nach Norden ausrichten": "Point north",
+  "Neigung ändern": "Adjust tilt",
+  "Höhen betonen": "Emphasize heights",
+  "Wasserfall": "Waterfall",
   "Selbst bergen": "Retrieve your bag",
   "Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten": "You keep all ranks, attributes, spells and your map",
   "Während der Erholung erhältst du 25 % weniger Übungspunkte. Nur aktive Spielzeit zählt. Deine Kampfkraft bleibt gleich": "You earn 25% fewer practice points while recovering. Only active play time counts. Your combat power stays the same",

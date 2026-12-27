@@ -1,3 +1,7 @@
+import { camera as mapCamera, mapGestures, preferences as mapPreferences, span as mapSpan } from './mapCamera.js'
+import { streams, reliefLayer, landscape3D } from './mapTerrain.js'
+import { toolbar as mapToolbar, mapButtons } from './mapToolbar.js'
+import { springs } from './springs.js'
 import { autoAttack, setAutoAttack } from './autoAttack.js'
 import { practiceInfo } from './practiceGuide.js'
 import { recoveryLeft, warmup } from './recovery.js'
@@ -350,7 +354,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   let craftFilter = 'all'
   let mapTab = 'overview'
   let mapTown = ''
-  const mapView = { zoom: 1, cx: ORIGIN, cz: ORIGIN, depth: null }
+  const mapView = { ...mapPreferences(), zoom: 1, cx: ORIGIN, cz: ORIGIN, depth: null }
   const statDetails = {
     str: 'Stärke erhöht maximale Lebenspunkte und Nahkampf-/Waffenschaden.',
     dex: 'Geschick steigert Ausdauer, Treffsicherheit und Angriffsgeschwindigkeit.',
@@ -699,6 +703,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     reading.close()
     if (reply) speech.stop()
     if (page === 'ranking') board = null
+    if (page === 'map') {
+      const chart = $('#big')
+      chart?.finishTransition?.()
+      if (chart) chart.land = null
+    }
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
@@ -912,7 +921,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         }
         clampMapView(d)
         c.view = mapView
-        map(c, state, true, readSurvey(state))
+        map(c, state, true, survey)
         const pct = $('#map-zoom-pct')
         if (pct) pct.textContent = Math.round(mapView.zoom * 100) + ' %'
       }
@@ -1412,6 +1421,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   ? [
                       mapTab,
                       mapTown,
+                      !!p.room,
                       state.testing,
                       p.quests,
                       p.journeys,
@@ -1498,6 +1508,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       state.rules.pvp,
                     ],
     )
+    // A snapshot must never replace the canvas under a touch in progress.
+    if (page === 'map' && $('#big')?.dragging && mapView.depth === (depthAt(p)?.x ?? 'surface')) return
     if (sig === signature) {
       if (page === 'voyage' && state.voyage) {
         const bearing = main.querySelector('.tale-goal p')
@@ -2044,6 +2056,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
       html =
         '<div class="guide"><div class="map-stage"><div class="map-frame"><canvas id="big" width="900" height="900"></canvas>' +
+        (!dungeon && !p.room ? mapToolbar() : '') +
         '<div class="map-tools" aria-label="Karten-Zoom">' +
         '<button type="button" data-map-zoom="in" title="Hineinzoomen">+</button>' +
         '<button type="button" data-map-zoom="out" title="Herauszoomen">−</button>' +
@@ -2083,7 +2096,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (p.bag.rune || 0) +
           (travelWaitMin ? ' · in ' + travelWaitMin + ' Min.' : ' · bereit') +
           '</small></div>' +
-          '<small class="muted-hint">Mausrad / 2 Finger zum Zoomen, Ziehen zum Verschieben. Klicke eine Stadt für Reiserunen.</small>'
+          '<small class="muted-hint">Mausrad / 2 Finger zum Zoomen, Ziehen zum Verschieben. Klicke eine Stadt für Reiserunen.</small>' +
+          '<small class="muted-hint">'+t('In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen')+'.</small>'
         for (const h of ownHomes)
           html +=
             '<button class="home-link" data-op="guideHome" data-item="' +
@@ -2420,125 +2434,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'map') {
       const chart = $('#big')
       chart.view = mapView
-      const redraw = () => {
-        if (!state || page !== 'map') return
+      const redraw = (moving = false) => {
+        if (!state || page !== 'map' || !chart.isConnected) return
+        chart.moving = moving
+        chart.syncCompass?.()
         const d = depthAt(state.me)
         clampMapView(d)
         chart.view = mapView
-        map(chart, state, true, readSurvey(state))
+        map(chart, state, true, survey)
         const pct = $('#map-zoom-pct')
         if (pct) pct.textContent = Math.round(mapView.zoom * 100) + ' %'
       }
-      const pointers = new Map()
-      let dragStart = null
-      let dragged = false
-      let pinch = null
-      const worldAt = (clientX, clientY) => {
-        const r = chart.getBoundingClientRect(),
-          d = depthAt(state.me),
-          span = (d ? dungeonSize : SIZE * 2 + 30) / mapView.zoom
-        return [
-          mapView.cx + ((clientX - r.left) / r.width - 0.5) * span,
-          mapView.cz + ((clientY - r.top) / r.height - 0.5) * span,
-        ]
-      }
-      chart.addEventListener(
-        'wheel',
-        (e) => {
-          e.preventDefault()
-          const r = chart.getBoundingClientRect()
-          const d = depthAt(state.me)
-          const nx = (e.clientX - r.left) / r.width
-          const nz = (e.clientY - r.top) / r.height
-          const baseSpan = d ? dungeonSize : SIZE * 2 + 30
-          const oldSpan = baseSpan / mapView.zoom
-          const wx = mapView.cx + (nx - 0.5) * oldSpan
-          const wz = mapView.cz + (nz - 0.5) * oldSpan
-          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
-          mapView.zoom = Math.max(1, Math.min(d ? 4 : 10, mapView.zoom * factor))
-          const newSpan = baseSpan / mapView.zoom
-          mapView.cx = wx - (nx - 0.5) * newSpan
-          mapView.cz = wz - (nz - 0.5) * newSpan
-          redraw()
-        },
-        { passive: false },
-      )
-      chart.ondblclick = (e) => {
-        const r = chart.getBoundingClientRect()
-        const d = depthAt(state.me)
-        const [wx, wz] = worldAt(e.clientX, e.clientY)
-        mapView.zoom = Math.min(d ? 4 : 10, mapView.zoom * 1.8)
-        const nx = (e.clientX - r.left) / r.width
-        const nz = (e.clientY - r.top) / r.height
-        const newSpan = (d ? dungeonSize : SIZE * 2 + 30) / mapView.zoom
-        mapView.cx = wx - (nx - 0.5) * newSpan
-        mapView.cz = wz - (nz - 0.5) * newSpan
-        redraw()
-      }
-      chart.onpointerdown = (e) => {
-        if (e.button && e.button !== 0) return
-        chart.setPointerCapture?.(e.pointerId)
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-        if (pointers.size === 1) {
-          dragStart = { x: e.clientX, y: e.clientY, cx: mapView.cx, cz: mapView.cz }
-          dragged = false
-          pinch = null
-        } else if (pointers.size === 2) {
-          const [a, b] = [...pointers.values()]
-          pinch = {
-            dist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)),
-            mx: (a.x + b.x) / 2,
-            my: (a.y + b.y) / 2,
-            zoom: mapView.zoom,
-            cx: mapView.cx,
-            cz: mapView.cz,
-          }
-          dragStart = null
-          dragged = true
-        }
-      }
-      chart.onpointermove = (e) => {
-        const r = chart.getBoundingClientRect()
-        if (!r.width) return
-        const d = depthAt(state.me)
-        const baseSpan = d ? dungeonSize : SIZE * 2 + 30
-        if (pointers.has(e.pointerId)) {
-          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-          if (pointers.size === 2 && pinch) {
-            const [a, b] = [...pointers.values()]
-            const distNow = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y))
-            const mx = (a.x + b.x) / 2
-            const my = (a.y + b.y) / 2
-            const oldSpan = baseSpan / pinch.zoom
-            const wx = pinch.cx + ((pinch.mx - r.left) / r.width - 0.5) * oldSpan
-            const wz = pinch.cz + ((pinch.my - r.top) / r.height - 0.5) * oldSpan
-            mapView.zoom = Math.max(1, Math.min(d ? 4 : 10, pinch.zoom * (distNow / pinch.dist)))
-            const newSpan = baseSpan / mapView.zoom
-            mapView.cx = wx - ((mx - r.left) / r.width - 0.5) * newSpan
-            mapView.cz = wz - ((my - r.top) / r.height - 0.5) * newSpan
-            redraw()
-            return
-          }
-          if (pointers.size === 1 && dragStart) {
-            const dx = e.clientX - dragStart.x
-            const dy = e.clientY - dragStart.y
-            if (Math.hypot(dx, dy) > 6) dragged = true
-            if (dragged && mapView.zoom > 1) {
-              const span = baseSpan / mapView.zoom
-              mapView.cx = dragStart.cx - (dx / r.width) * span
-              mapView.cz = dragStart.cz - (dy / r.height) * span
-              redraw()
-            }
-          }
-        }
-        chart.cursor = worldAt(e.clientX, e.clientY).map(Math.round)
-      }
-      const endPointer = (e) => {
-        const wasTap = !dragged && pointers.size === 1 && pointers.has(e.pointerId) && e.type === 'pointerup'
-        pointers.delete(e.pointerId)
-        if (pointers.size < 2) pinch = null
-        if (pointers.size === 0) dragStart = null
-        if (!wasTap) return
+      mapButtons(chart, mapView, redraw)
+      const limits = () => depthAt(state.me)
+        ? { size: dungeonSize, max: 4 }
+        : { size: mapSpan, max: 10 }
+      mapGestures(chart, mapView, limits, redraw, (e) => {
         const r = chart.getBoundingClientRect()
         const scale = r.width / chart.width
         const px = e.clientX - r.left
@@ -2575,10 +2486,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           signature = ''
           render()
         }
-      }
-      chart.onpointerup = endPointer
-      chart.onpointercancel = endPointer
-      chart.onpointerleave = () => (chart.cursor = null)
+      }, () => survey)
       redraw()
     }
     main.scrollTop = pos
@@ -2865,13 +2773,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         for (const d of depths)
           if ($('#gate' + d.x)) setText($('#gate' + d.x), direction(p, d.gate, false))
         const point = $('#big').cursor
+        const heightAt = (o) => !p.room && !depthAt(p) && survey?.known(o.x, o.z)
+          ? ' · ' + Math.round(altitude(o)) + ' m' : ''
         setText(
           $('#coords'),
           'Standort · ' +
             Math.round(p.x) +
             ' / ' +
             Math.round(p.z) +
-            (point ? '　 Ziel · ' + point.join(' / ') : ''),
+            heightAt(p) +
+            (point ? '　 Ziel · ' + point.join(' / ') + heightAt({x:point[0],z:point[1]}) : ''),
         )
       }
       const hourNow = hour(state.now)
@@ -2985,12 +2896,16 @@ function map(c, s, full, survey) {
     p = s.me
   const cx = full ? (view ? view.cx : c.detail ? p.x : (depth?.x ?? ORIGIN)) : p.x,
     cz = full ? (view ? view.cz : c.detail ? p.z : depth ? 0 : ORIGIN) : p.z
-  const X = (x) => h + k * (x - cx),
-    Z = (z) => h + k * (z - cz)
+  const tilted = !depth && !p.room && (view?.mode === '3d' || view?.blend != null)
+  if (!tilted && c.land) c.land = null
+  const cam = tilted && mapCamera(view.mode === '3d' ? view : {...view,mode:'3d'}, w, survey)
+  const X = cam ? cam.X : (x) => h + k * (x - cx),
+    Z = cam ? cam.Z : (z) => h + k * (z - cz)
+  const shaded = !depth && (!full || view?.mode === 'relief')
   function disk(x, z, r, color, outline = false) {
     if (!survey?.known(x, z)) return
     g.beginPath()
-    g.arc(X(x), Z(z), r, 0, Math.PI * 2)
+    g.arc(X(x, z), Z(z, x), r, 0, Math.PI * 2)
     g.fillStyle = color
     g.fill()
     if (outline) {
@@ -3111,10 +3026,14 @@ function map(c, s, full, survey) {
       disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true),
     )
     if (depth.stair) disk(depth.x + depth.stair[0], depth.stair[1], full ? 15 : 9, '#b68dff', true)
-  } else if (full && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN && c.background)
+  } else if (tilted) {
+    landscape3D(c, g, cam, view, survey)
+  } else if (full && !shaded && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN && c.background)
     g.drawImage(c.background, 0, 0)
   else {
     const done = surface(g, X, Z, k)
+    if (shaded) reliefLayer(g, X, Z, k, !full, view?.lines)
+    streams(g, X, Z, k)
     if (!full)
       for (const o of localObjects(p, 32)) {
         if (o.type === 'well') disk(o.x, o.z, 1.14 * k, '#7bfff6', true)
@@ -3126,11 +3045,11 @@ function map(c, s, full, survey) {
     g.beginPath()
     for (const t of zones) {
       g.beginPath()
-      g.arc(X(t.x), Z(t.z), t.r * k, 0, Math.PI * 2)
+      g.arc(X(t.x, t.z), Z(t.z, t.x), t.r * k, 0, Math.PI * 2)
       g.stroke()
     }
 
-    if (full && done && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN) {
+    if (full && done && !shaded && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN) {
       c.background = document.createElement('canvas')
       c.background.width = c.background.height = w
       c.background.getContext('2d').drawImage(c, 0, 0)
@@ -3181,30 +3100,45 @@ function map(c, s, full, survey) {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.font = (full ? 19 : 15) + 'px serif'
-    g.fillText('♛', X(s.boss.x), Z(s.boss.z))
+    g.fillText('♛', X(s.boss.x, s.boss.z), Z(s.boss.z, s.boss.x))
     g.restore()
   }
   if (full && !depth) {
     g.textAlign = 'center'
     g.lineJoin = 'round'
-    function title(x, z, text, font, color) {
+    const taken = [{u:X(p.x,p.z), v:Z(p.z,p.x), r:36}]
+    for (const o of settlements) if (survey?.known(o.x,o.z)){
+      taken.push({u:X(o.x,o.z),v:Z(o.z,o.x)-26,r:100})
+      taken.push({u:X(o.x,o.z),v:Z(o.z,o.x),r:26})
+    }
+    function title(x, z, text, font, color, shift = 0, priority = false) {
       if (!survey?.known(x, z)) return
       g.font = font
+      const u = X(x,z), v = Z(z,x) + shift
+      if (u < -120 || u > w + 120 || v < 0 || v > w) return
+      const label = t(text), r = g.measureText(label).width / 2 + 5
+      if (!priority && taken.some(a => Math.abs(a.u-u)<a.r+r && Math.abs(a.v-v)<21)) return
+      taken.push({u,v,r})
       g.strokeStyle = '#191e1fd6'
       g.lineWidth = 5
-      g.strokeText(text, X(x), Z(z))
+      g.strokeText(label, u, v)
       g.fillStyle = color
-      g.fillText(t(text), X(x), Z(z))
+      g.fillText(label, u, v)
+    }
+    if (detail) for (const spring of springs) {
+      const {x,z} = spring.point(spring.fall)
+      disk(x,z,6,'#82f5ff',true)
+      title(x,z,'Wasserfall','bold 17px Inter','#adf6ff',-12)
     }
     for (const o of venues)
-      if (detail || (o.kind === 'port' && o.station !== 0))
-        title(o.x, o.z - 2.7, o.title, 'bold 15px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad')
-    if (detail) {
+      if (zoom >= 4.5 || (o.kind === 'port' && o.station !== 0))
+        title(o.x, o.z, o.title, 'bold 18px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad', -14)
+    if (zoom >= 5) {
       for (const s of plazas)
         title(s.x, s.kind === 'market' ? s.z + 34 / k : s.z, s.kind === 'council' ? 'Rathausplatz' : 'Marktplatz', 'bold 16px Georgia,serif', '#ffdf91')
       title(park.x, park.z, 'Schlosspark', 'bold 16px Georgia,serif', '#deffca')
     }
-    if (detail)
+    if (zoom >= 4.5)
       for (const o of [castle, ...tailors]) title(o.x, o.z - 4, o.title, 'bold 17px Inter', '#ffdfa0')
     for (const [x, z, name] of [...ruins, [-2, -48, 'Kronenruine']]) {
       disk(x, z, 6, '#ed9162', true)
@@ -3245,8 +3179,8 @@ function map(c, s, full, survey) {
       const visited = visitedTowns.includes(t.name)
       const known = survey?.known(t.x, t.z)
       if (!known && !visited) continue
-      const x = X(t.x),
-        y = Z(t.z)
+      const x = X(t.x, t.z),
+        y = Z(t.z, t.x)
       c.townPins.push({ name: t.name, role: t.role, x, y, visited })
       if (visited) {
         g.save()
@@ -3281,10 +3215,11 @@ function map(c, s, full, survey) {
       g.stroke()
       title(
         t.x,
-        t.z === 0 ? -15 : t.z - 22,
-        (visited ? '' : '🔒 ') + (detail ? t.role + ' ' + t.name : t.name),
+        t.z,
+        (visited ? '' : '🔒 ') + t.name +
+          (view?.mode !== 'flat' && detail ? ' · ' + Math.round(altitude(t)) + ' m' : ''),
         'bold 24px Title,serif',
-        visited ? '#ffebaa' : '#cfd7e0',
+        visited ? '#ffebaa' : '#cfd7e0', -26, true,
       )
     }
   }
@@ -3319,17 +3254,19 @@ function map(c, s, full, survey) {
       g.strokeStyle = star ? '#81fffc' : '#ffb074'
       g.lineWidth = 4
       g.beginPath()
-      g.arc(X(o.x), Z(o.z), size + 6 + 4 * Math.sin(s.now * 0.005), 0, Math.PI * 2)
+      g.arc(X(o.x, o.z), Z(o.z, o.x), size + 6 + 4 * Math.sin(s.now * 0.005), 0, Math.PI * 2)
       g.stroke()
       g.fillStyle = '#fff9ca'
       g.font = 'bold ' + size * 1.65 + 'px Inter'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.fillText(star ? '✦' : o.fire ? '♨' : '!', X(o.x), Z(o.z) + 1)
+      g.fillText(star ? '✦' : o.fire ? '♨' : '!', X(o.x, o.z), Z(o.z, o.x) + 1)
     }
     g.restore()
   }
-  if (survey) survey.paint(g, X, Z, k)
+  if (survey) {
+    if (!tilted) survey.paint(g, X, Z, k)
+  }
   else {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
@@ -3339,7 +3276,7 @@ function map(c, s, full, survey) {
     const c = s.duel.center
     g.save()
     g.beginPath()
-    g.arc(X(c.x), Z(c.z), c.r * k, 0, Math.PI * 2)
+    g.arc(X(c.x, c.z), Z(c.z, c.x), c.r * k, 0, Math.PI * 2)
     g.strokeStyle = '#ffde9a'
     g.lineWidth = 4
     g.stroke()
@@ -3351,8 +3288,8 @@ function map(c, s, full, survey) {
   if (!depth) {
     const hall = s.homes.find((o) => o.stone)
     if (hall && (full || route?.hall === hall.id)) {
-      const x = X(hall.x),
-        z = Z(hall.z)
+      const x = X(hall.x, hall.z),
+        z = Z(hall.z, hall.x)
       const ratio = full ? 1 : Math.min(1, (h * 0.8) / Math.max(1, Math.hypot(x - h, z - h)))
       paintGuild(
         g,
@@ -3364,8 +3301,8 @@ function map(c, s, full, survey) {
     }
   }
   if (target) {
-    const x = X(target.x),
-      z = Z(target.z)
+    const x = X(target.x, target.z),
+      z = Z(target.z, target.x)
     if (route?.inn == null && current?.hunt) {
       g.save()
       g.beginPath()
@@ -3387,8 +3324,8 @@ function map(c, s, full, survey) {
       const goal = depth ? { x: depth.x, z: 27 } : home
       const painted = paintHome(
         g,
-        { x: X(goal.x), y: Z(goal.z) },
-        { x: X(p.x), y: Z(p.z) },
+        { x: X(goal.x, goal.z), y: Z(goal.z, goal.x) },
+        { x: X(p.x, p.z), y: Z(p.z, p.x) },
         full,
         route?.home === home.id,
         full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
@@ -3406,8 +3343,8 @@ function map(c, s, full, survey) {
       const goal = depth ? { x: depth.x, z: 27 } : b
       const painted = paintBoat(
         g,
-        { x: X(goal.x), y: Z(goal.z) },
-        { x: X(p.x), y: Z(p.z) },
+        { x: X(goal.x, goal.z), y: Z(goal.z, goal.x) },
+        { x: X(p.x, p.z), y: Z(p.z, p.x) },
         full,
         route?.boat === b.id,
         full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
@@ -3424,7 +3361,7 @@ function map(c, s, full, survey) {
   paintStart(g, s.startPoint, X, Z, h, full)
   if (full) {
     g.save()
-    g.translate(X(p.x), Z(p.z))
+    g.translate(X(p.x, p.z), Z(p.z, p.x))
     g.beginPath()
     g.arc(0, 0, 29, 0, Math.PI * 2)
     g.lineWidth = 7
@@ -3435,7 +3372,8 @@ function map(c, s, full, survey) {
     g.lineWidth = 4
     g.strokeStyle = '#5ffff8'
     g.stroke()
-    g.rotate(-p.a)
+    g.rotate(cam ? Math.atan2(cam.sin * Math.cos(p.a) - cam.cos * Math.sin(p.a),
+      cam.depth * (cam.cos * Math.cos(p.a) + cam.sin * Math.sin(p.a))) : -p.a)
     g.scale(1.2, 1.2)
     g.strokeStyle = '#112633'
     g.lineWidth = 5

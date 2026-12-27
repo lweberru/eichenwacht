@@ -8,6 +8,15 @@ import { attributes, maxima } from './progression.js'
 import { mounts } from './mounts.js'
 import { fields, options, outfits } from './appearance.js'
 
+// Accept pasted coordinates from the map, iPad typography and localized decimals.
+export function teleportPoint(text) {
+  const match = text.trim().replace(/[−–—‑﹣－]/g, '-').match(
+    /^(-?\d{1,4}(?:[.,]\d+)?)(?:\s*[/;]\s*|,\s+|\s+)(-?\d{1,4}(?:[.,]\d+)?)$/,
+  )
+  if (!match) return
+  return { x: Number(match[1].replace(',', '.')), z: Number(match[2].replace(',', '.')) }
+}
+
 export const resources = { hp: 'Leben', mp: 'Mana', sp: 'Ausdauer' }
 export const values = { ...attributes, ...resources, karma: 'Karma', bounty: 'Kopfgeld', gold: 'Gold' }
 export const bounds = (key, p) =>

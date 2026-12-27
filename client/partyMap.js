@@ -30,14 +30,14 @@ export function updateLinks(root, s) {
 export function partyPins(members, X, Z, width, player, full, home) {
   const size = full ? 21 : 15,
     half = width / 2
-  const taken = [{ x: X(player.x), y: Z(player.z), r: full ? 23 : 24 }]
+  const taken = [{ x: X(player.x, player.z), y: Z(player.z, player.x), r: full ? 23 : 24 }]
   if (home) taken.push({ ...home, r: full ? 32 : 22 })
   const pins = []
   for (const [index, mate] of (members || []).entries()) {
     const p = mate.position
     if (!p || mate.id === player.id) continue
-    const a = X(p.x),
-      b = Z(p.z)
+    const a = X(p.x, p.z),
+      b = Z(p.z, p.x)
     const dx = a - half,
       dy = b - half,
       angle = Math.atan2(dy, dx)

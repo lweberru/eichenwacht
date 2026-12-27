@@ -37,6 +37,7 @@ import { species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
 import { ground } from './relief.js'
+import { furrow, fieldKey } from './fieldSoil.js'
 import { brookAt } from './springs.js'
 import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
@@ -1023,6 +1024,7 @@ export function model(o) {
   let t = o.type,
     kind = o.style || 0
   if (t === 'rock') kind = (Number(o.id?.slice(1)) || 0) % 4 + (o.depleted ? 4 : 0)
+  if (t === 'wheat') kind = fieldKey(o)
   if (t === 'herb') kind = o.plant || 'herb'
   const tree = t === 'tree' && treeForm(o)
   if (tree) kind = tree.key
@@ -1054,20 +1056,23 @@ export function model(o) {
         cyl(timber, -0.826, 0.54, 0, 0.105, 1.53, 0.81, 7)
         for (const y of [0.46, 0.99]) box(oak, 0, y, 0.041, 1.71, 0.135, 0.091)
         break
-      case 'wheat':
+      case 'wheat': {
+        const edge = new T.Vector3()
         for (let i = 0; i < 10; i++) {
-          const x = (i - 4.5) * 0.32
-          box(i % 2 ? 0x895328 : 0x73502d, x, -0.045, 0, 0.321, 0.14, 3.2)
-          for (let j = 0; j < 12; j++) {
-            const z = (j - 5.5) * 0.266 + rnd() * 0.12,
-              u = x + 0.12 * (rnd() - 0.5),
-              h = 0.62 + rnd() * 0.46
-            cyl(0xc69b34, u, h / 2, z, 0.023, h, 0.53, 4)
-            cyl(j % 3 ? 0xffce56 : 0xe9a138, u + 0.03, h, z, 0.064, 0.276, 0.3, 5, 0, 0, -0.28)
-            cyl(0xa6a039, u - 0.08, h * 0.6, z, 0.032, 0.47, 0.12, 4, 0, 0, 0.42)
-          }
+          color.set(i % 2 ? 0x895328 : 0x73502d)
+          furrow(o, i, (a, b, c) => {
+            v.fromArray(a)
+            normal.fromArray(b).sub(v).cross(edge.fromArray(c).sub(v)).normalize()
+            for (const pt of [a, b, c]) {
+              positions.push(...pt)
+              normals.push(normal.x, normal.y, normal.z)
+              colors.push(color.r, color.g, color.b)
+              surfaces.push(pt[0] * 0.32, pt[2] * 0.32, 0)
+            }
+          })
         }
         break
+      }
       case 'barn':
       case 'farm': {
         // Red timber barn, double doors, a hay loft and grain silos.
@@ -1576,6 +1581,26 @@ export function model(o) {
         break
     }
   })
+  if (t === 'wheat') {
+    // All farms share one stalk mesh. Only the root transforms depend on the slope.
+    const stalk = cached('grainStalk', () => {
+      cyl(0xc69b34, 0, 0.5, 0, 0.023, 1, 0.53, 4)
+      cyl(0xffce56, 0.03, 1, 0, 0.064, 0.276, 0.3, 5, 0, 0, -0.28)
+      cyl(0xa6a039, -0.08, 0.6, 0, 0.032, 0.47, 0.12, 4, 0, 0, 0.42)
+    })
+    const grain = new T.InstancedMesh(stalk.geometry, mat, 120)
+    const base = ground(o.x, o.z)
+    for (let i = 0; i < 120; i++) {
+      const z = (i % 12 - 5.5) * 0.266 + rnd() * 0.12
+      const x = (Math.floor(i / 12) - 4.5) * 0.32 + 0.12 * (rnd() - 0.5)
+      const h = 0.62 + rnd() * 0.46
+      grain.setMatrixAt(i, mx.makeScale(1, h, 1).setPosition(x, ground(o.x + x, o.z + z) - base, z))
+      grain.setColorAt(i, color.set(i % 3 ? 0xffffff : 0xefd5c0))
+    }
+    grain.castShadow = grain.receiveShadow = true
+    m.add(grain)
+    m.grain = grain
+  }
   rnd = previous
   if (t === 'tree') {
     m.leaves = crown(tree.key)

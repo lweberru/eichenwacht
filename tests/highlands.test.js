@@ -1,6 +1,8 @@
+import { camera, mapGestures, preferences, span } from '../client/mapCamera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import '../client/world.js'
+import { objects } from '../client/world.js'
+import { furrow } from '../client/fieldSoil.js'
 import { zones } from '../client/provinces.js'
 import { bank, road, swimming } from '../client/land.js'
 import { altitude, ground } from '../client/relief.js'
@@ -60,4 +62,108 @@ test('Monster labels use the same affinities as hits for each language and omit 
   assert.deepEqual(affinityLabel('drake', 'de'), ['Schwach · Feuer / Luft', 'Resistent · Eis / Erde'])
   assert.equal(affinityLabel('wolf', 'de'), undefined)
   assert.equal(affinityLabel('player', 'de'), undefined)
+})
+
+test('All 54 wheat patches follow the actual terrain including the slopes of Rotweide', () => {
+  const fields = objects.filter((o) => o.type === 'wheat')
+  assert.equal(fields.length, 54)
+  for (const o of fields) {
+    let area = 0
+    for (let i = 0; i < 10; i++)
+      furrow(o, i, (a, b, c) => {
+        area += ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) / 2
+        const mid = a.map((v, k) => (v + b[k] + c[k]) / 3)
+        for (const [x, y, z] of [a, b, c, mid])
+          assert.ok(Math.abs(altitude(o) + y - ground(o.x + x, o.z + z) - 0.026) < 1e-6, o.id)
+      })
+    assert.ok(Math.abs(area - 10.24) < 1e-6)
+  }
+})
+
+test('Map positions, action pins and zoom anchors agree at every tilt and rotation', () => {
+  const survey = { known: () => true }
+  for (const mode of ['flat', 'relief', '3d'])
+    for (const yaw of [-2, -0.51, 0, 1.3, 3.8])
+      for (const pitch of [12, 45, 62]) {
+        const view = { mode, yaw, pitch, zoom: 1, cx: -144, cz: -144 }
+        const cam = camera(view, 900, survey)
+        for (const [x, z] of [
+          [-255, 13],
+          [-253, -70],
+          [0, 0],
+          [-315, -508],
+        ]) {
+          const u = cam.X(x, z),
+            v = cam.Z(z, x)
+          const [a, b] = cam.world(u, v, ground(x, z))
+          assert(Math.abs(a - x) < 1e-6 && Math.abs(b - z) < 1e-6)
+        }
+        const p = [-255, 13],
+          h = ground(...p),
+          x = cam.X(...p),
+          y = cam.Z(13, -255)
+        view.zoom = 5
+        camera(view, 900, survey).anchor(p, x, y, h)
+        const after = camera(view, 900, survey)
+        assert(Math.abs(after.X(...p) - x) < 1e-6)
+        assert(Math.abs(after.Z(13, -255) - y) < 1e-6)
+      }
+})
+
+test('Unexplored land reveals no height, invalid preferences fall back to relief', () => {
+  const defaults = preferences(() => {
+    throw Error('disabled')
+  })
+  assert.equal(defaults.mode, 'relief')
+  assert.equal(preferences(() => ({ getItem: () => '{"mode":"3d","pitch":99}' })).pitch, 45)
+  const cam = camera({ ...defaults, mode: '3d', zoom: 3, cx: -253, cz: -70 }, 900, { known: () => false })
+  assert.equal(cam.height(-253, -70), 0)
+  assert.equal(cam.Z(-70, -253), cam.Z(-70, -253, 0))
+})
+
+test('A live two-finger gesture keeps the map drawn and cannot trigger a travel tap', () => {
+  const chart = {
+    width: 900,
+    clientWidth: 450,
+    isConnected: true,
+    getBoundingClientRect: () => ({ width: 450, height: 450, left: 0, top: 0 }),
+  }
+  const view = { mode: '3d', zoom: 2, pitch: 40, cx: -144, cz: -144, yaw: 0 }
+  const frames = []
+  let taps = 0,
+    callback
+  const request = globalThis.requestAnimationFrame,
+    cancel = globalThis.cancelAnimationFrame
+  try {
+    globalThis.requestAnimationFrame = (fn) => {
+      callback = fn
+      return 1
+    }
+    globalThis.cancelAnimationFrame = () => {}
+    mapGestures(
+      chart,
+      view,
+      () => ({ size: span, max: 10 }),
+      (moving) => frames.push(!!moving),
+      () => taps++,
+      () => ({ known: () => true }),
+    )
+    const pointer = (pointerId, clientX, clientY) => ({ pointerId, clientX, clientY, type: 'pointerup' })
+    chart.onpointerdown(pointer(1, 100, 225))
+    chart.onpointerdown(pointer(2, 350, 225))
+    chart.onpointermove(pointer(1, 70, 170))
+    chart.onpointermove(pointer(2, 380, 195))
+    callback()
+    assert.equal(chart.dragging, true)
+    assert(view.zoom > 2 && view.pitch > 40 && view.yaw > 0)
+    assert.deepEqual(frames, [true])
+    chart.onpointerup(pointer(1, 70, 170))
+    chart.onpointerup(pointer(2, 380, 195))
+    assert.equal(taps, 0)
+    assert.deepEqual(frames, [true, false])
+    assert.equal(chart.dragging, false)
+  } finally {
+    globalThis.requestAnimationFrame = request
+    globalThis.cancelAnimationFrame = cancel
+  }
 })

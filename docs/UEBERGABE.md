@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Karte und Bauernhöfe · 1.3.75 in Prüfung
+
+[Bedienung](../README.md) und Tests in tests/highlands.test.js sowie tests/gm.test.js. client/mapCamera.js rechnet zwischen Gelände und Kartenpixeln um. client/mapTerrain.js projiziert die Höhen mit einem Tiefenpuffer auf dieselbe Zeichenfläche wie die übrigen Markierungen. Kein zweiter WebGL-Kontext. client/mapModels.js zeichnet einfache Baukörper. Der Erkundungsstand kommt auch während einer Geste aus dem laufenden Spiel. Das Einlesen der Maske mit dem gesamten Spielzustand anstelle der Figur hatte die Karte kurz verdeckt.
+
+Feldprobe bei Rotweide mit /tp -278 -6, Wasserfall mit /tp -255 13. client/fieldSoil.js folgt den Dreiecken des Bodens. Das Getreide verwendet ein gemeinsames Halmmodell. Die Gehege und die Positionen zum Ernten blieben gleich. Touchgesten im Browser geprüft, reales iPad noch offen.
+
 ## Vier Sprachen, Landschaft und Monster · 1.3.74
 
 [Prüfplan](SPRACHEN.md) und [Liedtexte](WIRTSHAUS-FR-ES.md). Rückmeldungen zu Übersetzungen, freien KI-Dialogen und Aussprache sammeln. Die 56 neuen Gesangsfassungen sind technisch geprüft. Die Filme behalten die bisherigen Tonspuren. Weltweite Fundmeldungen für Runen ab Selten und Ausrüstung ab Episch ohne Änderung der Beutechancen.

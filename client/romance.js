@@ -1,5 +1,12 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "En 3D, pivote ou incline la carte à deux doigts. Sur ordinateur, maintiens Maj et fais glisser",
+  "Relief": "Relief",
+  "Höhenlinien alle 5 m": "Courbes de niveau tous les 5 m",
+  "Nach Norden ausrichten": "Orienter vers le nord",
+  "Neigung ändern": "Modifier l’inclinaison",
+  "Höhen betonen": "Accentuer le relief",
+  "Wasserfall": "Cascade",
   "Nenn mir den Titel oder die Nummer. Mit „Liste“ hörst du alle Lieder noch einmal.": "Dites-moi le titre ou le numéro. Dites-lui d’entendre les chansons à nouveau.",
   "Jetzt habe ich den Faden verloren. Versuch es noch einmal oder wähle eines unserer vier Lieder.": "J’ai perdu le fil, réessayez, ou choisissez parmi nos quatre chansons.",
   "Einen Augenblick bitte. Frag gleich noch einmal.": "Un instant, s’il vous plaît.",
@@ -6058,6 +6065,13 @@ export const french = {
 }
 
 export const spanish = {
+  "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "En 3D, gira o inclina el mapa con dos dedos. En el ordenador, arrastra con Mayús pulsada",
+  "Relief": "Relieve",
+  "Höhenlinien alle 5 m": "Curvas de nivel cada 5 m",
+  "Nach Norden ausrichten": "Orientar al norte",
+  "Neigung ändern": "Cambiar la inclinación",
+  "Höhen betonen": "Acentuar el relieve",
+  "Wasserfall": "Cascada",
   "Nenn mir den Titel oder die Nummer. Mit „Liste“ hörst du alle Lieder noch einmal.": "Dime el título o el número. Di \"listo\" para escuchar las canciones de nuevo.",
   "Jetzt habe ich den Faden verloren. Versuch es noch einmal oder wähle eines unserer vier Lieder.": "Perdí el hilo. Prueba de nuevo, o elige de nuestras cuatro canciones.",
   "Einen Augenblick bitte. Frag gleich noch einmal.": "Un momento, por favor, pregunte de nuevo en un momento.",

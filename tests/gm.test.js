@@ -185,6 +185,17 @@ test('High-level test is temporary and does not inflate skills in rankings or re
   assert.equal(p.death.losses, undefined)
   assert.equal(p.practice.magic, 4)
 })
+test('Map and tablet coordinates work through the admin panel and slash command', () => {
+  const { p, apply, send } = setup()
+  for (const arg of ['−255 13', '–255  13', '-255 / 13', '−255,0\u00a013,0', '-255, 13']) {
+    apply('/tp ' + arg, { op: 'gm', target: p.id })
+    assert.deepEqual([p.x, p.z], [-255, 13])
+  }
+  apply('/teleport −254.5 13')
+  assert.deepEqual([p.x,p.z], [-254.5, 13])
+  for (const bad of ['−900 13','−255 13 0','−255','255e2 13']) assert.ok(send('/tp ' + bad).error)
+  assert.deepEqual([p.x,p.z], [-254.5, 13])
+})
 test('Teleport resolves named sites, moving NPCs and players, clears motion and respects private rooms', () => {
   const { g, p, q, s, send, apply } = setup()
   assert.ok(places.length > 40)

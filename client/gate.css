@@ -1493,3 +1493,38 @@ main .meet {
   padding-block: 8px;
   margin-top: 0;
 }
+
+#panel.map .map-modes, #panel.map .map-angle {
+  display:flex;
+  gap:2px;
+  position:absolute;
+  z-index:2;
+  left:8px;
+  top:8px;
+  max-width:calc(100% - 65px);
+}
+#panel.map .map-angle {
+  top:auto;
+  bottom:8px;
+  gap:5px;
+}
+#panel.map :is(.map-modes,.map-angle) button {
+  min-height:36px;
+  min-width:36px;
+  padding:0 9px;
+  border-radius:7px;
+  color:#ffe7b0;
+  background:#101e2cee;
+  border:1px solid #aa9061;
+  font-size:13px;
+  box-shadow:0 2px 6px #0006;
+}
+#panel.map .map-angle button { font-size:20px; padding:0; border-radius:50% }
+#panel.map .map-angle button[hidden] { display:none }
+#panel.map :is(.map-modes,.map-angle) button[aria-pressed=true] {
+  background:#eed097;
+  color:#18222c;
+  text-shadow:none;
+}
+#panel.map #coords { font-variant-numeric:tabular-nums; margin:4px 0; font-size:12px }
+#panel.map .map-popover {z-index:5}

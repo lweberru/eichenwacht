@@ -1,0 +1,116 @@
+import { objects } from './world.js'
+import { depths } from './depths.js'
+import { BRIDGES, river, streamBridges } from './land.js'
+
+let models
+function collect() {
+  const kinds = new Set([
+    'palace',
+    'keep',
+    'tower',
+    'venue',
+    'farm',
+    'barn',
+    'watch',
+    'tailor',
+    'inn',
+    'tree',
+  ])
+  return [
+    ...objects.filter((o) => o.x < 400 && kinds.has(o.type)),
+    ...depths.map((d) => ({ ...d.gate, type: 'gate' })),
+    ...BRIDGES.map((z) => ({ x: river(z), z, type: 'bridge', a: Math.PI / 2, halfLen: 6 })),
+    ...streamBridges.map((b) => ({ ...b, type: 'bridge', a: b.a })),
+  ]
+}
+
+// Small solid models at the actual building, tree and gate positions. Sort
+// along the current viewing direction, not the north axis of the paper chart.
+export function miniatures(g, cam, view, survey) {
+  const { X, Z, scale, cos, sin } = cam
+  models ??= collect()
+  const visible = []
+  for (const o of models) {
+    const { x, z, type } = o
+    if (type === 'tree' && (view.zoom < 2 || (view.zoom < 4 && +o.id.slice(1) % 4))) continue
+    if (!survey.known(x, z)) continue
+    const px = X(x, z),
+      py = Z(z, x)
+    if (px < -60 || px > 960 || py < -60 || py > 1040) continue
+    visible.push({ o, depth: x * sin + z * cos })
+  }
+  visible.sort((a, b) => a.depth - b.depth)
+  g.lineJoin = 'round'
+  for (const { o } of visible) {
+    const { x, z, type } = o,
+      angle = o.a || 0,
+      ca = Math.cos(angle),
+      sa = Math.sin(angle)
+    const h = cam.height(x, z)
+    const project = (u, v, y) => {
+      const a = x + ca * u + sa * v,
+        b = z - sa * u + ca * v
+      return [X(a, b), Z(b, a, h) + y * (-scale * Math.sqrt(1 - cam.depth * cam.depth))]
+    }
+    const face = (color, ...points) => {
+      g.beginPath()
+      for (const p of points) g.lineTo(...p)
+      g.closePath()
+      g.fillStyle = color
+      g.fill()
+      g.strokeStyle = '#13232288'
+      g.lineWidth = 0.65
+      g.stroke()
+    }
+    function block(u, v, w, d, y, roof, wall, shade) {
+      const base = [
+        [-w, -d],
+        [w, -d],
+        [w, d],
+        [-w, d],
+      ]
+      const ring = (e) => base.map(([a, b]) => project(a + u, b + v, e))
+      const low = ring(0),
+        top = ring(y),
+        point = project(u, v, y + roof)
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4
+        if (low[j][0] < low[i][0]) face(i % 2 ? shade : wall, low[i], low[j], top[j], top[i])
+      }
+      if (!roof) return face(wall, ...top)
+      const palette =
+        type === 'tree'
+          ? ['#355444', '#23453c', '#517d54', '#83a168']
+          : type === 'venue' || type === 'barn'
+            ? ['#9b452d', '#653327', '#bb623a', '#dc965c']
+            : ['#35516b', '#203647', '#517891', '#89a6b0']
+      for (let pass = 0; pass < 2; pass++)
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4
+          if (Number(top[j][0] < top[i][0]) === pass) face(palette[i], top[i], top[j], point)
+        }
+    }
+    if (type === 'tree') {
+      const r = Math.min(2.4, (o.s || 1) * 1.3)
+      block(0, 0, r, r, 0.5, r * 3.3, '#334838', '#29372a')
+    } else if (type === 'bridge') {
+      block(0, 0, 1.45, o.halfLen, 1, 0, '#caa777', '#74523a')
+    } else if (type === 'gate') {
+      block(0, 0, 3, 1.8, 5, 0, '#8e8998', '#5a5265')
+      face(
+        '#31213f',
+        project(-1.6, 2, 0),
+        project(1.6, 2, 0),
+        project(1.6, 2, 3),
+        project(0, 2, 4.4),
+        project(-1.6, 2, 3),
+      )
+    } else if (type === 'keep' || type === 'palace') {
+      block(0, 0, 5, 4, 8, 4, '#c1ad8a', '#816e5d')
+      for (const u of [-5, 5]) block(u, 0, 2, 2, 10, 5, '#dfceac', '#978775')
+    } else {
+      const tall = type === 'tower' || type === 'watch'
+      block(0, 0, tall ? 1.8 : 3, 2.4, tall ? 7 : 4, 3, '#ecd19a', '#946e4a')
+    }
+  }
+}
