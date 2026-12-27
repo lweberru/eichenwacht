@@ -1,10 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Gelände und Karte · 1.3.75 in Prüfung
+## Gelände und Karte · 1.3.75 live
 
 - [x] Umschalten zwischen Karte, Relief und 3D, Zoom bis 10×, Höhenmessung, Höhenlinien, Wasserfälle und dauerhaft sichtbare erkundete Flächen während der Bedienung. Minikarte mit dezenter Schattierung.
 - [x] Geländeangepasste Ackerfurchen und Weizen auf allen sechs Bauernhöfen. Tiergehege unverändert.
 - [x] Admin-Teleport mit kopiertem Minuszeichen, Kartenkoordinaten und Dezimalwerten.
+- [x] 1.541 Spieltests, 6.480 Halmpositionen und Zoom bei gedrückten Fingern im Browser geprüft. Ausgelieferte Clientdateien stimmen mit Git überein.
 - [ ] Flüssigkeit und Leserlichkeit auf einem echten iPad Air prüfen.
 
 ## Vier Sprachen, Hochland und Kampfhinweise · 1.3.74 live
@@ -14,7 +15,7 @@
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
 
-**Version 1.3.74 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.75 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 

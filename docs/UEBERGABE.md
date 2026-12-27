@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Karte und Bauernhöfe · 1.3.75 in Prüfung
+## Karte und Bauernhöfe · 1.3.75 live
 
 [Bedienung](../README.md) und Tests in tests/highlands.test.js sowie tests/gm.test.js. client/mapCamera.js rechnet zwischen Gelände und Kartenpixeln um. client/mapTerrain.js projiziert die Höhen mit einem Tiefenpuffer auf dieselbe Zeichenfläche wie die übrigen Markierungen. Kein zweiter WebGL-Kontext. client/mapModels.js zeichnet einfache Baukörper. Der Erkundungsstand kommt auch während einer Geste aus dem laufenden Spiel. Das Einlesen der Maske mit dem gesamten Spielzustand anstelle der Figur hatte die Karte kurz verdeckt.
 
@@ -421,6 +421,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.75** aus [a82028e](https://github.com/lweberru/eichenwacht/commit/a82028e4e0676ac4b3c6496f11598702f7d59313) mit Build 47fbfd38fb30… live. Alle 1.541 Spieltests bestanden. Zwei-Finger-Gesten, Drehung, Zoomen und Adminformular im isolierten Browser getestet. Alle 54 Äcker und die Positionen aller 6.480 Halme geprüft. Nach Aktivierung HTTPS in vier Sprachen, Spielverbindung und die 16 geänderten Clientdateien bytegenau geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten, Figuren und Erkundungskarten erhalten. Unterschiede beim Inventar und der Ausrüstung einer Figur. Abschließender OpenTofu-Plan ohne Änderungen. Die Bedienung auf einem echten iPad Air steht noch aus.
+
+## Vorherige Veröffentlichung 1.3.74
 
 Am **27. Dezember 2026** ging **1.3.74** aus [1ee87f6](https://github.com/lweberru/eichenwacht/commit/1ee87f6488619de6a49749807f1c8e904e8d8561) mit Build 9e374396a8d8… live. 1.536 Tests bestanden. HTTPS, WebSocket, Spielmodule, Stichproben der Gesangsdateien und beide neuen Sprachen im Browser geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Alle Konten, Figuren und Karten erhalten. Unterschiede bei Rucksack und Buch einer Figur sowie KI-Fertigkeiten, Rucksack und Ausrüstung. Abschließender OpenTofu-Plan ohne Änderungen. Zu 1.3.73 siehe den Abschnitt Rückmeldungen.
 
