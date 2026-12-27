@@ -1,10 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · lokal geprüft
+## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · live
 
 - [x] Nach dem Startpfad vergeben die 16 Bewohner persönliche Abenteuer. Das Buch führt direkt zur richtigen Person. „Etwas anderes?“ wechselt den Vorschlag. Die KI kann das Gespräch und die Alternative gestalten.
 - [x] Zwölf individuelle Begegnungen mit Teamhilfe, dazu Jagd, Erkundung, Fachaufträge und zehn verzweigte Ortsgeschichten. Die jüngste Auswahl und besuchte Gebiete beeinflussen neue Angebote. Alle Aufgaben sind allein lösbar.
 - [x] Fünf Stufen, regionaler Ruf, Übung in der passenden Fertigkeit, persönliche Lohnentscheidungen und Folgeaufträge. Aktive Altaufträge bleiben erhalten. [Konzept, Spielregeln und Prüfstand](docs/NEBENQUESTS.md).
+- [x] 1.609 Tests, Touchprobe in Chromium, Übernahme der bestehenden Welt, Spielstart und Neuladen geprüft. Homepage und Handbuch zeigen die neuen Texte in allen vier Sprachen.
 - [ ] N04 · Dauer, tatsächlichen Lernvorteil und Abwechslung im längeren Spielbetrieb auswerten.
 
 ## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · live
