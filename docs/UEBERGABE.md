@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kampfvorrat · 1.3.64
+
+[Konzept und Modellwerte](KAMPFVORRAT.md) · Gemeinsame Planung in `client/provisions.js`, Ansicht in `client/supplyPanel.js`, serverseitiger Auftrag und Championanteile in `server/provisions.js`. Die normale Herstellung und die Serie teilen eine Abbuchung je Ansatz. `p.saltsGranted` verhindert eine zweite Startgutschrift, `p.artSupplies` enthält gebundene Ware und `p.kitCredit` den Anteil am nächsten Paket. Der Verbrauchsverlauf im Speicher und laufende Serien überstehen keinen Serverneustart. Regressionstests in `tests/provisions.test.js`. Nächste Probe mit echten Laufwegen und dem iPad, besonders Magie in Falkenfels. Gold je Gruppe nach Champion- und Weltbosskampf prüfen.
+
 ## Bandgespräche · 1.3.63
 
 [Musik und Prüfpfad](AUDIO.md) · `server/band.js` führt freie, private Verhandlungen über den vorhandenen Modelldienst. `server/tavern.js` prüft und verbucht nur bestätigte Angebote. `client/band.js` teilt kurze Schnellbefehle und freie Fragen für Text und Sprache auf. `client/innPrograms.js` und `client/innMusic.js` begrenzen Gastlied und vereinbarte Gesangssprache auf eine Aufführung. Alte Spielstände brauchen keine Migration.

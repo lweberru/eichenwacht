@@ -8,7 +8,7 @@ import { martialItems } from '../client/martial.js'
 
 test('All consumables, ingredients and manuals have standalone, disposable inspection models', () => {
   const ids = Object.keys({ ...names, ...martialItems }).filter((id) => !gear[id] && !id.startsWith('glyph_'))
-  assert.equal(ids.length, 83)
+  assert.equal(ids.length, 87)
   for (const id of ids) {
     const model = treasure(id)
     assert.ok(model?.isObject3D, id)

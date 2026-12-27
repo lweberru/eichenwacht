@@ -14,26 +14,26 @@ const trial = {
 }
 registerSockets(trial.names)
 const resale = { ...trial.price }
-function supply(key, skill, level, qty, gold, first, second) {
-  trial.recipes[key] = { skill, level, qty, cost: { [first]: 1, [second]: 1 }, martial: true }
+function supply(key, skill, level, qty, gold, first, second, units = 1) {
+  trial.recipes[key] = { skill, level, qty, cost: { [first]: 1, [second]: units }, martial: true }
   trial.price[key] = gold
   // At trade 100 a merchant pays up to 40%. Even a master crafter
   // buying both inputs must not earn gold by selling back the full batch.
-  const inputs = trial.price[first] + trial.price[second]
+  const inputs = trial.price[first] + units * trial.price[second]
   resale[key] = Number.isFinite(inputs) ? Math.min(gold, Math.floor(inputs / ((qty + 3) * 0.4))) : gold
 }
 
-supply('weaponOil', 'alchemy', 0, 4, 6, 'resin', 'ore')
+supply('weaponOil', 'alchemy', 0, 4, 5, 'resin', 'ore')
 supply('leatherWrap', 'tailoring', 0, 4, 5, 'leather', 'herb')
-supply('bloodEssence', 'alchemy', 20, 2, 14, 'root', 'moss')
+supply('bloodEssence', 'alchemy', 20, 2, 8, 'root', 'herb')
 supply('powerBalm', 'alchemy', 0, 4, 6, 'nettle', 'herb')
-supply('battlePowder', 'alchemy', 15, 3, 10, 'ember', 'ore')
-supply('runeSteel', 'smith', 40, 2, 20, 'shard', 'ore')
-supply('fireTip', 'fletcher', 0, 4, 6, 'resin', 'ore')
-supply('poisonTip', 'alchemy', 10, 3, 10, 'moss', 'lotus')
+supply('battlePowder', 'alchemy', 15, 3, 6, 'nettle', 'ore')
+supply('runeSteel', 'smith', 40, 2, 12, 'shard', 'ore')
+supply('fireTip', 'fletcher', 0, 4, 6, 'resin', 'ore', 2)
+supply('poisonTip', 'alchemy', 10, 3, 7, 'root', 'nettle')
 supply('shadowDust', 'alchemy', 25, 2, 14, 'lotus', 'rose')
 supply('huntingCord', 'tailoring', 0, 4, 5, 'leather', 'nettle')
-supply('masterTip', 'fletcher', 20, 2, 16, 'shard', 'ore')
+supply('masterTip', 'fletcher', 20, 2, 10, 'shard', 'ore')
 
 export function catalog(martial) {
   return martial ? trial : regular

@@ -220,11 +220,12 @@ test('Torbrecher lässt Bewegung und Zaubern nach einem Treffer zu', () => {
   p.weapon = 'magic'
   p.skills.magic = 85
   p.book = ['fire']
-  p.bag.resin = 5
+  p.artSupplies = {}
+  p.bag.emberSalt = 5
   g.handle(s, { op: 'move', dx: 0, dz: 1, run: true })
   g.handle(s, { op: 'cast', spell: 'fire' })
   const before = p.z
   tick()
   assert.notEqual(p.z, before)
-  assert.equal(p.bag.resin, 4)
+  assert.equal(p.bag.emberSalt, 4)
 })

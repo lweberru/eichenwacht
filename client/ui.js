@@ -9,6 +9,7 @@ import { diagnostics, stalls } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality, cycleRunes, runeQuality } from './quality.js'
 import { farms } from './farms.js'
+import { supplyPanel } from './supplyPanel.js'
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
 import { characterSheet, equipmentAction, showFigure } from './character.js'
@@ -32,7 +33,7 @@ import {
   guideInn,
   journeyLabel,
   follow,
-  guideSmith,
+  guideSmith, guideResource,
   guideHall,
   guideHome,
   guideBoat,
@@ -523,7 +524,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       '<button data-read-school="' + group + '" aria-pressed="' + (bookGroup === group) + '">' + name + '</button>'
     ).join('') + '</div>'
   }
-  const rack = spellRack(send, cast, notice, icon, book, () => trial?.target())
+  const stockPanel = supplyPanel(send, target => {
+    if (!target) return notice('Keine Fundstelle in Reichweite.', 'bad')
+    guideResource(target)
+    open('')
+  })
+  function restock(key) {
+    if (['herb', 'resin', 'shard'].includes(key)) return stockPanel.click(state, 'route.' + key)
+    craftTab = 'stock'
+    stockPanel.reset(state, key)
+    if (page !== 'craft') open('craft')
+  }
+  const rack = spellRack(send, cast, notice, icon, book, () => trial?.target(), restock)
   const bar = $('#bar'),
     menu = $('#menu')
   let sheet
@@ -821,7 +833,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.scrollTop = 0
       return render()
     }
+    if (page === 'craft' && b.dataset.stock) {
+      stockPanel.click(state, b.dataset.stock)
+      signature = ''
+      if (b.dataset.stock === 'start') main.scrollTop = 0
+      return render()
+    }
     if (b.dataset.craftTab) {
+      if (b.dataset.craftTab === 'stock') stockPanel.reset(state)
       craftTab = b.dataset.craftTab
       signature = ''
       main.scrollTop = 0
@@ -1403,7 +1422,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                         inBand() && band.position(state)],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
-                      page === 'craft' && [craftTab, craftFilter],
+                      page === 'craft' && [craftTab, craftFilter, p.artSupplies, state.supplyJob, state.supplyHistory, !!state.combat],
                       home,
                       p.room,
                       p.crown,
@@ -1643,7 +1662,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         }
       }
     }
-    if (page === 'craft') {
+    if (page === 'craft' && craftTab === 'stock') {
+      html = '<button data-craft-tab="all">‹ ' + t('Handwerk') + '</button>' + stockPanel.view(state)
+    } else if (page === 'craft') {
       const craftTabs = [
         ['all', 'Alle'],
         ['smith', 'Schmied'],
@@ -1661,7 +1682,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ['unlocked', 'Freigeschaltet'],
       ]
       html =
-        '<div class="panel-tabs">' +
+        '<button class="stock-open" data-craft-tab="stock">' +
+          (state.supplyJob ? t('Vorratsherstellung läuft.') + ' ' + state.supplyJob.done + ' / ' + state.supplyJob.total : t('Kampfvorrat auffüllen')) +
+          ' ›</button><div class="panel-tabs">' +
         craftTabs
           .map(
             ([id, label]) =>
@@ -1699,7 +1722,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         herbList() +
         '</details>'
       if (state.artActions)
-        html += '<p>Kampfmittel · Ab Handwerksrang 25, 60 und 90 erhältst du ein, zwei oder drei Stück zusätzlich. Leder findest du bei Wildtieren oder am Markt. Pfeile behalten die übliche Ausbeute.</p>'
+        html += '<p>Kampfmittel · Die Ausbeute hängt vom Berufsrang ab. Leder findest du bei Wildtieren oder am Markt.</p>'
       const entries = Object.entries(catalog(state.artActions).recipes)
         .filter(([, r]) => craftTab === 'all' || r.skill === craftTab)
         .sort((a, b) => (a[1].level || 0) - (b[1].level || 0))
@@ -1913,11 +1936,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             const controls =
               n > 1
                 ? '<div class="options" style="gap:4px">' +
-                  qtyBtn('×1 (+' + unit + ' G)', k, 1) +
-                  (n >= 5 ? qtyBtn('×5 (+' + unit * 5 + ' G)', k, 5) : '') +
-                  qtyBtn('Alle ' + allQty + ' (+' + unit * allQty + ' G)', k, allQty) +
+                  (unit >= 1 ? qtyBtn('×1 (+' + unit + ' G)', k, 1) : '') +
+                  (n >= 5 ? qtyBtn('×5 (+' + Math.floor(unit * 5) + ' G)', k, 5) : '') +
+                  qtyBtn('Alle ' + allQty + ' (+' + Math.floor(unit * allQty) + ' G)', k, allQty) +
                   '</div>'
-                : qtyBtn(unit + ' Gold · Verkaufen', k, 1)
+                : unit < 1 ? t('Ab zwei Pfeilen') : qtyBtn(unit + ' Gold · Verkaufen', k, 1)
             html += row(k, names[k] + ' × ' + n, controls)
           }
       }

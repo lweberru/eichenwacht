@@ -67,7 +67,7 @@ test('Interruptions before the roll cancel taming without practice, adoption or 
     }
     if (why === 'cast') {
       p.weapon = 'magic'
-      p.bag.resin = 1
+      p.bag.emberSalt = 1
     }
     g.tameRoll = () => assert.fail(why)
     act()

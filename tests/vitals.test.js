@@ -361,14 +361,14 @@ test('A second mage restarts Lebensstrom for twenty seconds without adding a sec
   const start = g.now
   q.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [238, 7, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [238, 8, 7])
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 20000)
   assert.ok(!p.lifeflow)
   g.tick(0.05, start + 1500)
   assert.equal(q.hp, 20)
   const mana = q.mp
   g.handle(target, { op: 'cast', spell: 'lifeflow' })
-  assert.deepEqual([q.mp, q.bag.herb, q.bag.nettle], [mana - 12, 7, 7])
+  assert.deepEqual([q.mp, q.bag.herb, q.bag.lifeEssence], [mana - 12, 8, 7])
   assert.equal(q.lifeflow.caster, q.id)
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 21500)
   for (const [ms, hp] of [
@@ -390,7 +390,7 @@ test('A second mage restarts Lebensstrom for twenty seconds without adding a sec
   // 3 s cooldown has long elapsed by 22 s, so recasting works immediately
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
   assert.ok(q.lifeflow)
-  assert.equal(p.bag.herb, 6)
+  assert.equal(p.bag.lifeEssence, 6)
 })
 
 test('Lebensstrom refreshes a healthy teammate only after the cooldown and successful payment', () => {
@@ -413,11 +413,11 @@ test('Lebensstrom refreshes a healthy teammate only after the cooldown and succe
   p.mp = 11
   cast()
   assert.deepEqual(q.lifeflow, first)
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [11, 7, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [11, 8, 7])
   g.tick(0.05, start + 3500)
   p.mp = 12
   cast()
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [0, 6, 6])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [0, 8, 6])
   assert.deepEqual(q.lifeflow, { ...first, next: start + 4500, until: start + 23500 })
   assert.equal(q.hp, maxima(q).hp)
   q.lastHit = g.now
@@ -452,7 +452,7 @@ test('Lebensstrom rejects strangers, guild-only players, hidden or distant allie
   delete q.invisibleUntil
   q.hp = maxima(q).hp
   assert.equal(q.lifeflow, undefined)
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [250, 8, 8])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [250, 8, 8])
   cast()
   assert.ok(q.lifeflow)
   g.tick(0.05, g.now + 2000)
@@ -485,7 +485,7 @@ test('A healthy mage can prepare Lebensstrom for 20 s, with no overheal or saved
   // Cooldown is 3 s, so immediately casting again after 20 s succeeds
   cast()
   assert.ok(p.lifeflow)
-  assert.deepEqual([p.bag.herb, p.bag.nettle], [6, 6])
+  assert.deepEqual([p.bag.herb, p.bag.lifeEssence], [8, 6])
 })
 
 test('Instant healing spells can be cast at full health for normal costs without reporting a miss', () => {
@@ -704,6 +704,7 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   const q = g.create('rival', 'Kurt')
   g.login('rival', () => {})
   Object.assign(q, { stats: stats(100), bag: {}, z: p.z })
+  p.bag.emberSalt = 20
   const cast = (spell, distance, target = q) => {
     target.x = p.x + distance
     target.hp = 350

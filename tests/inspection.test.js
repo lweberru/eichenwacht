@@ -22,7 +22,7 @@ function dimensions(model, id) {
 
 test('All 98 equipment icons resolve to their own baked cell and all 133 stones have 3D geometry', async () => {
   const icons = new Set()
-  assert.equal(Object.keys(catalog(true).names).length, 314)
+  assert.equal(Object.keys(catalog(true).names).length, 318)
   for (const [id, v] of Object.entries(gear)) {
     const icon = art(id)
     assert.match(icon, /-3d\.webp/)
@@ -41,7 +41,7 @@ test('All 98 equipment icons resolve to their own baked cell and all 133 stones 
     assert.match(icon, /vorrat-3d\.webp/)
     icons.add(icon.match(/background-image:[^"]+?background-position:[^;"]+/)[0])
   }
-  assert.equal(icons.size, 181)
+  assert.equal(icons.size, 185)
   for (const [id, rune] of Object.entries(runeItems)) dimensions(runeStone(rune), id)
 })
 

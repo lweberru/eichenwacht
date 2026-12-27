@@ -58,13 +58,13 @@ test('All five wild species can yield their exact leather range, including passi
     assert.ok(species[type])
     const m = { type }, source = monsterSource(m, null)
     for (let i = 0; i < 100; ++i)
-      assert.deepEqual(draw(source, m, i / 100, 0), i < chance ? { leather: min } : {})
-    assert.deepEqual(draw(source, m, 0, 0.99999), { leather: max })
+      assert.deepEqual(draw(source, m, i / 100, 0, 0.12), i < chance ? { leather: min } : {})
+    assert.deepEqual(draw(source, m, 0, 0.99999, 0.12), { leather: max })
   }
   for (const key of ['owner', 'pet', 'holding', 'tamed'])
     assert.deepEqual(draw('wild', { type: 'bear', [key]: true }), {})
   assert.deepEqual(draw('wild', { type: 'hare' }), {})
-  assert.deepEqual(draw('boss', { type: 'bear' }, 0, 0.5, 0, 0, 0), { leather: 4, manualN20: 1 })
+  assert.deepEqual(draw('boss', { type: 'bear' }, 0, 0.5, 0, 0, 0), { leather: 4, root: 1, manualN20: 1 })
 })
 
 test('Non-trial, ordinary and beginner enemies never draw a manual', () => {

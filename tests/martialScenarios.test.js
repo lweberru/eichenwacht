@@ -48,7 +48,7 @@ function duel(gap = 10) {
   const mage = join('magic', 60, 60 + gap, [])
   const p = blade.p, q = mage.p
   q.book.push('ice', 'ward', 'vortex')
-  Object.assign(q.bag, { shard: 5, nettle: 3, dew: 5, herb: 5 })
+  Object.assign(q.bag, { shard: 5, frostSalt: 5, stormSalt: 3, dew: 5, herb: 5 })
   const use = id => g.handle(blade, { op: 'art', art: id, id: q.id })
   const cast = spell => g.handle(mage, { op: 'cast', spell, id: spell === 'ward' ? q.id : p.id })
   assert.ok(g.canPvP(p, q))
@@ -83,9 +83,9 @@ test('T02 · Frostlanze, Befreiung, Ansturm, Mondschutz, Schockschlag, Finte und
   advance(arts.N10.windup)
   assert.equal(q.stunnedUntil - g.now, 1200)
   ready(mage)
-  const before = q.bag.nettle
+  const before = q.bag.stormSalt
   cast('vortex')
-  assert.equal(q.bag.nettle, before)
+  assert.equal(q.bag.stormSalt, before)
   ready(blade)
   use('N05')
   advance(arts.N05.windup)
@@ -93,11 +93,11 @@ test('T02 · Frostlanze, Befreiung, Ansturm, Mondschutz, Schockschlag, Finte und
   assert.ok(g.duelDamage(q, 100) > guarded)
   advance(q.stunnedUntil - g.now - 1)
   cast('vortex')
-  assert.equal(q.bag.nettle, before)
+  assert.equal(q.bag.stormSalt, before)
   advance(1)
   const gap = dist(p, q)
   cast('vortex')
-  assert.equal(q.bag.nettle, before - 1)
+  assert.equal(q.bag.stormSalt, before - 1)
   assert.ok(dist(p, q) > gap)
   assert.ok(dist(p, q) > weapons.blade.range)
 })
@@ -192,7 +192,7 @@ test('T03 · Gegen drei Orks und ihren Häuptling kontrolliert zurückziehen und
   assert.ok(source.hp < hp)
   for (const k of ['arrow', 'fireTip', 'masterTip', 'shadowDust', 'huntingCord']) {
     const spent = ids.reduce((n, id) => n + (arts[id].cost[k] || 0), 0)
-    assert.equal(initial[k] - (p.bag[k] || 0), spent, k)
+    assert.equal((initial[k] || 0) - (p.bag[k] || 0), spent, k)
   }
   const chasing = pursuers().filter(m => m.chase)
   assert.ok(chasing.length)

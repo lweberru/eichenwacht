@@ -157,8 +157,8 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   if ((magic ? p.mp : p.sp) < cost)
     return fail('Du brauchst ' + cost + (magic ? ' Mana.' : ' Ausdauer.'))
   if (t && !freeCombat(g, p)) {
-    if (bow && !paySupplies(p, { arrow: 1 }, pay)) return fail('Für diesen Schuss brauchst du einen Pfeil.')
-    if (magic && !pay(p, { herb: 1 })) return fail('Du brauchst ein Sternkraut.')
+    if (bow && !paySupplies(p, { arrow: 1 }, pay, now)) return fail('Für diesen Schuss brauchst du einen Pfeil.')
+    if (magic && !paySupplies(p, { herb: 1 }, pay, now)) return fail('Du brauchst ein Sternkraut.')
     if (wears(mode)) {
       const id = weaponKey(p)
       p.wear ??= {}

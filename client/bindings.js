@@ -9,7 +9,7 @@ import { weapons, rank, catalog } from './progression.js'
 import { costText, techniques, thresholds, techniqueRange, taunt } from './combat.js'
 import { combatTime } from './survival.js'
 import { activeSchool, artStatus, spellOrder, spellRackLayout, editFavorites } from './martialRack.js'
-import { arts } from './martial.js'
+import { arts, usesLeft, availableSupply } from './martial.js'
 import { burning } from './exploration.js'
 
 export const defaults = ['blade', 'ranged', 'magic', 'act8', 'mana', 'bandage', 'bread', 'torch']
@@ -211,7 +211,7 @@ export function shortcut(p, k, now = 0, technique) {
   if (Object.hasOwn(arts, k) && canBind(p, k)) {
     const a = arts[k]
     const reason = now ? artStatus(p, k, now, technique).reason : ''
-    return { key: k, art: k, title: a.name, image: k, hint: a.description, reason, locked: !!reason }
+    return { key: k, art: k, count: usesLeft(p, a.cost), title: a.name, image: k, hint: a.description, reason, locked: !!reason }
   }
   // Derive only requested combinations. Keep thousands of unused variants out of the catalogue.
   const piece = socketed(k) && gear[k]
@@ -226,6 +226,7 @@ export function shortcut(p, k, now = 0, technique) {
     else if (p.sp < taunt.cost) reason = taunt.cost + ' Ausdauer benötigt'
   } else if (v.spell) {
     const s = spells[v.spell]
+    count = usesLeft(p, s.cost, p.freeCombat)
     if (!p.book.includes(v.spell)) reason = 'Bei Alrik lernen'
     else if (rank(p, 'magic') < s.level) reason = 'Magie ' + s.level + ' benötigt'
   } else if (v.item) {
@@ -264,7 +265,7 @@ export function shortcut(p, k, now = 0, technique) {
     }
   } else if (k === 'ride') active = !!p.mount
   else if (v.action === 8 || Object.hasOwn(names, k)) {
-    count = p.bag[v.action === 8 ? 'potion' : k] || 0
+    count = availableSupply(p, v.action === 8 ? 'potion' : k)
     active = k === 'torch' ? burning(p, now) : v.op === 'drink' && p[k] > now
     if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
   }

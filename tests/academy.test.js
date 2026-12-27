@@ -161,7 +161,7 @@ for (const group of ['melee', 'ranged']) {
     assert.ok(p.artPractice[target.id][third])
     assert.equal(p.artPractice[target.id].hits, 2)
     assert.equal(p.artSupplies[melee ? 'powerBalm' : 'fireTip'], melee ? 9 : 4)
-    assert.equal(p.artSupplies[melee ? 'weaponOil' : 'arrow'], melee ? 14 : 38)
+    assert.equal(p.artSupplies[melee ? 'weaponOil' : 'arrow'], melee ? 14 : 39)
     assert.ok(p.cooldowns[third] > g.now)
     assert.ok(!g.mobs.some(o => o.type === 'dummy'))
   })

@@ -22,7 +22,7 @@ function encounter() {
     p.artSupplies = {}
     p.arts = Object.keys(arts)
     p.book.push('ward', 'aegis', 'lifeflow', 'firewall')
-    Object.assign(p.bag, { herb: 10, nettle: 10, shard: 10, sunleaf: 10, resin: 10 })
+    Object.assign(p.bag, { emberSalt: 10, lifeEssence: 10, herb: 10, nettle: 10, shard: 10, sunleaf: 10, resin: 10 })
     Object.assign(p.skills, { magic: 65, spirit: 65, stealth: 100 })
     Object.assign(p, { x: 60, z, team, ...maxima(p) })
     if (team) (g.db.teams[team] ??= []).push(p.id)
@@ -113,12 +113,12 @@ test('T05 · mixed fighter retains spell support and master cooldown, never both
   art(s, 'F19')
   tick(500)
   assert.ok(p.cloakUntil > g.now && !s.pet)
-  const arrows = p.bag.arrow
+  const tips = p.bag.masterTip
   art(s, 'F12', m)
   art(s, 'F12', m)
   assert.ok(!p.cloakUntil && s.art.opening)
   tick(2800)
-  assert.equal(p.bag.arrow, arrows - 1)
+  assert.equal(p.bag.masterTip, tips - 1)
   assert.equal(g.projectiles.pending.length, 1)
   const cd = structuredClone(p.cooldowns)
   g.leave(s)

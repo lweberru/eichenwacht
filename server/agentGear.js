@@ -96,7 +96,7 @@ export function nextProject(p, a) {
   if (a.huntGoal && p.weapon === 'magic' && p.book.includes('heal') && !(p.bag.herb >= 3))
     return { resource: 'herb' }
   if (worn(p, 'ranged') && !(p.bag.arrow >= (a.huntGoal ? 10 : 3))) return { item: 'arrow' }
-  if (worn(p, 'magic') && !(p.bag.resin >= 2)) return { resource: 'resin' }
+  if (worn(p, 'magic') && availableSupply(p, 'emberSalt') < 2) return { item: 'emberSalt' }
   if (!p.bag.potion) return { item: 'potion' }
   if (!(p.bag.herb >= 2)) return { resource: 'herb' }
   const order = [
@@ -130,9 +130,9 @@ export function shortages(p, project) {
         need[key] = Math.max(need[key] || 0, count)
   }
   for (const id of ['fire', 'heal'])
-    if (p.book.includes(id))
+    if (p.book.includes(id) && (id !== 'fire' || worn(p, 'magic')))
       for (const [key, count] of Object.entries(spells[id].cost))
-        if (!(p.bag[key] >= count)) need[key] = Math.max(need[key] || 0, count)
+        if (availableSupply(p, key) < count) need[key] = Math.max(need[key] || 0, count)
   if (worn(p, 'ranged') && !p.bag.arrow) need.arrow = 1
   return need
 }

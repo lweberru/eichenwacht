@@ -37,6 +37,8 @@ export function martialLoot(g, bag, source, m) {
     bag.leather = (bag.leather || 0) + min + Math.floor(roll() * (max - min + 1))
   }
 
+  if (m?.type === 'bear' && roll() < 0.12) bag.root = (bag.root || 0) + 1
+
   // The vault shares its gear table with other dungeon bosses. Only the
   // actual Kronenwächter can drop a master manual.
   if (source === 'vaultGuard' && m?.type === 'warden') source = 'warden'

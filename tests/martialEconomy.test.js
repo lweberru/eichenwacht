@@ -64,31 +64,31 @@ test('All eleven crafts check both ingredients and skill before charging. Runest
     act('craft', k)
     assert.equal(p.bag[first], 1)
     assert.equal(p.bag[k], undefined)
-    p.bag[second] = 1
+    p.bag[second] = r.cost[second]
     if (r.level) {
       p.skills[r.skill] = r.level - 1
       act('craft', k)
       assert.equal(p.bag[k], undefined)
-      assert.equal(p.bag[second], 1)
+      assert.equal(p.bag[second], r.cost[second])
     }
     p.skills[r.skill] = r.level
     act('craft', k)
-    assert.equal(p.bag[k], r.qty + (r.level >= 25 ? 1 : 0), k)
+    assert.equal(p.bag[k], Math.max(4, r.qty + (r.level >= 25 ? 1 : 0)), k)
     assert.equal(p.bag[first], undefined)
     assert.equal(p.bag[second], undefined)
   }
 })
 
-test('Extra yield at 25/60/90 is not cumulative. Arrows retain their existing yield and recipe', () => {
+test('Extra yield at 25/60/90 is not cumulative. Arrows have their own production tiers', () => {
   const p = { skills: {} }
   for (const [, r] of supplies) {
     for (const [rank, bonus] of [[24, 0], [25, 1], [59, 1], [60, 2], [89, 2], [90, 3], [100, 3]]) {
       p.skills[r.skill] = rank
-      assert.equal(craftingQuantity(p, r), r.qty + bonus)
+      assert.equal(craftingQuantity(p, r), Math.max(4, r.qty + bonus))
     }
   }
   assert.equal(catalog(true).recipes.arrow, recipes.arrow)
-  for (const [rank, expected] of [[0, 5], [10, 10], [45, 15]]) {
+  for (const [rank, expected] of [[0, 12], [25, 15], [60, 15], [90, 20]]) {
     p.skills.fletcher = rank
     assert.equal(craftingQuantity(p, recipes.arrow), expected)
   }
@@ -97,7 +97,7 @@ test('Extra yield at 25/60/90 is not cumulative. Arrows retain their existing yi
 test('Maximum trade and production cannot create gold from purchased inputs, including arrows', () => {
   const { price, recipes, sellPrice } = catalog(true)
   const p = { skills: { trade: 100 } }
-  for (const [item, r] of [...supplies, ['arrow', recipes.arrow]]) {
+  for (const [item, r] of [...supplies, ...Object.entries(recipes).filter(([, recipe]) => recipe.batches)]) {
     p.skills[r.skill] = 100
     assert.ok(sellPrice(p, item) < price[item])
     const batch = Object.entries(r.cost).reduce((sum, [k, n]) => sum + price[k] * n, 0)
@@ -110,6 +110,22 @@ test('Maximum trade and production cannot create gold from purchased inputs, inc
   }
 })
 
+test('Arrow sales require a bundle and pay whole gold. Ready-made salts are finite shop stock.', () => {
+  const { p, g, a, act } = setup()
+  p.bag.arrow = 24
+  act('sell', 'arrow')
+  assert.equal(p.bag.arrow, 24)
+  assert.equal(p.bag.gold, 1000)
+  act('sell', 'arrow', { qty: 3 })
+  assert.equal(p.bag.gold, 1002)
+  assert.equal(p.bag.arrow, 21)
+  const stock = g.snapshot(a).shopStock.emberSalt
+  assert.ok(stock > 0)
+  act('buy', 'emberSalt')
+  assert.equal(p.bag.gold, 998)
+  assert.equal(g.snapshot(a).shopStock.emberSalt, stock - 1)
+})
+
 test('Market buys and sells leather and supplies from stock. Bound reserves stay out of trade', () => {
   const { p, g, a, act } = setup()
   assert.equal(g.snapshot(a).shopStock.leather, 18)
@@ -120,11 +136,11 @@ test('Market buys and sells leather and supplies from stock. Bound reserves stay
   act('buy', 'leather', { qty: 17 })
   assert.equal(p.bag.leather, 2)
   act('buy', 'weaponOil', { qty: 2 })
-  assert.equal(p.bag.gold, 976)
-  act('sell', 'weaponOil', { qty: 3 })
-  assert.equal(p.bag.gold, 976)
-  act('sell', 'weaponOil', { qty: 2 })
   assert.equal(p.bag.gold, 978)
+  act('sell', 'weaponOil', { qty: 3 })
+  assert.equal(p.bag.gold, 978)
+  act('sell', 'weaponOil', { qty: 2 })
+  assert.equal(p.bag.gold, 980)
   assert.equal(p.bag.weaponOil, undefined)
   assert.equal(p.artSupplies.weaponOil, 15)
   act('offer', 'weaponOil', { gold: 9 })
@@ -196,7 +212,7 @@ test('Inventory separates raw leather, both schools’ manuals and ordinary trad
   assert.deepEqual(list('Kampfmittel'), ['fireTip'])
   assert.deepEqual(list('Lehrbücher').sort(), ['manualF10', 'manualN25'])
   const html = inventory(p, g.now, {})
-  assert.match(html, /Startvorrat/)
+  assert.match(html, /Kampfvorrat/)
   assert.match(html, /Brandspitze × 5/)
   assert.match(html, /data-group="Lehrbücher"/)
   const view = { querySelector: () => ({}), querySelectorAll: () => [] }

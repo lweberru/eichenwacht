@@ -151,7 +151,7 @@ test('Fernkampf · Festpinnen trifft vor dem Brandpfeil, beide Pfeile kosten Vor
   assert.equal(s.art?.id, 'F03')
   assert.equal(s.art.target, enemy)
   resolve(600)
-  assert.equal(p.artSupplies.arrow, starterSupplies.arrow - 2)
+  assert.equal(p.artSupplies.arrow, starterSupplies.arrow)
   assert.equal(p.artSupplies.fireTip, starterSupplies.fireTip - 1)
 })
 
@@ -221,14 +221,14 @@ test('Bei wenig Leben bleibt Brot für die Ruhephase, die Figur schützt sich im
   assert.ok(!sent.some(m => m.op === 'eat'))
 })
 
-test('Nur ein Pfeil reicht für den Brandpfeil und wird nicht für eine unbezahlbare Folge verplant', () => {
+test('Festpinnen und Brandpfeil brauchen keinen einfachen Pfeil mehr', () => {
   const { s, p, danger, decide } = setup('archery')
   p.arts.push('F03', 'F08')
-  p.artSupplies.arrow = 1
+  delete p.artSupplies.arrow
   p.skills.archery = 25
   danger(8)
   decide()
-  assert.equal(s.art?.id, 'F03')
+  assert.equal(s.art?.id, 'F08')
 })
 
 test('F12 · vor dem Zielen auch ein Wegziel ohne aktuelle Bewegung löschen', () => {

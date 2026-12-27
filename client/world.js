@@ -120,7 +120,7 @@ export const price = {
 }
 // Merchants buy at 25% of retail (up to 40% at Trade 100) so traders always earn a realistic margin.
 export const sellPrice = (p, item, prices = price) =>
-  Math.max(1, Math.floor((prices[item] || 0) * (0.25 + rank(p, 'trade') / 667)))
+  item === 'arrow' ? 0.75 : Math.max(1, Math.floor((prices[item] || 0) * (0.25 + rank(p, 'trade') / 667)))
 export const actions = [
   'Interagieren',
   'Klingenhieb',
@@ -766,7 +766,7 @@ export const spells = {
     shortcut: '–',
     symbol: '☀',
     mana: 9,
-    cost: { resin: 1 },
+    cost: { emberSalt: 1 },
     power: 26,
     scaling: 0.75,
     duel: [13, 23],
@@ -788,7 +788,7 @@ export const spells = {
     shortcut: 'F',
     symbol: '❄',
     mana: 15,
-    cost: { dew: 1, shard: 1 },
+    cost: { frostSalt: 1 },
     power: 18,
     scaling: 0.6,
     duel: [15, 24],
@@ -810,7 +810,7 @@ export const spells = {
     shortcut: 'R',
     symbol: 'ϟ',
     mana: 18,
-    cost: { resin: 1, shard: 1 },
+    cost: { stormSalt: 1 },
     power: 45,
     scaling: 2,
     duel: [34, 44],
@@ -823,7 +823,7 @@ export const spells = {
     shortcut: 'G',
     symbol: '✽',
     mana: 25,
-    cost: { dew: 1, herb: 1 },
+    cost: { lifeEssence: 1 },
     delay: 1500,
     desc: 'Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf.',
   },
@@ -832,7 +832,7 @@ export const spells = {
     shortcut: 'Z',
     symbol: '✧',
     mana: 32,
-    cost: { resin: 1, herb: 1, dew: 1 },
+    cost: { stormSalt: 1 },
     delay: 2000,
     desc: 'Nach 10 s ohne Treffer zurück nach Lichtfurt.',
   },
@@ -880,7 +880,7 @@ Object.assign(recipes, {
   crossbow: { single: true, cost: { ore: 3, wood: 4, resin: 1 }, skill: 'fletcher' },
   wand: { single: true, cost: { wood: 3, shard: 1, herb: 1 }, skill: 'inscription' },
   bow: { single: true, cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
-  arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 5 },
+  arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 12, batches: [12, 15, 15, 20] },
   rapier: { cost: { ore: 5, wood: 1 }, skill: 'smith' },
   mace: { cost: { ore: 5, wood: 3 }, skill: 'smith' },
   shield: { cost: { wood: 3, ore: 2 }, skill: 'smith' },
@@ -891,4 +891,4 @@ Object.assign(recipes, {
 })
 addEquipment(names, recipes, price)
 registerSockets(names)
-registerMagic(spells, names, recipes)
+registerMagic(spells, names, recipes, price)

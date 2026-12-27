@@ -703,3 +703,26 @@ body.kit-moving {
 #panel .pack-filter input {
   width: auto;
 }
+
+#rack-list .stock-count:not(:empty) {
+  position:absolute; bottom:0; right:0; z-index:2; pointer-events:none;
+  padding:1px 3px; border-radius:4px 0; background:#0a1322ec; color:#ffedc8;
+  font:700 11px/1.1 system-ui; font-variant-numeric:tabular-nums;
+}
+#rack-list .stock-count.empty { color:#ffa999 }
+#rack-list [data-state='spent'] .stock-count { top:0; bottom:auto }
+.stock-open { width:100%; margin-bottom:10px; color:#ffdd95; background:#234842 }
+.provisions { font-variant-numeric:tabular-nums }
+.provisions small { display:block; line-height:1.45; color:#d5c9b6; margin:4px 0 }
+.stock-controls,.stock-line,.stock-live>div { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:6px 0 }
+.stock-line { border-top:1px solid #d5ac5940; padding:6px 0; gap:10px }
+.stock-line>.art { width:38px; height:38px; flex:none }
+.stock-line>div:first-of-type { flex:1 1 152px }
+.stock-line b { color:#fed795; white-space:nowrap }
+.provisions button { min-width:38px; min-height:38px; padding:6px 9px }
+.provisions button[aria-pressed=true],.stock-live button[data-stock=start] { background:#225448; border-color:#caa35d }
+.stock-live { padding:9px 12px; margin:9px 0; border-radius:7px; background:#172a32; border:1px solid #bd9d606e }
+.stock-live button:not([data-stock=start]) { margin-left:auto }
+.provisions progress { display:block; width:100%; height:14px; margin-top:5px; accent-color:#66d8ac }
+.provisions progress::-webkit-progress-bar { background:#081520; border-radius:5px }
+.provisions progress::-webkit-progress-value { background:linear-gradient(90deg,#28735c,#80e6b9); border-radius:5px; transition:width .5s linear }

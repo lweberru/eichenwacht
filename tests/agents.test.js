@@ -1431,7 +1431,8 @@ test('AI invisibility during pursuit requires a learned spell and pays the real 
     const { g, p, step } = setup([], { martial: true })
     Object.assign(p, { x: 0, z: 11, karma: -1, weapon: 'magic', mp: 100, book: ['invisible'] })
     p.skills.magic = 100
-    Object.assign(p.bag, { lily, dew: 1 })
+    p.artSupplies = {}
+    Object.assign(p.bag, { lifeEssence: lily, dew: 1 })
     g.watchRoll = () => 0
     g.watch.tick(0.05)
     assert.ok(p.watchUntil > g.now)
@@ -1441,7 +1442,7 @@ test('AI invisibility during pursuit requires a learned spell and pays the real 
     assert.equal(g.watch.posts.some(m => m.target === p.id), !lily)
     if (lily) {
       assert.equal(p.mp, 68)
-      assert.ok(!p.bag.lily && !p.bag.dew && p.cooldowns.invisible > g.now)
+      assert.ok(!p.bag.lifeEssence && p.bag.dew === 1 && p.cooldowns.invisible > g.now)
     }
   }
 })

@@ -22,6 +22,7 @@ import { maxima } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
 import { samePlane } from './instances.js'
 
+import { championSupplies } from './provisions.js'
 export const allied = (a, b) => !!a?.team && a.team === b?.team
 export const friends = (a, b) => allied(a, b) || guildmates(a, b)
 export const teamLimit = 5
@@ -446,6 +447,7 @@ export class Teams {
       }
     }
     share(bag, recipients, g.shareRoll)
+    if (source === 'champion' && g.martial) championSupplies(g, recipients)
     for (const { p, weight, items, training } of recipients) {
       if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)
       let dust = 0

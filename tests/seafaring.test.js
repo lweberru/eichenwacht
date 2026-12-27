@@ -51,7 +51,7 @@ function equipBuilder(p) {
     gold: 20000,
     core: 30,
     herb: 40,
-    resin: 40,
+    resin: 40, emberSalt: 40, frostSalt: 40, stormSalt: 40,
     root: 40,
     dew: 40,
     arrow: 40,

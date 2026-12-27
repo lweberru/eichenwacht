@@ -17,6 +17,9 @@ import { hasCommand, replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
+import { orderSupplies, advanceSupplies, craftBatch, supplyHistory } from './provisions.js'
+import { paySupplies } from './academy.js'
+import { availableSupply } from '../client/martial.js'
 import { catalog } from '../client/martialEconomy.js'
 import { markTrader, markPrices, tradeRange } from '../client/bossShop.js'
 import { instructors, practiceTargets } from '../client/martialGrounds.js'
@@ -93,7 +96,6 @@ import {
   equipped,
   reconcile,
   armament,
-  craftingQuantity,
 } from '../client/equipment.js'
 import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
@@ -131,7 +133,7 @@ import {
   strokes,
   strokeCost,
   sprintCost,
-  yieldAmount,
+  byproduct, yieldAmount,
 } from '../client/progression.js'
 import { ability } from './abilities.js'
 import { markets, town, localObjects } from '../client/world.js'
@@ -591,6 +593,7 @@ export class Game {
     return count
   }
   leave(s, rest = false, disconnected = false) {
+    delete s.supplyJob
     const { p } = s
     if (this.online.get(p.id) !== s) return
     this.rankedAt = 0
@@ -944,7 +947,7 @@ export class Game {
       martialLoot(this, bag, source, m)
       if (m.elite) {
         const boss = m.elite === 'boss'
-        bag.gold = boss ? 900 : 125
+        bag.gold = Math.ceil((m.max ?? species[m.type].hp) / 4)
         bag.core = boss ? 3 : 1
       }
       changeKarma(this, p, monsterKarma(m), m.title || label[m.type])
@@ -1184,7 +1187,7 @@ export class Game {
         'expand',
         'demolish',
         'stash',
-        'craft',
+        'craft', 'supplies',
         'eat',
         'weapon',
         'equip',
@@ -1315,6 +1318,7 @@ export class Game {
       if (venue?.kind === 'inn') return service(this,s,m,venue,pay)
       return
     }
+    if (m.op === 'supplies' && m.stop === true) return orderSupplies(this, s, m)
     if (m.op === 'forge' && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
     if (s.art) return
     if (s.saddle || now < s.next) {
@@ -1329,6 +1333,7 @@ export class Game {
     }
     delete s.pendingCast
     s.next = now + 110
+    if (m.op === 'supplies') return orderSupplies(this, s, m)
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
     if (m.op === 'forge') return forge(this, s, m)
@@ -1480,9 +1485,9 @@ export class Game {
         return err('Zum Kochen brauchst du ein brennendes Lagerfeuer in 3 m oder einen Hausofen.')
       if (r.level && rank(p, r.skill) < r.level)
         return err(skills[r.skill] + ' ' + r.level + ' benötigt.')
-      if (!pay(p, r.cost)) return err('Dafür fehlen Materialien.')
-      const qty = craftingQuantity(p, r)
-      add(p, k, qty)
+      if (s.supplyJob) return err('Vorratsherstellung läuft.')
+      const qty = craftBatch(this, p, k, m.alternative, pay)
+      if (!qty) return err('Dafür fehlen Materialien.')
       let masterwork = false
       if (gear[k] && rank(p, r.skill) >= 25) {
         p.makers ??= {}
@@ -1491,10 +1496,7 @@ export class Game {
       }
       if (['flute', 'lute'].includes(k)) p.instrument = k
       if (k === 'torch' || k === 'lockpick') this.completeOnboarding(p, k === 'torch' ? 'makeTorch' : 'makePick')
-      this.quests.collect(p, k, qty)
-      train(p, r.skill)
       this.note(p, qty + ' × ' + names[k] + (masterwork ? ' (Meisterstück signiert)' : '') + ' hergestellt.')
-      this.event(p, 'craft', p, undefined, { activity: r.skill })
       return
     }
     if (m.op === 'enchant') {
@@ -1575,12 +1577,13 @@ export class Game {
         this.note(p, (qty > 1 ? qty + ' × ' : '') + names[k] + ' gekauft.')
       } else if (m.op === 'sell') {
         const owned = p.bag[k] || 0
+        if (k === 'arrow' && qty < 2) return err('Ab zwei Pfeilen')
         if (owned < qty) return err(qty > 1 ? 'Nicht genügend Stück im Rucksack.' : 'Gegenstand fehlt.')
         if (!pay(p, { [k]: qty })) return err('Gegenstand fehlt.')
         transferDetails(p, {}, k, qty)
         if (gear[k]) updateLoadout(p)
         const unit = sellPrice(p, k)
-        const total = unit * qty
+        const total = Math.floor(unit * qty)
         const reps = Math.min(qty, 5)
         for (let i = 0; i < reps; i++) train(p, 'trade')
         if (shopId) this.shops.put(shopId, shopKind, k, qty, now)
@@ -1910,7 +1913,7 @@ export class Game {
     if (key === 8) {
       if (!ready(this, p, 'potion')) return
       if (p.hp >= max.hp) return err('Du bist bereits vollständig geheilt.')
-      if (!pay(p, { potion: 1 })) return err('Keine Heiltränke mehr.')
+      if (!paySupplies(p, { potion: 1 }, pay, now)) return err('Keine Heiltränke mehr.')
       recharge(p, 'potion', now, 10)
       const n = Math.min(max.hp - p.hp, this.healing(p, potionPower(p, 'potion', max)))
       p.hp += n
@@ -1961,8 +1964,9 @@ export class Game {
       this.quests.collect(p, item, n)
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
-      add(p, reagent, 2)
-      this.note(p, '+2 ' + names[reagent])
+      const extra = byproduct(item, level, this.gatherRoll())
+      add(p, reagent, extra)
+      this.note(p, '+' + extra + ' ' + names[reagent])
       this.note(
         p,
         '+' + n + ' ' + names[item] + ' · ' + skills[item] + ' ' + decimal(skillValue(p, item)),
@@ -2078,9 +2082,9 @@ export class Game {
     const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
-    if (!freeCombat(this, p) && !pay(p, spell.cost)) {
+    if (!freeCombat(this, p) && !paySupplies(p, spell.cost, pay, now)) {
       const missing = Object.entries(spell.cost)
-        .filter(([id, n]) => (p.bag[id] || 0) < n)
+        .filter(([id, n]) => availableSupply(p, id) < n)
         .map(([id, n]) => n + ' × ' + (names[id] || id))
       return err(spell.name + ': Fehlt ' + (missing.join(', ') || 'Zutaten') + '.')
     }
@@ -2333,6 +2337,7 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      if (s.supplyJob) advanceSupplies(this, s, pay)
       const traveling = !!s.art?.end
       if (s.art) advanceArt(this, s, pay)
       if (p.artLock && p.artLock <= now) delete p.artLock
@@ -2962,6 +2967,7 @@ export class Game {
       innSeat: p.room?.kind === 'inn' ? s.innSeat : bench?.id,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,
       animal: offer(this, s),
+      supplyJob: s.supplyJob, supplyHistory: supplyHistory(p),
       taming: s.taming,
       canCook: this.canCook(p) || undefined,
       saddle: s.saddle,

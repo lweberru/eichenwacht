@@ -160,7 +160,7 @@ for (const mode of ['archery', 'crossbow']) {
     assert.equal(p.bag.masterTip, 10)
     cast()
     tick(1)
-    assert.equal(p.bag.arrow, 39)
+    assert.equal(p.bag.arrow, 40)
     assert.equal(p.bag.masterTip, 9)
     assert.equal(p.cooldowns.F12, g.now + 22000)
     assert.equal(g.projectiles.pending.length, 1)
@@ -212,7 +212,8 @@ test('F12 rechecks materials, life and target identity and rejects a missed or i
     if (reason === 'logout') g.leave(s, true)
     tick(400)
     assert.equal(m.hp, 500, reason)
-    assert.equal(p.bag.arrow, ['miss', 'cover', 'logout'].includes(reason) ? 39 : 40, reason)
+    assert.equal(p.bag.arrow, 40, reason)
+    if (reason !== 'material') assert.equal(p.bag.masterTip, ['miss', 'cover', 'logout'].includes(reason) ? 9 : 10, reason)
     assert.equal(p.practice?.tactics || 0, 0, reason)
   }
 })
@@ -260,7 +261,7 @@ test('Reload preserves book, payment and absolute pauses without replaying casts
     assert.deepEqual(next.p.arts, ['N01', 'N02', 'F01', 'F02', 'N03', 'F12'])
     assert.equal(next.p.cooldowns?.F12, p.cooldowns?.F12)
     assert.equal(next.next - world.now, released ? 400 : 2000)
-    assert.equal(next.p.bag.arrow, released ? 39 : 40)
+    assert.equal(next.p.bag.masterTip, released ? 9 : 10)
     assert.equal(next.art, undefined)
     assert.equal(world.projectiles.pending.length, 0)
   }
@@ -272,11 +273,11 @@ test('Darkness and missing supplies cannot be bypassed by sending the target ID'
   cast()
   assert.equal(s.art, undefined)
   p.litUntil = g.now + 6000
-  delete p.bag.arrow
+  delete p.bag.masterTip
   cast()
   assert.equal(s.art, undefined)
-  assert.equal(p.bag.masterTip, 10)
-  p.bag.arrow = 1
+  assert.equal(p.bag.arrow, 40)
+  p.bag.masterTip = 1
   cast()
   assert.equal(s.art.id, 'F12')
 })

@@ -15,7 +15,8 @@ function setup() {
     p.skills.magic = 50
     p.hp = maxima(p).hp
     p.book = ['heal', 'chorus', 'lifeflow', 'aegis']
-    Object.assign(p.bag, { herb: 5, nettle: 5, shard: 5, dew: 5 })
+    p.artSupplies = {}
+    Object.assign(p.bag, { lifeEssence: 5, herb: 5, nettle: 5, shard: 5, dew: 5 })
     return p
   })
   g.teams.groups.a = party.map(p => p.id)
@@ -35,29 +36,29 @@ test('Nur ein KI-Magier schützt und heilt mit eigenen Vorräten. Die Spieleraus
   assert.equal(act(dps), false)
   assert.ok(act(mage))
   assert.ok(tank.aegis > g.now && human.aegis > g.now)
-  assert.equal(mage.bag.shard, 4)
-  assert.equal(dps.bag.shard, 5)
-  assert.equal(human.bag.shard, 5)
+  assert.equal(mage.bag.lifeEssence, 3)
+  assert.equal(dps.bag.lifeEssence, 5)
+  assert.equal(human.bag.lifeEssence, 5)
   g.now += 1500
   assert.ok(act(mage))
   assert.ok(tank.hp > 20 && human.hp > 20)
-  assert.equal(mage.bag.dew, 4)
+  assert.equal(mage.bag.lifeEssence, 1)
   g.now += 1500
   tank.hp = 1
   assert.ok(act(mage))
   assert.ok(tank.hp > 1)
-  assert.equal(mage.bag.herb, 3)
+  assert.equal(mage.bag.herb, 4)
 })
 
-test('Ohne Kräuter übernimmt ein anderer Magier und erneuert keinen aktiven Lebensstrom', () => {
+test('Ohne Lebensessenz übernimmt ein anderer Magier und erneuert keinen aktiven Lebensstrom', () => {
   const { g, mage, dps, tank, act } = setup()
-  mage.bag.herb = 0
+  mage.bag.lifeEssence = mage.bag.herb = 0
   assert.equal(act(mage), false)
   assert.ok(act(dps))
   assert.equal(tank.lifeflow.caster, dps.id)
   g.now += 4000
   assert.equal(act(dps), false)
-  assert.equal(dps.bag.herb, 4)
+  assert.equal(dps.bag.lifeEssence, 4)
 })
 
 test('Keine Unterstützung solo, bei Champions, vor Kampfbeginn oder ohne Zutaten', () => {
@@ -73,7 +74,7 @@ test('Keine Unterstützung solo, bei Champions, vor Kampfbeginn oder ohne Zutate
   g.martial = false
   assert.equal(act(mage), false)
   g.martial = true
-  mage.bag.herb = mage.bag.shard = 0
+  mage.bag.lifeEssence = mage.bag.herb = mage.bag.shard = 0
   assert.equal(act(mage), false)
   assert.equal(tank.hp, 10)
 })
@@ -106,7 +107,7 @@ test('Feldheiler versorgt ein verwundetes Teammitglied und rechnet die echten Ko
   assert.equal(mage.bag.herb,herbs-1)
   assert.equal(support(dps),false)
   g.now+=5500
-  mage.bag.herb = 0
+  mage.bag.lifeEssence = mage.bag.herb = 0
   human.hp=20
   assert.ok(support(dps))
   assert.equal(dps.bag.herb,4)

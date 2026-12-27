@@ -6,6 +6,10 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.64** · [Kampfvorrat und Alchemie](docs/KAMPFVORRAT.md) · Öffne **C → Kampfvorrat auffüllen** und wähle Schule und Dauer. Aus deinem bisherigen Verbrauch schätzt das Spiel die Mengen für 10, 20 oder 30 Minuten. Ohne Verlauf gibt es ein Startrezept. Passe einzelne Mengen an oder wähle eine Ersatzpflanze. Prüfe fehlende Zutaten und starte bei Bedarf nur die mögliche Teilmenge.
+
+Bleib zu Fuß stehen. Pro Ansatz vergehen 0,6 Sekunden. Du siehst Bestand und Ziel, die verbleibende Zeit und deine Übung im jeweiligen Beruf. Nur abgeschlossene Ansätze kosten Zutaten und geben Übung. Du kannst abbrechen oder weggehen. Auch Kampf unterbricht die Serie. Die Anzeige an Zaubern und Kampfkünsten zählt ganze Anwendungen aus Beutel und Rucksack. Mana, Ausdauer und Abklingzeiten gelten zusätzlich. Fehlt Material, tippe außerhalb des Kampfes auf das Symbol.
+
 **Neu in 1.3.63** · Unterhalte dich mit den Musikern und verhandle über Lieder aus allen sieben Wirtshäusern. Bitte auch um Gesang auf Deutsch oder Englisch.
 
 **Neu in 1.3.62** · Im Wirtshaus kannst du dir für die ganze Gaststube [ein Lied wünschen](#musikwünsche). Alle fünf Bandmitglieder nehmen Wünsche an, auch per Sprache.
@@ -375,7 +379,7 @@ Der letzte Hieb bringt Material, die Zauberzutat und Übung. Du beginnst mit vie
 | Rang 50 | 2,5–4 s | 6,5 s | 3 |
 | Rang 100 | 1,5–3 s | 8 s | 6 |
 
-Frühes Tippen kostet keine weitere Ausdauer. Entfernst du dich mehr als 1,5 m vom Angelplatz, verlässt das Ufer oder gerätst in einen Kampf, bricht der Versuch ab. Verpasst du den Biss, entwischt der Fisch. Nur ein erfolgreicher Fang bringt Forellen, zwei Flusstau, Übung und Auftragsfortschritt.
+Frühes Tippen kostet keine weitere Ausdauer. Entfernst du dich mehr als 1,5 m vom Angelplatz, verlässt das Ufer oder gerätst in einen Kampf, bricht der Versuch ab. Verpasst du den Biss, entwischt der Fisch. Nur ein erfolgreicher Fang bringt Forellen, vier bis sechs Flusstau (mit Glück zwei weitere), Übung und Auftragsfortschritt.
 
 ![Biss am Steg in Dornhafen mit goldener Taste zum Einholen](docs/Angeln.jpg)
 
@@ -695,8 +699,8 @@ Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** 
 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
 
-- **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
-- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Empfohlen sind ein Nahkämpfer, zwei Angreifer und ein Heiler. Jede Besetzung darf antreten. Das Weltenbeben trifft nach 2,2 Sekunden Warnung Beteiligte und ihre Teammitglieder im Umkreis von 32 m. Wer den Boss im Nahkampf bindet, schwächt das Beben um 30 % für alle. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
+- **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen insgesamt 363 bis 1.182 Gold, ein Versorgungspaket nach Beuteanteilen, einen Wächterkern und weitere Beute.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Empfohlen sind ein Nahkämpfer, zwei Angreifer und ein Heiler. Jede Besetzung darf antreten. Das Weltenbeben trifft nach 2,2 Sekunden Warnung Beteiligte und ihre Teammitglieder im Umkreis von 32 m. Wer den Boss im Nahkampf bindet, schwächt das Beben um 30 % für alle. Nach dem Sieg gibt es insgesamt 4.063 bis 6.563 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Freie Angriffe und Treffsicherheit
@@ -709,7 +713,7 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang
 
 ## Mit dem Bogen kämpfen
 
-1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
+1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 12 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Bogensymbol** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
 3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
 4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
@@ -724,7 +728,7 @@ Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und 
 
 **Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Sofortige Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
 
-**Lebensstrom** kostet 12 Mana, ein Sternkraut und eine Silbernessel. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 10 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
+**Lebensstrom** kostet 12 Mana und eine Lebensessenz. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 10 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
 
 Nach drei Sekunden kannst du den Spruch erneut wirken. Auf einem bereits versorgten Ziel beginnt die Laufzeit von 20 Sekunden neu. Es bleibt bei einem Heilimpuls pro Sekunde, auch wenn ein anderes Teammitglied den Spruch erneuert.
 
@@ -734,11 +738,11 @@ Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
-| Lebensstrom | Magie 14, 45 Gold | 12 Mana, 1 Sternkraut und 1 Silbernessel | 20 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 3 s |
-| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
-| Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
-| Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Sternkraut und 1 Salzrose | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
-| Unsichtbarkeit | Magie 30, 85 Gold | 32 Mana, 1 Frostlilie und 1 Flusstau | Verbirgt dich und deinen Begleiter 12 Sekunden lang vor Spielern, Wachen und Monstern | 75 s |
+| Lebensstrom | Magie 14, 45 Gold | 12 Mana, 1 Lebensessenz | 20 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 3 s |
+| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 2 Lebensessenzen | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
+| Sternenwall | Magie 28, 95 Gold | 38 Mana, 2 Lebensessenzen | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
+| Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Lebensessenz | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
+| Unsichtbarkeit | Magie 30, 85 Gold | 32 Mana, 1 Lebensessenz | Verbirgt dich und deinen Begleiter 12 Sekunden lang vor Spielern, Wachen und Monstern | 75 s |
 
 Deinen eigenen Ruf siehst du auch verkleidet unverändert. Angreifen und Stehlen beenden die Unsichtbarkeit. Flächenangriffe können dich weiterhin treffen. Die Restzeiten stehen bei der Wetteranzeige.
 

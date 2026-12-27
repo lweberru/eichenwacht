@@ -291,7 +291,7 @@ test('F03 requires a real tree, spends ammunition and uses the existing wildfire
   const before = p.karma
   shoot({ x: tree.x, z: tree.z })
   tick(550)
-  assert.equal(p.bag.arrow, 39)
+  assert.equal(p.bag.arrow, 40)
   assert.equal(p.karma, before)
   tick(arrowTravel)
   assert.ok(g.elements.blazes[tree.id])

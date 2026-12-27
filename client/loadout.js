@@ -296,7 +296,7 @@ export function inventory(p, now, filters) {
       ? '<small>Bossmarken · ' + p.bossMarks + ' · Taron vor Schloss Abendrot in Goldhain</small>'
       : '') +
     (reserve.length
-      ? '<details class="ui-fold"><summary>Startvorrat · an diese Figur gebunden</summary><p>' +
+      ? '<details class="ui-fold"><summary>Kampfvorrat · an diese Figur gebunden</summary><p>' +
         reserve.map(([k, n]) => catalog(true).names[k] + ' × ' + n).join(' · ') +
         '</p><small>Wird zuerst verbraucht. Verkaufen oder weitergeben kannst du nur den Inhalt des Rucksacks.</small></details>'
       : '') +

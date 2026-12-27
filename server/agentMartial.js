@@ -44,9 +44,8 @@ export function study(g, r, unblocked) {
       return submit('Liest · ' + arts[id].name, { op: 'learnArt', art: id })
   }
   const group = weapons[p.weapon].group
-  if (group === 'magic') return false
-  const teacher = teacherFor(group)
-  if (dist(p, teacher) <= 48 && unblocked(teacher)) {
+  const teacher = group !== 'magic' && teacherFor(group)
+  if (teacher && dist(p, teacher) <= 48 && unblocked(teacher)) {
     const level = schoolRank(p, { group })
     const lesson = lessons.find(([id, a]) => a.group === group && a.rank <= level &&
       !p.arts.includes(id) && p.bag.gold >= a.learn.gold)
@@ -60,6 +59,13 @@ export function study(g, r, unblocked) {
   // but cannot pay a recipe. Prefer crafting and retain gold for the next lesson.
   const { names, recipes, price } = catalog(true)
   const needs = new Set()
+  if (group === 'magic') {
+    for (const id of p.book) {
+      if (!spells[id] || spells[id].level > rank(p, 'magic')) continue
+      for (const [k, n] of Object.entries(spells[id].cost))
+        if (recipes[k]?.batches && availableSupply(p, k) < n * 2) needs.add(k)
+    }
+  }
   for (const id of p.arts) {
     const art = arts[id]
     if (art?.group !== group || art.rank > rank(p, p.weapon)) continue
@@ -88,7 +94,7 @@ export function study(g, r, unblocked) {
 
 const learned = (q, key) => q.book.includes(key) && rank(q, 'magic') >= spells[key].level
 const stocked = (q, key) => q.mp >= spellMana(spells[key], activeEnchants(q)) &&
-  Object.entries(spells[key].cost).every(([k, n]) => q.bag[k] >= n)
+  Object.entries(spells[key].cost).every(([k, n]) => availableSupply(q, k) >= n)
 
 // Roll once on approach, never on every AI tick. Use the same paid actions as a human.
 export function avoidWatch(g, r) {

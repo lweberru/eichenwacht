@@ -35,6 +35,7 @@ export function betaStart(g, p, arg) {
     if (!p.arts.includes(id)) p.arts.push(id)
     for (const k of Object.keys(art.cost)) stock(k, level)
   }
+  for (const id of ['resin','shard','dew','herb','nettle','root','bell','lotus','ore','wood']) stock(id, level)
   stock('arrow', 4 * level)
   for (const k of ['bandage', 'potion', 'mana', 'energy']) stock(k, level / 5)
 

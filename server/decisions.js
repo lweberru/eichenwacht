@@ -1,3 +1,5 @@
+import { availableSupply } from '../client/martial.js'
+import { herbs } from '../client/arcana.js'
 import { teamQuarry } from './agentTeamPlans.js'
 import { seekTeam } from './agentTeams.js'
 import { bossConcern, sameDefeat } from './agentHunts.js'
@@ -285,7 +287,7 @@ export function decide(controller, r, a) {
       p.weapon === 'magic' &&
       p.mp > 25 &&
       p.book.includes('fire') &&
-      p.bag.resin &&
+      availableSupply(p, 'emberSalt') &&
       !(p.cooldowns?.fire > now) &&
       d <= spells.fire.range &&
       Math.random() < 0.32
@@ -556,7 +558,7 @@ export function decide(controller, r, a) {
       if (before !== p.bag.fish && intent === 'fish') finish()
       return
     }
-    const kind = scraps[item] || item
+    const kind = Object.hasOwn(herbs, item) ? 'herb' : scraps[item] || item
     const node = distance(
       p,
       localObjects(p, 105),

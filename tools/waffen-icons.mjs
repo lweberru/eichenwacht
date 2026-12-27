@@ -196,7 +196,7 @@ try {
     const ids = Object.keys(catalog(true).names)
       .filter((id) => !gear[id] && !id.startsWith('glyph_'))
       .sort()
-    if (ids.length !== 83) throw new Error('Review supplies atlas layout')
+    if (ids.length !== 87) throw new Error('Review supplies atlas layout')
     start(10, 9, 112)
     for (const [index, id] of ids.entries()) {
       let pose = propPoses[id] || [11, 9, 0],
@@ -223,6 +223,7 @@ try {
     return { waffen, ruestung, reliquien, vorrat: encode() }
   })
   for (const [family, atlas] of Object.entries(atlases)) {
+    if (process.argv.includes('--supplies') && family !== 'vorrat') continue
     if (!atlas.startsWith('data:image/webp;base64,')) throw new Error('Chromium WebP encoder unavailable')
     const output = new URL('../client/art/' + family + '-3d.webp', import.meta.url)
     await writeFile(output, Buffer.from(atlas.split(',')[1], 'base64'))

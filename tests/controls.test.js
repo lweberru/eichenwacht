@@ -296,6 +296,7 @@ test('Movement and sprint persist on the server while attacking and casting', ()
   assert.ok(p.x > x)
   const next = p.x
   g.now = s.next + 1
+  p.bag.emberSalt = 1
   g.handle(s, { op: 'weapon', item: 'magic' })
   g.handle(s, { op: 'cast', spell: 'fire' })
   g.tick(0.05, g.now + 50)
@@ -595,7 +596,7 @@ test('Im Sprint wartet ein einzelner Zauber auf das Ende der gemeinsamen Aktions
   p.weapon = 'magic'
   p.skills.magic = 80
   p.book = ['fire', 'heal', 'lifeflow']
-  p.bag.herb = p.bag.nettle = p.bag.resin = 5
+  p.bag.herb = p.bag.lifeEssence = p.bag.emberSalt = 5
   g.handle(s, { op: 'move', dx: 1, dz: 0, run: true })
   const cast = spell => g.handle(s, { op: 'cast', spell })
   cast('fire')
@@ -614,8 +615,8 @@ test('Im Sprint wartet ein einzelner Zauber auf das Ende der gemeinsamen Aktions
   g.tick(0.05, end)
   assert.equal(p.lifeflow.until, end + 20000)
   assert.ok(s.sprinting)
-  assert.equal(p.bag.herb, 4)
-  assert.equal(p.bag.nettle, 4)
+  assert.equal(p.bag.herb, 5)
+  assert.equal(p.bag.lifeEssence, 4)
   assert.ok(!s.pendingCast)
   assert.equal(events.filter(e => e.fx === 'lifeflow').length, 1)
   g.now = s.next - 100
@@ -632,7 +633,7 @@ test('Vorgemerkte Zauber achten auf Reichweite, Pausen und die tatsächlich ausg
   p.team = q.team = 'duo'
   p.skills.magic = 80
   p.book = ['lifeflow']
-  p.bag.herb = p.bag.nettle = 5
+  p.bag.herb = p.bag.lifeEssence = 5
   for (const changed of ['range', 'weapon', 'late']) {
     p.weapon = 'magic'
     q.x = p.x

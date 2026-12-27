@@ -323,7 +323,7 @@ test('Guild protection prevents PvP, theft and damage. Group spells include near
   a.p.book.push('chorus')
   a.p.skills.magic = 30
   a.p.bag.herb = 3
-  a.p.bag.dew = 3
+  a.p.bag.lifeEssence = 3
   a.p.mp = 100
   op(a, { op: 'cast', spell: 'chorus' })
   assert.ok(b.p.hp > 50)

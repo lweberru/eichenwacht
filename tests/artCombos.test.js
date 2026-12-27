@@ -150,15 +150,15 @@ test('F05 → F12 uses the correct lock, consumes on accepted start even when in
     tick(100)
     ready()
     assert.equal(combo('F12').windup, player ? 2500 : 2300)
-    p.bag.arrow = 0
+    p.bag.masterTip = 0
     cast('F12')
     assert.ok(combo('F12'))
-    p.bag.arrow = 1
+    p.bag.masterTip = 1
     cast('F12')
     assert.equal(s.art.release - g.now, player ? 2500 : 2300)
     assert.ok(!combo('F12'))
     g.cancelArt(s)
-    assert.equal(p.bag.arrow, 1)
+    assert.equal(p.bag.masterTip, 1)
     assert.ok(!combo('F12'))
     assert.equal(s.next - g.now, 2000)
   }

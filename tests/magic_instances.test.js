@@ -27,7 +27,7 @@ function setup() {
       skills: { ...p.skills, magic: 80, spirit: 60, heal: 60 },
       bag: {
         gold: 500,
-        resin: 20,
+        resin: 20, emberSalt: 20, frostSalt: 20, stormSalt: 20, lifeEssence: 20,
         herb: 20,
         dew: 20,
         shard: 20,

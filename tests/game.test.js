@@ -20,7 +20,7 @@ function setup() {
     b = g.login('second', () => {})
   // These scenarios use provisioned adventurers. Fresh characters are tested separately.
   for (const p of [a.p, b.p])
-    Object.assign(p.bag, { gold: 40, potion: 3, fish: 2, resin: 8, herb: 4, dew: 4, shard: 4 })
+    Object.assign(p.bag, { gold: 40, potion: 3, fish: 2, emberSalt: 8, resin: 8, herb: 4, dew: 4, shard: 4 })
   function op(s, m) {
     g.now += 5000
     g.handle(s, m)
@@ -60,20 +60,20 @@ test('Resources are shared, timed, range-limited and materials cannot be duplica
   act(a, 4, tree.id)
   act(b, 4, tree.id)
   assert.ok(!b.work)
-  assert.equal(a.p.bag.wood, 4)
+  assert.equal(a.p.bag.wood, 7)
   assert.equal(b.p.bag.wood, undefined)
   g.now += 60000
   act(b, 4, tree.id)
   assert.equal(b.p.bag.wood, undefined)
   g.now += 15 * 60000
   for (let i = 0; i < 5; i++) act(b, 4, tree.id)
-  assert.equal(b.p.bag.wood, 4)
+  assert.equal(b.p.bag.wood, 7)
   op(a, { op: 'craft', item: 'sword' })
-  assert.equal(a.p.bag.wood, 4)
+  assert.equal(a.p.bag.wood, 7)
   a.p.bag.ore = 4
   op(a, { op: 'craft', item: 'sword' })
   assert.equal(a.p.bag.sword, 1)
-  assert.equal(a.p.bag.wood, 2)
+  assert.equal(a.p.bag.wood, 5)
   assert.equal(a.p.practice.smith, 1)
   assert.equal(a.p.practice.wood, 1)
 })
@@ -118,7 +118,7 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(a.p.bag.gold, 80)
   assert.equal(g.db.loot.length, 0)
   b.p.z = SAFE + 1
-  b.p.bag.resin = 8
+  b.p.bag.emberSalt = 8
   b.p.weapon = 'magic'
   for (let i = 0; i < 8 && !a.p.death; i++) act(b, 2, a.p.id)
   assert.equal(b.p.bag.gold, 40)
@@ -162,7 +162,7 @@ test('Tame, build and breed, keep the house and its private chest after death an
 test('Ranged monster combat grants loot and the northern shrine accepts fire hearts', () => {
   const { g, a, act } = setup()
   const m = g.mobs.find((o) => o.type === 'wyrm')
-  a.p.bag.resin = 20
+  a.p.bag.emberSalt = 20
   Object.assign(a.p, { x: m.x + 6, z: m.z })
   a.p.weapon = 'magic'
   for (let i = 0; i < 20 && m.hp > 0; i++) {
@@ -242,7 +242,7 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   const skill = (skill) => doIt({ op: 'skill', skill })
   const at = (o) => Object.assign(p, { x: o.x + 1, z: o.z })
   const bag = p.bag
-  for (const k of ['ore', 'wood', 'herb', 'fish', 'dew', 'shard', 'resin', 'rune', 'gold']) bag[k] = 200
+  for (const k of ['ore', 'wood', 'herb', 'fish', 'dew', 'shard', 'resin', 'rune', 'gold', 'emberSalt', 'stormSalt', 'frostSalt', 'lifeEssence']) bag[k] = 200
   Object.assign(p, { x: 0, z: -25 })
   g.campRoll = () => 0 // This test also needs a lit fire to exercise cooking.
   doIt({ op: 'camp' })
@@ -516,17 +516,17 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
   const hp = mob.hp
   act(a, 1, mob.id)
   assert.ok(messages.some((m) => m.fx === 'arrow' && m.to === mob.id))
-  assert.equal(p.bag.arrow, 5)
+  assert.equal(p.bag.arrow, 12)
   assert.ok(mob.hp < hp)
   const remaining = mob.hp
   g.handle(a, { op: 'weapon', item: 'blade' })
   g.handle(a, { op: 'weapon', item: 'archery' })
   g.handle(a, { op: 'act', key: 1, id: mob.id })
-  assert.equal(p.bag.arrow, 5)
+  assert.equal(p.bag.arrow, 12)
   mob.x = 22.1
   act(a, 1, mob.id)
   assert.equal(mob.hp, remaining)
-  assert.equal(p.bag.arrow, 5)
+  assert.equal(p.bag.arrow, 12)
   mob.x = 11
   delete p.bag.arrow
   act(a, 1, mob.id)

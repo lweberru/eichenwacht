@@ -167,16 +167,16 @@ test('Every keyboard panel, basic action and learned spell remains reachable wit
 
 test('spellStatus names the exact missing reagent or mana deficit for icons and mouseover tooltips', async () => {
   const { spellStatus } = await import('../client/spellRack.js')
-  const p = { book: ['fire'], skills: { magic: 10 }, mp: 100, bag: { resin: 0 } }
-  const noResin = spellStatus(p, 'fire', 1000)
-  assert.match(noResin.reason, /Fehlt:.*Glutharz/)
-  assert.equal(noResin.missingId, 'resin')
-  assert.equal(noResin.badge, '')
-  const noMana = spellStatus({ ...p, mp: 2, bag: { resin: 5 } }, 'fire', 1000)
+  const p = { book: ['fire'], skills: { magic: 10 }, mp: 100, bag: { emberSalt: 0 } }
+  const noSalt = spellStatus(p, 'fire', 1000)
+  assert.match(noSalt.reason, /Fehlt:.*Glutsalz/)
+  assert.equal(noSalt.missingId, 'emberSalt')
+  assert.equal(noSalt.badge, '')
+  const noMana = spellStatus({ ...p, mp: 2, bag: { emberSalt: 5 } }, 'fire', 1000)
   assert.match(noMana.reason, /Zu wenig Mana/)
   assert.equal(noMana.badge, 'MP')
   assert.equal(noMana.missingId, '')
-  const ready = spellStatus({ ...p, mp: 100, bag: { resin: 5 } }, 'fire', 1000)
+  const ready = spellStatus({ ...p, mp: 100, bag: { emberSalt: 5 } }, 'fire', 1000)
   assert.equal(ready.reason, '')
   assert.equal(ready.badge, '')
   assert.equal(ready.missingId, '')
@@ -189,7 +189,7 @@ test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebens
   p.weapon = 'magic'
   p.skills.magic = 80
   p.book = ['lifeflow']
-  p.bag.herb = p.bag.nettle = 2
+  p.bag.herb = p.bag.lifeEssence = 2
   p.bag.wand = 1
   p.equipment = { magic: 'wand' }
   p.enchants = { wand: 'focus' }

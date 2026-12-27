@@ -321,7 +321,7 @@ test('All plants are harvestable in the real world and all eight potion recipes 
     op('act', { key: 0, id: o.id })
     assert.equal(p.bag[k] || 0, n)
     op('act', { key: 0, id: o.id })
-    assert.equal(p.bag[k], n + 2)
+    assert.equal(p.bag[k], n + 9)
   }
   for (const [id, v] of Object.entries(elixirs)) {
     p.bag = { ...v.cost }

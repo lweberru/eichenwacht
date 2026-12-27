@@ -1,3 +1,4 @@
+import { recordUse } from './provisions.js'
 import { courses } from '../client/academy.js'
 import { practiceTargets } from '../client/martialGrounds.js'
 import { weapons, train } from '../client/progression.js'
@@ -6,15 +7,15 @@ import { dist } from '../client/world.js'
 
 // Only combat costs can draw on the bound grant. Charge the ordinary remainder
 // atomically before consuming any part of the grant. Keep even an empty pouch.
-export function paySupplies(p, cost, pay) {
-  if (!p.artSupplies) return pay(p, cost)
+export function paySupplies(p, cost, pay, now) {
   const regular = {}, bound = {}
   for (const [key, count] of Object.entries(cost)) {
-    const used = Math.min(count, p.artSupplies[key] || 0)
+    const used = Math.min(count, p.artSupplies?.[key] || 0)
     if (used) bound[key] = used
     if (used < count) regular[key] = count - used
   }
   if (!pay(p, regular)) return false
+  recordUse(p, cost, now)
   for (const [key, n] of Object.entries(bound)) {
     p.artSupplies[key] -= n
     if (!p.artSupplies[key]) delete p.artSupplies[key]

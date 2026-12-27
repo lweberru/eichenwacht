@@ -178,6 +178,14 @@ test('Merchant margins give traders a real profit (25%-40% buyback) and prevent 
   for (const [k, retail] of Object.entries(price)) {
     const low = sellPrice(novice, k)
     const high = sellPrice(master, k)
+    if (k === 'arrow') {
+      // Arrows trade in bundles. Even a master can only recover the input cost.
+      assert.equal(low, 0.75)
+      assert.equal(high, low)
+      assert.equal(high * 20, price.ore + price.wood)
+      assert.ok(high < retail)
+      continue
+    }
     assert.ok(low >= 1 && low < retail, `${k}: novice sell ${low} must be < retail ${retail}`)
     assert.ok(high >= low && high < retail, `${k}: master sell ${high} must be < retail ${retail}`)
   }

@@ -1,6 +1,6 @@
 import { boostDuration, hinder } from './runeCombat.js'
 import { ArtCombos } from './combos.js'
-import { arts, martialItems, starterSupplies } from '../client/martial.js'
+import { arts, martialItems, starterSupplies, starterSalts } from '../client/martial.js'
 import { equipped } from '../client/equipment.js'
 import { maxima, rank, weapons } from '../client/progression.js'
 import { dist, clear, nearby, safe } from '../client/world.js'
@@ -19,7 +19,9 @@ export function trialEquipment(p) {
 
 export function startBook(p) {
   p.bossMarks ??= 0
-  p.artSupplies ??= { ...starterSupplies }
+  if (!p.artSupplies) p.artSupplies = { ...starterSupplies }
+  else if (!p.saltsGranted) Object.assign(p.artSupplies, starterSalts)
+  p.saltsGranted = true
   p.arts ??= []
   for (const id of ['N01', 'N02', 'F01', 'F02']) if (!p.arts.includes(id)) p.arts.push(id)
 }

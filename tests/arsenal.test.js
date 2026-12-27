@@ -174,14 +174,15 @@ test('Both shortcuts and the book require a staff. Standard bolts are still poss
   const { p, command, spawn, equip, hit } = encounter()
   const target = spawn(0, 1)
   command('act', { key: 2, id: target.id })
+  p.bag.emberSalt = 2
   command('cast', { spell: 'fire', id: target.id })
   assert.equal(p.mp, 100)
-  assert.equal(p.bag.resin, 2)
+  assert.equal(p.bag.emberSalt, 2)
   assert.equal(target.hp, 1000)
   assert.equal(shortcut(p, 'magic').switchTo, 'magic')
   equip('magic')
   command('cast', { spell: 'fire', id: target.id })
-  assert.equal(p.bag.resin, 1)
+  assert.equal(p.bag.emberSalt, 1)
   assert.ok(target.hp < 1000)
   p.bag.herb = 1
   hit(target, 0)

@@ -19,7 +19,7 @@ function setup(n = 1, command = null) {
     const name = 'Scout' + i
     const p = g.create(name, name)
     Object.assign(p, { x: 0, z: -25 })
-    Object.assign(p.bag, { resin: 10, dew: 10, shard: 10, herb: 10, wood: 10 })
+    Object.assign(p.bag, { emberSalt: 10, frostSalt: 10, resin: 10, dew: 10, shard: 10, herb: 10, wood: 10 })
     p.skills.magic = 85
     p.book = ['fire', 'ice', 'heal']
     return g.login(name, () => {})
@@ -290,10 +290,10 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
     fire(bad)
     g.now += 200
   }
-  assert.equal(p.bag.resin, 10)
+  assert.equal(p.bag.emberSalt, 10)
   fire(tree)
   finishFlights(g)
-  assert.equal(p.bag.resin, 9)
+  assert.equal(p.bag.emberSalt, 9)
   const blaze = g.snapshot(s).blazes[0]
   assert.equal(blaze.until, g.now + 45000)
   const copy = new Game(structuredClone(g.db))

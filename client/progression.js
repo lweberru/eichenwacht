@@ -85,8 +85,13 @@ export const herbChance = (level) => Math.min(100, 60 + Math.floor(level / 2))
 export const strokeCost = { wood: 6, ore: 7 }
 export const sprintCost = (p) => (p.mount ? 6 - rank(p, 'ride') * 0.03 : 7) * (1 - runePower(p, 'travel'))
 export const strokes = (level) => Math.max(2, 5 - Math.floor(level / 25))
+export const harvestBonus = (level, roll) => roll < 0.1 + 0.003 * level
+export function byproduct(item, level, roll) {
+  const extra = Number(harvestBonus(level, roll))
+  return item === 'fish' ? 4 + Math.floor(level / 40) + 2 * extra : 2 + Math.floor(level / 50) + extra
+}
 export function yieldAmount(item, level, roll) {
-  const base = (item === 'wood' ? 4 : item === 'ore' ? 3 : 1) + Math.floor(level / 20)
+  const base = (item === 'wood' ? 4 : item === 'ore' ? 3 : 1) + Math.max(item === 'fish' ? 0 : 3, Math.floor(level / 20))
   if (item === 'fish' || roll >= level / 125) return base
   return base + 1 + Math.floor(level / 40)
 }

@@ -227,7 +227,7 @@ test('Weapons and offensive spells roll a ±14% damage range and Critical Hits (
   p.weapon = 'magic'
   p.skills.magic = 20
   p.book = ['fire']
-  p.bag.resin = 5
+  p.bag.emberSalt = 5
   p.mp = 100
   g.now += 3000
   mob.hp = 500

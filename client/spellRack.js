@@ -1,8 +1,8 @@
 import { abilityKey } from './abilityKeys.js'
 import { comboBadge, currentArt, activeSchool, artCategories, artLayout, artStatus, artCooldown,
   chapterOf, learnedIn, schoolIds, schoolOf, favoriteLimit } from './martialRack.js'
-import { hasSource } from './i18n.js'
-import { arts } from './martial.js'
+import { t, hasSource } from './i18n.js'
+import { arts, availableSupply, usesLeft } from './martial.js'
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
 import { activeEnchants, spellMana } from './enchanting.js'
@@ -15,7 +15,7 @@ export function spellStatus(p, key, now, enchants = activeEnchants(p)) {
   const s = spells[key],
     mana = spellMana(s, enchants),
     wait = Math.ceil(remaining(p, key, now))
-  const missing = p.freeCombat ? [] : Object.entries(s.cost).filter(([id, n]) => (p.bag[id] || 0) < n)
+  const missing = p.freeCombat ? [] : Object.entries(s.cost).filter(([id, n]) => availableSupply(p,id) < n)
   const lock = shortcut(p, key).reason
   const reason =
     lock ||
@@ -31,7 +31,7 @@ export function spellStatus(p, key, now, enchants = activeEnchants(p)) {
   return { reason, wait, badge, missingId, mana }
 }
 
-export function spellRack(send, cast, notice, icon, openBook, getTarget) {
+export function spellRack(send, cast, notice, icon, openBook, getTarget, restock) {
   const panel = document.querySelector('#spell-rack'),
     hud = panel.parentNode
   const get = (id) => panel.querySelector('#rack-' + id)
@@ -207,7 +207,10 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       selected = key
       return paint()
     }
-    const reason = status(key).reason
+    const { reason, missingId } = status(key)
+    if (restock && missingId && !inCombat()) {
+      return restock(missingId)
+    }
     if (reason) return notice(catalog()[key].name + ' · ' + reason, 'bad')
     cast(key)
   }
@@ -245,7 +248,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
                   k +
                   '" title="Entfernen" aria-label="Entfernen">×</i>'
                 : '') +
-              '<kbd></kbd><span></span></button>',
+              '<kbd></kbd><small class="stock-count"></small><span></span></button>',
           )
           if (selecting || !items.length)
             cells.push('<button class="rack-empty" data-rack-drop="' + cat +
@@ -280,7 +283,8 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
       const desc = school ? s.description : spellText(p, k, s, state.now)
       const key = abilityKey(p,k)
-      const sig = [mode, key, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')
+      const count = usesLeft(p, s.cost, !school && p.freeCombat)
+      const sig = [mode, key, count, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = k
@@ -289,7 +293,10 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       const badgeKey = b.querySelector('kbd')
       badgeKey.textContent = key
       badgeKey.hidden = !key
-      const title = [s.name, key, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
+      const stock = b.querySelector('.stock-count')
+      stock.textContent = selecting ? '' : count
+      stock.classList.toggle('empty', count === 0)
+      const title = [s.name, key, t('Vorrat') + ' × ' + count, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title

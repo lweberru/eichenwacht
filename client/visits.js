@@ -14,6 +14,9 @@ export let route
 export function follow(id, i) {
   route = id ? directions(signs.find((o) => o.id === id))[i] : undefined
 }
+export function guideResource(target) {
+  route = { resource: true, name: target.name, points: [target] }
+}
 export function guideSmith(smith) {
   route = { smith: smith.id, name: smith.name, points: [smith] }
 }
@@ -33,7 +36,7 @@ export function guideMate(id) {
 }
 export function paintRoute(g, X, Z, scale) {
   if (!route || route.hall || route.home || route.boat || route.mate) return
-  if (route.inn != null || route.smith) {
+  if (route.inn != null || route.smith || route.resource) {
     const inn=route.points[0]
     g.save()
     g.font='bold 24px serif'
@@ -80,6 +83,13 @@ export function journeyLabel(p, now, party) {
         : 'Ankunft in ' + Math.max(0, Math.ceil((arrival - now) / 1000))) +
       ' s'
     )
+  }
+  if (route?.resource) {
+    const target = route.points[0]
+    if (p.room) return target.name + ' · Ins Freie gehen'
+    if (depthAt(p)) return target.name + ' · Zur Oberfläche'
+    if (dist(p, target) < 2.45) route = undefined
+    return target.name + ' · ' + direction(p, target, false)
   }
   if (route?.smith) {
     const smith = route.points[0]
@@ -260,7 +270,7 @@ export function visitPanel(state, page, id, button, row, read, selection) {
               qtyBtn('×5', 'buy', k, 5, gold < unitBuy * 5 || avail < 5) +
               qtyBtn('×10', 'buy', k, 10, gold < unitBuy * 10 || avail < 10)
             : qtyBtn('Kauf · ' + unitBuy + ' G', 'buy', k, 1, gold < unitBuy || avail < 1)
-          const sellBtns =
+          const sellBtns = k === 'arrow' ? qtyBtn('×' + Math.min(50,owned) + ' (+' + Math.floor(unitSell * Math.min(50,owned)) + ' G)', 'sell', k, Math.min(50,owned), owned < 2) :
             owned >= 5
               ? qtyBtn('Verkauf ×1 (+' + unitSell + ' G)', 'sell', k, 1, !owned) +
                 qtyBtn('×5', 'sell', k, 5, owned < 5)

@@ -446,11 +446,21 @@ out.push(
   'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',
   '',
 )
+out.push(
+  '### Kampfvorrat auffüllen',
+  '',
+  'Öffne **C → Kampfvorrat auffüllen**, wähle Schule und 10, 20 oder 30 Minuten. Prüfe Mengen, Ersatzpflanze und fehlende Zutaten. Die Empfehlung nutzt den bisherigen Verbrauch oder einen Startwert. Ein Ansatz dauert 0,6 Sekunden. Du siehst Bestand, Ziel, Fertigkeit und Übung. Bewegung, Kampf oder Abbruch beenden die Serie. Fertige Ansätze bleiben erhalten.',
+  '',
+  'Die Zahl am Zauber oder an der Kunst zählt vollständige Anwendungen aus Beutel und Rucksack. Mana, Ausdauer und Abklingzeit gelten zusätzlich. Die vier neuen Alchemierezepte sind ab Rang 0 verfügbar. Vier Mengen stehen für die Ausbeute auf Rang 0 / 25 / 60 / 90, jeweils ab Freischaltung.',
+  '',
+  'Champions teilen 363–1.182 Gold und ein gebundenes Versorgungspaket nach Beuteanteilen. Teilansprüche bleiben erhalten. Weltbosse teilen 4.063–6.563 Gold. Der gemeinsame Goldbetrag entspricht jeweils einem Viertel der maximalen Lebenspunkte, aufgerundet.',
+  '',
+)
 table(
   'Rezepte unter C',
   ['Grundmenge', 'Herstellung', 'Fertigkeit', 'Rang ab', 'Material'],
   Object.entries(recipes).map(([key, r]) => [
-    r.qty || 1,
+    r.batches?.join(' / ') || (r.martial ? [0,1,2,3].map(i => Math.max(4, r.qty+i)).join(' / ') : r.qty || 1),
     names[key],
     skills[r.skill],
     r.level || 0,

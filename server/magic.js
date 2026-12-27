@@ -44,6 +44,7 @@ export function learn(game, s, id, pay) {
   game.note(p, 'Alrik lehrt dich ' + spell.name + '.')
   game.event(p, 'learn', p)
 }
+import { paySupplies } from './academy.js'
 export function drink(game, s, id, pay) {
   if (typeof id !== 'string' || !Object.hasOwn(elixirs, id)) return
   const p = s.p,
@@ -56,7 +57,7 @@ export function drink(game, s, id, pay) {
   }
   if (stat ? p[stat] >= limit[stat] : p[id] > now)
     return game.note(p, 'Bereits voll oder Wirkung noch aktiv.', 'bad')
-  if (!pay(p, { [id]: 1 })) return game.note(p, 'Trank fehlt.', 'bad')
+  if (!paySupplies(p, { [id]: 1 }, pay, now)) return game.note(p, 'Trank fehlt.', 'bad')
   if (stat) {
     p[stat] = Math.min(limit[stat], p[stat] + potionPower(p, id, limit))
     recharge(p, 'drink:' + id, now, 12)

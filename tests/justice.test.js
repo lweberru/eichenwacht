@@ -19,7 +19,7 @@ function setUp() {
       x: i,
       z: -25,
       weapon: 'magic',
-      bag: { gold: 120, resin: 4, rose: 4, herb: 3, lily: 3, dew: 3 },
+      bag: { gold: 120, emberSalt: 4, lifeEssence: 4, resin: 4, rose: 4, herb: 3, lily: 3, dew: 3 },
       book: ['invisible', 'disguise', 'fire'],
       skills: { magic: 90 },
     })

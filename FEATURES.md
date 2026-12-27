@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.63 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.64 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Kampfvorrat und Alchemie · 27. Dezember 2026
+
+- [x] [Konzept mit Kosten aller 75 Buchfähigkeiten und Vergleichsrechnung](docs/KAMPFVORRAT.md). Je eine Materialsorte, vier Alchemierezepte ab Rang 0, berechnete Anwendungen im Buch für Magie sowie auf Favoriten und Schnellplätzen aller Schulen.
+- [x] Handwerk mit Verbrauchsschätzung, anpassbaren Zielmengen, Ersatzpflanzen, Fundorten und abbrechbarer Serie mit Bestandsbalken und Übungsanzeige. Mehr Ertrag beim Sammeln abhängig von Fertigkeit und Glück.
+- [x] Einmaliger gebundener Startvorrat. Championpakete mit gespeicherten Anteilen und Gold nach Lebenspunkten für Champions und Weltbosse.
+- [x] Alle 1.462 Tests bestanden. Isolierte Touch-Browserprobe auf Deutsch und Englisch mit Mengenänderung, Teilserie, Abbruch und Restzählern. Tests für Migration, geteilte Belohnung, Übung, Rangwechsel und Unterbrechungen.
+- [ ] Auf dem iPad echte Sammelwege und den Goldzufluss in Gruppen prüfen. Die Zielzeiten beruhen auf Modellrechnungen.
 
 ## Gespräche mit der Band · 1.3.63 live
 

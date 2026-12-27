@@ -56,6 +56,15 @@ const translations = {
 }
 
 export const martialEnglish = {
+  Glutsalz: 'Ember salt', Sturmsalz: 'Storm salt', Frostsalz: 'Frost salt', Lebensessenz: 'Life essence',
+  'Kampfvorrat auffüllen': 'Restock combat supplies', 'Kampfvorrat · an diese Figur gebunden': 'Combat supplies · bound to this character',
+  'Vorratsherstellung abgeschlossen.': 'Restocking complete.', 'Vorratsherstellung läuft.': 'Restocking in progress.',
+  'Vorratsherstellung unterbrochen.': 'Restocking interrupted.', 'Ab zwei Pfeilen': 'Two arrows minimum',
+  'Bleib zu Fuß außerhalb des Kampfes stehen.': 'Stand still on foot outside combat.',
+  'Prüfe Vorrat und Zutaten.': 'Check your supplies and ingredients.', 'Keine Fundstelle in Reichweite.': 'No source in range.',
+  'Champion · Versorgungspaket erhalten': 'Champion · supply pack received', Versorgungspaket: 'Supply pack',
+  'Kampfmittel · Die Ausbeute hängt vom Berufsrang ab. Leder findest du bei Wildtieren oder am Markt.':
+    'Combat supplies · Yield depends on your skill rank. Obtain leather from wild animals or at the market.',
   'Schutz vor Betäubung': 'Stun immunity', 'Schutz vor Fesselung': 'Root immunity', Zielen: 'Aiming',
   Kampfkunst: 'Martial arts', Verteidigung: 'Defense', Beherrschung: 'Control', Kriegskunst: 'Warfare',
   Schießkunst: 'Marksmanship', Spezialmunition: 'Special ammo', Jagdtechnik: 'Trapping', Waldläufer: 'Ranger',

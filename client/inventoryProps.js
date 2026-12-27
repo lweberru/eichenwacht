@@ -13,6 +13,7 @@ const leather = 0x914728,
   paper = 0xeaceaa
 const { PI, sin, cos } = Math
 const liquids = {
+  emberSalt: 0xff7629, stormSalt: 0xac87ff, frostSalt: 0x7ae2ff, lifeEssence: 0x56e5a1,
   potion: 0xef2b48,
   mana: 0x428dfa,
   energy: 0x64bf48,

@@ -1,4 +1,5 @@
 import { accuracy, recoverySeconds, critChance } from './combat.js'
+import { availableSupply, usesLeft } from './martial.js'
 import { spellText } from './vitalText.js'
 import { art } from './itemArt.js'
 import { spellKeys } from './shortcuts.js'
@@ -32,7 +33,7 @@ export function spellEntry(state, id, touch = false) {
   const { mana, reason } = spellStatus(p, id, now)
   const price = lessonCost(p, spell)
   const supplies = p.freeCombat ? 'Test · frei' : Object.entries(spell.cost)
-    .map(([key, count]) => names[key] + ' ' + (p.bag[key] || 0) + '/' + count).join(' · ')
+    .map(([key, count]) => names[key] + ' ' + availableSupply(p,key) + '/' + count).join(' · ') + ' · ' + usesLeft(p,spell.cost) + ' ×'
   let lock = ''
   if (known) lock = p.weapon === 'magic' ? reason : 'Zauberstab anlegen'
   else if (rank(p, 'magic') < spell.level) lock = 'Magie ' + spell.level + ' benötigt'

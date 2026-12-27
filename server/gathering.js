@@ -1,7 +1,7 @@
 import { dist, names } from '../client/world.js'
 import { faceWater, fishing } from '../client/land.js'
 import { combatTime, recovery } from '../client/survival.js'
-import { decimal, skillValue, herbChance, rank, train } from '../client/progression.js'
+import { decimal, skillValue, harvestBonus, herbChance, rank, train } from '../client/progression.js'
 
 // A patch is shared. Only the player who finishes it can earn practice or supplies.
 export function consumeNode(game, node) {
@@ -32,7 +32,7 @@ export function gatherHerb(game, s, node) {
   train(p, 'herb')
   if (game.gatherRoll() * 100 >= chance)
     return game.note(p, 'Verwechselt! Nur unbrauchbares Kraut. Kräuterkunde geübt.', 'bad')
-  const qty = 2 + Math.floor(level / 15)
+  const qty = 7 + Math.floor(level / 40) + (harvestBonus(level, game.gatherRoll()) ? 2 : 0)
   p.bag[node.plant] = (p.bag[node.plant] || 0) + qty
   game.completeOnboarding(p, 'gather')
   game.quests.collect(p, node.plant, qty)

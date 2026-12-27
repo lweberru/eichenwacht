@@ -360,7 +360,7 @@ export function advanceArt(g, s, pay) {
     if (g.now < a.release) return
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
-    if (!paySupplies(p, cost, pay)) return stop('Material fehlt.')
+    if (!paySupplies(p, cost, pay, g.now)) return stop('Material fehlt.')
     p.sp -= art.sp
     if (id === 'N12') p.hp = Math.max(1, p.hp - Math.round(maxima(p).hp * 0.12))
     if (art.field || art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
@@ -412,7 +412,7 @@ export function advanceArt(g, s, pay) {
     }
     if (!a.empty && art.target === 'enemy' && !valid(g, p, target, art)) return stop()
     const targets = art.target === 'area' ? areaTargets(g, p, id, a.focus, a.victims) : [target]
-    if (a.count && art.cost.arrow && !paySupplies(p, { arrow: 1 }, pay)) return stop('Pfeil fehlt.')
+    if (a.count && art.cost.arrow && !paySupplies(p, { arrow: 1 }, pay, g.now)) return stop('Pfeil fehlt.')
     a.count++
     if (a.empty) {
       // Preserve wind-up, arrow cadence and costs. No hit callbacks, training,
