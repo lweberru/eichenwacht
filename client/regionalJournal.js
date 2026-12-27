@@ -1,3 +1,4 @@
+import { localStories } from './localStories.js'
 import { language, t } from './i18n.js'
 import { names, skills } from './world.js'
 import { direction, readyForReward } from './quests.js'
@@ -111,18 +112,60 @@ const labels = {
   },
 }
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const stories = {
+  de: {
+    story: 'Ortsgeschichte',
+    peace: 'Versorgung',
+    patrol: 'Weg sichern',
+    once: 'Einmalig · wähle einen Weg',
+    seal: 'Ehrensiegel',
+    delivery: 'Eilbonus',
+    scout: 'Alle Stationen verborgen besuchen',
+  },
+  en: {
+    story: 'Town story',
+    peace: 'Supplies',
+    patrol: 'Patrol',
+    once: 'Once only · choose a path',
+    seal: 'Seal of honour',
+    delivery: 'Express bonus',
+    scout: 'Visit every stop while concealed',
+  },
+  fr: {
+    story: 'Histoire locale',
+    peace: 'Ravitaillement',
+    patrol: 'Patrouille',
+    once: 'Une seule fois · choisis ta voie',
+    seal: 'Sceau d’honneur',
+    delivery: 'Prime express',
+    scout: 'Visiter chaque étape en restant caché',
+  },
+  es: {
+    story: 'Historia local',
+    peace: 'Suministros',
+    patrol: 'Patrulla',
+    once: 'Solo una vez · elige un camino',
+    seal: 'Sello de honor',
+    delivery: 'Entrega urgente',
+    scout: 'Visita todas las paradas sin ser visto',
+  },
+}
 export function regionalTitle(q) {
+  if (q.story) return localStories[q.region][language()][0] + ' · ' + q.region
   return labels[language()][q.role] + ' · ' + q.region
 }
 export function reputationPanel(state) {
   const { me: p, now } = state
   if (!p || state.guided) return ''
-  const l = labels[language()]
+  const l = labels[language()],
+    words = stories[language()]
   const city = homeRegion(p),
     quest = p.quests?.find((q) => q.region)
   const line = (name) => {
     const score = reputation(p, name),
       tier = standing.filter((n) => score >= n).length - 1
+    const ending = p.townStories?.[name],
+      [title, , result, seal] = localStories[name][language()]
     const target = standing[tier + 1] || standing[tier]
     return (
       '<div><strong>' +
@@ -137,7 +180,10 @@ export function reputationPanel(state) {
       target +
       '" value="' +
       score +
-      '"></progress></div>'
+      '"></progress>' +
+      (ending ? '<small>✦ ' + seal + ' · ' + title + ' · ' + words[ending] + '<br>' + result + '</small>' : '') +
+      (score >= 1500 ? '<small>♛ ' + words.seal + ' · ' + name + '</small>' : '') +
+      '</div>'
     )
   }
   const button = (action, key, text, disabled = false) =>
@@ -161,8 +207,9 @@ export function reputationPanel(state) {
       ' · ' +
       l.gear +
       ' ' +
+      '<span style="white-space:nowrap">' +
       row[6].reduce((a, b) => a + b) / 100 +
-      ' %'
+      ' %</span>'
     )
   }
   const top = city || quest?.region
@@ -186,6 +233,10 @@ export function reputationPanel(state) {
       '/' +
       q.count +
       '</p>'
+    if (q.story) html += '<p>' + words[q.role] + ' · ' + localStories[q.region][language()][1] + '</p>'
+    if (q.expressUntil > now)
+      html += '<small>✦ ' + words.delivery + ' · ' + Math.ceil((q.expressUntil - now) / 1000) + ' s</small>'
+    if (q.unseen) html += '<small>✦ ' + words.scout + (q.visited ? ' ✓' : '') + '</small>'
     if (h) html += '<p>' + esc(t(h.name)) + ' · ' + h.kills + '/' + h.count + ' · ' + esc(t(direction(p, h))) + '</p>'
     if (q.visit && !q.visited)
       html +=
@@ -201,13 +252,46 @@ export function reputationPanel(state) {
     if (!atHome) html += '<p>' + l.back + ' ' + q.region + ' · ' + esc(t(direction(p, contact(q)))) + '</p>'
     html +=
       '<small>' +
-      reward(tier, commissionValue(q, tier)) +
+      reward(tier, commissionValue(q, tier, now)) +
       '</small><div class="orderActions">' +
       button('turnIn', q.id, l.turnIn, !ready || !atHome) +
       button('cancel', q.id, l.cancel) +
       '</div>'
   } else if (city) {
     const choices = localChoices(p, city)
+    const paths = choices.filter((o) => o.story)
+    if (paths.length) {
+      const story = localStories[city],
+        [name, text, , seal] = story[language()]
+      html +=
+        '<details data-fame="story" class="ui-fold"><summary>✦ ' +
+        words.story +
+        ' · ' +
+        name +
+        '</summary><p>' +
+        text +
+        '</p><small>' +
+        story.sites.map((o) => esc(t(o))).join(' → ') +
+        '<br>' +
+        words.once +
+        ' · ✦ ' +
+        seal +
+        '</small>'
+      for (const path of paths) {
+        html +=
+          '<div class="row"><div><strong>' +
+          words[path.role] +
+          '</strong> · ' +
+          path.count +
+          ' × ' +
+          esc(t(names[path.item])) +
+          (path.role === 'patrol' ? ' + ' + l.hunt : '') +
+          '</div>' +
+          button('commission', path.key, l.accept, p.quests?.length >= activeLimit) +
+          '</div>'
+      }
+      html += '<small>' + reward(2, '200–450') + '</small></details>'
+    }
     html +=
       '<details data-fame="offers" class="ui-fold"><summary>' +
       l.job +
@@ -217,7 +301,7 @@ export function reputationPanel(state) {
       l.tip +
       '</small>'
     for (const [tier, required] of thresholds.entries()) {
-      const items = choices.filter((o) => o.tier === tier)
+      const items = choices.filter((o) => !o.story && o.tier === tier)
       const bonus = tier === 4 && heroCount(p, now) >= 3 ? 3 : tier
       const [min, max] = payouts[bonus]
       html +=
@@ -250,6 +334,11 @@ export function reputationPanel(state) {
           o.skill +
           (o.required ? ' / ' + o.required : '') +
           (tier || o.role === 'scout' ? ' · ' + l.stops + ' ' + (tier + Number(o.role === 'scout')) : '') +
+          (o.role === 'craft'
+            ? '<br>✦ ' + words.delivery + ' · ' + 90 * (tier + 1) + ' s'
+            : o.role === 'scout'
+              ? '<br>✦ ' + words.scout
+              : '') +
           '</small></div>' +
           button(
             'commission',
@@ -274,6 +363,8 @@ export function reputationPanel(state) {
     l.trade +
     ' −5 %<br>★ 750 · ' +
     l.levels[3] +
+    ' · ' +
+    words.story +
     '<br>★ 1500 · ' +
     l.levels[4] +
     '<br>' +

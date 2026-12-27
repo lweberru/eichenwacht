@@ -75,6 +75,17 @@ function interest(a, p) {
   return weights.find(([, w]) => (pick -= w) <= 0)?.[0] || 'map'
 }
 
+export function preferredOrder(a,p,city,now) {
+  const available=localChoices(p,city).filter(o=>o.eligible && o.until<=now)
+  const t=a.traits || {}
+  // Commit to combat only when the character has the skill and the inclination.
+  const hunt=available.filter(o=>o.role==='hunt').at(-1)
+  const brave=t.courage>=4 && t.risk>=3 && hunt?.skill>=50
+  const role=a.profile==='maker'?'craft':a.profile==='explorer'?'scout':a.profile==='hunter' && brave?'hunt':'gather'
+  return available.find(o=>o.role===(brave?'patrol':'peace')) ||
+    available.filter(o=>o.role===role).at(-1) || available.filter(o=>o.role==='gather').at(-1)
+}
+
 export function decide(controller, r, a) {
   const { g } = controller,
     { s } = r,
@@ -683,7 +694,7 @@ export function decide(controller, r, a) {
   if (intent === 'quest') {
     const city = homeRegion(p)
     if(!quest && city && (r.turn%3===0 || !patrons.some(o=>o.city===city))){
-      const choice = localChoices(p,city).filter(o=>o.eligible && o.until<=now && o.role==='gather').at(-1)
+      const choice = preferredOrder(a,p,city,now)
       if(choice) return send('quest',{ action:'commission',id:choice.key })
     }
     const n = (quest?.region && contact(quest)) || distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))

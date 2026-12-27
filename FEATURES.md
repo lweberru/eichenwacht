@@ -1,5 +1,11 @@
 # Eichenwacht · Funktionsstand
 
+## Ortsgeschichten und freiwillige Zusatzaufgaben · 1.3.89 · 27. Dezember 2026 · in Prüfung
+
+- [x] Zehn einmalige Ortsgeschichten ab 750 Ruf mit Wahl zwischen Versorgung und Kampf sowie Andenken, vier Sprachen und Ehrensiegel bei 1500.
+- [x] Freiwillige Eil- und Schleichboni, KI-Wahl nach Profil und anonyme Auswertung für die Balance.
+- [ ] Abschlusstests und Live-Prüfung.
+
 ## Ortsruf und regionale Aufträge · 1.3.88 · 27. Dezember 2026 · live
 
 - [x] [Ortsruf](docs/NEBENQUESTS.md) für zehn Orte. Einwohner, Nebenreihen, Rathäuser und Wirtshausgeschichten geben persönlichen Ruf. Nachweisbare alte Leistungen zählen beim ersten Einstieg.

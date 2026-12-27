@@ -1,4 +1,5 @@
-import { settlements, ports } from './provinces.js'
+import { localStories } from './localStories.js'
+import { settlements, ports, sights, signs } from './provinces.js'
 import { town, recipes, price, dist, landmarks } from './world.js'
 import { supplies } from './quests.js'
 import { weapons } from './skillCatalog.js'
@@ -79,17 +80,49 @@ export function localChoices(p, city) {
       })
     }
   }
+  const story = localStories[city]
+  if (
+    story &&
+    points >= 750 &&
+    !p.townStories?.[city] &&
+    story.sites.every((name) => landmarks.some((o) => o.title === name && !depthAt(o)))
+  ) {
+    for (const role of ['peace', 'patrol']) {
+      const key = [index, role, 2].join('/')
+      const item = story.item
+      result.push({
+        key,
+        story: true,
+        role,
+        tier: 2,
+        item,
+        count: supplies[item][0] * (role === 'peace' ? 4 : 2),
+        eligible: true,
+        until: 0,
+      })
+    }
+  }
   return result
+}
+export function storyRoute(city) {
+  return localStories[city].sites.map((name) => {
+    const { x, z, title } = landmarks.find((o) => o.title === name)
+    return { x, z, title }
+  })
 }
 
 // Find a new leg only on acceptance or after reaching the previous stop.
 // Only fixed, outdoor locations can be assigned.
-export function itinerary(city, steps, seed) {
+export function itinerary(city, steps, seed, tier) {
+  if (!steps) return []
   const origin = regions.find((o) => o.name === city)
-  const candidates = landmarks
+  // Short contracts use real local sights and junctions too. Choose nearby
+  // stops before varying a route, especially in the outlying ports.
+  const short = tier <= 1
+  const candidates = (short ? [...landmarks, ...sights, ...signs] : landmarks)
     .filter((o) => !depthAt(o) && dist(origin, o) > 12)
     .sort((a, b) => dist(origin, a) - dist(origin, b))
-    .slice(0, Math.max(4, steps + 2))
+    .slice(0, short ? steps : Math.max(4, steps + 2))
   const route = []
   for (let i = 0; i < steps && candidates.length; i++) {
     const { title, x, z } = candidates.splice((seed + i) % candidates.length, 1)[0]
@@ -97,10 +130,15 @@ export function itinerary(city, steps, seed) {
   }
   return route
 }
-export function commissionValue(q, tier = q.tier) {
+// Both challenges are optional. A missed condition never voids a delivery.
+export function extraGold(q, tier, now) {
+  if (!(q.expressUntil > now || (q.unseen && q.visited))) return 0
+  return Math.round(payouts[tier][0] * 0.1)
+}
+export function commissionValue(q, tier = q.tier, now) {
   const [min, max] = payouts[tier]
   const miles = q.metres || 0
   const risk = q.hunt ? 0.32 + 0.055 * (q.danger || 1) : 0
   const share = Math.min(1, risk + miles / (350 + tier * 340))
-  return q.count * price[q.item] + Math.round(min + (max - min) * share)
+  return q.count * price[q.item] + Math.min(max, Math.round(min + (max - min) * share) + extraGold(q, tier, now))
 }

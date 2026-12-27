@@ -97,7 +97,7 @@ export function situation(g, r, a) {
       .map(([id]) => ({ id, slot: gear[id].slot, tier: gear[id].tier, usable: usable(p, gear[id]) })),
     project,
     missing: shortages(p, project),
-    localReputation: p.localFame,
+    localReputation: p.localFame, townStories:p.townStories,
     quests: p.quests?.map((q) => ({
       item: q.item,
       count: q.count,

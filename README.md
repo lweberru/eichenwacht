@@ -611,6 +611,8 @@ In Lichtfurt gehen drei, in Frostwacht, Dornhafen, Goldhain und Falkenfels je zw
 
 Mit 100 Ruf kommen Erkundungen hinzu. Ab 300 sparst du beim Einkauf bei örtlichen Händlern 5 % auf den Gesamtpreis, abgerundet auf ganze Goldstücke. Beim Handel zwischen Spielern ändern sich die Preise nicht. Ab 750 Ruf kannst du mit der passenden Fertigkeit auf 75 Meisteraufträge übernehmen. Ab 1500 und Fertigkeit 90 gibt es heroische Aufträge. Der Ruf gilt je Figur und Ort, unabhängig vom Karma. [Stufen und Belohnungen](docs/NEBENQUESTS.md).
 
+Ab 750 Ruf kannst du unter **J → Ortsruf → Ortsgeschichte** je Ort einmal zwischen Versorgung und Jagd wählen. Besuche die beiden markierten Stationen und gib die Aufgabe im Ausgangsort ab. Ein Abbruch lässt beide Wege offen. Dein Andenken erscheint im Buch, bei 1500 Ruf auch ein Ehrensiegel. Bei Handwerksaufträgen kannst du für schnelle Abgabe mehr Gold erhalten, bei Erkundungen für das Erreichen aller Ziele im Verborgenen. Der Bonus reicht bis zur Goldobergrenze der Stufe. Die Eilfrist läuft auch bei Abmeldung weiter. Du kannst den Auftrag danach regulär abgeben.
+
 ### Auftragsreihen
 
 Unter **J → Auftragsreihen** findest du vier zusammenhängende Geschichten. Du kannst sie parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.

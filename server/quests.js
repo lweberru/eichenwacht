@@ -1,3 +1,4 @@
+import { concealed } from './karma.js'
 import { localOrder, addFame, karmaFor, rememberOrder, signature } from './regionalOrders.js'
 import { activeLimit } from '../client/reputation.js'
 import { languageOrDefault } from '../client/languages.js'
@@ -257,6 +258,7 @@ export class Quests {
       if (!q.visit || q.visited || (q.region && (p.room || p.trip || p.boat))) continue
       const site = q.site || byId(q.npc).site
       if (dist(p, site) < 6) {
+        if(q.unseen && !concealed(this.game,p)) q.unseen=false
         if(q.route?.length) q.site=q.route.shift()
         else q.visited = true
         this.game.note(p, site.title + ' erkundet · ' + q.title)

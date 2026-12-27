@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { patrons, readyForReward } from '../client/quests.js'
-import { dist, safe } from '../client/world.js'
+import { dist, safe, price } from '../client/world.js'
 import { species, depthAt } from '../client/depths.js'
 import { danger } from '../client/frontier.js'
 import { journeys, chapter } from '../client/journeys.js'
@@ -14,6 +14,7 @@ import {
   contact,
   homeRegion,
   itinerary,
+  storyRoute,
   localChoices,
   payouts,
   commissionValue,
@@ -73,13 +74,15 @@ function huntingGround(g, origin, tier) {
   const level = [1, 2, 3, 4, 4][tier]
   const score = (o) =>
     dist(o, origin) +
-    Math.abs(danger(o) - level) * 140 +
+    Math.abs(danger(o) - level) * (tier < 2 ? 10 : 140) +
     Math.abs(species[o.type].hp - [50, 65, 90, 135, 170][tier]) * 2
   let best,
     cost = Infinity
   for (const o of g.db.spawns) {
     if (!o.count || !species[o.type]?.dmg || o.type === 'warden' || depthAt(o) || safe(o)) continue
-    const value = score(o)
+    // Travel alone must not exceed the beginner time budget for a wolf.
+    // Avoid sending new characters to a stronger monster just because it is close.
+    const value = score(o) + (tier < 2 && (dist(origin, o) > 165 || species[o.type].hp > 85) ? 2000 : 0)
     if (value < cost) {
       best = o
       cost = value
@@ -93,7 +96,21 @@ function huntingGround(g, origin, tier) {
 function terms(p, q, now) {
   const tier = q.tier === 4 && heroCount(p, now) >= 3 ? 3 : q.tier
   const [, , , fame, lo, hi] = payouts[tier]
-  return { tier, fame, lo, hi, gold: commissionValue(q, tier) }
+  return { tier, fame, lo, hi, gold: commissionValue(q, tier, now) }
+}
+// Only anonymous totals. Wall time includes breaks. Separate long interruptions.
+function recordOrder(g, p, q, event, gold = 0) {
+  if (!q.startedAt) return
+  const key = [p.automated ? 'KI' : 'Spieler', q.region, q.tier, q.role].join('/')
+  const data = (g.db.regionalStats ??= {})
+  const row = (data[key] ??= { started: 0, cancelled: 0, finished: 0, timed: 0, ms: 0, gold: 0 })
+  row[event]++
+  const elapsed = g.now - q.startedAt
+  if (event === 'finished' && elapsed > 0 && elapsed <= 3600000) {
+    row.timed++
+    row.ms += elapsed
+    row.gold += gold - q.count * price[q.item]
+  }
 }
 export function localOrder(g, s, m, pay) {
   const { p } = s,
@@ -109,6 +126,7 @@ export function localOrder(g, s, m, pay) {
     const { key, tier, role, count, item } = choice
     const q = {
       id: randomUUID(),
+      startedAt: now,
       npc: 'local/' + city,
       region: city,
       key,
@@ -121,13 +139,14 @@ export function localOrder(g, s, m, pay) {
       done: 0,
     }
     const origin = contact(q)
-    if (role === 'hunt') {
+    if (choice.story) q.story = true
+    if (role === 'hunt' || role === 'patrol') {
       q.hunt = huntingGround(g, origin, tier)
       if (!q.hunt) return fail('Kein Jagdgebiet verfügbar.')
       q.danger = danger(q.hunt)
     }
     const legs = tier + (role === 'scout' ? 1 : 0)
-    const route = itinerary(city, legs, p.ordersDone || 0)
+    const route = q.story ? storyRoute(city) : itinerary(city, legs, p.ordersDone || 0, tier)
     if (route.length !== legs) return
     if (legs) {
       q.visit = true
@@ -136,22 +155,28 @@ export function localOrder(g, s, m, pay) {
     }
     const stops = [origin, q.hunt, q.site, ...route, origin].filter(Boolean)
     q.metres = Math.round(stops.slice(1).reduce((d, to, i) => d + dist(stops[i], to), 0))
+    if (role === 'craft') q.expressUntil = now + 90000 * (tier + 1)
+    if (role === 'scout') q.unseen = true
     q.reward = { gold: terms(p, q, now).gold }
     p.quests ??= []
     p.quests.push(q)
+    recordOrder(g, p, q, 'started')
     g.note(p, 'Angenommen · ' + city, 'gold')
     return
   }
   if (!current || m.id !== current.id) return
   if (m.action === 'cancel') {
+    recordOrder(g, p, current, 'cancelled')
     p.quests.splice(p.quests.indexOf(current), 1)
     return g.note(p, 'Auftrag aufgegeben.')
   }
   if (m.action !== 'turnIn' || current.region !== city || !readyForReward(current, p.bag) || g.guiding(p)) return
   const q = current
+  if (q.story && p.townStories?.[city]) return
   if (!pay(p, { [q.item]: q.count })) return
   p.quests.splice(p.quests.indexOf(q), 1)
   const { tier, fame, lo, hi, gold } = terms(p, q, now)
+  recordOrder(g, p, q, 'finished', gold)
   if (q.tier === 4) {
     p.heroCount = heroCount(p, now) + 1
     p.heroDay = day(now)
@@ -159,7 +184,10 @@ export function localOrder(g, s, m, pay) {
   const dust = g.runecraft ? lo + Math.floor(Math.random() * (hi - lo + 1)) : 0
   if (dust) p.runeDust = (p.runeDust || 0) + dust
   p.ordersDone = (p.ordersDone || 0) + 1
-  rememberOrder(p, q.key, now)
+  if (q.story) {
+    p.townStories ??= {}
+    p.townStories[city] = q.role
+  } else rememberOrder(p, q.key, now)
   addFame(p, city, fame)
   recordAdventure(g, p, 'order')
   record(g, p, 'order', q.npc)

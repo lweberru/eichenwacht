@@ -11,6 +11,10 @@ import { recoverFame, karmaFor } from '../server/regionalOrders.js'
 import { treasure } from '../server/rewards.js'
 import { gear } from '../client/gear.js'
 import { journeys } from '../client/journeys.js'
+import { localStories } from '../client/localStories.js'
+import { clear, nearby, price } from '../client/world.js'
+import { commissionValue } from '../client/reputation.js'
+import { preferredOrder } from '../server/decisions.js'
 
 function setup(db) {
   const g = new Game(db, { martial: true, runecraft: true })
@@ -200,8 +204,127 @@ test('Journal separates local standing, equipment chance, dust and return instru
   const p = { x: 0, z: 0, localFame: { Lichtfurt: 300 }, skills: { wood: 50 } }
   const html = reputationPanel({ me: p, now: 100, runecraft: true })
   assert.match(html, /Freund des Ortes/)
-  assert.match(html, /Ausrüstung 5 %/)
+  assert.match(html.replace(/<[^>]*>/g, ''), /Ausrüstung 5 %/)
   assert.match(html, /2–5 Runenstaub/)
   assert.match(html, /Alle Orte/)
   assert.doesNotMatch(html, /undefined|NaN|Zurück nach/)
+})
+
+test('Town stories offer two mutually exclusive routes at 750, both payable at each of ten towns', () => {
+  for (const role of ['peace', 'patrol']) {
+    const { p, g, send } = setup()
+    p.localFame = {}
+    for (const [index, city] of regions.entries()) {
+      const name = city.name,
+        story = localStories[name],
+        key = index + '/' + role + '/2'
+      move(p, city)
+      for (const lang of ['de', 'en', 'fr', 'es']) assert.equal(story[lang].filter(Boolean).length, 4)
+      p.localFame[name] = 749
+      send('commission', key)
+      assert.ok(!p.quests?.length)
+      p.localFame[name] = 750
+      assert.ok(reputationPanel({ me: p, now: g.now }).includes(story.de[0]))
+      send('commission', key)
+      const q = p.quests[0]
+      assert.equal(q.story, true)
+      assert.equal(!!q.hunt, role === 'patrol')
+      assert.deepEqual(
+        [q.site, ...q.route].map((o) => o.title),
+        story.sites,
+      )
+      collect(g, p, q)
+      for (let i = 0; i < 2; i++) {
+        const spot = Array.from({ length: 24 }, (_, j) => ({
+          x: q.site.x + 5 * Math.sin((j * Math.PI) / 12),
+          z: q.site.z + 5 * Math.cos((j * Math.PI) / 12),
+        })).find((o) => clear(o, nearby(o)))
+        assert.ok(spot, q.site.title)
+        move(p, spot)
+        g.quests.explore(p)
+        assert.equal(!!q.visited, i === 1)
+      }
+      move(p, city)
+      if (q.hunt) {
+        send('turnIn', q.id)
+        assert.equal(p.quests.length, 1)
+        for (let i = 0; i < q.hunt.count; i++) g.quests.victory(p, q.hunt)
+      }
+      send('turnIn', q.id)
+      assert.equal(p.townStories[name], role)
+      assert.ok(reputationPanel({ me: p, now: g.now }).includes(story.de[3]))
+      send('commission', index + '/' + (role === 'peace' ? 'patrol' : 'peace') + '/2')
+      assert.equal(p.quests.length, 0)
+    }
+  }
+})
+
+test('Express and stealth incentives cannot block completion or exceed the tier budget', () => {
+  const { g, p, send } = setup()
+  move(p, regions[0])
+  p.localFame = { Lichtfurt: 100 }
+  send('commission', '0/craft/0')
+  const q = p.quests[0]
+  assert.equal(q.expressUntil, g.now + 90000)
+  const before = commissionValue(q, 0, g.now)
+  g.now += 90000
+  const late = commissionValue(q, 0, g.now)
+  assert.ok(before > late)
+  const old = p.bag.gold
+  collect(g, p, q)
+  send('turnIn', q.id)
+  assert.equal(p.bag.gold, old + late)
+  const stats = g.db.regionalStats['Spieler/Lichtfurt/0/craft']
+  assert.equal(stats.gold, late - q.count * price[q.item])
+  assert.equal(stats.ms, 90000)
+  for (const hidden of [false, true]) {
+    send('commission', '0/scout/0')
+    const scout = p.quests[0]
+    p.hidden = hidden ? g.now + 1000 : 0
+    move(p, scout.site)
+    g.quests.explore(p)
+    assert.equal(scout.unseen, hidden)
+    assert.equal(scout.visited, true)
+    assert.ok(commissionValue(scout, 0, g.now) <= 70 + scout.count * price[scout.item])
+    move(p, regions[0])
+    send('cancel', scout.id)
+  }
+  assert.equal(g.db.regionalStats['Spieler/Lichtfurt/0/scout'].cancelled, 2)
+})
+
+test('Experienced agents choose town paths based on risk and skill, also after a save', () => {
+  const { p, send, g } = setup()
+  move(p, regions[0])
+  p.localFame = { Lichtfurt: 750 }
+  p.automated = true
+  const choose = (risk) => preferredOrder({ profile: 'hunter', traits: { courage: 4, risk } }, p, 'Lichtfurt', g.now)
+  assert.equal(choose(4).role, 'peace')
+  p.skills.blade = 65
+  assert.equal(choose(4).role, 'patrol')
+  assert.equal(choose(1).role, 'peace')
+  send('commission', choose(1).key)
+  const q = p.quests[0]
+  collect(g, p, q)
+  const saved = JSON.parse(JSON.stringify(g.db))
+  const result = setup(saved)
+  const restored = result.p.quests[0]
+  assert.equal(restored.id, q.id)
+  assert.equal(restored.done, q.count)
+  assert.equal(result.g.db.regionalStats['KI/Lichtfurt/2/peace'].started, 1)
+})
+
+test('Beginner journeys stay local even from remote ports and after many completed orders', () => {
+  const { p, send } = setup()
+  p.localFame = {}
+  p.ordersDone = 307
+  for (const [index, city] of regions.entries()) {
+    move(p, city)
+    p.localFame[city.name] = 100
+    for (const role of ['hunt', 'scout']) {
+      send('commission', index + '/' + role + '/0')
+      const q = p.quests[0]
+      assert.ok(q.metres <= 330, city.name + ' ' + role + ' ' + q.metres)
+      send('cancel', q.id)
+    }
+  }
 })

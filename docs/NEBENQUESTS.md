@@ -36,7 +36,7 @@ Kein Tageslimit für die Zahl der Aufträge. Höchstens fünf gleichzeitig, 30 M
 
 - [x] N01 Rufkonto pro Figur, Altbestand, Einwohner, Rathaus, Geschichten, Handel und Auftragsbuch mit allen zehn Orten.
 - [x] N02 Regionales Angebot, alle fünf Stufen, Wege, Gefahr, Belohnungen, Schutz gegen Wiederholungen, Karten- und KI-Anbindung.
-- [ ] N03 Örtliche Geschichten, Wahl zwischen Kampf und friedlichen Wegen, weitere Aufgaben und Anerkennung.
+- [x] N03 Örtliche Geschichten, Wahl zwischen Kampf und friedlichen Wegen, weitere Aufgaben und Anerkennung.
 - [ ] N04 Erprobung mit Menschen und KI, Ertrag je Minute, iPad-Bedienung, Verteilung nach Ort und Stufe.
 
 Für neue Varianten bestehende Handlungen verwenden. Kopfgeld auf Champions, Eskorten, Rettung, Sabotage, Spionage, Schatzsuche, Handwerk mit Qualität, eilige Lieferung, Verteidigung, Diplomatie, Tierkunde und Gruppenmissionen jeweils nur anbieten, wenn Ziele verfügbar sind und eine Prüfung auf dem Server existiert. Eine Geschichte darf eine Figur zum Beispiel mit der Reparatur der Mühle beginnen lassen und bis zur Befreiung ihres Lieferanten führen. Bereits angenommene Aufträge bleiben einlösbar. Gespräche dürfen keine Beute erfinden.
@@ -50,3 +50,30 @@ Einwohner geben 15 Ruf für eine Lieferung, 20 mit Besuch und 25 mit Jagd. Die f
 Der neue regionale Auftrag liegt im Auftragsbuch direkt am Ortsruf. Eine regionale Zusage belegt einen von fünf Plätzen. Ortswechsel ist ohne Abbruch möglich. Jeder Ort bietet örtliche Vorräte, Handwerk, Jagd und ab 100 Erkundung. Maßgeblich sind beim Sammeln der Beruf, bei der Fertigung die Rezeptfertigkeit und bei Jagden der höchste Waffenrang. Vier schwieriger werdende Stufen führen über zusätzliche feste Stationen. Annahme und Übergabe im Freien im selben Ort. Der erste Ausbau lässt KI-Spieler in der Auftragsrunde selbst regionale Vorräte wählen. Die Personengespräche erhalten den lokalen Ruf als Kontext.
 
 Die Sperre für dasselbe regionale Angebot gilt pro Ort, Tätigkeit und Stufe. Bei Einwohnern zählt die Kombination aus Person, Ware und Ziel. Bei einfachen Hilfen sinkt der Karmaertrag innerhalb eines halbstündigen Fensters nach drei Abschlüssen von zwei auf einen Punkt, nach sechs auf null. Die normale heroische Vergütung ab dem vierten Abschluss entspricht der Meisterstufe. Ortswechsel setzt den Zähler nicht zurück. 5 % Einkaufsrabatt gelten für den Gesamtpreis pro Kauf und werden auf ganze Goldstücke abgerundet.
+
+### N03 · 1.3.89
+
+Ab 750 Ruf bietet jeder Ort einmalig eine Geschichte an. Beide Wege führen über zwei feste Stationen und zurück in die Stadt. Bei der Versorgung wird die vierfache Grundmenge benötigt, bei der Sicherung die doppelte sowie eine Jagd. Die Geschichte wird wie eine anspruchsvolle Aufgabe bezahlt. Ausschlaggebend ist der Ruf, es gibt keine weitere Ranghürde. Ein Abbruch lässt die Wahl offen. Nach der Übergabe bleiben Weg, Erinnerungsstück und Ausgang im Auftragsbuch. Das Ehrensiegel bei 1500 ist rein kosmetisch.
+
+| Ort | Geschichte | Anerkennung |
+| --- | --- | --- |
+| Lichtfurt | Das stumme Rad | Mühlensiegel |
+| Frostwacht | Die letzte Glocke | Frostglocke |
+| Dornhafen | Zwei Feuer | Lotsenstern |
+| Goldhain | Das geteilte Brot | Goldene Ähre |
+| Falkenfels | Die falsche Spur | Falkenfeder |
+| Weidenbrück | Der verschwundene Steg | Weidenzweig |
+| Hochquell | Bitteres Quellwasser | Quellkristall |
+| Eisbucht | Unter dem Packeis | Silberflosse |
+| Südkap | Die gläserne Fracht | Glasmuschel |
+| Nordlicht | Eine Nacht ohne Sterne | Polarlicht |
+
+Bei neuen Handwerksaufträgen zählt die Rückgabe innerhalb von 90 Sekunden je Stufe als Eillieferung, bei Erkundungen das verborgene Erreichen jeder Station. Beides gibt bis zu 10 % des Stufenminimums extra innerhalb der Goldobergrenze. Der Bonus ist freiwillig. Die Eilfrist läuft auch bei Abmeldung weiter. Weitere Varianten aus dem Ideenpool erfordern eine eigene Verfügbarkeits- und Zielprüfung.
+
+### N04 · Messung ab 1.3.89
+
+Der Vergleich aller 220 Angebote zeigte für eine einfache Jagd ab Nordlicht 1107 Meter Luftlinie hin und zurück. Bei den ersten zwei Stufen haben nahe Jagdgebiete mit Gegnern bis 85 LP in 165 Metern Vorrang. Einfache und erfahrene Erkundungen verwenden auch tatsächliche regionale Sehenswürdigkeiten und Wegweiser. Alte Aufgaben behalten die zugesagten Ziele.
+
+- [x] Isolierte Prüfungen für zehn Orte, beide Wege, Erreichbarkeit am Ziel, Rückkehr, Speicherung und KI-Wahl.
+- [x] Anonyme Summen nach Ort, Stufe, Tätigkeit und Spieler/KI. Lokal mit `node tools/ortsauftraege.mjs PFAD_ZUR_SICHERUNG` prüfen. Zeiten von Annahme bis Abgabe enthalten Pausen. Abgaben nach über einer Stunde zählen als Abschluss und bleiben aus Zeit und Gold pro Minute heraus. Der Warenwert wird abgezogen. Es werden keine Namen, Texte oder individuellen Verläufe in die Statistik aufgenommen.
+- [ ] Echte iPad-Runde und Auswertung bei genügend natürlichen Abschlüssen. Zielkorridore mit Ergebnissen vergleichen. Sehr kurze Aufträge auf Bündelung, lange auf Wege und Abbrüche prüfen. Keine automatische Preisänderung.
