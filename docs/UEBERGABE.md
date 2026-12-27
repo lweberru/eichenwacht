@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · in Prüfung
+## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · live
 
 [Ortskonzept H07 und H08](ORTSCHAFTEN.md). client/siteScale.js setzt die Standflächen nach der alten Weltgenerierung. client/realisticWorld.js teilt die Geometrie pro Grundriss und Breite. Spielerhäuser nutzen client/homes3d.js mit Tür und Treppe an derselben Schwelle. Keine Änderung der gespeicherten Grundstücke. Die Galerie übernimmt ein freistehendes Beispiel aus der Spielwelt. Die Vergleichsfigur existiert nur in der Galerie. server/events.js prüft zusätzlich zur bisherigen Wegbreite die tatsächliche Schutzzone für alle neuen Patrouillen.
 
@@ -463,6 +463,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.82** aus [206f89c](https://github.com/lweberru/eichenwacht/commit/206f89c02375fca56c5c0c6a955e6de65f50682c) mit Build 779ef018aeed… live. 1.562 Tests bestanden, darunter die Wegprüfung der Patrouillen auf 29 Straßen in beiden Richtungen. In der Testwelt wurden die Scheune von Lindenacker und die Galerie mit Größenvergleich im Browser geprüft. Auf dem öffentlichen Server sind Spielstart, Neuladen, Spielverbindung, geänderte Clientdateien und alle vier Sprachfassungen der Galerie geprüft. Beide Sicherungen ließen sich laden. Konten, geprüfte menschliche Figuren, Karten, Häuser und die 684 Monsterstartpunkte blieben erhalten. Geänderte Inventare, Fertigkeiten und Aufträge betrafen nur aktive KI-Figuren. Der abschließende Betriebsplan ist leer.
+
+## Vorherige Veröffentlichung 1.3.81
 
 Am **27. Dezember 2026** ging **1.3.81** aus [501fb33](https://github.com/lweberru/eichenwacht/commit/501fb333f105c9f7981d83dc36eb80a7e3970775) mit Build 2cb24fa1369f… live. 1.558 Tests bestanden. Beide Plätze und die westliche Gasse mit einer Testfigur in Chromium mit Touchsimulation geprüft. Öffentlicher Spielstart, Neuladen, Spielverbindung, 24 geänderte Clientdateien einschließlich Bodenschatten und Karte sowie die Verweise in vier Sprachen geprüft.
 

@@ -1,11 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · in Prüfung
+## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · live
 
 - [x] [Ortskonzept H07 und H08](docs/ORTSCHAFTEN.md). Angepasste Höfe, Mühlen, Lager, Schloss, Türme, Leuchtfeuer, Tore und Fundorte. Scheunen und Ruinen geben bis zur Wandecke Deckung.
 - [x] Orkpatrouillen umgehen die erweiterten Schutzzonen, auch am Stadtrand von Goldhain.
 - [x] Die drei Spielerhäuser behalten Grundstück und Einrichtung. Ein Größenvergleich in der Galerie zeigt die Häuser neben einer Spielfigur.
 - [x] Die lokale Ladeprobe erhält alle 684 Monsterstartpunkte und sämtliche Spielerhäuser. Spielstart und Neuladen sowie die Galerie in vier Sprachen geprüft.
+- [x] 1.562 Tests bestanden. Spielstart, Neuladen und Sprachwechsel öffentlich geprüft. Beide Sicherungen ließen sich laden.
 - [ ] Bildzeiten auf dem iPad und weitere Fassadenvarianten stehen noch aus.
 
 ## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · live
