@@ -264,6 +264,7 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
         tagesbericht: last('bericht'),
         host: last('host'),
         extern: last('extern'),
+        browser: last('browser'),
         github: last('github'),
         turmwache: last('self'),
       }

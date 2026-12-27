@@ -1003,3 +1003,121 @@ test('Auch eine unbekannte Kategorie kann bei belegtem externem Fehler nur passe
   assert.deepEqual(d.executed, [])
   assert.equal(d.info().plan.ausfuehrungsstatus, 'gestoppt')
 })
+
+import { checkStartup } from './startup.mjs'
+
+function startupFixture(t) {
+  let now = Date.now()
+  const j = journal(':memory:', () => now, true, true, 'dummy')
+  t.after(() => j.close())
+  const version = (version) => j.sample('extern', { version })
+  version('1.3.76')
+  const check = (data) => checkStartup(j, now, () => data)
+  const result = (start, neu = null) => ({ start, neu, time: now, dauerMs: 7600 })
+  return {
+    j,
+    version,
+    check,
+    result,
+    advance: (ms = 60000) => {
+      now += ms
+    },
+  }
+}
+test('Zwei unabhängige Startfehler ergeben einen Bughinweis ohne KI-Plan, Freigabe oder Auftrag', (t) => {
+  const { j, check, result, advance } = startupFixture(t)
+  const first = result('ReferenceError')
+  assert.ok(check(first))
+  advance()
+  assert.ok(!check(first))
+  assert.equal(j.access('updates').offen.length, 0)
+  check(result('ReferenceError'))
+  const incident = j.access('updates').offen[0]
+  assert.match(incident.befund, /Erstaufruf.*JavaScript-Referenzfehler.*1\.3\.76/)
+  assert.equal(incident.anfrage, undefined)
+  assert.equal(j.claimDiagnosis(), undefined)
+  assert.deepEqual(j.commandWorker('plan-abholen', {}), {})
+  assert.equal(j.pushNext(0, 'Probeentscheidung angefragt'), undefined)
+  assert.equal(j.pushNext(0, 'Erkannt').incident, incident.fall)
+  advance()
+  check(result('ok', 'ok'))
+  assert.equal(j.access('vorfall', incident).status, 'stabilisiert')
+  advance(600001)
+  check(result('ok', 'ok'))
+  assert.equal(j.access('vorfall', incident).status, 'geschlossen')
+})
+test('Versionswechsel und einzelne Aussetzer führen zur Gegenprobe, Neuladefehler werden erkannt', (t) => {
+  const { j, version, check, result, advance } = startupFixture(t)
+  assert.ok(check(result('ok', 'ok')))
+  advance()
+  assert.ok(check(result('webgl')))
+  advance()
+  version('1.3.77')
+  assert.ok(check(result('ok', 'webgl')))
+  assert.equal(j.access('updates').offen.length, 0)
+  advance()
+  check(result('ok', 'webgl'))
+  assert.match(j.access('updates').offen[0].befund, /Neuladen.*WebGL 2.*1\.3\.77/)
+  assert.equal(j.claimDiagnosis(), undefined)
+})
+test('Ausfall der Messung kann einen Spielstartfehler weder vortäuschen noch aufheben', (t) => {
+  const { j, check, result, advance } = startupFixture(t)
+  check(result('formular'))
+  advance()
+  check(result('formular'))
+  advance()
+  check(result('messgrafik'))
+  const data = j.access('updates')
+  assert.deepEqual(
+    data.offen.map((i) => i.dienst),
+    ['Browsermessung', 'Spielstart im Browser'],
+  )
+  assert.equal(data.offen[1].status, 'offen')
+  assert.equal(j.claimDiagnosis(), undefined)
+  advance()
+  check(result('ok', 'ok'))
+  assert.ok(j.access('updates').offen.every((i) => i.status === 'stabilisiert'))
+})
+test('Veraltete oder ungültige Browserdaten werden gemeldet, fremde Texte nicht gespeichert', (t) => {
+  const { j, check, result, advance } = startupFixture(t)
+  const r = result('ok', 'ok')
+  check({ ...r, pfad: 'privat' })
+  advance(400000)
+  check(r)
+  advance()
+  check(result('privat'))
+  const data = j.access('updates')
+  assert.equal(data.offen[0].dienst, 'Browsermessung')
+  assert.ok(!JSON.stringify(data).includes('privat'))
+  assert.equal(j.claimDiagnosis(), undefined)
+})
+
+import { inspect } from './probe.mjs'
+import { EventEmitter } from 'node:events'
+test('Startprobe unterscheidet den WebGL-Hinweis von der auslösenden JavaScript-Ausnahme und dem Kontrollbrowser', async () => {
+  const p = new EventEmitter()
+  p.isClosed = () => false
+  p.evaluate = async () => false
+  assert.deepEqual(await inspect(p), { start: 'messgrafik', neu: null })
+  p.evaluate = async () => true
+  p.url = () => 'https://eichenwacht.klue.de/spielen?lang=de'
+  p.locator = () => ({
+    first: () => ({
+      waitFor: async () => {
+        throw Error()
+      },
+      textContent: async () => 'WebGL 2 ist nicht verfügbar.',
+    }),
+  })
+  const run = async (error) => {
+    p.goto = async () => {
+      if (error) p.emit('pageerror', error)
+      return { ok: () => true }
+    }
+    return (await inspect(p)).start
+  }
+  assert.equal(await run(new ReferenceError('privat')), 'ReferenceError')
+  assert.equal(await run(new Error('Error creating WebGL context.')), 'webgl')
+  assert.equal(await run(null), 'grafikhinweis')
+  assert.equal(p.listenerCount('pageerror'), 0)
+})

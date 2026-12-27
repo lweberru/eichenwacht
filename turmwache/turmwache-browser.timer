@@ -1,0 +1,8 @@
+[Unit]
+Description=Eichenwacht regelmäßig im Browser starten
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=4min
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

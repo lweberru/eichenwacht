@@ -1,0 +1,6 @@
+# Ubuntu 24.04 restricts unprivileged user namespaces. Keep Chromium sandboxed.
+abi <abi/4.0>,
+include <tunables/global>
+profile ew-probe /opt/ew-probe/chrome-headless-shell-linux64/chrome-headless-shell flags=(unconfined) {
+  userns,
+}

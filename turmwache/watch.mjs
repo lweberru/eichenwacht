@@ -1,6 +1,7 @@
+import { checkStartup } from './startup.mjs'
 import { subscriptions } from './push.mjs'
 import { createServer } from 'node:https'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { journal } from './journal.mjs'
 import { external, host, self } from './monitor.mjs'
 import { analyse } from './agent.mjs'
@@ -108,6 +109,10 @@ function loop(label, seconds, fn) {
   cycle()
 }
 loop('Selbstprüfung', 10, () => j.atomic(() => self(j)))
+if (process.env.BROWSER_CHECK === '1')
+  loop('Browserprobe', 15, () => {
+    if (checkStartup(j)) writeFileSync(process.env.STATE_DIRECTORY + '/browser-trigger', '')
+  })
 loop('Extern', 30, () => external(j))
 loop('GitHub', 120, () => github(j))
 if (process.env.AI_DIAGNOSIS !== '0') loop('Analyse', 15, () => analyse(j.claimDiagnosis, ai))

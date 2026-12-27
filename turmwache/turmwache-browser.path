@@ -1,0 +1,7 @@
+[Unit]
+Description=Eichenwacht bei Versionswechsel und nach dem ersten Startfehler prüfen
+[Path]
+PathChanged=/var/lib/turmwache/browser-trigger
+Unit=turmwache-browser.service
+[Install]
+WantedBy=multi-user.target

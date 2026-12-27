@@ -2,6 +2,22 @@
 
 Die Turmwache überwacht Eichenwacht auf einer eigenen Maschine. Standardmäßig beobachtet sie nur. Mit dem separat eingerichteten Backup-Helfer ist nach persönlicher Freigabe ein einzelner verschlüsselter Upload möglich. Probeentscheidungen bleiben dauerhaft wirkungslos. Modell, MCP-Werkzeuge und GitHub können keine Maßnahmen starten.
 
+## Regelmäßige Prüfung des Spielstarts
+
+Ein isolierter Chromium-Browser öffnet die öffentliche Seite `/spielen?lang=de` und lädt sie erneut. Die Probe prüft das Anmeldeformular mit Kontoname, sichtbarem und bearbeitbarem Passwortfeld und aktiver Schaltfläche. Das erfasst auch Startfehler, bei denen HTTPS, Spielschleife und WebSocket für sich genommen funktionieren. Die Probe meldet sich nicht an. Sie läuft als Bot mit leerem Profil und speichert weder Seiteninhalte noch Kontodaten oder Fehlermeldungen im Klartext.
+
+- Vier Minuten nach Ende des letzten Laufs startet die nächste Probe. Die Turmwache stößt bei einer neuen extern beobachteten Spielversion und nach dem ersten Fehlschlag eine vorgezogene Prüfung an.
+- `betrieb_updates.browser` zeigt die letzte Messung mit Zeitpunkt, Dauer, beobachteter Version, Erstaufruf (`start`), Neuladen (`neu`) und Fehlerfolge. Nach einem gescheiterten Erstaufruf bleibt `neu` leer. Das Journal erfasst schon den ersten Fehler. Zwei aufeinanderfolgende fehlerhafte Läufe derselben Version öffnen den Fall **Spielstart im Browser**. Ein erfolgreicher Doppellauf meldet Erholung. Der Fall schließt nach zehn stabilen Minuten bei einer weiteren erfolgreichen Prüfung.
+- JavaScript-Ausnahmen wie `ReferenceError` haben Vorrang vor einem pauschalen WebGL-Hinweis. Modulfehler, ein fehlendes Formular und ein fehlgeschlagener Grafikkontext des Spiels werden getrennt erfasst. Eine defekte Kontrollumgebung, ein abgestürzter Browser oder ausgebliebene Ergebnisse führen zum separaten Fall **Browsermessung**. Sie beweisen weder Ausfall noch Erholung des Spiels.
+- Beide Fallarten dienen nur der Meldung. Keine KI-Reparatur, keine Befehle und keine Freigabe. DOT sieht die offenen Fälle im Serverstatus und im Betriebsjournal. Push für neue Störungen setzt ein Abo für `betrieb.stoerung` voraus. Das Freigabeabo bleibt davon getrennt.
+- Die Probe verwendet Software-WebGL in Chromium. Einzelne GPU-, Browser- oder Geräteeinstellungen bei Spielern und Fehler nach dem Absenden von Zugangsdaten bleiben außerhalb der Messung.
+
+### Einrichtung auf der Turmwache
+
+`probe.mjs`, Node 22 als `node`, `node_modules/playwright-core` und das zum Paket passende Verzeichnis `chrome-headless-shell-linux64` samt Ubuntu-Laufzeitbibliotheken unter `/opt/ew-probe` bereitstellen. Geprüft mit Playwright Core 1.64.1 und Headless Shell 1248. Browser und Bibliotheken bei Updates gemeinsam aktualisieren. Eigenes Systemkonto `ew-probe` ohne Login einrichten. Unter Ubuntu 24.04 `ew-probe.apparmor` als `/etc/apparmor.d/ew-probe` installieren und laden, damit der Browser seine Sandbox nutzen kann. Die drei Units `turmwache-browser.service`, `.timer` und `.path` installieren. Die Probe hat keinen Zugriff auf das Betriebsjournal oder die Zugangsdaten der Turmwache.
+
+Einmal die Service-Unit starten und `/run/ew-probe/status.json` prüfen. Timer und Path-Unit aktivieren. Vor dem Wechsel das Journal sichern. `watch.mjs`, `startup.mjs`, `journal.mjs` und `investigations.mjs` gemeinsam bereitstellen und die Turmwache mit `BROWSER_CHECK=1` neu starten. Zum Abschalten die Variable entfernen, den Beobachter neu starten und Timer, Path-Unit und laufende Browserprobe stoppen.
+
 ## Einmaliger Backup-Upload
 
 1. Nur ein abgewiesener PUT mit HTTP 429, 500, 502, 503 oder 504 beendet den regulären Job mit Status 75. Ungewisse Netzwerkfehler, Aufbewahrung, fehlender Timer oder unklare Daten bleiben manuell zu klären. Der Helfer wartet bis zu 17 Minuten. Er übermittelt die Kennung genau dieses fehlgeschlagenen Laufs über sein eigenes Clientzertifikat.

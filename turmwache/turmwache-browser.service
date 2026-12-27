@@ -1,0 +1,33 @@
+[Unit]
+Description=Eichenwacht Browserprobe bis zur Anmeldung
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ew-probe
+Group=ew-probe
+RuntimeDirectory=ew-probe
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+UMask=0022
+Environment=HOME=/tmp
+ExecStart=/opt/ew-probe/node /opt/ew-probe/probe.mjs
+TimeoutStartSec=105
+TimeoutStopSec=5
+Nice=10
+MemoryMax=410M
+TasksMax=120
+CPUQuota=75%
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/var/lib/turmwache -/etc/turmwache -/run/credentials/turmwache.service
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
