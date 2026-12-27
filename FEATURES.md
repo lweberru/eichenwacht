@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.70 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.71 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Zielwahl der Monster · 1.3.71
+
+- [x] Normale Gegner bleiben zunächst drei Sekunden beim selben Ziel, Champions und Dungeonbosse fünf, Weltbosse sechs. Neue Treffer verlängern diese Frist nicht.
+- [x] Bei höchstens 30 % Leben und in Reichweite bleiben Gegner am Opfer. Verspotten, Deckung, Flucht und die aktive Nahkampffront am Weltboss bleiben wichtig.
+- [x] Nach der Frist können Nahkämpfer abfangen oder mehrere deutlich stärkere Angriffe das Ziel wechseln lassen. Laufender Flächenschaden, Brand und Blutung drehen Monster mit gültigem Ziel nicht mehr um.
+- [ ] Mit vier Figuren am Frosttroll prüfen, wie sich Abfangen, Heilung und Verspotten im Zusammenspiel anfühlen.
 
 ## Eingeschränkter Autoangriff · 1.3.70 live
 

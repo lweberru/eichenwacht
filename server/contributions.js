@@ -13,6 +13,13 @@ function recentHealing(r, now) {
   return r.attention * Math.max(0, 1 - (now - r.healedAt) / attentionMs)
 }
 
+// Short-lived direct damage only. Several pellets in one volley count as
+// one challenge, and passive damage never builds pressure for a handover.
+function pressure(row, now) {
+  if (!row?.pressure || now - row.directAt >= 5000) return 0
+  return row.pressure * Math.exp((row.directAt - now) / 3000)
+}
+
 export class Contributions {
   fights = new Map()
   nextSweep = 0
@@ -41,15 +48,29 @@ export class Contributions {
     r.last = now
     return r
   }
-  hit(m, p, amount, skill = p.weapon) {
+  hit(m, p, amount, skill = p.weapon, direct = true) {
     if (!(amount > 0)) return
     const row = this.row(m, p)
     row.dealt += amount
+    if (direct) {
+      const now = this.game.now
+      row.pressure = pressure(row, now) + amount
+      if (!(row.volleyAt > now - 400)) {
+        row.previousVolley = row.volleyAt
+        row.volleyAt = now
+      }
+      row.directAt = now
+    }
     if (!this.game.martial || m.elite !== 'boss' || !skill) return
     if (skill === 'magic') bossPractice(row, skill, amount, 'evaluate')
     else if (weapons[skill]?.group === 'melee') bossPractice(row, skill, amount, 'tactics', 'anatomy')
     else if (weapons[skill]) bossPractice(row, skill, amount, 'tactics')
     else bossPractice(row, skill, amount)
+  }
+  outpressures(m, p) {
+    const rows = this.fights.get(m), challenger = rows?.get(p.id), now = this.game.now
+    return challenger?.previousVolley > now - 5000 &&
+      pressure(challenger, now) > 2 * pressure(rows.get(m.target), now)
   }
   reset(m) {
     this.fights.delete(m)

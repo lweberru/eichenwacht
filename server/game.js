@@ -65,7 +65,7 @@ import {
   groupTargets,
   groupSpell,
 } from './combat.js'
-import { rally, retaliate, retaliating, taunted, chooseTarget, pursue } from './pursuit.js'
+import { rally, retaliate, retaliating, taunted, chooseTarget, focusOn, pursue } from './pursuit.js'
 import { counter } from './counters.js'
 import { chaseMove, lostTarget, returning } from './chase.js'
 import { zonesOfMagic } from '../client/elements.js'
@@ -936,8 +936,8 @@ export class Game {
     const damage = this.mobDamage(m, d, periodic && this.martial && !magic)
     const extra = m.weak > this.now && damage > d ? m.extra : 0
     const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
-    this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage, skill)
-    if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
+    this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage, skill, !periodic)
+    if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage, null, false)
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     const dealt = Math.min(m.hp, damage)
     m.hp -= damage
@@ -2832,7 +2832,7 @@ export class Game {
         this.cry(m, 'alert')
         rally(this, m, q)
       }
-      m.target = q?.id
+      focusOn(m, q, now)
       if (m.retaliation && (!q || !retaliating(m, q, now))) delete m.retaliation
       if (!q && m.eventId) {
         this.events.march(m, dt)

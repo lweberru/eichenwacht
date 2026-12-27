@@ -112,7 +112,7 @@ test('Alert travels through packs but not between species, hunters pursue healer
   assert.equal(g.teams.contributions.healingThreat(hunter, b.p), 0)
   assert.equal(g.teams.contributions.fights.get(hunter).get(b.p.id).healed, 32)
 })
-test('Every hostile species turns to the last attacker and favours it over an injured healer', () => {
+test('Every hostile species pursues its first attacker and ignores a distraction from an injured healer', () => {
   const {
     g,
     p,
@@ -133,7 +133,6 @@ test('Every hostile species turns to the last attacker and favours it over an in
       id: 'enemy',
       hp: 1000,
       max: 1000,
-      target: b.p.id,
       attackAt: g.now + 3000,
       a: -Math.PI / 2,
     }
@@ -144,11 +143,16 @@ test('Every hostile species turns to the last attacker and favours it over an in
     step(g)
     assert.equal(m.target, p.id, type)
     assert.ok(dist(p, m) < 9, type)
-    const ready = m.attackAt
+    const ready = m.attackAt, facing = m.a
     g.hit(b.p, m, 1, true)
-    assert.equal(m.a, Math.atan2(b.p.x - m.x, b.p.z - m.z), type)
+    assert.equal(m.a, facing, type)
     step(g)
+    assert.equal(m.target, p.id, type)
+    p.invisibleUntil = g.now + 500
+    g.hit(b.p, m, 1, true)
+    p.invisibleUntil = 0
     assert.equal(m.target, b.p.id, type)
+    assert.equal(m.a, Math.atan2(b.p.x - m.x, b.p.z - m.z), type)
     assert.equal(m.attackAt, ready, type)
   }
 })
@@ -191,7 +195,7 @@ test('Champions, bosses and wild packs answer the attacker on a road but leave b
     assert.ok(!m.target && !m.retaliation)
   }
 })
-test('A warrior takes focus from a mage, keeps it through healing, then loses it to spell damage', () => {
+test('A warrior intercepts a pursuit after commitment and keeps focus through healing and a stray spell', () => {
   for (const elite of [undefined, 'champion', 'boss']) {
     const { g, p, sessions: [, mage] } = setup(2)
     const base = { x: 95, z: -227 }
@@ -201,10 +205,15 @@ test('A warrior takes focus from a mage, keeps it through healing, then loses it
     }
     g.mobs = [m]
     Object.assign(p, { x: 95, z: -226, team: 'duo', hp: 40 })
-    Object.assign(mage.p, { x: 95, z: -223, team: 'duo', weapon: 'magic' })
+    Object.assign(mage.p, { x: 95, z: -220, team: 'duo', weapon: 'magic' })
     g.hit(mage.p, m, 30, true)
     step(g)
     assert.equal(m.target, mage.p.id)
+    const until = g.now - 50 + (elite === 'boss' ? 6000 : elite ? 5000 : 3000)
+    g.now = until - 1
+    g.hit(p, m, 1)
+    assert.equal(m.target, mage.p.id)
+    g.now = until
     g.hit(p, m, 1)
     g.handle(mage, { op: 'cast', spell: 'heal', id: p.id })
     assert.ok(p.hp > 40)
@@ -212,8 +221,72 @@ test('A warrior takes focus from a mage, keeps it through healing, then loses it
     assert.equal(m.target, p.id)
     g.hit(mage.p, m, 1, true)
     step(g)
-    assert.equal(m.target, mage.p.id)
+    assert.equal(m.target, p.id)
   }
+})
+test('Four equal attackers cannot spin the champion Frosttroll or restart its commitment', () => {
+  const { g, sessions } = setup(4)
+  const base = { x: 95, z: -227 }
+  const m = { ...base, base, type: 'troll', elite: 'champion', id: 'enemy', hp: 1000, max: 1000,
+    attackAt: g.now + 30000 }
+  g.mobs = [m]
+  const until = g.now + 5000
+  const offsets = [[1,0], [0,6], [-1,0], [0,-6]]
+  for (let i = 0; i < 40; i++) {
+    const [x, z] = offsets[i % 4], { p } = sessions[i % 4]
+    Object.assign(p, { x: base.x + x, z: base.z + z })
+    g.hit(p, m, 5)
+    assert.equal(m.a, Math.PI / 2)
+    step(g, 500)
+    assert.equal(m.target, sessions[0].p.id)
+    assert.equal(m.focusUntil, until)
+  }
+  assert.equal(m.hp, 800)
+})
+test('A patrol commits on sight but only while its target stays valid', () => {
+  const { g, p, sessions: [, b] } = setup(2)
+  const base = { x: 95, z: -227 }
+  const m = { ...base, base, type: 'wolf', id: 'enemy', hp: 100, max: 100 }
+  g.mobs = [m]
+  Object.assign(p, { x: 95, z: -220 })
+  Object.assign(b.p, { x: 95, z: -214 })
+  step(g)
+  assert.equal(m.target, p.id)
+  Object.assign(b.p, { x: 96, z: -227 })
+  step(g)
+  assert.equal(m.target, p.id)
+  assert.equal(chooseTarget(g, m, [p, b.p], q => q !== p), b.p)
+  p.invisibleUntil = g.now + 2000
+  step(g)
+  assert.equal(m.target, b.p.id)
+})
+test('A monster finishes a wounded opponent, then responds to sustained direct damage only', () => {
+  const { g, p, sessions: [, b] } = setup(2)
+  const base = { x: 95, z: -227 }
+  const m = { ...base, base, type: 'troll', id: 'enemy', hp: 1000, max: 1000 }
+  g.mobs = [m]
+  Object.assign(p, { x: 96, z: -227, hp: 20 })
+  Object.assign(b.p, { x: 94, z: -227 })
+  g.hit(p, m, 1)
+  g.now += 10500
+  assert.equal(chooseTarget(g, m, [b.p, p], () => true), p)
+  g.hit(b.p, m, 20)
+  g.now += 1000
+  g.hit(b.p, m, 20)
+  assert.equal(m.target, p.id)
+  p.hp = 100
+  g.hit(p, m, 1)
+  g.now += 5000
+  for (let i = 0; i < 3; i++) {
+    g.hit(b.p, m, 30, true, false, true)
+    g.now += 500
+  }
+  g.hit(b.p, m, 20)
+  g.hit(b.p, m, 20)
+  assert.equal(m.target, p.id)
+  g.now += 750
+  g.hit(b.p, m, 20)
+  assert.equal(m.target, b.p.id)
 })
 test('A direct hit takes priority for ten seconds, then the usual target choice resumes', () => {
   const {

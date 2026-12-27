@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Zielwahl der Monster · 1.3.71
+
+`server/pursuit.js` setzt bei Sichtkontakt und Treffern dieselbe Mindestdauer von 3/5/6 Sekunden ab Zielwechsel. Die bisherige Verfolgung über zehn Sekunden bleibt getrennt. Verspotten setzt die Frist auf das eigene Ende. Reichweite plus 1 m und höchstens 30 % Leben binden das Monster weiter, solange das Ziel gültig ist. Nach der Frist kann ein Angreifer in höchstens 2,5 m eine Verfolgung über mehr als 5,5 m abfangen. Alternativ braucht es mehrere direkte Treffer mit mehr als dem doppelten zeitlich gewichteten Schaden. `server/contributions.js` nutzt dafür die vorhandenen Kampfbeiträge, fasst Salven unter 400 ms zusammen und verwirft den Druck nach fünf Sekunden Pause. Die Gewichtung der Beute bleibt gleich. Tests in `tests/raids.test.js`, `tests/pursuit.test.js`, `tests/worldboss.test.js` und `tests/activities.test.js`.
+
 ## Eingeschränkter Autoangriff · 1.3.70
 
 `server/autoAttack.js` verwaltet die Geschwindigkeiten, Winkel, Reichweitenfaktoren und die Zielerfassung. Die Gegnerzuordnung liegt nur in der Sitzung. Bereits ein gültiger Angriffsversuch zählt, auch wenn er verfehlt. Gegner mit der Figur als aktuellem Angriffsziel sind ebenfalls zulässig. Keine Übernahme über eine neue Spielsitzung oder ein nachrückendes Monster gleicher ID. `server/combat.js` startet die gesonderte Erholung nach Standardangriffen. `server/game.js` berücksichtigt die tatsächliche Bewegung pro Spielschritt und prüft beim Auslösen erneut. Die 700 ms für den Wechsel dürfen sich mit der Waffenpause überschneiden. Der erste Gegner löst keine zusätzliche Wartezeit aus. Tests in `tests/facing.test.js` und `tests/cover.test.js`.

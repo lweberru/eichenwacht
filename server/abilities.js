@@ -58,6 +58,7 @@ function challenge(game, s, nearby, err) {
     m.target = p.id
     m.a = Math.atan2(p.x - m.x, p.z - m.z)
     m.retaliation = { id: p.id, until: now + seconds * 1000, taunt: true }
+    m.focusUntil = m.retaliation.until
     m.tauntReady = now + taunt.immunity * 1000
   }
   train(p, { key:'tactics', points:4 })

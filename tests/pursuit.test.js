@@ -143,6 +143,10 @@ test('A rush warns first, a slow interrupts it and a second attacker cannot rese
   Object.assign(ally, { x: p.x, z: p.z + 1 })
   g.hit(ally, wolf, 1)
   tick()
+  assert.equal(wolf.target, p.id)
+  p.invisibleUntil = g.now + 1000
+  g.hit(ally, wolf, 1)
+  tick()
   assert.equal(wolf.target, ally.id)
   assert.equal(wolf.rushReady, ready)
   assert.ok(!view().rushAt)

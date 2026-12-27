@@ -6,6 +6,7 @@ import { maxima } from '../client/progression.js'
 import { isSmallMob } from './techniques.js'
 import { holdsBoss } from './worldboss.js'
 import { invisible } from './karma.js'
+import { samePlane } from './instances.js'
 
 const focusTime = 10000
 
@@ -41,6 +42,33 @@ export function taunted(m, now) {
   return r?.taunt && r.until > now && r.id === m.target
 }
 
+// Only a change of opponent starts a commitment. The longer retaliation
+// clock still controls pursuit and may be renewed by the current attacker.
+export function focusOn(m, q, now) {
+  if (m.target === q?.id) return
+  m.target = q?.id
+  m.focusUntil = q ? now + (m.elite === 'boss' ? 6000 : m.elite || species[m.type].dungeonBoss ? 5000 : 3000) : 0
+}
+
+function committed(m, q, d, now) {
+  return m.focusUntil > now ||
+    (d <= (species[m.type].range || 1.52) + 1 && q.hp <= 0.3 * maxima(q).hp)
+}
+
+function keepOpponent(g, m, challenger, periodic) {
+  const s = g.online.get(m.target), q = s?.p
+  if (!q || s.match || s.away || q.death || q.hp <= 0 || q.jail || q.trip || q.room ||
+      !samePlane(m, q) || safe(q) || invisible(q, g.now) || q.hidden > g.now ||
+      (g.martial && m.elite && !g.hunts.canHit(q, m)) || !clearShot(g, m, q)) return false
+  const d = dist(m, q)
+  if (periodic || committed(m, q, d, g.now)) return true
+  if (!retaliating(m, q, g.now)) return false
+  // A fighter closing to melee can intercept a chase. At comparable
+  // distances only sustained, clearly stronger attacks draw the monster.
+  if (dist(m, challenger) <= 2.5 && d > 5.5) return false
+  return !g.teams.contributions.outpressures(m, challenger)
+}
+
 // Damage may come from a lingering field whose owner is now hidden or behind a hill.
 // Only the monster that was hit remembers the attacker. The alarm has its own radius.
 export function retaliate(g, m, p, periodic = false) {
@@ -54,13 +82,14 @@ export function retaliate(g, m, p, periodic = false) {
   rally(g, m, p)
   if (m.hp <= 0) return
   if (species[m.type].dmg) delete m.anger
-  m.target = p.id
+  if (exposed && m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
+  if (m.target && m.target !== p.id && species[m.type].dmg && keepOpponent(g, m, p, periodic)) return
+  focusOn(m, p, g.now)
   m.a = Math.atan2(p.x - m.x, p.z - m.z)
   m.retaliation = { id: p.id, until: g.now + focusTime }
   if (!periodic) provoke(m, p, g.now, g.martial)
   else if (g.martial && !m.chase && !m.elite && !m.eventId && species[m.type]?.dmg)
     m.returnUntil = g.now + 45000
-  if (exposed && m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
 }
 export const retaliating = (m, q, now) =>
   m.retaliation?.until > now && m.retaliation.id === q.id && m.target === q.id
@@ -98,10 +127,9 @@ export function chooseTarget(g, m, visible, valid) {
     const warned = m.warnUntil > g.now && m.warned === q.id
     if (!valid(q) || (!current && !warned && d >= (m.eventId ? 12 : hunter ? 11 : 7.8))) continue
     if (m.eventId && !g.events.inRange(m, q)) continue
-    if (retaliating(m, q, g.now)) return q
+    if (retaliating(m, q, g.now) || (q.id === m.target && committed(m, q, d, g.now))) return q
     const wound = 1 - q.hp / maxima(q).hp
-    // Only this creature's healed damage draws attention. An immediate
-    // retaliation above still lets a warrior take the focus back on hit.
+    // Only this creature's healed damage draws attention.
     const healing = g.teams.contributions.healingThreat(m, q)
     const value =
       (current ? 2.6 : 0) +
