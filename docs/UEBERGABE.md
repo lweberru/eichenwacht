@@ -6,9 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · getestet
+## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · live
 
-Der öffentliche Abstimmungslink steht unter „Deine Meinung zählt“. Übersetzungen in server/siteWords.js und server/siteRomance.js. Keine neuen Datenflüsse beim Seitenaufruf. Die bestehende Klickzählung gilt nur internen Spielstarts. Verifizierung durch den Betreiber steht aus. Alle 1591 Tests bestanden. Chromium lokal in vier Sprachen bei 390, 1024 und 1440 px ohne Fremdanfragen oder Überlauf. Spielstart und Neuladen geprüft.
+[75ba985](https://github.com/lweberru/eichenwacht/commit/75ba9858ec9f4976f1dfe8af4ef6e0a1217b9c85) ist live. HTTPS und WebSocket melden Build `4a3b611ddc94…`. Beide Weltsicherungen mit Prüfsumme und Ladeprobe erfolgreich. Alle Konten, Figuren und Karten erhalten. Unterschiede bei KI-Figuren und einer aktiv gespielten Figur mit Auftragsfortschritt. Abschließender OpenTofu-Plan leer.
+
+Der öffentliche Abstimmungslink steht unter „Deine Meinung zählt“. Übersetzungen in server/siteWords.js und server/siteRomance.js. Keine neuen Datenflüsse beim Seitenaufruf. Die bestehende Klickzählung gilt nur internen Spielstarts. Verifizierung durch den Betreiber steht aus. Alle 1591 Tests bestanden. Chromium lokal und live in vier Sprachen bei 390, 1024 und 1440 px ohne Fremdanfragen oder Überlauf. Spielstart und Neuladen geprüft.
 
 ## Ortsgeschichten und freiwillige Zusatzaufgaben · 1.3.89 · 27. Dezember 2026 · live
 

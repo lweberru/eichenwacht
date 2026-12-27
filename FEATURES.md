@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · getestet
+## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · live
 
-Der Footer verlinkt die Abstimmung in DE, EN, FR und ES. Reiner HTML-Link ohne Tracking, Widget, externes Bild oder Spielerkennung. Freischaltung durch das Verzeichnis offen. Alle 1591 Tests bestanden. Chromium lokal in vier Sprachen bei 390, 1024 und 1440 px ohne Fremdanfragen oder Überlauf. Spielstart und Neuladen geprüft.
+Der Footer verlinkt die Abstimmung in DE, EN, FR und ES. Reiner HTML-Link ohne Tracking, Widget, externes Bild oder Spielerkennung. Freischaltung durch das Verzeichnis offen. Alle 1591 Tests bestanden. Chromium lokal und live in vier Sprachen bei 390, 1024 und 1440 px ohne Fremdanfragen oder Überlauf. Spielstart und Neuladen geprüft.
 
 ## Ortsgeschichten und freiwillige Zusatzaufgaben · 1.3.89 · 27. Dezember 2026 · live
 
