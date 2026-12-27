@@ -932,6 +932,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const legs = ['l', 'r'].map((side) =>
     rigLeg(joint('thigh_' + side), joint('calf_' + side), joint('foot_' + side)),
   )
+  const neck = joint('head').multiply(bodyWrap.scale)
   const hip = (rider || sitting) && joint('pelvis').multiply(bodyWrap.scale)
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
@@ -1032,11 +1033,13 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     root.weaponGrip = () => grip.getWorldPosition(new T.Vector3())
     root.weaponTip = () => tip.getWorldPosition(new T.Vector3())
   }
+  let heldShield
   if (hasShield) {
     const shield = templates.get('shield-knight')
     const sh = shield
       ? gradedWeapon(shield, 'shield', kit.shieldTier)
       : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
+    heldShield = sh
     sh.name = 'shield'
     if (shield && kit.shieldRune) engrave(sh, kit.shieldRune, [0.051, 0.145, 0.05, 0.31, 0.108], true)
     // Keep the boss above the clenched hand and its decorated face upright.
@@ -1195,6 +1198,15 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
   }
 
+  // Blend from the actual gait, including the current stride and equipment pose.
+  const prior = new T.Quaternion()
+  function strokePose(weight, name, pitch, roll = 0) {
+    const bone = bones.get(name)
+    prior.copy(bone.quaternion)
+    poseWorld(name, pitch, 0, roll)
+    if (weight < 1) bone.quaternion.slerp(prior, 1 - weight)
+  }
+
   root.talk = () => {}
   root.animate = (
     t,
@@ -1242,14 +1254,14 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       const rise = saddle + (rider.isRealisticBeast ? 0.69 : 0.84) - hip.y + flex
       bodyWrap.position.set(0, rise * seatHeight(seat), -(hip.z + 0.13) * sit)
       bodyWrap.rotation.set(0, 0, 0)
-    } else if (water > 0.25) {
-      bodyWrap.position.set(0, -0.82 * water + 0.05 * sin(t * 3), 0)
-      bodyWrap.rotation.set(water * 1.15, 0, 0)
     } else {
-      // Lean from the spine. Rotating around the soles sends the hips forward
-      // and makes one leg sink while the opposite foot floats above ground.
-      bodyWrap.position.set(0, pelvisY * groundStride * bodyWrap.scale.y, 0)
-      bodyWrap.rotation.set(0, 0, 0)
+      const strideY = pelvisY * groundStride * bodyWrap.scale.y
+      const tilt = water * 1.15
+      // Rotate about the upper body, keeping the head above the surface for every rig.
+      const rise = water ? neck.y * (1 - cos(tilt)) + neck.z * sin(tilt) +
+        water * (0.25 - neck.y + 0.05 * sin(t * 3)) : 0
+      bodyWrap.position.set(0, strideY - (root.wade || 0) + rise, water ? -0.68 * neck.y * sin(tilt) : 0)
+      bodyWrap.rotation.set(tilt, 0, 0)
     }
 
     // Compute smooth attack & distinct one-handed work/activity animations!
@@ -1351,7 +1363,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     )
     poseWorld(
       'head',
-      -footRun * 0.14 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
+      -0.78 * water - footRun * 0.14 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
       0.06 * sin(t * 1.2) - bowYaw * 1.18 - twist * 0.7 - workYaw * 0.4 + (task?.gaze || 0) * taskW * 0.4,
       0,
     )
@@ -1362,14 +1374,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const swing = sin(phase - 0.12) * (root.along ?? 1) * groundStride * (rider ? 0.12 : 1)
     const armAmp = root.strolling ? 0.21 : 0.36 + 0.25 * footRun
     const slash = !isBow && !isCrossbow && !work ? hit * 1.35 : 0
-    if (water > 0.3) {
-      const pull = sin(stroke)
-      poseWorld('upperarm_l', -0.5 + 0.5 * pull, 0, -0.65 + 0.45 * cos(stroke))
-      poseWorld('upperarm_r', -0.5 + 0.5 * pull, 0, 0.65 - 0.45 * cos(stroke))
-      poseWorld('lowerarm_l', -0.45, 0, 0)
-      poseWorld('lowerarm_r', -0.45, 0, 0)
-      if (nockedArrow) nockedArrow.visible = false
-    } else if (bowActive > 0.02) {
+    if (bowActive > 0.02) {
       // Right-handed archery stance aligned DEAD STRAIGHT to +Z:
       // Torso turned RIGHT (-bowYaw), left bow arm extends straight forward (+Z, yaw +0.72 cancels torso turn!),
       // right drawing hand pulls string & arrow cleanly back to right cheek along -Z!
@@ -1572,12 +1577,6 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
           smoothStep(seat, 0.5, 0.87),
         )
       }
-    } else if (water > 0.3) {
-      const kick = sin(stroke * 1.4)
-      poseWorld('thigh_l', 0.2 + 0.32 * kick, 0, 0)
-      poseWorld('thigh_r', 0.2 - 0.32 * kick, 0, 0)
-      poseWorld('calf_l', 0.35 + 0.25 * Math.max(0, -kick), 0, 0)
-      poseWorld('calf_r', 0.35 + 0.25 * Math.max(0, kick), 0, 0)
     } else {
       const depthScale = root.strolling ? root.scale.z * bodyWrap.scale.z : bodyWrap.scale.y
       const travel = Math.min(0.52, (root.travel ?? (0.34 + 0.15 * footRun)) / depthScale)
@@ -1590,6 +1589,23 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         poseWorld('calf_' + side, leg.calf * groundStride + crouch * 1.55 + airborne * (i ? 0.52 : 1.1), 0, 0)
         poseWorld('foot_' + side, leg.foot * groundStride + airborne * 0.18, 0, -leg.lateral * groundStride)
       }
+    }
+
+    if (grip) grip.visible = water < 0.35
+    if (heldShield) heldShield.visible = water < 0.35
+    if (water > 0 && !rider && !sitting) {
+      const pull = 0.5 + 0.5 * cos(stroke)
+      const spread = 0.12 + 0.83 * (0.5 + 0.5 * sin(stroke))
+      strokePose(water, 'upperarm_l', -1.42 - 1.23 * pull, -spread)
+      strokePose(water, 'upperarm_r', -1.42 - 1.23 * pull, spread)
+      strokePose(water, 'lowerarm_l', -0.12 - 0.77 * (1 - pull))
+      strokePose(water, 'lowerarm_r', -0.12 - 0.77 * (1 - pull))
+      const kick = sin(stroke * 1.4)
+      strokePose(water, 'thigh_l', -0.08 + 0.16 * kick)
+      strokePose(water, 'thigh_r', -0.08 - 0.16 * kick)
+      strokePose(water, 'calf_l', 0.20 + 0.28 * Math.max(0, -kick))
+      strokePose(water, 'calf_r', 0.20 + 0.28 * Math.max(0, kick))
+      if (nockedArrow && water > 0.3) nockedArrow.visible = false
     }
 
     if (cloakPivot) {

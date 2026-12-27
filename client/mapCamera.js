@@ -1,6 +1,9 @@
 import { SIZE } from './land.js'
 import { ground } from './relief.js'
 
+export const pitchMin = 12,
+  pitchMax = 62
+export const clampPitch = (value) => Math.max(pitchMin, Math.min(pitchMax, value))
 export const span = SIZE * 2 + 30
 const prefs = 'ew-chart-v1'
 export function preferences(storage = () => localStorage) {
@@ -10,7 +13,10 @@ export function preferences(storage = () => localStorage) {
   } catch {}
   return {
     mode: ['flat', 'relief', '3d'].includes(saved?.mode) ? saved.mode : 'relief',
-    pitch: typeof saved?.pitch === 'number' && saved.pitch >= 12 && saved.pitch <= 62 ? +saved.pitch : 45,
+    pitch:
+      typeof saved?.pitch === 'number' && saved.pitch >= pitchMin && saved.pitch <= pitchMax
+        ? +saved.pitch
+        : 45,
     lines: saved?.lines === true,
     exaggerated: saved?.exaggerated !== false,
     yaw: 0,
@@ -128,7 +134,7 @@ export function mapGestures(chart, view, limits, draw, tap, access) {
     const turn = tilted() && (b || start.rotate)
     if (turn) {
       view.yaw = start.yaw + (b ? angle(a, b) - start.angle : (dx / width) * 5)
-      view.pitch = Math.min(62, Math.max(12, start.pitch - (dy / width) * 85))
+      view.pitch = clampPitch(start.pitch - (dy / width) * 85)
     }
     project().anchor(start.point, start.rotate ? start.pos[0] : u, turn ? start.pos[1] : v, start.point[2])
     if (!frame)

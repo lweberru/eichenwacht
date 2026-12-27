@@ -3294,7 +3294,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         ((1 - gait) * (0.009 + 0.005 * sin(t * 2.7) - 0.02 * weight) +
           gait * hipDrop(sin(phase)) +
           footRun * (0.042 + 0.088 * Math.abs(sin(phase)))) +
-      water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3))
+      water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3)) - (root.wade || 0)
     if (rider) {
       const mountJump = Math.min(1, jump / 0.5)
       body.position.y =

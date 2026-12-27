@@ -5,7 +5,7 @@ const tau = PI * 2
 
 // One shared translucent surface for all shields. Keep faces clear and let
 // the moving edge catch the light, even when seen from directly above.
-export function sustainedMagic({ batch, loop, star, plate, leaf, ribbon }, position) {
+export function sustainedMagic({ batch, loop, star, plate, leaf, ribbon }, position, actors) {
   const phase = { value: 0 }
   const material = new T.ShaderMaterial({
     transparent: true,
@@ -108,8 +108,10 @@ export function sustainedMagic({ batch, loop, star, plate, leaf, ribbon }, posit
       if (!ward && !aegis && !flow) continue
       const at = position(q.id)
       if (!at) continue
-      const height = q.mount ? 1.63 : q.swimming ? 0.56 : 1.04
-      const radius = q.mount ? 1.82 : q.swimming ? 1.1 : 0.98
+      const actor = actors?.get(q.id)
+      const swim = actor?.swim ?? (q.swimming ? 1 : 0)
+      const height = q.mount ? 1.63 : 1.04 - 0.48 * swim - (actor?.wade || 0)
+      const radius = q.mount ? 1.82 : 0.98 + 0.12 * swim
       center.copy(at)
       center.y += height
       if (ward) shield(radius, height, false, t, low)

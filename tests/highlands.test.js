@@ -1,10 +1,21 @@
-import { camera, mapGestures, preferences, span } from '../client/mapCamera.js'
+import { mapHints } from '../client/mapHints.js'
+import { toolbar } from '../client/mapToolbar.js'
+import {
+  camera,
+  mapGestures,
+  preferences,
+  span,
+  clampPitch,
+  pitchMin,
+  pitchMax,
+} from '../client/mapCamera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { objects } from '../client/world.js'
 import { furrow } from '../client/fieldSoil.js'
 import { zones } from '../client/provinces.js'
-import { bank, road, swimming } from '../client/land.js'
+import { shorePose, shoreHeight } from '../client/shorePose.js'
+import { bank, road, swimming, river, riverWidth } from '../client/land.js'
 import { altitude, ground } from '../client/relief.js'
 import { springs, brookAt } from '../client/springs.js'
 import { brookGeometry, hillsideWater } from '../client/brooks.js'
@@ -165,5 +176,121 @@ test('A live two-finger gesture keeps the map drawn and cannot trigger a travel 
   } finally {
     globalThis.requestAnimationFrame = request
     globalThis.cancelAnimationFrame = cancel
+  }
+})
+
+test('The visible tilt slider and gestures share the saved angular range', () => {
+  assert.ok(toolbar().includes('min="' + pitchMin + '" max="' + pitchMax + '" step="1"'))
+  assert.match(toolbar(), /Neigung/)
+  for (const [input, expected] of [
+    [-10, 12],
+    [37, 37],
+    [90, 62],
+  ]) {
+    const pitch = clampPitch(input)
+    assert.equal(pitch, expected)
+    const saved = preferences(() => ({
+      getItem: () => JSON.stringify({ pitch, mode: '3d', exaggerated: false }),
+    }))
+    assert.equal(saved.pitch, expected)
+    assert.equal(saved.exaggerated, false)
+  }
+})
+
+test('Holding a zoom button explains it without activating zoom, the next tap still works', (ctx) => {
+  const handlers = {}
+  const rect = () => ({ top: 0, bottom: 40, left: 310, right: 350, width: 355 })
+  const button = {
+    dataset: { mapZoom: 'in' },
+    isConnected: true,
+    contains: (target) => target === button,
+    getBoundingClientRect: rect,
+    setAttribute() {},
+    removeAttribute() {},
+  }
+  const tip = { style: {}, offsetWidth: 110, offsetHeight: 36, setAttribute() {} }
+  const frame = {
+    append() {},
+    querySelectorAll: () => [button],
+    getBoundingClientRect: rect,
+    addEventListener(name, fn) {
+      handlers[name] = fn
+    },
+  }
+  let timeout
+  ctx.mock.method(globalThis, 'setTimeout', (fn) => {
+    timeout = fn
+    return 1
+  })
+  ctx.mock.method(globalThis, 'clearTimeout', () => {
+    timeout = null
+  })
+  mapHints(frame, () => tip)
+  const event = {
+    pointerType: 'touch',
+    target: button,
+    preventDefault() {
+      this.cancelled = true
+    },
+    stopImmediatePropagation() {},
+  }
+  handlers.pointerdown()
+  button.onpointerdown(event)
+  timeout()
+  assert.equal(tip.textContent, 'Hineinzoomen')
+  assert.equal(tip.hidden, false)
+  assert.ok(parseFloat(tip.style.left) + tip.offsetWidth <= 355)
+  button.onpointerup(event)
+  handlers.click(event)
+  assert.ok(event.cancelled)
+  event.cancelled = false
+  handlers.pointerdown()
+  button.onpointerdown(event)
+  button.onpointerup(event)
+  handlers.click(event)
+  assert.equal(event.cancelled, false)
+  assert.equal(tip.hidden, true)
+})
+
+test('Wading changes only the pose while swim rules apply at the first wet step', () => {
+  const at = (d, z = 20) => ({ x: river(z) + riverWidth(z) - d, z })
+  const actor = { swim: 0, wade: 0 }
+  let y = 2.19
+  for (let i = 0; i <= 230; i++) {
+    actor.position = Object.freeze(at(i / 100))
+    shorePose(actor, {}, [], 0, 2)
+    if (i > 0) assert(swimming(actor.position))
+    if (i <= 100) assert.equal(actor.swim, 0)
+    if (i === 100) assert(actor.wade > 0.55)
+    if (i === 160) assert(Math.abs(actor.swim - 0.5) < 0.001)
+    const next = shoreHeight(actor, 2.19, 0.56)
+    assert(next <= y + 0.0001 && y - next < 0.02)
+    y = next
+  }
+  assert(Math.abs(y - 0.56) < 0.001)
+  actor.position = at(0.5)
+  shorePose(actor, {}, [], 0, 1 / 60)
+  assert(actor.swim > 0 && actor.swim < 1)
+  shorePose(actor, {}, [], 0, 2)
+  assert(actor.wade > 0 && !actor.swim)
+  actor.position = at(-0.2)
+  shorePose(actor, {}, [], 0, 2)
+  assert.equal(shoreHeight(actor, 2.19, 0.56), 2.19)
+})
+
+test('Bridge, ice, jump and transport keep feet out of the wading pose', () => {
+  const position = { x: river(20), z: 20 }
+  assert(swimming(position))
+  for (const [pos, player, ice, jump] of [
+    [{ x: river(3), z: 3 }, {}, [], 0],
+    [position, {}, [{ ...position, r: 2, until: 1000 }], 0],
+    [position, {}, [], 0.8],
+    [position, { boat: 'boat' }, [], 0],
+    [position, { vehicle: 'port' }, [], 0],
+    [position, { mount: 'pinto' }, [], 0],
+  ]) {
+    const actor = { position: pos, swim: 0, wade: 0 }
+    shorePose(actor, player, ice, jump, 1)
+    assert.equal(actor.swim + actor.wade, 0)
   }
 })

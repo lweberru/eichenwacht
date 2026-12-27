@@ -1,5 +1,11 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Flache Karte mit Wegen und Orten": "Flat map with roads and towns",
+  "Schattierungen zeigen Hügel und Täler": "Shading shows hills and valleys",
+  "Gelände in 3D drehen und neigen": "Rotate and tilt the terrain in 3D",
+  "Berge höher darstellen. Der Blickwinkel bleibt gleich.": "Exaggerate heights without changing the viewing angle.",
+  "Links schaust du von oben, rechts schräg über das Gelände.": "Slide left for an overhead view or right for a lower angle.",
+  "Für Hilfe eine Kartentaste gedrückt halten. In 3D den Regler für die Neigung ziehen oder mit zwei Fingern drehen und neigen": "Hold a map button for help. In 3D, use the tilt slider or rotate and tilt with two fingers",
   "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "In 3D, twist or tilt with two fingers. On a computer, hold Shift and drag",
   "Relief": "Relief",
   "Höhenlinien alle 5 m": "Contours every 5 m",

@@ -1509,7 +1509,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ],
     )
     // A snapshot must never replace the canvas under a touch in progress.
-    if (page === 'map' && $('#big')?.dragging && mapView.depth === (depthAt(p)?.x ?? 'surface')) return
+    if (page === 'map' && ($('#big')?.dragging || $('#big')?.adjustingPitch) && mapView.depth === (depthAt(p)?.x ?? 'surface')) return
     if (sig === signature) {
       if (page === 'voyage' && state.voyage) {
         const bearing = main.querySelector('.tale-goal p')
@@ -2097,7 +2097,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (travelWaitMin ? ' · in ' + travelWaitMin + ' Min.' : ' · bereit') +
           '</small></div>' +
           '<small class="muted-hint">Mausrad / 2 Finger zum Zoomen, Ziehen zum Verschieben. Klicke eine Stadt für Reiserunen.</small>' +
-          '<small class="muted-hint">'+t('In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen')+'.</small>'
+          '<small class="muted-hint">'+t('Für Hilfe eine Kartentaste gedrückt halten. In 3D den Regler für die Neigung ziehen oder mit zwei Fingern drehen und neigen')+'.</small>'
         for (const h of ownHomes)
           html +=
             '<button class="home-link" data-op="guideHome" data-item="' +
@@ -2437,7 +2437,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       const redraw = (moving = false) => {
         if (!state || page !== 'map' || !chart.isConnected) return
         chart.moving = moving
-        chart.syncCompass?.()
+        chart.syncMapControls?.()
         const d = depthAt(state.me)
         clampMapView(d)
         chart.view = mapView

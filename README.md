@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.76** · Die Weltkarte erklärt ihre Tasten beim Gedrückthalten. In 3D zeigt ein Regler den aktuellen Neigungswinkel in Grad. Am Ufer watest du zunächst und gehst dann fließend ins Schwimmen über. Tempo und Schwimmtraining gelten ab dem ersten Schritt ins Wasser.
+
 **Neu in 1.3.75** · Weltkarte mit Relief und drehbarer 3D-Ansicht. Weizenfelder folgen dem Hang. Die Teleport-Eingabe erkennt auch kopierte Minuszeichen.
 
 **Neu in 1.3.74** · Die Band singt in vier Sprachen. Du kannst im Wirtshaus eine andere Gesangssprache wünschen. Unter den Lebensbalken zeigen Monster ihre elementaren Schwächen und Widerstände. Runen ab Selten werden weltweit gemeldet. Zehn kleine Bäche führen aus dem Hochland zu den bestehenden Gewässern. Sie lassen sich zu Fuß überqueren.
@@ -281,7 +283,9 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 **Weltkarte und Gelände.** Öffne die Karte mit **M** oder über die Minikarte. **Karte** zeigt die klassische Draufsicht. **Relief** ist beim ersten Öffnen aktiv. Die Schattierung macht Hänge sichtbar. **3D** zeigt die Höhen mit Gebäuden, Brücken und Baumgruppen. Die Karte merkt sich Ansicht, Neigung, Höhenlinien und Höhenbetonung auf dem Gerät. Die Erkundung gehört weiterhin zur jeweiligen Figur. Innenräume und Dungeons behalten ihre Grundrisse.
 
 - Ziehe zum Verschieben. Zoome mit zwei Fingern, dem Mausrad, Doppelklick oder **+** und **−**. **◎** zentriert auf die Figur, **⟲** zeigt die ganze Welt. Tippe auf bekanntes Gelände, um unter der Karte die Koordinaten und die Höhe in Metern abzulesen.
-- In **3D** drehe zwei Finger oder verschiebe beide nach oben und unten zum Neigen. Am PC ziehe mit gedrückter Umschalttaste oder rechter Maustaste. **↑** richtet nach Norden aus, **◩** wechselt den Blickwinkel und **↕** betont Höhenunterschiede. Die Höhenangaben bleiben maßstabsgetreu.
+- Halte eine Kartentaste kurz gedrückt, um ihre Erklärung zu lesen. Am Computer genügt es, mit der Maus darüberzufahren oder die Taste per Tab auszuwählen. Mit Escape lässt sich der Hinweis schließen.
+- In **3D** zeigt der Regler **Neigung** unten den Winkel an. Ziehe ihn nach links für den Blick von oben (12°) oder nach rechts für den schrägen Blick über das Gelände (62°). Tippe auf die Beschriftung für Hilfe. Die Pfeiltasten ändern den ausgewählten Regler in Schritten von einem Grad.
+- Drehe zwei Finger oder verschiebe beide gemeinsam nach oben und unten zum Neigen. Am PC ziehe mit gedrückter Umschalttaste oder rechter Maustaste. **↑** richtet nach Norden aus. Das **Bergsymbol** betont Höhenunterschiede bei gleichbleibendem Blickwinkel. Die Höhenangaben bleiben maßstabsgetreu.
 - In Relief und 3D schaltet **≋** die Höhenlinien im Abstand von fünf Metern ein und aus. Beim Hineinzoomen sind Wasserfälle und Ortshöhen beschriftet. Tippe auf das Ortssymbol für die Reiseoptionen.
 
 **Die sechs Menüsymbole** stehen zunächst links neben der Minimap. Ziehe den goldenen Griff oder eines der Symbole mit Finger oder Maus, um alle sechs gemeinsam zu verschieben. Ein kurzer Tipp öffnet das gewählte Fenster. Doppelklick auf den Griff setzt nur den Block zurück. Hoch- und Querformat werden auf deinem Gerät getrennt gespeichert. Auf schmalen Telefonen beginnt der Block unter den Kameratasten. Ortsname, Questziel und Meldungen weichen automatisch aus, wenn du das Menü oder die Minimap verschiebst. Bei wenig Platz rücken die Hinweise unter die Bedienelemente.

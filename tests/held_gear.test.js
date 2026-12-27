@@ -263,3 +263,28 @@ test('Repeated equipment swaps reuse effects and dispose only per-actor material
     assert.equal(disposed, 2)
   }
 })
+
+test('The walking rig blends continuously into a stroke with the head above water', async (t) => {
+  localAssets(t)
+  for (let race = 0; race < 4; race++) {
+    for (const gender of [0, 1, 2]) {
+      const kit = { look: { race, gender }, shieldTier: 1 }
+      await preloadAvatar('hero', kit, 'blade')
+      const actor = realisticHero('hero', 0, 'blade', '', kit)
+      const joints = ['head', 'hand_l', 'hand_r', 'foot_l', 'foot_r'].map(name => actor.getObjectByName(name))
+      let previous
+      for (let i = 0; i <= 100; i++) {
+        const swim = i / 100
+        actor.wade = 0.72 * (1 - swim)
+        actor.animate(1, 0.6, 0, swim, 1, 0.8, 1)
+        const points = joints.map(b => b.getWorldPosition(new T.Vector3()))
+        assert(points[0].y > 0.1)
+        if (previous) points.forEach((p, j) => assert(p.distanceTo(previous[j]) < 0.09))
+        previous = points
+      }
+      for (const name of ['grip', 'shield']) assert(!actor.getObjectByName(name).visible)
+      actor.animate(1, 0.6, 0)
+      for (const name of ['grip', 'shield']) assert(actor.getObjectByName(name).visible)
+    }
+  }
+})

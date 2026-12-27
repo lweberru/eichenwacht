@@ -40,6 +40,7 @@ import { depthAt, species, sight } from './depths.js'
 import { weapons, strokes, strokeCost, rank, herbChance } from './progression.js'
 import { interactionIcon, primaryButton } from './strikepad.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
+import { shoreHeight } from './shorePose.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
@@ -1372,7 +1373,7 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        o.boat ? 3.1 : o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
+        o.boat ? 3.1 : o.mount ? 3.9 : shoreHeight(view.actors.get(o.id), 2.65 + leap(o, state.now), 1.38),
         o.name + t(
           (o.automated ? ' · KI' : '') +
           (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +

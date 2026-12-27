@@ -59,7 +59,7 @@ export function auraTexture() {
   ctx.fillRect(0, 0, 128, 128)
   return new T.CanvasTexture(c)
 }
-export function sorcery(scene, glowTex, position = () => undefined) {
+export function sorcery(scene, glowTex, position = () => undefined, actors) {
   const batches = [],
     alive = [],
     dummy = new T.Object3D()
@@ -140,7 +140,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
   const art = techniqueFX(fx, basic)
   const spell = spellFX(fx)
   const paintFields = fieldEffects(scene, fx)
-  const paintAuras = sustainedMagic(fx, position)
+  const paintAuras = sustainedMagic(fx, position, actors)
   function follow(to, id) {
     const p = id && position(id)
     if (p && Math.hypot(to.x - p.x, to.z - p.z) < 16) to.set(p.x, p.y + 1.03, p.z)

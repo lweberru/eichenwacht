@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kartenbedienung und Waten · 1.3.76 in Prüfung
+
+client/mapHints.js erklärt die Tasten bei Mausbewegung, Tastaturfokus und nach 450 ms Halten. Der anschließende Klick wird abgefangen. client/mapToolbar.js synchronisiert den Neigungsregler mit den Gesten aus client/mapCamera.js. Der Bereich bleibt bei 12° bis 62°. Der bisherige Doppelpfeil ist jetzt ein Bergsymbol für die unabhängige Höhenbetonung. Regressionsprüfungen in tests/highlands.test.js.
+
+client/shorePose.js leitet die Haltung aus dem Uferabstand der dargestellten Figur ab. Aufrecht bis 1 m, volle Schwimmzüge ab 2,2 m. client/realisticHero.js bewegt das Modell um den Oberkörper. Die Weltposition bleibt auf der Wasseroberfläche. Keine Änderung an swimming(), Bewegungsregeln oder Fertigkeitsgewinn. Tests mit den tatsächlichen Skeletten in tests/held_gear.test.js.
+
 ## Karte und Bauernhöfe · 1.3.75 live
 
 [Bedienung](../README.md) und Tests in tests/highlands.test.js sowie tests/gm.test.js. client/mapCamera.js rechnet zwischen Gelände und Kartenpixeln um. client/mapTerrain.js projiziert die Höhen mit einem Tiefenpuffer auf dieselbe Zeichenfläche wie die übrigen Markierungen. Kein zweiter WebGL-Kontext. client/mapModels.js zeichnet einfache Baukörper. Der Erkundungsstand kommt auch während einer Geste aus dem laufenden Spiel. Das Einlesen der Maske mit dem gesamten Spielzustand anstelle der Figur hatte die Karte kurz verdeckt.

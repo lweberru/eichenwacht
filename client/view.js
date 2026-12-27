@@ -28,6 +28,7 @@ import { atmosphere } from './horizon.js'
 import { createWorldBorder } from './worldBorder.js'
 import { grain, figureMaterial } from './surfaces.js'
 import { dressElite, releaseElite } from './eliteModels.js'
+import { shorePose, shoreHeight } from './shorePose.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
 import { counterColors, maneuver } from './counterFX.js'
@@ -240,7 +241,7 @@ export function createView(canvas) {
   const glowTex = auraTexture()
   let martial
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
-  const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position)
+  const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position, actors)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
       new T.SpriteMaterial({
@@ -434,10 +435,11 @@ export function createView(canvas) {
     for (let i = 0; i < 14; i++) m.wake.add(new T.Mesh(bead, foam))
   }
   function wake(m) {
-    if (!m.wake && m.swim > 0.02) makeWake(m)
+    const size = m.swim + 0.68 * m.wade
+    if (!m.wake && size > 0.02) makeWake(m)
     if (!m.wake) return
-    m.wake.visible = m.swim > 0.02
-    m.wake.scale.set(m.swim, m.swim / m.scale.y, m.swim)
+    m.wake.visible = size > 0.02
+    m.wake.scale.set(size, size / m.scale.y, size)
     m.wake.children.forEach((v, i) => {
       const f = (m.stroke / (2 * Math.PI) + i * 0.5) % 1
       if (i < 2) {
@@ -817,9 +819,7 @@ export function createView(canvas) {
         ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
         : state.me.boat
           ? standing + 0.12
-          : !leap(state.me, clock) && swimming(p, state.ice)
-            ? 0.56
-            : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
+          : shoreHeight(actors.get(p.id), standing + 0.77 * lift, 0.56)) + (bridge(p) ? 0.204 : 0)
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
@@ -1175,6 +1175,7 @@ export function createView(canvas) {
         m.rotation.y = previous?.rotation.y ?? o.a
         m.baseScale = m.scale.x
         m.swim = previous?.swim ?? 0
+        m.wade = previous?.wade ?? 0
         m.stroke = previous?.stroke ?? 0
         m.step = previous?.step ?? 0
         m.walk = previous?.walk ?? 0
@@ -1267,12 +1268,14 @@ export function createView(canvas) {
       // Check the companion's interpolated position. It can still be on
       // the bank, on a bridge or on ice while its owner is already swimming.
       if (remote.type === 'player' || (remote.pet && m.paddles)) {
-        m.swim +=
-          ((!jump && !remote.vehicle && !remote.boat && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
-          (1 - Math.exp(-dt * 12))
+        if (remote.type === 'player') shorePose(m, remote, state.ice, jump, dt)
+        else {
+          const afloat = !jump && !remote.vehicle && !remote.boat && swimming(m.position, state.ice)
+          m.swim += ((afloat ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
+        }
         m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
         m.shadow.position.y = 0.044 - jump
-        m.shadow.visible = m.swim < 0.3 && !remote.boat && !remote.veiled
+        m.shadow.visible = m.swim + m.wade < 0.3 && !remote.boat && !remote.veiled
         wake(m)
       } else if (species[remote.type]?.aquatic || species[remote.type]?.amphibious) {
         const afloat = species[remote.type].aquatic || swimming(m.position, state.ice)
@@ -1470,12 +1473,13 @@ export function createView(canvas) {
         width / height,
         actor.motion,
         actor.walk * (kit.mount ? 0.35 : 1),
-        actor.swim > 0.5 ? actor.stroke : actor.step,
+        actor.step,
         actor.swim,
         underground ? 0.92 : night,
         actor.activity,
         actor.sneak,
         !kit.mount && !kit.boat && !kit.vehicle ? leapPhase(state.me, clock) : 0,
+        actor.stroke,
       )
       updateRunes(hands.kit.root.runeEffect, t, 0, low)
       hands.render(renderer)

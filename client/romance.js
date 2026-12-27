@@ -1,5 +1,11 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Flache Karte mit Wegen und Orten": "Carte à plat avec routes et villes",
+  "Schattierungen zeigen Hügel und Täler": "Les ombres révèlent les collines et les vallées",
+  "Gelände in 3D drehen und neigen": "Pivote et incline le terrain en 3D",
+  "Berge höher darstellen. Der Blickwinkel bleibt gleich.": "Accentue le relief sans changer l’angle de vue.",
+  "Links schaust du von oben, rechts schräg über das Gelände.": "Glisse à gauche pour une vue de dessus, à droite pour une vue en biais.",
+  "Für Hilfe eine Kartentaste gedrückt halten. In 3D den Regler für die Neigung ziehen oder mit zwei Fingern drehen und neigen": "Maintiens un bouton de la carte pour obtenir de l’aide. En 3D, règle l’inclinaison avec le curseur ou utilise deux doigts pour pivoter et incliner la carte",
   "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "En 3D, pivote ou incline la carte à deux doigts. Sur ordinateur, maintiens Maj et fais glisser",
   "Relief": "Relief",
   "Höhenlinien alle 5 m": "Courbes de niveau tous les 5 m",
@@ -6065,6 +6071,12 @@ export const french = {
 }
 
 export const spanish = {
+  "Flache Karte mit Wegen und Orten": "Mapa plano con caminos y poblaciones",
+  "Schattierungen zeigen Hügel und Täler": "Las sombras muestran colinas y valles",
+  "Gelände in 3D drehen und neigen": "Gira e inclina el terreno en 3D",
+  "Berge höher darstellen. Der Blickwinkel bleibt gleich.": "Resalta las alturas sin cambiar el ángulo de visión.",
+  "Links schaust du von oben, rechts schräg über das Gelände.": "Desliza a la izquierda para ver desde arriba y a la derecha para una vista oblicua.",
+  "Für Hilfe eine Kartentaste gedrückt halten. In 3D den Regler für die Neigung ziehen oder mit zwei Fingern drehen und neigen": "Mantén pulsado un botón del mapa para ver la ayuda. En 3D, usa el control de inclinación o gira e inclina el mapa con dos dedos",
   "In 3D mit zwei Fingern drehen oder neigen. Am PC mit gedrückter Umschalttaste ziehen": "En 3D, gira o inclina el mapa con dos dedos. En el ordenador, arrastra con Mayús pulsada",
   "Relief": "Relieve",
   "Höhenlinien alle 5 m": "Curvas de nivel cada 5 m",

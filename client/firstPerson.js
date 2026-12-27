@@ -158,7 +158,7 @@ export function firstPerson(texture) {
   rim.position.set(1, 3, -3)
   // Keep the light attached when idle to avoid recompiling the material on the first cast.
   scene.add(kit.root, bow.group, magic.group, magic.light, sky, key, rim)
-  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0, task, sneak = 0, jump = 0) {
+  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0, task, sneak = 0, jump = 0, stroke = step) {
     const mode = look.weapon
     const bracerTier = look.accessories?.match(/(?:^|,)bracers([0-4]?)(?:,|$)/)?.[1]
     kit.change({
@@ -197,8 +197,8 @@ export function firstPerson(texture) {
     const { active = 0, load = 0, hit = 0, through = 0, slot = -1 } = phase || {}
     const spell = phase?.weapon === 'spell' || phase?.weapon === 'magic'
     const swim = water * (1 - active)
-    const breath = 0.0039 * sin(t * 2.41) + 0.009 * walk * sin(2 * step)
-    const sway = 0.013 * walk * cos(step)
+    const breath = 0.0039 * sin(t * 2.41) + 0.009 * walk * (sin(2 * step) * (1 - swim) + sin(2 * stroke) * swim)
+    const sway = 0.013 * walk * (cos(step) * (1 - swim) + cos(stroke) * swim)
     const low = Math.max(0, 1.09 / aspect - 1) * 0.172
     let openLeft = fists || kit.shield || archery ? 0 : 0.42,
       openRight = archery ? 0.55 : 0
@@ -359,8 +359,8 @@ export function firstPerson(texture) {
     }
     if (swim > 0)
       for (const h of [l, r]) {
-        h.position.y += swim * (0.053 * cos(step) + 0.032)
-        h.position.x += swim * 0.124 * sin(step)
+        h.position.y += swim * (0.053 * cos(stroke) + 0.032)
+        h.position.x += swim * 0.124 * sin(stroke)
         h.rotation.x += swim * 0.86
       }
     if (look.seat !== undefined) {
