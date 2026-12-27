@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Medien und Presse · 1.3.69
 
-Lokal geprüft am 27. Dezember 2026 mit 1.498 bestandenen Tests und Chromium in drei Breiten. Der letzte bestätigte Live-Stand ist 1.3.68.
+Am **27. Dezember 2026** ging **1.3.69** aus [be4d7a4](https://github.com/lweberru/eichenwacht/commit/be4d7a4) live. 1.498 Tests bestanden, Chromium in drei Breiten geprüft. Die 1.019 ausgelieferten Dateien stimmen mit dem Commit überein. Beide Weltsicherungen waren lesbar. Alle Konten und Figuren blieben erhalten, mit spieltypischen Inventaränderungen bei einer Figur. Beide Seitensprachen, alle 16 Mediendateien und die Spielverbindung wurden live geprüft. Der Folgeplan enthielt bereits parallel entwickelte Kampfänderungen und wurde nicht angewendet.
 
 Die Homepage und die serverseitig gerenderte Presseseite verwenden gemeinsam `client/filmCatalog.js`. Die drei Querformat-Aufnahmen aus der Testwelt stehen unter `/medien#spielvideos`. Weitere Clips sind aufklappbar. Neue Filme mit Titelbild und Spieldauer ergänzen und das ZIP sowie den Nutzungshinweis prüfen.
 

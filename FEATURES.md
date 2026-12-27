@@ -2,7 +2,7 @@
 
 **Version 1.3.69 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Medien und Presse · 1.3.69
+## Medien und Presse · 1.3.69 live
 
 - [x] Alle 1.498 Tests mit unverändertem Stand bestanden, einschließlich Neustart und Downloads in beiden Sprachfassungen.
 - [x] Drei Spielszenen, fünf weitere Filme zum Aufklappen, acht MP4- und acht Titelbild-Downloads. Der gemeinsame Katalog enthält Anzeigezeiten, Sprache und Bildformat.
