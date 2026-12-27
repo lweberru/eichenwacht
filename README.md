@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.66** · 180° Angriffswinkel, animierte Seitenschritte und Rückwärtsgang für Menschen und KI sowie ein abschaltbarer automatischer Standardangriff.
+
 **Neu in 1.3.65** · [Fortschritt in allen 47 Fertigkeiten](docs/FERTIGKEITEN.md) mit Übungspunkten und dauerhaft sicheren Rängen. Im Buch kannst du H von „Heim & Tiere“ auf „Heilung“ übertragen und später wieder freigeben. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) findest du [22 neu arrangierte Wirtshauslieder](docs/AUDIO.md) auf Deutsch und Englisch.
 
 **Neu in 1.3.64** · [Kampfvorrat und Alchemie](docs/KAMPFVORRAT.md) · Öffne **C → Kampfvorrat auffüllen** und wähle Schule und Dauer. Aus deinem bisherigen Verbrauch schätzt das Spiel die Mengen für 10, 20 oder 30 Minuten. Ohne Verlauf gibt es ein Startrezept. Passe einzelne Mengen an oder wähle eine Ersatzpflanze. Prüfe fehlende Zutaten und starte bei Bedarf nur die mögliche Teilmenge.
@@ -328,6 +330,10 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 | Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Zielwahl einer Jagdkunst. |
 
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
+
+Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wische rechts über die Spielfläche. Vorwärts läufst du mit vollem Tempo, seitwärts mit 85 % und rückwärts mit 70 %. Sprinten geht nur vorwärts. Du kannst direkt vor dir und bis genau zur Seite angreifen. Ein grauer Zielring warnt dich, wenn ein Gegner hinter dir oder die Sicht versperrt ist. Ohne Ziel vor dir entsteht die Feuerwand in Blickrichtung. Wirbel, Supernova und bestehende Felder wirken weiterhin rundum.
+
+Der automatische Standardangriff beginnt erst im Kampf. Er nutzt die aktive Waffe, bevorzugt dein erreichbares Ziel und kostet wie gewohnt Mana oder Ausdauer. Beim Sprinten und in Tarnung pausiert er. Er eröffnet kein PvP in der offenen Welt. Während der Angriffspause kannst du die nächste Fähigkeit vormerken. Unter Einstellungen → Spiel & Figur kannst du die Automatik auf diesem Gerät ausschalten.
 
 **Steuerkreis anpassen.** Öffne auf dem Touchscreen das Zahnrad und tippe auf **Steuerkreis verschieben**. Ziehe den Kreis mit dem Finger an die gewünschte Stelle und bestätige mit **Fertig**. **Standard → Fertig** stellt die ursprüngliche Position wieder her. Dein Browser merkt sich Hoch- und Querformat getrennt.
 

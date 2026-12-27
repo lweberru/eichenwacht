@@ -206,6 +206,7 @@ test('A farmer survives a heavy first hit and can arrest the attacker', () => {
 
 test('A staff shot hits the selected pig only on impact. Leaving the farm ends the chase', () => {
   const { g, s, p, pig, farmer } = visitors()
+  g.now += 720000 - g.now % 1440000
   p.weapon = 'magic'
   action(g, s, pig, 1)
   assert.equal(pig.hp, pig.max)

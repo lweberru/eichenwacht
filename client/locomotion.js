@@ -143,15 +143,21 @@ function walkingFoot(angle, travel) {
 const thighLength = Math.hypot(0.551, 0.032)
 const kneeOffset = Math.atan2(0.032, 0.551)
 const shinLength = 0.48
-export function plantFoot(thigh, knee, boot, angle, travel, blend, strolling) {
+export function plantFoot(thigh, knee, boot, angle, travel, blend, strolling, along = 1, across = 0) {
   const foot = strolling && walkingFoot(angle, travel)
   const s = Math.sin(angle),
     swing = 1 - Math.cos(angle)
-  const forward = foot ? foot.z : -travel * s * (1 + 0.17 * s * s)
+  const step = foot ? foot.z : -travel * s * (1 + 0.17 * s * s)
+  const forward = step * along
+  const side = step * across * 0.43
   const pitch = foot ? foot.pitch : 0.115 * swing * swing + 0.22 * s * s * s
   const lift = foot ? foot.lift : 0.034 * swing ** 3 + 0.058 * s ** 6 + 0.065 * Math.max(0, s) ** 2 * swing
   // Round the reach limit to avoid snapping through a straight knee.
-  const down = 1.16 - 0.134 + hipDrop(s) - lift
+  const vertical = 1.16 - 0.134 + hipDrop(s) - lift
+  const roll = Math.atan2(side, vertical) * blend
+  thigh.rotation.z += roll
+  boot.rotation.z = -roll
+  const down = Math.hypot(vertical, side)
   const limit = Math.sqrt((thighLength + shinLength - 0.005) ** 2 - forward ** 2)
   const gap = down - limit
   const height = down - (gap + Math.sqrt(gap * gap + 0.0002)) * 0.5
@@ -168,7 +174,7 @@ export function plantFoot(thigh, knee, boot, angle, travel, blend, strolling) {
     kneeOffset
   thigh.rotation.x += (hip - thigh.rotation.x) * blend
   knee.rotation.x += (bend - kneeOffset - knee.rotation.x) * blend
-  boot.rotation.x = (pitch - hip - bend + kneeOffset) * blend
+  boot.rotation.x = (pitch * along - hip - bend + kneeOffset) * blend
 }
 export const hipDrop = (s) => -0.032 - 0.065 * s * s
 
@@ -196,21 +202,24 @@ export function rigLeg(hip, knee, ankle) {
   const lower = Math.atan2(knee.z - ankle.z, knee.y - ankle.y)
   const standing = hip.y - ankle.y
   const forward = ankle.z - hip.z
-  return (angle, distance, run, pelvis, strolling) => {
+  return (angle, distance, run, pelvis, strolling, along = 1, across = 0) => {
     const foot = strolling && walkingFoot(angle, distance)
     const s = Math.sin(angle), c = Math.cos(angle)
     const swing = ease((0.31 - c) / 1.31)
     const push = ease((s - 0.42) / 0.58)
     const roll = foot ? foot.pitch : (0.32 + 0.23 * run) * push + (0.34 + 0.22 * run) * swing
     const lift = foot ? foot.lift : (0.19 + 0.2 * run) * swing + (0.1 + 0.06 * run) * push
-    const dz = forward + (foot ? foot.z : -distance * s * (1 + 0.08 * s * s))
-    const down = standing + pelvis - lift
+    const step = foot ? foot.z : -distance * s * (1 + 0.08 * s * s)
+    const dz = forward + step * along
+    const side = step * across * 0.43
+    const vertical = standing + pelvis - lift
+    const down = Math.hypot(vertical, side)
     const limit = Math.sqrt((a + b - 0.006) ** 2 - dz * dz)
     const gap = down - limit
     const dy = down - 0.5 * (gap + Math.sqrt(gap * gap + 0.0003))
     const bend = Math.acos(clamp((dy * dy + dz * dz - a * a - b * b) / (2 * a * b), -1, 1))
     const thigh = Math.atan2(-dz, dy) - Math.atan2(b * Math.sin(bend), a + b * Math.cos(bend)) - upper
     const calf = bend - lower + upper
-    return { thigh, calf, foot: roll - thigh - calf }
+    return { thigh, calf, foot: roll * along - thigh - calf, lateral: Math.atan2(side, vertical) }
   }
 }

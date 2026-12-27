@@ -12,6 +12,8 @@ import { shortcut } from '../client/shortcuts.js'
 function encounter(mode = 'blade', db = { spawns: [] }) {
   const g = new Game(db),
     messages = []
+  // Keep the 33 m range trials in daylight, independent of the host clock.
+  g.now += 720000 - g.now % 1440000
   g.attackRoll = () => 0
   if (!g.db.players.Held) g.create('Held', 'Elin')
   const s = g.login('Held', (m) => messages.push(m)),

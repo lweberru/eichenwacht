@@ -90,6 +90,6 @@ export function fallBack(g,r,party,m) {
   r.withdrawAt = g.now + 6000
   r.task = 'Kampf · Geht hinter der Front in Deckung'
   r.path = null
-  g.handle(s,{op:'move',dx:x-p.x,dz:z-p.z,x,z,stop:0.45})
+  g.handle(s,{op:'move',facing:Math.atan2(m.x-p.x,m.z-p.z),dx:x-p.x,dz:z-p.z,x,z,stop:0.45})
   return true
 }

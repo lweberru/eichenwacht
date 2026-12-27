@@ -3359,8 +3359,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
       if (!arm) {
         const boot = boots[i / 2]
-        boot.rotation.x = 0
-        if (gait) plantFoot(parts[i], knees[i / 2], boot, phase + (side < 0 ? PI : 0), travel, gait, root.strolling)
+        boot.rotation.x = boot.rotation.z = 0
+        if (gait) plantFoot(parts[i], knees[i / 2], boot, phase + (side < 0 ? PI : 0), travel, gait, root.strolling, root.along, root.across)
       }
       if (vehicle) {
         parts[i].rotation.x = arm ? -0.49 : -1.43
@@ -3429,6 +3429,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     pose(root.motion, t, water)
     // Add the gait to the combat pose without accumulating rotation.
+    torso.rotation.y += root.aimTwist || 0
     torso.rotation.y -= (0.144 + 0.14 * footRun) * k * (1 - water)
     torso.rotation.z -= 0.034 * sway
     torso.rotation.x += (0.069 * effort + 0.14 * footRun) * (rider ? 0 : 1 - water) + rideRun * 0.14

@@ -1,3 +1,4 @@
+import { autoAttack, setAutoAttack } from './autoAttack.js'
 import { practiceInfo } from './practiceGuide.js'
 import { recoveryLeft, warmup } from './recovery.js'
 import { bandDialogue, bandIntent } from './band.js'
@@ -1300,6 +1301,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send(b.dataset.house ? { op, item, house: b.dataset.house } : { op, item })
   })
   main.onchange = (e) => {
+    if (e.target.id === 'auto-attack') return setAutoAttack(e.target.checked)
     if (e.target.id === 'step-toggle') {
       sound.enableSteps(e.target.checked)
       $('[data-volume="steps"]').value = Math.round(sound.stepLevel * 100)
@@ -2225,6 +2227,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '</div>'
       if (settingsTab === 'game') {
         html += languagePicker(true) +
+          '<label class="row"><input id="auto-attack" type="checkbox"' + (autoAttack ? ' checked' : '') +
+          '><span>Automatischer Standardangriff im Kampf</span></label>' +
           '<div class="compact-head"><strong>Eichenwacht</strong> · ' +
           state.online +
           ' online</div><div class="row"><input id="rename" maxlength="18" value="' +

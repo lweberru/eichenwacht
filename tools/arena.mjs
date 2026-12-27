@@ -1,5 +1,6 @@
 // Isolated combat trials. Only the starting loadouts and positions are fixtures.
 // All movement, attacks, resource consumption and deaths go through Game.
+import { inFront } from '../client/facing.js'
 import { Game } from '../server/game.js'
 import { maxima, weapons } from '../client/progression.js'
 import { slots, gear, prepare } from '../client/equipment.js'
@@ -83,6 +84,7 @@ export function player(g, spec, seat, point, seed, pots) {
 
 export function move(g, bot, enemy, avoidance, retreat, phase, center) {
   const { s, p, random, dodge } = bot
+  const facing = Math.atan2(enemy.x - p.x, enemy.z - p.z)
   let wait = false
   for (const z of g.hazards.zones) {
     if (!dodge.has(z)) dodge.set(z, random() < avoidance ? g.now + 250 + random() * 500 : Infinity)
@@ -96,14 +98,16 @@ export function move(g, bot, enemy, avoidance, retreat, phase, center) {
       dz = p.z - z.z
     return g.handle(s, { op: 'move', dx, dz: dx || dz ? dz : 1, run: true })
   }
-  if (wait) return g.handle(s, { op: 'move', dx: 0, dz: 0 })
+  if (wait) return g.handle(s, { op: 'move', facing, dx: 0, dz: 0 })
   const style = weapons[p.weapon].group
   if (retreat && style === 'ranged' && dist(p, enemy) < 8) {
     // Shuttle across the clearing instead of retreating indefinitely.
     bot.direction ??= Math.sign(p.x - enemy.x)
     if (p.x <= 128) bot.direction = 1
     if (p.x >= 146) bot.direction = -1
-    return g.handle(s, { op: 'move', dx: bot.direction, dz: 0, run: p.sp > 25 })
+    // Turn away to sprint while reloading, then face the opponent to shoot.
+    const flee = s.next > g.now && p.sp > 25
+    return g.handle(s, { op: 'move', facing: flee ? undefined : facing, dx: bot.direction, dz: 0, run: p.sp > 25 })
   }
   const stop = style === 'melee' ? 1.8 : bot.role === 'healer' ? 7 : 10
   // Alternate a short sidestep and a firing pause. Stay on the clearing,
@@ -111,11 +115,12 @@ export function move(g, bot, enemy, avoidance, retreat, phase, center) {
   if (phase !== undefined && style !== 'melee' && dist(p, enemy) <= stop + 4) {
     const direction = phase < 1200 ? 1 : phase >= 2400 && phase < 3600 ? -1 : 0
     const dz = Math.abs(p.z - center + direction) > 7 ? Math.sign(center - p.z) : direction
-    return g.handle(s, { op: 'move', dx: 0, dz })
+    return g.handle(s, { op: 'move', facing, dx: 0, dz })
   }
   const close = dist(p, enemy) > stop + 0.2
   g.handle(s, {
     op: 'move',
+    facing,
     dx: close ? enemy.x - p.x : 0,
     dz: close ? enemy.z - p.z : 0,
     x: enemy.x,
@@ -279,7 +284,7 @@ function simulate(options, seed, mirror) {
     for (const [i, bot] of bots.entries()) {
       const enemy = mob || team[1 - i]
       if (enemy.hp <= 0 || bot.p.death) continue
-      if (elapsed % 150 === 0)
+      if (elapsed % 150 === 0 || (options.retreat && g.now >= bot.s.next && elapsed >= bot.next))
         move(
           g,
           bot,
@@ -290,9 +295,12 @@ function simulate(options, seed, mirror) {
           origin.z,
         )
       if (elapsed < bot.next || g.now < bot.s.next) continue
+      if (options.retreat && !inFront(bot.p, enemy)) continue
       const msg = action(g, bot, enemy, team, options)
       if (!msg) continue
       g.handle(bot.s, msg)
+      if (options.retreat && bot.s.next > g.now && bot.role === 'archery')
+        move(g, bot, enemy, avoidance, true, undefined, origin.z)
       // Rejected inputs only receive the server's 110 ms input lock.
       if (bot.s.next > g.now + 110) {
         const key =

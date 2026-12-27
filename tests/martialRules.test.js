@@ -263,6 +263,7 @@ test('T01 · Ein Sieg vergibt auch bei Doppel-Eingabe, Serie oder Flächenschade
 test('Freier Schuss behält die Richtung und erfasst beim Auslösen keinen nachträglichen Gegner', () => {
   const { g, p, s, m, tick, resolve } = fixture('F10')
   s.next = g.now + 100
+  p.a = Math.PI
   g.handle(s, { op: 'art', art: 'F10', heading: Math.PI })
   assert.equal(s.pendingCast.message.empty, true)
   m.z = 55

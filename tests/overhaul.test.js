@@ -224,6 +224,7 @@ test('World Bosses can be fought solo or by a sole surviving teammate while resp
   Object.assign(p, { x: 86, z: -15 })
   assert.ok(!p.team)
   assert.equal(g.hunts.canHit(p, boss), true)
+  p.a = -Math.PI / 2
   g.handle(a, { op: 'act', key: 1, id: boss.id })
   finishFlights(g)
   assert.ok(boss.hp < 16500)

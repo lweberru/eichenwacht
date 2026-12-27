@@ -1,8 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.65 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.66 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65 live
+## Kampfrichtung und automatischer Standardangriff · 1.3.66
+
+- [x] Die vordere Hälfte einschließlich beider Seiten ist für gerichtete Angriffe offen. Die Auswahl bleibt beim Wegdrehen erhalten. Der Ring wird grau. Angriffe ins Leere, Rundumschläge, Hilfe und bereits liegende Felder bleiben möglich.
+- [x] Im Kampf dreht die Kamera die Figur. Rückwärts 70 %, seitwärts 85 %, vorwärts 100 % mit Sprintoption. Die Beine beider Figurenmodelle folgen der Bewegung, der Oberkörper dem Angriff. KI-Schützen können zurückweichen und die Front im Blick behalten.
+- [x] Standardangriff im Kampf mit regulären Kosten, Sichtprüfung und Waffenpause. Manuelle Fähigkeiten lassen sich vormerken. Unter **Einstellungen → Spiel & Figur** pro Browser abschaltbar.
+- [ ] Praxistest auf dem iPad mit gleichzeitigem Drehen, Zurückweichen und Zaubern.
+
+## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65
 
 - [x] [Alle 47 Fertigkeiten samt Zeitvergleich](docs/FERTIGKEITEN.md). Gewichtete Punkte mit Restfortschritt, Vorschau unter K und Schutz vor mehrfacher Gutschrift. Die acht Waffen behalten bis 50 das bisherige Tempo. Die vier Grundwerte, Runen und Bossboni behalten ihre Regeln.
 - [x] Dauerhafte Ränge. Wiedereinüben ab 40 aktiven Stunden ohne Einsatz. Bei einer Niederlage bleibt die Wahl zwischen Bergen und Zurücklassen. Neue und bestehende Figuren erhalten fünf aktive Stunden Schutz. Verbindungsabbruch und Neustart verlängern keine Lernabzüge.

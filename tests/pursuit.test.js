@@ -107,9 +107,10 @@ test('Normal staff, bow and crossbow shots from maximum range draw a level four 
     assert.equal(p.weapon, weapon)
     g.now += 2000
     g.attackRoll = () => 0
+    g.now += 720000 - g.now % 1440000
     p.x = wolf.x + range
     for (let i = 0; i < 160 && !p.lastHit && wolf.hp > 0; i++) {
-      if (i % 20 === 0) move(false)
+      if (i % 20 === 0) g.handle(s, { op: 'move', dx: 1, dz: 0, facing: -Math.PI / 2 })
       if (i % 4 === 0) g.handle(s, { op: 'act', key: 1, id: wolf.id })
       tick()
     }

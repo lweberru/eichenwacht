@@ -11,7 +11,7 @@ import { regroup, tavernBreak, followToInn } from './agentDaily.js'
 import { quarry, outlaw, protectFriend } from './agentOutlaws.js'
 import { motivation } from './personality.js'
 import { runeQuarry, visitSmith } from './agentRunes.js'
-import { evade, skirt } from './agentEvasion.js'
+import { combatStep, evade, skirt } from './agentEvasion.js'
 import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
   dist,
@@ -263,6 +263,8 @@ export function decide(controller, r, a) {
   }
   function fight(m) {
     const d = dist(p, m)
+    // Face the chosen threat before taking aim. Navigation still turns away to flee.
+    if (d > 0 && !p.boat) p.a = Math.atan2(m.x - p.x, m.z - p.z)
     r.onMission = true
     const name = g.online.has(m.id) ? 'Spieler' : m.name || m.title || species[m.type]?.name || 'Wache'
     r.task = (d > 24 ? 'Unterwegs · ' : 'Kampf · ') + name
@@ -294,6 +296,9 @@ export function decide(controller, r, a) {
     )
       send('cast', { spell: 'fire', id: m.id })
     else act(1, m, Math.random() < 0.28 ? maneuver(p, now) : undefined)
+    // Use recovery time to make space. Never step blindly into a field or through a wall.
+    if (s.next > now && !r.hazards?.length && d < 6 && d > 0 && range > 7 && !p.mount && !p.boat &&
+        !p.room && !(r.stepAt > now)) combatStep(g, r, m)
   }
   if (threat) {
     r.reason = threat === r.rival?.player ? 'Überfall' :

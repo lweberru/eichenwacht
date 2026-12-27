@@ -392,6 +392,7 @@ test('Sonnenhof: a bow hit between six and twelve metres provokes pursuit and me
     p.bag.bow = 1
     p.equipment.ranged = 'bow'
     p.weapon = 'archery'
+    p.a = Math.atan2(m.x - p.x, m.z - p.z)
     g.handle(s, { op: 'act', key: 1, id: m.id })
     finishFlights(g)
     assert.ok(m.hp < m.max)

@@ -289,6 +289,7 @@ test('F03 requires a real tree, spends ammunition and uses the existing wildfire
   const tree = localObjects(p, 18).find(o => o.type === 'tree' && Math.hypot(o.x - p.x, o.z - p.z) < 18)
   assert.ok(tree)
   const before = p.karma
+  p.a = Math.atan2(tree.x - p.x, tree.z - p.z)
   shoot({ x: tree.x, z: tree.z })
   tick(550)
   assert.equal(p.bag.arrow, 40)

@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kampfrichtung und automatischer Standardangriff · 1.3.66
+
+`client/facing.js` teilt Winkel und Bewegung zwischen Vorhersage und Server. Die Richtung kommt mit der Bewegung, Ziel-IDs drehen den Körper nicht. `server/game.js` prüft die Auswahl und ruft im Kampf bei aktiver Steuerung den normalen Waffenangriff auf. Die Freigabe erlischt nach 950 ms ohne Eingabeaktualisierung. Die letzte während der automatischen Waffenpause vorgemerkte Fähigkeit wird erneut geprüft. Die Einstellung gilt lokal. KI-Figuren wählen ihre Angriffe weiterhin taktisch in `server/decisions.js` und weichen mit `server/agentEvasion.js` zurück. Die Animation in `client/locomotion.js` nutzt die tatsächliche Bewegung ohne zusätzliche Netzwerkdaten für die Beine. Tests in `tests/facing.test.js`, Bewegungsmodell der Vergleichskämpfe in `tools/arena.mjs`.
+
 ## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65
 
 [Messung und Regeln](FERTIGKEITEN.md) · Gewichte in `client/progression.js`, Vorschau in `client/practiceGuide.js`, Auslöser in `server/practice.js` und bei den Aktionen. `p.practice` erlaubt Bruchteile. Alte Ränge und Teilpunkte bleiben erhalten. `client/recovery.js` rechnet mit verbundener Spielzeit. Frühere Spielstände haben keinen solchen Gesamtzähler und bekommen beim ersten Start fünf Stunden Schutz. Für alte noch offene Todesentscheidungen gilt die neue Berechnung. Die vollständige Langzeitprobe mit realen Figuren steht aus.

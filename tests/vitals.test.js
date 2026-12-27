@@ -193,6 +193,7 @@ test('Direct spells, drain and field pulses use intelligence and active elixir w
   Object.assign(p, { x: 0, z: -28, hp: 30 })
   const m = { x: 0, z: -32, id: 'wolf', type: 'wolf', max: 1000, hp: 1000, base: { x: 0, z: -32 } }
   g.mobs = [m]
+  p.a = Math.PI
   const fireHit = spellDamage(p, spells.fire, g.now)
   act({ op: 'cast', spell: 'fire', id: m.id })
   assert.equal(m.hp, 1000 - fireHit)
@@ -624,6 +625,8 @@ test('Staff quality boosts direct spells and areas favour the spell book without
 test('Only a confirmed PvP impact restores mana, with separate damage for nearby creatures and a per-target cap', () => {
   const { g, p, s } = realm()
   mage(p)
+  // Test spell damage at noon. Night without a torch can cut visibility to 13 m.
+  g.now += 720000 - g.now % 1440000
   Object.assign(p, { x: 138, z: -306 })
   p.bag.wand4 = 1
   p.equipment.magic = 'wand4'
@@ -698,6 +701,8 @@ test('Mobile trials follow both sides through real movement and keep the origina
 test('PvP differentiates direct spells and limits distance falloff without reducing monster damage', () => {
   const { g, p, act } = realm()
   mage(p)
+  // Test spell damage at noon. Night without a torch can cut visibility to 13 m.
+  g.now += 720000 - g.now % 1440000
   Object.assign(p, { x: 138, z: -306 })
   p.bag.wand4 = 1
   p.equipment.magic = 'wand4'

@@ -357,6 +357,7 @@ test('Every weapon school has three server-validated attacks with costs, shared 
       const wolf = { type: 'wolf', x: 0, z: -26, hp: 500, max: 500, id: 'victim', seconds: 10 }
       const extra = { ...wolf, id: 'extra', x: 0.3 }
       g.mobs.push(wolf, extra)
+      p.a = Math.PI
       const hit = () => a.op('act', { key: 1, id: wolf.id, special })
       if (thresholds[special]) {
         p.skills[weapon] = thresholds[special] - 1
@@ -514,6 +515,7 @@ test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team
   )
   assert.ok(c.messages.some((m) => m.worldMessage?.phase === 'start' && m.worldMessage.kind === 'boss'))
   position(a.p, boss, 1)
+  a.p.a = Math.PI
   const hit = () => a.op('act', { key: 1, id: boss.id })
   a.s.away = true
   hit()
@@ -649,6 +651,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     for (const k in spells[key]?.cost) p.bag[k] = 30
     const wolf = { type: 'wolf', id: 'front', x: 0, z: -26, hp: 500, max: 500 }
     const other = { ...wolf, id: 'rear', z: -24.5 }
+    p.a = Math.PI
     g.mobs.push(wolf, other)
     const perform = () =>
       key === 'mace'

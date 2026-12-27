@@ -387,6 +387,7 @@ test('Staff spell, mana, cost of a paid combat art and actual regeneration on a 
   g.statusRoll = () => 1
   g.projectiles.launch = (caster, fx, target, motion, apply) => apply(target)
   const cost = spellMana(spells.fire, activeEnchants(p))
+  p.a = Math.PI
   send({ op: 'cast', spell: 'fire', id: m.id })
   assert.equal(p.mp, 100 - cost)
   assert.ok(m.hp < 2000 && p.hp > 55)

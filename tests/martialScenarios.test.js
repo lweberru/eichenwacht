@@ -49,6 +49,7 @@ function duel(gap = 10) {
   const p = blade.p, q = mage.p
   q.book.push('ice', 'ward', 'vortex')
   Object.assign(q.bag, { shard: 5, frostSalt: 5, stormSalt: 3, dew: 5, herb: 5 })
+  q.a = Math.PI
   const use = id => g.handle(blade, { op: 'art', art: id, id: q.id })
   const cast = spell => g.handle(mage, { op: 'cast', spell, id: spell === 'ward' ? q.id : p.id })
   assert.ok(g.canPvP(p, q))
@@ -141,6 +142,7 @@ test('T03 · Gegen drei Orks und ihren Häuptling kontrolliert zurückziehen und
   const [chief] = pack
   const initial = { ...p.bag }
   function use(id, target) {
+    if (target) p.a = Math.atan2(target.x - p.x, target.z - p.z)
     const a = arts[id]
     ready(s)
     const data = a.target === 'ground' ? { point: { x: target.x, z: target.z } } : { id: target?.id }

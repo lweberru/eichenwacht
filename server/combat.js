@@ -1,3 +1,4 @@
+import { inFront, shotHeading } from '../client/facing.js'
 import { activeStone } from '../client/gear.js'
 import { attackFactor, boostDuration, hinder } from './runeCombat.js'
 import {
@@ -61,7 +62,6 @@ export const duelRange = (p, target) => 1 - 0.09 * Math.min(1, Math.max(0, (dist
 // Free shots only carry a direction. The server owns reach, the impact and damage.
 export function freePoint(p, heading, range) {
   const a = Number.isFinite(heading) ? Math.atan2(Math.sin(heading), Math.cos(heading)) : p.a || 0
-  p.a = a
   for (let d = range; d > 0; d -= 0.25) {
     const point = { x: p.x + d * Math.sin(a), z: p.z + d * Math.cos(a) }
     if (sight(p, point)) return point
@@ -69,8 +69,7 @@ export function freePoint(p, heading, range) {
   return { x: p.x, z: p.z }
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
-  p.a = Math.atan2(target.x - p.x, target.z - p.z)
-  if (target.name && p.automated) g.incoming(p, target)
+  if (target.name) g.incoming(p, target)
   if (target.name && g.war?.dodge(target, fx !== 'swing', true)) return false
   if (fx !== 'swing' && p.smokeUntil > g.now) bonus -= 40
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
@@ -118,6 +117,7 @@ function areaTargets(g, p, t, range, main, heading) {
         return false
       if (a.shape === 'circle') return true
       if (a.shape === 'burst') return dist(main, m) <= a.radius && sight(main, m)
+      if (!inFront(p, m)) return false
       const x = m.x - p.x,
         z = m.z - p.z,
         along = x * s + z * c
@@ -146,8 +146,9 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   if (t && !ready(g, p, key)) return
   const range = techniqueRange(mode, t)
   const radial = t?.area?.shape === 'circle'
+  if (!radial) msg = { ...msg, id: g.attackId(p, msg.id, range), heading: shotHeading(p, msg.heading) }
   let target = (!t && practiceTarget(g, p, msg.id, range)) ||
-    g.enemy(p, msg.id, range, radial ? undefined : msg.heading)
+    g.enemy(p, msg.id, range, radial ? undefined : msg.heading, undefined, radial)
   if (!target && msg.id) return fail('Kein gültiges Ziel in Reichweite · ' + range + ' m')
   if (target && !g.hunts.canHit(p, target, true)) return
   const others = areaTargets(g, p, t, range, target, msg.heading)
@@ -219,7 +220,6 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
       if (moved > 0) {
         p.x += Math.sin(a) * moved
         p.z += Math.cos(a) * moved
-        p.a = a
       }
     }
   }

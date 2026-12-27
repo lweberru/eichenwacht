@@ -654,7 +654,7 @@ export function nearby(p, extra = [], r = 6) {
     )
     .concat(extra)
 }
-export function travelSpeed(p, inWater, run, now, grade = 0) {
+export function travelSpeed(p, inWater, run, now, grade = 0, stride = 1) {
   const air = leap(p, now)
   if (air) inWater = false
   const speed = inWater
@@ -678,7 +678,7 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
   const boost = wind + (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
     + (p.falconUntil > now ? 0.15 : 0)
   const slow = p.caltropsUntil > now || p.volleyUntil > now ? 0.5 : 1
-  return pace * Math.min(movement, slow) * (1 + Math.min(duel ? 0.25 : 0.5, boost))
+  return pace * Math.min(movement, slow, stride) * (1 + Math.min(duel ? 0.25 : 0.5, boost))
 }
 // Construction, spawns and land creatures still require dry ground.
 // canSwim accepts false (land only), true (land & water) or 'water' (aquatic creatures).

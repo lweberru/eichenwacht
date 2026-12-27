@@ -315,7 +315,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const art = currentArt(current, id, focus)
     const reason = artStatus(p, id, now, art).reason
     const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
-    const problem = reason || (own && arts[own.id].name) || (current.cool > castBufferMs && timer(current.cool))
+    const problem = reason || (own && arts[own.id].name) || (!current.autoRecovery && current.cool > castBufferMs && timer(current.cool))
     if (problem) return notice(art.name + ' · ' + problem, 'bad')
     remembered[art.group] = id
     cancelAim()
@@ -487,7 +487,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     else if (learned && cooldown) reason = timer(cooldown * 1000)
     else if (learned && p.sp < art.sp) reason = 'Ausdauer ' + Math.floor(p.sp) + '/' + art.sp
     else if (learned && ally?.error) reason = ally.error
-    else if (learned && state.cool > castBufferMs) reason = timer(state.cool)
+    else if (learned && !state.autoRecovery && state.cool > castBufferMs) reason = timer(state.cool)
     tree.hidden = selected !== 'F03' || !learned
     tree.disabled = use.disabled = !!reason
     if (use.dataset.art !== selected) use.dataset.art = selected

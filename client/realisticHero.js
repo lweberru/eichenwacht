@@ -1052,7 +1052,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (!grip || weight <= 0) return
     parentRotation.identity()
     for (let node = grip.parent; node !== bodyWrap; node = node.parent) parentRotation.premultiply(node.quaternion)
-    aimRotation.setFromEuler(aimAngles.set(pitch, yaw, roll))
+    aimRotation.setFromEuler(aimAngles.set(pitch, yaw + (root.aimTwist || 0), roll))
     grip.quaternion.slerp(parentRotation.invert().multiply(aimRotation), weight)
   }
 
@@ -1328,24 +1328,25 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
             : 0
     const taskPitch = (task?.pitch || 0) * taskW * 0.55
     const taskYaw = (task?.yaw || 0) * taskW
+    const aimTurn = root.aimTwist || 0
     const lean = rider ? effort * 0.08 + rideRun * 0.2 + Math.min(1, jump / 0.5) * 0.26 + reach * 0.43 : 0
     poseWorld('pelvis', squat * 0.28, rider ? 0 : k * (root.strolling ? 0.008 : 0.07) * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
     poseWorld(
       'spine_01',
       breath + (root.preparing === 'N03' ? 0.38 : 0) + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
-      -k * (rider ? 0.014 : 0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
+      -k * (rider ? 0.014 : 0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35 + aimTurn * 0.3,
       0,
     )
     poseWorld(
       'spine_02',
       breath + footRun * 0.05 + workPitch * 0.35 + taskPitch * 0.35,
-      -k * (rider ? 0.01 : 0.05) + twist * 0.56 + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
+      -k * (rider ? 0.01 : 0.05) + twist * 0.56 + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25 + aimTurn * 0.35,
       0,
     )
     poseWorld(
       'spine_03',
       breath + workPitch * 0.25 + taskPitch * 0.2,
-      twist * 0.44 + bowYaw * 0.34 + workYaw * 0.15,
+      twist * 0.44 + bowYaw * 0.34 + workYaw * 0.15 + aimTurn * 0.35,
       0,
     )
     poseWorld(
@@ -1358,7 +1359,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (grip) grip.rotation.set(restPitch, 0, 0)
 
     // Arms: Archery straight along +Z, distinct one-handed Woodcutting / Mining / Flower-Picking / Fishing, Shield guard, Swim, Walk/Run!
-    const swing = sin(phase - 0.12) * groundStride * (rider ? 0.12 : 1)
+    const swing = sin(phase - 0.12) * (root.along ?? 1) * groundStride * (rider ? 0.12 : 1)
     const armAmp = root.strolling ? 0.21 : 0.36 + 0.25 * footRun
     const slash = !isBow && !isCrossbow && !work ? hit * 1.35 : 0
     if (water > 0.3) {
@@ -1583,11 +1584,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       const crouch = squat * (1 - groundStride) * (1 - airborne)
       for (let i = 0; i < 2; i++) {
         const side = i ? 'r' : 'l'
-        const leg = legs[i](phase + i * PI, travel, footRun, pelvisY, root.strolling)
+        const leg = legs[i](phase + i * PI, travel, footRun, pelvisY, root.strolling, root.along, root.across)
         poseWorld('thigh_' + side, leg.thigh * groundStride - crouch * 1.15 - airborne * (i ? 0.28 : 0.78),
-          0, crouch * (i ? 0.08 : -0.08))
+          0, leg.lateral * groundStride + crouch * (i ? 0.08 : -0.08))
         poseWorld('calf_' + side, leg.calf * groundStride + crouch * 1.55 + airborne * (i ? 0.52 : 1.1), 0, 0)
-        poseWorld('foot_' + side, leg.foot * groundStride + airborne * 0.18)
+        poseWorld('foot_' + side, leg.foot * groundStride + airborne * 0.18, 0, -leg.lateral * groundStride)
       }
     }
 

@@ -191,6 +191,7 @@ test('A severe failure can turn a peaceful fox against its handler briefly but l
   wait(5000)
   assert.equal(p.practice.tame, 20)
   assert.equal(fox.anger.owner, p.id)
+  p.a = Math.atan2(fox.x - p.x, fox.z - p.z)
   assert.equal(g.enemy(p, fox.id, 3), fox)
   assert.equal(g.enemy(b.p, fox.id, 3), undefined)
   assert.equal(g.snapshot(a).entities.find((m) => m.id === fox.id).hostile, true)

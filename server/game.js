@@ -51,7 +51,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -70,6 +70,7 @@ import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
+import { inFront, shotHeading, combatStride } from '../client/facing.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js'
 import { assign, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
@@ -804,21 +805,24 @@ export class Game {
   }
   // The right to reply belongs to these two live sessions, never to a colour or a guild.
   incoming(attacker, victim) {
-    if (this.arena || !attacker.automated || victim.automated) return
+    if (this.arena) return
     const from = this.online.get(attacker.id), to = this.online.get(victim.id)
     if (from?.p !== attacker || to?.p !== victim) return
+    if (!attacker.automated) from.opponent = { id: victim.id, session: new WeakRef(to), until: this.now + 12000 }
+    if (!victim.automated) to.opponent = { id: attacker.id, session: new WeakRef(from), until: this.now + 12000 }
+    if (!attacker.automated || victim.automated) return
     from.attacks ??= new WeakMap()
     to.underAttackUntil = this.now + 12000
     from.attacks.set(to, to.underAttackUntil)
   }
-  aggressor(p, range) {
+  aggressor(p, range, radial = false) {
     const s = this.online.get(p.id)
     if (this.arena || p.automated || !s?.underAttackUntil || s.underAttackUntil <= this.now) return
     let best, nearest = Infinity
     for (const other of this.online.values()) {
       if (!(other.attacks?.get(s) > this.now) || other.away) continue
       const q = other.p
-      if (q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !sight(p, q)) continue
+      if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !sight(p, q)) continue
       const d = dist(p, q)
       if (d < nearest) {
         best = q
@@ -1058,8 +1062,15 @@ export class Game {
     }
     if (m.op === 'move') {
       if (m.run === true && (m.dx || m.dz || m.stop) && p.cloakUntil > now) reveal(this, p)
-      if (p.stunnedUntil > now || p.rootUntil > now) return
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
+      // Only a live, foreground controller can maintain automatic attacks.
+      if (!p.automated) {
+        s.autoUntil = m.auto === true ? now + 950 : 0
+        s.autoFocus = typeof m.focus === 'string' ? m.focus : null
+      }
+      if (p.stunnedUntil > now) return
+      if (Number.isFinite(m.facing) && !p.boat) p.a = Math.atan2(Math.sin(m.facing), Math.cos(m.facing))
+      if (p.rootUntil > now) return
       const len = Math.max(1, Math.hypot(m.dx, m.dz))
       s.goal =
         Number.isFinite(m.x) && Number.isFinite(m.z) && Number.isFinite(m.stop)
@@ -1068,6 +1079,7 @@ export class Game {
       s.movingAt = now
       s.dx = m.dx / len
       s.dz = m.dz / len
+      if (!Number.isFinite(m.facing) && (s.dx || s.dz) && !p.boat) p.a = Math.atan2(s.dx, s.dz)
       s.run = m.run === true
       if (s.dx || s.dz || s.goal) {
         if (s.art?.art.stationary) interruptArt(this, s, 'Bewegung.')
@@ -1310,7 +1322,7 @@ export class Game {
     }
     if (s.saddle) finishSeat(this, s)
     if (m.op === 'art' || m.op === 'learnArt') {
-      if (this.martial) requestArt(this, s, m, pay, castBufferMs)
+      if (this.martial) requestArt(this, s, m, pay, s.autoLock === s.next ? Infinity : castBufferMs)
       return
     }
     // Opening the workshop is read-only. A preceding attack must not swallow a tap.
@@ -1332,13 +1344,18 @@ export class Game {
     if (m.op === 'forge' && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
     if (s.art) return
     if (s.saddle || now < s.next) {
+      if (!s.saddle && s.autoLock === s.next && m.op === 'act' &&
+          ((m.key === 1 && Number.isInteger(m.special)) || m.key === 2 || m.key === 3 || m.key === 8)) {
+        s.pendingCast = { at: s.next, message: m, weapon: p.weapon, instance: p.instance }
+        return
+      }
       if (m.op !== 'cast') return
       // Retain only the latest ready spell and its original target. No
       // payment or effect until the normal checks run at the next opening.
-      if (s.saddle || s.next - now > castBufferMs || p.weapon !== 'magic' ||
+      if (s.saddle || (s.autoLock !== s.next && s.next - now > castBufferMs) || p.weapon !== 'magic' ||
           !p.book.includes(m.spell) || remaining(p, m.spell, now))
         return err('Noch nicht bereit.')
-      s.pendingCast = { at: s.next, message: m }
+      s.pendingCast = { at: s.next, message: m, instance: p.instance }
       return
     }
     delete s.pendingCast
@@ -1800,7 +1817,7 @@ export class Game {
           else return err('Nichts in Reichweite. Geh näher heran.')
         } else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
-        face(o)
+        if (!species[o.type]?.dmg && !angry(o, p, now)) face(o)
         if (p.mount && !this.elements.blazes[o.id] && requiresFooting(o))
           return err('Steig zum Sammeln ab. Nutze die Pferdetaste.')
         if (['sign', 'relic', 'venue', 'hall', 'seat'].includes(o.type)) return visit(this, s, o)
@@ -1996,38 +2013,73 @@ export class Game {
       return attempt(this, s, o, pay)
     }
   }
-  enemy(p, id, range, heading, locked) {
+  recentOpponent(p, q) {
+    const duel = this.online.get(p.id)?.opponent
+    const session = duel?.session.deref()
+    return duel?.until > this.now && session?.p === q && this.online.get(q.id) === session && !session.away
+  }
+  autoAttack(s) {
+    const { p } = s, now = this.now
+    if (!(s.autoUntil > now) || s.next > now || s.autoCheck > now || s.pendingCast || s.art ||
+        s.saddle || s.taming || s.supplyJob || s.away || s.sprinting || p.room || p.boat || p.hp <= 0 ||
+        p.fortressUntil > now || p.stunnedUntil > now || p.hidden > now || concealed(this, p)) return
+    s.autoCheck = now + 150
+    const range = weapons[p.weapon].range
+    if ((p.weapon === 'magic' ? p.mp : p.sp) < attackCost(p, p.weapon) || swimming(p, this.elements.ice)) return
+    const find = id => this.enemy(p, id, range, undefined, undefined, false, true)
+    const rival = s.opponent?.until > now && s.opponent
+    const foe = (s.autoFocus && find(s.autoFocus)) || (rival && rival.id !== s.autoFocus && find(rival.id)) || find()
+    if (!foe) return
+    weaponAttack(this, s, { id: foe.id }, pay)
+    if (s.next > now) s.autoLock = s.next
+  }
+  // Drop only the attack's lock. The selected character stays on the HUD.
+  attackId(p, id, range) {
+    if (!id) return id
+    const q = this.online.get(id)?.p || this.mobs.find(o => o.id === id) ||
+      this.watch.posts.find(o => o.id === id) || this.farms.actors.find(o => o.id === id)
+    // Keep protected or invalid locks invalid, without spending resources.
+    if (q && !inFront(p, q) && this.enemy(p, id, range, undefined, q, true)) return undefined
+    const dummy = practiceTargets.find(o => o.id === id)
+    return dummy && !inFront(p, dummy) ? undefined : id
+  }
+  enemy(p, id, range, heading, locked, radial = false, auto = false) {
+    const view = this.viewRange(p)
+    const visible = q => (radial || inFront(p, q)) && dist(p, q) < view && sight(p, q)
     if (p.room || (depthAt(p) && safe(p))) return null
     if (!id && !locked) {
-      const attacker = this.aggressor(p, range)
+      const attacker = this.aggressor(p, range, radial)
       if (attacker) return attacker
     }
     const guard = this.watch.posts.find(
-      (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
+      (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range) && visible(m),
     )
     if (guard) return guard
     if (!this.arena) {
       const farmer = this.farms.actors.find(
         (m) =>
-          (id ? m.id === id : m.type === 'farmer' && !Number.isFinite(heading)) &&
+          (id ? m.id === id && (!auto || m.target === p.id) : m.type === 'farmer' && m.target === p.id && !Number.isFinite(heading)) &&
           this.farms.target(p, m) &&
           reach(p, m, range) &&
-          sight(p, m),
+          visible(m),
       )
       if (farmer) return farmer
     }
     // A prepared attack retains one object. Avoid filtering the entire
     // spawn list every tick, and never accept a replacement with the same ID.
-    const pool = locked ? (!locked.name && this.mobs.includes(locked) ? [locked] : []) : this.mobs
+    const named = locked || (id && this.mobs.find(o => o.id === id))
+    const pool = id ? (named && !named.name && (!locked || this.mobs.includes(named)) ? [named] : []) : this.mobs
     const choices = pool.filter(
-      (o) => o.hp > 0 && samePlane(p, o) && (species[o.type].dmg || angry(o, p, this.now)),
+      (o) => o.hp > 0 && reach(p, o, range) && samePlane(p, o) && (species[o.type].dmg || angry(o, p, this.now)),
     )
     const other = id && this.online.get(id)?.p
-    if (other && this.canPvP(p, other)) choices.push(other)
+    if (other && (!auto || this.arena || this.recentOpponent(p, other)) &&
+        !other.trip && !other.room && other.hp > 0 && this.canPvP(p, other)) choices.push(other)
     if (this.arena && !id) choices.push(...this.players.filter((q) => this.canPvP(p, q)))
     return choices
       .filter((o) => {
-        if ((id && id !== o.id) || !reach(p, o, range) || !sight(p, o)) return false
+        if ((id && id !== o.id) || !reach(p, o, range) || !visible(o)) return false
+        if (auto && (o.pet || !this.hunts.canHit(p, o) || (o.elite === 'boss' && !o.target && !id))) return false
         if (id || !Number.isFinite(heading)) return true
         const dx = o.x - p.x,
           dz = o.z - p.z,
@@ -2053,8 +2105,13 @@ export class Game {
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
     if (!ready(this, p, key)) return
-    const field = point !== undefined
     const lasting = Object.hasOwn(zonesOfMagic, key)
+    if (spell.power || lasting) {
+      id = this.attackId(p, id, spell.range)
+      heading = shotHeading(p, heading)
+      if (point && !inFront(p, point)) return err('Kein passendes Geländeziel in Reichweite.')
+    }
+    const field = point !== undefined
     const foe = (spell.power || lasting) && !field ? this.enemy(p, id, spell.range, heading) : null
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
@@ -2115,7 +2172,6 @@ export class Game {
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
-      p.a = Math.atan2(aim.x - p.x, aim.z - p.z)
       return this.projectiles.launch(p, key, aim, undefined, () => {
         const effect = this.elements.plan(key, aim)
         if (effect) {
@@ -2365,7 +2421,7 @@ export class Game {
       if (p.artLock && p.artLock <= now) delete p.artLock
       const pending = s.pendingCast
       if (pending && (p.death || s.match || p.hp <= 0 || p.trip || p.jail || s.saddle ||
-          p.weapon !== (pending.weapon || 'magic') || (pending.message.op === 'art' && pending.instance !== p.instance) ||
+          p.weapon !== (pending.weapon || 'magic') || pending.instance !== p.instance ||
           s.next !== pending.at || now - pending.at > castBufferMs))
         delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
@@ -2405,7 +2461,10 @@ export class Game {
       const inWater = !vessel && !airborne && swimming(p, this.elements.ice)
       let gained = 0
       delete p.climbing
-      const sprint = active && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
+      const fighting = this.arena || combatTime(p, now) > 0
+      const stride = active && fighting && !vessel && !inWater
+        ? combatStride(p.a, s.goal ? s.goal.x - p.x : dx, s.goal ? s.goal.z - p.z : dz) : 1
+      const sprint = active && stride === 1 && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
       if (sprint && p.cloakUntil > now) reveal(this, p)
       s.sprinting = sprint
       if (p.wordState?.id==='path' && (!sprint || vessel || p.mount)) wordSprint(this,p,0)
@@ -2443,7 +2502,7 @@ export class Game {
           }
         }
         const grade = slope(p, vx, vz)
-        let step = dt * travelSpeed(p, inWater, s.run, now, grade)
+        let step = dt * travelSpeed(p, inWater, sprint, now, grade, stride)
         if (s.goal) step = Math.min(step, Math.max(0, dist(p, s.goal) - s.goal.stop))
         if (step > 0) {
           const before = { x: p.x, z: p.z }
@@ -2493,9 +2552,10 @@ export class Game {
             if (!sprint && p.hidePractice && p.sneak >= 4) checkHiding(p, now)
             if (sprint || p.sneak >= 4 + rank(p, 'stealth') * 0.23) p.hidden = 0
           }
-          p.a = Math.atan2(vx, vz)
+          if (!fighting || inWater) p.a = Math.atan2(vx, vz)
         }
       }
+      if (fighting) this.autoAttack(s)
       const currentTown = town(p)
       if (currentTown || p.room?.royal || p.room?.venue) delete p.exposed
       if (currentTown) {
@@ -3061,6 +3121,7 @@ export class Game {
       artCombos: this.martial ? this.war.comboView(p) : undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
       campError: s.campFailure?.until > this.now ? s.campFailure.text : undefined,
+      autoRecovery: s.autoLock === s.next && s.next > this.now || undefined,
       cool: Math.max(0, s.next - this.now),
     }
   }

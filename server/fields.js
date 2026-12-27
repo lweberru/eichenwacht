@@ -47,7 +47,6 @@ export class Fields {
       until: this.g.now + zonesOfMagic[key].duration * 1000,
     }
     return () => {
-      p.a = a
       const maxActive = zonesOfMagic[key].limit
       if (maxActive) {
         const mine = this.active.filter((f) => f.owner === p && f.area.key === key && !f.area.rune && !f.area.blast)

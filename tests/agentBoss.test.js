@@ -25,6 +25,7 @@ function setup() {
   const boss = { id: 'bear', type: 'bear', elite: 'boss', ...base, base, hp: 950, max: 1000,
     target: tank.id, hurtAt: g.now }
   g.mobs.push(boss)
+  tank.a = Math.PI
   const act = (p, team = party) => martialAttack(g, { s: g.online.get(p.id) }, boss, team)
   return { g, tank, human, mage, dps, boss, act }
 }

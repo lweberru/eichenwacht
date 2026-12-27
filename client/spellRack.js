@@ -219,7 +219,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget, restock
     if (!state || panel.hidden || !open) return
     const p = state.me
     const enchants = activeEnchants(p)
-    const lock = Math.max(0, (state.cool || 0) - castBufferMs)
+    const lock = state.autoRecovery ? 0 : Math.max(0, (state.cool || 0) - castBufferMs)
     list.classList.toggle('cooling', lock > 0)
     if (lock) list.style.setProperty('--remaining', Math.min(1, lock / 800))
     const groups = layoutFor(p)

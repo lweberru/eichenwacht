@@ -74,16 +74,33 @@ export function skirt(g, r, enemy, stop) {
       )
         continue
       r.skirtSide = sign
-      walk(g, r, end)
+      walk(g, r, end, heading)
       return true
     }
   halt(g, r)
   return true
 }
-function walk(g, r, to) {
+export function combatStep(g, r, foe) {
+  const { p } = r.s
+  const facing = Math.atan2(foe.x - p.x, foe.z - p.z)
+  const side = r.skirtSide || 1
+  const blocks = nearby(p, g.db.homes, 6)
+  for (const turn of [Math.PI, side * Math.PI / 2, -side * Math.PI / 2]) {
+    const a = facing + turn
+    const step = d => ({ x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d })
+    const end = step(1.7)
+    if ([step(0.45), step(0.9), step(1.35), end].some(q =>
+        !clear(q, blocks) || !sight(p, q) || swimming(q, g.elements.ice) || safe(q))) continue
+    r.stepAt = g.now + 2200
+    walk(g, r, end, facing)
+    return true
+  }
+  return false
+}
+function walk(g, r, to, facing) {
   const p = r.s.p
   r.path = r.via = r.check = null
-  g.handle(r.s, { op: 'move', dx: to.x - p.x, dz: to.z - p.z, x: to.x, z: to.z, stop: 0.1 })
+  g.handle(r.s, { op: 'move', facing, dx: to.x - p.x, dz: to.z - p.z, x: to.x, z: to.z, stop: 0.1 })
 }
 
 export function evade(g, r) {

@@ -344,6 +344,9 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
       lastCourse = next
       radar.style.setProperty('--course', next + 'deg')
     },
+    get forward() {
+      return (angle * Math.PI) / 180 + Math.PI
+    },
     get heading() {
       return previous ? (angle * Math.PI) / 180 + Math.PI : undefined
     },

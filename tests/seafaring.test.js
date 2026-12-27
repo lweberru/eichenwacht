@@ -386,6 +386,7 @@ test('Explosive trap lasts 60 seconds and allows up to three active traps before
 
   const place = (dx) => {
     g.now += 15000
+    a.p.a = Math.PI
     a.p.mp = 250
     g.handle(a.s, { op: 'cast', spell: 'trap', point: { x: dx, z: -32 } })
   }

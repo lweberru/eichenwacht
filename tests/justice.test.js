@@ -178,6 +178,7 @@ test('Invisibility hides player, pet, effects and position from peers and denies
   assert.ok(!b.messages.some((o) => o.fx && (o.id === a.p.id || o.to === a.p.id)))
   tick(12001)
   assert.equal(visible().length, 2)
+  b.p.a = Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z)
   assert.equal(g.enemy(b.p, a.p.id, 20), a.p)
 })
 test('Invisible travellers evade the watch until a hostile action reveals them', () => {
@@ -358,6 +359,7 @@ test('Town protection works both ways for outlaws across all settlements, distri
     deny(a, b)
     deny(b, a)
     a.p.z = b.p.z + 0.5
+    a.p.a = Math.PI
     assert.equal(g.enemy(a.p, b.p.id, 5), b.p)
   }
   g.now += 200

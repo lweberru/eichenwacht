@@ -1,6 +1,7 @@
 import { attackFactor } from './runeCombat.js'
 import { activeStone, artCost } from '../client/gear.js'
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
+import { inFront, shotHeading } from '../client/facing.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
 import { artPvp, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
 import { clear, nearby, safe, dist, names, localObjects } from '../client/world.js'
@@ -72,6 +73,7 @@ function valid(g, p, target, art) {
   if (art.field || art.target === 'self' || art.target === 'area') return target === p
   if (art.target === 'ally') return teamTarget(g, p, target, art.range)
   const range = (target.name && art.pvpRange) || art.range || weapons[p.weapon].range
+  if (!inFront(p, target)) return false
   if (target.type === 'dummy') return !!practiceTarget(g, p, target.id, range)
   const distance = dist(p, target)
   return target.hp > 0 && !target.death &&
@@ -125,8 +127,10 @@ export function requestArt(g, s, m, pay, buffer) {
   const error = unavailable(g, s, id, artCost(p,art), id !== 'N03')
   if (error) return fail(error)
   if (s.next - g.now > buffer) return fail('Noch nicht bereit.')
+  if (art.target === 'enemy') m = { ...m, id: g.attackId(p, m.id, art.range ?? weapons[p.weapon].range) }
   const tree = id === 'F03' && m.point !== undefined
   const point = m.point && (tree || art.target === 'ground') ? { x: m.point.x, z: m.point.z } : undefined
+  if (point && !inFront(p, point)) return fail('Kein gültiges Ziel in Reichweite.')
   if (tree && !treeShot(g, p, point)) return fail('Wähle einen erreichbaren Baum.')
   if (art.field) {
     const reason = g.hunterFields.check(p, id, point)
@@ -134,10 +138,10 @@ export function requestArt(g, s, m, pay, buffer) {
   }
   const range = art.range ?? weapons[p.weapon].range
   if (m.id === undefined && (art.target === 'area' || art.field)) {
-    const attacker = g.aggressor(p, art.range || art.radius || range)
+    const attacker = g.aggressor(p, art.range || art.radius || range, art.target === 'area')
     if (attacker) m = { ...m, id: attacker.id }
   }
-  const heading = Number.isFinite(m.heading) ? m.heading : p.a || 0
+  const heading = shotHeading(p, m.heading) ?? (p.a || 0)
   // Named targets still need full validation. Free casts carry a direction,
   // never a fabricated combatant or a client-supplied impact position.
   let target = p
@@ -145,7 +149,7 @@ export function requestArt(g, s, m, pay, buffer) {
   if (art.target === 'enemy' && !tree) {
     // A buffered miss must not acquire an enemy that just walked into view.
     target = m.empty && !m.id ? undefined :
-      practiceTarget(g, p, m.id, range, id) || g.enemy(p, m.id, range, heading)
+      practiceTarget(g, p, m.id, range, id) || g.enemy(p, m.id, range, shotHeading(p, m.heading))
   }
   const empty = !target && m.id === undefined
   if (empty) target = freePoint({ x: p.x, z: p.z }, heading, range)
@@ -177,8 +181,6 @@ export function requestArt(g, s, m, pay, buffer) {
   const combo = g.war.combos.consume(book, selected)
   const hidden = concealed(g,p)
   const opening = reveal(g, p)
-  if (point) p.a = Math.atan2(point.x - p.x, point.z - p.z)
-  if (target !== p) p.a = Math.atan2(target.x - p.x, target.z - p.z)
   const release = g.now + art.windup
   const finish = release + (art.travel || 0) + (art.hits ? (art.hits - 1) * art.interval : 0)
   if (id === 'F10') p.volleyUntil = finish
@@ -347,6 +349,7 @@ export function advanceArt(g, s, pay) {
   if (p.stunnedUntil > g.now) return stop('Betäubt.')
   reconcile(p)
   if (p.weapon !== a.mode || weaponKey(p) !== a.key) return stop('Waffe gewechselt.')
+  if (a.point && !inFront(p, a.point)) return stop('Ziel verloren.')
   if (!a.empty && (a.tree ? !treeShot(g, p, a.point) : !valid(g, p, target, art))) return stop('Ziel verloren.')
   if (art.field && (!a.paid || id === 'F18')) {
     const error = g.hunterFields.check(p, id, a.point)
@@ -356,7 +359,6 @@ export function advanceArt(g, s, pay) {
     if ((end || art.stationary) && dist(p, start) > 0.01) return stop('Position verändert.')
     const error = unavailable(g, s, id, art)
     if (error) return stop(error)
-    if (target !== p) p.a = Math.atan2(target.x - p.x, target.z - p.z)
     if (g.now < a.release) return
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
@@ -417,7 +419,7 @@ export function advanceArt(g, s, pay) {
     if (a.empty) {
       // Preserve wind-up, arrow cadence and costs. No hit callbacks, training,
       // life drain, status, combos or poison clouds for a shot into empty air.
-      const aim = freePoint(p, a.heading, art.range ?? weapons[a.mode].range)
+      const aim = freePoint(p, shotHeading(p, a.heading), art.range ?? weapons[a.mode].range)
       const bow = art.group === 'ranged'
       const motion = { weapon: a.mode, slot: -1, ms: bow ? 0 : art.recovery, art: id, step: a.count }
       if (bow) g.projectiles.launch(p, 'arrow', aim, motion, () => {})

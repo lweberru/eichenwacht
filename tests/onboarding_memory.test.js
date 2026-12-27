@@ -302,6 +302,7 @@ test('Startpfad markiert schwache Gegner und unterscheidet Angriff, Manöver und
   assert.equal(lessonGuide(state, { id: 'basic' }).point.id, wolf.id)
   g.quests.victory(p, { type: 'fox', x: p.x, z: p.z })
   assert.ok(!p.onboarding?.steps?.combat)
+  p.a = -Math.PI / 2
   g.handle(s, { op: 'act', key: 1, id: wolf.id })
   assert.ok(p.onboarding.steps.basic)
   assert.ok(!p.onboarding.steps.special)

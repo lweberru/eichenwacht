@@ -225,6 +225,7 @@ test('Riders fight but cannot harvest by ID or keyboard shortcuts. Mounting inte
   g.mobs.push(enemy)
   g.attackRoll = () => 0
   g.now += 1000
+  p.a = Math.PI / 2
   g.handle(s, { op: 'act', key: 1, id: 'wolf' })
   assert.ok(enemy.hp < 100 && p.mount)
   g.now += 1000
@@ -343,6 +344,7 @@ test('With the same rank-28 sword build a lone stationary attacker falls and thr
       step(g)
       for (const s of party) {
         const target = e.members.find((m) => m.hp > 0 && dist(m, s.p) < 2.8)
+        if (target) s.p.a = Math.atan2(target.x - s.p.x, target.z - s.p.z)
         if (!s.p.death && s.next <= g.now && target) g.handle(s, { op: 'act', key: 1, id: target.id })
       }
     }

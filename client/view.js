@@ -32,7 +32,9 @@ import { weatherMagic } from './weatherMagic.js'
 import { counterColors, maneuver } from './counterFX.js'
 import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
-import { depthAt, species } from './depths.js'
+import { friendly } from './cooperation.js'
+import { inFront } from './facing.js'
+import { depthAt, species, sight } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { streetscape } from './pavement.js'
 import { darkness, burning, hour } from './exploration.js'
@@ -981,6 +983,8 @@ export function createView(canvas) {
     if (goal) route.conform(goal)
     focus.visible = !!hover
     if (hover) {
+      const foe = hover.hostile || species[hover.type]?.dmg || hover.type === 'dummy' || hover.type === 'player' && !friendly(state, hover.id)
+      focus.material.color.setHex(foe && (!inFront(p, hover) || !sight(p, hover)) ? 0x92969f : 0xffe699)
       focus.conform(hover, (hover.r || 0.37) + 0.59)
     }
     const snow = biome(p.x, p.z) === 'frost'
@@ -1221,6 +1225,12 @@ export function createView(canvas) {
         m.telegraph.position.y = 0.11
       }
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
+      if (remote.type === 'player' && distance > 0.0001 && distance < 3) {
+        const yaw = Math.atan2(o.x - m.position.x, o.z - m.position.z) - o.a
+        const blend = 1 - Math.exp(-dt * 22)
+        m.along = (m.along ?? 1) * (1 - blend) + Math.cos(yaw) * blend
+        m.across = (m.across || 0) * (1 - blend) + Math.sin(yaw) * blend
+      }
       m.position.x = o.x
       m.position.z = o.z
       // Rescue and evasion only add a vertical arc to authoritative positions.
@@ -1403,6 +1413,13 @@ export function createView(canvas) {
         m.rotation.x += (pitch - m.rotation.x) * (1 - Math.exp(-dt * 10))
       }
       if (creature && !animateCreature(m, t, rangeToPlayer, selected)) continue
+      if (remote.type === 'player') {
+        // Aim the torso while the hips and feet keep their own course.
+        const yaw = (m.motion?.aimYaw ?? m.rotation.y) - m.rotation.y
+        const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw))
+        const goal = Math.abs(turn) <= Math.PI / 2 + 0.05 ? turn * 0.76 : 0
+        m.aimTwist = (m.aimTwist || 0) + (goal - (m.aimTwist || 0)) * (1 - Math.exp(-dt * 18))
+      }
       const strideSwing = Math.sin(m.step) * m.walk
       const attack = Math.sin(m.swing * Math.PI)
       if (species[remote.type]?.pace) {

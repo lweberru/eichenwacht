@@ -239,6 +239,10 @@ for (const [group, entries] of Object.entries(groups))
 out.push(
   'Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.',
   '',
+  'Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wische rechts über die Spielfläche. Vorwärts läufst du mit vollem Tempo, seitwärts mit 85 % und rückwärts mit 70 %. Sprinten geht nur vorwärts. Du kannst direkt vor dir und bis genau zur Seite angreifen. Ein grauer Zielring warnt dich, wenn ein Gegner hinter dir oder die Sicht versperrt ist. Ohne Ziel vor dir entsteht die Feuerwand in Blickrichtung. Wirbel, Supernova und bestehende Felder wirken weiterhin rundum.',
+  '',
+  'Der automatische Standardangriff beginnt erst im Kampf. Er nutzt die aktive Waffe, bevorzugt dein erreichbares Ziel und kostet wie gewohnt Mana oder Ausdauer. Beim Sprinten und in Tarnung pausiert er. Er eröffnet kein PvP in der offenen Welt. Während der Angriffspause kannst du die nächste Fähigkeit vormerken. Unter Einstellungen → Spiel & Figur kannst du die Automatik auf diesem Gerät ausschalten.',
+  '',
   'Auf dem Bildschirm liegt der große Standardangriff unten rechts. Links daneben liegt der Sprung. Darüber stehen die drei Spezialangriffe in einer Reihe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.',
   '',
   'Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',

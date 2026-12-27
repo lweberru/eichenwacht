@@ -165,6 +165,7 @@ test('Ranged monster combat grants loot and the northern shrine accepts fire hea
   a.p.bag.emberSalt = 20
   Object.assign(a.p, { x: m.x + 6, z: m.z })
   a.p.weapon = 'magic'
+  a.p.a = -Math.PI / 2
   for (let i = 0; i < 20 && m.hp > 0; i++) {
     a.p.mp = 100
     act(a, 2, m.id)
@@ -277,6 +278,7 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   const wolf = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
   Object.assign(p, { x: 1, z: -25 })
+  p.a = -Math.PI / 2
   for (const item of ['axe', 'crossbow', 'mace', 'fencing', 'wrestle', 'archery', 'blade']) {
     g.now += 12000 // Let each practice fight end before drawing the next weapon.
     doIt({ op: 'weapon', item })
@@ -302,6 +304,7 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   skill('meditation')
   at(wolf)
   p.mp = 100
+  p.a = -Math.PI / 2
   act(a, 2, wolf.id)
   p.book.push('ward')
   p.skills.magic = 8
@@ -383,6 +386,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     p.weapon = 'magic'
     p.skills.magic = s.level
     if (!p.book.includes(key)) p.book.push(key)
+    p.a = -Math.PI / 2
     const cast = () => op(a, { op: 'cast', spell: key, id: s.power ? m.id : undefined })
     cast()
     assert.equal(p.mp, 100)
@@ -472,6 +476,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     mob.hp = 1
     act(a, 7, mob.id)
     assert.equal(a.p.pets.length, 0)
+    a.p.a = Math.atan2(mob.x - a.p.x, mob.z - a.p.z)
     act(a, 1, mob.id)
     assert.ok(messages.some((m) => m.voice === 'death' && m.type === type))
     assert.equal(g.db.loot.length, 0)
@@ -503,6 +508,7 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
     mob = g.mobs.find((m) => m.type === 'wolf')
   Object.assign(p, { x: 0, z: -25 })
   Object.assign(b.p, { x: 1, z: -25 })
+  g.now += 720000 - g.now % 1440000
   Object.assign(mob, { x: 22, z: -25, hp: 500, max: 500 })
   op(a, { op: 'weapon', item: 'archery' })
   assert.equal(p.weapon, 'blade')

@@ -55,6 +55,7 @@ test('Klingenwall clears existing slow and halves new slows, and melee + shield 
   g.handle(sb, { op: 'weapon', item: 'archery' })
   g.attackRoll = () => 0
   g.now += 200
+  b.a = Math.atan2(a.x - b.x, a.z - b.z)
   g.handle(sb, { op: 'act', key: 1, special: 1, id: a.id })
   for (let i = 0; i < 40; i++) {
     g.now += 50

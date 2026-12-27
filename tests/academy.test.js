@@ -8,7 +8,7 @@ import { arrowTravel, thresholdWear, weaponKey } from '../client/combat.js'
 import { paySupplies } from '../server/academy.js'
 import { safe } from '../client/world.js'
 
-const move = (p, o, gap = 0) => Object.assign(p, { x: o.x + Math.sin(o.a) * gap, z: o.z + Math.cos(o.a) * gap })
+const move = (p, o, gap = 0) => Object.assign(p, { a: o.a + Math.PI, x: o.x + Math.sin(o.a) * gap, z: o.z + Math.cos(o.a) * gap })
 function setup(group = 'melee', data = { spawns: [] }) {
   const g = new Game(data, { martial: true })
   g.attackRoll = () => 0

@@ -26,6 +26,8 @@ import { restProblem, atFire } from './survival.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
 import { gameGestures } from './gestures.js'
+import { combatStride, inFront } from './facing.js'
+import { autoAttack } from './autoAttack.js'
 import { cameraControls, keyboardLook } from './camera.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './bindings.js'
@@ -142,6 +144,7 @@ function aimArt(art) {
 }
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
+  if (target && !inFront(player, target)) return { heading: camera.heading }
   if (target?.type === 'player' || target?.type === 'dummy' || ['pig', 'cow'].includes(target?.type)) return { id }
   if (target?.type === 'guard' && target.hostile) return { id }
   if (target && (species[target.type]?.dmg || target.hostile)) {
@@ -181,7 +184,10 @@ function cast(spell) {
   })
 }
 function send(data) {
-  if (ready) transmit(data)
+  if (!ready) return
+  if (state?.combat && (data.op === 'art' || data.op === 'cast' || data.op === 'act') &&
+      dir.facing !== camera.forward) steer(dir.dx, dir.dz, dir.run, true)
+  transmit(data)
 }
 function practiceHint(o) {
   const { weapon, mount, boat } = state.me
@@ -222,7 +228,9 @@ function act(key, id, special) {
   const weapon = state.me.weapon
   const shot =
     key === 1
-      ? aim(id, techniqueRange(weapon, techniques[weapon][special]))
+      ? techniques[weapon][special]?.area?.shape === 'circle' && id && target?.id === id &&
+          dist(player, target) <= techniqueRange(weapon, techniques[weapon][special])
+        ? { id } : aim(id, techniqueRange(weapon, techniques[weapon][special]))
       : key === 2
         ? aim(id, spells.fire.range)
         : { id }
@@ -507,7 +515,7 @@ function connect() {
       editor.update(m)
       anchor = performance.now()
       motion.push(m, anchor)
-      if (!dir.dx && !dir.dz) player.a = m.me.a
+      if (!dir.dx && !dir.dz && !m.combat && (m.innSeat || m.me.boat || m.me.room)) player.a = m.me.a
       ui.update(m)
       group.update(m, focus)
       jail(m)
@@ -642,6 +650,10 @@ function effect(m) {
       ms: 690,
       began,
     }
+  if (actor.motion && !actor.motion.work && Number.isFinite(m.x) && Number.isFinite(m.z)) {
+    const dx = m.x - actor.position.x, dz = m.z - actor.position.z
+    if (Math.hypot(dx, dz) > 0.1) actor.motion.aimYaw = Math.atan2(dx, dz)
+  }
   actor.swing = 1
   if (m.motion?.work) {
     audio.effect(m.fx, dist(player, actor.position), undefined, m, actor.position)
@@ -660,10 +672,16 @@ function effect(m) {
   effects.push({ ...m, t })
   for (const other of m.motion?.hits || []) effects.push({ ...other, fx: m.fx, motion: m.motion, t })
 }
-function steer(dx, dz, run = false) {
+function steer(dx, dz, run = false, force = false) {
   const now = performance.now()
-  if (now - lastSend < 40 && (dx || dz) && (dir.dx || dir.dz)) return
+  const auto = !!(state?.combat && autoAttack && !document.hidden && !state.me.death)
+  const facing = player?.a
+  const lock = auto ? focus : undefined
+  if (force && player && !state.me.boat) player.a = camera.forward
+  const changedMotion = !!(dx || dz) !== !!(dir.dx || dir.dz)
+  if (!force && !changedMotion && dir.auto === auto && now - lastSend < 40) return
   if (
+    !force && dir.facing === facing && dir.auto === auto && dir.focus === lock &&
     dx === dir.dx &&
     dz === dir.dz &&
     dir.run === run &&
@@ -671,7 +689,7 @@ function steer(dx, dz, run = false) {
     (!goal || (goal.x === dir.x && goal.z === dir.z))
   )
     return
-  dir = { dx, dz, run, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
+  dir = { dx, dz, run, facing: force ? camera.forward : facing, auto, focus: lock, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
   lastSend = now
   send({ op: 'move', ...dir })
 }
@@ -982,6 +1000,7 @@ function targetText(o) {
   const { weapon } = state.me
   const name = o.name || o.title || label[o.type] || 'Ziel'
   const text = name + ' · ' + Math.ceil(d) + ' m'
+  if (!inFront(player, o)) return text + ' · ' + t('Dreh dich zum Ziel.')
   if (d <= weapons[weapon].range) return text
   const shot = techniques[weapon].find(
     (t, i) => rank(state.me, weapon) >= thresholds[i] && d <= techniqueRange(weapon, t),
@@ -1158,6 +1177,7 @@ canvas.onwheel = (e) => {
   view.zoom(Math.exp(-e.deltaY * 0.0011))
 }
 $('#use').onclick = () => act(0)
+let lastView
 function walk(dt, now, arr) {
   const p = player
   if (state.me.trip) {
@@ -1227,7 +1247,14 @@ function walk(dt, now, arr) {
   const len = Math.hypot(dx, dz) || 1
   dx /= len
   dz /= len
-  const run = !!(dx || dz) && (shift.sprint(now) || touch.axis.run)
+  const fighting = state.combat && !vessel && !swimming(p, state.ice)
+  // A camera turn also turns a stationary fighter. Free travel still follows the stick.
+  if (fighting || camera.eyes || (!(dx || dz) && lastView !== undefined && lastView !== camera.forward))
+    p.a = camera.forward
+  else if (dx || dz) p.a = Math.atan2(dx, dz)
+  lastView = camera.forward
+  const stride = fighting ? combatStride(p.a, dx, dz) : 1
+  const run = stride === 1 && !!(dx || dz) && (shift.sprint(now) || touch.axis.run)
   camera.track(dx, dz)
   steer(dx, dz, run)
   if (vessel) {
@@ -1257,13 +1284,13 @@ function walk(dt, now, arr) {
       run,
       state.now + now - anchor,
       slope(p, dx, dz),
+      stride,
     ),
     obstacles = nearby(p, state.homes)
   p.sprinting = !!(run && (dx || dz) && state.me.sp > 1 && !swimming(p, state.ice))
   if (dx || dz) {
     let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
     move(p, dx * step, dz * step, obstacles, state.ice)
-    p.a = Math.atan2(dx, dz)
   }
   // Compare prediction with the most recent authoritative position.
   const age = Math.max(0, Math.min(0.09, (now - anchor) * 0.001))
