@@ -2,12 +2,13 @@
 
 **Version 1.3.65 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65
+## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65 live
 
 - [x] [Alle 47 Fertigkeiten samt Zeitvergleich](docs/FERTIGKEITEN.md). Gewichtete Punkte mit Restfortschritt, Vorschau unter K und Schutz vor mehrfacher Gutschrift. Die acht Waffen behalten bis 50 das bisherige Tempo. Die vier Grundwerte, Runen und Bossboni behalten ihre Regeln.
 - [x] Dauerhafte Ränge. Wiedereinüben ab 40 aktiven Stunden ohne Einsatz. Bei einer Niederlage bleibt die Wahl zwischen Bergen und Zurücklassen. Neue und bestehende Figuren erhalten fünf aktive Stunden Schutz. Verbindungsabbruch und Neustart verlängern keine Lernabzüge.
 - [x] Direkttasten aller drei Bücher nach frei, belegt und gesperrt geordnet. Besitzwechsel nach Bestätigung, automatische Rückkehr der Standardaktion und angepasste Hinweise.
 - [x] [22 Arrangements](docs/AUDIO.md) in beiden Sprachen in den sieben Wirtshäusern und im Hörraum. Die übrigen sechs behalten die Originalbegleitung. Sprache, Reihenfolge, Dauer und Silbenzeiten bleiben gleich.
+- [x] Alle 1.475 Tests bestanden. Nach Ergänzung des Webhandbuchs 54 gezielte Tests erneut bestanden. Chromium mit Maus und simuliertem Touch, beide Sprachen, Umbelegen in drei Büchern, Lernanzeige und Wiederbelebung. HTTPS, WebSocket, Sicherungen und Zeitmarken sowie je ein Bereich aller 56 Aufnahmen im Livebetrieb geprüft.
 - [ ] Langzeitwerte mit neuen Figuren vergleichen. Kombination mit Umschalt auf einer physischen Mac-Tastatur und Gesangsverständlichkeit auf iPad-Lautsprechern prüfen.
 
 ## Kampfvorrat und Alchemie · 1.3.64

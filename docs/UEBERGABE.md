@@ -370,6 +370,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.65** aus [24bf747](https://github.com/lweberru/eichenwacht/commit/24bf7476a91f7266e8752acefd665a7739ab959c) mit Build `0f88c3d0cdcd…` live. 1.475 Tests bestanden. Nach dem letzten Textzusatz im Webhandbuch wurden 54 Tests erneut ausgeführt. Lokale Browserproben auf Deutsch und Englisch prüften Direkttasten, Wiedereinüben und Todesdialog. Online stimmen HTTPS, WebSocket, zweisprachige Anleitung, alle 56 Zeitdateien und die geprüften MP3-Teilstücke und Dateilängen.
+
+OpenTofu hat nur Release und Aktivierung ersetzt. Der abschließende Plan ist leer. Mount, Dienste und Sicherungstimer aktiv. Beide privaten Sicherungen bestanden die Prüfsumme und die Ladeprobe. Konten, Rollen, Ränge, Grundwerte, ausgerüstete Gegenstände, Bücher und Aufträge blieben erhalten. Ein bisheriger Todesdialog verlor nur die alte Rangverlustberechnung. Während des Spiels kamen Sammelerträge und Lernfortschritte hinzu, zwei KI-Inventare änderten sich. Über alle gespeicherten Karten sind 27 Felder hinzugekommen und keine verloren gegangen.
+
+## Vorherige Veröffentlichung 1.3.64
+
 Am **27. Dezember 2026** ging **1.3.64** aus [fd35dd4](https://github.com/lweberru/eichenwacht/commit/fd35dd44235a80e8183256ebfe9c74c4d18a0c53) mit Build `b2c6914615de…` live. Alle 1.462 Tests bestanden. Isolierte Touch-Browserprobe auf Deutsch und Englisch mit Handwerk, Teilserie, Übungsstand und Zauberleiste. Die Testwege auf dem iPad stehen aus.
 
 OpenTofu ersetzte nur Release und Aktivierung. Vorher und nachher stimmten Prüfsummen und isolierte Ladeproben. Konten, menschliche Figuren und ihre Karten blieben erhalten. Ein KI-Inventar änderte sich um genau einen Ansatz Brandspitzen. Zwei KI-Karten änderten sich. Alle Figuren tragen die Markierung für die Startgutschrift. Dienste, Sicherungstimer, HTTPS, WebSocket, beide Sprachen der Homepage und des Handbuchs sowie die neuen Clientmodule geprüft. Der Nachplan war leer.
