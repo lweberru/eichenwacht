@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · in Prüfung
+## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · live
 
 [Ortsplan](ORTSCHAFTEN.md). client/millRace.js nutzt die Strömung aus client/brooks.js und die Architekturbauteile für die steinerne Rinne. Die Geometrie liegt außerhalb des ausblendbaren Gebäudemodells. Beim Versetzen der Zimmerei den Verlauf im Westen von Lichtfurt mitprüfen. tests/millRace.test.js prüft die tatsächliche Schaufelposition, Strömungsrichtung, Pflaster, Schutzstatus und die beiden Windmühlen. In client/view.js entfällt nur die Markierung der Schutzzonen am Boden.
 
@@ -493,6 +493,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.87** aus [941cb44](https://github.com/lweberru/eichenwacht/commit/941cb448e2126e4f52bb5a0d6fe9b424ac7d4c79) mit Build 68d4bdd183a1… live. Alle 1.579 Tests bestanden. Der Mühlbach an der Zimmerei wurde in einer isolierten Spielwelt, im Rundgang und in der Galerie geprüft. Die Schutzzonen funktionieren weiter ohne Bodenkreise. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
+
+## Vorherige Veröffentlichung 1.3.86
 
 Am **27. Dezember 2026** ging **1.3.86** aus [4cd5f25](https://github.com/lweberru/eichenwacht/commit/4cd5f255e3109ecd5d9240b29da8004e8f6113fa) mit Build 9c9b660f5652… live. Alle 1.577 Tests bestanden. Alle zehn Ortsstile sind gemeinsam in der Welt aktiviert. Die Grundstücke, der Gang beim Juwelier und die Darstellung im Browser wurden geprüft. In der Live-Galerie funktionieren auch Touch und Größenvergleich. Die Messung auf dem iPad steht aus. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
 

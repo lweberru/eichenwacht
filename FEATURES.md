@@ -1,10 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · in Prüfung
+## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · live
 
 - [x] [Mühlbach in Lichtfurt](docs/ORTSCHAFTEN.md) mit gemauertem Zulauf, animierter Strömung am Rad, Straßendurchlass und Ablauf. Die Kutschenwege und die Wasserregeln bleiben gleich.
 - [x] Bodenkreise der Schutzzonen in der gesamten Spielwelt entfernt. Schutzstatus, Anzeige unter dem Ortsnamen und Duellringe bleiben erhalten.
-- [ ] Abschlusstests und Live-Prüfung.
+- [x] Alle 1.579 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
 
 ## Zehn regionale Ortsbilder · 1.3.86 · 27. Dezember 2026 · live
 
