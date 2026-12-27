@@ -1,11 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Ortsruf und regionale Aufträge · 1.3.88 · 27. Dezember 2026 · in Prüfung
+## Ortsruf und regionale Aufträge · 1.3.88 · 27. Dezember 2026 · live
 
 - [x] [Ortsruf](docs/NEBENQUESTS.md) für zehn Orte. Einwohner, Nebenreihen, Rathäuser und Wirtshausgeschichten geben persönlichen Ruf. Nachweisbare alte Leistungen zählen beim ersten Einstieg.
 - [x] Fünf Stufen im Auftragsbuch mit Sammlung, Handwerk, Jagd und Erkundung. Eigene Karte und Rückkehrhinweise, begrenzte Wiederholungen und Einkaufsvorteile. KI-Figuren können regionale Lieferungen erledigen.
 - [ ] Ortsgeschichten und weitere Auftragsarten ausarbeiten.
-- [ ] Abschlusstests und Live-Prüfung.
+- [x] Alle 1.586 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
 
 ## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · live
 
