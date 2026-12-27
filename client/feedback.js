@@ -1,3 +1,4 @@
+import { word, gift } from './community.js'
 import { feedbackText as textFor, scales } from './feedbackLanguage.js'
 import { topics, levels } from './feedbackStats.js'
 import { sealAccountRequest } from './accountRequest.js'
@@ -9,6 +10,7 @@ const stars = Object.entries(topics).slice(0,-1).map(([id, names]) =>
     ${[1,2,3,4,5].map(n => `<label><input type="radio" name="${id}" value="${n}" aria-label="${n} / 5"><span aria-hidden="true">★</span></label>`).join('')}
     <button class="reset" type="button" aria-label="${t('Wertung entfernen','Clear rating')}">×</button></div></fieldset>`).join('')
 q('#survey').innerHTML = `
+  <p>${word("bonus")} · ${gift(5)} · ${word("voice")} → <a href="/spielen">${word("panel")}</a></p>
   <details id="signin"><summary>${t('Als Gast bewerten oder mit Spielkonto anmelden','Rate as a guest or sign in with your game account')}</summary>
     <p>${t('Mit Konto kannst du deine Bewertung pro Spielversion ändern. Die Anmeldung gilt nur für diese Seite.', 'Sign in to edit your rating for each version. This sign-in applies to this page only.')}</p>
     <form id="auth" method="post"><label>${t('Kontoname','Account name')}<input id="user" autocomplete="username" required maxlength="24"></label>

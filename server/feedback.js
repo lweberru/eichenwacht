@@ -112,7 +112,11 @@ export function feedbackStore({ file, output, version, clock = Date.now }) {
       previous: days <= 90 ? summary(prev).scores : null, versions: [...new Set(rows.map(r => r.version))],
       daily: trend(selected,'date',topic || 'overall'), releases: trend(selected,'version',topic || 'overall') }
   }
-  return { submit, report, prune, forget, publish, unread: () => rows.filter(r => r.state === 'new').length,
+  function hasAccount(id) {
+    const key = ownerKey(id)
+    return rows.some(r => r.owner === key)
+  }
+  return { hasAccount, submit, report, prune, forget, publish, unread: () => rows.filter(r => r.state === 'new').length,
     mine: id => {
       const row = rows.find(r => r.owner === ownerKey(id) && r.version === version)
       return row ? parse(row) : null

@@ -30,7 +30,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ rewards, feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -123,6 +123,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
       keys,
       busy = false,
       legacy = []
+    c.communitySession = () => session
     c.inWorld = () => !!session && !session.away && !session.p.automated && game.online.get(session.p.id) === session
     function issue() {
       keys = nacl.box.keyPair()
@@ -174,6 +175,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
       deletion = { ticket: randomUUID(), roster: deletionRoster(db, a) }
       send({
         roster: true,
+        community: rewards?.view(a),
         knowledgeEnabled: !!feed,
         deletionTicket: deletion.ticket,
         successors: db.founder === a.id
@@ -194,6 +196,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
           .map((p) => ({
             id: p.id,
             name: p.name,
+            communityTitle: p.communityTitle,
             color: p.color || 0,
             look: p.look,
             outfit: p.outfit,
@@ -226,6 +229,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
     function logout(reason, deleted = false) {
       c.adminView = false
       leave()
+      c.previous = c.acc
       c.acc = null
       legacy = []
       deletion = undefined
@@ -338,6 +342,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
       if (problem) return fail(problem)
       deletion = undefined
       if (input.op === 'deleteAccount') {
+        rewards?.forget(owner)
         try { feedback?.forget(owner.id) } catch { console.warn('Feedback-Löschung ausstehend.') }
         handoff.revoke(owner.id)
         for (const peer of connections)
@@ -540,6 +545,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
           admin: false,
           blocked: false,
         }
+        if (rewards && !rewards.register(a, input.invite, ip, c.previous)) return send({ inviteError: true })
         db.accounts[a.id] = a
         noteRegistration(ip)
         stats?.count('registrations')
@@ -741,6 +747,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
         if (c.dashboard) {
           if (!c.acc?.admin || c.acc.blocked || db.accounts[c.acc.id] !== c.acc)
             return fail('Nur für Administratoren.')
+          if (m.op === 'recommendations' && rewards) return send({ recommendations: rewards.report(true) })
           if (m.op === 'feedbackReport' && feedback) {
             try {
               const report = feedback.report(m)
@@ -755,13 +762,17 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
           if (m.op !== 'traffic') return fail('Nur für Administratoren.')
           return send({ traffic: stats.report(), readers: feed?.list() })
         }
-        if (m.op === 'feedbackReport') return fail('Nur für Administratoren.')
+        if (m.op === 'feedbackReport' || m.op === 'recommendations') return fail('Nur für Administratoren.')
         if (m.op === 'feedbackSubmit' && feedback) {
           if (c.acc && (!c.feedbackOnly || c.acc.blocked || db.accounts[c.acc.id] !== c.acc))
             return fail('Bitte erneut anmelden.')
           if (Boolean(c.acc) !== (m.account === true)) return fail('Bitte erneut anmelden.')
           try {
             const result = feedback.submit(m, ip, c.acc)
+            if (c.acc && result.saved && rewards) {
+              rewards.rate(c.acc)
+              save()
+            }
             notifyFeedback()
             return send({ feedbackResult: result })
           } catch (e) {
@@ -780,6 +791,14 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'community' && rewards && !session && db.accounts[a.id] === a) {
+          if (m.action === 'claim' || m.action === 'title') {
+            const title = m.action === 'title' ? (typeof m.title === 'string' ? m.title : null) : undefined
+            if (!rewards.claim(a, m.id, title)) return send({ communityError: true })
+            save()
+          }
+          return roster()
+        }
         if (m.op === 'knowledge' && feed && !session && db.accounts[a.id] === a) {
           if (c.lastPair && Date.now() - c.lastPair < 1000 && m.action === 'issue') return fail('Bitte kurz warten.')
           c.lastPair = Date.now()
@@ -856,6 +875,8 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
             )
           }
           a.chars.push(k)
+          if (m.op === 'create') rewards?.start(a, db.players[k])
+          rewards?.ensureCode(a)
           save()
           roster()
           refresh()
@@ -870,6 +891,7 @@ export function accounts({ feedback, pulse, feed, stats, game, file, save, voice
       }
     }
   }
+  attach.sampleRewards = () => rewards.sample(connections)
   attach.population = () => population(connections, db.accounts, Date.now())
   return attach
 }

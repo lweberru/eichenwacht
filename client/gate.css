@@ -1597,3 +1597,8 @@ main .meet {
   #panel.map .map-angle { flex-wrap:wrap }
   #panel.map .map-modes button { padding:0 4px }
 }
+#community { overflow-wrap:anywhere; line-height:1.45 }
+#community a, #community h3 { color:#efcd8e }
+#community button, #community select { max-width:100%; margin:.35rem 0 }
+#community select { background:#10232b; color:#ffedc8; padding:.45rem; border:1px solid #786846 }
+#ref-status svg { display:block; margin:.6rem auto; max-width:100%; height:auto }

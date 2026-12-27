@@ -68,6 +68,15 @@ export function tools(read, role, ops, readFeedback) {
       throw Error('Feedback derzeit nicht aktuell. Bitte erneut abrufen.')
     return selectRows(snapshot.rows, args, data.at)
   }
+  register('empfehlungen_uebersicht',
+    'Summen für bestehende Konten und Tageswerte der letzten 90 Tage (Berlin). active = jemals aktiv nach Einladung, stage1/2/3 = 30/120/300 aktive Minuten, zuletzt an mindestens drei Tagen. paid/pending = ausgezahltes/offenes Gold aus Empfehlungen und Feedback (pending nur Empfehlungen). feedbackPercent = Anteil der Konten mit Feedback in Prozent. flags = Prüfhinweise.',
+    {}, data => {
+      const c = data.community
+      if (!c) throw Error('Empfehlungsstatistik noch nicht verfügbar.')
+      const keys = ['accounts','rated','invited','started','stage1','stage2','stage3','feedbackPaid','flags','potions','bread']
+      return { ...select(c,[...keys,'active','feedbackPercent','paid','pending']),
+        history:Object.entries(c.history).map(([date,row])=>({date,...select(row,[...keys,'visits','gold'])})) }
+    })
   register('feedback_uebersicht',
     'Spielerfeedback nach Kategorie. bins zählt 1 bis 5 Sterne, Schwierigkeit von viel zu leicht bis viel zu schwer. Tage in Berlin.',
     filters, (data, args) => {

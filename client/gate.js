@@ -1,3 +1,4 @@
+import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
 import { agentPanel, agentInput, biases, draftControls } from './agents.js'
@@ -166,6 +167,8 @@ export function gate(transmit, leave, audio) {
     const submit = q('button[type=submit]')
     if (submit) submit.disabled = false
   }
+  let invite = /^#invite=([A-Z2-9]{10})$/.exec(location.hash)?.[1] || ''
+  let reopen = false
   function auth(type = 'login', msg = '') {
     account = null
     deletion = null
@@ -189,6 +192,7 @@ export function gate(transmit, leave, audio) {
  <form>${input('user', 'Kontoname', 'autocomplete="username" minlength="3" maxlength="24" placeholder="Dein Kontoname"')}
  ${input('password', 'Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password" placeholder="Mindestens 12 Zeichen"')}
  ${create ? input('repeat', 'Passwort bestätigen', 'type="password" autocomplete="new-password" placeholder="Passwort wiederholen"') : ''}
+ ${create ? `<label translate="no">${word('invite')}<input name="invite" maxlength="10" value="${invite}" autocomplete="off"></label>${invite ? '<p translate="no">'+word('start')+' · '+gift(3)+'</p>' : ''}` : ''}
  <label class="remember-check"><input type="checkbox" name="remember"><span>Auf diesem Gerät angemeldet bleiben (30 Tage)</span></label>
  <button class="primary" type="submit">${create ? 'Konto erstellen' : 'Anmelden'} <span>→</span></button></form>
  ${create ? '<p>3–24 Zeichen für den Kontonamen. Nach der Registrierung erhältst du einmalig einen Wiederherstellungscode.</p>' : '<p class="auth-help">' + button('Passwort vergessen? Mit Wiederherstellungscode zurücksetzen', 'resetPassword') + '</p>'}
@@ -231,7 +235,7 @@ export function gate(transmit, leave, audio) {
         '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
     html += '<div class="roster-list">'
     for (const c of a.chars)
-      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong translate="no">${esc(c.name)}</strong><small>${c.online ? 'Online · ' : c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? button('Übernehmen', 'takeover', c.id) : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
+      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong translate="no">${esc(c.name)}${c.communityTitle?' · '+word(c.communityTitle):''}</strong><small>${c.online ? 'Online · ' : c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? button('Übernehmen', 'takeover', c.id) : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
     html += '</div>'
     if (a.chars.length < a.limit) {
       for (const c of a.old)
@@ -243,6 +247,7 @@ export function gate(transmit, leave, audio) {
           '</div>'
       html += '<button type="button" class="primary" data-do="new">+ Neue Figur</button>'
     }
+    html += communityPanel(a,button,esc)
     if (a.knowledgeEnabled) html += '<details class="recovery-panel"><summary>KI verbinden · MCP</summary>' +
       '<p>Nur Spielwissen. Der Einmalcode gilt zehn Minuten und ersetzt den bisherigen KI-Zugang. Gib ihn nur auf der Eichenwacht-Freigabeseite ein.</p>' +
       button('Einmalcode erstellen', 'knowledge', 'issue') + button('KI-Zugang widerrufen', 'knowledge', 'revoke') +
@@ -272,6 +277,11 @@ export function gate(transmit, leave, audio) {
         input('code', 'Einrichtungscode', 'type="password" autocomplete="off"') +
         '<button type="submit">Admin aktivieren</button></form></details>'
     layout(html)
+    if (reopen && q('#community')) {
+      q('#community').open = true
+      q('#community').scrollIntoView({block:'nearest'})
+    }
+    reopen = false
     root.querySelectorAll('.character .art').forEach((el, i) => portrait(el, a.chars[i]))
   }
   function deletionForm(whole, id) {
@@ -440,12 +450,18 @@ export function gate(transmit, leave, audio) {
       .slice(0, 40)
     const remember = e.target.querySelector('input[name="remember"]')?.checked === true
     if (!remember) saveRememberToken(null)
-    secret({ op: mode, name: values.user.trim(), password: values.password, remember, legacy })
+    secret({ op: mode, name: values.user.trim(), password: values.password, remember, legacy, invite: values.invite?.trim().toUpperCase() })
   }
   root.onclick = (e) => {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (op.startsWith('reward-')) {
+      const action = op.slice(7)
+      if (['qr','copy','share'].includes(action)) return shareLink(action)
+      reopen = true
+      return transmit({op:'community', action, id, title:b.parentElement.querySelector('select')?.value})
+    }
     if (op === 'knowledge') return transmit({ op, action: id })
     if (['agentDraft', 'applyDraft', 'discardDraft'].includes(op)) {
       q('#account-error').textContent = ''
@@ -555,8 +571,8 @@ export function gate(transmit, leave, audio) {
         if (!connected) {
           connected = true
           const token = updates.take()
-          const remembered = !token && loadRememberToken()
-          auth()
+          const remembered = !token && !invite && loadRememberToken()
+          auth(invite && registration ? 'register' : 'login')
           if (token) secret({ op: 'resume', token, proof: updates.proof() })
           else if (remembered) {
             const legacy = Object.keys(localStorage)
@@ -576,6 +592,11 @@ export function gate(transmit, leave, audio) {
         if (submit) submit.disabled = false
         return true
       }
+      if (m.inviteError || m.communityError) {
+        reopen = false
+        error(word(m.inviteError?'bad':'error'))
+        return true
+      }
       if (m.accountError) {
         error(m.accountError)
         return true
@@ -589,6 +610,10 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.roster) {
+        if (invite) {
+          invite = ''
+          history.replaceState(null,'',location.pathname+location.search)
+        }
         busy = false
         leave()
         account = m

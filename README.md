@@ -6,6 +6,18 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.79** · Öffne nach der Anmeldung in der Figurenwahl **Gemeinschaft & Belohnungen**. Nach dem ersten [Feedback](https://eichenwacht.klue.de/feedback) mit Spielkonto einmal aktualisieren und bei einer sicher abgemeldeten Figur **Abholen** wählen. Jede Sternezahl zählt. Du erhältst 50 Gold, fünf Heiltränke, fünf Brot und den wählbaren Titel „Stimme des Reiches“. Noch vorhandene frühere Kontobewertungen zählen mit.
+
+**Freunde werben** · Sobald du eine Figur hast, kannst du den persönlichen Link kopieren, als QR-Code zeigen oder auf unterstützten Geräten teilen. Der Code gilt nur bei der Registrierung neuer Konten. Die erste neu erstellte Figur erhält automatisch 25 Gold, drei Heiltränke und fünf Brot.
+
+| Aktive Spielzeit des neuen Kontos | Für das neue Konto | Für die Einladung |
+| --- | ---: | ---: |
+| 30 Minuten | 50 Gold | 50 Gold |
+| 2 Stunden | 100 Gold | 100 Gold |
+| 5 Stunden an mindestens drei Tagen | 150 Gold | 200 Gold |
+
+Die Stufen addieren sich. Ein Tag zählt ab fünf aktiven Minuten nach Berliner Zeit. Bewegung, Kampf und Fertigkeiten zählen, dauerhaftes Herumstehen bringt keinen Fortschritt. Nach zwei Stunden zählt eine Einladung für die Titel „Wegweiser“ (1), „Botschafter des Reiches“ (10) und „Legende der Eichenwacht“ (50). Wähle den Titel pro Figur in der Figurenwahl. Er erscheint auch in der Rangliste.
+
 **Neu in 1.3.78** · An steilen Stellen rauschen die Bäche schneller durch schmale Rinnen. Hinter Wasserfällen breiten sie sich in ruhigeren Becken aus. Das Wasser teilt sich vor Steinen und fließt dahinter wieder zusammen.
 
 **Neu in 1.3.76** · Die Weltkarte erklärt ihre Tasten beim Gedrückthalten. In 3D zeigt ein Regler den aktuellen Neigungswinkel in Grad. Am Ufer watest du zunächst und gehst dann fließend ins Schwimmen über. Tempo und Schwimmtraining gelten ab dem ersten Schritt ins Wasser.

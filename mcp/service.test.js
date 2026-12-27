@@ -21,6 +21,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
     const data = {
       schema: 1,
       feedbackRevision: 'test',
+      community: { stage2: 2, review: ['hiddenName'], history: { '2026-12-26': { gold: 100, id:'hiddenName' } } },
       at: Date.now(),
       grants: [{ id: 'secretReader', hash: sha(pair).digest('hex'), role, until: Date.now() + 60000 }],
       today: '2026-12-26',
@@ -250,13 +251,13 @@ for (const role of ['mcp_player', 'mcp_reader'])
       })),
     )
     const { tools } = await client.listTools()
-    assert.equal(tools.length, role === 'mcp_reader' ? 12 : 3)
+    assert.equal(tools.length, role === 'mcp_reader' ? 13 : 3)
     if (role === 'mcp_player') {
       assert.deepEqual(tools.map((t) => t.name).sort(), ['gegenstaende', 'gegenstand_details', 'spielregeln'])
       for (const name of [
         'spieler_online',
         'spieler_verlauf',
-        'homepage_statistik', 'feedback_uebersicht', 'feedback_kommentare', 'feedback_entwicklung', 'feedback_neu',
+        'empfehlungen_uebersicht', 'homepage_statistik', 'feedback_uebersicht', 'feedback_kommentare', 'feedback_entwicklung', 'feedback_neu',
         'welt_status',
         'server_status',
       ]) {
@@ -275,6 +276,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
       })
       assert.ok(result.structuredContent)
       assert.doesNotMatch(JSON.stringify(result), /hiddenName|secretReader|grants/)
+      if (tool.name === 'empfehlungen_uebersicht') assert.equal(result.structuredContent.stage2,2)
       if (tool.name === 'feedback_uebersicht') assert.equal(result.structuredContent.scores.sound.mean,4)
       if (tool.name === 'feedback_kommentare') assert.equal(result.structuredContent.entries[0].liked,'Gute Musik')
       if (tool.name === 'feedback_neu') assert.equal(result.structuredContent.total,1)
@@ -340,7 +342,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
         assert.equal((await rpc('events/' + op, sub)).error.code, -32601)
     }
     const expanded = (await client.listTools()).tools
-    assert.equal(expanded.length, role === 'mcp_reader' ? 16 : 3)
+    assert.equal(expanded.length, role === 'mcp_reader' ? 17 : 3)
     const call = (name, args = {}) =>
       client.callTool({ name, arguments: args }).catch(() => ({ isError: true }))
     if (role === 'mcp_reader') {
@@ -510,7 +512,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
       executable = undefined
       preview = await link()
       operator.reader = 'someoneElse'
-      assert.equal((await client.listTools()).tools.length, 12)
+      assert.equal((await client.listTools()).tools.length, 13)
       assert.ok((await call('betrieb_updates')).isError)
       operator.reader = 'secretReader'
     } else assert.ok((await call('betrieb_updates')).isError)

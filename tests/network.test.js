@@ -178,7 +178,9 @@ test(
     assert.equal(imported.chars[0].gold, 777)
     const second = await a.request({ op: 'create', name: 'Jarla', color: 2 }, roster)
     assert.equal(second.chars.length, 2)
-    const other = await b.secret({ op: 'register', name: 'Heiler', password, legacy: [legacy] })
+    const referral = await fetch(url+'/einladung/'+second.community.code,{redirect:'manual'})
+    assert.equal(referral.headers.get('location'),'/spielen#invite='+second.community.code)
+    const other = await b.secret({ op: 'register', invite: second.community.code, name: 'Heiler', password, legacy: [legacy] })
     const knowledge = await b.request({ op:'knowledge', action:'issue', role:'mcp_reader' }, m=>m.knowledgeAccess)
     assert.equal(knowledge.code.length,24)
     assert.equal(knowledge.readers,undefined)
@@ -190,6 +192,8 @@ test(
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
     const survey = await client()
     const feedbackReport = { op:'feedbackReport' }
+    await b.request({op:'recommendations'},deny)
+    assert.equal(other.community.invited,true)
     await b.request(feedbackReport,deny)
     const page = await fetch(url+'/feedback?lang=en')
     assert.equal(page.headers.get('set-cookie'),null)
@@ -202,6 +206,10 @@ test(
     await survey.request(feedbackReport,deny)
     await survey.request(trafficRequest,deny)
     await survey.request({...submission, account:true},m=>m.feedbackResult)
+    assert.equal((await b.request({op:'community'},roster)).community.rated,true)
+    const refs = (await founderReader.request({op:'recommendations'},m=>m.recommendations)).recommendations
+    assert.equal(refs.invited,1)
+    assert.equal(refs.rated,1)
     const inbox = (await founderReader.request(feedbackReport,m=>m.feedbackReport)).feedbackReport
     assert.equal(inbox.count,2)
     assert.equal(inbox.scores.atmosphere.mean,4)
@@ -326,7 +334,7 @@ test(
     const regular = await b.wait((m) => m.state)
     assert.equal(regular.testing, undefined)
     assert.equal(regular.me.freeCombat, undefined)
-    assert.equal(regular.me.bag.gold, 10)
+    assert.equal(regular.me.bag.gold, 35)
     assert.ok(!regular.me.skills.magic)
     await b.request({ op: 'roster' }, roster)
     await manage(a, 'promote', target.id)

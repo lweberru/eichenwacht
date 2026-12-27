@@ -4,6 +4,7 @@ Die Lizenz von Eichenwacht lässt die folgenden Bedingungen unberührt.
 
 | Bestandteil | Dateien | Lizenz |
 | --- | --- | --- |
+| [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) | client/vendor/qrcode.js | [MIT](client/vendor/qrcode-LICENSE.txt) |
 | [Three.js](https://threejs.org/) | client/vendor/three.*.js | [MIT](client/vendor/THREE-LICENSE.txt) |
 | [ws](https://github.com/websockets/ws) | server/vendor/ws/ | [MIT](server/vendor/ws/LICENSE) |
 | [TweetNaCl.js](https://github.com/dchest/tweetnacl-js) | client/vendor/nacl.js und server/vendor/nacl.cjs | [Unlicense](client/vendor/nacl-LICENSE.txt) |

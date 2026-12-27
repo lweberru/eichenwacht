@@ -1,4 +1,5 @@
 import { gameTitles } from '../client/languages.js'
+import { community } from './community.js'
 import { feedbackStore } from './feedback.js'
 import { opsPulse } from './opsPulse.js'
 import { infoFeed } from './infoFeed.js'
@@ -177,6 +178,12 @@ const app = secure
   : http.createServer()
 app.on('request', async (req, res) => {
   let name = req.url.split('?')[0]
+  const invite = /^\/einladung\/([A-Z2-9]{10})\/?$/i.exec(name)
+  if (invite && ['GET', 'HEAD'].includes(req.method)) {
+    if (req.method === 'GET') rewards.visit(invite[1])
+    res.writeHead(302, { Location: '/spielen#invite=' + invite[1].toUpperCase(), 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer' })
+    return res.end()
+  }
   if (shortcuts.has(name)) {
     res.writeHead(302, { Location: '/?utm_medium=social&utm_source=' + shortcuts.get(name), 'Cache-Control': 'no-store' })
     return res.end()
@@ -341,9 +348,12 @@ const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
-const feed = process.env.MCP_EXPORT ? infoFeed({ feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
+game.db.accounts ??= {}
+const rewards = community(game, feedback)
+const feed = process.env.MCP_EXPORT ? infoFeed({ rewards, feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
 const pulse = opsPulse(process.env.OPS_PULSE, release.version)
-const attach = accounts({ feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+setInterval(() => attach.sampleRewards(), 1000).unref()
+const attach = accounts({ rewards, feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',

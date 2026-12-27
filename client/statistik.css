@@ -37,3 +37,6 @@ button:disabled { opacity: .6; }
 #feedbackPanel summary { color:var(--gold); padding:.75rem 0; cursor:pointer }
 .fb-score { display:flex; flex-wrap:wrap; gap:.6rem 1rem; padding:.75rem 0; border-top:1px solid var(--line) }
 .fb-score span:last-child { color:var(--ink-muted); margin-left:auto }
+.reward-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.65rem }
+.reward-grid div { background:var(--surface); padding:1rem; border-radius:.6rem }
+.reward-grid strong { display:block; font-size:1.55rem; color:var(--gold) }

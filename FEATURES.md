@@ -1,5 +1,12 @@
 # Eichenwacht · Funktionsstand
 
+## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · getestet
+
+- [x] Einmaliger kontoweiter Feedbackbonus, Einladung per Link oder lokalem QR-Code, Startpaket und drei Stufen für aktive Spielzeit. Titel in Figurenwahl und Rangliste. Vier Sprachen.
+- [x] Adminbereich Empfehlungen mit Tageswerten und Prüfhinweisen. MCP 1.8.0 liefert freigegebenen Lesern nur Summen und Tageswerte.
+- [x] 1.551 Spieltests, zwei MCP-Tests, 390-Pixel-Browserprobe mit Ein-Stern-Bewertung, Auszahlung, Titel, Einladung, Startpaket und Statistik. Zeitstufen mit simulierter Uhr.
+- [ ] Spätere Ausbaustufe für kosmetische 3D-Belohnungen offen.
+
 ## Quellbäche · 1.3.78 live
 
 - [x] Zehn Bäche mit flacheren und steileren Abschnitten, engeren Stromschnellen und breiteren Becken. Das Gefälle bestimmt die Fließgeschwindigkeit.

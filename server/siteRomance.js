@@ -1,5 +1,7 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Freunde einladen und Startbonus sichern": "Inviter des amis et obtenir un bonus de départ",
+  "Bei einer Einladung speichern wir die Kontoverknüpfung, aktive Spielzeit und Spieltage für die Boni. Häufige Registrierungen können der Administration mit Kontonamen zur Prüfung angezeigt werden. IP-Adressen hierfür bleiben höchstens eine Stunde im Arbeitsspeicher. Der Bonusstatus bleibt auch nach Löschen des Feedbacks bis zur Kontolöschung erhalten, um doppelte Auszahlungen zu vermeiden. Tageszahlen ohne Namen speichern wir 90 Tage.": "En cas de parrainage, nous conservons le lien entre comptes, le temps et les jours de jeu actifs pour les primes. Les administrateurs peuvent voir les noms des comptes en cas d’inscriptions groupées. Les adresses IP restent en mémoire une heure au maximum pour cette vérification. Pour éviter les doublons, le statut des primes reste associé au compte jusqu’à sa suppression, même après retrait de l’avis. Les totaux journaliers sans nom sont conservés 90 jours.",
   "Spielerfeedback · Eichenwacht": "Avis des joueurs · Eichenwacht",
   "Deine Meinung zählt": "Ton avis compte",
   "Eine Bewertung genügt. Alle weiteren Angaben sind freiwillig.": "Une seule note suffit. Tout le reste est facultatif.",
@@ -1078,6 +1080,8 @@ export const french = {
 }
 
 export const spanish = {
+  "Freunde einladen und Startbonus sichern": "Invitar amigos y conseguir un regalo inicial",
+  "Bei einer Einladung speichern wir die Kontoverknüpfung, aktive Spielzeit und Spieltage für die Boni. Häufige Registrierungen können der Administration mit Kontonamen zur Prüfung angezeigt werden. IP-Adressen hierfür bleiben höchstens eine Stunde im Arbeitsspeicher. Der Bonusstatus bleibt auch nach Löschen des Feedbacks bis zur Kontolöschung erhalten, um doppelte Auszahlungen zu vermeiden. Tageszahlen ohne Namen speichern wir 90 Tage.": "Para las recompensas guardamos la relación entre las cuentas, el tiempo y los días de juego activo. Los administradores pueden ver los nombres de las cuentas en caso de registros agrupados. Las direcciones IP para esta comprobación se mantienen en memoria una hora como máximo. Para evitar pagos duplicados, el estado del bono se conserva hasta que se borre la cuenta, aunque se retire la opinión. Los totales diarios sin nombres se conservan 90 días.",
   "Spielerfeedback · Eichenwacht": "Opiniones de jugadores · Eichenwacht",
   "Deine Meinung zählt": "Tu opinión importa",
   "Eine Bewertung genügt. Alle weiteren Angaben sind freiwillig.": "Basta con una puntuación. El resto es opcional.",

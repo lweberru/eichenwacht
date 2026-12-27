@@ -22,6 +22,12 @@ Als Admin auf [Statistik](https://eichenwacht.klue.de/statistik) unter **MCP · 
 - `homepage_statistik` zeigt Seitenaufrufe, Spielklicks, Quellen und Kampagnen. Beide Verläufe unterstützen 1 bis 60 Berliner Kalendertage über `days`, standardmäßig sieben.
 - `server_status` zeigt den lokalen Server und Verzeichniseinträge. `welt_status` liefert Wetter, Spielmodi und das aktuelle Ereignis.
 
+## Empfehlungen ab 1.8.0
+
+Nur mit dem erweiterten Lesezugang `mcp_reader` liefert `empfehlungen_uebersicht` Gesamtzahlen bestehender Konten sowie Tageswerte der letzten 90 Tage. Beispiel für Dot „Wie viele geworbene Konten haben mindestens zwei Stunden gespielt, wie viele das letzte Ziel erreicht und wie hoch ist die Feedbackquote?“ Die Antwort enthält keine Einladungslinks, Namen oder einzelnen Prüffälle. Für bestehende Verbindungen die Werkzeugliste neu laden.
+
+`stage1`, `stage2` und `stage3` zählen erreichte Spielzeitstufen. `paid` enthält alle ausgezahlten Goldboni, `pending` nur noch abzuholendes Empfehlungsgold. `active` zählt geworbene Konten mit erfasster Spielaktivität. Die Tageswerte zählen die jeweiligen Ereignisse am Tag des Eintritts. Fehlende Zähler entsprechen null Ereignissen. Die Tageswerte beginnen mit Einführung des Systems.
+
 ## Rückmeldungen ab 1.7.0
 
 Nur `mcp_reader` sieht diese vier lesenden Werkzeuge. Nach der Aktualisierung die Werkzeugliste im Client neu laden. `feedback_uebersicht` zeigt Anzahl, Verteilung und Mittelwerte. Für Schwierigkeit gibt es fünf Stufen ohne Mittelwert. `feedback_entwicklung` vergleicht Tage und Versionen. Beide unterstützen `days` (1 bis 180), `kind` (guest oder account), `topic` und `version`.

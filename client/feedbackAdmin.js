@@ -1,3 +1,4 @@
+import { recommendations } from './recommendations.js'
 import { feedbackText as textFor, scales } from './feedbackLanguage.js'
 import { topics, levels, states } from './feedbackStats.js'
 
@@ -44,11 +45,14 @@ export function feedbackAdmin(en, send) {
   for (const field of Object.values(fields)) field.onchange = refresh
   button(filters,t('Aktualisieren','Refresh'),refresh)
   button(filters,'CSV ↓',()=>{ csv = []; query({ csv:true, offset:0 }) })
-  function view(show) {
+  const refs = recommendations(send,el)
+  refs.tab.onclick = () => view(false,true)
+  function view(show, referrals=false) {
+    refs.view(referrals)
     panel.hidden = !show
-    traffic.hidden = show
+    traffic.hidden = show || referrals
     tab.setAttribute('aria-pressed',String(show))
-    get('visits').setAttribute('aria-pressed',String(!show))
+    get('visits').setAttribute('aria-pressed',String(!show && !referrals))
     if (show) refresh()
   }
   get('visits').textContent = t('Besucher','Visitors')
@@ -120,12 +124,14 @@ export function feedbackAdmin(en, send) {
   }
   return {
     message(m) {
+      if (m.recommendations) refs.render(m.recommendations)
       if (m.unread !== undefined) badge(m.unread)
       if (m.traffic) { get('tabs').hidden = false; view(false) }
       if (m.feedbackReport) render(m.feedbackReport)
       if (m.feedbackError) { csv = null; results.textContent = t('Abruf fehlgeschlagen.','Request failed.') }
     },
     clear() {
+      refs.view(false)
       csv = null
       results.replaceChildren()
       get('tabs').hidden = panel.hidden = true

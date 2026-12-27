@@ -22,7 +22,7 @@ function write(path, data, mode) {
 }
 
 // One-way export. The reader process cannot open the game database or send game commands.
-export function infoFeed({ feedback, file, directory, stats, game, output, clock = Date.now }) {
+export function infoFeed({ rewards, feedback, file, directory, stats, game, output, clock = Date.now }) {
   const store = file + '.mcp-readers'
   let readers = [], damaged = false
   try {
@@ -72,7 +72,7 @@ export function infoFeed({ feedback, file, directory, stats, game, output, clock
       if (proof.until <= now || !readers.some(r => r.id === id && enabled(r))) proofs.delete(id)
     const grants = readers.filter(enabled).map(({ id, role, hash, until }) =>
       ({ id, role, operator: proofs.get(id), ...(until > now ? { hash, until } : {}) }))
-    write(output, { schema: 1, feedbackRevision: feedback?.publish(), at: now, grants, today, days, servers, world, players: latest }, 0o640)
+    write(output, { schema: 1, community: rewards?.report(), feedbackRevision: feedback?.publish(), at: now, grants, today, days, servers, world, players: latest }, 0o640)
   }
   let latest = null
   function sample(players) {

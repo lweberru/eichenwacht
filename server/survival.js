@@ -89,6 +89,7 @@ export function ranking(game) {
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
       return {
         name: p.name,
+        ...(p.communityTitle ? { communityTitle: p.communityTitle } : {}),
         ...(p.automated ? { automated: true } : {}),
         karma: shownKarma(p, game.now),
         online: game.connected(p.id),

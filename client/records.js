@@ -1,3 +1,4 @@
+import { word } from './community.js'
 import { decimal, skillValue } from './progression.js'
 import { karmaText } from './justice.js'
 import { activated } from './labyrinth.js'
@@ -79,7 +80,7 @@ export function leaderboard(rows, p) {
           '</b><span><i class="' +
           (q.online ? 'lit' : '') +
           '"></i>' +
-          q.name +
+          q.name + (q.communityTitle?' · '+word(q.communityTitle):'') +
           (q.automated ? ' · KI' : '') +
           '</span><span class="' +
           (q.karma < 0 ? 'outlaw' : 'virtue') +

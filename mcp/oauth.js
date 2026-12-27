@@ -121,7 +121,7 @@ export function oauth(path, resource, read) {
         <label>Einmalcode<input name="pair" autocomplete="one-time-code" maxlength="24" required></label>
         <details><summary>Erweiterter Lesezugang für Admins</summary>
           <p>Nur mit einem separaten Code aus <a href="/statistik" target="_blank" rel="noopener noreferrer">Homepage-Statistik → MCP · Lesezugänge</a>.</p>
-          <label><input style="width:auto" type="checkbox" name="extended" value="yes"> Auch Homepage- und Spielerstatistiken, Server, Weltereignisse, Feedbackbewertungen und freigegebene Kommentare freigeben</label></details>
+          <label><input style="width:auto" type="checkbox" name="extended" value="yes"> Auch Homepage- und Spielerstatistiken, Server, Weltereignisse, Empfehlungsstatistik, Feedbackbewertungen und freigegebene Kommentare freigeben</label></details>
         <button name="choice" value="allow">Lesen erlauben</button><button name="choice" value="deny" formnovalidate>Abbrechen</button></form></html>`)
     },
     challengeForAuthorizationCode(client, raw) {
