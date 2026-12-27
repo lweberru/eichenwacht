@@ -76,7 +76,7 @@ Eichenwacht bleibt frei kombinierbar. Waffenwechsel erlauben Mischfiguren. Je Ka
 | Tarnung | 0 | 5 | 4 |
 | Distanz | 1 | 5 | 5 |
 
-Garrik, der Waffenmeister, unterrichtet an der Schmiede im Brückenviertel von Lichtfurt. Neben Waffenständer und Übungspuppe führt er durch Eiserne Haut, Blutiger Schnitt und Ansturm. Elara, die Waldläuferin, lehrt am Schießstand südwestlich des Marktplatzes Windlauf, Schnellschuss und Brandpfeil. Alrik bleibt am bisherigen Standort. Persönliche Aufgabenreihen sind eine spätere Option.
+Garrik, der Waffenmeister, unterrichtet vor dem Nordtor von Lichtfurt bei X −13, Z −22. Neben Waffenständer und Übungspuppe führt er durch Eiserne Haut, Blutiger Schnitt und Ansturm. Elara, die Waldläuferin, lehrt am Schießstand weiter nördlich bei X −18,5, Z −54 Windlauf, Schnellschuss und Brandpfeil. Alrik bleibt am bisherigen Standort. Persönliche Aufgabenreihen sind eine spätere Option.
 
 Der Unterricht kostet Gold und setzt Sichtkontakt und höchstens 2,45 m Abstand zum richtigen Lehrer voraus. Lehrbücher können an jedem Ort gelesen werden. Die Einführung ist freiwillig. An beiden Zielen zählen Grundangriffe sowie die beiden Angriffe der jeweiligen Einführung. Jeder sieht seine eigenen Versuche, Treffer, kritischen Treffer und den direkten Schaden. Nur die ersten fünf Treffer pro Ziel und Figur trainieren die aktive Waffe und Taktik. Die Anzeige bleibt danach und über Anmeldungen hinweg erhalten. Die Ziele geben weder Beute noch Siege. Die beiden Haltungen der Einführung zählen auf dem Übungsplatz als Übung ohne Trainingsgewinn.
 

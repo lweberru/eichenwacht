@@ -6,11 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · in Prüfung
+
+[H05 und H09](ORTSCHAFTEN.md) mit Bestandsvergleich gegen 1.3.80 und Messwerten für Kamera und Ortsdetails. tests/townAudit.test.js prüft zusätzlich die 29 Gartenwege und alle Ressourcen der offenen Welt. client/streetBatches.js trennt die Auswahl für Kamera und Schatten. client/townMap.js liefert gemeinsame Grundrisse für tools/chart.mjs und die 3D-Karte. Bei Kartenänderungen auch client/art/karte.webp und bei Änderungen an Übungsbahnen oder Toren das generierte HANDBUCH.md aktualisieren.
+
+Offen ist die Messung der Bildzeiten auf einem echten iPad. Testergebnisse bis 1.3.83 und ab 1.3.84 getrennt notieren. Die gemessenen Dreieckszahlen betreffen ausschließlich die Ortsdetails im Farbdurchgang.
+
 ## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · live
 
 [Ortskonzept H02 und H03](ORTSCHAFTEN.md). Die Parzellen aus client/townPlans.js bestimmen Variante und Ort. client/frontages.js, client/workshops.js und client/harbourFacades.js erzeugen die zusätzlichen Details. Südkap ist Ort 8, Nordlicht Ort 9. Innenzeilen müssen hinten frei bleiben. tests/lichtfurt.test.js prüft alle 90 Rückseiten mit Kollision und Schusslinie. Bei Änderungen der Mauern Karten neu erzeugen.
 
-client/climate.js enthält die Wetterfolge und die Schneegrenze für HUD, Ton und 3D. client/precipitation.js teilt sich pro Ansicht einen Partikelsatz. server/accounts.js validiert die Adminwerte und erhält bei älteren Clients die bisherigen Einstellungen. In der Testwelt wurden Lichtfurt bei Gewitter und Frostwacht bei Schneefall geprüft. H05 und H09 bleiben für die Geräteprüfung offen.
+client/climate.js enthält die Wetterfolge und die Schneegrenze für HUD, Ton und 3D. client/precipitation.js teilt sich pro Ansicht einen Partikelsatz. server/accounts.js validiert die Adminwerte und erhält bei älteren Clients die bisherigen Einstellungen. In der Testwelt wurden Lichtfurt bei Gewitter und Frostwacht bei Schneefall geprüft. Die Geräteprüfung wird ab 1.3.84 unter H05 weitergeführt.
 
 ## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · live
 

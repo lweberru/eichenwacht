@@ -92,8 +92,10 @@ export function resourceInstances(scene) {
       sun.target.updateMatrixWorld()
       sun.shadow.updateMatrices(sun)
     }
-    shadows(parts, sun?.shadow.getFrustum())
+    const light = sun?.shadow.getFrustum()
+    shadows(parts, light)
     parts.length = 0
+    return light
   }
   return { add, addDoor, flush }
 }

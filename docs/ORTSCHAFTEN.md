@@ -101,6 +101,48 @@ Die Welt hat jetzt 53 Mauerhindernisse und 19.309 statische Objekte. Die 18.942 
 * Regen und Schnee bewegen sich im Raum. Der Tiefentest verdeckt Partikel hinter Wänden. Ein gemeinsamer Zeichenaufruf reicht für 1.300 Tropfen oder Flocken auf niedriger und 3.400 auf hoher Stufe, im Sturm 2.100 bzw. 5.200. In Innenräumen und bei Trockenheit entfällt dieser Aufruf. Schnee unterdrückt Regenrauschen und Gewitterblitze.
 * Für die Geräteprüfung auf dem iPad in Frostwacht und Lichtfurt am gleichen Ort zwischen Sonne und Gewitter wechseln. Bildzeiten und längste Aussetzer mit und ohne Kampf vergleichen.
 
+## Prüfung der Ortschaften mit 1.3.84
+
+### Landschaft und Sammelstellen
+
+Vergleich der gemeinsam erzeugten Spielwelt vor dem Ortsumbau (1.3.80, Stand 68b09e2) mit dem aktuellen Stand. Die letzte Spalte gibt die größte Verschiebung in der Kartenebene an. Die Truhen in den Dungeons sind bei den Zahlen der offenen Welt ausgenommen.
+
+| Quelle | Vorher | Jetzt | Versetzt | Weiteste Versetzung |
+| --- | ---: | ---: | ---: | ---: |
+| Baum | 7.586 | 7.586 | 150 | 11,9 m |
+| Erz | 5.452 | 5.452 | 147 | 11,8 m |
+| Kraut | 3.944 | 3.944 | 89 | 11,7 m |
+| Weizen | 54 | 54 | 0 | – |
+| Truhe im Freien | 308 | 308 | 5 | 4,4 m |
+
+Die Kennungen, Typen, Pflanzenarten und Größen stimmen mit dem Ausgangsstand überein. Das gilt auch für die 55 Truhen unter Tage. Die Wiederkehrzeiten und der Bezug zu bereits geleerten oder abgeernteten Stellen bleiben erhalten. Elf versetzte Vorkommen liegen knapp auf der anderen Seite einer Biomgrenze. Die bisherige Verteilung bleibt bestehen. Für 1.3.84 musste keine weitere Sammelstelle versetzt werden.
+
+Der Test `tests/townAudit.test.js` prüft für jede Quelle in der offenen Welt trockenen Boden, Abstand von Pflaster und Übungsbahnen, Überschneidungen mit festen Bauten und mindestens einen freien Standplatz in Griffweite. Die vier Ecken der festen Grundfläche aller 249 Bauplätze liegen auf der Höhe der jeweiligen Mitte.
+
+### Wege, Karten und Handbuch
+
+* Alle 29 Gartentore lassen sich von außen bis zur Hausfront passieren. In Lichtfurt sind vier breite Stadttore und sieben kleine Durchgänge offen. Auf der Südseite verläuft die Kutschenspur versetzt am Eingang der Aschengruft vorbei. Der Wegtest prüft die tatsächliche Durchfahrtsbreite. Die bisherigen Tests für alle elf Flussbrücken, Straßen, die Wege vom Marktplatz zu den Häusern und die Rückkehr aus Geschäften bleiben aktiv.
+* `client/townMap.js` leitet die Umrisse aus den festen Grundflächen ab. Die Papierkarte, die Minikarte und die 3D-Karte zeigen Mauern mit freien Durchgängen. Die Papierkarte enthält außerdem den Kai am westlichen Seeauslauf und die Übungsbahnen mit rotem Zielpunkt. In 3D werden die niedrigen Gartenzäune ab Zoomstufe 2 eingeblendet. Bei Grundrissänderungen die Karte mit `node tools/chart.mjs` neu erzeugen.
+* Das [Handbuch](../HANDBUCH.md#stadttore-in-lichtfurt) bezieht die Koordinaten der Tore, Lehrkräfte und Ziele sowie die Bahnlängen direkt aus der Spielwelt. Nach Änderungen mit `npm run handbuch` aktualisieren.
+
+### Sichtprüfung und Messung
+
+Für die Mauern, Tore, Gärten und Übungsbahnen werden die Bauteile beim Aufbau in zehn Meter breite Felder sortiert. Entscheidend für die Sichtbarkeit ist die gesamte Ausdehnung aller Bauteile eines Feldes, auch bei langen Mauern. Die Kamera und die Sonne verwenden eigene Sichtbereiche. So kann ein Turm außerhalb des Bildes weiterhin Schatten werfen. Bei gleichbleibender Auswahl werden die Daten auf der Grafikkarte wiederverwendet.
+
+Messung mit 1.180 × 755 Bildpunkten, Zoom 1, Blick nach Norden, 48 m Tagesreichweite. Verglichen sind die an die Grafikkarte übergebenen Dreiecke dieser Ortsdetails im Farbdurchgang mit 1.3.83. Die übrige Spielwelt und der getrennte Schattendurchgang sind ausgeklammert.
+
+| Standort X / Z | Neigung | 1.3.83 | 1.3.84 |
+| --- | ---: | ---: | ---: |
+| Lichtfurt, Markt 0 / 0 | 15° | 161.256 | 24.216 |
+| Lichtfurt, vor dem Nordtor 0 / −12 | 45° | 161.256 | 15.600 |
+| Lichtfurt, westliche Gasse −45 / −0,65 | 45° | 161.256 | 29.664 |
+| Frostwacht, Markt −64 / −263 | 15° | 44.076 | 8.664 |
+| Goldhain, Markt −122 / 212 | 15° | 31.020 | 1.284 |
+
+Der automatisierte Test betrachtet alle zehn Ortsmitten bei 15°, 45° und 70°. Eine weitere Vereinfachung der sichtbaren Steine und Pflanzen bleibt vorerst aus. Der Gewinn hängt von der Blickrichtung ab. Die Zahlen erlauben keine direkte Hochrechnung der Bildrate auf dem iPad.
+
+**Noch zu messen** · Auf dem iPad bei hoher Grafikstufe zuerst die Version festhalten. In Lichtfurt und Frostwacht jeweils mindestens 30 Sekunden bei gleichbleibender Blickrichtung messen. Beim Laufen und im Kampf auf die längste Bildzeit achten. Sonne und Sturm getrennt auswerten. Messungen bis 1.3.83 als Ausgangswert aufheben.
+
 ## Arbeitspakete
 
 - [x] H01 Maßstab, Zeilen, Gärten, Mauern und Schutz des vorhandenen Bestands festlegen.
@@ -108,8 +150,9 @@ Die Welt hat jetzt 53 Mauerhindernisse und 19.309 statische Objekte. Die 18.942 
 - [x] H03 Betriebe und Sonderbauten mit angepassten Geschossen, Türen und erkennbaren Gewerken. Rathaus, Werkhöfe und Mühlen in der Galerie geprüft.
 - [x] H04 Lichtfurt als getrennte, begehbare Vorschau mit Gassen, Gärten, Toren und Brücke.
 - [x] H05 Abnahme und Übernahme in die Welt mit Deckung, Geländehöhen, Türen und Kutschenwegen.
-- [ ] H05 Nachmessung der Bildzeiten auf dem iPad und Prüfung weiterer Detailstufen.
+- [x] H05 Weitere Detailstufen prüfen und den Zeichenaufwand in allen zehn Ortszentren messen.
+- [ ] H05 Bildzeiten und längste Aussetzer auf einem echten iPad nachmessen.
 - [x] H06 Die sechs weiteren Orte und drei zusätzlichen Häfen einzeln umbauen.
 - [x] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
 - [x] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
-- [ ] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung.
+- [x] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung der Ortsdetails. Die Gerätemessung ist unter H05 erfasst.

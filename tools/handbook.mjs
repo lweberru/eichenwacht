@@ -1,3 +1,5 @@
+import { gateways } from '../client/lichtfurtPlan.js'
+import { instructors, ranges, practiceTargets } from '../client/martialGrounds.js'
 import { runeItems, sockets, grades, fee, words, runeKinds, wordDetail } from '../client/runeLore.js'
 import { practiceRate, practiceTip } from '../client/practiceGuide.js'
 import { martialGuide } from '../server/martialGuide.js'
@@ -175,7 +177,7 @@ out.push(
   '',
   'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
-  '**Auf dem Touchscreen** findest du unten mittig die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
+  '**Auf dem Touchscreen** findest du unten die dynamischen Skills und den Chat. In der Nähe eines Ziels wechselt die große Aktionstaste zur passenden Handlung. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
   '',
   'Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.',
   '',
@@ -504,6 +506,33 @@ table(
     coordinates(traders[i].market),
     coordinates(plazas.find((s) => s.kind === 'council' && s.city === i)),
   ]),
+)
+out.push(
+  'Auf der Karte (**M** oder Minikarte antippen) erkennst du Gassen an den hellen Wegen zwischen den Dächern. Dunkle Steinlinien mit hellem Kern zeigen die Stadtmauer. Die Lücken zwischen den Pfeilern sind offen. Schmale braune Linien markieren Gartenzäune. Zoome in der 3D-Ansicht für die Gartentore näher heran.',
+  '',
+)
+const side = g => g.horizontal ? (g.z < 0 ? 'Norden' : 'Süden') : (g.x < 0 ? 'Westen' : 'Osten')
+table(
+  'Stadttore in Lichtfurt',
+  ['Seite', 'Kutschentor bei X / Z', 'Fußpforten bei X / Z'],
+  ['Norden', 'Osten', 'Süden', 'Westen'].map(direction => {
+    const gates = gateways.filter(g => side(g) === direction)
+    return [direction, ...[true, false].map(wide =>
+      gates.filter(g => (g.width >= 5) === wide).map(coordinates).join(' · '))]
+  }),
+)
+out.push(
+  'Die roten Zielpunkte auf der Karte markieren die Übungsbahnen. Vom Markt durch das breite Nordtor und dann links kommst du zu Garrik. Hinter seiner Übungsbahn führt der Weg weiter nach Norden zu Elara. Am Südtor führt die Straße westlich am Eingang der Aschengruft vorbei.',
+  '',
+)
+table(
+  'Übungsplätze vor dem Nordtor',
+  ['Unterricht', 'Lehrkraft bei X / Z', 'Ziel bei X / Z', 'Bahnlänge'],
+  practiceTargets.map((target, i) => {
+    const teacher = instructors.find(n => n.group === target.group)
+    return [teacher.job, teacher.name + ' · ' + coordinates(teacher),
+      target.name + ' · ' + coordinates(target), ranges[i].length + ' m']
+  }),
 )
 table(
   'Rathäuser und Ortsaufträge',

@@ -1,3 +1,4 @@
+import { footprint } from './townMap.js'
 import { objects } from './world.js'
 import { depths } from './depths.js'
 import { BRIDGES, river, streamBridges } from './land.js'
@@ -30,8 +31,7 @@ function collect() {
           (o.type === 'relic' && o.cover) ||
           o.type === 'district' ||
           o.type === 'hall' ||
-          o.barrier === 'wall' ||
-          o.barrier === 'pier'),
+          footprint(o)),
     ),
     ...depths.map((d) => ({ ...d.gate, type: 'gate' })),
     ...BRIDGES.map((z) => ({ x: river(z), z, type: 'bridge', a: Math.PI / 2, halfLen: 6 })),
@@ -48,6 +48,7 @@ export function miniatures(g, cam, view, survey) {
   for (const o of models) {
     const { x, z, type } = o
     if (type === 'tree' && (view.zoom < 2 || (view.zoom < 4 && +o.id.slice(1) % 4))) continue
+    if (o.barrier && !o.cover && view.zoom < 2) continue
     if (!survey.known(x, z)) continue
     const px = X(x, z),
       py = Z(z, x)
@@ -105,7 +106,9 @@ export function miniatures(g, cam, view, survey) {
           if (Number(top[j][0] < top[i][0]) === pass) face(palette[i], top[i], top[j], point)
         }
     }
-    if (o.barrier) block(0, 0, o.hx, o.hz, o.cover, 0, '#aa9681', '#796354')
+    const plot = footprint(o)
+    if (plot?.kind === 'wood') block(0, 0, plot.w, plot.d, 1, 0, '#976a43', '#6c4930')
+    else if (plot?.kind === 'stone') block(0, 0, plot.w, plot.d, o.cover, 0, '#aa9681', '#796354')
     else if (type === 'farm' || type === 'barn') block(0, 0, o.hx, o.hz, 4.9, 3.7, '#c29767', '#876740')
     else if (type === 'ruin') block(0, 0, o.hx, o.hz, o.cover, 0, '#a59786', '#706656')
     else if (type === 'mill' || type === 'beacon') block(0, 0, o.r, o.r, 8, 2.5, '#d6c6a9', '#876740')
@@ -113,8 +116,8 @@ export function miniatures(g, cam, view, survey) {
       for (const x of [-3.4, 3.4]) block(x, 0, 1, 1.15, 5, 0, '#ae9a83', '#75665b')
       block(0, 0, 4.4, 1.15, 1.5, 1.25, '#ae9a83', '#75665b', 5)
     }
-    else if (o.parcel && o.cover > 0)
-      block(0, 0, o.parcel.width * 0.46, o.parcel.depth * 0.43, o.cover - 2, 2.4, '#ecd19a', '#946e4a')
+    else if (plot?.kind === 'roof')
+      block(0, 0, plot.w, plot.d, o.cover - 2, 2, '#ecd19a', '#946e4a')
     else if (type === 'tree') {
       const r = Math.min(2.4, (o.s || 1) * 1.3)
       block(0, 0, r, r, 0.5, r * 3.3, '#334838', '#29372a')

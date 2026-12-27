@@ -1,3 +1,4 @@
+import { streetBatch } from './streetBatches.js'
 import { masonry } from './lichtfurtMauer.js'
 import * as T from './vendor/three.module.min.js'
 import { grain } from './surfaces.js'
@@ -366,18 +367,23 @@ export function streets(scene, plan, city = 0, focus = null) {
       m.customProgramCacheKey = () => 'town' + (m === mat ? 'Wood' : 'Stone')
     }
   }
+  const passes = []
   for (const [shape, rows] of batches) {
-    const mesh = new T.InstancedMesh(
-      shape,
-      rampart.shapes.includes(shape) ? rampart.material : mat,
-      rows.length,
-    )
+    const material = rampart.shapes.includes(shape) ? rampart.material : mat
+    if (!preview) {
+      passes.push(streetBatch(scene, shape, material, rows))
+      continue
+    }
+    const mesh = new T.InstancedMesh(shape, material, rows.length)
     rows.forEach(([matrix, color], i) => {
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, color)
     })
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
+  }
+  return (camera, light) => {
+    for (const update of passes) update(camera, light)
   }
 }
 
@@ -386,17 +392,18 @@ export function streets(scene, plan, city = 0, focus = null) {
 export function townScenery(scene) {
   const focus = new T.Vector4()
   const regions = [...settlements, ...ports.slice(1)].map((t, city) => ({ t, city }))
-  return (p, outside, eyes) => {
+  return (p, outside, eyes, camera, light) => {
     focus.set(p.x, ground(p.x, p.z) + 1, p.z, eyes ? 0 : 1)
     for (const region of regions) {
       const { city, t } = region
       const near = outside && Math.abs(p.x - t.x) < 148 && Math.abs(p.z - t.z) < 148
       if (near && !region.root) {
         region.root = new T.Group()
-        streets(region.root, districts[city], city, focus)
+        region.update = streets(region.root, districts[city], city, focus)
         scene.add(region.root)
       }
       if (region.root) region.root.visible = near
+      if (near) region.update(camera, light)
     }
   }
 }

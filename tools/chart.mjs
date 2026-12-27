@@ -1,6 +1,8 @@
 import { bake } from './bake.mjs'
 await bake('karte.webp', async () => {
-  const { trails, bank, biome, forest, river, BRIDGES, streamBridges, piers } = await import('/land.js')
+  const { trails, bank, biome, forest, river, BRIDGES, streamBridges, piers, quays } = await import('/land.js')
+  const { ranges } = await import('/martialGrounds.js')
+  const { drawPlot } = await import('/townMap.js')
   const { objects, random } = await import('/world.js')
   const { lanes, plazas, park } = await import('/streets.js')
   const roll = random(2647),
@@ -74,6 +76,13 @@ await bake('karte.webp', async () => {
         0.5,
       )
   }
+  // The western houses and their approach stand on the stone quay.
+  for (const { x, z, hx, hz } of quays) {
+    g.fillStyle = '#796d62'
+    g.fillRect(x-hx, z-hz, 2*hx, 2*hz)
+    g.fillStyle = '#b7a688'
+    g.fillRect(x-hx+.32, z-hz+.32, 2*hx-.64, 2*hz-.64)
+  }
   for (const p of trails) line(p, '#77523499', 3.65)
   for (const p of trails) line(p, '#efcf92', 2.2)
   g.fillStyle = '#73905a'
@@ -132,7 +141,22 @@ await bake('karte.webp', async () => {
       2.2,
     )
   }
+  for (const { x, z, length, half, alongZ } of ranges) {
+    g.save()
+    g.translate(x, z)
+    if (alongZ) g.rotate(Math.PI / 2)
+    g.fillStyle = '#88603d'
+    g.fillRect(0, -half, length, 2 * half)
+    g.fillStyle = '#c69f6b'
+    g.fillRect(0, .35 - half, length, 2 * half - .7)
+    for (let d = 5; d <= length; d += 5)
+      line([[d, -half * .8], [d, half * .8]], '#f6d582', .32)
+    oval(0, 0, 1.65, 1.65, '#fff3ce')
+    oval(0, 0, .92, .92, '#943624')
+    g.restore()
+  }
   for (const o of objects.slice().sort((a, b) => a.z - b.z)) {
+    if (drawPlot(g, o)) continue
     const { x, z, type } = o
     if (type === 'tree') {
       const f = biome(x, z),

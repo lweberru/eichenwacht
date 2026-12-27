@@ -72,7 +72,7 @@ Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer S
 
 Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.
 
-**Auf dem Touchscreen** findest du unten mittig die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
+**Auf dem Touchscreen** findest du unten die dynamischen Skills und den Chat. In der Nähe eines Ziels wechselt die große Aktionstaste zur passenden Handlung. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
 
 Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.
 
@@ -889,6 +889,26 @@ Champions teilen 363–1.182 Gold und ein gebundenes Versorgungspaket nach Beute
 | Falkenfels | -253,0 / -70,0 | -260,5 / -69,9 | -253,0 / -81,0 |
 | Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -511,0 / -36,0 |
 | Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -303,0 / -514,0 |
+
+Auf der Karte (**M** oder Minikarte antippen) erkennst du Gassen an den hellen Wegen zwischen den Dächern. Dunkle Steinlinien mit hellem Kern zeigen die Stadtmauer. Die Lücken zwischen den Pfeilern sind offen. Schmale braune Linien markieren Gartenzäune. Zoome in der 3D-Ansicht für die Gartentore näher heran.
+
+## Stadttore in Lichtfurt
+
+| Seite | Kutschentor bei X / Z | Fußpforten bei X / Z |
+| --- | --- | --- |
+| Norden | -0,8 / -17,5 | -28,0 / -17,5 · 46,7 / -28,4 |
+| Osten | 65,5 / 16,5 | 65,5 / -12,0 · 65,5 / 6,9 |
+| Süden | -3,0 / 26,0 | -30,0 / 26,0 |
+| Westen | -56,0 / -0,7 | -56,0 / -9,0 · -56,0 / 19,0 |
+
+Die roten Zielpunkte auf der Karte markieren die Übungsbahnen. Vom Markt durch das breite Nordtor und dann links kommst du zu Garrik. Hinter seiner Übungsbahn führt der Weg weiter nach Norden zu Elara. Am Südtor führt die Straße westlich am Eingang der Aschengruft vorbei.
+
+## Übungsplätze vor dem Nordtor
+
+| Unterricht | Lehrkraft bei X / Z | Ziel bei X / Z | Bahnlänge |
+| --- | --- | --- | --- |
+| Waffenmeister | Garrik · -13,0 / -22,0 | Übungspuppe · -18,0 / -26,0 | 12 m |
+| Waldläuferin | Elara · -18,5 / -54,0 | Zielscheibe · -14,5 / -65,0 | 30 m |
 
 ## Rathäuser und Ortsaufträge
 

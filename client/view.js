@@ -917,7 +917,6 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
     shower(p, state.weather, outside, base, t, night, low)
-    showTowns(p,outside,axes.eyes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)
@@ -1467,7 +1466,8 @@ export function createView(canvas) {
       renderer.shadowMap.needsUpdate = true
       shadowTime = t
     }
-    resources.flush(frustum, !low && renderer.shadowMap.needsUpdate ? sun : null)
+    const shadowFrustum = resources.flush(frustum, !low && renderer.shadowMap.needsUpdate ? sun : null)
+    showTowns(p, outside, axes.eyes, frustum, shadowFrustum)
     float(state.work, state.now, actors.get(p.id), axes.eyes)
     magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined, state.party?.portal)
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)
