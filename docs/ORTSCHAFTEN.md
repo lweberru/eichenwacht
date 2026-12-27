@@ -38,7 +38,7 @@ Lichtfurt erhält Fachwerk, Gartenwege und Brückengassen. Frostwacht bekommt st
 
 [Den Rundgang starten](https://eichenwacht.klue.de/lichtfurt.html). Die sechs Stationen zeigen Gasse, Gärten, Westtor, Markt, Brücke und Mauer. Die Übersicht markiert den eigenen Standort. Auf Touchgeräten links unten steuern und daneben zum Umsehen ziehen. Am Rechner funktionieren WASD und die Pfeiltasten. Tag und Abend lassen sich umschalten.
 
-Für H02 stehen je zwei Reihen mit je drei Häusern an beiden Ufern. Sechs Rückseiten schließen unmittelbar an die Stadtmauer an. Die äußeren Giebelseiten behalten den Dachüberstand. Vier freistehende Häuser haben Gärten mit offenen Doppeltoren. H03 verwendet die Werkstätten, das Rathaus, die Mühle und die Gasthäuser als erste Stellprobe. Die vier Haupttore messen 7,2 bis 9,5 m zwischen den Mauerenden, die sieben Pforten 3,2 bis 4 m. Der Fluss folgt dem Verlauf in der Welt, die Brücke liegt bei Z 3.
+Für H02 stehen je zwei Reihen mit je drei Häusern an beiden Ufern. Anfangs schlossen sechs Rückseiten an die Stadtmauer an. Seit 1.3.83 sind es drei am äußeren Rand. Die äußeren Giebelseiten behalten den Dachüberstand. Vier freistehende Häuser haben Gärten mit offenen Doppeltoren. H03 verwendet die Werkstätten, das Rathaus, die Mühle und die Gasthäuser als erste Stellprobe. Die vier Haupttore messen 7,2 bis 9,5 m zwischen den Mauerenden, die sieben Pforten 3,2 bis 4 m. Der Fluss folgt dem Verlauf in der Welt, die Brücke liegt bei Z 3.
 
 Die Stadtmauer besteht aus räumlich ausgeformten Quadern mit abgeschrägten Kanten. Einzelne Verblendsteine fehlen und geben den Blick auf tiefer liegendes Bruchsteinmauerwerk frei. Die Krone zeigt abgebrochene und fehlende Zinnen. Das Moos wächst in zusammenhängenden Flecken über die Fugen hinweg, bevorzugt am Sockel, an der Nordseite und zum Fluss hin. Diese Schadstellen sind zu klein für einen Durchgang. Die Formvarianten werden über die ganze Stadt wiederverwendet.
 
@@ -57,7 +57,7 @@ Die ebene Modellfläche dient dem Größenvergleich mit einer Spielfigur. Häuse
 | Hochquell | 17 | 0 | 5 |
 | Eisbucht, Südkap und Nordlicht | je 6 | je 2 | je 1 |
 
-Lichtfurt teilt den Plan mit dem Rundgang. Am westlichen Seeauslauf trägt ein steinerner Kai die Häuserzeile. Der Fluss behält seine Brücke. Die anderen vier Städte erhalten Mauerstücke an den Rückseiten der Reihen. In den Dörfern dominieren freistehende Häuser. Die drei zusätzlichen Häfen erhalten je ein Doppelhaus. Die ortstypischen Sonderbauten und Dachformen oben bleiben gestalterische Ziele.
+Lichtfurt teilt den Plan mit dem Rundgang. Am westlichen Seeauslauf trägt ein steinerner Kai die Häuserzeile. Der Fluss behält seine Brücke. Die anderen vier Städte erhielten zunächst Mauerstücke hinter allen Zeilen. Seit 1.3.83 gilt die unten beschriebene Außenregel. In den Dörfern dominieren freistehende Häuser. Die drei zusätzlichen Häfen erhalten je ein Doppelhaus. Die ortstypischen Sonderbauten und Dachformen oben bleiben gestalterische Ziele.
 
 Vom Markt durch das Nordtor nach links führt der Weg zu Garrik bei X −13, Z −22. Die 12 m lange Bahn verläuft nach Westen. Hinter dem Platz führt der Weg nach Norden zu Elara bei X −18,5, Z −54. Ihre Zielscheibe steht bei X −14,5, Z −65. Der Platz bietet 30 m freie Sicht, mit Marken unter anderem bei 22 und 24 m. Reichweiten und Trefferregeln gelten weiterhin. Stroh begrenzt beide Bahnen. Östlich der Ausfahrt steht Sivra bei X 8, Z −21 mit ihrer magischen Puppe. Tharion behält seine eigene Übungsfläche in Goldhain.
 
@@ -76,11 +76,36 @@ Orkpatrouillen prüfen am Ortsrand auch die neuen Schutzflächen. Die Wegprüfun
 
 Die Prüfung gegen 1.3.81 ergab dieselben 19.362 Objektkennungen und einen versetzten Stein. Der neue Grundriss versperrte bei der Ladeprobe keinen der 684 Monsterstartpunkte. Beim nächsten Durchgang auf dem iPad die Bildzeiten am Markt und im dichten Häuserzug mit Blick durch das Tor prüfen.
 
+## Fassaden, Stadtgrenzen und Wetter mit 1.3.83
+
+### Wohnhäuser und Handwerk
+
+Die 172 Wohnhäuser verwenden sechs kleine und sechs große Grundvarianten. Dachgauben, Fensterläden, Blumenkästen, Balkone, Lastenaufzüge und Wetterfahnen geben den Gassen von beiden Seiten ein Gesicht. Die Farbfolge wird je Ort festgelegt. Bei den 74 Betrieben und öffentlichen Gebäuden geben Auslagen und Schilder Hinweise auf die Nutzung. Nur die sieben bespielbaren Wirtshäuser tragen das Krugschild. Die beiden alten Herbergen erhalten Blumenschmuck. Bäckerei, Schneiderei und Post haben höhere Obergeschosse. Die Türen, Grundstücke und der Zugang zu den Innenräumen bleiben erhalten.
+
+* [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#cape-house-tall) bekommt helle Kalkfassaden, Ziegeldächer, rot abgesetzte Hufeisenbögen und blau-goldene Friese. Vorbild sind maurische Küstenstädte am Mittelmeer.
+* [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#northern-house-small) erhält dunkles Holz, gekreuzte Giebel mit geschnitzten Tierköpfen und bemalte Rundschilde. Beide Stile gelten jeweils für die vier Häuser, die Fischerei und das Hafenamt. Die Galerie zeigt pro Hafen beide Hausgrößen und beide Betriebe.
+* [Frostwacht](https://eichenwacht.klue.de/ortschaften.html?lang=de#town1), Hochquell, Eisbucht und Nordlicht tragen Schnee auf geneigten Dächern und an gepflasterten Wegrändern. Die Mitte der Wege bleibt gut erkennbar. Diese Schneedecke gehört zur Landschaft und bleibt bei Sonne bestehen.
+
+### Welche Rückwand darf Teil der Stadtmauer sein?
+
+Nur eine Häuserzeile am tatsächlichen Außenrand darf Zinnen tragen. In Richtung der Mauer darf hinter keinem Haus der Zeile noch ein weiteres Grundstück liegen. Bei jeder Planänderung auch Deckung und Begehbarkeit prüfen. Die Darstellung, die Hindernisse und die Karte müssen übereinstimmen.
+
+Von 90 Reihenhäusern liegen 21 direkt an der Mauer. Lichtfurt, Dornhafen und Falkenfels haben je eine befestigte Dreierreihe, Frostwacht und Goldhain je zwei. Die übrigen 69 Rückseiten sind frei. Dörfer und die drei zusätzlichen Häfen haben keine befestigten Zeilen. In Lichtfurt liegen die Osttore jetzt jenseits der Gärten bei X 65,5. Der nordöstliche Mauerzug verläuft hinter den Werkstätten bei Z −28,35. Vier große Tore, sieben Fußdurchgänge und die Flussbrücke bleiben nutzbar.
+
+Die Welt hat jetzt 53 Mauerhindernisse und 19.309 statische Objekte. Die 18.942 Kennungen außerhalb der nachträglich ergänzten Barrieren bleiben erhalten. Die drei Kartenbilder wurden neu erzeugt. Die Ladeprobe mit dem vorherigen Stand erhält alle 684 Monsterstartpunkte und die Spielerhäuser.
+
+### Darstellung und Wettersteuerung
+
+* Die Fassadendetails teilen sich je Ausführung eine vorberechnete Geometrie. Ein zusätzliches Objekt je sichtbarem Gebäude, keine eigenen Schatten und höchstens 1.800 Dreiecke pro Detailgruppe. Beim Annähern erscheinen sie ab 23 m auf niedriger und 36 m auf hoher Stufe. Beim Entfernen bleiben sie jeweils drei Meter länger sichtbar. Die Oberflächen der Häuser bleiben in der Ferne erhalten.
+* Die Wetterautomatik hat 20 Phasen. Der Adminbereich bietet 0, 10, 20, 35 oder 50 Prozent Niederschlag und Phasen von 1, 2, 4, 6 oder 10 Minuten. Die bisherige Abfolge mit 20 Prozent und zwei Minuten bleibt die Vorgabe. Manuell festgelegtes Wetter hat Vorrang.
+* Regen und Schnee bewegen sich im Raum. Der Tiefentest verdeckt Partikel hinter Wänden. Ein gemeinsamer Zeichenaufruf reicht für 1.300 Tropfen oder Flocken auf niedriger und 3.400 auf hoher Stufe, im Sturm 2.100 bzw. 5.200. In Innenräumen und bei Trockenheit entfällt dieser Aufruf. Schnee unterdrückt Regenrauschen und Gewitterblitze.
+* Für die Geräteprüfung auf dem iPad in Frostwacht und Lichtfurt am gleichen Ort zwischen Sonne und Gewitter wechseln. Bildzeiten und längste Aussetzer mit und ohne Kampf vergleichen.
+
 ## Arbeitspakete
 
 - [x] H01 Maßstab, Zeilen, Gärten, Mauern und Schutz des vorhandenen Bestands festlegen.
-- [ ] H02 Wohnhäuser. Zuerst ein freistehender und ein angebauter Typ in Lichtfurt. Danach etwa 12–16 kombinierbare Varianten mit eigenen Fenstern, Dächern und Anbauten.
-- [ ] H03 Betriebe und Sonderbauten mit passenden Türen und Geschossen. Rathaus, Werkhöfe und Mühlen separat abnehmen.
+- [x] H02 Zwölf Wohnhausvarianten für Gassen und freistehende Häuser, regionale Oberflächen und zwei eigene Hafenstile.
+- [x] H03 Betriebe und Sonderbauten mit angepassten Geschossen, Türen und erkennbaren Gewerken. Rathaus, Werkhöfe und Mühlen in der Galerie geprüft.
 - [x] H04 Lichtfurt als getrennte, begehbare Vorschau mit Gassen, Gärten, Toren und Brücke.
 - [x] H05 Abnahme und Übernahme in die Welt mit Deckung, Geländehöhen, Türen und Kutschenwegen.
 - [ ] H05 Nachmessung der Bildzeiten auf dem iPad und Prüfung weiterer Detailstufen.

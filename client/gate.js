@@ -1,3 +1,4 @@
+import { precipitationRates, weatherMinutes } from './climate.js'
 import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
@@ -332,6 +333,8 @@ export function gate(transmit, leave, audio) {
   function admin(m) {
     mode = 'admin'
     const active = m.worldEvent
+    const choices = (values,current,unit) => values.map(v =>
+      '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const r = m.rules,
       check = (v) => (v ? 'checked' : '')
     layout(
@@ -347,7 +350,10 @@ export function gate(transmit, leave, audio) {
      ([k, v]) =>
        '<option value="' + k + '" ' + (k === r.weather ? 'selected' : '') + '>' + v + '</option>',
    )
-   .join('')}</select></label></div>
+   .join('')}</select></label>
+ <label>Niederschlagsanteil <select name="precipitation">${choices(precipitationRates, r.precipitation ?? 20, '%')}</select></label>
+ <label>Wetterintervall <select name="weatherInterval">${choices(weatherMinutes, r.weatherInterval ?? 2, 'min')}</select></label></div>
+ <p>Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.</p>
  <button type="submit">Regeln speichern</button>${button('Sicherung erstellen', 'backup')}</form>
  <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
  <div class="options">${
@@ -430,6 +436,8 @@ export function gate(transmit, leave, audio) {
         pvp: !!values.pvp,
         harvest: Number(values.harvest),
         weather: values.weather,
+        precipitation: Number(values.precipitation),
+        weatherInterval: Number(values.weatherInterval),
       })
     if (e.target.id === 'announce')
       return transmit({ op: 'admin', action: 'announce', text: values.text })

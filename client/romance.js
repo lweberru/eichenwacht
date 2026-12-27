@@ -1,5 +1,10 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Niederschlagsanteil": "Part de précipitations",
+  "Wetterintervall": "Intervalle météo",
+  "Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.": "En mode variable, le pourcentage inclut la pluie et les orages. Au nord, il neige à la place. Plusieurs périodes peuvent avoir le même temps.",
+  "Schneefall": "Chute de neige",
+  "Schneesturm": "Tempête de neige",
   "WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.": "Impossible de démarrer WebGL 2. Vérifie l’accélération matérielle du navigateur.",
   "Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.": "La vue 3D n’a pas pu se charger. Signale cette erreur si elle persiste après le rechargement.",
   "Flache Karte mit Wegen und Orten": "Carte à plat avec routes et villes",
@@ -1673,7 +1678,7 @@ export const french = {
   "EP": "xx",
   "Ebene": "Plancher",
   "Echo am Klippenmonolith": "Écho au Cliff Monolith",
-  "Edelsteinschleiferei": "Cutter de gemme",
+  "Edelsteinschleiferei": "Atelier de taille de gemmes",
   "Effekte": "Effets",
   "Effektmodelle nicht geladen": "Les modèles d’effet ne pouvaient pas être chargés",
   "Eibenbogen": "Courroie",
@@ -6075,6 +6080,11 @@ export const french = {
 }
 
 export const spanish = {
+  "Niederschlagsanteil": "Tiempo con precipitaciones",
+  "Wetterintervall": "Intervalo meteorológico",
+  "Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.": "Con tiempo variable, el porcentaje incluye la lluvia y las tormentas. En el norte cae nieve en su lugar. El mismo tiempo puede durar varios intervalos.",
+  "Schneefall": "Nevada",
+  "Schneesturm": "Ventisca",
   "WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.": "No se pudo iniciar WebGL 2. Comprueba la aceleración de hardware del navegador.",
   "Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.": "No se pudo cargar la vista 3D. Si el error persiste al recargar la página, avísanos.",
   "Flache Karte mit Wegen und Orten": "Mapa plano con caminos y poblaciones",

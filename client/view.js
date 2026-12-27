@@ -1,3 +1,4 @@
+import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
 import { cellVisible } from './cells.js'
@@ -219,6 +220,7 @@ export function createView(canvas) {
   const boat = fishingBoat()
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
+  const shower = precipitation(scene)
   const fly = forestFlight(scene)
   const vessels = new Map()
   for (const p of piers.slice(1)) {
@@ -670,6 +672,11 @@ export function createView(canvas) {
         m.started ??= t - (state.now - fall.at) / 1000
         fellTree(m, fall.angle, Math.max(0, t - m.started), altitude(o))
       }
+      // Distant roofs retain their finish. Cull small fittings as one piece.
+      if (m.fittings) {
+        const radius = (low ? 23 : 36) + (m.fittings.visible ? 3 : 0)
+        m.fittings.visible = lateral * lateral + dz * dz < radius * radius
+      }
       m.setHour?.(hour(state.now))
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
@@ -909,6 +916,7 @@ export function createView(canvas) {
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
+    shower(p, state.weather, outside, base, t, night, low)
     showTowns(p,outside,axes.eyes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)

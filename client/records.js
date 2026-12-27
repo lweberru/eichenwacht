@@ -1,3 +1,4 @@
+import { localWeather } from './climate.js'
 import { word } from './community.js'
 import { decimal, skillValue } from './progression.js'
 import { karmaText } from './justice.js'
@@ -132,7 +133,7 @@ export function restPanel({ me: p, weather, now, campError }, button) {
   // Keep ignition and sleep in separate columns, even after the guide scrolls.
   const info = nearby
     ? '<p>Dein Feuer brennt noch <strong id="embers"></strong>. Bleibe zum Schlafen im Umkreis von 3 m.</p>'
-    : '<p>' + weatherNames[weather] + ' · ' + campChance(p, weather) + ' % Erfolg · ' +
+    : '<p>' + localWeather(p, weather, weatherNames) + ' · ' + campChance(p, weather) + ' % Erfolg · ' +
       wood + ' <span>Holz im Gepäck</span></p>' +
       (campError ? '<p class="risk" role="alert">' + campError + '</p>' : '') +
       (wood < 2

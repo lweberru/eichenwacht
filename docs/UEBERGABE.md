@@ -6,11 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · in Prüfung
+
+[Ortskonzept H02 und H03](ORTSCHAFTEN.md). Die Parzellen aus client/townPlans.js bestimmen Variante und Ort. client/frontages.js, client/workshops.js und client/harbourFacades.js erzeugen die zusätzlichen Details. Südkap ist Ort 8, Nordlicht Ort 9. Innenzeilen müssen hinten frei bleiben. tests/lichtfurt.test.js prüft alle 90 Rückseiten mit Kollision und Schusslinie. Bei Änderungen der Mauern Karten neu erzeugen.
+
+client/climate.js enthält die Wetterfolge und die Schneegrenze für HUD, Ton und 3D. client/precipitation.js teilt sich pro Ansicht einen Partikelsatz. server/accounts.js validiert die Adminwerte und erhält bei älteren Clients die bisherigen Einstellungen. In der Testwelt wurden Lichtfurt bei Gewitter und Frostwacht bei Schneefall geprüft. H05 und H09 bleiben für die Geräteprüfung offen.
+
 ## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · live
 
 [Ortskonzept H07 und H08](ORTSCHAFTEN.md). client/siteScale.js setzt die Standflächen nach der alten Weltgenerierung. client/realisticWorld.js teilt die Geometrie pro Grundriss und Breite. Spielerhäuser nutzen client/homes3d.js mit Tür und Treppe an derselben Schwelle. Keine Änderung der gespeicherten Grundstücke. Die Galerie übernimmt ein freistehendes Beispiel aus der Spielwelt. Die Vergleichsfigur existiert nur in der Galerie. server/events.js prüft zusätzlich zur bisherigen Wegbreite die tatsächliche Schutzzone für alle neuen Patrouillen.
 
-Nächste Schritte sind die Fassadenvarianten aus H02 und die Abnahme der Betriebe in H03. Für H05 und H09 fehlen noch die Bildzeiten auf dem iPad. Bei Änderungen an Grundstücken die Tests für Deckung, Gruppenaufstellung, Schussbahnen und Kutschen wiederholen.
+H02 und H03 wurden mit 1.3.83 fortgeführt. Für H05 und H09 fehlen noch die Bildzeiten auf dem iPad. Bei Änderungen an Grundstücken die Tests für Deckung, Gruppenaufstellung, Schussbahnen und Kutschen wiederholen.
 
 ## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · live
 

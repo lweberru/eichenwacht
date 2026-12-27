@@ -1,3 +1,4 @@
+import { dressFront } from './frontages.js'
 import { fitLandmark } from './siteScale.js'
 import { fitEntrance, raiseGroundFloor, upperFloorLift } from './facades.js'
 import * as T from './vendor/three.module.min.js'
@@ -214,6 +215,7 @@ export function realisticProp(key, o) {
       group.door.position.z*=scale
     }
   }
+  if (o.parcel) dressFront(group, model, key, o)
   if (home) fitHouse(group, model, o, doorstep)
   if (key === 'south-beacon') {
     const basket = new T.Group()
@@ -268,6 +270,9 @@ function profile(model, lot) {
   model.updateMatrixWorld(true)
   const size = new T.Box3().setFromObject(model).getSize(new T.Vector3())
   const tall = lot.key === 'house-tall' || lot.key === 'hall'
+  // The shop floor keeps its door, counter and canopy. Give the living
+  // floor above it 3.1 m and translate the attic and roof together.
+  const shop = ['bakery', 'post', 'tailor'].includes(lot.key)
   const scale = (lot.row ? 7.5 : lot.width) / size.x
   const p = new T.Vector3()
   model.traverse((part) => {
@@ -280,6 +285,7 @@ function profile(model, lot) {
       p.fromBufferAttribute(vertices, i).applyMatrix4(part.matrixWorld)
       // Both 1.7 m upper storeys gain 1.35 m. Keep roof pitch and eaves together.
       if (tall) p.y += Math.max(0, Math.min(1, (p.y - 3.6) / 3.4)) * 2.7
+      if (shop) p.y += 0.75 * T.MathUtils.clamp((p.y - 3.65) / 2.35, 0, 1)
       if (lot.row && (p.x < 0 ? lot.joinLeft : lot.joinRight)) {
         // Extend the plaster to the party wall. Stop the roof at this seam.
         const side = Math.abs(p.x)

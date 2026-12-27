@@ -100,7 +100,7 @@ plot(8316, 'herbalist', 41, -23.5)
 plot(8317, 'woodshop', -22.25, -5.15, true)
 plot(8318, 'post', 56, 23, false)
 
-// The backs of the north row are built into the curtain. Opposite entrances
+// Only the north-west row backs onto the curtain. Opposite entrances
 // face one another across a 3.4 m lane. The next cross street is always open.
 for (const [start, north, south] of [
   [-47, [8333, 8338, 8335], [8336, 8332, 8334]],
@@ -134,12 +134,14 @@ curtain(true, 26, -56, 13, [
   [-30, 3.6],
   [-2.95, 9.5],
 ])
-curtain(false, 23, -18, 24, [
-  [-9, 3.6],
-  [3, 7.4],
-  [19, 4],
+// Include the eastern workshops and gardens inside the outer defences.
+// The bridge itself is an open link between the two banks.
+curtain(false, 65.5, -18, 29, [
+  [-12, 3.6],
+  [6.9, 3.8],
+  [16.5, 9.5],
 ])
-curtain(true, -17.48, 23, 51, [[46.7, 3.6]])
+curtain(true, -28.35, 23, 51, [[46.7, 3.6]])
 
 // Paving through the market, past the gates and over the bridge at Z 3.
 path(-0.9, -31, 0, 0, 5.8)
@@ -171,7 +173,9 @@ path(24.93, 19, 24.93, 6, 2.1)
 path(24.93, 6, 48, 9, 2.8)
 path(46.7, -9, 46.7, 1, 3)
 path(59, 3, 58, 12, 3)
-path(46.7, -23, 46.7, -9, 2.8)
+path(46.7, -31, 46.7, -9, 2.8)
+path(53.8, -12, 67, -12, 2.45)
+path(58.6, 6.9, 67, 6.9, 2.45)
 
 for (const z of [0.12, 5.88]) solid(river(3), z, 10.2, 0.19, 1.3, 'rail')
 

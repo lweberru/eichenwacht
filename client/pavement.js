@@ -1,3 +1,4 @@
+import { winter } from './climate.js'
 import * as T from './vendor/three.module.min.js'
 import { detailMaterial } from './surfaces.js'
 import { ground } from './relief.js'
@@ -18,7 +19,7 @@ export function pavement(X, Z, cutout) {
     uv = [],
     normal = [],
     index = []
-  const color = new T.Color()
+  const color = new T.Color(), snow = new T.Color(0xe4eff7)
   const corners = [
     [-1, -1],
     [-1, 1],
@@ -43,7 +44,12 @@ export function pavement(X, Z, cutout) {
       const tint = s.city % 7
       const f = noise(i + 19, j - 17)
       const fade = Math.min(1, Math.max(0, edge * 2.7))
-      const top = 0.034 + f * 0.009 + (1 - fade) * 0.008
+      // Packed snow accumulates in shallow drifts along the kerb, leaving
+      // main tracks, market mosaics and the centre of paths visible.
+      const drift = edge < .87 && winter(x,z)
+        ? T.MathUtils.smoothstep(.72 - edge + .14*Math.sin(x*1.63+z*.37) + .09*(f-.5), .1, .6)
+        : 0
+      const top = drift * .052 + 0.034 + f * 0.009 + (1 - fade) * 0.008
       // Cut stones against the actual boundary of the union, even on a
       // bend or where three alleys run into a single square.
       let points = corners.map(([a, b]) => [x + a * (right - left) * 0.5, z + b / 6])
@@ -71,12 +77,13 @@ export function pavement(X, Z, cutout) {
       const cz = points.reduce((sum, v) => sum + v[1], 0) / n
       const base = pos.length / 3
       color.set(stone[tint]).multiplyScalar((0.71 + 0.38 * f) * (s.length ? 0.94 : 1.04) * (0.65 + 0.35 * fade))
+      if (drift) color.lerp(snow, drift * (0.78 + 0.22 * f))
       for (const inset of [false, true]) {
         for (const [a, b] of points) {
           const u = inset ? a * 0.93 + cx * 0.07 : a,
             v = inset ? b * 0.9 + cz * 0.1 : b
-          const light = inset ? 1 : 0.47
-          pos.push(u, ground(u, v) + (inset ? top : 0.008), v)
+          const light = inset ? 1 : 0.47 + drift * 0.42
+          pos.push(u, ground(u, v) + (inset ? top : 0.008 + drift * 0.065), v)
           normal.push(inset ? 0 : (a - cx) * 1.5, inset ? 1 : 0.86, inset ? 0 : (b - cz) * 2)
           uv.push(u * 0.26, v * 0.26, 0)
           col.push(color.r * light, color.g * light, color.b * light)

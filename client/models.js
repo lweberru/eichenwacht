@@ -3623,6 +3623,11 @@ export function storyProp(prop) {
   })
 }
 // The separate inn walkthrough shares the instrument meshes with the live band.
+// Batch all fittings of a facade into one shared mesh per design.
+export function facadeDetails(id, draw) {
+  return cached('facade/' + id, () => draw({ box, beam, lump, cyl }))
+}
+
 export function instrumentTools() {
   const ring = (c, x, y, z, r) =>
     shape('room-ring', () => new T.TorusGeometry(1, .075, 6, 32), c, x, y, z, r, r, r)

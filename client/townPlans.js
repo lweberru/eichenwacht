@@ -70,6 +70,9 @@ export function installTownPlans(objects, add) {
     Object.assign(bale, { hx, hz, cover: 1.95, barrier: 'straw' })
     fixed.push(bale)
   }
+  // Keep the open bridgehead and the workshops' back lane in Lichtfurt clear.
+  for (let z = -15; z < 24; z += 6) fixed.push({x: 23, z, hx: 0.42, hz: 3, clearance: true})
+  for (const x of [26.5, 33.5, 40.5, 47.5]) fixed.push({x, z: -17.48, hx: 3.5, hz: 0.42, clearance: true})
   const cityLots = []
   for (const [city, id, key, x, z, turn, join, garden, wall] of parcels) {
     const group = (districts[city] ??= {
@@ -127,6 +130,9 @@ export function installTownPlans(objects, add) {
         })
       }
     }
+    // Keep a narrow service passage behind inner terraces free of
+    // resources. A placement exclusion never enters the collision grid.
+    if (join && !wall) fixed.push({ x, z: z - (lot.south ? 1 : -1) * 3.29, hx: 3.2, hz: 0.425, clearance: true })
     if (wall) {
       const at = z - (lot.south ? 1 : -1) * 3.29
       group.walls.push({ x: x - 3.2, z: at, u: x + 3.2, v: at })
@@ -135,7 +141,15 @@ export function installTownPlans(objects, add) {
   }
   for (const [city, group] of districts.entries()) {
     if (!group) continue
+    // Cycle designs along each street. Keep the sequence independent of
+    // asset loading order, world RNG, and the number of nearby workshops.
+    const next = new Map()
     for (const lot of group.plots) {
+      lot.city = city
+      if (lot.key.startsWith('house-')) {
+        lot.variant = next.get(lot.key) ?? (city * 5) % 6
+        next.set(lot.key, (lot.variant + 1) % 6)
+      }
       const o = objects[Number(lot.id.slice(1))]
       const a = lot.turn === undefined ? (lot.south ? 0 : Math.PI) : (lot.turn * Math.PI) / 2
       const side = lot.row ? 3.2 : lot.width * 0.44
@@ -250,7 +264,7 @@ export function installTownPlans(objects, add) {
         : !pavingAt(x, z, Math.min(0.85, r)) && road(x, z) > r)
     const displaced =
       inYard(o.x, o.z, r + 0.1) ||
-      fixed.some((b) => (b.parcel || b.barrier) && overlaps(b, o.x, o.z, r + 0.27))
+      fixed.some((b) => (b.parcel || b.barrier || b.clearance) && overlaps(b, o.x, o.z, r + 0.27))
     if (displaced || (lamp ? !fits(o.x, o.z) : pavingAt(o.x, o.z, Math.min(0.85, r)))) {
       for (let i = 1; i <= 3600; i++) {
         const d = Math.sqrt(i) * (lamp ? 0.43 : 0.82)

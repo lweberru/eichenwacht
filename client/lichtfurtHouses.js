@@ -9,11 +9,17 @@ export async function homes(scene) {
   await Promise.all([...new Set([...plots.map(keyOf), 'streetlamp'])].map(preloadBuilding))
   const templates = new Map()
   for (const lot of plots) {
-    const id = lot.row ? 'row' + lot.joinLeft + lot.joinRight : lot.key
+    const o = sources.get(lot.id)
+    if (!o) throw new Error(lot.id)
+    const shape = lot.row ? 'row' + lot.joinLeft + lot.joinRight : lot.key
+    const id =
+      lot.variant !== undefined
+        ? shape + '/' + lot.variant
+        : lot.key === 'hall'
+          ? 'hall'
+          : o.kind || (o.type === 'inn' ? lot.id : shape)
     let house = templates.get(id)
     if (!house) {
-      const o = sources.get(lot.id)
-      if (!o) throw new Error(lot.id)
       house = realisticProp(keyOf(lot), { ...o, x: 0, z: 0, a: 0, r: 12, parcel: lot })
       if (!house) throw new Error(lot.key)
       templates.set(id, house)

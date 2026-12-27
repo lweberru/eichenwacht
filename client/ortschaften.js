@@ -5,7 +5,7 @@ import { boatPlans } from './boats.js'
 import { localObjects, dist, objects } from './world.js'
 import { park } from './streets.js'
 import { blockSize, pavement } from './pavement.js'
-import { trades, venueInterior, settlements } from './provinces.js'
+import { trades, venueInterior, settlements, ports } from './provinces.js'
 import { palace, court } from './crown.js'
 import { preloadBeast } from './beasts.js'
 import { transport, houseInterior, privateBoat, coastalShip, model } from './models.js'
@@ -22,8 +22,18 @@ import { soundscape } from './sound.js'
 // and moving fittings agree with the corresponding building in play.
 const samples = new Map()
 for (const o of objects) {
-  const key = o.type === 'hall' ? 'council' : buildingKeyFor(o)
-  if (key && !o.parcel?.row && !samples.has(key)) samples.set(key, o)
+  const model = buildingKeyFor(o)
+  if (!model) continue
+  const key = o.type === 'hall' ? 'council' : o.kind === 'port' ? 'harbour-office'
+    : o.kind === 'fish' ? 'fish' : o.kind === 'jewels' ? 'jewels'
+    : o.parcel?.variant ? model + '-' + (o.parcel.variant + 1) : model
+  if (o.parcel?.city >= 8) {
+    const port = o.parcel.city === 8 ? 'cape' : 'northern'
+    if (o.kind || o.parcel.variant === 4) samples.set(port + '-' + (o.kind || model), o)
+    continue
+  }
+  const old = samples.get(key)
+  if (!old || (old.parcel?.row && !o.parcel?.row) || (key === 'tavern' && !old.kind && o.kind)) samples.set(key, o)
 }
 const buildings = {
   ...Object.fromEntries(settlements.map((t,i) => ['town'+i, t.name+' · Ortskern'])),
@@ -36,8 +46,18 @@ const buildings = {
   herbalist: 'Kräuterladen',
   post: 'Poststation',
   woodshop: 'Schreinerei',
-  'house-small': 'Kleines Wohnhaus',
-  'house-tall': 'Großes Wohnhaus',
+  fish: trades.fish[0],
+  'harbour-office': trades.port[0],
+  jewels: trades.jewels[0],
+  ...Object.fromEntries(['house-small', 'house-tall'].flatMap((base, i) =>
+    Array.from({length: 6}, (_, v) => [
+      v ? base + '-' + (v + 1) : base,
+      (i ? 'Großes Wohnhaus' : 'Kleines Wohnhaus') + ' · ' + (v + 1),
+    ]))),
+  ...Object.fromEntries(['cape','northern'].flatMap((key, i) =>
+    Object.entries({ 'house-small': 'Kleines Wohnhaus', 'house-tall': 'Großes Wohnhaus',
+      port: trades.port[0], fish: trades.fish[0] }).map(([type, name]) =>
+      [key + '-' + type, ports[i+2].name + ' · ' + name]))),
   palace: 'Schloss Abendrot',
   watchtower: 'Wachturm',
   barn: 'Scheune',
@@ -267,8 +287,8 @@ async function preview(key) {
     if (actor) {
       const box = new T.Box3().setFromObject(item, true)
       const gate = prop.type === 'arch'
-      const side = gate ? 0.9 : -Math.min(2.4, box.max.x * 0.64)
-      const front = gate ? 0.8 : (item.door?.position.z ?? box.max.z) + 0.83
+      const side = gate ? 0.9 : item.fittings ? -box.max.x * 0.92 : -Math.min(2.4, box.max.x * 0.64)
+      const front = gate ? 0.8 : item.fittings ? box.max.z + 0.45 : (item.door?.position.z ?? box.max.z) + 0.83
       actor.position.set(side, box.min.y + 0.02, front)
       actor.rotation.y = 0.38
       actor.animate(0, 0, 0)

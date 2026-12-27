@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.82** · In der [3D-Galerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#house1) kannst du mit **Größenvergleich** eine Spielfigur neben das Gebäude stellen oder wieder ausblenden. Die drei Spielerhäuser stehen weiter auf ihren bisherigen Grundstücken. Auch Höfe, Mühlen, Lager, Türme, Kapelle, Tore und Schloss haben neue Proportionen.
+**Neu in 1.3.83** · Vergleiche die Bögen in [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#cape-house-tall) mit den geschnitzten Giebeln in [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#northern-house-small). Schilder und Waren zeigen dir, wo du zum Beispiel die [Bäckerei](https://eichenwacht.klue.de/ortschaften.html?lang=de#bakery) oder die Schmiede findest. Die Stadtmauern stehen nur am äußeren Rand. Im Norden liegt Schnee auf den Dächern und am Straßenrand.
+
+**Sonderbauten · 1.3.82** · In der [3D-Galerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#house1) kannst du mit **Größenvergleich** eine Spielfigur neben das Gebäude stellen oder wieder ausblenden. Die drei Spielerhäuser stehen weiter auf ihren bisherigen Grundstücken. Auch Höfe, Mühlen, Lager, Türme, Kapelle, Tore und Schloss haben neue Proportionen.
 
 **Ortschaften · 1.3.81** · Die [Ortschaften](docs/ORTSCHAFTEN.md) haben neue Hausgrundrisse, Gassen und Gärten. Zum Üben gehst du vom Markt in Lichtfurt durch das Nordtor und hältst dich links. Bei Garrik kannst du aus 12 m anstürmen. Hinter seinem Platz führt der Weg zu Elaras 30 m langer Schussbahn. Die Markierungen helfen, die Reichweite der eigenen Waffe einzuschätzen. Auf der anderen Seite des Nordtors findest du Sivras Runenwerkstatt.
 
@@ -1144,7 +1146,9 @@ Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im 
 
 Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
-Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. Die Wetterautomatik prüft alle zwei Minuten das Wetter. In 40 Minuten gibt es 26 Minuten Sonne, je sechs Minuten Wind und Regen sowie zwei Minuten Gewitter. Die manuelle Wetterwahl durch Admins hat Vorrang.
+Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. In der Grundeinstellung prüft die Wetterautomatik alle zwei Minuten das Wetter. In 40 Minuten gibt es 26 Minuten Sonne, je sechs Minuten Wind und Regen sowie zwei Minuten Gewitter. Im verschneiten Norden siehst du bei Niederschlag Schneefall oder einen Schneesturm.
+
+**Wetter einstellen** · Öffne als Admin die Verwaltung im Spiel oder in der Figurenübersicht. Wähle bei **Wetter** die Option **Wechselnd** und stelle den **Niederschlagsanteil** (0, 10, 20, 35 oder 50 Prozent) und das **Wetterintervall** (1, 2, 4, 6 oder 10 echte Minuten) ein. Drücke **Regeln speichern**. Der Anteil gilt zusammen für Regen und Gewitter über 20 Intervalle. Bei 35 Prozent sind also sieben von 20 Intervallen nass. Mehrere gleiche Phasen können aufeinanderfolgen. Ein fest gewähltes Wetter hat Vorrang, bis du wieder auf **Wechselnd** stellst.
 
 Landest du nach einem Sprung über einen Bach am Ufer, bleibt die Fackel an. Beim Schwimmen erlischt sie. Die restliche Brenndauer bleibt erhalten. KI-Figuren springen gelegentlich über schmale Bäche und schwimmen über breitere Abschnitte.
 

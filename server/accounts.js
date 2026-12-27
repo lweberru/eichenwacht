@@ -1,3 +1,4 @@
+import { precipitationRates, weatherMinutes } from '../client/climate.js'
 import { population } from './infoFeed.js'
 import { deleteOwned, deletionRoster } from './deletion.js'
 import { gameMaster } from './gm.js'
@@ -658,12 +659,16 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         if (typeof m.text !== 'string' || !m.text.trim()) return fail('Text fehlt.')
         game.broadcast({ log: 'Weltmeldung · ' + m.text.trim().slice(0, 170), tone: 'gold' })
       } else if (m.action === 'rules') {
+        // Older admin tabs do not send the two optional controls.
+        const { precipitation = game.rules.precipitation, weatherInterval = game.rules.weatherInterval } = m
         if (
           typeof m.pvp !== 'boolean' ||
           typeof m.registration !== 'boolean' ||
           !Number.isInteger(m.harvest) ||
           m.harvest < 1 ||
           m.harvest > 5 ||
+          !precipitationRates.includes(precipitation) ||
+          !weatherMinutes.includes(weatherInterval) ||
           !['auto', 'sun', 'wind', 'rain', 'storm'].includes(m.weather)
         )
           return fail('Ungültige Weltregeln.')
@@ -671,6 +676,8 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
           pvp: m.pvp,
           harvest: m.harvest,
           weather: m.weather,
+          precipitation,
+          weatherInterval,
           registration: m.registration,
         })
         db.settings = { ...game.rules }

@@ -256,6 +256,14 @@ test(
         .message,
     )
     const mine = await b.request({ op: 'create', name: 'Nordwind' }, roster)
+    const weather = { op: 'admin', action: 'rules', weather: 'auto', pvp: true, harvest: 1,
+      registration: true, precipitation: 35, weatherInterval: 4 }
+    await b.request(weather, deny)
+    await a.request({ ...weather, precipitation: 120 }, deny)
+    await a.request({ ...weather, weatherInterval: 0 }, deny)
+    const weatherState = await a.request(weather, (m) => m.adminState)
+    assert.equal(weatherState.rules.precipitation, 35)
+    assert.equal(weatherState.rules.weatherInterval, 4)
     const stats = await a.request(
       { op: 'admin', action: 'rules', weather: 'rain', pvp: false, harvest: 2, registration: true },
       (m) => m.adminState,
@@ -427,6 +435,8 @@ test(
     assert.equal(after.party, undefined, 'Switching characters leaves the former team')
     assert.equal(after.weather, 'rain')
     assert.equal(after.rules.pvp, false)
+    assert.equal(after.rules.precipitation, 35)
+    assert.equal(after.rules.weatherInterval, 4)
     // Prepare a remote campsite on the isolated save. Exercise the real transport
     // path for an abrupt disconnect, an unattended restart, and a clean sleep.
     await stop()

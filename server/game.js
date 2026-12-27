@@ -1,3 +1,4 @@
+import { forecast } from '../client/climate.js'
 import { aiming, autoProfile, autoRecovering, autoTarget, rememberEnemy } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { deliverLetters } from './agentFriends.js'
@@ -157,30 +158,6 @@ import {
   spells,
 } from '../client/world.js'
 const uid = () => randomUUID().slice(0, 12)
-// A 40-minute weather cycle drifts across the 24-minute day. Keep it
-// independent of ticks and restarts, including an override returning to auto.
-const forecast = [
-  'sun',
-  'sun',
-  'wind',
-  'rain',
-  'sun',
-  'sun',
-  'sun',
-  'wind',
-  'storm',
-  'rain',
-  'sun',
-  'sun',
-  'sun',
-  'sun',
-  'wind',
-  'rain',
-  'sun',
-  'sun',
-  'sun',
-  'sun',
-]
 const contents = (bag, names) =>
   Object.entries(bag)
     .map(([k, n]) => n + ' ' + names[k])
@@ -226,6 +203,8 @@ export class Game {
       pvp: true,
       harvest: 1,
       weather: 'auto',
+      precipitation: 20,
+      weatherInterval: 2,
       registration: true,
       ...worldRules,
       ...this.db.settings,
@@ -496,7 +475,7 @@ export class Game {
   }
   get weather() {
     return this.rules.weather === 'auto'
-      ? forecast[Math.floor(this.now / 120000) % forecast.length]
+      ? forecast(this.now, this.rules)
       : this.rules.weather
   }
   create(token, name, color = 0, look) {

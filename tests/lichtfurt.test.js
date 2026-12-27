@@ -34,7 +34,7 @@ test('Lichtfurt erhält alle Hauskennungen und gemeinsam bebaute Giebel', () => 
       )
       joined++
     }
-  assert.equal(joined, 6)
+  assert.equal(joined, 3)
 })
 
 test('Kutschenwege der Spielwelt und gepflasterte Straßen bleiben frei', () => {
@@ -179,5 +179,32 @@ test('Wiederanmeldung und Ladenausgang setzen die Figur auf eine freie Stelle im
   for (const q of [p, streetExit({ x: 0, z: 0 }, [], shop)]) {
     assert.ok(clear(q, nearby(q)))
     assert.ok(dist(q, shop) < 8)
+  }
+})
+
+test('Nur Außenzeilen tragen Zinnen, die Wege hinter Innenzeilen bleiben frei', async () => {
+  const { districts } = await import('../client/townPlans.js')
+  const { clear, nearby } = await import('../client/world.js')
+  const { clearShot } = await import('../client/cover.js')
+  const counts = []
+  for (const { plots, walls } of districts) {
+    let count = 0
+    for (const p of plots.filter(p => p.row)) {
+      const out = p.south ? -1 : 1
+      const x = p.x, z = p.z + out * 3.29
+      const wall = walls.some(w => w.x < x && x < w.u && Math.abs(w.z - z) < 0.02)
+      const over = { x: x - 0.45, z }, back = { x: x + 0.45, z }
+      assert.equal(clear({ x, z }, nearby({ x, z }), 0.2), !wall, p.id)
+      assert.equal(clearShot({}, over, back), !wall, p.id)
+      if (!wall) continue
+      count++
+      assert.ok(!plots.some(q => (q.z - p.z) * out > 0 && Math.abs(q.x - x) < (q.width + p.width) / 2 - 0.01), p.id)
+    }
+    counts.push(count)
+  }
+  assert.deepEqual(counts, [3, 6, 3, 6, 3, 0, 0, 0, 0, 0])
+  for (const [x, z] of [[23, -4], [23, 12], [35, -17.48]]) {
+    assert.ok(clear({ x, z }, nearby({ x, z }), 0.2))
+    assert.ok(clearShot({}, { x: x - 0.5, z }, { x: x + 0.5, z }))
   }
 })

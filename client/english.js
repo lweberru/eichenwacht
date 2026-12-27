@@ -1,5 +1,10 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Niederschlagsanteil": "Time with precipitation",
+  "Wetterintervall": "Weather interval",
+  "Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.": "With changing weather, the percentage includes both rain and thunderstorms. In the north, snow falls instead. Consecutive periods can have the same weather.",
+  "Schneefall": "Snowfall",
+  "Schneesturm": "Blizzard",
   "WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.": "WebGL 2 could not start. Check hardware acceleration in your browser.",
   "Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.": "The 3D view could not load. Please report the error if it persists after reloading.",
   "Flache Karte mit Wegen und Orten": "Flat map with roads and towns",

@@ -177,6 +177,64 @@ test('Painted landmarks fit their world positions and use the same models as the
       assert.ok(axle && axle.distance < 0.3)
     }
   })
+  await t.test('Twelve residential facades and every trade fit their actual plots', async () => {
+    const styles = new Set(), trades = new Set(), details = new Set()
+    const samples = new Map()
+    const harbours = new Map()
+    const lots = objects.filter(o => o.parcel && !['well', 'stall', 'windmill'].includes(o.parcel.key))
+    for (const o of lots) {
+      const key = buildingKeyFor(o)
+      await preloadBuilding(key)
+      const model = realisticProp(key, { ...o, x: 0, z: 0, a: 0 })
+      const mesh = model.fittings
+      assert.ok(mesh?.isMesh && !mesh.castShadow, o.id)
+      if (o.parcel.variant !== undefined) styles.add(mesh.name)
+      else trades.add(mesh.name)
+      if (o.type !== 'hall') {
+        const { min, max } = new T.Box3().setFromObject(model.door, true)
+        assert.ok(max.y - min.y > 2.7 && min.y < 0.3, o.id)
+      }
+      if (o.parcel.city === 8 || o.parcel.city === 9) {
+        const sample = o.parcel.city + '/' + mesh.name
+        harbours.set(sample, mesh.geometry)
+      }
+      if (details.has(mesh.geometry)) continue
+      details.add(mesh.geometry)
+      const vertices = mesh.geometry.attributes.position
+      assert.ok(vertices.count <= 5400 && vertices.array.every(Number.isFinite), o.id)
+      for (let i = 0; i < vertices.count; i++) {
+        assert.ok(Math.abs(vertices.getX(i)) < o.parcel.width / 2, o.id)
+        if (vertices.getY(i) < 2.35)
+          assert.ok(Math.abs(vertices.getZ(i)) <= o.parcel.depth * 0.42, o.id)
+      }
+      const copy = realisticProp(key, o)
+      assert.equal(copy.fittings.geometry, mesh.geometry)
+      assert.equal(copy.fittings.material, mesh.material)
+      samples.set(mesh.name, mesh.geometry)
+    }
+    assert.equal(lots.length, 246)
+    assert.equal(styles.size, 12)
+    assert.deepEqual([...trades].sort(), [
+      'baker', 'council', 'fish', 'forge', 'herbs', 'inn', 'jewels', 'lodging', 'port', 'post', 'tailor', 'wood',
+    ])
+    assert.equal(new Set(samples.values()).size, 24)
+    assert.equal(harbours.size, 12)
+    for (const kind of ['port', 'fish', 'house-small/4', 'house-tall/4']) {
+      const south = harbours.get('8/' + kind), north = harbours.get('9/' + kind)
+      assert.ok(south && north)
+      assert.notDeepEqual(south.attributes.position.array, north.attributes.position.array)
+    }
+    assert.ok(details.size <= 90, String(details.size))
+    const { homes } = await import('../client/lichtfurtHouses.js')
+    const scene = new T.Scene()
+    const { templates } = await homes(scene)
+    assert.ok(templates.get('hall').setHour && templates.get('windmill').rotor)
+    for (const o of lots.filter(o => !o.parcel.city)) {
+      const copy = scene.getObjectByName(o.id)
+      const live = realisticProp(buildingKeyFor(o), o)
+      assert.equal(copy.getObjectByName(live.fittings.name)?.geometry, live.fittings.geometry, o.id)
+    }
+  })
   const fire = { type: 'brazier', x: 0, z: 0, shelter: { x: 1.82, z: 0 }, until: 180000 }
   const job = preloadBuilding('bivouac')
   assert.equal(realisticPropKey(fire), 'firepit')

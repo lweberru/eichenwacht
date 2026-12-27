@@ -1,3 +1,4 @@
+import { winter } from './climate.js'
 import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
 import { cues, dragonCalls, floorSound } from './foley.js'
@@ -829,7 +830,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       t,
       0.34,
     )
-    rain.setTargetAtTime(!active || p?.room ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
+    rain.setTargetAtTime(!active || !p || p.room || winter(p.x,p.z) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     const brook = !away && sky !== 'cave' ? brookAt(p.x,p.z) : 0
     // Irregular short resonances above a continuous rush, routed like other water.
     if (brook > .003 && t >= nextBubble && enabled && !document.hidden) {
@@ -932,45 +933,48 @@ export function skyEffects(audio) {
   const c = document.querySelector('#sky'),
     g = c.getContext('2d')
   let last = -1,
-    empty = false
+    previous = ''
   return function draw(state) {
     const w = innerWidth,
       h = innerHeight
     if (c.width !== w || c.height !== h) {
+      previous = ''
       c.width = w
       c.height = h
     }
     const sky = state?.weather
-    if (!sky || sky === 'cave' || sky === 'sun') {
-      if (!empty) g.clearRect(0, 0, w, h)
-      empty = true
-      return
+    const frost = state?.me && (sky === 'rain' || sky === 'storm') && winter(state.me.x,state.me.z)
+    const wind = sky === 'wind'
+    const storm = sky === 'storm' && !frost
+    const time = (state?.now || 0) / 1000
+    const phase = time % 19
+    if(storm && phase > 0.65 && phase < 1.5 && last !== Math.floor(time / 19)) {
+      audio.effect('thunder')
+      last = Math.floor(time / 19)
     }
-    empty = false
-    const storm = sky === 'storm',
-      wind = sky === 'wind'
-    const time = state.now / 1000,
-      phase = time % 19
-    g.clearRect(0, 0, w, h)
-    g.fillStyle = wind ? '#899fca0b' : storm ? '#0c173852' : '#1221422b'
-    g.fillRect(0, 0, w, h)
-    if (storm) {
-      if (phase < 0.45 && !matchMedia('(prefers-reduced-motion)').matches) {
-        g.fillStyle = 'rgba(233,245,255,' + 0.34 * (1 - phase / 0.45) + ')'
-        g.fillRect(0, 0, w, h)
-      }
-      if (phase > 0.65 && phase < 1.5 && last !== Math.floor(time / 19)) {
-        audio.effect('thunder')
-        last = Math.floor(time / 19)
-      }
+    const lightning = storm && phase < 0.45 && !matchMedia('(prefers-reduced-motion)').matches
+    const tint = frost ? '#adcde409' : storm ? '#0c173840' : sky==='rain' ? '#12214223' : ''
+    // Precipitation is drawn by the 3D renderer. Repaint the full-screen
+    // tint only on weather changes or lightning. Retain the wind trails.
+    if (!wind && !lightning && previous === tint) return
+    previous = wind || lightning ? null : tint
+    g.clearRect(0,0,w,h)
+    if(tint || wind) {
+      g.fillStyle = wind ? '#899fca0b' : tint
+      g.fillRect(0,0,w,h)
     }
-    g.strokeStyle = wind ? '#fff5b74d' : '#d0eaff64'
+    if(lightning){
+      g.fillStyle = 'rgba(233,245,255,' + 0.34 * (1 - phase / 0.45) + ')'
+      g.fillRect(0,0,w,h)
+    }
+    if(!wind) return
+    g.strokeStyle = '#fff5b74d'
     g.beginPath()
-    for (let i = 0; i < (wind ? 75 : storm ? 840 : 470); i++) {
-      const x = ((i * 371.53 + time * (wind ? 415 : 187)) % (w + 50)) - 30
-      const y = (i * 872.41 + time * (wind ? 68 : 690 + (i % 20) * 11)) % h
-      g.moveTo(x, y)
-      g.lineTo(x + (wind ? 25 : 4), y + (wind ? 3 : 16))
+    for (let i=0;i<75;i++){
+      const x = ((i*371.53 + time*415) % (w+50))-30
+      const y = (i*872.41 + time*68) % h
+      g.moveTo(x,y)
+      g.lineTo(x+25,y+3)
     }
     g.stroke()
   }

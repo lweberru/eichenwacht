@@ -1,3 +1,4 @@
+import { localWeather } from './climate.js'
 import { camera as mapCamera, mapGestures, preferences as mapPreferences, span as mapSpan } from './mapCamera.js'
 import { streams, reliefLayer, landscape3D } from './mapTerrain.js'
 import { toolbar as mapToolbar, mapButtons } from './mapToolbar.js'
@@ -2712,7 +2713,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? 'Innenraum'
         : state.weather === 'cave'
           ? floorStatus(p, depthAt(p))
-          : weatherNames[state.weather]) +
+          : localWeather(p, state.weather, weatherNames)) +
         (p.room || depthAt(p)
           ? ''
           : darkness(state.now) === 1
