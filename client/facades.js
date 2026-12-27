@@ -99,7 +99,7 @@ export function fitEntrance(group, model, key, o, makeDoor) {
   if (!Object.hasOwn(entrances, key) || o.type === 'hall') return
   const [, , x, z] = entrances[key]
   // A narrow plot should not shrink the entrance, stairs or interior height.
-  const scale = o.type === 'house' ? model.parent.scale : model.scale
+  const scale = model.scale
   scale.y = 1
   if (x === undefined) return
   const door = makeDoor(key === 'house-small' || key === 'house-tall')

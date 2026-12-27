@@ -11,6 +11,12 @@ function collect() {
     'venue',
     'farm',
     'barn',
+    'mill',
+    'ruin',
+    'lodge',
+    'drowHouse',
+    'beacon',
+    'arch',
     'watch',
     'tailor',
     'inn',
@@ -21,6 +27,7 @@ function collect() {
       (o) =>
         o.x < 400 &&
         (kinds.has(o.type) ||
+          (o.type === 'relic' && o.cover) ||
           o.type === 'district' ||
           o.type === 'hall' ||
           o.barrier === 'wall' ||
@@ -70,7 +77,7 @@ export function miniatures(g, cam, view, survey) {
       g.lineWidth = 0.65
       g.stroke()
     }
-    function block(u, v, w, d, y, roof, wall, shade) {
+    function block(u, v, w, d, y, roof, wall, shade, baseY = 0) {
       const base = [
         [-w, -d],
         [w, -d],
@@ -78,9 +85,9 @@ export function miniatures(g, cam, view, survey) {
         [-w, d],
       ]
       const ring = (e) => base.map(([a, b]) => project(a + u, b + v, e))
-      const low = ring(0),
-        top = ring(y),
-        point = project(u, v, y + roof)
+      const low = ring(baseY),
+        top = ring(baseY + y),
+        point = project(u, v, baseY + y + roof)
       for (let i = 0; i < 4; i++) {
         const j = (i + 1) % 4
         if (low[j][0] < low[i][0]) face(i % 2 ? shade : wall, low[i], low[j], top[j], top[i])
@@ -99,6 +106,13 @@ export function miniatures(g, cam, view, survey) {
         }
     }
     if (o.barrier) block(0, 0, o.hx, o.hz, o.cover, 0, '#aa9681', '#796354')
+    else if (type === 'farm' || type === 'barn') block(0, 0, o.hx, o.hz, 4.9, 3.7, '#c29767', '#876740')
+    else if (type === 'ruin') block(0, 0, o.hx, o.hz, o.cover, 0, '#a59786', '#706656')
+    else if (type === 'mill' || type === 'beacon') block(0, 0, o.r, o.r, 8, 2.5, '#d6c6a9', '#876740')
+    else if (type === 'arch') {
+      for (const x of [-3.4, 3.4]) block(x, 0, 1, 1.15, 5, 0, '#ae9a83', '#75665b')
+      block(0, 0, 4.4, 1.15, 1.5, 1.25, '#ae9a83', '#75665b', 5)
+    }
     else if (o.parcel && o.cover > 0)
       block(0, 0, o.parcel.width * 0.46, o.parcel.depth * 0.43, o.cover - 2, 2.4, '#ecd19a', '#946e4a')
     else if (type === 'tree') {
@@ -116,12 +130,13 @@ export function miniatures(g, cam, view, survey) {
         project(0, 2, 4.4),
         project(-1.6, 2, 3),
       )
-    } else if (type === 'keep' || type === 'palace') {
+    } else if (type === 'palace') {
       block(0, 0, 5, 4, 8, 4, '#c1ad8a', '#816e5d')
       for (const u of [-5, 5]) block(u, 0, 2, 2, 10, 5, '#dfceac', '#978775')
     } else {
-      const tall = type === 'tower' || type === 'watch'
-      block(0, 0, tall ? 1.8 : 3, 2.4, tall ? 7 : 4, 3, '#ecd19a', '#946e4a')
+      const tall = ['tower', 'watch', 'keep'].includes(type)
+      const r = tall || ['relic', 'lodge', 'drowHouse'].includes(type) ? o.r : 3
+      block(0, 0, r, r, tall ? 10 : 4, tall ? 4 : 2.5, '#ecd19a', '#946e4a')
     }
   }
 }

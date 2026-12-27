@@ -1,3 +1,4 @@
+import { fitSites } from './siteScale.js'
 import {installTownPlans, districtAt, overlaps,inYard} from './townPlans.js'
 import { registerSockets, runePower } from './gear.js'
 import { seedFarms, farms, onFarm } from './farms.js'
@@ -633,6 +634,7 @@ for (const d of floors) buildCells(d, add)
 // Keep all existing cell, chest and resource IDs stable.
 for (const { x, z, r } of gatePiers) add('abutment', x, z, r)
 installTownPlans(objects,add)
+fitSites(objects)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -651,7 +653,7 @@ export function localObjects(p, r = 48) {
   return a
 }
 export function nearby(p, extra = [], r = 6) {
-  return localObjects(p, r + 6)
+  return localObjects(p, r + 7)
     .filter(
       (o) => o.type !== 'peak' && o.r && (o.type !== 'cellGate' || !unlocked(p, o.id)) &&
         Math.abs(p.x - o.x) < r + (o.hx || o.r) && Math.abs(p.z - o.z) < r + (o.hz || o.r),

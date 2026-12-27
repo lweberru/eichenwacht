@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { events, recommendedParty } from '../client/events.js'
 import { species } from '../client/depths.js'
 import { trails } from '../client/land.js'
-import { clear, nearby, dist, portals, zone } from '../client/world.js'
+import { clear, nearby, dist, portals, safe, zone } from '../client/world.js'
 
 const seconds = (low, high) => 1000 * (low + Math.floor(Math.random() * (high - low + 1)))
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
@@ -35,6 +35,7 @@ function road(game, combat) {
         if (
           (combat && Math.hypot(p.x, p.z) < startingRadius + 18) ||
           zones.some((t) => dist(t, p) < t.r + 4) ||
+          safe(p) || // Gardens and new town blocks can extend beyond the old radius.
           portals.some((o) => dist(o, p) < 5) ||
           (route.length < 5 * spacing && players.some((q) => dist(q, p) < 20)) ||
           !clear(p, nearby(p, game.db.homes), 0.65)

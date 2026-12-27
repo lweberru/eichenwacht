@@ -6,7 +6,7 @@ import { altitude } from './relief.js'
 // separate from sight for talking, gathering, pathfinding and quest markers.
 const buildings = new Set([
   'venue','tailor', 'inn', 'mill', 'farm', 'barn', 'palace', 'district', 'hall',
-  'keep', 'tower', 'drowHouse', 'lodge', 'beacon', 'watch',
+  'keep', 'tower', 'drowHouse', 'lodge', 'beacon', 'watch', 'ruin',
 ])
 const stone = new Set(['abutment', 'monolith', 'obelisk'])
 const size = 12
@@ -15,7 +15,7 @@ const index = new Map()
 for (const o of solid) {
   if (o.x > 400) continue
   const tree = o.type === 'tree', rock = o.type === 'rock', wall = o.type === 'wall'
-  if (!(tree || rock || wall || buildings.has(o.type) || stone.has(o.type))) continue
+  if (!(tree || rock || wall || (o.type === 'relic' && o.cover) || buildings.has(o.type) || stone.has(o.type))) continue
   const r = o.hx ? Math.hypot(o.hx,o.hz) : tree ? 0.32 * o.s : rock ? 0.63 * o.s : wall ? 2.2 * o.s : o.r
   const height = o.hx ? o.cover : tree ? 6 * o.s : rock ? 1.16 * o.s : wall ? 3 * o.s : stone.has(o.type) ? 3.2 : 5
   if(!height) continue

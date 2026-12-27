@@ -736,6 +736,7 @@ export const english = {
   "Springen": "Jump",
   "Drehen": "Rotate",
   "Frontal": "Front",
+  "Größenvergleich": "Size comparison",
   "Wähle eine Waffe oder ein Werkzeug zum Ausprobieren. Ziehen dreht die Figuren, die Leertaste lässt sie springen.": "Choose a weapon or tool to try. Drag to turn the characters and press Space to make them jump.",
 
   // Tiere

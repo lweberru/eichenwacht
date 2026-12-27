@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { clear, nearby, dist, safe } from '../client/world.js'
+import { trails } from '../client/land.js'
 import { depths } from '../client/depths.js'
 
 function setup() {
@@ -56,6 +57,24 @@ test('Only populated worlds schedule events. Surface, dungeon and late arrivals 
   data.enabled = true
   step(g)
   assert.notEqual(data.active.kind, kind)
+})
+
+test('Road patrols respect the new town outskirts in either direction', (t) => {
+  const { g } = setup()
+  const original = Math.random
+  const roll = t.mock.method(Math, 'random', original)
+  for (let i = 0; i < trails.length; i++) {
+    for (const direction of [0.25, 0.75]) {
+      // Pick the first candidate road and its direction. In particular,
+      // both approaches to Goldhain cross plots outside its old radius.
+      roll.mock.mockImplementationOnce(() => (i + 0.5) / trails.length)
+      roll.mock.mockImplementationOnce(() => direction, roll.mock.callCount() + 1)
+      g.events.start('orcs')
+      const route = g.events.data.active?.route
+      assert.ok(route?.length >= 160 && route.every(p => !safe(p)), i + '/' + direction)
+      delete g.events.data.active
+    }
+  }
 })
 
 test('Patrol walks both ways off screen, chases outside towns and retraces its steps', () => {

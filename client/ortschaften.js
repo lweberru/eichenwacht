@@ -2,7 +2,7 @@ import { en, label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
-import { localObjects, dist } from './world.js'
+import { localObjects, dist, objects } from './world.js'
 import { park } from './streets.js'
 import { blockSize, pavement } from './pavement.js'
 import { trades, venueInterior, settlements } from './provinces.js'
@@ -18,6 +18,13 @@ import { sites } from './landmarkModels.js'
 import { soundscape } from './sound.js'
 
 // Preview the same assemblies and room layouts as the game.
+// Use a real plot from the world, so the dimensions, floors, entrance
+// and moving fittings agree with the corresponding building in play.
+const samples = new Map()
+for (const o of objects) {
+  const key = o.type === 'hall' ? 'council' : buildingKeyFor(o)
+  if (key && !o.parcel?.row && !samples.has(key)) samples.set(key, o)
+}
 const buildings = {
   ...Object.fromEntries(settlements.map((t,i) => ['town'+i, t.name+' · Ortskern'])),
   gardens: 'Goldhain · Schlosspark',
@@ -194,10 +201,6 @@ async function townView(key) {
 
 async function preview(key) {
   if (key.startsWith('town') || key==='gardens') return townView(key)
-  if (key==='council') {
-    await preloadBuilding('house-tall')
-    return realisticProp('house-tall',{x:0,z:0,type:'hall',style:3})
-  }
   const size = Number(key.at(-1)), kind = key.slice(5)
   if (key === 'port') return coastalShip()
   if (key === 'coach') {
@@ -244,7 +247,9 @@ async function preview(key) {
     }
     return room
   }
-  const prop = /^house[0-2]$/.test(key) ? { type: 'house', x: 0, z: 0, size, style: size, decor: size } : { x: 0, z: 0 }
+  const prop = /^house[0-2]$/.test(key)
+    ? { type: 'house', x: 0, z: 0, size, style: size, decor: size }
+    : { ...samples.get(key), x: 0, z: 0, a: 0 }
   const source = prop.type ? buildingKeyFor(prop) : key
   await preloadBuilding(source)
   if (key === 'bivouac') {
@@ -254,7 +259,25 @@ async function preview(key) {
     group.updateFire = camp.updateFire
     return group
   }
-  return realisticProp(source, prop)
+  const item = realisticProp(source, prop)
+  if (item && (item.structureHeight || source === 'rune-ruin')) {
+    const { kit } = residents3D['shop.post']
+    await preloadAvatar('', kit, kit.weapon)
+    const actor = residentModel('shop.post')
+    if (actor) {
+      const box = new T.Box3().setFromObject(item, true)
+      const gate = prop.type === 'arch'
+      const side = gate ? 0.9 : -Math.min(2.4, box.max.x * 0.64)
+      const front = gate ? 0.8 : (item.door?.position.z ?? box.max.z) + 0.83
+      actor.position.set(side, box.min.y + 0.02, front)
+      actor.rotation.y = 0.38
+      actor.animate(0, 0, 0)
+      item.add(actor)
+      item.visitor = actor
+      item.standRadius = Math.hypot(side, front) + 0.48
+    }
+  }
+  return item
 }
 
 function release(group) {
@@ -265,8 +288,16 @@ function release(group) {
   group.traverse(part => { part.disposeAvatar?.(); part.skeleton?.dispose(); part.disposeTack?.() })
 }
 let current, revision = 0
+const compare = get('compare')
+compare.onclick = () => {
+  if (!current?.visitor) return
+  const visible = !current.visitor.visible
+  current.visitor.visible = visible
+  compare.setAttribute('aria-pressed', String(visible))
+}
 async function show() {
   const id = ++revision, key = select.value
+  compare.hidden = true
   if (playing) concert(false)
   get('gaststube').hidden = key !== 'shop-inn'
   viewpoint('room')
@@ -283,12 +314,16 @@ async function show() {
   else if (current?.updateRoom || current?.name === 'town') tilt = 0.26
   release(current)
   current = next
+  if (current.visitor) {
+    compare.hidden = false
+    current.visitor.visible = compare.getAttribute('aria-pressed') === 'true'
+  }
   lighting()
   const box = new T.Box3().setFromObject(current, true)
   const span = box.getSize(new T.Vector3())
   const scale = 3.4 / Math.max(span.y, span.x, span.z)
   height = span.y * scale
-  radius = current.name === 'town' ? 1.72 : Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
+  radius = current.name === 'town' ? 1.72 : Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54, (current.standRadius || 0) * scale)
   base.scale.set(radius, 1, radius)
   current.scale.multiplyScalar(scale)
   current.lights = []
@@ -382,6 +417,7 @@ lighting()
 show()
 renderer.setAnimationLoop((now) => {
   if (!current) return
+  if (current.visitor?.visible) current.visitor.animate(now / 1000, 0, 0)
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
   current.updateCoach?.(now * 0.001)
   current.updateFire?.(now * 0.001)

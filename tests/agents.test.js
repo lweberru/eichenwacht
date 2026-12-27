@@ -1609,6 +1609,9 @@ test('Gruppenplätze liegen versetzt, Engstellen und Wasser haben Vorrang', asyn
   const {g,p,r,caller,other}=calledParty()
   for (const q of [p,caller.p,other.p]) Object.assign(q,{x:79,z:-17,a:0})
   const party = [caller.p,p,other.p]
+  // The left slot at x=77.55 now touches the barn corner at (77.18, -18.64).
+  assert.equal(positionInParty(g,p,caller.p,party),undefined)
+  for (const q of party) q.x += 2
   const x = positionInParty(g,p,caller.p,party), y = positionInParty(g,other.p,caller.p,party)
   assert.ok(x && y && x.x < p.x && y.x > p.x)
   g.db.homes.push({...x,r:1})

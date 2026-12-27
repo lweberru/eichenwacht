@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
-import { objects, landmarks } from '../client/world.js'
+import { objects, landmarks, clear } from '../client/world.js'
 import { sights } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { model } from '../client/models.js'
@@ -105,7 +105,7 @@ test('Painted landmarks fit their world positions and use the same models as the
   })
   await t.test('Taller landmarks keep their upper fittings and ground contact', () => {
     for (const [key, height] of [
-      ['rafters-house', 5.38], ['sunken-chapel', 5.34], ['south-beacon', 12.11],
+      ['rafters-house', 5.97], ['sunken-chapel', 7.26], ['south-beacon', 12.11],
       ['harbor-beacon', 11.30], ['observatory', 7.35], ['eagle-gate', 8.67], ['solar-arch', 5.41],
     ]) {
       const group = realisticProp(key, { x: 0, z: 0 })
@@ -144,6 +144,39 @@ test('Painted landmarks fit their world positions and use the same models as the
     assert.ok(axle && axle.distance < 0.3)
     assert.ok(mill.rotor.position.y > 6.9)
   })
+  await t.test('Player homes retain life-size doors and share only matching roof profiles', async () => {
+    for (const [size, width] of [6.35, 7.15, 7.4].entries()) {
+      const plot = { type: 'house', x: 0, z: 0, size }
+      const key = buildingKeyFor(plot)
+      await preloadBuilding(key)
+      const home = realisticProp(key, plot)
+      const shell = home.children[0]
+      const span = new T.Box3().setFromObject(shell, true).getSize(new T.Vector3())
+      assert.ok(Math.abs(span.x - width) < 0.02, key + ' ' + span.x)
+      assert.ok(home.structureHeight >= 6)
+      const door = new T.Box3().setFromObject(home.door, true)
+      assert.ok(door.max.y > 2.4 && door.min.y < 0.25, key)
+      const steps = home.children.at(-1)
+      assert.ok(Math.abs(steps.position.z + 2.3 - home.door.position.z) < 0.01)
+      const worn = realisticProp(key, { ...plot, wear: 2, style: 1, decor: 2 })
+      const mesh = g => g.getObjectByProperty('isMesh', true)
+      assert.equal(mesh(shell).geometry, mesh(worn).geometry)
+      assert.notEqual(mesh(shell).material, mesh(worn).material)
+      const other = realisticProp(key, { x: 0, z: 0, parcel: { key, width: width + 1 } })
+      assert.notEqual(mesh(other).geometry, mesh(shell).geometry)
+    }
+  })
+  await t.test('The two windmills have separate clearances and aligned rotors', async () => {
+    const mills = objects.filter(o => o.type === 'mill')
+    assert.equal(mills.length, 2)
+    for (const o of mills) {
+      const group = realisticProp('windmill', { ...o, x: 0, z: 0 })
+      group.updateMatrixWorld(true)
+      const ray = new T.Raycaster(group.rotor.position, new T.Vector3(0, 0, -1))
+      const axle = ray.intersectObject(group.children[0], true)[0]
+      assert.ok(axle && axle.distance < 0.3)
+    }
+  })
   const fire = { type: 'brazier', x: 0, z: 0, shelter: { x: 1.82, z: 0 }, until: 180000 }
   const job = preloadBuilding('bivouac')
   assert.equal(realisticPropKey(fire), 'firepit')
@@ -160,4 +193,17 @@ test('Painted landmarks fit their world positions and use the same models as the
   assert.ok(before.equals(bed.matrixWorld))
   const bounds = new T.Box3().setFromObject(bed, true)
   assert.ok(bounds.min.x > 0.63 && bounds.max.x < 3, 'clear of the burning logs')
+})
+
+test('Barn and ruin walls agree with combat cover, including the outer corners', async () => {
+  const { clearShot } = await import('../client/cover.js')
+  const sites = objects.filter(o => ['barn', 'farm', 'ruin'].includes(o.type))
+  assert.equal(sites.length, 12)
+  for (const o of sites) {
+    const { x, z, hx, hz } = o
+    const through = dx => clearShot({}, { x: x + dx, z: z + 5 }, { x: x + dx, z: z - 5 })
+    assert.equal(clear({ x: x + hx - 0.2, z: z + hz - 0.2 }, [o], 0.1), false)
+    assert.equal(through(hx - 0.2), false)
+    assert.equal(through(hx + 0.3), true)
+  }
 })

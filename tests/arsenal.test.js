@@ -412,20 +412,22 @@ test('Long shots still respect team and town protection and need an explicit PvP
   g.rules.pvp = true
   g.create('guest', 'Nero')
   const q = g.login('guest', () => {}).p
+  // The east edge of the ruin at (-2, -48) blocks x=0. Keep the 33 m range.
+  const x = 1.5
   p.bag.arrow = 3
-  Object.assign(p, { x: 0, z: -25 })
-  Object.assign(q, { x: 0, z: 8 })
+  Object.assign(p, { x, z: -25 })
+  Object.assign(q, { x, z: 8 })
   hit(q, 0)
   assert.equal(q.hp, 100)
-  Object.assign(q, { x: 0, z: -58 })
+  Object.assign(q, { x, z: -58 })
   p.team = q.team = 'together'
   hit(q, 0)
   assert.equal(q.hp, 100)
   assert.equal(p.bag.arrow, 3)
   delete p.team
   delete q.team
-  Object.assign(p, { x: 0, z: -58 })
-  Object.assign(q, { x: 0, z: -25 })
+  Object.assign(p, { x, z: -58 })
+  Object.assign(q, { x, z: -25 })
   hit(undefined, 0)
   assert.equal(q.hp, 100)
   hit(q, 0)

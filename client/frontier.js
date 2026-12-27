@@ -95,7 +95,9 @@ export function buildBastions(add) {
       put('drowAltar', 0, 0, 1.15)
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 + 0.3
-        put('monolith', Math.sin(a) * 7.6, Math.cos(a) * 7.6, 0.95, a)
+        // The western stone used to intersect the lodge's entrance.
+        const radius = i === 3 ? 4.1 : 7.6
+        put('monolith', Math.sin(a) * radius, Math.cos(a) * radius, 0.95, a)
       }
       put('lodge', -6.2, -5.8, 2.1, 0.5)
       put('lodge', 6.2, -5.8, 2.1, -0.5)

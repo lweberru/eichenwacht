@@ -1,3 +1,4 @@
+import { fitLandmark } from './siteScale.js'
 import { fitEntrance, raiseGroundFloor, upperFloorLift } from './facades.js'
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
@@ -185,23 +186,13 @@ export function realisticProp(key, o) {
   group.add(model)
   group.position.set(o.x, 0, o.z)
   group.rotation.y = o.a || 0
-  if (o.type === 'house') fitHouse(group, model, o, doorstep)
+  const home = o.type === 'house' && (dwellings[o.size] || dwellings[0])
   // Scale the shared roofs to their actual parcel. A row of small houses
   // otherwise has eaves crossing the alley and hiding adjacent doorways.
   if (!o.parcel && (o.type === 'district' || o.type === 'venue' || o.type === 'inn')) {
     model.scale.multiplyScalar(Math.min(1, (2.05 * o.r) / model.userData.footprint))
   }
-  // The lodge includes a broad skirt of dirt and stakes. The front wall
-  // is 4 m forward of the origin, well past the cache on a 2 m plot.
-  if (key === 'orc-lodge') {
-    const radius = o.r || 2.1
-    model.scale.set(0.61, 1, radius / 4.05)
-  }
-  if (key === 'eagle-gate' || key === 'frost-gate') {
-    model.scale.y *= 1.5
-    model.scale.z *= 1.4
-  }
-  if (o.type === 'watch') model.scale.set(0.87, 1, 0.83)
+  fitLandmark(model, key, o)
   fitEntrance(group, model, key, o, doorway)
   if (o.type === 'hall') {
     model.scale.set(0.94, 0.78, 0.84)
@@ -210,19 +201,20 @@ export function realisticProp(key, o) {
     group.add(tower)
     group.setHour = tower.setHour
   }
-  if(o.parcel && !['windmill','well','stall'].includes(key)) {
+  if (home || (o.parcel && !['windmill', 'well', 'stall'].includes(key))) {
     if(o.type==='hall'){
       model.scale.setScalar(1)
       const tower=group.children[1]
       tower.position.z+=1.54
       tower.scale.set(1.16,1.32,1.16)
     }
-    const scale=profile(model,o.parcel)
+    const scale = profile(model, home || o.parcel)
     if(group.door){
       group.door.position.x*=scale
       group.door.position.z*=scale
     }
   }
+  if (home) fitHouse(group, model, o, doorstep)
   if (key === 'south-beacon') {
     const basket = new T.Group()
     basket.position.y = model.userData.peak - 0.74
@@ -236,6 +228,9 @@ export function realisticProp(key, o) {
   if (key === 'windmill') {
     group.rotor = windmillRotor()
     group.rotor.position.y += upperFloorLift(key)
+    group.rotor.position.x *= model.scale.x
+    group.rotor.position.z *= model.scale.z
+    group.rotor.scale.setScalar(1.13)
     group.add(group.rotor)
   }
   if (key === 'streetlamp') {
@@ -255,7 +250,7 @@ const fitted = new WeakMap()
 // Adapt a private copy once per profile. Never change the live template,
 // original window coordinates or the full-size door attached to the group.
 function profile(model, lot) {
-  const shape=lot.row?'row'+lot.joinLeft+lot.joinRight:lot.key
+  const shape = lot.row ? 'row' + lot.joinLeft + lot.joinRight : lot.key + '/' + lot.width
   const mesh=model.getObjectByProperty('isMesh',true)
   const cache=fitted.get(mesh.geometry) || new Map()
   fitted.set(mesh.geometry,cache)

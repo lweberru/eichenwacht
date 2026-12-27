@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.81** · Die [Ortschaften](docs/ORTSCHAFTEN.md) haben neue Hausgrundrisse, Gassen und Gärten. Zum Üben gehst du vom Markt in Lichtfurt durch das Nordtor und hältst dich links. Bei Garrik kannst du aus 12 m anstürmen. Hinter seinem Platz führt der Weg zu Elaras 30 m langer Schussbahn. Die Markierungen helfen, die Reichweite der eigenen Waffe einzuschätzen. Auf der anderen Seite des Nordtors findest du Sivras Runenwerkstatt.
+**Neu in 1.3.82** · In der [3D-Galerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#house1) kannst du mit **Größenvergleich** eine Spielfigur neben das Gebäude stellen oder wieder ausblenden. Die drei Spielerhäuser stehen weiter auf ihren bisherigen Grundstücken. Auch Höfe, Mühlen, Lager, Türme, Kapelle, Tore und Schloss haben neue Proportionen.
+
+**Ortschaften · 1.3.81** · Die [Ortschaften](docs/ORTSCHAFTEN.md) haben neue Hausgrundrisse, Gassen und Gärten. Zum Üben gehst du vom Markt in Lichtfurt durch das Nordtor und hältst dich links. Bei Garrik kannst du aus 12 m anstürmen. Hinter seinem Platz führt der Weg zu Elaras 30 m langer Schussbahn. Die Markierungen helfen, die Reichweite der eigenen Waffe einzuschätzen. Auf der anderen Seite des Nordtors findest du Sivras Runenwerkstatt.
 
 **Lichtfurt 3D · 1.3.80** · [Begehbare Vorschau](https://eichenwacht.klue.de/lichtfurt.html) unter Ortschaften. Wähle eine der sechs Stationen. Mit Steuerkreis, WASD oder Pfeiltasten laufen und zum Umsehen ziehen. Die Übersicht markiert die eigene Position. Tag und Abend lassen sich umschalten. [Entwurf und nächste Schritte](docs/ORTSCHAFTEN.md). Der Rundgang ist unabhängig vom Spielstand.
 

@@ -17,7 +17,7 @@ Die Ortsplanung bestimmt, welcher Haustyp auf ein Grundstück passt. Ein zu enge
 | Rathaus mit Turm | 12 × 11 m | 15–19 m |
 | Bauernhaus und Scheune | 10–12 × 8–9 m | 8–11 m |
 
-Das Erdgeschoss erhält 3,5–3,8 m, die übrigen Geschosse etwa 3–3,3 m. Wohnhaustüren bleiben etwa 2,8 m hoch. Die Innenräume dürfen größer sein. Die sieben bestehenden Gaststuben und ihre internen Wege bleiben bestehen. Referenz ist Haus o8337 am Mühlenweg. Im Spiel misst es bislang 3,69 × 3,51 × 10,05 m, zwei Obergeschosse teilen sich etwa 3,4 m. Der Entwurf für ein freistehendes Stadthaus misst 7,50 × 7,13 × 12,75 m.
+Das Erdgeschoss erhält 3,5–3,8 m, die übrigen Geschosse etwa 3–3,3 m. Wohnhaustüren bleiben etwa 2,8 m hoch. Die Innenräume dürfen größer sein. Die sieben bestehenden Gaststuben und ihre internen Wege bleiben bestehen. Referenz ist Haus o8337 am Mühlenweg. Vor dem Umbau maß es 3,69 × 3,51 × 10,05 m, zwei Obergeschosse teilten sich etwa 3,4 m. Der Entwurf für ein freistehendes Stadthaus misst 7,50 × 7,13 × 12,75 m.
 
 ## Vom Markt bis zur Feldgrenze
 
@@ -63,6 +63,19 @@ Vom Markt durch das Nordtor nach links führt der Weg zu Garrik bei X −13, Z �
 
 Die Grundrisse greifen erst nach der bisherigen Welterzeugung. Gebäude, Ressourcen und Verliese behalten ihre Kennungen. Das Spiel prüft beim Laden versperrte Positionen. Nur verdrängte Spawnpunkte werden in der Nähe im gleichen Biom neu gesucht. Die Umgebung des Sonnenhofs bleibt für die Belagerung frei. Die 3D-Karte, Bewegung und die Fernkampfdeckung verwenden dieselben Grundstücke. Die Mauern und Gartenteile verwenden wiederholte Modelle und laden bei Annäherung. Nach einer Änderung der Standorte mit den vorhandenen Werkzeugen terrain.mjs, outlands.mjs und chart.mjs auch die Bodenschatten und die Weltkarte neu erzeugen.
 
+## Sonderbauten und Spielerhäuser mit 1.3.82
+
+In der [Ortschaftengalerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#house1) steht auf Wunsch eine Spielfigur neben dem Modell. **Größenvergleich** blendet sie ein oder aus. Die Auswahl bleibt beim Wechsel des Modells erhalten. Die Galerie verwendet die Maße eines echten freistehenden Gebäudes. Beim Rathaus gehören der Uhrturm und bei den Mühlen die Flügel zum Modell.
+
+- Sechs Scheunen und der Sonnenhof messen einschließlich Dach etwa 10,2 × 8,6 m. Die Wand endet vor der ersten Getreidereihe. Boden, Laufwege und Geschossdeckung richten sich nach dem Grundriss. An beiden Mühlen treffen die Flügel die Achse, obwohl die Türme unterschiedlich breit sind.
+- Bei den Orkhütten folgt die Tür dem Radius des jeweiligen Bauplatzes. Im Aschenzirkel steht der westliche Stein weiter innen. Die Dunkelelfenhäuser, Türme, das Schloss, die Leuchtfeuer und die beiden großen Tore behalten ihre jeweiligen Standorte. Unter den Torbögen bleiben vier Meter Durchfahrt in Breite und Höhe.
+- Die Versunkene Kapelle ist rund 7,26 m hoch. Die Sternwarte, das Haus der Flößer und die Kapelle bekommen eigene ebene Standflächen. Die fünf Runenruinen geben an der sichtbaren Steinwand Deckung.
+- Die Waldhütte misst über das Dach 6,35 m, das Landhaus 7,15 m und das Gutshaus 7,40 m. Die dreidimensionalen Hausmodelle teilen sich pro Grundriss eine Geometrie. Türhöhe und Treppe bleiben von der Dachbreite unabhängig. Grundstücke, Inneneinrichtung, Truhen, Eigentümer, Schlüssel und Zustand bleiben gespeichert wie bisher.
+
+Orkpatrouillen prüfen am Ortsrand auch die neuen Schutzflächen. Die Wegprüfung umfasst alle 29 Straßen in beiden Richtungen, insbesondere die Gärten von Goldhain.
+
+Die Prüfung gegen 1.3.81 ergab dieselben 19.362 Objektkennungen und einen versetzten Stein. Der neue Grundriss versperrte bei der Ladeprobe keinen der 684 Monsterstartpunkte. Beim nächsten Durchgang auf dem iPad die Bildzeiten am Markt und im dichten Häuserzug mit Blick durch das Tor prüfen.
+
 ## Arbeitspakete
 
 - [x] H01 Maßstab, Zeilen, Gärten, Mauern und Schutz des vorhandenen Bestands festlegen.
@@ -72,6 +85,6 @@ Die Grundrisse greifen erst nach der bisherigen Welterzeugung. Gebäude, Ressour
 - [x] H05 Abnahme und Übernahme in die Welt mit Deckung, Geländehöhen, Türen und Kutschenwegen.
 - [ ] H05 Nachmessung der Bildzeiten auf dem iPad und Prüfung weiterer Detailstufen.
 - [x] H06 Die sechs weiteren Orte und drei zusätzlichen Häfen einzeln umbauen.
-- [ ] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
-- [ ] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
+- [x] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
+- [x] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
 - [ ] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung.
