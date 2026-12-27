@@ -309,10 +309,14 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
   g.handle(s, { op: 'act', key: 0, id: tree.id })
   assert.equal(p.sp, sp - 8)
   assert.ok(!g.spent[tree.id])
-  const mob = { x: tree.x + 0.6, z: tree.z, type: 'orc', id: 'raider', hp: 200 }
+  const mob = { x: tree.x + 1, z: tree.z, type: 'orc', id: 'raider', hp: 200 }
   g.mobs.push(mob)
   g.now += 2000
   s.p.weapon = 'magic'
+  assert.ok(!g.enemy(p, mob.id, 12))
+  // Step out from behind the trunk. The impact still lights the nearby tree.
+  p.z += 2
+  p.a = Math.atan2(mob.x-p.x, mob.z-p.z)
   g.handle(s, { op: 'cast', spell: 'fire', id: mob.id })
   finishFlights(g)
   assert.ok(mob.hp < 200)

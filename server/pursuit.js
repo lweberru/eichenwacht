@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { road } from '../client/land.js'
 import { dist, safe, town, clear, nearby, farm } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
@@ -45,7 +46,11 @@ export function taunted(m, now) {
 export function retaliate(g, m, p, periodic = false) {
   if (m.homeward?.locked || (periodic && m.homeward)) return
   if (taunted(m, g.now) || (p.id !== m.target && holdsBoss(g, m))) return
-  if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now || !sight(m, p)) return
+  if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now) return
+  // Raiders can circle a barn after a direct hit. A lingering field never
+  // reveals its owner behind cover, and a volley still needs a clear shot.
+  const exposed = clearShot(g, m, p)
+  if (!exposed && (periodic || !m.eventId || !sight(m, p))) return
   rally(g, m, p)
   if (m.hp <= 0) return
   if (species[m.type].dmg) delete m.anger
@@ -55,7 +60,7 @@ export function retaliate(g, m, p, periodic = false) {
   if (!periodic) provoke(m, p, g.now, g.martial)
   else if (g.martial && !m.chase && !m.elite && !m.eventId && species[m.type]?.dmg)
     m.returnUntil = g.now + 45000
-  if (m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
+  if (exposed && m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
 }
 export const retaliating = (m, q, now) =>
   m.retaliation?.until > now && m.retaliation.id === q.id && m.target === q.id
@@ -75,7 +80,7 @@ export function rally(g, m, p) {
     )
       continue
     if (!m.eventId && m.type !== ally.type) continue
-    if (dist(ally, m) < (m.eventId ? 14 : 8) && sight(m, ally)) {
+    if (dist(ally, m) < (m.eventId ? 14 : 8) && clearShot(g, m, ally)) {
       ally.warned = p.id
       ally.warnUntil = g.now + 4000
     }

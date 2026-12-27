@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { recoveryOffer } from '../client/recovery.js'
 import { dist, price, revivalPoint } from '../client/world.js'
 import { gear } from '../client/gear.js'
@@ -170,7 +171,7 @@ export function retrieve(g, r, a, escorted) {
         species[m.type]?.dmg &&
         dist(p, m) < 35 &&
         dist(m, pack) < (m.eventId ? 30 : m.elite ? 22 : 16) &&
-        sight(p, m),
+        clearShot(g, p, m),
     )
   if (
     r.guarded ||

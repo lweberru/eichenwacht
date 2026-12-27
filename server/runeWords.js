@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { syncMyth } from './mythicCombat.js'
 import { runeWords } from '../client/runeWords.js'
 import { maxima } from '../client/progression.js'
@@ -202,8 +203,8 @@ export function spreadEmbers(g, p, m) {
       dist(p, q) > 25 ||
       safe(q) ||
       !g.hunts.canHit(p, q) ||
-      !sight(m, q) ||
-      !sight(p, q)
+      !clearShot(g, m, q) ||
+      !clearShot(g, p, q)
     )
       continue
     nearest = q

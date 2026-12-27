@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { activeStone } from '../client/gear.js'
 import { attackFactor, boostDuration, hinder } from './runeCombat.js'
@@ -60,11 +61,11 @@ export function versusPlayer(damage, delay, spell = false, lock = delay, techniq
 export const duelRange = (p, target) => 1 - 0.09 * Math.min(1, Math.max(0, (dist(p, target) - 5) / 6))
 
 // Free shots only carry a direction. The server owns reach, the impact and damage.
-export function freePoint(p, heading, range) {
+export function freePoint(g, p, heading, range) {
   const a = Number.isFinite(heading) ? Math.atan2(Math.sin(heading), Math.cos(heading)) : p.a || 0
   for (let d = range; d > 0; d -= 0.25) {
     const point = { x: p.x + d * Math.sin(a), z: p.z + d * Math.cos(a) }
-    if (sight(p, point)) return point
+    if (clearShot(g, p, point)) return point
   }
   return { x: p.x, z: p.z }
 }
@@ -111,12 +112,12 @@ function areaTargets(g, p, t, range, main, heading) {
         (g.arena ? !g.canPvP(p, m) : !species[m.type].dmg) ||
         safe(m) ||
         dist(p, m) > range ||
-        !sight(p, m) ||
+        !clearShot(g, p, m) ||
         !g.hunts.canHit(p, m)
       )
         return false
       if (a.shape === 'circle') return true
-      if (a.shape === 'burst') return dist(main, m) <= a.radius && sight(main, m)
+      if (a.shape === 'burst') return dist(main, m) <= a.radius && clearShot(g, main, m)
       if (!inFront(p, m)) return false
       const x = m.x - p.x,
         z = m.z - p.z,
@@ -200,7 +201,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
   if (bow && target?.name) p.aimUntil = now + (s.next - now) * 0.8
   if (!target) {
-    const point = freePoint(p, msg.heading, range)
+    const point = freePoint(g, p, msg.heading, range)
     if (t?.effect === 'freeze')
       return g.projectiles.launch(p, fx, point, motion, () => g.elements.plan('ice', point)?.(p))
     return g.event(p, fx, point, undefined, motion)

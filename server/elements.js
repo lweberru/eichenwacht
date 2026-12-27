@@ -1,8 +1,8 @@
+import { clearShot } from '../client/cover.js'
 import { fieldMagic, insideField } from '../client/elements.js'
 import { recovery } from '../client/survival.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, localObjects } from '../client/world.js'
-import { sight } from '../client/depths.js'
 import { changeKarma } from './karma.js'
 
 export class Elements {
@@ -127,7 +127,7 @@ export class Elements {
       !Number.isFinite(point.x) ||
       !Number.isFinite(point.z) ||
       dist(p, point) > spell.range ||
-      !sight(p, point)
+      !clearShot(this.game, p, point, true)
     )
       return
     return this.plan(key, point)

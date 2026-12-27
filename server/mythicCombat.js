@@ -1,6 +1,7 @@
+import { clearShot } from '../client/cover.js'
 import { activeMyth } from '../client/gear.js'
 import { maxima } from '../client/progression.js'
-import { species, sight } from '../client/depths.js'
+import { species } from '../client/depths.js'
 import { dist, safe } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { concealed } from './karma.js'
@@ -125,7 +126,7 @@ export function mythStrike(g, p, m, dealt, stone, contact) {
           !q.jail &&
           samePlane(p, q) &&
           dist(p, q) <= 10 &&
-          sight(p, q) &&
+          clearShot(g, p, q) &&
           q.sp < maxima(q).sp,
       )
     if (mates.length && ready(g, p, key, 10))
@@ -141,7 +142,7 @@ export function mythStrike(g, p, m, dealt, stone, contact) {
     m.pet ||
     safe(m) ||
     !samePlane(p, m) ||
-    !sight(p, m) ||
+    !clearShot(g, p, m) ||
     activeMyth(p)?.id !== stone
   )
     return
@@ -157,8 +158,8 @@ export function mythStrike(g, p, m, dealt, stone, contact) {
           !safe(q) &&
           dist(m, q) <= 3 &&
           samePlane(p, q) &&
-          sight(m, q) &&
-          sight(p, q) &&
+          clearShot(g, m, q) &&
+          clearShot(g, p, q) &&
           g.hunts.canHit(p, q),
       )
       .sort((a, b) => dist(a, m) - dist(b, m))

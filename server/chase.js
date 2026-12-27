@@ -1,5 +1,6 @@
+import { clearShot } from '../client/cover.js'
 import { dist, safe } from '../client/world.js'
-import { species, sight } from '../client/depths.js'
+import { species } from '../client/depths.js'
 import { samePlane } from './instances.js'
 import { pursue } from './pursuit.js'
 
@@ -50,7 +51,7 @@ export function lostTarget(g, m, lost, dt) {
   // Only terrain grants a short search. Do not follow a hidden player, use
   // their new position to steer or attack through the obstruction.
   if (!lost || !samePlane(lost, m) || safe(lost) || lost.hidden > g.now ||
-      g.now - seen.at >= 1800 || g.now >= until || sight(m, lost)) {
+      g.now - seen.at >= 1800 || g.now >= until || clearShot(g, m, lost)) {
     turnHome(m)
   } else if (dist(m, seen) > 0.4) {
     rememberStep(m)

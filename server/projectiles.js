@@ -1,5 +1,5 @@
+import { clearShot } from '../client/cover.js'
 import { impactTime, arrowRelease, techniques } from '../client/combat.js'
-import { sight } from '../client/depths.js'
 import { dist, safe } from '../client/world.js'
 import { concealed, detects } from './karma.js'
 import { samePlane } from './instances.js'
@@ -47,6 +47,7 @@ export class Projectiles {
             )
               return
           } else if (!g.mobs.includes(source)) return
+          if (!m.id && !clearShot(g, origin, m, true)) return
           if (m.id) {
             if (
               m.hp <= 0 ||
@@ -54,7 +55,7 @@ export class Projectiles {
               dist(aim, m) > 16 ||
               (concealed(g, m) && !(source.name && detects(g, source, m))) ||
               !samePlane(origin, m) ||
-              !sight(origin, m)
+              !clearShot(g, origin, m)
             )
               return
             if (m.type === 'dummy' && g.martial && !g.arena) return resolve(m)

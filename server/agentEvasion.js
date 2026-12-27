@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { insideField, zonesOfMagic } from '../client/elements.js'
 import { clear, dist, nearby, safe } from '../client/world.js'
 import { sight } from '../client/depths.js'
@@ -27,7 +28,7 @@ function hazards(g, p) {
       owner.room ||
       !samePlane(owner, area) ||
       !g.canPvP(owner, p, true) ||
-      !sight(area, p)
+      !clearShot(g, area, p)
     )
       continue
     fields.push(area)

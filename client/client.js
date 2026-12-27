@@ -1,3 +1,4 @@
+import { clearShot } from './cover.js'
 import { assignedAbility, pressedAbility, reserveSpeechKey } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
@@ -195,7 +196,7 @@ function practiceHint(o) {
   if (weapons[weapon].group !== o.group)
     return o.group === 'ranged' ? 'Rüste einen Bogen oder eine Armbrust aus.' : 'Wähle eine Nahkampfwaffe.'
   if (dist(player, o) > weapons[weapon].range) return 'Geh näher heran. · ' + weapons[weapon].range + ' m'
-  if (!sight(player, o)) return 'Der Weg ist versperrt.'
+  if (!clearShot(state, player, o)) return 'Der Weg ist versperrt.'
 }
 function act(key, id, special) {
   if (!state) return

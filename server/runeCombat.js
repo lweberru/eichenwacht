@@ -1,8 +1,9 @@
+import { clearShot } from '../client/cover.js'
 import { syncWords, wordStrike } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
 import { maxima } from '../client/progression.js'
 import { dist, safe } from '../client/world.js'
-import { species, sight } from '../client/depths.js'
+import { species } from '../client/depths.js'
 import { applyElementStatus, elementMultiplier } from '../client/affinity.js'
 import { samePlane } from './instances.js'
 
@@ -64,8 +65,8 @@ export function onStrike(g, p, m, dealt, weaponId, contact) {
           dist(q, m) <= 5 &&
           dist(p, q) <= 25 &&
           (pvp ? g.arena && g.canPvP(p, q) : species[q.type]?.dmg && !q.pet && g.hunts.canHit(p, q)) &&
-          sight(p, q) &&
-          sight(m, q),
+          clearShot(g, p, q) &&
+          clearShot(g, m, q),
       )
       .sort((a, b) => dist(a, m) - dist(b, m))[0]
     if (!q) return

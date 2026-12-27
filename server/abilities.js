@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { available } from './practice.js'
 import { reveal } from './karma.js'
 import { perform } from './performance.js'
@@ -40,7 +41,7 @@ function challenge(game, s, nearby, err) {
   if (wait) return err('Verspotten ist in ' + Math.ceil(wait) + ' s wieder bereit.')
   if (p.sp < taunt.cost) return err(taunt.cost + ' Ausdauer benötigt.')
   const targets = nearby.filter((m) =>
-    species[m.type]?.dmg && !m.homeward?.locked && dist(p, m) <= taunt.radius && sight(p, m) &&
+    species[m.type]?.dmg && !m.homeward?.locked && dist(p, m) <= taunt.radius && clearShot(game, p, m) &&
     !safe(m) && !(m.peace > now) && !(m.tauntReady > now) &&
     game.hunts.canHit(p, m) && (!m.eventId || game.events.inRange(m, p))
   ).slice(0, taunt.limit)
@@ -201,7 +202,7 @@ export function ability(game, s, k, pay) {
     const extra = 4 + Math.floor(bonus / 6)
     const foes = nearby.filter((o) => {
       if (o.elite || species[o.type]?.dungeonBoss || !species[o.type]?.dmg ||
-          dist(p, o) >= radius || !sight(p, o)) return false
+          dist(p, o) >= radius || !clearShot(game, p, o)) return false
       if (k === 'peace') return !taunted(o, now)
       return !(o.weak > now) || o.extra < extra || (o.weakBy === p.id && o.extra === extra)
     })

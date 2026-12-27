@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { availableSupply } from '../client/martial.js'
 import { herbs } from '../client/arcana.js'
 import { teamQuarry } from './agentTeamPlans.js'
@@ -280,6 +281,12 @@ export function decide(controller, r, a) {
         !chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
+    // When a known foe ducks behind cover, close the distance by the
+    // normal navigation route instead of wasting shots at the obstacle.
+    if (d < 26 && !clearShot(g, p, m)) {
+      if (!skirt(g, r, m, 0.85)) approach(g, r, m, 0.85)
+      return
+    }
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
     if (skirt(g, r, m, range)) return
     if (g.martial && martialAttack(g, r, m, party)) return
@@ -310,7 +317,7 @@ export function decide(controller, r, a) {
     if (g.martial && (fieldSupport(g,r,party,threat) || fallBack(g,r,party,threat))) return
     const song = p.hp < full.hp * 0.35 ? 'peace' : 'discord'
     if (
-      canSingAt(threat, song) &&
+      canSingAt(threat, song) && clearShot(g, p, threat) &&
       dist(p, threat) < 9 &&
       !(p.songUntil > now) &&
       p.sp >= 12

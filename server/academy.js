@@ -1,8 +1,8 @@
+import { clearShot } from '../client/cover.js'
 import { recordUse } from './provisions.js'
 import { courses } from '../client/academy.js'
 import { practiceTargets } from '../client/martialGrounds.js'
 import { weapons, train } from '../client/progression.js'
-import { sight } from '../client/depths.js'
 import { dist } from '../client/world.js'
 
 // Only combat costs can draw on the bound grant. Charge the ordinary remainder
@@ -29,7 +29,7 @@ export function practiceTarget(g, p, id, range, art) {
   if (!g.martial || g.arena || !id || p.instance || p.room || p.trip || p.mount || p.boat) return
   const group = weapons[p.weapon].group
   const o = practiceTargets.find(t => t.id === id && t.group === group)
-  if (!o || dist(p, o) > range || !sight(p, o)) return
+  if (!o || dist(p, o) > range || !clearShot(g, p, o)) return
   if (art && !courses[group].steps.some(([key]) => key === art)) return
   return { id: o.id, x: o.x, z: o.z, group, type: 'dummy' }
 }
@@ -50,7 +50,7 @@ export function recordPractice(g, p, target, mode, damage, crit, id) {
 
 export function practiceStance(g, p, id) {
   const target = practiceTargets.find(t => t.group === weapons[p.weapon].group)
-  if (!target || g.arena || p.instance || p.room || dist(p, target) > 15 || !sight(p, target)) return false
+  if (!target || g.arena || p.instance || p.room || dist(p, target) > 15 || !clearShot(g, p, target)) return false
   const book = p.artPractice ??= {}
   const record = book[target.id] ??= { hits: 0, tries: 0, total: 0, crits: 0 }
   record[id] = true

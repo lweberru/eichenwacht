@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Deckung im Kampf · 1.3.67
+
+`client/cover.js` kombiniert `sight` für Gelände und Dungeons mit einem räumlichen Index für feste Hindernisse. `clearShot` prüft die Schusslinie in 1,4 m Höhe anhand vereinfachter Körper. Häuser nutzen den Kollisionsradius, Mauern ihr gedrehtes Rechteck. Spielerhäuser und der Zustand von Ressourcen kommen aus dem aktuellen Spielstand. Der Server prüft beim Einschlag erneut vom Abschussort aus. Die allgemeine Sicht für Interaktionen bleibt separat. Für einen gezielten Brandpfeil darf die Linie am Baum enden. Siehe `tests/cover.test.js`, `tests/agentMartial.test.js` und die Sonnenhof-Szenarien in `tests/raids.test.js`.
+
 ## Kampfrichtung und automatischer Standardangriff · 1.3.66
 
 `client/facing.js` teilt Winkel und Bewegung zwischen Vorhersage und Server. Die Richtung kommt mit der Bewegung, Ziel-IDs drehen den Körper nicht. `server/game.js` prüft die Auswahl und ruft im Kampf bei aktiver Steuerung den normalen Waffenangriff auf. Die Freigabe erlischt nach 950 ms ohne Eingabeaktualisierung. Die letzte während der automatischen Waffenpause vorgemerkte Fähigkeit wird erneut geprüft. Die Einstellung gilt lokal. KI-Figuren wählen ihre Angriffe weiterhin taktisch in `server/decisions.js` und weichen mit `server/agentEvasion.js` zurück. Die Animation in `client/locomotion.js` nutzt die tatsächliche Bewegung ohne zusätzliche Netzwerkdaten für die Beine. Tests in `tests/facing.test.js`, Bewegungsmodell der Vergleichskämpfe in `tools/arena.mjs`.

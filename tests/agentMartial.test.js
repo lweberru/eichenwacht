@@ -6,6 +6,7 @@ import { biases } from '../client/agents.js'
 import { arts, starterSupplies } from '../client/martial.js'
 import { teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
+import { clearShot } from '../client/cover.js'
 import { markets } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 
@@ -260,4 +261,16 @@ test('Geächteter KI-Jäger entkommt der Wache nur mit gelerntem Schattenmantel 
     assert.ok(!p.artSupplies.shadowDust)
     assert.equal(g.watch.posts.some(m => m.target === p.id), !stock)
   }
+})
+
+test('KI-Schützin sucht um ein Spielerhaus herum eine freie Schussbahn', () => {
+  const { g, p, s, r, sent, decide, danger } = setup('archery')
+  const foe = danger(12)
+  g.db.homes.push({ x: 60, z: 66, r: 3.75 })
+  assert.ok(!clearShot(g, p, foe))
+  decide()
+  assert.ok(sent.some(m => m.op === 'move' && (m.dx || m.dz)))
+  assert.ok(!sent.some(m => ['cast', 'act', 'art'].includes(m.op)))
+  assert.ok(!s.art && !g.projectiles.pending.length)
+  assert.ok(r.path.some(pt => Math.abs(pt.x - 60) > 3.75))
 })

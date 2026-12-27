@@ -1,3 +1,4 @@
+import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
 import { cellVisible } from './cells.js'
 import { martialFX } from './martialFX.js'
@@ -34,7 +35,7 @@ import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
 import { friendly } from './cooperation.js'
 import { inFront } from './facing.js'
-import { depthAt, species, sight } from './depths.js'
+import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { streetscape } from './pavement.js'
 import { darkness, burning, hour } from './exploration.js'
@@ -984,7 +985,7 @@ export function createView(canvas) {
     focus.visible = !!hover
     if (hover) {
       const foe = hover.hostile || species[hover.type]?.dmg || hover.type === 'dummy' || hover.type === 'player' && !friendly(state, hover.id)
-      focus.material.color.setHex(foe && (!inFront(p, hover) || !sight(p, hover)) ? 0x92969f : 0xffe699)
+      focus.material.color.setHex(foe && (!inFront(p, hover) || !clearShot(state, p, hover)) ? 0x92969f : 0xffe699)
       focus.conform(hover, (hover.r || 0.37) + 0.59)
     }
     const snow = biome(p.x, p.z) === 'frost'

@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { deliverLetters } from './agentFriends.js'
 import { experience } from './agentBonds.js'
 import { mythDefense, mythTick, mythBlow, mythStrike } from './mythicCombat.js'
@@ -822,7 +823,7 @@ export class Game {
     for (const other of this.online.values()) {
       if (!(other.attacks?.get(s) > this.now) || other.away) continue
       const q = other.p
-      if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !sight(p, q)) continue
+      if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !clearShot(this, p, q)) continue
       const d = dist(p, q)
       if (d < nearest) {
         best = q
@@ -2045,7 +2046,7 @@ export class Game {
   }
   enemy(p, id, range, heading, locked, radial = false, auto = false) {
     const view = this.viewRange(p)
-    const visible = q => (radial || inFront(p, q)) && dist(p, q) < view && sight(p, q)
+    const visible = q => (radial || inFront(p, q)) && dist(p, q) < view && clearShot(this, p, q)
     if (p.room || (depthAt(p) && safe(p))) return null
     if (!id && !locked) {
       const attacker = this.aggressor(p, range, radial)
@@ -2171,7 +2172,7 @@ export class Game {
       )
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
-      const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
+      const aim = field ? { x: point.x, z: point.z } : freePoint(this, p, heading, spell.range)
       return this.projectiles.launch(p, key, aim, undefined, () => {
         const effect = this.elements.plan(key, aim)
         if (effect) {
@@ -2350,8 +2351,8 @@ export class Game {
             (this.arena ? this.canPvP(p, m, true) : species[m.type].dmg) &&
             !safe(m) &&
             dist(center, m) <= spell.radius &&
-            sight(center, m) &&
-            sight(p, m),
+            clearShot(this, center, m) &&
+            clearShot(this, p, m),
         )
         .sort((a, b) => dist(center, a) - dist(center, b))
         .slice(0, key === 'chain' ? 3 : 8)
@@ -2633,7 +2634,7 @@ export class Game {
         }
         const enemy = this.mobs.find(
           (o) =>
-            o.hp > 0 && this.hunts.canHit(p, o) && o.target === p.id && dist(o, p) < 3 && sight(o, p),
+            o.hp > 0 && this.hunts.canHit(p, o) && o.target === p.id && dist(o, p) < 3 && clearShot(this, o, p),
         )
         if (enemy && !(s.petAt > now)) {
           const { damage, until } = petStats(p)
@@ -2724,7 +2725,7 @@ export class Game {
         const owner = this.online.get(m.target)
         if (!owner || owner.away || owner.match || owner.p.room || owner.p.trip || owner.p.death ||
             owner.p.jail || !samePlane(owner.p, m) || dist(owner.p, m) > 14 ||
-            owner.p.hidden > now || invisible(owner.p, now) || safe(owner.p) || !sight(m, owner.p)) {
+            owner.p.hidden > now || invisible(owner.p, now) || safe(owner.p) || !clearShot(this, m, owner.p)) {
           delete m.retaliation
           m.target = null
         }
@@ -2755,7 +2756,7 @@ export class Game {
           dist(p, m) < (m.chase?.id === p.id
             ? longestShot + 10
             : m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision * visionScale[index]) &&
-          sight(m, p),
+          (m.eventId && retaliating(m, p, now) ? sight(m, p) : clearShot(this, m, p)),
       )
       if (!(m.callAt > now)) {
         if (
@@ -2817,8 +2818,9 @@ export class Game {
       const d = dist(m, q || m.goal)
       const chase = m.chase && chaseMove(m, q, d, now)
       if (chase && this.martial && counter(this, m, q, d)) continue
-      const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
-      if ((retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
+      const covered = q && m.eventId && retaliating(m, q, now) && !clearShot(this, m, q)
+      const retreat = q && !covered && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
+      if (covered || (retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
         const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
         const pace = 1 - (m.slow > now ? 0.55 : m.caltropsUntil > now ? 0.50 : 0) * slowScale
         const step = dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
@@ -2914,7 +2916,7 @@ export class Game {
   scout(p) {
     if (!this.martial || !(p.scoutUntil > this.now)) return
     const points = this.hunterFields.scout(p)
-    const visible = q => q.hp > 0 && dist(p, q) <= 25 && samePlane(p, q) && sight(p, q)
+    const visible = q => q.hp > 0 && dist(p, q) <= 25 && samePlane(p, q) && clearShot(this, p, q)
     if (!this.arena) for (const m of this.mobs)
       if (species[m.type]?.dmg && visible(m) && this.hunts.canHit(p, m)) points.push({ x: m.x, z: m.z })
     for (const q of this.players)

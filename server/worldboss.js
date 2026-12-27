@@ -1,6 +1,6 @@
+import { clearShot } from '../client/cover.js'
 import { dist, safe } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
-import { sight } from '../client/depths.js'
 import { samePlane } from './instances.js'
 import { concealed } from './karma.js'
 
@@ -16,7 +16,7 @@ export function holdsBoss(g, m) {
   const p = s.p
   if (p.hp <= 0 || p.death || p.trip || p.jail || p.room || safe(p) ||
       weapons[p.weapon]?.group !== 'melee' || !samePlane(m, p) || dist(m, p) > 3.5 ||
-      concealed(g, p) || !sight(m, p)) return false
+      concealed(g, p) || !clearShot(g, m, p)) return false
   return (m.chase?.id === p.id && m.chase.pressureUntil > g.now) ||
     (m.retaliation?.taunt && m.retaliation.until > g.now)
 }

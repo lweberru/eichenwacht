@@ -228,7 +228,12 @@ test('N07 and N17 · wall stops, scaled displacement, PvP diminishing returns ac
   wall.g.db.homes.push({ x: 60, z: 64, r: 0.6 })
   wall.cast('N17')
   wall.tick(650)
-  assert.ok(wall.m.z < 68 && wall.m.z > 64.9)
+  assert.equal(wall.m.z, 68) // no hook through a building
+  const push = setup({ shield: true })
+  push.g.db.homes.push({ x: 60, z: 64, r: 0.6 })
+  push.cast('N07')
+  push.tick(250)
+  assert.ok(push.m.z > 62 && push.m.z < 63.1)
 })
 
 test('N08 · real team only, one transfer even with mutual guards, range checked for every hit', () => {

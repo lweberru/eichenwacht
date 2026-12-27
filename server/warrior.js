@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { boostDuration, hinder } from './runeCombat.js'
 import { ArtCombos } from './combos.js'
 import { arts, martialItems, starterSupplies, starterSalts } from '../client/martial.js'
@@ -450,7 +451,7 @@ export class WarriorEffects {
     if (!this.list.length) return
     this.remove(e => !living(e.source) || (!e.flash && !living(e.target)) ||
       g.online.get(e.source.id)?.match || e.source.instance !== e.instance || !samePlane(e.source, e.target) ||
-      (e.id === 'F05' && (!within(e.source, e.target, g.viewRange(e.source)) ||
+      (e.id === 'F05' && (!within(e.source, e.target, g.viewRange(e.source)) || !clearShot(g, e.source, e.target) ||
         (concealed(g, e.target) && !detects(g, e.source, e.target)))) ||
       (hunterStances.has(e.id) && weapons[e.source.weapon]?.group !== 'ranged') ||
       (stances.has(e.id) && weapons[e.source.weapon]?.group !== 'melee'))

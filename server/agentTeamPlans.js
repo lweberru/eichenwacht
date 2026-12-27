@@ -1,9 +1,10 @@
+import { clearShot } from '../client/cover.js'
 import { relationship } from './agentBonds.js'
 import { english } from '../client/english.js'
 import { dist } from '../client/world.js'
 import { hasCommand } from '../client/commands.js'
 import { parseReply } from './agentReply.js'
-import { depthAt, sight, species } from '../client/depths.js'
+import { depthAt, species } from '../client/depths.js'
 import { maxima, weapons } from '../client/progression.js'
 import { swimming } from '../client/land.js'
 import { sameRegion } from './region.js'
@@ -63,7 +64,7 @@ function wild(g, r, caller, m) {
   return m.hp > 0 && !m.elite && !m.eventId && !m.pet && !m.tamer && !m.owner && !m.holding &&
     !(m.trust?.until > g.now) && !depthAt(m) &&
     species[m.type]?.dmg && !species[m.type].dungeonBoss && !(r.blocked.get(m.id) > g.now) &&
-    dist(p,m) < g.viewRange(p) && dist(caller.p,m) < g.viewRange(caller.p) && sight(p,m) && sight(caller.p,m) &&
+    dist(p,m) < g.viewRange(p) && dist(caller.p,m) < g.viewRange(caller.p) && clearShot(g, p,m) && clearShot(g, caller.p,m) &&
     (!swimming(m,g.elements.ice) || dist(p,m) <= weapons[p.weapon].range)
 }
 

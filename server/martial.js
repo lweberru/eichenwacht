@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { attackFactor } from './runeCombat.js'
 import { activeStone, artCost } from '../client/gear.js'
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
@@ -78,7 +79,7 @@ function valid(g, p, target, art) {
   const distance = dist(p, target)
   return target.hp > 0 && !target.death &&
     distance <= range && distance < g.viewRange(p) && g.hunts.canHit(p, target) &&
-    (target.type !== 'guard' || sight(p, target)) &&
+    (target.type !== 'guard' || clearShot(g, p, target)) &&
     g.enemy(p, target.id, range, undefined, target) === target
 }
 
@@ -100,7 +101,7 @@ function lock(s, until) {
 
 function treeShot(g, p, point) {
   return Number.isFinite(point?.x) && Number.isFinite(point.z) && dist(p, point) <= 18 &&
-    !g.arena && !p.instance && sight(p, point) && localObjects(point, 0.1).some(o =>
+    !g.arena && !p.instance && clearShot(g, p, point, true) && localObjects(point, 0.1).some(o =>
       o.type === 'tree' && dist(o, point) < 0.1 && !(g.spent[o.id] > g.now) && !g.events.protects(o))
 }
 
@@ -152,7 +153,7 @@ export function requestArt(g, s, m, pay, buffer) {
       practiceTarget(g, p, m.id, range, id) || g.enemy(p, m.id, range, shotHeading(p, m.heading))
   }
   const empty = !target && m.id === undefined
-  if (empty) target = freePoint({ x: p.x, z: p.z }, heading, range)
+  if (empty) target = freePoint(g, { x: p.x, z: p.z }, heading, range)
   const selected = g.war.combos.select(p, id, target)
   art = artCost(p,g.war.combos.adjusted(art, selected))
   if (id === 'N03' && p.sp < art.sp) return fail('Du brauchst ' + art.sp + ' Ausdauer.')
@@ -209,7 +210,7 @@ function areaTargets(g, p, id, focus, victims = new Set(), center = p) {
   const list = pool.filter(m =>
     m !== center && m.hp > 0 && dist(center, m) <= radius && !safe(m) && samePlane(p, m) &&
     (m.name ? g.canPvP(p, m, true) : species[m.type]?.dmg && (id !== 'N19' || ordinary(m))) &&
-    sight(center, m) && g.hunts.canHit(p, m))
+    clearShot(g, center, m) && g.hunts.canHit(p, m))
   const selected = []
   for (const m of list.sort((a, b) => dist(a, center) - dist(b, center))) {
     if (!victims.has(m) && victims.size >= limit) continue
@@ -237,7 +238,7 @@ function placeField(g, p, a, position, step) {
   const { id, mode } = a
   const opponent = g.online.get(a.focus)?.p
   const focus = id === 'F21' ? (position.name ? position.id : undefined)
-    : opponent && g.canPvP(p, opponent) && sight(p, opponent) && dist(p, opponent) < g.viewRange(p) ? opponent.id : undefined
+    : opponent && g.canPvP(p, opponent) && clearShot(g, p, opponent) && dist(p, opponent) < g.viewRange(p) ? opponent.id : undefined
   const normal = armament(p, g.now).damage * 950 / weapons[mode].delay * g.darkState(p).attackMult * g.war.power(p, false)
   const credit = () => practice(a, p)
   const place = point => g.hunterFields.place(p, id, point, normal, focus, step, credit, mode)
@@ -419,7 +420,7 @@ export function advanceArt(g, s, pay) {
     if (a.empty) {
       // Preserve wind-up, arrow cadence and costs. No hit callbacks, training,
       // life drain, status, combos or poison clouds for a shot into empty air.
-      const aim = freePoint(p, shotHeading(p, a.heading), art.range ?? weapons[a.mode].range)
+      const aim = freePoint(g, p, shotHeading(p, a.heading), art.range ?? weapons[a.mode].range)
       const bow = art.group === 'ranged'
       const motion = { weapon: a.mode, slot: -1, ms: bow ? 0 : art.recovery, art: id, step: a.count }
       if (bow) g.projectiles.launch(p, 'arrow', aim, motion, () => {})

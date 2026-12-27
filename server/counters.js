@@ -1,7 +1,8 @@
+import { clearShot } from '../client/cover.js'
 // The trial uses the existing telegraphs and attack clock. A counter replaces
 // a turn. It never follows the target after the warning appears.
 import { clear, dist, nearby, safe } from '../client/world.js'
-import { depthAt, sight, species } from '../client/depths.js'
+import { depthAt, species } from '../client/depths.js'
 import { rememberStep } from './chase.js'
 import { setWindup, triggerBossPhase } from './techniques.js'
 
@@ -42,7 +43,7 @@ export function landCounter(g, m, z) {
   if (!m.chase || m.rootUntil > g.now) return false
   const end = z.shape === 'line' ? offset(z, z.a, z.length) : z
   const a = heading(m, end)
-  if (!sight(m, end)) return false
+  if (!clearShot(g, m, end)) return false
   m.a = a
   return dist(trace(g, m, a, dist(m, end), true), end) < 0.01
 }
@@ -92,7 +93,7 @@ export function counter(g, m, q, d) {
   // Lead short, observed movement, including a runner crossing the front.
   // Abrupt turns, sidesteps and stopping after the cue all beat the lead.
   let point = predict(c, q, delay)
-  const visible = pt => depthAt(m) === depthAt(pt) && !safe(pt) && sight(m, pt) && (!m.elite || dist(m.base, pt) <= 42)
+  const visible = pt => depthAt(m) === depthAt(pt) && !safe(pt) && clearShot(g, m, pt) && (!m.elite || dist(m.base, pt) <= 42)
   if (!visible(point)) point = { x: q.x, z: q.z }
   const a = heading(m, point)
   const length = Math.min(25, Math.max(rotate ? 4 : 0, dist(m, point)))
@@ -109,7 +110,7 @@ export function counter(g, m, q, d) {
   if (moving.has(type)) {
     const end = trace(g, m, a, length)
     const gap = dist(m, end)
-    if (gap < 2 || !sight(m, end)) return false
+    if (gap < 2 || !clearShot(g, m, end)) return false
     if (type === 'charge') zone(m, gap, 'line', { a, length: gap, width: radius + 1 })
     else zone(end, radius, 'circle')
   } else if (type === 'volley') {

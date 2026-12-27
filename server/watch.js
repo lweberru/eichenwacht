@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { randomUUID } from 'node:crypto'
 import { town, dist } from '../client/world.js'
 import { maxima } from '../client/progression.js'
@@ -183,7 +184,7 @@ export class Watch {
         q.hidden = 0
         m.target = q.id
         q.watchUntil = now + 3000
-        if (dist(m, q) <= 2.05) {
+        if (dist(m, q) <= 2.05 && clearShot(g, m, q)) {
           m.a = Math.atan2(q.x - m.x, q.z - m.z)
           if (now >= m.attackAt) {
             const damage = g.damage(q, strike, false, 0.55)

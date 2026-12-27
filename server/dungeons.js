@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { wordClue } from '../client/runeLore.js'
 import { hinder } from './runeCombat.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
@@ -158,8 +159,8 @@ export class Hazards {
       if (z.tech === 'fire' || z.tech === 'ice') game.elements.plan(z.tech, z)?.(attacker)
       let hits = 0
       for (const p of players) {
-        if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !sight(z, p)) continue
-        if (attacker && (z.shape !== 'line' || z.counter) && !sight(attacker, p)) continue
+        if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !clearShot(this.game, z, p)) continue
+        if (attacker && (z.shape !== 'line' || z.counter) && !clearShot(this.game, attacker, p)) continue
         if (game.martial && attacker?.elite && !game.hunts.canHit(p, attacker)) continue
         if (z.counter) {
           if (p.room || p.trip || p.jail) continue

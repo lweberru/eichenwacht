@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { attackFactor, hinder } from './runeCombat.js'
 import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
 import { species, sight, depthAt, floorAt } from '../client/depths.js'
@@ -23,7 +24,7 @@ export class Fields {
     const defaultDist = zonesOfMagic[key].width ? 3.2 : 3.8
     const target =
       point === undefined
-        ? foe || freePoint({ ...p }, heading, Math.min(range, defaultDist))
+        ? foe || freePoint(this.g, { ...p }, heading, Math.min(range, defaultDist))
         : point
     if (
       !target ||
@@ -35,7 +36,7 @@ export class Fields {
       return
     const { x, z } = target,
       d = depthAt(p)
-    if ((d ? !floorAt(d, x, z) : outside({ x, z })) || !sight(p, { x, z })) return
+    if ((d ? !floorAt(d, x, z) : outside({ x, z })) || !clearShot(this.g, p, { x, z }, true)) return
     const a = dist(p, target) > 0.01 ? Math.atan2(x - p.x, z - p.z) : p.a || 0
     const area = {
       key,
@@ -76,7 +77,7 @@ export class Fields {
     f.next=g.now+400
     for(const m of g.mobs){
       if(m.hp>0 && !m.pet && !m.elite && !species[m.type]?.dungeonBoss && species[m.type]?.dmg &&
-        !safe(m) && samePlane(f.area,m) && insideField(f.area,m) && sight(f.area,m) &&
+        !safe(m) && samePlane(f.area,m) && insideField(f.area,m) && clearShot(this.g, f.area,m) &&
         !(m.willUntil>g.now) && g.hunts.canHit(f.owner,m))
         m.slow=Math.max(m.slow||0,Math.min(f.area.until,g.now+550))
     }
@@ -86,7 +87,7 @@ export class Fields {
     return this.active.filter(({ area, owner }) => {
       if (area.rune || area.key !== 'frostfield' || area.until <= g.now || area.start > g.now ||
           area.cuts?.length >= maxIceCuts || owner === p || !allied(p, owner) ||
-          !samePlane(p, area) || !samePlane(owner, area) || !sight(p, area) ||
+          !samePlane(p, area) || !samePlane(owner, area) || !clearShot(this.g, p, area) ||
           dist(p, area) >= r + zonesOfMagic.frostfield.r) return false
       const caster = g.online.get(owner.id)
       return caster?.p === owner && !caster.away && !caster.match && !owner.death && !owner.trip &&
@@ -101,8 +102,8 @@ export class Fields {
     // Resolve only the validated N22 target list. Multiple overlapping fields
     // break together but never multiply a hit or opt a bystander into PvP.
     for (const m of new Set(targets)) {
-      if (m.hp <= 0 || dist(m, p) > r || safe(m) || !samePlane(p, m) || !sight(p, m)) continue
-      if (!ice.some(f => insideField(f.area, m) && sight(f.area, m) && (m.name
+      if (m.hp <= 0 || dist(m, p) > r || safe(m) || !samePlane(p, m) || !clearShot(this.g, p, m)) continue
+      if (!ice.some(f => insideField(f.area, m) && clearShot(this.g, f.area, m) && (m.name
         ? (g.arena || f.duel === m.id) && g.canPvP(f.owner, m, true) && g.canPvP(p, m, true)
         : g.hunts.canHit(f.owner, m)))) continue
       let damage = Math.round(normal * 0.8)
@@ -159,7 +160,7 @@ export class Fields {
   }
   targets({ area, owner: p, duel }) {
     const g = this.g
-    const inside = (m) => m.hp > 0 && insideField(area, m) && !safe(m) && sight(area, m)
+    const inside = (m) => m.hp > 0 && insideField(area, m) && !safe(m) && clearShot(this.g, area, m)
     const foes = g.mobs.filter(
       (m) =>
         samePlane(p, m) &&

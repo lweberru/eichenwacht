@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { teacherFor } from '../client/academy.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -286,7 +287,7 @@ test('F03 requires a real tree, spends ammunition and uses the existing wildfire
   const shoot = point => send('art', { art: 'F03', point })
   shoot({ x: p.x, z: p.z + 24 })
   assert.ok(!s.art)
-  const tree = localObjects(p, 18).find(o => o.type === 'tree' && Math.hypot(o.x - p.x, o.z - p.z) < 18)
+  const tree = localObjects(p, 18).find(o => o.type === 'tree' && Math.hypot(o.x - p.x, o.z - p.z) < 18 && clearShot(g, p, o, true))
   assert.ok(tree)
   const before = p.karma
   p.a = Math.atan2(tree.x - p.x, tree.z - p.z)

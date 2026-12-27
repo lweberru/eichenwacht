@@ -358,7 +358,13 @@ test('Town protection works both ways for outlaws across all settlements, distri
     assert.ok(!town(b.p))
     deny(a, b)
     deny(b, a)
-    a.p.z = b.p.z + 0.5
+    // Put both outside the boundary on walkable ground, clear of houses.
+    while (b.p.z < t.z + t.r + 180) {
+      a.p.z = b.p.z + 0.5
+      if (![a.p, b.p].some(q => town(q) || !clear(q, nearby(q), 0.32, true))) break
+      b.p.z += 0.5
+    }
+    assert.ok(b.p.z < t.z + t.r + 180)
     a.p.a = Math.PI
     assert.equal(g.enemy(a.p, b.p.id, 5), b.p)
   }

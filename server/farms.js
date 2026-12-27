@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { consumeNode } from './gathering.js'
 import { route } from './navigation.js'
 import { farms } from '../client/farms.js'
@@ -140,7 +141,7 @@ export class Farmsteads {
       }
       const t = g.now * 0.00036 + m.i * 17
       let goal = q || { x: m.home.x + Math.sin(t) * 0.98, z: m.home.z + Math.cos(t * 1.7) * 1.25 }
-      if (q && dist(m, q) < 1.9) {
+      if (q && dist(m, q) < 1.9 && clearShot(g, m, q)) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         if (!(m.next > g.now)) {
           m.next = g.now + 1450

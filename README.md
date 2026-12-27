@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.66** · 180° Angriffswinkel, animierte Seitenschritte und Rückwärtsgang für Menschen und KI sowie ein abschaltbarer automatischer Standardangriff.
+**Neu in 1.3.67** · Taktische Deckung für direkte Angriffe und Flächenzauber.
+
+**Seit 1.3.66** · 180° Angriffswinkel, animierte Seitenschritte und Rückwärtsgang für Menschen und KI sowie ein abschaltbarer automatischer Standardangriff.
 
 **Neu in 1.3.65** · [Fortschritt in allen 47 Fertigkeiten](docs/FERTIGKEITEN.md) mit Übungspunkten und dauerhaft sicheren Rängen. Im Buch kannst du H von „Heim & Tiere“ auf „Heilung“ übertragen und später wieder freigeben. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) findest du [22 neu arrangierte Wirtshauslieder](docs/AUDIO.md) auf Deutsch und Englisch.
 
@@ -332,6 +334,8 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
 Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wische rechts über die Spielfläche. Vorwärts läufst du mit vollem Tempo, seitwärts mit 85 % und rückwärts mit 70 %. Sprinten geht nur vorwärts. Du kannst direkt vor dir und bis genau zur Seite angreifen. Ein grauer Zielring warnt dich, wenn ein Gegner hinter dir oder die Sicht versperrt ist. Ohne Ziel vor dir entsteht die Feuerwand in Blickrichtung. Wirbel, Supernova und bestehende Felder wirken weiterhin rundum.
+
+Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
 
 Der automatische Standardangriff beginnt erst im Kampf. Er nutzt die aktive Waffe, bevorzugt dein erreichbares Ziel und kostet wie gewohnt Mana oder Ausdauer. Beim Sprinten und in Tarnung pausiert er. Er eröffnet kein PvP in der offenen Welt. Während der Angriffspause kannst du die nächste Fähigkeit vormerken. Unter Einstellungen → Spiel & Figur kannst du die Automatik auf diesem Gerät ausschalten.
 

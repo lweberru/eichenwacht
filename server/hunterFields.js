@@ -1,3 +1,4 @@
+import { clearShot } from '../client/cover.js'
 import { attackFactor } from './runeCombat.js'
 import { arts } from '../client/martial.js'
 import { species, sight } from '../client/depths.js'
@@ -35,7 +36,7 @@ export class HunterFields {
   check(p, id, point) {
     const o = id === 'F04' ? p : point
     if (!Number.isFinite(o?.x) || !Number.isFinite(o?.z) || dist(p, o) > (arts[id].range || 0) + 1e-6 ||
-        p.room || safe(o) || !sight(p, o) || !clear(o, nearby(o, this.g.db.homes), 0.15))
+        p.room || safe(o) || !clearShot(this.g, p, o) || !clear(o, nearby(o, this.g.db.homes), 0.15))
       return 'Hier kannst du diese Kampfkunst nicht einsetzen.'
     if (!trap(id)) return
     const mine = this.active.filter(f => f.owner === p && trap(f.id) && this.live(f))
@@ -97,7 +98,7 @@ export class HunterFields {
   }
   hostile(f, m) {
     const g = this.g, p = f.owner
-    if (m.hp <= 0 || !samePlane(f, m) || safe(m) || !sight(f, m)) return false
+    if (m.hp <= 0 || !samePlane(f, m) || safe(m) || !clearShot(this.g, f, m)) return false
     if (m.name) return (g.arena || f.focus === m) && ready(g, m) && g.canPvP(p, m, true)
     return !g.arena && (species[m.type]?.dmg || angry(m, p, g.now)) && g.hunts.canHit(p, m)
   }
