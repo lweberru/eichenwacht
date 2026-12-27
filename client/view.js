@@ -677,6 +677,7 @@ export function createView(canvas) {
         const radius = (low ? 23 : 36) + (m.fittings.visible ? 3 : 0)
         m.fittings.visible = lateral * lateral + dz * dz < radius * radius
       }
+      if (m.updateTown && m.fittings.visible && m.visible) m.updateTown(t)
       m.setHour?.(hour(state.now))
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)

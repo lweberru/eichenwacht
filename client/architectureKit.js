@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js'
+import { twilight } from './windowLights.js'
 import { detailMaterial } from './surfaces.js'
 
 // A study uses one batch for masonry and joinery, one for glazing and one per moving assembly.
@@ -46,7 +47,26 @@ function batch() {
     if (!pos.length) return
     const g = new T.BufferGeometry()
     for (const [key, data] of Object.entries({ position: pos, normal: normals, color: colors, surface })) {
-      g.setAttribute(key, new T.Float32BufferAttribute(data, 3))
+      // Shared profiles spend most of their storage on vertex attributes.
+      if (key === 'normal')
+        g.setAttribute(
+          key,
+          new T.Int8BufferAttribute(
+            Int8Array.from(data, (x) => Math.round(x * 127)),
+            3,
+            true,
+          ),
+        )
+      else if (key === 'color')
+        g.setAttribute(
+          key,
+          new T.Uint8BufferAttribute(
+            Uint8Array.from(data, (x) => Math.round(Math.min(1, x) * 255)),
+            3,
+            true,
+          ),
+        )
+      else g.setAttribute(key, new T.Float32BufferAttribute(data, 3))
     }
     g.setIndex(indices)
     const mesh = new T.Mesh(g, material)
@@ -56,11 +76,36 @@ function batch() {
   return { part, finish }
 }
 
-export function study(build) {
+// All occupied parcels share the existing window clock and a single material.
+// Glass is a surface index in the building batch. No extra light or window draw.
+let masonry
+function townMaterial() {
+  if (masonry) return masonry
+  masonry = detailMaterial()
+  const base = masonry.onBeforeCompile
+  masonry.customProgramCacheKey = () => 'town-architecture'
+  masonry.onBeforeCompile = (shader) => {
+    base(shader)
+    shader.uniforms.townNight = twilight
+    shader.fragmentShader =
+      'uniform float townNight;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `if(vSurface.z>3.5) {
+        vec3 reflection = vec3(.064,.12,.15);
+        outgoingLight=mix(reflection,diffuseColor.rgb*vec3(2.0,1.35,.8),townNight);
+      }
+      #include <opaque_fragment>`,
+      )
+  }
+  return masonry
+}
+
+export function study(build, world = false) {
   const root = new T.Group(),
-    solid = detailMaterial(),
+    solid = world ? townMaterial() : detailMaterial(),
     panes = batch()
-  const glass = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+  const glass = !world && new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const draws = [],
     motions = []
   function tools(target) {
@@ -74,6 +119,7 @@ export function study(build) {
       box(mid.x, mid.y, mid.z, w, length, d, c, k, new T.Quaternion().setFromUnitVectors(axis, diff.normalize()))
     }
     function pane(x, y, z, w, h, d, c = 0xffd18a) {
+      if (world) return box(x, y, z, w, h, d, c, 4)
       panes.part(block, x, y, z, w, h, d, c, 0, upright)
     }
     return { box, beam, drum, leaf, pane, pitch, turn }
@@ -88,16 +134,30 @@ export function study(build) {
     draw(tools(moving))
     const part = moving.finish(solid)
     add(part, x, y, z)
-    motions.push((t) => animate(part, t))
+    motions.push(animate)
   }
   const main = batch()
-  build({ ...tools(main), move })
+  build({ ...tools(main), move, world })
   add(main.finish(solid), 0, 0, 0)
+  if (world) {
+    // Share immutable geometry, never share a moving part or its transform.
+    root.instance = () => {
+      const copy = root.clone()
+      if (motions.length) {
+        copy.updateTown = (t) => {
+          for (let i = 0; i < motions.length; i++) motions[i](copy.children[i], t)
+        }
+        copy.updateTown(0)
+      }
+      return copy
+    }
+    return root
+  }
   const windows = panes.finish(glass)
   if (windows) add(windows, 0, 0, 0)
   root.updateStyle = (time, night) => {
     glass.color.setRGB(0.13 + 1.55 * night, 0.24 + 0.78 * night, 0.37 + 0.19 * night)
-    for (const animate of motions) animate(time)
+    for (const [i, animate] of motions.entries()) animate(draws[i], time)
   }
   root.disposeTown = () => {
     for (const mesh of draws) mesh.geometry.dispose()

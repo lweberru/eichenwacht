@@ -6,7 +6,7 @@ import { lamps, plots } from './lichtfurtPlan.js'
 export async function homes(scene) {
   const sources = new Map(objects.map((o) => [o.id, o]))
   const keyOf = (lot) => (lot.key === 'hall' ? 'house-tall' : lot.key)
-  await Promise.all([...new Set([...plots.map(keyOf), 'streetlamp'])].map(preloadBuilding))
+  await Promise.all([...new Set([...plots.filter(lot => ['well','stall','windmill'].includes(lot.key)).map(keyOf), 'streetlamp'])].map(preloadBuilding))
   const templates = new Map()
   for (const lot of plots) {
     const o = sources.get(lot.id)

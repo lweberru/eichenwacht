@@ -1,3 +1,5 @@
+import { regions } from './regionalPlans.js'
+import { isRegional } from './regionalBuildings.js'
 import { catalogue } from './architectureCatalogue.js'
 import { en, label, galleryLanguage } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
@@ -18,6 +20,8 @@ import { darkness } from './exploration.js'
 import { sites } from './landmarkModels.js'
 import { soundscape } from './sound.js'
 
+const centres = [...settlements,...ports.slice(1)]
+
 // Preview the same assemblies and room layouts as the game.
 // Use a real plot from the world, so the dimensions, floors, entrance
 // and moving fittings agree with the corresponding building in play.
@@ -37,7 +41,7 @@ for (const o of objects) {
   if (!old || (old.parcel?.row && !o.parcel?.row) || (key === 'tavern' && !old.kind && o.kind)) samples.set(key, o)
 }
 const buildings = {
-  ...Object.fromEntries(settlements.map((t,i) => ['town'+i, t.name+' · Ortskern'])),
+  ...Object.fromEntries(centres.map((t,i) => ['town'+i, t.name+' · Ortskern'])),
   gardens: 'Goldhain · Schlosspark',
   council: 'Rathaus mit Turmuhr',
   tavern: 'Wirtshaus',
@@ -86,6 +90,18 @@ const select = get('building'), stage = get('stage'), status = get('status'), sl
 // The craft and the building share a name in German.
 const shops = { coach: 'Stagecoach', tailor: 'Tailor’s Shop', woodshop: 'Woodworker’s Shop', 'orc-lodge': 'Orc Camp' }
 const plans = catalogue(galleryLanguage)
+const featured = new Map()
+const built = document.createElement('optgroup')
+built.label = ({de:'Im Spiel',en:'In game',fr:'En jeu',es:'En el juego'})[galleryLanguage] || 'Im Spiel'
+for (const plan of plans.values()) {
+  const city = regions.findIndex(region => region.id === plan.id)
+  const o = objects.find(o => o.parcel?.city === city && o.kind === regions[city].trade)
+  if (!o) continue
+  const key = 'ort-' + plan.id
+  featured.set(key, o)
+  built.append(new Option(plan.title.split(' · ').slice(1).join(' · '), key))
+}
+select.append(built)
 const designs = document.createElement('optgroup')
 designs.label = ({de:'Bauentwürfe',en:'Architectural studies',fr:'Études architecturales',es:'Estudios de arquitectura'})[galleryLanguage] || 'Bauentwürfe'
 for (const [key, plan] of plans) designs.append(new Option(plan.title, key))
@@ -95,7 +111,7 @@ for (const [key, name] of Object.entries(buildings)) {
   select.add(new Option(title, key))
 }
 const requested = location.hash.slice(1)
-select.value = plans.has(requested) || Object.hasOwn(buildings, requested) ? requested : 'town0'
+select.value = featured.has(requested) || plans.has(requested) || Object.hasOwn(buildings, requested) ? requested : 'town0'
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const canvas = stage.querySelector('canvas')
@@ -184,14 +200,14 @@ new ResizeObserver(() => {
 
 // The same parcels as in the live world, cut down to a rotating tabletop.
 async function townView(key) {
-  const centre = key === 'gardens' ? { x: park.x, z: park.z - 6, r: 23 } : settlements[Number(key.at(-1))]
+  const centre = key === 'gardens' ? { x: park.x, z: park.z - 6, r: 23 } : centres[Number(key.slice(4))]
   const { x, z } = centre
-  const r = Math.min(centre.r + 1, 32)
+  const r = key === 'gardens' ? centre.r + 1 : Math.max(27, Math.min(centre.r + 1, 32))
   const props = localObjects(centre, r).filter(
     (o) =>
       dist(o, centre) + (o.r || 1) < r && !['peak', 'rock', 'herb', 'fence', 'cache', 'piazza', 'abutment'].includes(o.type)
   )
-  const keys = new Set(props.map(buildingKeyFor).filter(Boolean))
+  const keys = new Set(props.filter(o=>!isRegional(o)).map(buildingKeyFor).filter(Boolean))
   await Promise.all([...keys].map(preloadBuilding))
   const scene = new T.Group()
   scene.name = 'town'
@@ -216,9 +232,12 @@ async function townView(key) {
     grass.material.dispose()
     for (const road of tiles) road.geometry.dispose()
   }
+  const animated=[]
+  scene.updateTown = t => {for (const item of animated) item.updateTown(t)}
   for (const o of props) {
     const key = buildingKeyFor(o)
     const item = (key && realisticProp(key, o)) || model(o)
+    if(item.updateTown)animated.push(item)
     if (item.updateWater) scene.updateWater = item.updateWater
     item.position.x -= x
     item.position.z -= z
@@ -228,6 +247,11 @@ async function townView(key) {
 }
 
 async function preview(key) {
+  const site = featured.get(key)
+  if (site) {
+    const item = realisticProp(buildingKeyFor(site), { ...site, x:0, z:0, a:0 })
+    return withVisitor(item, site, [-1.52, .015, site.parcel.depth * .42 + .65])
+  }
   const plan = plans.get(key)
   if (plan) {
     const { architecture } = await import('./architectureStyles.js')
@@ -284,7 +308,7 @@ async function preview(key) {
     ? { type: 'house', x: 0, z: 0, size, style: size, decor: size }
     : { ...samples.get(key), x: 0, z: 0, a: 0 }
   const source = prop.type ? buildingKeyFor(prop) : key
-  await preloadBuilding(source)
+  if (!isRegional(prop)) await preloadBuilding(source)
   if (key === 'bivouac') {
     const group = new T.Group()
     const camp = realisticProp(key, { x: 0, z: 1.04, preview: true, shelter: { x: 0, z: -0.75 } })
@@ -304,9 +328,10 @@ async function withVisitor(item, prop, spot) {
   if (actor) {
     const box = new T.Box3().setFromObject(item, true)
     const gate = prop.type === 'arch'
-    const side = gate ? 0.9 : item.fittings ? -box.max.x * 0.92 : -Math.min(2.4, box.max.x * 0.64)
+    const side = item.region ? -1.56 : gate ? 0.9 : item.fittings ? -box.max.x * 0.92 : -Math.min(2.4, box.max.x * 0.64)
     const front = gate ? 0.8 : item.fittings ? box.max.z + 0.45 : (item.door?.position.z ?? box.max.z) + 0.83
     actor.position.set(...(spot ?? [side, box.min.y + 0.02, front]))
+    if (item.region) actor.position.y = box.min.y + 0.02
     actor.rotation.y = 0.38
     actor.animate(0, 0, 0)
     item.add(actor)
@@ -345,7 +370,7 @@ async function show() {
     status.textContent = 'Das Modell konnte nicht geladen werden.'
     return
   }
-  if (next.updateStyle && !current?.updateStyle) { angle = 0.41; tilt = 0.23 }
+  if ((next.updateStyle || next.region) && !current?.updateStyle && !current?.region) { angle = 0.41; tilt = 0.23 }
   else if (next.name === 'town') tilt = 0.98
   else if (next.updateRoom) tilt = 0.66
   else if (current?.updateRoom || current?.name === 'town') tilt = 0.26
@@ -456,6 +481,7 @@ renderer.setAnimationLoop((now) => {
   if (!current) return
   if (current.visitor?.visible) current.visitor.animate(now / 1000, 0, 0)
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
+  current.updateTown?.(reducedMotion.matches ? 0 : now * 0.001)
   current.updateStyle?.(reducedMotion.matches ? 0 : now * 0.001, night)
   current.updateCoach?.(now * 0.001)
   current.updateFire?.(now * 0.001)

@@ -4,59 +4,67 @@ Stand vom 27. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grund
 
 ## Zweite Ausbauphase · Regionale Architektur
 
-Die Entwürfe zeigen jeweils ein Leitgebäude im Maßstab der Spielfigur. Jeder Ort soll schon aus der Entfernung an Dach und Baukörper erkennbar sein. Der bestehende Ortsplan, Gartenwege, Übungsplätze, Durchgänge und die Beschränkung der Stadtmauer auf den Außenrand bleiben verbindlich. Südkap und Nordlicht behalten bis zur Abnahme ihre bisherigen regionalen Fassaden.
+Die Entwürfe zeigen jeweils ein Leitgebäude im Maßstab der Spielfigur. Jeder Ort soll schon aus der Entfernung an Dach und Baukörper erkennbar sein. Der bestehende Ortsplan, Gartenwege, Übungsplätze, Durchgänge und die Beschränkung der Stadtmauer auf den Außenrand bleiben verbindlich. Alle zehn Stile wurden abgenommen und für die Grundstücke in der Spielwelt ausgearbeitet.
 
-| Ort und drehbare Studie | Ausbau vom einfachen Haus bis zum Wahrzeichen |
+| Ort und drehbares Spielmodell | Ausbau vom einfachen Haus bis zum Wahrzeichen |
 | --- | --- |
-| [Goldhain](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain) | Fürstenstadt zwischen Florenz und Prag. Heller Sandstein und Gesimse im Wohnviertel, offene Säulengänge, Marmor, Goldschmied und schmiedeeiserne Balkone am Hof. Königliche Fahnen, Rosenhecken, Statuen und Brunnen vor der gepflegten Außenmauer. |
-| [Dornhafen](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-dornhafen) | Hansestadt mit rotem Backstein, Staffelgiebeln und Grünspan. Schmale Kaufmannshäuser, am Kai hohe Speicher mit Lastenwinden, Netzen und Salzfässern. Segel und Möwen am Hafen. |
-| [Lichtfurt](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-lichtfurt) | Süddeutsche Brückengassen. Heller Putz, vorspringendes Fachwerk und rote Ziegel. Erker, Blumen, Efeu, Wäsche und duftende Backstube. Mühle am Wasser als Wegmarke. |
-| [Falkenfels](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-falkenfels) | Terrassierte Bergfestung aus Granit mit dunklem Schiefer und schmalen Scharten. Flankenturm, eisenbeschlagene Läden, rote und schwarze Banner, Schilde und Falken über dem Wehrhof. |
-| [Frostwacht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-frostwacht) | Wehrhafte Bergbaustadt mit schweren Steinsockeln, dunklen Balken und Eisenbändern. Erzloren und Schmiedeglut zwischen Eiszapfen, Schnee und Dampf. |
-| [Weidenbrück](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-weidenbrueck) | Schwarzwälder Holzfällerhöfe mit moosigen Schindeln, Veranden, Schuppen und Reisigzäunen unter alten Bäumen. Sägewerk mit den drei Kerben auf dem Holz. |
-| [Hochquell](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-hochquell) | Tiroler Passdorf. Weißer Sockel, bemalte Rahmen, geschnitzte Balkone, Hausaltar und weit ausladende Schneefänger. Quellwasser im Holztrog, Laternen und Holzstapel. |
-| [Eisbucht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-eisbucht) | Fischerdorf auf Pfählen. Rote, blaue und ockerfarbene Hütten mit weißen Rahmen. Holzstege, Trockenfisch, Netze, Boote und ein kleines Leuchtfeuer zwischen Eisschollen. |
-| [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-suedkap) | Maurische Küste mit Kalkputz, Hufeisenbögen und Mosaiken. Dachterrassen, türkise Läden und flatternde Stoffe über Gewürzen und Amphoren. Palmen und gefliester Brunnen. |
-| [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-nordlicht) | Nordischer Langhaushafen. Verschneite Grasdächer, gekreuzte Drachenköpfe, Runen und Rundschilde. Felle, Feuerstelle, Langschiff und nachts Polarlicht. |
+| [Goldhain](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-goldhain) | Fürstenstadt zwischen Florenz und Prag. Heller Sandstein und Gesimse im Wohnviertel, offene Säulengänge, Marmor, Goldschmied und schmiedeeiserne Balkone am Hof. Königliche Fahnen, Rosenhecken, Statuen und Brunnen vor der gepflegten Außenmauer. |
+| [Dornhafen](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-dornhafen) | Hansestadt mit rotem Backstein, Staffelgiebeln und Grünspan. Schmale Kaufmannshäuser, am Kai hohe Speicher mit Lastenwinden, Netzen und Salzfässern. Segel und Möwen am Hafen. |
+| [Lichtfurt](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-lichtfurt) | Süddeutsche Brückengassen. Heller Putz, vorspringendes Fachwerk und rote Ziegel. Erker, Blumen, Efeu, Wäsche und duftende Backstube. Mühle am Wasser als Wegmarke. |
+| [Falkenfels](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-falkenfels) | Terrassierte Bergfestung aus Granit mit dunklem Schiefer und schmalen Scharten. Flankenturm, eisenbeschlagene Läden, rote und schwarze Banner, Schilde und Falken über dem Wehrhof. |
+| [Frostwacht](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-frostwacht) | Wehrhafte Bergbaustadt mit schweren Steinsockeln, dunklen Balken und Eisenbändern. Erzloren und Schmiedeglut zwischen Eiszapfen, Schnee und Dampf. |
+| [Weidenbrück](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-weidenbrueck) | Schwarzwälder Holzfällerhöfe mit moosigen Schindeln, Veranden, Schuppen und Reisigzäunen unter alten Bäumen. Sägewerk mit den drei Kerben auf dem Holz. |
+| [Hochquell](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-hochquell) | Tiroler Passdorf. Weißer Sockel, bemalte Rahmen, geschnitzte Balkone, Hausaltar und weit ausladende Schneefänger. Quellwasser im Holztrog, Laternen und Holzstapel. |
+| [Eisbucht](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-eisbucht) | Fischerdorf auf Pfählen. Rote, blaue und ockerfarbene Hütten mit weißen Rahmen. Holzstege, Trockenfisch, Netze, Boote und ein kleines Leuchtfeuer zwischen Eisschollen. |
+| [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-suedkap) | Maurische Küste mit Kalkputz, Hufeisenbögen und Mosaiken. Dachterrassen, türkise Läden und flatternde Stoffe über Gewürzen und Amphoren. Palmen und gefliester Brunnen. |
+| [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-nordlicht) | Nordischer Langhaushafen. Verschneite Grasdächer, gekreuzte Drachenköpfe, Runen und Rundschilde. Felle, Feuerstelle, Langschiff und nachts Polarlicht. |
 
-Für jeden Ort folgen nach der Sichtprüfung einfachere Wohnhäuser und eine aufwendigere öffentliche Variante. Schmuck und Bewegungen auf markante Stellen begrenzen. Erst nach Freigabe auf echte Grundstücke setzen, mit Nachbarhäusern, Dächern, begehbaren Arkaden, Kollision, Deckung, Kamera, Hauszugang, Wegen, Karten und Leistung auf dem iPad prüfen. Die Galerie lädt die Studien unabhängig vom Spiel. Die Rückmeldung zur bisherigen Ortsleistung war gut, mit vereinzelten kurzen Hängern. Das ist noch keine Messung der neuen Modelle.
+Die Tabelle beschreibt die gestalterische Richtung. Die folgende Übersicht benennt die tatsächlich angeschlossenen Betriebe. Die ursprünglichen Studien aus 1.3.85 bleiben unter „Bauentwürfe“ in der Galerie erreichbar.
+
+### Übernahme in die Spielwelt mit 1.3.86
+
+Alle 172 Wohnhäuser, die 74 weiteren Ortsgebäude und die bisherigen drei Sonderplätze für Brunnen, Marktstand und Windmühle behalten ihre Kennungen und Standorte. Freistehende Häuser und geschlossene Zeilen nutzen dieselben Ortsfarben und Dachformen. Geschlossene Seiten bekommen Brandwände. Die sieben Rathäuser behalten ihre funktionierenden Turmuhren. Die regionalen Werkstätten nutzen die vorhandenen Zunftzeichen. Die hohen Türrahmen und die Treppe am Fischersteg passen in die begehbaren Zugänge. Die Räume, Dienste und Inventare der Betriebe bleiben erhalten.
+
+Die Säulen am Juwelier in Goldhain bilden zusammen mit der zurückgesetzten Wand die Hindernisse für Bewegung und Schüsse. Der Gang verläuft quer vor der Tür. Die Karte zeigt wie bisher die Dachfläche. Die Spielwelt legt Pflaster und Platzmosaike auf das Gelände. Die Ortsansicht legt beides auf den ebenen Sockel.
 
 ### Abnahme je Ort
 
-Stand der Galerie in 1.3.85. Der erste Haken bedeutet, dass ein einzelnes Modell zur Ansicht vorliegt. Die Gestaltung des gesamten Ortes folgt in weiteren Schritten.
+- [x] Goldhain · Juwelier · Hoffahnen
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Dornhafen · Hafenamt · Pendelnde Speicherlast
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Lichtfurt · Holzwerkstatt · Wasserrad
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Falkenfels · Wirtshaus · Kreisender Falke und Banner
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Frostwacht · Schmiede · Glut und Funken
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Weidenbrück · Holzwerkstatt · Bügelsäge
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Hochquell · Wirtshaus · Quellwasser
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Eisbucht · Fischhandel · Drehendes Leuchtfeuer
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Südkap · Hafenamt · Markisen im Wind
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
+- [x] Nordlicht · Hafenamt · Feuerschalen
+  - [x] Stil freigegeben
+  - [x] Ortsvarianten eingebaut, Eingänge und Modellgrenzen geprüft
 
-- [x] Goldhain · Hoffahnen
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Dornhafen · Pendelnde Speicherlast
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Lichtfurt · Wasserrad
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Falkenfels · Kreisender Falke und Banner
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Frostwacht · Glut und Funken
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Weidenbrück · Bügelsäge
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Hochquell · Quellwasser
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Eisbucht · Drehendes Leuchtfeuer
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Südkap · Markisen im Wind
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
-- [x] Nordlicht · Feuerschalen
-  - [ ] Stil freigegeben
-  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+### Messwerte der zweiten Ausbauphase
 
-Die Geometrie eines Modells umfasst höchstens 10.000 Dreiecke und fünf gemeinsam gezeichnete Teilgruppen einschließlich bewegter Teile, ohne Figur, Sockel und Schatten. Das ist die Obergrenze im Modelltest, keine Vorgabe für einzelne Wohnhäuser im Spiel. Die Einstellung für reduzierte Bewegung hält die Animationen an. Die Uhrzeit lässt sich weiterhin ändern.
+Die Geometrie eines ursprünglichen Entwurfs umfasst höchstens 10.000 Dreiecke und fünf gemeinsam gezeichnete Teilgruppen einschließlich bewegter Teile, ohne Figur, Sockel und Schatten. Das ist die Obergrenze im Modelltest, keine Vorgabe für einzelne Wohnhäuser im Spiel. Die Einstellung für reduzierte Bewegung hält die Animationen in der Galerie an. Die Uhrzeit lässt sich weiterhin ändern.
+
+Alle 246 Spielmodelle wurden im lokalen Test aufgebaut. Im Mittel haben sie 3.222 Dreiecke, das größte 7.008. Alle eindeutigen Geometriepuffer zusammen belegen rund 34,4 MB, einschließlich Türen und Beschlägen, ohne Texturen und Treiberkosten. Die Gebäude teilen sich Profile und das Material für Fenster und Mauerwerk. Bewegte Teile haben eigene Drehpunkte. Die kleinen Verzierungen und Bewegungen entfallen in der Ferne. Die Türmodelle laufen über die gemeinsame Instanzdarstellung. Diese Werte beschreiben die Modelle und ersetzen keine Bildzeitmessung. Für die bisherigen Orte wurden auf dem iPad gute Leistung und vereinzelte kurze Hänger gemeldet. Die Prüfung der neuen Bebauung auf dem Gerät bleibt unter H05 offen.
 
 ## Was an einem Haus stimmen muss
 
@@ -212,3 +220,4 @@ Der automatisierte Test betrachtet alle zehn Ortsmitten bei 15°, 45° und 70°.
 - [x] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
 - [x] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
 - [x] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung der Ortsdetails. Die Gerätemessung ist unter H05 erfasst.
+- [x] H10 Zweite Ausbauphase mit zehn freigegebenen Ortsstilen und gemeinsamem Einbau in 1.3.86.

@@ -161,7 +161,7 @@ function atlas(walls) {
   return texture
 }
 
-const twilight = { value: 0 }
+export const twilight = { value: 0 }
 const seconds = { value: 0 }
 const runeTime = { value: 0 }
 export function updateWindowLights(night, t) {

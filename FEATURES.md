@@ -1,5 +1,13 @@
 # Eichenwacht · Funktionsstand
 
+## Zehn regionale Ortsbilder · 1.3.86 · 27. Dezember 2026 · in Prüfung
+
+- [x] [Alle zehn Orte](docs/ORTSCHAFTEN.md) verwenden die freigegebenen Stile. 172 Wohnhäuser und 74 weitere Ortsgebäude, darunter Läden, Herbergen und Rathäuser. Eines pro Ort trägt die Animation aus der Vorschau.
+- [x] Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-goldhain) bietet die Spielmodelle und die ursprünglichen Entwürfe getrennt an. Auch Eisbucht, Südkap und Nordlicht haben eine eigene Ortsansicht.
+- [x] Zugänge, Laufwege, Ausmaße, Uhrtürme, gedeckte und offene Schusslinien am Juwelier in Goldhain sowie Pflaster auf unterschiedlicher Höhe geprüft.
+- [ ] Abschlusstests und Live-Prüfung.
+- [ ] Bildzeiten auf dem iPad in der neuen Bebauung nachmessen.
+
 ## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · live
 
 - [x] [Zehn drehbare Entwürfe](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain) in vier Sprachen. Je Ort ein Leitgebäude mit eigenem Umriss und bewegtem Detail. Tageszeit und Größenvergleich sind verfügbar.

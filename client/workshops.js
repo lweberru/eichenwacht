@@ -20,8 +20,9 @@ const signs = {
   inn: [0, 4.38, 4.09, 0x513122],
 }
 
-function guild({ box, cyl, lump, beam }, trade) {
-  const [x, y, z, paint] = signs[trade]
+export function guild({ box, cyl, lump, beam }, trade, signFront) {
+  const [x, y, depth, paint] = signs[trade]
+  const z = signFront ?? depth
   const line = (a, b, u, v, t = 0.085, c = gold) => beam(c, x + a, y + b, z + 0.14, x + u, y + v, z + 0.14, t)
   const plate = (r, d, c) => cyl(c, x, y, z + d, r, 0.08, 1, 12, Math.PI / 2)
   for (const s of [-1, 1]) box(wood, x + s * 0.42, y, z - 0.88, 0.12, 0.17, 1.82)
@@ -108,9 +109,9 @@ function rack({ box }, x, z, w, y = 1.05) {
   }
 }
 
-export function workshop(draw, trade, paint) {
+export function workshop(draw, trade, paint, signFront) {
   const { box, beam, cyl, lump } = draw
-  if (signs[trade]) guild(draw, trade)
+  if (signs[trade]) guild(draw, trade, signFront)
   switch (trade) {
     case 'baker':
       awning(draw, -0.88, 3.28, 3.58, 2.95, 0xa44328)

@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Zehn Ortsbilder · 1.3.86** · In der [3D-Galerie](https://eichenwacht.klue.de/ortschaften.html?lang=de#ort-goldhain) führt „Im Spiel“ durch die zehn regionalen Gebäude. „Bauentwürfe“ zeigt die Vorlagen. In Goldhain kannst du vor der Tür des Juweliers unter den Arkaden hindurchlaufen. Die Säulen geben Deckung. Die Läden und Gasthäuser stehen weiterhin an den vertrauten Stellen.
+
 **Regionale Architektur · 1.3.85** · Öffne [Goldhains Kronenarkaden](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain). Die Pfeile neben der Auswahl führen durch zehn Entwürfe. Ziehe das Modell zum Drehen und Neigen oder nutze bei ausgewählter Ansicht die Pfeiltasten. Vergleiche die Größe mit der Spielfigur und verschiebe die Uhrzeit für die Fensterbeleuchtung. Die Studien sind eine Vorschau auf die [zweite Ausbauphase](docs/ORTSCHAFTEN.md).
 
 **Neu in 1.3.84** · Auf der Karte sind Stadtmauern, offene Tore und Gartenzäune eingezeichnet. Die Hausgrundrisse zeigen, welche Gassen durchgängig sind. Das Handbuch führt zu den [Toren in Lichtfurt](HANDBUCH.md#stadttore-in-lichtfurt) und zu beiden Übungsplätzen.

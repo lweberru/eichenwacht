@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Zehn regionale Ortsbilder · 1.3.86 · 27. Dezember 2026 · in Prüfung
+
+Alle zehn Stile sind vom Betreiber abgenommen. [Ortsliste und Messwerte](ORTSCHAFTEN.md). client/regionalPlans.js folgt der Reihenfolge von districts und ordnet jedem Ort einen animierten Betrieb zu. client/regionalBuildings.js erzeugt für die 246 Gebäude gemeinsame Profile über architectureKit.js und architectureStyles.js. Realistische Einzelbauten und Spielerhäuser behalten ihren bisherigen Aufbau. Die originale Ansicht bleibt unter #stil-… erhalten. #ort-… zeigt dasselbe Modell wie die Welt. Die Modellansicht und der Spaziergang durch Lichtfurt verwenden den gemeinsamen Fensterzyklus.
+
+Der Juwelier in Goldhain öffnet den Säulengang. In client/world.js verwenden nearby und solid für ihn dieselbe Rückwand mit vier Säulen aus arcadeParts. Beim Verschieben oder Drehen der Parzelle müssen die Tests für Durchgang und Deckung mitlaufen. Das Handelsobjekt, seine Kennung und der Raum bleiben bestehen. tests/regionalBuildings.test.js prüft auch alle realen Eingangspunkte. Die früheren Messungen zur Ortsleistung beziehen sich auf die alten Fassaden. H05 bleibt für Messungen auf dem Gerät offen.
+
 ## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · live
 
 [Zweite Ausbauphase](ORTSCHAFTEN.md). client/architectureCatalogue.js ordnet die zehn Vorschauen mit stabilen Links und vier Sprachvarianten den Orten zu. client/ortschaften.js lädt client/architectureStyles.js und client/architectureKit.js nur bei Auswahl eines Entwurfs. Die Maße gelten für freistehende Beispiele. Die Ortspläne und die Modelle der Spielwelt bleiben auf dem vorherigen Stand.

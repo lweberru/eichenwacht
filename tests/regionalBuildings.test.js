@@ -1,0 +1,124 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from '../client/vendor/three.module.min.js'
+import { objects, nearby, clear, move } from '../client/world.js'
+import { realisticPropKey, realisticProp } from '../client/realisticWorld.js'
+import { isRegional } from '../client/regionalBuildings.js'
+import { regions, featureFit } from '../client/regionalPlans.js'
+import { studies } from '../client/architectureCatalogue.js'
+import { settlements, ports } from '../client/provinces.js'
+import { clearShot } from '../client/cover.js'
+
+const buildings = objects.filter(isRegional)
+function make(o) {
+  const key = realisticPropKey(o)
+  assert.ok(key, o.id)
+  return realisticProp(key, { ...o, x: 0, z: 0, a: 0 })
+}
+
+test('All ten towns have their own houses and one animated business each, with shared immutable meshes', () => {
+  const names = [...settlements, ...ports.slice(1)].map((p) => p.name)
+  const animated = new Set(),
+    styles = new Set(),
+    materials = new Set(),
+    storage = new Set()
+  assert.equal(buildings.length, 246)
+  const p = new T.Vector3()
+  for (const o of buildings) {
+    const { parcel: lot } = o
+    const m = make(o),
+      other = make(o)
+    const expected = studies.find(([, town]) => town === names[lot.city])[0]
+    assert.equal(m.region, expected)
+    const body = m.getObjectByName(expected)
+    const main = body.children.at(-1)
+    if (lot.variant !== undefined) styles.add(m.region)
+    assert.equal(main.geometry, other.getObjectByName(expected).children.at(-1).geometry)
+    materials.add(main.material)
+    if (m.updateTown) {
+      assert.ok(!animated.has(expected))
+      animated.add(expected)
+      assert.equal(o.kind, regions[lot.city].trade)
+      const transforms = (g) => {
+        g.updateMatrixWorld(true)
+        return g.children[0].children.map((c) => c.matrix.toArray())
+      }
+      const rest = transforms(other)
+      m.updateTown(1.11)
+      assert.notDeepEqual(transforms(m), rest)
+      assert.deepEqual(transforms(other), rest)
+    }
+    let tris = 0,
+      draws = 0
+    m.updateMatrixWorld(true)
+    const hx = lot.width * (lot.row ? 0.5 : 0.44),
+      hz = lot.depth * 0.42
+    m.traverse((c) => {
+      if (!c.isMesh) return
+      draws++
+      const g = c.geometry,
+        a = g.attributes.position
+      for (const field of Object.values(g.attributes)) storage.add(field.array)
+      if (g.index) storage.add(g.index.array)
+      tris += (g.index ?? a).count / 3
+      for (let i = 0; i < a.count; i++) {
+        p.fromBufferAttribute(a, i).applyMatrix4(c.matrixWorld)
+        if (
+          Math.abs(p.x) > lot.width / 2 + 0.001 ||
+          (p.y >= 0 && p.y < 2.35 && (Math.abs(p.x) > hx + 0.001 || Math.abs(p.z) > hz + 0.001))
+        )
+          assert.fail(o.id + ' exceeds parcel at ' + p.toArray())
+      }
+    })
+    assert.ok(draws <= 6 && tris <= 9000, o.id + ' ' + draws + '/' + tris)
+    assert.ok(m.structureHeight > 4 && m.structureHeight <= 16.5)
+    const x = m.door?.position.x || 0,
+      z = hz + 0.5
+    const approach = { x: o.x + Math.cos(o.a) * x + Math.sin(o.a) * z, z: o.z + Math.cos(o.a) * z - Math.sin(o.a) * x }
+    assert.ok(clear(approach, nearby(approach)), o.id + ' blocked entry')
+  }
+  assert.equal(animated.size, 10)
+  assert.equal(styles.size, 10)
+  assert.equal(materials.size, 1)
+  assert.ok([...storage].reduce((n, a) => n + a.byteLength, 0) < 40 * 1024 * 1024)
+})
+
+test('Goldhain arcade admits movement and fire across the portico but not through the pillars and back wall', () => {
+  const shop = buildings.find((o) => o.parcel.city === 3 && o.kind === 'jewels')
+  const { sx, sz, z } = featureFit(shop.parcel)
+  const point = (x, depth) => ({ x: shop.x + x * sx, z: shop.z - z - depth * sz })
+  const a = point(-3, 2.67),
+    b = point(3, 2.67),
+    p = { ...a }
+  assert.ok(clear(p, nearby(p)))
+  move(p, b.x - a.x, 0, nearby(p))
+  assert.ok(Math.abs(p.x - b.x) < 0.01)
+  assert.ok(clearShot({}, a, b))
+  assert.ok(!clearShot({}, point(-3, 3.45), point(3, 3.45)))
+  assert.ok(!clearShot({}, point(0, 5), point(0, 0)))
+  assert.ok(clearShot({}, point(0, 5), point(0, 2.67)))
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) {
+    const at = point(x, 3.45)
+    assert.ok(!clear(at, nearby(at)))
+  }
+  const entry = point(0, 5)
+  move(entry, 0, 3.1 * sz, nearby(entry))
+  assert.ok(Math.abs(entry.z - point(0, 2.56).z) < 0.03)
+})
+
+test('Falkenfels paving follows the mountain in play and the flat plinth in the town viewer', async () => {
+  const { pavement, blockSize } = await import('../client/pavement.js')
+  const { ground } = await import('../client/relief.js')
+  const city = settlements[4]
+  const x = Math.floor(city.x / blockSize) * blockSize,
+    z = Math.floor(city.z / blockSize) * blockSize
+  for (const tabletop of [true, false]) {
+    const mesh = pavement(x, z, tabletop ? { ...city, r: 27 } : undefined)
+    const p = mesh.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i) - (tabletop ? 0 : ground(p.getX(i), p.getZ(i)))
+      assert.ok(y >= -0.01 && y < 0.16)
+    }
+    mesh.geometry.dispose()
+  }
+})

@@ -83,7 +83,7 @@ export function pavement(X, Z, cutout) {
           const u = inset ? a * 0.93 + cx * 0.07 : a,
             v = inset ? b * 0.9 + cz * 0.1 : b
           const light = inset ? 1 : 0.47 + drift * 0.42
-          pos.push(u, ground(u, v) + (inset ? top : 0.008 + drift * 0.065), v)
+          pos.push(u, (cutout ? 0 : ground(u, v)) + (inset ? top : 0.008 + drift * 0.065), v)
           normal.push(inset ? 0 : (a - cx) * 1.5, inset ? 1 : 0.86, inset ? 0 : (b - cz) * 2)
           uv.push(u * 0.26, v * 0.26, 0)
           col.push(color.r * light, color.g * light, color.b * light)
@@ -113,7 +113,7 @@ export function pavement(X, Z, cutout) {
       for (const [a, r] of polar) {
         const u = s.x + scale * Math.sin(a) * r,
           v = s.z + scale * Math.cos(a) * r
-        pos.push(u, y, v)
+        pos.push(u, (cutout ? 0 : ground(u, v)) + y, v)
         normal.push(0, 1, 0)
         uv.push(u * 0.45, v * 0.45, 0)
         col.push(color.r, color.g, color.b)

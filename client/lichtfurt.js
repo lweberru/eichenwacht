@@ -298,6 +298,7 @@ async function start() {
       camera.position.set(x - sin * arm, height + arm * (0.23 + Math.max(0, -pitch)), z - cos * arm)
       camera.lookAt(x + sin * 3, height + Math.tan(pitch) * 3, z + cos * 3)
     }
+    buildings.get('wood')?.updateTown?.(t)
     const mill = buildings.get('windmill')
     if (mill?.rotor) mill.rotor.rotation.z = t * 0.42
     buildings.get('hall')?.setHour?.(night ? 21 : 10)

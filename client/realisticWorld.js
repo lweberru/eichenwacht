@@ -1,3 +1,4 @@
+import { isRegional,regionalBuilding } from './regionalBuildings.js'
 import { dressFront } from './frontages.js'
 import { fitLandmark } from './siteScale.js'
 import { fitEntrance, raiseGroundFloor, upperFloorLift } from './facades.js'
@@ -161,7 +162,7 @@ export function preloadBuilding(key) {
 export function realisticPropKey(o) {
   const key = buildingKeyFor(o)
   if (!key) return null
-  if (templates.has(key)) return key
+  if (isRegional(o) || templates.has(key)) return key
   preloadBuilding(key)
   if (templates.has(key)) return key
   if (key === 'bivouac') {
@@ -175,6 +176,7 @@ const sharedBulbGeo = new T.SphereGeometry(0.16, 8, 6)
 const sharedBulbMat = new T.MeshBasicMaterial({ color: 0xffc864 })
 
 export function realisticProp(key, o) {
+  if (isRegional(o)) return regionalBuilding(o)
   if (key === 'firepit' || key === 'bivouac') {
     preloadBuilding('firepit')
     return campsite(templates.get('firepit'), key === 'bivouac' && templates.get(key), o)

@@ -17,7 +17,7 @@ const row = (count, step, fn) => {
   for (let i = 0; i < count; i++) fn((i - (count - 1) / 2) * step, i)
 }
 
-function arch({ beam, box }, x, y, z, r, c, width = 0.2) {
+export function arch({ beam, box }, x, y, z, r, c, width = 0.2) {
   let last = [x + r, y, z]
   for (let i = 1; i <= 16; i++) {
     const a = (pi * i) / 16,
@@ -27,7 +27,8 @@ function arch({ beam, box }, x, y, z, r, c, width = 0.2) {
   }
   box(x, y + r, z, width * 1.35, width * 1.6, 0.38, c)
 }
-function door({ box, drum, pitch }, z, base = 0, c = wood, trim = dark) {
+function door({ box, drum, pitch, world }, z, base = 0, c = wood, trim = dark) {
+  if (world) return // world doors are shared, full size and fitted after the footprint
   box(0, base + 1.34, z, 1.8, 2.7, 0.16, dark)
   row(10, 0.163, (x) => box(x, base + 1.31, z + 0.1, 0.153, 2.62, 0.08, c, 1))
   for (const s of sides) {
@@ -37,7 +38,7 @@ function door({ box, drum, pitch }, z, base = 0, c = wood, trim = dark) {
   }
   box(0, base + 2.76, z + 0.12, 2.12, 0.21, 0.29, trim, 1)
 }
-function windowBay({ box, pane }, x, y, z, c = wood, w = 1, h = 1.38) {
+export function windowBay({ box, pane }, x, y, z, c = wood, w = 1, h = 1.38) {
   const f = z < 0 ? -1 : 1
   box(x, y, z, w + 0.2, h + 0.2, 0.19, c, 1)
   pane(x, y, z + f * 0.1, w, h, 0.045)
@@ -66,7 +67,7 @@ function shell(k, w, depth, bottom, h, c, kind, trim, levels) {
   box(0, bottom + h, 0, w + 0.34, 0.23, depth + 0.32, trim, kind)
 }
 
-function gable(k, w, d, y, rise, c, cover, ice = false, over = 0.52) {
+export function gable(k, w, d, y, rise, c, cover, ice = false, over = 0.52) {
   const { box, beam, turn } = k
   const run = w / 2 + over,
     h = (rise * run) / (w / 2),
@@ -127,7 +128,8 @@ function banner(k, x, y, z, c) {
 }
 function goldhain(k) {
   const { box, drum, leaf, turn } = k
-  for (let i = 0; i < 3; i++) box(0, 0.08 + i * 0.16, 0.54, 10.6 - i * 0.43, 0.16, 7.88 - i * 0.44, 0xe6d4ba, 2)
+  for (let i = 0; i < 3; i++)
+    box(0, 0.08 + i * 0.16, 0.54, 10.6 - i * 0.43, 0.16, (k.world ? 7.53 : 7.88) - i * 0.44, 0xe6d4ba, 2)
   shell(k, 9.3, 4.2, 0.48, 3.8, 0xc3a17a, 2, cream, [2.24])
   door(k, 2.1, 0.48, blue, cream)
   shell(k, 9.42, 6.35, 4.28, 3.44, 0xe4c398, 2, cream, [5.96])
@@ -165,6 +167,7 @@ function goldhain(k) {
   })
   for (const s of sides) {
     banner(k, s * 1.5, 7.47, 3.59, 0x762447)
+    if (k.world) continue // the arcade is open on both sides
     box(s * 3, 0.83, 4.02, 2.3, 0.52, 0.62, cream, 2)
     row(12, 0.18, (x, i) => {
       leaf(s * 3 + x, 1.18, 4.12, 0.24, green)
@@ -262,6 +265,7 @@ function lichtfurt(k) {
   box(0, 5.96, 3.31, 1.96, 0.21, 1.18, 0x95362a)
   windowBay(k, 0, 4.69, 3.77, wood)
   windowBay(k, 0, 7.3, 3.07, wood, 0.89, 1.1)
+  if (k.world) for (const x of [3.77, 5.27]) box(x, 0.066, 0, 0.139, 0.21, 5.89, stone, 2)
   box(4.53, 0.047, 0, 1.82, 0.094, 5.88, 0x4c8794)
   drum(4.02, 1.87, 0, 0.19, 2.51, dark, 1, turn(pi / 2))
   k.move(
@@ -456,11 +460,15 @@ function hochquell(k) {
 }
 function eisbucht(k) {
   const { box, beam, drum, turn } = k
-  box(0, 0.05, 0.16, 10.48, 0.1, 8.64, 0x366980)
+  if (!k.world) box(0, 0.05, 0.16, 10.48, 0.1, 8.64, 0x366980)
   row(6, 1.82, (x) => {
-    for (const z of [-3.34, 0, 3.98]) drum(x, 0.84, z, 0.18, 1.6, wood, 1)
+    for (const z of [-3.34, 0, 3.98]) if (!k.world || z < 3 || Math.abs(x) > 1) drum(x, 0.84, z, 0.18, 1.6, wood, 1)
   })
-  row(24, 0.342, (z) => box(0, 1.32, z, 9.85, 0.19, 0.32, oak, 1))
+  row(24, 0.342, (z) => {
+    if (k.world && z > 2.45) {
+      for (const s of sides) box(3.045 * s, 1.32, z, 3.76, 0.19, 0.32, oak, 1)
+    } else box(0, 1.32, z, 9.85, 0.19, 0.32, oak, 1)
+  })
   shell(k, 6.52, 4.52, 1.42, 3.33, 0xab3829, 1, snow, [3.19])
   gable(k, 6.52, 4.52, 4.75, 2.51, red, iron, true)
   door(k, 2.3, 1.42, blue, snow)
@@ -479,7 +487,8 @@ function eisbucht(k) {
     box(x + 2.78, y, 3.5, 0.24, 0.43, 0.09, i % 2 ? 0xa9aea4 : cream, 0, turn(0.19))
     box(x + 2.84, y - 0.28, 3.5, 0.16, 0.16, 0.08, stone, 0, turn(pi / 4))
   })
-  row(7, 0.45, (x, i) => box(-3.77 + x, 0.2, -3.56 + (i % 2) * 0.29, 0.63, 0.18, 0.64, snow, 0, turn(0.026)))
+  if (!k.world)
+    row(7, 0.45, (x, i) => box(-3.77 + x, 0.2, -3.56 + (i % 2) * 0.29, 0.63, 0.18, 0.64, snow, 0, turn(0.026)))
   drum(-4.08, 2.9, 3.34, 0.19, 2.96, wood, 1)
   for (const y of [4.1, 4.89]) drum(-4.08, y, 3.34, 0.47, 0.14, iron)
   k.move(
@@ -611,7 +620,7 @@ const styles = {
   suedkap,
   nordlicht,
 }
-export function architecture(id) {
+export function architecture(id, world = false) {
   if (!Object.hasOwn(styles, id)) throw new Error('Unknown settlement')
-  return study(styles[id])
+  return study(styles[id], world)
 }

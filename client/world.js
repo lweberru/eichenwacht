@@ -1,3 +1,4 @@
+import {arcadeParts} from './regionalPlans.js'
 import { fitSites } from './siteScale.js'
 import {installTownPlans, districtAt, overlaps,inYard} from './townPlans.js'
 import { registerSockets, runePower } from './gear.js'
@@ -635,7 +636,9 @@ for (const d of floors) buildCells(d, add)
 for (const { x, z, r } of gatePiers) add('abutment', x, z, r)
 installTownPlans(objects,add)
 fitSites(objects)
-export const solid = objects.filter((o) => o.r && o.type !== 'peak')
+const arcade=objects.find(o=>o.parcel?.city===3&&o.kind==='jewels')
+const arcadeBlocks=arcadeParts(arcade)
+export const solid = objects.filter((o) => o.r && o.type !== 'peak' && o!==arcade).concat(arcadeBlocks)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
 for (const o of objects) {
@@ -653,12 +656,16 @@ export function localObjects(p, r = 48) {
   return a
 }
 export function nearby(p, extra = [], r = 6) {
-  return localObjects(p, r + 7)
+  const hits=localObjects(p, r + 7)
     .filter(
       (o) => o.type !== 'peak' && o.r && (o.type !== 'cellGate' || !unlocked(p, o.id)) &&
         Math.abs(p.x - o.x) < r + (o.hx || o.r) && Math.abs(p.z - o.z) < r + (o.hz || o.r),
     )
-    .concat(extra)
+  if(Math.abs(p.x-arcade.x)<r+arcade.hx&&Math.abs(p.z-arcade.z)<r+arcade.hz){
+    const i=hits.indexOf(arcade)
+    if(i>=0)hits.splice(i,1,...arcadeBlocks)
+  }
+  return hits.concat(extra)
 }
 export function travelSpeed(p, inWater, run, now, grade = 0, stride = 1) {
   const air = leap(p, now)

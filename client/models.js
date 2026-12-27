@@ -1668,9 +1668,17 @@ export function model(o) {
   return m
 }
 // A full-size framed oak door on the existing threshold. All residences
-// share one geometry, all shop fronts a second one.
-export function doorway(home) {
-  return cached('doorway/' + home, () => {
+// share one geometry, shops another. The raised fishing hut includes its
+// six steps in the same doorway mesh so the entrance is batched as a unit.
+export function doorway(home, pier = false) {
+  return cached('doorway/' + home + (pier ? '/pier' : ''), () => {
+    if (pier) {
+      for (let i = 0; i < 6; i++) {
+        const z = .29 + i * .225, y = -.29 - i * .211
+        box(0x754028, 0, y, z, 1.83, .21, .235)
+        box(0xb1794a, 0, y + .09, z, 1.88, .055, .245)
+      }
+    }
     const h = doorHeight, w = home ? 1.34 : 1.48
     const trim = home ? 0x473526 : 0x564134
     box(0x261d1b, 0, h / 2, -0.035, w + 0.18, h + 0.05, 0.21)
