@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Lichtfurt 3D · 1.3.80** · [Begehbare Vorschau](https://eichenwacht.klue.de/lichtfurt.html) unter Ortschaften. Wähle eine der sechs Stationen. Mit Steuerkreis, WASD oder Pfeiltasten laufen und zum Umsehen ziehen. Die Übersicht markiert die eigene Position. Tag und Abend lassen sich umschalten. [Entwurf und nächste Schritte](docs/ORTSCHAFTEN.md). Der Rundgang ist unabhängig vom Spielstand.
+
 **Neu in 1.3.79** · Öffne nach der Anmeldung in der Figurenwahl **Gemeinschaft & Belohnungen**. Nach dem ersten [Feedback](https://eichenwacht.klue.de/feedback) mit Spielkonto einmal aktualisieren und bei einer sicher abgemeldeten Figur **Abholen** wählen. Jede Sternezahl zählt. Du erhältst 50 Gold, fünf Heiltränke, fünf Brot und den wählbaren Titel „Stimme des Reiches“. Noch vorhandene frühere Kontobewertungen zählen mit.
 
 **Freunde werben** · Sobald du eine Figur hast, kannst du den persönlichen Link kopieren, als QR-Code zeigen oder auf unterstützten Geräten teilen. Der Code gilt nur bei der Registrierung neuer Konten. Die erste neu erstellte Figur erhält automatisch 25 Gold, drei Heiltränke und fünf Brot.

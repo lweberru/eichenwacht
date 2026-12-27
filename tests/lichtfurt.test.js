@@ -1,0 +1,112 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { objects } from '../client/world.js'
+import { lanes } from '../client/streets.js'
+import { river } from '../client/land.js'
+import { blocks, plots, paths, gardens, gateways, free, stops } from '../client/lichtfurtPlan.js'
+
+test('Lichtfurt erhält alle Hauskennungen und gemeinsam bebaute Giebel', () => {
+  const ids = new Set(plots.map((p) => p.id))
+  assert.equal(ids.size, 31)
+  for (const id of ids)
+    assert.ok(
+      objects.some((o) => o.id === id),
+      id,
+    )
+  const rows = plots.filter((p) => p.row)
+  assert.equal(rows.length, 12)
+  for (const p of rows) {
+    for (const side of [-1, 1]) {
+      const neighbour = rows.find((q) => q.z === p.z && Math.abs(q.x - p.x - side * p.width) < 0.001)
+      assert.equal(!!neighbour, side * (p.south ? 1 : -1) < 0 ? p.joinLeft : p.joinRight)
+    }
+  }
+  let joined = 0
+  for (const a of blocks)
+    for (const b of blocks) {
+      if (a === b || !ids.has(b.id)) continue
+      const w = (a.width + b.width) / 2 - Math.abs(a.x - b.x)
+      const d = (a.depth + b.depth) / 2 - Math.abs(a.z - b.z)
+      if (w < 0.001 || d < 0.001) continue
+      assert.ok(
+        a.id === 'wall' && d < 0.14 && rows.some((p) => p.id === b.id && p.south),
+        a.id + ' / ' + b.id,
+      )
+      joined++
+    }
+  assert.equal(joined, 6)
+})
+
+test('Kutschenwege der Spielwelt und gepflasterte Straßen bleiben frei', () => {
+  const routes = lanes.filter((l) => l.kind === 'road' && l.city === 0)
+  assert.ok(routes.length > 10)
+  function check(p, r) {
+    const steps = Math.ceil(Math.hypot(p.u - p.x, p.v - p.z) * 8)
+    for (let i = 0; i <= steps; i++) {
+      const x = p.x + ((p.u - p.x) * i) / steps,
+        z = p.z + ((p.v - p.z) * i) / steps
+      assert.ok(free(x, z, r), x + ' / ' + z)
+    }
+  }
+  for (const p of routes) check(p, 1.23)
+  for (const p of paths.filter((p) => p.width >= 2)) check(p, 0.35)
+  assert.ok(!free(river(3), 0.12))
+  assert.ok(!free(river(3), 5.88))
+  assert.ok(!free(river(-10), -10))
+})
+
+test('Markt, beide Seiten aller Tore, Gartenwege und Hausfronten sind zu Fuß verbunden', () => {
+  const key = (x, z) => Math.round(x * 2) * 256 + Math.round(z * 2)
+  const queue = [[0, 0]],
+    seen = new Set([key(0, 0)])
+  for (const [x, z] of queue)
+    for (const [u, v] of [
+      [x + 0.5, z],
+      [x - 0.5, z],
+      [x, z + 0.5],
+      [x, z - 0.5],
+    ]) {
+      const k = key(u, v)
+      if (seen.has(k) || !free(u, v)) continue
+      seen.add(k)
+      queue.push([u, v])
+    }
+  const reach = (x, z) => assert.ok(free(x, z) && seen.has(key(x, z)), x + ' / ' + z)
+  for (const p of stops) reach(p.x, p.z)
+  assert.equal(gateways.length, 11)
+  assert.equal(gateways.filter((g) => g.width >= 5).length, 4)
+  for (const { x, z, horizontal, width } of gateways)
+    for (let i = -1.25; i <= 1.25; i += 0.25) {
+      const u = horizontal ? x : x + i,
+        v = horizontal ? z + i : z
+      reach(u, v)
+      assert.ok(free(u, v, width >= 5 ? 1.23 : 0.45))
+    }
+  assert.equal(gardens.length, 4)
+  for (const { x, gate, front, back, half, sign } of gardens) {
+    assert.ok(!free(x + half, front))
+    assert.ok(!free(x, back))
+    for (let i = -1; i <= 2; i += 0.25) reach(gate, front - sign * i)
+  }
+  for (const p of plots) reach(p.x, p.z + (p.south ? 1 : -1) * (p.depth / 2 + 0.8))
+})
+
+test('Die 3D-Mauer hat eingetiefte Bruchstellen und verschieden hohe Zinnen bei gleichbleibendem Grundriss', async () => {
+  const { masonry } = await import('../client/lichtfurtMauer.js')
+  const { walls } = await import('../client/lichtfurtPlan.js')
+  const blocks = []
+  const builder = masonry((color, x, y, z, w, h, d, yaw, angle, shape) => {
+    if (shape) blocks.push([x, y, z, w, h, d, yaw, angle, shape])
+  })
+  for (const wall of walls) builder.curtain(wall)
+  assert.equal(new Set(blocks.map((b) => b[8])).size, 3)
+  for (const shape of builder.shapes) {
+    shape.computeBoundingBox()
+    assert.ok(shape.boundingBox.max.z > 0.49 && shape.boundingBox.min.z < -0.49)
+    assert.ok(shape.attributes.position.array.every(Number.isFinite))
+  }
+  assert.ok(blocks.every((b) => b[3] > 0 && b[4] > 0 && b[5] > 0))
+  assert.ok(blocks.some((b) => b[1] < 3.56 && b[5] < 0.7))
+  assert.ok(blocks.some((b) => b[1] > 3.8 && b[4] > 0.6))
+  assert.ok(blocks.some((b) => b[1] > 3.8 && b[4] < 0.5))
+})

@@ -810,6 +810,7 @@ export const english = {
   "Drehbare Ansicht. Pfeiltasten zum Drehen und Neigen.": "Rotatable view. Use the arrow keys to rotate and tilt.",
   "Das Modell wird geladen …": "Loading model …",
   "Alle Gaststätten ↗": "All inns ↗",
+  "Lichtfurt in 3D erkunden ↗": "Explore Lichtfurt in 3D ↗",
   "Gaststube": "Taproom",
   "Überblick": "Overview",
   "Tresen": "Bar",

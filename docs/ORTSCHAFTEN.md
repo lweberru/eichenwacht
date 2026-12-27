@@ -1,0 +1,57 @@
+# Architektur und Ortschaften
+
+Entwurf vom 27. Dezember 2026. Als Erstes wird Lichtfurt zur begehbaren Maßstabsprobe. Nach der gemeinsamen Abnahme folgen die Spielwelt und die anderen Orte. Die Vorschau verwendet eigene Grundstücke, liest die vorhandenen Gebäude aus der Welt und speichert keine Spielfiguren.
+
+## Was an einem Haus stimmen muss
+
+Die Ortsplanung bestimmt, welcher Haustyp auf ein Grundstück passt. Ein zu enger Bauplatz bekommt ein anderes Haus. Breite und Tiefe folgen gemeinsam dem Grundriss. Türen, Fenster, Balken und Treppen erhalten zum Geschoss passende Maße. Für eine geschlossene Zeile enden Dachüberstand und Seitenwände an der gemeinsamen Brandwand. Fenster zur Nachbarwand entfallen. Sichtbare Giebel, Dachfarben, Traufen und Eingangslagen dürfen wechseln.
+
+| Typ | Außenmaße als Richtwert | Höhe |
+| --- | --- | --- |
+| Hütte | 5,5 × 5 m | 5–6 m |
+| Kleines Wohnhaus | 6,5 × 5,7 m | 7–8 m |
+| Zweistöckiges Haus | 7,5 × 7 m | 9–10 m |
+| Stadthaus mit zwei Obergeschossen | 7,5 × 7,1 m freistehend, in Zeilen ohne seitlichen Dachüberstand | 12–13 m |
+| Backstube, Schmiede, Post | 8,5–10 × 7,5–9 m | 7–12 m |
+| Wirtshaus | 11,5 × 9 m | 11–13 m |
+| Rathaus mit Turm | 12 × 11 m | 15–19 m |
+| Bauernhaus und Scheune | 10–12 × 8–9 m | 8–11 m |
+
+Das Erdgeschoss erhält 3,5–3,8 m, die übrigen Geschosse etwa 3–3,3 m. Wohnhaustüren bleiben etwa 2,8 m hoch. Die Innenräume dürfen größer sein. Die sieben bestehenden Gaststuben und ihre internen Wege bleiben bestehen. Referenz ist Haus o8337 am Mühlenweg. Im Spiel misst es bislang 3,69 × 3,51 × 10,05 m, zwei Obergeschosse teilen sich etwa 3,4 m. Der Entwurf für ein freistehendes Stadthaus misst 7,50 × 7,13 × 12,75 m.
+
+## Vom Markt bis zur Feldgrenze
+
+* Am Markt stehen Handwerk, Post, Rathaus und Gasthaus. Geschlossene Häuserzeilen beiderseits schmaler Gassen geben der Altstadt ihre Form. Kleine Durchgänge zwischen ganzen Blöcken machen Abkürzungen möglich. Zwischen direkt angebauten Häusern bleiben keine begehbaren Spalten.
+* Zum Rand hin wechselt die Bebauung. Einzelne Häuser erhalten einen Vorgarten, andere einen seitlichen Nutzgarten mit Blumen, Gemüse, Baum oder Sitzplatz. Die Zäune folgen dem Grundstück. Offene Torflügel stehen neben dem Durchgang. Von der Straße führt ein Weg durch das Tor zur Tür und auf demselben Weg wieder hinaus.
+* Stadtmauern können abschnittsweise die Rückwand einer Häuserzeile bilden. Wehrgänge, Stützpfeiler und Torhäuser sollen die Fernsilhouette gliedern. Am Fluss und in offenen Dörfern darf die Mauer auslaufen. Keine Pflichtschleuse, keine Wartezeit, kein Schlüssel. Jeder bisherige Hauptweg bleibt durchgängig. An den übrigen Seiten gibt es zusätzliche Fußpforten und Ausgänge an den Ufern. Der Weg zum Nachbarviertel darf keinen Umweg über den Marktplatz erzwingen.
+* Zielbreiten sind 2,5–3 m für Gassen, 4–5 m für Wohnstraßen, 6–8 m für Hauptstraßen und mindestens 5 m lichte Breite für Kutschentore. Der Marktplatz soll etwa 20–28 m messen. Gärten und Tore werden anhand der echten Durchgänge auf Sackgassen getestet. Blick und Kamera müssen auch bei hohen Fassaden frei bleiben.
+
+## Fläche und Bestand
+
+Die erste Stellprobe der Außenrechtecke ergab bei unveränderten Standorten Konflikte für 108 von 172 Wohnhäusern. Die untersuchten Gebäudeflächen würden zusammen grob 77 % zulegen. Als Planungsreserve pro Richtung 30–45 % lokal prüfen. Die Weltgröße bleibt gleich. Keine pauschale Vergrößerung von Schutz- oder PvP-Zonen.
+
+Fluss, Bäche, Seen, Brücken, Hauptwege, Dungeons und Spielereigentum sind feste Vorgaben. Die lokalen Straßen und Quartiere passen sich daran an. Verdrängte Ressourcen in derselben Gegend neu verteilen, Kennungen, Mengen und Nachwuchszeiten erhalten. Bauplätze gegen Gelände und vorhandene Spielergrundstücke prüfen. Vor der Übernahme in die Spielwelt an echten Sicherungskopien auf Positionskonflikte prüfen. Keine Neuvergabe von Gebäude-, Raum-, Quest- oder Objektkennungen. Anmeldungen, Portalrückwege und Rückkehr vor Haustüren brauchen sichere Standorte.
+
+Lichtfurt erhält Fachwerk, Gartenwege und Brückengassen. Frostwacht bekommt steile Dächer und Steinsockel, Dornhafen Lagerhöfe und Kais, Goldhain Arkaden und Schlossgärten, Falkenfels Terrassen und Stützmauern, Weidenbrück Holzlager und Hofgrundstücke, Hochquell Berghäuser mit breiten Dachüberständen. Eisbucht, Südkap und Nordlicht behalten zugängliche Häfen.
+
+## Lichtfurt in der Vorschau 1.3.80
+
+[Den Rundgang starten](https://eichenwacht.klue.de/lichtfurt.html). Die sechs Stationen zeigen Gasse, Gärten, Westtor, Markt, Brücke und Mauer. Die Übersicht markiert den eigenen Standort. Auf Touchgeräten links unten steuern und daneben zum Umsehen ziehen. Am Rechner funktionieren WASD und die Pfeiltasten. Tag und Abend lassen sich umschalten.
+
+Für H02 stehen je zwei Reihen mit je drei Häusern an beiden Ufern. Sechs Rückseiten schließen unmittelbar an die Stadtmauer an. Die äußeren Giebelseiten behalten den Dachüberstand. Vier freistehende Häuser haben Gärten mit offenen Doppeltoren. H03 verwendet die Werkstätten, das Rathaus, die Mühle und die Gasthäuser als erste Stellprobe. Die vier Haupttore messen 6,5 bis 7,6 m zwischen den Mauerenden, die sieben Pforten 3,2 bis 4 m. Der Fluss folgt dem Verlauf in der Welt, die Brücke liegt bei Z 3.
+
+Die Stadtmauer besteht aus räumlich ausgeformten Quadern mit abgeschrägten Kanten. Einzelne Verblendsteine fehlen und geben den Blick auf tiefer liegendes Bruchsteinmauerwerk frei. Die Krone zeigt abgebrochene und fehlende Zinnen. Das Moos wächst in zusammenhängenden Flecken über die Fugen hinweg, bevorzugt am Sockel, an der Nordseite und zum Fluss hin. Diese Schadstellen sind zu klein für einen Durchgang. Die Formvarianten werden über die ganze Stadt wiederverwendet.
+
+Die ebene Modellfläche dient dem Größenvergleich mit einer Spielfigur. Häuser, Tore und Zäune haben vereinfachte Hindernisse. Hausinnenräume, Geländeanschlüsse, Verkehr, tatsächliche Kutschenfahrten und Begegnungen sind Teil der späteren Integration. Für die Abnahme den Blick am Gasseneingang, die Wege vom Gartentor zur Tür, die Durchfahrt am Fluss und die Abkürzungen durch die Mauer prüfen.
+
+## Arbeitspakete
+
+- [x] H01 Maßstab, Zeilen, Gärten, Mauern und Schutz des vorhandenen Bestands festlegen.
+- [ ] H02 Wohnhäuser. Zuerst ein freistehender und ein angebauter Typ in Lichtfurt. Danach etwa 12–16 kombinierbare Varianten mit eigenen Fenstern, Dächern und Anbauten.
+- [ ] H03 Betriebe und Sonderbauten mit passenden Türen und Geschossen. Rathaus, Werkhöfe und Mühlen separat abnehmen.
+- [x] H04 Lichtfurt als getrennte, begehbare Vorschau mit Gassen, Gärten, Toren und Brücke.
+- [ ] H05 Gemeinsame Begehung und Abnahme. Danach Übernahme in die Spielwelt. Rechteckige Hausgrundrisse, Deckung, Kamera, Tageszeiten, NPCs, KI, Patrouillen, Kutschen, Handel und Questwege prüfen. Messen auf iPad und Desktop. Gemeinsame Materialien und Instanzen, drei Detailstufen ohne Detailverlust in der Nähe.
+- [ ] H06 Die sechs weiteren Orte und drei zusätzlichen Häfen einzeln umbauen.
+- [ ] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
+- [ ] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
+- [ ] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung.

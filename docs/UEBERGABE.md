@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Lichtfurt · 1.3.80 · 27. Dezember 2026 · in Prüfung
+
+[Ortskonzept](ORTSCHAFTEN.md) mit H01 bis H09. Eigener Rundgang unter /lichtfurt.html aus der Ortschaftengalerie. client/lichtfurtPlan.js enthält Grundstücke, Laufwege und Hindernisse. client/lichtfurtHouses.js passt private Kopien der Spielmodelle an. client/lichtfurtStreet.js baut Tore und Stadtmöbel. client/lichtfurtMauer.js erzeugt verwitterte Quader, abgebrochene Zinnen und Moos. tests/lichtfurt.test.js vergleicht den Plan mit den Straßen der Spielwelt und prüft die Erreichbarkeit auf einem Halbmeter-Raster. Vor der Übernahme in die Spielwelt Proportionen, Gassen und Zugänge gemeinsam abnehmen. H02 und H03 danach weiter verfeinern und H05 mit echten Höhen und Speicherständen prüfen.
+
 ## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · live
 
 [d677fe0](https://github.com/lweberru/eichenwacht/commit/d677fe08679b685c1445e8c6d6f1bd61d526c7de) ist mit Spielbuild 7aed2520c2c4… und MCP 1.8.0 aktiv. Beide privaten Sicherungen bestanden Prüfsummen und Ladeprobe. Alle Konten und Figuren erhalten. Unterschiede der geprüften Felder betrafen nur KI-Inventare, Aufgaben und Fertigkeiten. Abschließender OpenTofu-Plan leer. Einladungsweiterleitung und Zugriffsschutz live geprüft. MCP-Rollenprobe am Zielsystem mit aktuellen Summen erfolgreich. Anonyme MCP-Anfragen erhalten 401. Die Browserprobe in einer isolierten Welt bestätigte auch die Zählung einer bewegten Figur.

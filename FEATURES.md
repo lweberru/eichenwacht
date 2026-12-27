@@ -1,5 +1,11 @@
 # Eichenwacht · Funktionsstand
 
+## Lichtfurt · 1.3.80 · 27. Dezember 2026 · in Prüfung
+
+- [x] [Begehbare Baustudie](https://eichenwacht.klue.de/lichtfurt.html) über die Ortschaftengalerie. Sechs Stationen, Übersicht, zwei Lichtstimmungen, vier Sprachen. Vier geschlossene Häuserzeilen mit zwei Gassen, zwei in Mauerabschnitte eingebaute Zeilen, vier umzäunte Gärten, vier große Tore und sieben Pforten.
+- [x] Vier Tests prüfen das verwitterte 3D-Mauerwerk mit Moos, die Gebäude, die Kutschenwege und die Verbindung vom Markt zu allen Grundstücken und Toren.
+- [ ] [Ortskonzept](docs/ORTSCHAFTEN.md) mit Lichtfurt abnehmen. Der Spielbetrieb verwendet weiter die bisherigen Ortspläne.
+
 ## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · live
 
 - [x] Einmaliger kontoweiter Feedbackbonus, Einladung per Link oder lokalem QR-Code, Startpaket und drei Stufen für aktive Spielzeit. Titel in Figurenwahl und Rangliste. Vier Sprachen.
