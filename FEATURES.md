@@ -1,10 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · in Prüfung
+## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · live
 
 - [x] [Ortskonzept](docs/ORTSCHAFTEN.md) in der Spielwelt. 249 Bauplätze in sieben Ortschaften und drei weiteren Häfen. Fachwerkzeilen, Zugänge zu den Vorgärten, Mauerreste und vier große Einfahrten in Lichtfurt. Gelände, Straßen, Deckung und 3D-Karte folgen den neuen Grundrissen.
 - [x] Vor Lichtfurts Nordtor übst du bei Garrik mit 12 m Anlauf und bei Elara auf einer 30 m langen Bahn. Abstandsmarken und Strohwände, Schutz vor Spielerangriffen. Deine Waffenreichweite bleibt unverändert. Sivras magische Puppe steht östlich des Tores.
 - [x] 1.558 Tests bestanden. Automatische Prüfung der Hauszugänge, Kutschen, Schussbahnen und Rückkehr in umgebaute Straßen.
+- [x] Spielstart, Neuladen und alle vier Sprachen öffentlich geprüft. Sicherungen vor und nach der Umstellung erfolgreich geladen.
 - [ ] Spielrunde auf einem echten iPad, besonders beim Reiten durch die neuen Stadttore. Weitere Fassaden und Sonderbauten siehe Ortskonzept.
 
 ## Lichtfurt · 1.3.80 · 27. Dezember 2026 · live

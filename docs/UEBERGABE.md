@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · in Prüfung
+## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · live
 
 [Ortskonzept](ORTSCHAFTEN.md). Gebäudekennungen immer erhalten. Nach dem Aufbau der alten Welt setzt client/townPlans.js die Grundstücke aus client/lichtfurtPlan.js und client/townParcels.js, legt den Boden an und ergänzt Hindernisse. client/realisticWorld.js teilt die Geometrie gleicher Hausformen. client/lichtfurtStreet.js baut die Verzierungen je Ort bei Annäherung. Neue Übungsbahnen in client/martialGrounds.js, Schutzzonen in client/townPlans.js. Tests in tests/lichtfurt.test.js und tests/streets.test.js. Nächste Sichtprüfung auf einem echten iPad mit Kutsche, Gassen und beiden Bahnen. H07 und H08 bleiben eigene Vorhaben.
 
@@ -457,6 +457,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.81** aus [501fb33](https://github.com/lweberru/eichenwacht/commit/501fb333f105c9f7981d83dc36eb80a7e3970775) mit Build 2cb24fa1369f… live. 1.558 Tests bestanden. Beide Plätze und die westliche Gasse mit einer Testfigur in Chromium mit Touchsimulation geprüft. Öffentlicher Spielstart, Neuladen, Spielverbindung, 24 geänderte Clientdateien einschließlich Bodenschatten und Karte sowie die Verweise in vier Sprachen geprüft.
+
+Sicherungen vor und nach der Umstellung ließen sich laden. Konten, Häuser, Erkundung und die geprüften Felder menschlicher Figuren sind erhalten. Änderungen an Inventar und Aufträgen bei KI-Figuren. Von 684 Spawnpunkten wurden genau die beiden vorher ermittelten Pferdestandorte verschoben. Keine weitere Verschiebung beim zweiten Laden. Drei Dienste aktiv. OpenTofu meldet keine ausstehenden Änderungen.
+
+## Vorherige Veröffentlichung 1.3.80
 
 Am **27. Dezember 2026** ging **1.3.80** aus [b7153f9](https://github.com/lweberru/eichenwacht/commit/b7153f98854bcdd0af825d057c5bcd86c1e0f81e) mit Build bb026bc6cfac… live. Der separate [Rundgang durch Lichtfurt](https://eichenwacht.klue.de/lichtfurt.html) ist über Ortschaften erreichbar. Die Spielwelt nutzt weiterhin den bisherigen Grundriss.
 
