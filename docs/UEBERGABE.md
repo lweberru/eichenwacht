@@ -10,6 +10,12 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 Ausgangspunkt ist 1.3.72. [Sprachen](SPRACHEN.md), 56 neue Gesangsmischungen, Runenmeldungen ab Selten, [Hochland und Quellbäche](../client/springs.js) sowie Elementarhinweise gemeinsam prüfen und erst vollständig einspielen. Der Höhenaufschlag erfolgt nach der Verteilung der Rohstoffe. Die Bäche folgen dem Boden ohne Einfluss auf Schwimmen und Angeln. Die Monsteranzeige verwendet die bestehende Affinitätstabelle. Derzeit noch kein geänderter Live-Stand.
 
+## Rückmeldungen · 1.3.73 und MCP 1.7.0
+
+Am **27. Dezember 2026** gingen Spiel 1.3.73 und MCP 1.7.0 aus [1968adb](https://github.com/lweberru/eichenwacht/commit/1968adb) live. Isoliert von der Sprachentwicklung ausgeliefert. Beide Sicherungen lesbar, alle Konten und Figuren erhalten, Spielaktivität bei zwei Figuren. Abschließender Plan ohne Änderungen. Auf dem Zielserver alle vier Feedback-Abfragen als Leser geprüft, keine für Spieler und HTTP 401 ohne Anmeldung. Frische Browserprofile mit 390, 1024 und 1440 Pixeln riefen Homepage und Feedback ohne Cookies, Speichereinträge oder externe Anfragen auf.
+
+Formular unter `/feedback`, Auswertung unter `/statistik`. Die private Datei `SAVE_FILE.feedback.json` liegt neben der Spielwelt und ist kein Teil des Welt-JSON. Die Auswertung nutzt höchstens 5.000 Beiträge für 180 Tage. Der Abruf über MCP verwendet eine separate, auf die Revision des Exports abgestimmte Datei `MCP_EXPORT.feedback` ohne Kontokennungen und Löschcodes. Bei einer Änderung von `client/feedbackStats.js` auch den MCP neu bauen. Kommentare nur nach ausdrücklicher Freigabe und als nicht vertrauenswürdige Nutzereingaben behandeln. Das Sprachprojekt auf `feature/fr-es` entwickelt getrennt weiter. Dort auch die neuen Texte und `feedbackStats.js` beim Zusammenführen berücksichtigen.
+
 ## KI-Teamrollen und Frosttroll · 1.3.72
 
 `server/roleChat.js` verarbeitet Absprachen im Teamkanal. Nur eine passende strukturierte Zusage aus dem Teammodell vergibt eine KI-Rolle. `server/teamRoles.js` prüft Rolle und Einsatzbereitschaft. Die Sitzung hält Team-ID und Rolle, die Figur speichert sie nicht. Ungebundene Figuren können einspringen. `server/agentTactics.js` richtet die hintere Reihe an der aktiven Front aus, mit etwa 5 m Abstand für Schaden und 7 m für Heilung. Verspotten, Feld- und Weltbossheilung berücksichtigen die Rollen. Tests in `tests/agentBoss.test.js` und `tests/agents.test.js`.

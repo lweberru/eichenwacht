@@ -1,0 +1,26 @@
+body { background: linear-gradient(#07141999,#08151bf7 32rem), url(/home/lichtfurt.jpg) top center / 100% auto no-repeat, var(--bg) }
+main { width: min(94%, 700px); margin: 3rem auto; }
+h1 { font: bold clamp(1.7rem,5vw,2.7rem) Title,serif; color: var(--gold-bright); margin: .4rem 0 }
+.intro { text-shadow: 0 2px 6px black; margin: 1.6rem 0 }
+#survey { border: 1px solid var(--line-strong); border-radius: 1rem; padding: clamp(14px,4vw,36px); background: #102127fa; box-shadow: var(--shadow) }
+summary, button, .stars label { cursor:pointer }
+summary, small, #account { color:var(--gold) }
+details, form > label { display:block; margin: 1rem 0 }
+details[hidden], [hidden] {display:none}
+p { color:var(--ink-muted); line-height:1.55 }
+.rating { border:0; border-top:1px solid var(--line); padding: .5rem 0; margin:0; min-width:0 }
+.rating legend { float:left; line-height:44px }
+.stars { display:flex; justify-content:flex-end; align-items:center }
+.stars label { position:relative; font-size:2rem; color:#819197; width:44px; text-align:center; line-height:44px }
+.stars input { position:absolute; opacity:0; width:100%; height:100%; inset:0; cursor:pointer; margin:0 }
+.stars label:has(:checked), .stars label:has(~ label :checked) { color:var(--gold) }
+.stars label:focus-within { outline:2px solid white }
+button,input,textarea,select { font:inherit; border:1px solid var(--line-strong); border-radius:.5rem; padding:.7rem; color:var(--ink); background:var(--bg) }
+input:not([type=checkbox],[type=radio]),textarea,select { width:100%; margin-top:.45rem; resize:vertical }
+button { color:var(--bg); background:var(--gold); font-weight:bold }
+button:disabled { opacity:.55 }
+.reset { background:none; color:var(--ink-muted); border:0; font-size:1.25rem }
+.choice { display:flex; gap:.75rem; align-items:flex-start; line-height:1.5 }
+.choice input { min-width:20px; height:20px }
+#notice:not(:empty) { padding:1rem; background:var(--surface); color:var(--gold-bright); overflow-wrap:anywhere }
+@media(max-width:680px) { .rating legend { float:none; line-height:1.7; padding-top:.6rem } .stars { justify-content:flex-start } }

@@ -188,6 +188,25 @@ test(
     const redirect = await fetch(url + '/insta/welt')
     assert.equal(redirect.status, 200)
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
+    const survey = await client()
+    const feedbackReport = { op:'feedbackReport' }
+    await b.request(feedbackReport,deny)
+    const page = await fetch(url+'/feedback?lang=en')
+    assert.equal(page.headers.get('set-cookie'),null)
+    assert.match(await page.text(),/Your opinion matters/)
+    const submission = { op:'feedbackSubmit', ratings:{ atmosphere:4 }, liked:'Test feedback' }
+    const feedbackSaved = await survey.request(submission,m=>m.feedbackResult)
+    assert.ok(feedbackSaved.feedbackResult.code)
+    assert.equal((await founderReader.wait(m=>m.unread===1)).unread,1)
+    await survey.secret({op:'login',name:'Heiler',password,feedback:true},m=>m.feedbackLogin)
+    await survey.request(feedbackReport,deny)
+    await survey.request(trafficRequest,deny)
+    await survey.request({...submission, account:true},m=>m.feedbackResult)
+    const inbox = (await founderReader.request(feedbackReport,m=>m.feedbackReport)).feedbackReport
+    assert.equal(inbox.count,2)
+    assert.equal(inbox.scores.atmosphere.mean,4)
+    assert.doesNotMatch(JSON.stringify(inbox),/Heiler|receipt|owner/)
+    survey.close()
     await founderReader.request({ op: 'admin', action: 'list' }, deny)
     await a.request({ op: 'admin', action: 'traffic' }, deny)
     const issue = { op: 'reader', action: 'issue', name: 'Dot' }

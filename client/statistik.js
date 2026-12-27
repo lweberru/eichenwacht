@@ -1,4 +1,5 @@
 import { t } from './i18n.js'
+import { feedbackAdmin } from './feedbackAdmin.js'
 import { trafficPanel } from './traffic.js'
 import { sealAccountRequest } from './accountRequest.js'
 
@@ -27,12 +28,14 @@ if (fr || es) {
   logout.textContent = label('Abmelden')
 }
 let socket, key, period = 7
+const feedback = feedbackAdmin(en, m => { if (socket?.readyState === 1) socket.send(JSON.stringify(m)) })
 function clear() {
   const previous = socket
   socket = key = null
   previous?.close()
   panel.replaceChildren()
   resetReaders()
+  feedback.clear()
   panel.hidden = logout.hidden = login.disabled = true
   form.hidden = false
   form.reset()
@@ -55,6 +58,7 @@ function connect() {
   ws.onmessage = event => {
     if (socket !== ws) return
     const m = JSON.parse(event.data)
+    feedback.message(m)
     if (m.readers) showReaders(m)
     if (m.readerError) pairing.textContent = en ? "Check name and limit." : label('Name und Anzahl der Zugänge prüfen.')
     if (m.challenge) {
@@ -64,7 +68,7 @@ function connect() {
         status.textContent = ''
       }
     }
-    if (m.role === false || m.logout || (m.accountError && !panel.hidden)) {
+    if (m.role === false || m.logout || (m.accountError && form.hidden)) {
       clear()
       status.textContent = en ? 'Session ended.' : label('Sitzung beendet.')
     } else if (m.accountError) {
@@ -112,12 +116,12 @@ function resetReaders() {
   names = []
 }
 q('#readerHelp').textContent = en
-  ? 'Connect to ' + location.origin + '/mcp with OAuth. Enter the single-use code only on the Eichenwacht consent page within ten minutes. Read-only access to traffic, player counts, servers and world events.'
-  : 'Verbinde deinen Client per OAuth mit ' + location.origin + '/mcp. Gib den Einmalcode innerhalb von zehn Minuten nur auf der Eichenwacht-Freigabeseite ein. Reiner Lesezugriff auf Besucherzahlen, Spielerzahlen, Server und Weltereignisse.'
+  ? 'Connect to ' + location.origin + '/mcp with OAuth. Enter the single-use code only on the Eichenwacht consent page within ten minutes. Read-only access to traffic, player counts, servers, world events, feedback ratings and opted-in comments.'
+  : 'Verbinde deinen Client per OAuth mit ' + location.origin + '/mcp. Gib den Einmalcode innerhalb von zehn Minuten nur auf der Eichenwacht-Freigabeseite ein. Reiner Lesezugriff auf Besucherzahlen, Spielerzahlen, Server, Weltereignisse, Feedbackbewertungen und freigegebene Kommentare.'
 if (fr || es) {
   q('#readerHelp').textContent = (fr ? 'Connexion OAuth à ' : 'Conexión OAuth a ') + location.origin + (fr
-    ? '/mcp. Saisis le code à usage unique uniquement sur la page de consentement d’Eichenwacht dans les dix minutes. Accès en lecture seule aux visites, joueurs en ligne, serveurs et événements.'
-    : '/mcp. Introduce el código de un solo uso únicamente en la página de autorización de Eichenwacht antes de diez minutos. Acceso de solo lectura a visitas, jugadores en línea, servidores y eventos.')
+    ? '/mcp. Saisis le code à usage unique uniquement sur la page de consentement d’Eichenwacht dans les dix minutes. Accès en lecture seule aux visites, joueurs en ligne, serveurs, événements, évaluations et commentaires autorisés.'
+    : '/mcp. Introduce el código de un solo uso únicamente en la página de autorización de Eichenwacht antes de diez minutos. Acceso de solo lectura a visitas, jugadores en línea, servidores, eventos, valoraciones y comentarios autorizados.')
   readers.querySelector('summary').textContent = fr ? 'MCP · Accès en lecture' : 'MCP · Accesos de lectura'
   q('#readerLabel').textContent = fr ? 'Nom de l’accès' : 'Nombre del acceso'
   q('#issue').textContent = fr ? 'Créer un code à usage unique' : 'Crear código de un solo uso'

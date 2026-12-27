@@ -1,7 +1,8 @@
 import { gameTitles } from '../client/languages.js'
+import { feedbackStore } from './feedback.js'
 import { opsPulse } from './opsPulse.js'
 import { infoFeed } from './infoFeed.js'
-import { requestLanguage, languageQuery } from './language.js'
+import { requestLanguage } from './language.js'
 import { chatTranslator, questTranslator } from './translation.js'
 import { biographer } from './biography.js'
 import { completion } from './model.js'
@@ -33,6 +34,13 @@ const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json'
 fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
 const release = releaseInfo(path.dirname(path.resolve(root)))
 const stats = traffic(file + '.traffic.json')
+const feedback = feedbackStore({ file: file + '.feedback.json', version: release.version,
+  output: process.env.MCP_EXPORT && process.env.MCP_EXPORT + '.feedback' })
+function trimFeedback() {
+  try { feedback.prune() } catch { console.warn('Feedback-Bereinigung ausstehend.') }
+}
+trimFeedback()
+setInterval(trimFeedback, 3600000).unref()
 const handoff = transfers(file, release.build)
 const dashboard = fs.readFileSync(path.join(root, 'statistik.html'), 'utf8')
 const index = Buffer.from(
@@ -255,20 +263,19 @@ app.on('request', async (req, res) => {
       'Cache-Control': 'no-store', 'Content-Language': lang, 'X-Robots-Tag': 'noindex',
     })
   }
-  if (name === '/spielen/' || name === '/medien/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
+  if (name === '/spielen/' || name === '/feedback/' || name === '/medien/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
     const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
     res.writeHead(308, { Location: name.slice(0, -1) + query })
     return res.end()
   }
   const gamePage = name === '/spielen' || name === '/index.html'
   const page = name === '/' ? 'home'
-    : ['/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
+    : ['/feedback', '/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
     : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
   if (gamePage || page) {
     stats.visit(req, gamePage ? 'spielen' : page)
     const lang = requestLanguage(req)
     const body = gamePage ? gameIndexes[lang] : pages.render(page, req, lang)
-    if (languageQuery(req)) res.setHeader('Set-Cookie', 'ew_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax')
     return sendBuffer(req, res, 200, 'text/html; charset=utf-8', body, {
       'Vary': 'Cookie, Accept-Language',
       'Content-Language': lang,
@@ -334,9 +341,9 @@ const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
-const feed = process.env.MCP_EXPORT ? infoFeed({ file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
+const feed = process.env.MCP_EXPORT ? infoFeed({ feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
 const pulse = opsPulse(process.env.OPS_PULSE, release.version)
-const attach = accounts({ pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+const attach = accounts({ feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',

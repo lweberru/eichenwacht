@@ -7,7 +7,15 @@
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [ ] Gemeinsamer Abschlusstest und Veröffentlichung.
 
-**Version 1.3.72 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.73 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
+
+- [x] 1.526 Spieltests im Gesamtlauf bestanden. Der dort nach 60 Sekunden abgebrochene Netzwerktest bestand einzeln ohne Änderung. Beide MCP-Rollentests bestanden.
+- [x] Deutsch und Englisch, Gäste mit Löschcode, Kontoänderung pro Version, neun Sternkategorien, separate Schwierigkeit und zwei optionale Texte.
+- [x] Geschützter Posteingang mit Status und CSV, Verteilungen, Verlauf und Versionsvergleich. Browserprüfung mit isolierter Testwelt, mobil und am Desktop.
+- [x] Vier lesende MCP-Werkzeuge nur für erweiterte Lesezugänge, Textfreigabe standardmäßig aus. Keine Analysekennung im Browser.
+- [ ] Bei künftigen Änderungen an Tracking, Embeds oder KI-Anbietern die Informations- und Einwilligungspflichten neu prüfen.
 
 ## KI-Teamrollen und Frosttroll · 1.3.72 live
 

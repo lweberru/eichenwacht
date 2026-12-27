@@ -1275,6 +1275,14 @@ Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält
 
 In der Figurenwahl unter **KI verbinden · MCP** kannst du deiner KI Lesezugriff auf Spielregeln, Rezepte und Gegenstände geben. [Verbindung und Widerruf](mcp/README.md) erklären auch, wie Admins auf der Statistikseite einen separaten Zugang für aggregierte Spielerzahlen, Homepage, Server und Welt einrichten.
 
+## Spielerfeedback
+
+Unter [Feedback](https://eichenwacht.klue.de/feedback) reicht eine Wertung. Du kannst einzelne Kategorien überspringen, Sterne mit × entfernen und die Schwierigkeit unabhängig davon einordnen. Kommentare sind freiwillig. Nenne keine Namen oder Kontaktdaten. Nur wenn du ausdrücklich zustimmst, können die freigegebenen KI-Assistenten der Administration auch deine Texte abrufen.
+
+Als Gast erhältst du nach dem Absenden einen Löschcode. Bewahre ihn privat auf. Mit Spielkonto kannst du auf der Feedbackseite die Bewertung für die aktuelle Version ändern oder alle eigenen Bewertungen löschen. Diese Anmeldung öffnet keine Spielfigur.
+
+Unter [Statistik](https://eichenwacht.klue.de/statistik) sehen Admins im Reiter **Spielerfeedback** neue Beiträge, die Verteilung und die Änderung gegenüber dem Vorzeitraum. Für den Tagesverlauf und Versionsvergleich eine Kategorie wählen. Ohne Auswahl gilt die Gesamtbewertung. Bei der Schwierigkeit entspricht die Mitte der Skala „Genau richtig“. Fehlende Antworten zählen nicht. Status und Filter gelten auch für den CSV-Export. Behandle die Datei vertraulich.
+
 ## Homepage-Statistik
 
 Öffne unten auf der Homepage **Homepage-Statistik · Admins** oder direkt [/statistik](https://eichenwacht.klue.de/statistik). Melde dich mit Kontoname und Passwort deines Admin-Kontos an. Du kannst die Auswertung ohne Spielstart oder Figurenwahl nutzen. Die Anmeldung auf der Statistikseite ist von einer laufenden Spielpartie unabhängig. Über **Abmelden** schließt du die Statistik und löschst die Ansicht.

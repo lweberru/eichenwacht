@@ -28,3 +28,12 @@ button:disabled { opacity: .6; }
 #readers label { max-width:22rem; }
 #pairing { display:block; user-select:all; font:1.1rem monospace; color:var(--gold-bright); overflow-wrap:anywhere; margin:1rem 0; }
 #readerList div { display:flex; align-items:center; justify-content:space-between; overflow-wrap:anywhere; gap:1rem; padding:.5rem 0; }
+
+#tabs, #feedbackPanel { margin-top:1.5rem }
+#feedbackPanel label { margin:.5rem 0 }
+#feedbackPanel select { display:block; font:inherit; background:var(--bg); color:var(--ink); padding:.6rem; border:1px solid var(--line-strong); border-radius:.5rem; max-width:100% }
+#feedbackPanel article { margin:.8rem 0; padding:1rem; background:var(--surface); border-radius:.75rem; overflow-wrap:anywhere }
+#feedbackPanel article p { white-space:pre-wrap }
+#feedbackPanel summary { color:var(--gold); padding:.75rem 0; cursor:pointer }
+.fb-score { display:flex; flex-wrap:wrap; gap:.6rem 1rem; padding:.75rem 0; border-top:1px solid var(--line) }
+.fb-score span:last-child { color:var(--ink-muted); margin-left:auto }

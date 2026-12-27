@@ -9,13 +9,14 @@ function updateTarget() {
 }
 updateTarget()
 window.addEventListener('hashchange', updateTarget)
-for (const link of links) link.addEventListener('click', updateTarget)
-
-const lang = document.documentElement.lang
-if (new URLSearchParams(location.search).get('lang') === lang) {
+for (const switcher of links) switcher.addEventListener('click', () => {
+  updateTarget()
+  // Following an external link with ?lang= must not persist a preference.
+  const lang = switcher.hreflang
   try {
+    document.cookie = 'ew_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax'
     localStorage.setItem('ew_lang', lang)
   } catch {
-    // The preference cookie set by the server also works without local storage.
+    // The link still selects the language for the requested page.
   }
-}
+})

@@ -4,6 +4,7 @@ import { catalog } from '../client/martialEconomy.js'
 import { t } from '../client/i18n.js'
 
 const load = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8')
+fs.writeFileSync(new URL('./feedbackStats.js', import.meta.url), load('client/feedbackStats.js'))
 const version = JSON.parse(load('package.json')).version
 const names = Object.values(catalog(true).names).map((name) => ({ name, en: t(name, 'en') }))
 const rows = []
