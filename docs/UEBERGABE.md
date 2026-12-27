@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Spieleverzeichnisse · 1.3.91 · 27. Dezember 2026 · getestet
+
+server/traffic.js erkennt Hostnamen einschließlich echter Subdomains und feste utm_source-Werte aus client/gameDirectories.js. Die Homepage gibt nur den Verzeichnisschlüssel beim direkten Wechsel auf /spielen weiter. Die Spielverbindung zählt erfolgreiche Registrierungen und Welteintritte für den jeweiligen Tag. Keine Kennung im Spielstand, kein neuer Cookie. Fehlt die Quelle, bleiben Besuche ohne Zuordnung. Kein Rückschluss auf Einzelpersonen oder frühere Besuche. Quellen sind Hinweise und lassen sich fälschen. Alle 1592 Tests bestanden. Chromium mit lokaler Testfigur bis zum Welteintritt und Auswertung in vier Sprachen geprüft.
+
 ## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · live
 
 [75ba985](https://github.com/lweberru/eichenwacht/commit/75ba9858ec9f4976f1dfe8af4ef6e0a1217b9c85) ist live. HTTPS und WebSocket melden Build `4a3b611ddc94…`. Beide Weltsicherungen mit Prüfsumme und Ladeprobe erfolgreich. Alle Konten, Figuren und Karten erhalten. Unterschiede bei KI-Figuren und einer aktiv gespielten Figur mit Auftragsfortschritt. Abschließender OpenTofu-Plan leer.

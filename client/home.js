@@ -1,5 +1,10 @@
 import { t } from './i18n.js'
 const label = de => t(de,document.documentElement.lang)
+const directoryKey = document.querySelector('meta[name="game-directory"]')?.content
+const playPath = directoryKey ? '/spielen?via=' + encodeURIComponent(directoryKey) : '/spielen'
+if (directoryKey) {
+  for (const link of document.querySelectorAll('a[href="/spielen"]')) link.href = playPath
+}
 const locale = document.documentElement.lang
 const en = document.documentElement.lang === 'en'
 const officialDescription = document.querySelector('.server-card.official .server-desc')?.textContent.trim()
@@ -60,7 +65,7 @@ function safeHref(url) {
 }
 
 function renderServer(s) {
-  const href = safeHref(s.playUrl || '/spielen')
+  const href = s.local ? playPath : safeHref(s.playUrl || '/spielen')
   const external = !s.local && /^https?:\/\//.test(href)
   const rel = external ? ' target="_blank" rel="noopener noreferrer"' : ''
   const roleBadge = s.official

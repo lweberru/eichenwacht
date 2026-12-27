@@ -1,5 +1,6 @@
 import { precipitationRates, weatherMinutes } from '../client/climate.js'
 import { population } from './infoFeed.js'
+import { gameDirectory } from '../client/gameDirectories.js'
 import { deleteOwned, deletionRoster } from './deletion.js'
 import { gameMaster } from './gm.js'
 import { preferences, validLanguage, localPacket, prepareQuests } from './language.js'
@@ -230,6 +231,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
     function logout(reason, deleted = false) {
       c.adminView = false
       leave()
+      c.directory = undefined
       c.previous = c.acc
       c.acc = null
       legacy = []
@@ -286,6 +288,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         session = game.login(k, send)
         if (!session) return fail('Figur nicht verfügbar.')
         stats?.count('entries')
+        if (c.directory) stats?.count('entries_' + c.directory)
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
@@ -368,6 +371,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         issue()
       }
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
+      if (!c.acc) c.directory = gameDirectory(input.directory)
       if (!c.acc && input.op === 'login') { attempt.login = true; pulse?.add('logins') }
       if (!c.acc && validLanguage(input.lang)) {
         c.browserLang = input.lang
@@ -550,6 +554,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         db.accounts[a.id] = a
         noteRegistration(ip)
         stats?.count('registrations')
+        if (c.directory) stats?.count('registrations_' + c.directory)
         save()
       } else if (op !== 'login' || !a || db.accounts[a.id] !== a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')

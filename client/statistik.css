@@ -40,3 +40,9 @@ button:disabled { opacity: .6; }
 .reward-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.65rem }
 .reward-grid div { background:var(--surface); padding:1rem; border-radius:.6rem }
 .reward-grid strong { display:block; font-size:1.55rem; color:var(--gold) }
+
+.directory-counts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:.65rem }
+.directory-counts > div { background:var(--surface-strong); padding:1rem; border-radius:.7rem; overflow-wrap:anywhere }
+.directory-counts strong { color:var(--gold-bright) }
+.directory-counts dl { display:grid; grid-template-columns:1fr auto; gap:.3rem .6rem; margin:.6rem 0 0 }
+.directory-counts dd { margin:0; text-align:right; font-variant-numeric:tabular-nums }

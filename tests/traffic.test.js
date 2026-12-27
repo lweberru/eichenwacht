@@ -31,3 +31,31 @@ test('Traffic keeps only fixed daily counts, including across restart and Berlin
   next.flush()
   assert.equal(next.report().days['2026-03-28'], undefined)
 })
+
+test('Three game directories use fixed counters for homepage and play page without storing visitor data', () => {
+  const stats = traffic('')
+  const visit = (ref, page, url = '/', headers = {}) => stats.visit({
+    method:'GET', url, headers:{ host:'game.example', referer:ref, ...headers },
+  }, page)
+  for (const [id, domain] of Object.entries({
+    browsergamestop:'browsergames.top', browsergameindex:'browsergame-index.de', browsermmorpg:'browsermmorpg.com',
+  })) {
+    const ref = 'https://www.' + domain + '/private'
+    assert.equal(visit(ref, 'home'), id)
+    assert.equal(visit(ref, 'spielen', '/spielen'), id)
+    assert.equal(visit('', 'spielen', '/spielen?via=' + id, {'sec-fetch-site':'same-origin'}), id)
+    assert.equal(visit('', 'spielen', '/spielen?via=' + id), undefined)
+    assert.equal(visit('', 'home', '/?utm_source=' + id), id)
+    assert.equal(visit('', 'home', '/?utm_source=' + domain), id)
+    assert.equal(visit(ref, 'home', '/', {'user-agent':'Googlebot'}), undefined)
+    assert.equal(visit(ref, 'home', '/', {'sec-purpose':'prefetch'}), undefined)
+    assert.equal(visit('https://not' + domain, 'home'), undefined)
+    assert.equal(visit('https://' + domain + '.example', 'home'), undefined)
+    const report = stats.report()
+    assert.equal(report.days[report.today]['src_' + id], 3)
+    assert.equal(report.days[report.today]['play_' + id], 2)
+    assert.ok(trafficPanel(report,1,false).includes(domain))
+  }
+  assert.equal(visit('', 'spielen', '/spielen?via=private', {'sec-fetch-site':'same-origin'}), undefined)
+  assert.doesNotMatch(JSON.stringify(stats.report()), /private|example|https|www/)
+})

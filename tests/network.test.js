@@ -166,7 +166,7 @@ test(
     const reader = await client()
     const dashboardAccess = { op: 'login', dashboard: true, name: 'Heiler', password }
     await a.request(trafficRequest, deny)
-    const first = await a.secret({ op: 'register', name, password, legacy: [legacy] })
+    const first = await a.secret({ op: 'register', name, password, legacy: [legacy], directory:'browsergameindex' })
     assert.equal(first.admin, false)
     assert.equal(first.old[0].name, old.name)
     const code = readFileSync(adminFile, 'utf8').trim()
@@ -180,7 +180,7 @@ test(
     assert.equal(second.chars.length, 2)
     const referral = await fetch(url+'/einladung/'+second.community.code,{redirect:'manual'})
     assert.equal(referral.headers.get('location'),'/spielen#invite='+second.community.code)
-    const other = await b.secret({ op: 'register', invite: second.community.code, name: 'Heiler', password, legacy: [legacy] })
+    const other = await b.secret({ op: 'register', directory:'private', invite: second.community.code, name: 'Heiler', password, legacy: [legacy] })
     const knowledge = await b.request({ op:'knowledge', action:'issue', role:'mcp_reader' }, m=>m.knowledgeAccess)
     assert.equal(knowledge.code.length,24)
     assert.equal(knowledge.readers,undefined)
@@ -234,6 +234,8 @@ test(
     const today = report.days[report.today]
     founderReader.close()
     assert.equal(today.registrations, 2)
+    assert.equal(today.registrations_browsergameindex,1)
+    assert.equal(today.registrations_private,undefined)
     assert.equal(today.src_instagram, 1)
     assert.equal(today.tag_spielwelt, 1)
     assert.equal(other.old.length, 0)

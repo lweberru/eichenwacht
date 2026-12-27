@@ -1,5 +1,9 @@
 # Eichenwacht · Funktionsstand
 
+## Spieleverzeichnisse · 1.3.91 · 27. Dezember 2026 · getestet
+
+Adminbereich Statistik → Besucher → Spieleverzeichnisse zeigt für browsergames.top, Browsergame Index und BrowserMMORPG die Aufrufe von Start- und Spielseite, neue Konten und Welteintritte heute oder über 7 bzw. 30 Tage. Keine personenbezogenen Berichte. Alle 1592 Tests bestanden. Chromium mit lokaler Testfigur bis zum Welteintritt und Auswertung in vier Sprachen geprüft.
+
 ## BrowserMMORPG · 1.3.90 · 27. Dezember 2026 · live
 
 Der Footer verlinkt die Abstimmung in DE, EN, FR und ES. Reiner HTML-Link ohne Tracking, Widget, externes Bild oder Spielerkennung. Freischaltung durch das Verzeichnis offen. Alle 1591 Tests bestanden. Chromium lokal und live in vier Sprachen bei 390, 1024 und 1440 px ohne Fremdanfragen oder Überlauf. Spielstart und Neuladen geprüft.

@@ -388,12 +388,13 @@ export function gate(transmit, leave, audio) {
       true,
     )
   }
+  let directory = document.querySelector('meta[name="game-directory"]')?.content
   function secret(payload) {
     if (busy || !key) return
     busy = true
     const btn = q('button[type=submit]')
     if (btn) btn.disabled = true
-    transmit(sealAccountRequest({ ...payload, ...loginLanguage() }, key))
+    transmit(sealAccountRequest({ ...payload, ...loginLanguage(), directory }, key))
   }
   root.oninput = (e) => {
     if (e.target.form?.classList.contains('traveller')) e.target.form.dataset.edited = 'true'
@@ -610,6 +611,7 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.logout) {
+        directory = undefined
         if (m.deleted) saveRememberToken(null)
         deletion = null
         leave()

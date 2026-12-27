@@ -280,9 +280,12 @@ app.on('request', async (req, res) => {
     : ['/feedback', '/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
     : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
   if (gamePage || page) {
-    stats.visit(req, gamePage ? 'spielen' : page)
+    const directoryKey = stats.visit(req, gamePage ? 'spielen' : page)
     const lang = requestLanguage(req)
-    const body = gamePage ? gameIndexes[lang] : pages.render(page, req, lang)
+    let body = gamePage ? gameIndexes[lang] : pages.render(page, req, lang)
+    if (directoryKey) {
+      body = Buffer.from(body.toString().replace('<head>', '<head><meta name="game-directory" content="' + directoryKey + '">'))
+    }
     return sendBuffer(req, res, 200, 'text/html; charset=utf-8', body, {
       'Vary': 'Cookie, Accept-Language',
       'Content-Language': lang,

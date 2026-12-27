@@ -1,7 +1,9 @@
 import fs from 'node:fs'
+import { gameDirectories, gameDirectory } from '../client/gameDirectories.js'
 
 // Only fixed categories ever reach disk. Never retain URLs, IPs, account IDs or user agents.
 const channels = {
+  ...Object.fromEntries(Object.entries(gameDirectories).map(([id, host]) => [id, [host]])),
   instagram: ['instagram.com'], youtube: ['youtube.com', 'youtu.be'],
   reddit: ['reddit.com', 'redd.it'], google: ['google.com', 'google.de'],
   facebook: ['facebook.com', 'fb.com'], bing: ['bing.com'],
@@ -15,6 +17,7 @@ function source(req) {
   const params = new URLSearchParams(req.url.split('?')[1])
   const tag = params.get('utm_source')?.toLowerCase()
   if (Object.hasOwn(channels, tag)) return tag
+  for (const [id, host] of Object.entries(gameDirectories)) if (tag === host) return id
   try {
     const host = new URL(req.headers.referer).hostname
     if (host === req.headers.host?.split(':')[0]) return 'internal'
@@ -50,11 +53,21 @@ export function traffic(file, clock = Date.now) {
     if (req.method !== 'GET' || /bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers['user-agent']) ||
         /prefetch/i.test(req.headers['sec-purpose'] || req.headers.purpose)) return
     count('page_' + page)
-    if (page !== 'home') return
+    if (page !== 'home' && page !== 'spielen') return
     const channel = source(req)
+    const directory = gameDirectory(channel)
+    if (page === 'spielen') {
+      // A local play link carries only the directory key, never a visitor identifier.
+      const via = gameDirectory(new URLSearchParams(req.url.split('?')[1]).get('via'))
+      const local = req.headers['sec-fetch-site'] === 'same-origin' || channel === 'internal'
+      const origin = directory || (local ? via : undefined)
+      if (origin) count('play_' + origin)
+      return origin
+    }
     count('src_' + channel)
     const campaign = new URLSearchParams(req.url.split('?')[1]).get('utm_campaign')
     if (campaigns.includes(campaign)) count('tag_' + campaign)
+    return directory
   }
   function flush() {
     today()
