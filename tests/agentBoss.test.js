@@ -149,3 +149,65 @@ test('Fernkämpfer sucht hinter dem Tank Deckung, respektiert Fesseln und Hinder
   assert.ok(r.s.goal.x>tank.x)
   assert.equal(move(),false)
 })
+
+test('Aufstellung · Fernkampf seitlich hinter der Front, Heilung weiter hinten, mit Deckung und Gefahren', async () => {
+  const { takePosition } = await import('../server/agentTactics.js')
+  const {g,tank,mage,human,dps,boss} = setup()
+  Object.assign(tank,{x:129,z:-308})
+  Object.assign(boss,{x:129,z:-310,base:{x:129,z:-310},elite:'champion'})
+  const party = [tank,human,mage,dps]
+  const move = (q,opts={}) => takePosition(g,{s:g.online.get(q.id),...opts},party,boss)
+  for (const q of [mage,human,dps]) Object.assign(q,{x:129,z:-307})
+  const goal = q => g.online.get(q.id).goal
+  assert.ok(!move(tank))
+  assert.ok(!move(mage,{hazards:[{}]}))
+  g.db.homes.push({x:129,z:-305,r:1})
+  assert.ok(!move(mage))
+  g.db.homes.pop()
+  for (const q of [mage,human,dps]) assert.ok(move(q),q.name)
+  assert.ok(goal(mage).z > goal(dps).z && goal(dps).z > tank.z+4)
+  assert.ok(goal(human).x < tank.x && goal(dps).x > tank.x)
+  assert.ok(Math.hypot(goal(mage).x-tank.x,goal(mage).z-tank.z)<10)
+  Object.assign(mage,goal(mage))
+  assert.ok(!move(mage))
+  Object.assign(dps,{x:129,z:-313})
+  assert.ok(move(dps))
+  assert.ok(Math.abs(goal(dps).x-boss.x)>3 && goal(dps).z===dps.z)
+})
+
+test('Abgesprochene Rollen steuern Heilung, Ersatz und Verspotten auch am Weltboss', async () => {
+  const { fieldSupport } = await import('../server/agentTactics.js')
+  const {g,tank,mage,human,dps,boss,act} = setup()
+  const party = [tank,human,mage,dps]
+  const assign = (p,key) => g.online.get(p.id).teamRole={team:p.team,key}
+  const support = q => fieldSupport(g,{s:g.online.get(q.id),style:{heal:0.65}},party,boss)
+  tank.hp = 10
+  assign(dps,'heal')
+  assert.equal(act(mage),false)
+  assert.ok(act(dps))
+  g.now+=6000
+  boss.elite='champion'
+  tank.hp=10
+  assert.equal(support(mage),false)
+  assert.ok(support(dps))
+  g.now+=6000
+  tank.hp=10
+  dps.mp=0
+  assign(mage,'damage')
+  assert.equal(support(mage),false)
+  delete g.online.get(mage.id).teamRole
+  assert.ok(support(mage))
+  g.now+=5000
+  tank.hp=maxima(tank).hp
+  human.weapon='blade'
+  boss.target=mage.id
+  assign(human,'tank')
+  assert.equal(support(tank),false)
+  assert.equal(boss.target,mage.id)
+  assign(tank,'damage')
+  delete g.online.get(human.id).teamRole
+  assert.equal(support(tank),false)
+  assign(tank,'tank')
+  assert.ok(support(tank))
+  assert.equal(boss.target,tank.id)
+})

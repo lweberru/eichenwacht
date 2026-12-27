@@ -1,3 +1,4 @@
+import { specialist, mayTank, teamRole } from './teamRoles.js'
 import { artCost } from '../client/gear.js'
 import { arts, availableSupply, schoolRank } from '../client/martial.js'
 import { catalog, manuals } from '../client/martialEconomy.js'
@@ -129,12 +130,14 @@ export function avoidWatch(g, r) {
 
 // Elect from the team roster in stable order, independent of which agent is
 // deciding. A cooldown alone must not turn a second mage into a healer.
-function bossHealing(g, r, boss, party) {
-  const { s } = r, { p } = s, { now } = g
+export function bossMedic(g, boss, party) {
+  const { now } = g
+  const assigned = specialist(g,party,'heal',boss,18)
+  if (assigned) return assigned
   let healer, best = 0
   for (const q of party) {
     const other = g.online.get(q.id)
-    if (!q.automated || q.weapon !== 'magic' || !other || other.match || q.hp <= 0 ||
+    if (!q.automated || teamRole(g,q) === 'damage' || q.weapon !== 'magic' || !other || other.match || q.hp <= 0 ||
       q.death || q.trip || q.jail || q.silencedUntil > now || q.stunnedUntil > now ||
       dist(q, boss) > 18 || !g.hunts.canHit(q, boss)) continue
     const heals = ['chorus', 'heal', 'lifeflow'].filter(key => learned(q, key))
@@ -145,7 +148,12 @@ function bossHealing(g, r, boss, party) {
       healer = q
     }
   }
-  if (healer !== p) return false
+  return healer
+}
+
+function bossHealing(g, r, boss, party) {
+  const { s } = r, { p } = s, { now } = g
+  if (bossMedic(g, boss, party) !== p) return false
   const visible = party.filter(q => q === p || teamTarget(g, p, q, 18))
   const health = q => q.hp / maxima(q).hp
   const close = visible.filter(q => dist(p, q) <= 10 && !invisible(q, now))
@@ -164,7 +172,7 @@ function bossHealing(g, r, boss, party) {
   if (patient && health(patient) < 0.75 && cast('heal', patient)) return true
   if (front && !(front.lifeflow?.until > now) && cast('lifeflow', front)) return true
   // Keep the front line in single-target range. Otherwise use normal attacks.
-  return dist(p, boss) > 6.5 && !approach(g, r, boss, 6.5)
+  return !front && dist(p, boss) > 6.5 && !approach(g, r, boss, 6.5)
 }
 
 // Choose a single action. The next decision uses only combinations actually
@@ -208,7 +216,8 @@ export function martialAttack(g, r, enemy, party) {
 
   if (melee && bossTeam) {
     const target = party.find(q => q.id === enemy.target)
-    if (weapons[target.weapon].group !== 'melee' && health > 0.5 && d <= taunt.radius &&
+    if (mayTank(g,p,party,enemy) && (weapons[target.weapon].group !== 'melee' ||
+        (teamRole(g,p) === 'tank' && target !== p)) && health > 0.5 && d <= taunt.radius &&
       !(enemy.tauntReady > now) && p.sp >= taunt.cost && !remaining(p, taunt.key, now)) {
       g.handle(s, { op: 'skill', skill: 'tactics' })
       if (s.next > now) {

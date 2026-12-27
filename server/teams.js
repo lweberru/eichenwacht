@@ -419,6 +419,8 @@ export class Teams {
         delete this.groups[p.team]
         this.portals.delete(p.team)
       }
+      const member = g.online.get(q.id)
+      if (member) delete member.teamRole
       delete q.team
       this.waiting.delete(q)
       delete q.teamUntil

@@ -840,6 +840,10 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 
 **Einem Team beitreten** · Bist du ohne Team, öffne **Team** (Taste **9**). Unter **Teams in der Nähe** findest du Gruppen mit freiem Platz und erreichbarer Leitung, sobald mindestens ein sichtbares Mitglied in deiner Region höchstens 40 m entfernt ist. Zu jedem Team siehst du die Gruppengröße und eine Person vor Ort. Wähle **Beitritt anfragen** und bleibe in der Nähe. Eine Anfrage bleibt bis zu 45 Sekunden offen. Mit **Zurückziehen** kannst du sie abbrechen.
 
+**Rollen absprechen.** Frag im Teamchat „Wer übernimmt die Heilung?“ oder „Wer tankt?“. Auch „Merle, machst du bitte Schaden?“ und „Ich tanke“ funktionieren per Text und Sprache. Die KI kann ablehnen. Mit „Rollen?“ hörst oder liest du die Zusagen. Eine Person hält die Front, eine heilt, mehrere können Schaden machen. Bei mehreren Zusagen für dieselbe Einzelrolle entscheidet der Waffenrang. Du kannst gezielt um einen Wechsel bitten oder mit „Ich gebe meine Rolle ab“ selbst Platz machen. Die Absprachen gelten für die aktuelle Teamsitzung.
+
+KI-Fernkämpfer suchen hinter dem Nahkämpfer seitlich versetzte Positionen. Die Heilfigur hält mehr Abstand und bleibt in Heilreichweite. Wenn du „Heile mich bitte“ sagst, bittest du weiterhin um eine einzelne Heilung.
+
 **Anfragen von KI-Figuren** · Bei der Gruppensuche für einen Weltboss oder ein Weltereignis steht das Ziel unter dem Namen. Du kannst die Anfrage wie jede andere annehmen oder ablehnen. In einer gemischten Gruppe entscheidest du mit den anderen Spielern, wann ihr angreift. Einen gemeinsamen Aufbruch kannst du im Teamchat mit „Kommt zum Weltboss!“ anstoßen. Für dieselbe menschliche Leitung gilt in der laufenden Sitzung eine Pause von 90 Sekunden zwischen KI-Anfragen. Dieselbe KI fragt dort frühestens nach 15 Minuten wieder.
 
 **Über Anfragen entscheiden** · Die Teamtaste zeigt der Leitung die Zahl offener Anfragen an. Unter **Team → Beitrittsanfragen** wählst du **Annehmen** oder **Ablehnen**. Bei KI-Leitung entscheidet die bisherige Beziehung. Bei Misstrauen oder Feindschaft lehnt die KI ab, sonst nimmt sie dich bei freiem Platz auf.

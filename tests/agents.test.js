@@ -2273,3 +2273,97 @@ test('Persönlicher Regionsruf bleibt bei Aufnahme ins Team des Rufers gültig',
   assert.equal(r.mission.target,boss.id)
   assert.equal(r.mission.team,lead.p.team)
 })
+
+test('Teamrollen · zwei Freiwillige, gezielter Wechsel, eigene Rolle und Ende der Sitzung', async () => {
+  const { g, r, p, caller, say } = bearParty()
+  g.now += 1800
+  g.agents.manage({...profile,name:'Rike'})
+  const id = g.agents.report().find(p => p.name === 'Rike').id
+  g.agents.manage({action:'agentOn',id})
+  const second = g.agents.active.get(id).s
+  for (const q of [p,second.p]) {
+    Object.assign(q,{x:79,z:-17,weapon:'magic',mp:75,book:['heal']})
+    q.bag.herb = 10
+    q.skills.magic = q === p ? 45 : 75
+  }
+  g.handle(caller,{op:'team',action:'invite',id})
+  g.handle(second,{op:'team',action:'accept',id:second.invite.id})
+  const calls = []
+  g.agents.teamDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    calls.push(c)
+    return c.erlaubt.includes('heal') ? '{"action":"heal","say":"Ich kümmere mich um euch."}' :
+      '{"action":"damage","say":"Ich greife an."}'
+  }
+  say('Wer übernimmt die Heilung?')
+  await settle()
+  assert.equal(calls.length,2)
+  assert.ok(calls.every(c=>c.rollenfrage && c.erlaubt.includes('heal')))
+  assert.equal(second.teamRole.key,'heal')
+  assert.ok(!r.s.teamRole)
+  const replies = caller.messages.filter(m=>m.channel==='team' && m.id!==caller.p.id)
+  assert.equal(replies.length,1)
+  assert.equal(replies[0].id,id)
+  assert.ok(replies[0].voiceId)
+  g.now+=2200
+  say('Merle, machst du bitte Schaden?')
+  await settle()
+  assert.equal(calls.length,3)
+  assert.deepEqual(calls.at(-1).erlaubt,['none','damage'])
+  assert.equal(r.s.teamRole.key,'damage')
+  g.now+=2200
+  caller.p.weapon = 'blade'
+  say('Ich tanke.')
+  assert.equal(caller.teamRole.key,'tank')
+  assert.match(caller.messages.at(-1).chat,/Stina · Tank/)
+  g.now+=2200
+  say('Rollen?')
+  assert.match(caller.messages.at(-1).chat,/Rike · Heilung/)
+  assert.match(caller.messages.at(-1).chat,/Merle Bach · Schaden/)
+  g.now+=2200
+  say('Merle, übernimmst du bitte die Heilung?')
+  await settle()
+  assert.equal(r.s.teamRole.key,'heal')
+  assert.equal(second.teamRole,undefined)
+  g.now+=2200
+  say('Merle, bitte heile und Rike, mach bitte Schaden.')
+  await settle()
+  assert.equal(r.s.teamRole.key,'heal')
+  assert.equal(second.teamRole.key,'damage')
+  g.handle(second,{op:'team',action:'leave'})
+  assert.equal(second.teamRole,undefined)
+  assert.ok(!JSON.stringify(g.db).includes('teamRole'))
+})
+
+test('Teamrollen · Absage, fehlende Mittel, Modellfehler und verspätete Zusage ändern keine Rolle', async () => {
+  const { g, r, p, caller, say } = bearParty()
+  p.weapon = 'blade'
+  caller.lang = 'en'
+  let calls = 0
+  g.agents.teamDecision = async () => { calls++; return '{"action":"none","say":"I would rather guard the rear."}' }
+  say('Merle, can you heal?')
+  await settle()
+  assert.equal(calls,0)
+  assert.match(caller.messages.at(-1).chat,/No one available/)
+  g.now+=2500
+  say('Merle, can you tank?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/guard the rear/)
+  assert.ok(!r.s.teamRole)
+  for (const answer of ['I will do it.', '{"action":"heal","say":"Sure."}', '{"action":"silent"}']) {
+    g.now+=2500
+    g.agents.teamDecision = async () => answer
+    say('Who can tank?')
+    await settle()
+    assert.ok(!r.s.teamRole)
+  }
+  g.now+=2500
+  let done
+  g.agents.teamDecision = () => new Promise(resolve=>{done=resolve})
+  say('Who can tank?')
+  g.handle(r.s,{op:'team',action:'leave'})
+  done('{"action":"tank","say":"I will hold the line."}')
+  await settle()
+  assert.ok(!r.s.teamRole && !r.speaking)
+  assert.ok(!caller.messages.some(m=>m.chat?.includes('hold the line')))
+})

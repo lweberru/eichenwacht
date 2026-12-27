@@ -1,4 +1,6 @@
 import { campCall, regionPlan, discussRegion } from './agentRegionPlans.js'
+import { teamRole } from './teamRoles.js'
+import { discussRoles } from './roleChat.js'
 import { normalize, teamAddress } from './teamAddress.js'
 import { teamQuestion, discussTeamPlan, recentDiscussion } from './agentTeamPlans.js'
 import { halt } from './navigation.js'
@@ -232,6 +234,10 @@ export async function hearChannel(g, sender, channel, text) {
     address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
   const teammate = team && candidates.find(r => !r.s.p.death)
   const mentioned = target?.mentioned && !directed
+  if (teammate) {
+    const roles = discussRoles(g,sender,agents,roster,text,en,current,reply)
+    if (roles) return roles
+  }
   if (directed && candidates.length === 1 && teammate) {
     const answer = letter(g,teammate,sender,addressed,en)
     if (answer) return reply(teammate,answer)
@@ -256,7 +262,9 @@ export async function hearChannel(g, sender, channel, text) {
     if (question) return discuss(question, directed ? text : undefined)
   }
   if (team && !mentioned && /^(?:bitte )?(?:heil[e]? mich|heilt mich|heal me|please heal me)(?: bitte| please)?$/.test(addressed)) {
-    const healer = candidates.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
+    const helpers = directed ? candidates : candidates.filter(r => teamRole(g,r.s.p) !== 'damage')
+      .sort((a,b) => Number(teamRole(g,b.s.p) === 'heal') - Number(teamRole(g,a.s.p) === 'heal'))
+    const healer = helpers.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
       !s.p.mount && s.p.weapon === 'magic' && s.p.book.includes('heal') && !(s.p.cooldowns?.heal > g.now) &&
       s.p.bag.herb && s.p.mp >= spellMana(spells.heal, activeEnchants(s.p)) && dist(s.p,sender.p) <= 10 && !concealed(g,sender.p))
     if (healer && sender.p.hp < maxima(sender.p).hp) {

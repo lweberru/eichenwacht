@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## KI-Teamrollen und Frosttroll · 1.3.72
+
+`server/roleChat.js` verarbeitet Absprachen im Teamkanal. Nur eine passende strukturierte Zusage aus dem Teammodell vergibt eine KI-Rolle. `server/teamRoles.js` prüft Rolle und Einsatzbereitschaft. Die Sitzung hält Team-ID und Rolle, die Figur speichert sie nicht. Ungebundene Figuren können einspringen. `server/agentTactics.js` richtet die hintere Reihe an der aktiven Front aus, mit etwa 5 m Abstand für Schaden und 7 m für Heilung. Verspotten, Feld- und Weltbossheilung berücksichtigen die Rollen. Tests in `tests/agentBoss.test.js` und `tests/agents.test.js`.
+
+Der neue Querformatfilm in `client/filme/frostspiel.mp4` zeigt einen vollständigen Kampf in einer isolierten Welt mit KI-Entscheidungen über `decide`, vorgewählten Figuren, Fähigkeiten und Startpositionen. Die Kamera blickt seitlich über die Gruppe. Musik und Geräusche aus dem Spiel sind nachvertont. Das Hochformat blieb unverändert. `client/filmCatalog.js` aktualisiert beide Seiten und die Medienadressen für Browser mit zwischengespeicherter Vorversion.
+
 ## Zielwahl der Monster · 1.3.71
 
 `server/pursuit.js` setzt bei Sichtkontakt und Treffern dieselbe Mindestdauer von 3/5/6 Sekunden ab Zielwechsel. Die bisherige Verfolgung über zehn Sekunden bleibt getrennt. Verspotten setzt die Frist auf das eigene Ende. Reichweite plus 1 m und höchstens 30 % Leben binden das Monster weiter, solange das Ziel gültig ist. Nach der Frist kann ein Angreifer in höchstens 2,5 m eine Verfolgung über mehr als 5,5 m abfangen. Alternativ braucht es mehrere direkte Treffer mit mehr als dem doppelten zeitlich gewichteten Schaden. `server/contributions.js` nutzt dafür die vorhandenen Kampfbeiträge, fasst Salven unter 400 ms zusammen und verwirft den Druck nach fünf Sekunden Pause. Die Gewichtung der Beute bleibt gleich. Tests in `tests/raids.test.js`, `tests/pursuit.test.js`, `tests/worldboss.test.js` und `tests/activities.test.js`.

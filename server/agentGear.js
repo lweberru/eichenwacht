@@ -1,7 +1,8 @@
+import { teamRole } from './teamRoles.js'
 import { arts, availableSupply } from '../client/martial.js'
 import { weapons, rank } from '../client/progression.js'
 import { gear, usable, worn, matching, setCount } from '../client/gear.js'
-import { attackCost, thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
+import { attackCost, techniqueRange, thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
 import { recipes, spells } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 
@@ -26,6 +27,9 @@ export function outfit(g, s, a) {
 }
 export function chooseWeapon(g, s, a, intent, distance) {
   const { p } = s
+  const role = teamRole(g,p)
+  if ((role === 'tank' && weapons[p.weapon].group === 'melee') ||
+      (role === 'heal' && p.weapon === 'magic')) return true
   let choice = p.weapon,
     high = -Infinity
   for (const [mode, w] of Object.entries(weapons)) {
@@ -54,7 +58,7 @@ export function chooseWeapon(g, s, a, intent, distance) {
   if (choice !== p.weapon) g.handle(s, { op: 'weapon', item: choice })
   return true
 }
-export function maneuver(p, now) {
+export function maneuver(p, now, distance = 0) {
   const mode = p.weapon
   if (
     (weapons[mode].group === 'ranged' && !p.bag.arrow) ||
@@ -64,6 +68,7 @@ export function maneuver(p, now) {
     return
   return [2, 1, 0].find(
     (i) =>
+      distance <= techniqueRange(mode, techniques[mode][i]) &&
       rank(p, mode) >= thresholds[i] &&
       !(p.cooldowns?.['maneuver' + i] > now) &&
       (mode === 'magic' ? p.mp : p.sp) >= attackCost(p,mode,techniques[mode][i]),

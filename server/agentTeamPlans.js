@@ -1,3 +1,4 @@
+import { teamRole } from './teamRoles.js'
 import { clearShot } from '../client/cover.js'
 import { relationship } from './agentBonds.js'
 import { english } from '../client/english.js'
@@ -129,6 +130,7 @@ function participant(g, caller, r, type, en, address) {
   const situation = {
     name:p.name, geschichte:a.story, persönlichkeit:a.traits, rolle:a.profile, haltung:a.ethic,
     beziehung:relationship(a,caller.p.id,g.now)?.status, aufgabe:r.intent, waffe:p.weapon, ich:stats(p), mitspieler:stats(caller.p), zusammenEinsatzbereit:together,
+    kampfrollen:g.teams.members(p).map(q=>({name:q.name,rolle:teamRole(g,q)})).filter(q=>q.rolle),
     absprache:r.mission?.kind, bergung:!!a.retrieval, weltbossNahe:!!danger,
     welle:e?.wave, wellen:e?.waves, sekundenBisWelle:e?.arrival ? Math.ceil((e.arrival-g.now)/1000) : undefined,
     sichtbareZiele:[...new Set(nearby.map(m => species[m.type].name))].slice(0,6),
@@ -141,7 +143,9 @@ function participant(g, caller, r, type, en, address) {
 
 export async function askCompanion(model, situation) {
   try {
-    const choices = situation.erlaubt.includes('join')
+    const choices = situation.rollenfrage
+      ? 'Rollenabsprache im Team. Entscheide selbst, ob du eine passende Rolle übernehmen willst. Berücksichtige bereits vergebene Aufgaben und deine Stärken. Nur eine der erlaubten Aktionen wählen. tank hält Gegner und schützt die Gruppe, heal priorisiert Heilung, damage verursacht Schaden. Zusage mit {"action":"heal","say":"…"} oder entsprechender anderer Aktion. Bei Ablehnung {"action":"none","say":"…"}. Sprich nur für dich.'
+      : situation.erlaubt.includes('join')
       ? 'Öffentlicher Regionsruf. Entscheide eigenständig. Bei Zusage {"action":"join","say":"…"}, bei Absage {"action":"none","say":"…"}, bei Schweigen {"action":"silent"}. Nenne möglichst das Ziel. Keine privaten Informationen.'
       : situation.erlaubt.includes('hunt')
       ? 'Für eine Zusage zur angebotenen Jagd wähle {"action":"hunt","say":"…"}, bei Ablehnung {"action":"none","say":"…"}, bei Enthaltung {"action":"silent"}.'

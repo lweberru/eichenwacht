@@ -1,3 +1,4 @@
+import { teamRole, canHeal } from './teamRoles.js'
 import { clearShot } from '../client/cover.js'
 import { availableSupply } from '../client/martial.js'
 import { herbs } from '../client/arcana.js'
@@ -7,7 +8,7 @@ import { bossConcern, sameDefeat } from './agentHunts.js'
 import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
-import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
+import { fieldSupport, fallBack, partyThreat, takePosition } from './agentTactics.js'
 import { regroup, tavernBreak, followToInn } from './agentDaily.js'
 import { quarry, outlaw, protectFriend } from './agentOutlaws.js'
 import { motivation } from './personality.js'
@@ -290,10 +291,16 @@ export function decide(controller, r, a) {
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
     if (skirt(g, r, m, range)) return
     if (g.martial && martialAttack(g, r, m, party)) return
+    if (g.martial && takePosition(g, r, party, m, foes)) return
     if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, range)))
       return
+    const healing = teamRole(g,p) === 'heal' && r.escorted && p.weapon === 'magic' && p.bag.herb > 0
+    if (healing && !canHeal(p,3)) {
+      r.task = 'Kampf · Hält Mana für Heilung bereit'
+      return
+    }
     if (
-      p.weapon === 'magic' &&
+      !healing && p.weapon === 'magic' &&
       p.mp > 25 &&
       p.book.includes('fire') &&
       availableSupply(p, 'emberSalt') &&
@@ -302,7 +309,7 @@ export function decide(controller, r, a) {
       Math.random() < 0.32
     )
       send('cast', { spell: 'fire', id: m.id })
-    else act(1, m, Math.random() < 0.28 ? maneuver(p, now) : undefined)
+    else act(1, m, !healing && Math.random() < 0.28 ? maneuver(p, now, d) : undefined)
     // Use recovery time to make space. Never step blindly into a field or through a wall.
     if (s.next > now && !r.hazards?.length && d < 6 && d > 0 && range > 7 && !p.mount && !p.boat &&
         !p.room && !(r.stepAt > now)) combatStep(g, r, m)
@@ -394,7 +401,7 @@ export function decide(controller, r, a) {
     }
     if (
       dist(p, leader) <= 6 && sight(p, leader) &&
-      leader.hp < maxima(leader).hp * r.style.heal &&
+      teamRole(g,p) !== 'damage' && leader.hp < maxima(leader).hp * r.style.heal &&
       p.mp > 20 &&
       p.book.includes('heal') &&
       !(p.cooldowns?.heal > now) &&

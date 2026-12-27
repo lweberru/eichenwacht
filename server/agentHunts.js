@@ -1,3 +1,4 @@
+import { teamRole } from './teamRoles.js'
 import { maxima, rank, weapons } from '../client/progression.js'
 import { dist, spells } from '../client/world.js'
 import { bosses } from '../client/finds.js'
@@ -55,8 +56,8 @@ export function bossConcern(g, p, party) {
       together.some(q => g.teams.contributions.fights.get(m)?.has(q.id))) return
   const ready = together.filter(huntReady)
   if (ready.length < 4 || !ready.includes(p)) return 'Zu wenig Kampferfahrung oder Vorräte'
-  if (!ready.some(q => weapons[q.weapon].group === 'melee')) return 'Keine Front für den Weltboss'
-  if (!ready.some(q => q.weapon === 'magic' && q.book.includes('heal') &&
+  if (!ready.some(q => teamRole(g,q) !== 'damage' && weapons[q.weapon].group === 'melee')) return 'Keine Front für den Weltboss'
+  if (!ready.some(q => teamRole(g,q) !== 'damage' && q.weapon === 'magic' && q.book.includes('heal') &&
       q.bag.herb >= 3 && q.mp >= 3 * spellMana(spells.heal, activeEnchants(q))))
     return 'Keine einsatzbereite Heilung'
   const learned = ready.some(q => g.agents.active.get(q.id)?.profile.bossLosses?.[m.type])
