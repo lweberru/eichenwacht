@@ -1,10 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · in Prüfung
+## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · live
 
 - [x] [Zehn drehbare Entwürfe](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain) in vier Sprachen. Je Ort ein Leitgebäude mit eigenem Umriss und bewegtem Detail. Tageszeit und Größenvergleich sind verfügbar.
 - [x] [Zweite Ausbauphase](docs/ORTSCHAFTEN.md) mit Abnahmeliste. Die Entwürfe werden nur für die Galerie geladen. Spielwelt und Spielstände bleiben unverändert.
-- [ ] Abschlusstests und Live-Prüfung.
+- [x] Alle 1.574 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
 - [ ] Nach Sichtfreigabe je Ort die Wohnhäuser und Betriebe für reale Grundstücke ableiten und prüfen.
 
 ## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · live

@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · in Prüfung
+## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · live
 
 [Zweite Ausbauphase](ORTSCHAFTEN.md). client/architectureCatalogue.js ordnet die zehn Vorschauen mit stabilen Links und vier Sprachvarianten den Orten zu. client/ortschaften.js lädt client/architectureStyles.js und client/architectureKit.js nur bei Auswahl eines Entwurfs. Die Maße gelten für freistehende Beispiele. Die Ortspläne und die Modelle der Spielwelt bleiben auf dem vorherigen Stand.
 
@@ -481,6 +481,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.85** aus [3e1f760](https://github.com/lweberru/eichenwacht/commit/3e1f760acbfeb92858a91c4f509b486cffb46609) mit Build f4a361702782… live. Alle 1.574 Tests bestanden. Alle zehn Entwürfe wurden in der lokalen Galerie geprüft, vier davon zusätzlich bei Nacht. Größenvergleich und Wechsel zu bisherigen Modellen funktionieren. Öffentlicher Direktlink, Blättern und Vergleich wurden zusätzlich im Browser mit simulierter Touch-Eingabe geprüft. Eine Messung auf dem iPad steht aus. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
+
+## Vorherige Veröffentlichung 1.3.84
 
 Am **27. Dezember 2026** ging **1.3.84** aus [a395cf0](https://github.com/lweberru/eichenwacht/commit/a395cf0a8d55fbac206dfe7146709f08ce3d96f0) mit Build 7fd8b1754acf… live. Alle 1.572 Tests bestanden. Die Darstellung am Nordtor, die Ortskarte, die Wege und die Sammelstellen wurden lokal geprüft. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Keine erkundete Kartenfläche ging verloren. Spielerhäuser und alle 684 Monsterstartpunkte blieben unverändert. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
 
