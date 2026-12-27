@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · in Prüfung
+## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · live
 
 [H05 und H09](ORTSCHAFTEN.md) mit Bestandsvergleich gegen 1.3.80 und Messwerten für Kamera und Ortsdetails. tests/townAudit.test.js prüft zusätzlich die 29 Gartenwege und alle Ressourcen der offenen Welt. client/streetBatches.js trennt die Auswahl für Kamera und Schatten. client/townMap.js liefert gemeinsame Grundrisse für tools/chart.mjs und die 3D-Karte. Bei Kartenänderungen auch client/art/karte.webp und bei Änderungen an Übungsbahnen oder Toren das generierte HANDBUCH.md aktualisieren.
 
@@ -475,6 +475,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.84** aus [a395cf0](https://github.com/lweberru/eichenwacht/commit/a395cf0a8d55fbac206dfe7146709f08ce3d96f0) mit Build 7fd8b1754acf… live. Alle 1.572 Tests bestanden. Die Darstellung am Nordtor, die Ortskarte, die Wege und die Sammelstellen wurden lokal geprüft. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Keine erkundete Kartenfläche ging verloren. Spielerhäuser und alle 684 Monsterstartpunkte blieben unverändert. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
+
+## Vorherige Veröffentlichung 1.3.83
 
 Am **27. Dezember 2026** ging **1.3.83** aus [732f3b5](https://github.com/lweberru/eichenwacht/commit/732f3b5a9ac282a48d27bb3bfe5fcf5222d4f83d) mit Build ba25f784182e… live. Alle 1.567 Tests bestanden. Die neue Galerie, das Speichern der Wetterregeln, der Weg am nordöstlichen Fußtor und der Weltstart wurden lokal geprüft. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
 

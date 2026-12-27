@@ -1,11 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · in Prüfung
+## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · live
 
 - [x] [Ortskonzept H05 und H09](docs/ORTSCHAFTEN.md). 249 Bauplätze, 29 Gartentore und die Sammelstellen der offenen Welt geprüft. Bestände und Kennungen seit 1.3.80 erhalten.
 - [x] Mauern und Gartendetails nur im Sichtbereich von Kamera oder Licht zeichnen. Sichtbare Steine und Pflanzen behalten ihre Geometrie.
 - [x] Karte mit Hausgrundrissen, Stadtmauern, Gartenzäunen, Kai und Übungsbahnen. Das [Handbuch](HANDBUCH.md#stadttore-in-lichtfurt) zeigt die Tore und den Weg zu den Lehrkräften.
-- [ ] Abschlusstests und Live-Prüfung.
+- [x] Alle 1.572 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
 - [ ] H05 Bildzeiten und Aussetzer auf dem iPad bei hoher Grafikstufe mit Versionsangabe nachtragen.
 
 ## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · live
