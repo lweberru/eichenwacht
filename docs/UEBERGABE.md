@@ -378,6 +378,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.67** aus [ba49783](https://github.com/lweberru/eichenwacht/commit/ba49783ae97bfb508ca91a3e689cc8c30ad96384) mit Build `f7618fb8f55e…` live. 1.498 Tests bestanden. HTTPS, WebSocket, neue Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten erhalten. Im Vergleich änderten sich ausschließlich die Inventare zweier KI-Figuren. Tests mit simulierter Touchsteuerung in Chromium bestanden. Sonnenhof als Testort für die Schusslinie von X −90, Z 152 auf X −90, Z 164 (Scheune) oder X −82, Z 164 (frei).
+
+## Vorherige Veröffentlichung 1.3.66
+
 Am **27. Dezember 2026** ging **1.3.66** aus [980810e](https://github.com/lweberru/eichenwacht/commit/980810e9bf9e3949e9dd4dd92219b90d35d95a4a) mit Build `20b8ec3d8c97…` live. 1.489 Tests bestanden. HTTPS, WebSocket, neue Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten erhalten. Bei den KI-Figuren änderten sich Inventare, Fertigkeiten und ein Auftrag. Chromium mit simulierter Touchsteuerung und beide Figurenmodelle geprüft. Im Vergleich auf Rang 100 gewann der Nahkämpfer 15 von 20 Testduellen gegen den Bogenschützen. Eine Probe auf einem echten iPad steht aus.
 
 ## Vorherige Veröffentlichung 1.3.65

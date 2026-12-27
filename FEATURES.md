@@ -2,8 +2,9 @@
 
 **Version 1.3.67 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Deckung im Kampf · 1.3.67
+## Deckung im Kampf · 1.3.67 live
 
+- [x] 1.498 Tests bestanden. Spielverbindung, Anleitung in beiden Sprachen und beide Sicherungen geprüft.
 - [x] Massive Gebäude einschließlich Spielerhäusern, gedrehte Mauern, Torpfeiler, Baumstämme und hohe Erzfelsen schützen in beiden Richtungen. Freie Durchfahrten, Kronen und andere Figuren bleiben durchlässig. Abbau und Nachwachsen ändern die Deckung.
 - [x] Zielring, automatische und manuelle Angriffe, Flugzeit und Flächenschaden berücksichtigen Deckung. Die große Weltboss-Schockwelle bleibt eine Gefahr für die ganze Gruppe. KI-Figuren suchen einen Weg um das Hindernis.
 - [ ] Im freien Spiel die Deckung an Gebäudeecken und Felsen aus verschiedenen Kamerawinkeln beurteilen.
