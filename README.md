@@ -607,11 +607,11 @@ In Lichtfurt gehen drei, in Frostwacht, Dornhafen, Goldhain und Falkenfels je zw
 
 ### Ortsruf und regionale Aufträge
 
-Öffne nach dem Startpfad im Freien **J → Ortsruf → Ortsauftrag**. Wähle eine Stufe und eine Aufgabe. Sprich zum Annehmen und Abgeben mit der angegebenen Person in höchstens 2,6 m Entfernung. In ihrer Nähe kannst du sie auch über ihren Namen im Ortsangebot ansprechen. Die Schnellansicht führt dich von Ziel zu Ziel und zur Übergabe zurück. In Lichtfurt etwa vertraut dir Mira die Geschichte der Westmühle an. **Alle Orte** zeigt den Fortschritt in jeder der zehn Ortschaften. Bereits vor dem Auftrag gesammelte Ware zählt erst nach neuer Beschaffung. Behalte genug für die Übergabe. Folge bei einer Reise den Markierungen und gib den Auftrag bei derselben Person ab. Du kannst einen solchen Auftrag und weitere Einwohneraufträge bis insgesamt fünf gleichzeitig annehmen.
+Öffne nach dem Startpfad „Wer braucht Hilfe?“ im Auftragsbuch. Sprich mit der Person am goldenen Ausrufezeichen. „Etwas anderes?“ wechselt das Angebot. Bis zu fünf Aufträge sind gleichzeitig möglich, einer pro Person. Funde, Gefangene und Reisende siehst du erst nach der Annahme. Dein aktuelles Team kann mithelfen. Tippe auf das Ziel oder drücke E in seiner Nähe. Im Suchgebiet musst du dich selbst umsehen. Bring Reisende zu Fuß zurück und hilf ihnen bei Bedarf wieder auf. Bei einem grünen Haken übergibst du den Auftrag persönlich und erhältst Gold, Übung und Ortsruf. Ab 300 Ruf gibt es fünf Prozent Einkaufsrabatt, ab 750 die Ortsgeschichte und ab 1500 heroische Aufgaben bei ausreichender Erfahrung.
 
 Mit 100 Ruf kommen Erkundungen hinzu. Ab 300 sparst du beim Einkauf bei örtlichen Händlern 5 % auf den Gesamtpreis, abgerundet auf ganze Goldstücke. Beim Handel zwischen Spielern ändern sich die Preise nicht. Ab 750 Ruf kannst du mit der passenden Fertigkeit auf 75 Meisteraufträge übernehmen. Ab 1500 und Fertigkeit 90 gibt es heroische Aufträge. Der Ruf gilt je Figur und Ort, unabhängig vom Karma. [Stufen und Belohnungen](docs/NEBENQUESTS.md).
 
-Ab 750 Ruf zeigt **J → Ortsruf → Ortsgeschichte** die Geschichte des Ortes. Wähle im Gespräch einmalig zwischen Versorgung und Jagd. Besuche die beiden markierten Stationen und kehre zur selben Person zurück. Ein Abbruch lässt beide Wege offen. Dein Andenken erscheint im Buch, bei 1500 Ruf auch ein Ehrensiegel. Bei Handwerksaufträgen kannst du für schnelle Abgabe mehr Gold erhalten, bei Erkundungen für das Erreichen aller Ziele im Verborgenen. Der Bonus reicht bis zur Goldobergrenze der Stufe. Die Eilfrist läuft auch bei Abmeldung weiter. Du kannst den Auftrag danach regulär abgeben.
+Ab 750 Ruf findest du die Ortsgeschichte bei der zuständigen Person. Wähle im Gespräch einmalig zwischen Versorgung und Jagd. Besuche die beiden markierten Stationen und kehre zur selben Person zurück. Ein Abbruch lässt beide Wege offen. Dein Andenken erscheint im Buch, bei 1500 Ruf auch ein Ehrensiegel. Bei Handwerksaufträgen kannst du für schnelle Abgabe mehr Gold erhalten, bei Erkundungen für das Erreichen aller Ziele im Verborgenen. Der Bonus reicht bis zur Goldobergrenze der Stufe. Die Eilfrist läuft auch bei Abmeldung weiter. Du kannst den Auftrag danach regulär abgeben.
 
 ### Auftragsreihen
 
@@ -630,7 +630,7 @@ In erkundeten Gebieten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dun
 
 ### Wie die Figuren Aufträge auswählen
 
-Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, Sprechweise und Motivation, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
+In den Reihen triffst du auf dieselben Auftraggeber wie in den persönlichen Abenteuern. Ein abgeschlossener Auftrag für die gewünschte Person zählt auch für die passende Etappe. Die KI erhält dafür eine Auswahl zulässiger Aufgaben, den örtlichen Ruf und die letzten Aufgabentypen. Der Server prüft Ziele und Belohnungen. Ohne Sprachmodell erscheint das Angebot direkt aus den Spieldaten.
 
 **KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
@@ -1176,7 +1176,7 @@ Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **
 
 **Aufträge auf der Karte.** Dein türkisfarbener Pfeil mit Leuchtring hebt sich auf der [Auftragskarte](docs/Auftragskarte.jpg) ab. Die Hauptgeschichte ist goldfarben, die mintfarbene Raute steht für Auftragsreihen, das violette Ausrufezeichen für Einzelaufträge. Ein rotes Kreuz mit Umkreis zeigt Jagdgebiete, ein grüner Haken die Rückgabe. Markierungen können auch über unerkundetem Gelände liegen.
 
-Bei wiederholbaren Einzelaufträgen kannst du zusätzlich zur Lieferung eine Jagd erhalten. Erlege ein bis drei Monster der genannten Art im markierten Gebiet von 45 m Radius. Bleibt im Team höchstens 18 m voneinander entfernt und in Sicht. Kehre zur Abgabe zur auftraggebenden Person zurück. Die Aufgaben sind wiederholbar und haben keinen mitternächtlichen Wechsel.
+Bei Jagdaufträgen zeigt die Karte das Revier. Greife die angegebene Art im markierten Gebiet an. Die Jagd erfordert keine zusätzliche Warenlieferung. In einer Ortsgeschichte kann die vereinbarte Versorgung weiterhin Teil des Auftrags sein.
 
 **Kartografie.** Lange unbesuchte Gebiete werden mit der Zeit dunkler. Das beginnt auf Rang 0 nach 14 echten Tagen, auf Rang 100 nach 56 Tagen. Die Schattierung steigt allmählich bis maximal 65 %. Bei einem erneuten Besuch wird der Bereich wieder hell. Erkundete Flächen bleiben gespeichert.
 

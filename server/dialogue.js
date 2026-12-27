@@ -1,4 +1,6 @@
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
+import { jobFor } from '../client/adventures.js'
+import { objectiveText } from '../client/encounters.js'
 import { contact, localChoices } from '../client/reputation.js'
 import { councilOrder } from '../client/council.js'
 import { perform } from './performance.js'
@@ -33,8 +35,8 @@ function prompt(game, n, p, turns, text, lang) {
   const order = n.venue && councilOrder(p, n)
   const state = {
     BeiMirImOrt: !guided && n.items ? {
-      Angebot: [...new Set(localChoices(p,n.city).filter(o => o.eligible && contact({region:n.city,role:o.role})?.id === n.id).map(o=>o.role))],
-      Auftrag: localJob && { Ware:names[localJob.item], Menge:localJob.count, Ziel:localJob.visited ? undefined : localJob.site?.title, Jagd:localJob.hunt?.name, Abgabebereit:readyForReward(localJob,p.bag) },
+      Angebot: game.adventures ? game.online.get(p.id)?.offers?.get(n.id)?.speech : [...new Set(localChoices(p,n.city).filter(o => o.eligible && contact({region:n.city,role:o.role})?.id === n.id).map(o=>o.role))],
+      Auftrag: localJob?.scene ? { Titel:localJob.title, Aufgabe:objectiveText(localJob.scene,'de',game.now) } : localJob && { Ware:names[localJob.item], Menge:localJob.count, Ziel:localJob.visited ? undefined : localJob.site?.title, Jagd:localJob.hunt?.name, Abgabebereit:readyForReward(localJob,p.bag) },
       Hinweis:'Annahme und Abgabe von Ortsaufträgen nur direkt bei mir im Auftragsfenster. Keine Belohnung im Gespräch vergeben.'
     } : undefined,
     Ortsruf: !guided && n.city ? { Ort:n.city, Punkte:p.localFame?.[n.city]||0, HeldAb:1500, Ortsgeschichte:p.townStories?.[n.city] } : undefined,
@@ -204,9 +206,12 @@ function availableVoiceActions(game, s, n) {
   const actions = {}
   if (n.market) actions.open_market = { summary: 'Marktstand öffnen' }
   if (game.guiding(p)) return actions
-  const active = p.quests?.find((q) => q.npc === n.id)
+  const active = jobFor(p,n.id)
   const offer = !active && s.offers?.get(n.id)
-  if (offer) {
+  if(offer?.adventure) {
+    actions.accept_order={id:offer.id,summary:offer.speech}
+    actions.other_order={id:offer.id,summary:'Einen anderen Auftrag vorschlagen'}
+  } else if (offer) {
     actions.accept_order = {
       id: offer.id,
       summary:
@@ -255,6 +260,7 @@ function availableVoiceActions(game, s, n) {
 function fallbackIntent(text, actions) {
   if (FAREWELL_RE.test(text)) return 'goodbye'
   if (actions.turn_in_order && TURNIN_RE.test(text)) return 'turn_in_order'
+  if(actions.other_order && /ander(e|s)|something else|another|autre|otr[oa]/i.test(text)) return 'other_order'
   if (actions.accept_order && ACCEPT_RE.test(text)) return 'accept_order'
   if (actions.advance_journey && (ACCEPT_RE.test(text) || TURNIN_RE.test(text))) return 'advance_journey'
   if (actions.cancel_order && CANCEL_RE.test(text)) return 'cancel_order'
@@ -351,6 +357,10 @@ export class Dialogue {
   executeVoiceAction(s, n, action, actions, pay) {
     const { game } = this
     if (action !== 'open_market' && game.guiding(s.p)) return false
+    if(action==='other_order' && actions.other_order) {
+      game.quests.handle(s,{npc:n.id,action:'another',id:actions.other_order.id},pay)
+      return true
+    }
     if (action === 'accept_order' && actions.accept_order) {
       game.quests.handle(s, { npc: n.id, action: 'accept', id: actions.accept_order.id }, pay)
       return true
@@ -398,7 +408,7 @@ export class Dialogue {
     if (!game.guiding(p) && !n.market && !n.court && !n.venue) game.quests.offer(s, speaker)
     const remainder = stripName(msg, n)
     if (!remainder || PURE_GREET_RE.test(remainder)) {
-      const q = !game.guiding(p) && p.quests?.find((o) => o.npc === n.id)
+      const q = !game.guiding(p) && jobFor(p,n.id)
       const offer = !game.guiding(p) && !q && s.offers?.get(n.id)
       const words =
         q && readyForReward(q, p.bag)
@@ -440,7 +450,7 @@ export class Dialogue {
       if (action === 'goodbye') return this.closeVoiceTalk(s, true)
       const did = this.executeVoiceAction(s, n, action, actions, pay)
       const reply = did
-        ? action === 'accept_order'
+        ? action === 'other_order' ? s.offers?.get(n.id)?.speech : action === 'accept_order'
           ? 'Abgemacht! Ich habe dir den Auftrag eingetragen.'
           : action === 'turn_in_order'
             ? lore[n.id].thanks || 'Vielen Dank! Hier ist deine Belohnung.'
@@ -554,7 +564,7 @@ export class Dialogue {
     if (visit.next > now || visit.again.get(id) > now) return
     visit.next = now + 8000
     visit.again.set(id, now + 90000)
-    const q = !this.game.guiding(p) && p.quests?.find((q) => q.npc === id)
+    const q = !this.game.guiding(p) && jobFor(p,id)
     const known =
       p.lastOrder?.[id] ||
       this.game.db.dialogues?.[p.id]?.[id]?.length ||

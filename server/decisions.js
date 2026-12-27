@@ -1,3 +1,4 @@
+import { hasOffer } from '../client/adventures.js'
 import { homeRegion, localChoices, contact } from '../client/reputation.js'
 import { teamRole, canHeal } from './teamRoles.js'
 import { clearShot } from '../client/cover.js'
@@ -693,7 +694,7 @@ export function decide(controller, r, a) {
   }
   if (intent === 'quest') {
     const city = homeRegion(p)
-    if(!quest && city && r.turn%3===0){
+    if(!g.adventures && !quest && city && r.turn%3===0){
       const choice = preferredOrder(a,p,city,now)
       if(choice){
         const giver = contact({region:city,role:choice.role},g.quests.people)
@@ -704,7 +705,7 @@ export function decide(controller, r, a) {
         }
       }
     }
-    const n = (quest?.region && contact(quest,g.quests.people)) || distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))
+    const n = (quest?.region && contact(quest,g.quests.people)) || distance(p, g.quests.people, (o) => unblocked(o) && (quest ? quest.npc === o.id : !g.adventures || hasOffer(p,patrons.find(n=>n.id===o.id),now)))
     if (!n) return finish()
     if (!quest || readyForReward(quest, p.bag)) {
       r.task = (quest ? 'Liefert bei ' : 'Besucht ') + n.name
@@ -723,7 +724,25 @@ export function decide(controller, r, a) {
       if (quest) finish()
       return
     }
-    if (quest.done < quest.count || !(p.bag[quest.item] >= quest.count))
+    if(quest.scene) {
+      const e=quest.scene
+      const i=e.kind==='trap'?e.points.findIndex(o=>!o.disabled):e.code?.[e.step]??e.step
+      const point=e.points[i]
+      r.task=quest.title
+      if(e.kind==='watch') {
+        if(dist(p,point)<4) return approach(g,r,{x:point.x+6,z:point.z},1)
+        return approach(g,r,point,9)
+      }
+      if(e.kind==='ward') return approach(g,r,point,3)
+      if(e.kind==='escort' && e.started && !e.down) {
+        if(dist(p,point)>12) return approach(g,r,point,5)
+        if(dist(p,point)>7) return halt(g,r)
+        return approach(g,r,e.home,1.8)
+      }
+      if(approach(g,r,point,1.8)) act(0,{id:'scene/'+quest.id+'/'+i})
+      return
+    }
+    if (quest.count && (quest.done < quest.count || !(p.bag[quest.item] >= quest.count)))
       return recipes[quest.item] ? make(quest.item) : work(quest.item)
     if (quest.hunt && quest.hunt.kills < quest.hunt.count) return hunt(quest.hunt)
     if (quest.visit && !quest.visited) {

@@ -32,8 +32,8 @@ export const contactRange = 2.6
 export function contact(q, people) {
   if (!q?.region) return
   const id = q.giver || assignments[q.region]?.[q.role]
-  const person = patrons.find(n => n.city === q.region && (!id || id === n.id))
-  return people?.find(n => n.id === person?.id) || person
+  const person = patrons.find((n) => n.city === q.region && (!id || id === n.id))
+  return people?.find((n) => n.id === person?.id) || person
 }
 export const activeLimit = 5
 export const day = (now) => Math.floor(now / 86400000)
@@ -128,7 +128,7 @@ export function storyRoute(city) {
 
 // Find a new leg only on acceptance or after reaching the previous stop.
 // Only fixed, outdoor locations can be assigned.
-export function itinerary(city, steps, seed, tier) {
+export function itinerary(city, steps, seed, tier, recent = []) {
   if (!steps) return []
   const origin = regions.find((o) => o.name === city)
   // Short contracts use real local sights and junctions too. Choose nearby
@@ -137,10 +137,15 @@ export function itinerary(city, steps, seed, tier) {
   const candidates = (short ? [...landmarks, ...sights, ...signs] : landmarks)
     .filter((o) => !depthAt(o) && dist(origin, o) > 12)
     .sort((a, b) => dist(origin, a) - dist(origin, b))
-    .slice(0, short ? steps : Math.max(4, steps + 2))
+  const radius = short
+    ? Math.max(95, candidates[steps - 1] ? dist(origin, candidates[steps - 1]) + 5 : 0)
+    : Infinity
+  const near = candidates.filter((o) => dist(o, origin) <= radius)
+  const fresh = near.filter((o) => !recent.includes(o.title))
+  const pool = (fresh.length >= steps ? fresh : near).slice(0, Math.max(6, steps + 2))
   const route = []
-  for (let i = 0; i < steps && candidates.length; i++) {
-    const { title, x, z } = candidates.splice((seed + i) % candidates.length, 1)[0]
+  for (let i = 0; i < steps && pool.length; i++) {
+    const { title, x, z } = pool.splice((seed + i) % pool.length, 1)[0]
     route.push({ title, x, z })
   }
   return route
@@ -155,5 +160,8 @@ export function commissionValue(q, tier = q.tier, now) {
   const miles = q.metres || 0
   const risk = q.hunt ? 0.32 + 0.055 * (q.danger || 1) : 0
   const share = Math.min(1, risk + miles / (350 + tier * 340))
-  return q.count * price[q.item] + Math.min(max, Math.round(min + (max - min) * share) + extraGold(q, tier, now))
+  return (
+    (q.count ? q.count * price[q.item] : 0) +
+    Math.min(max, Math.round(min + (max - min) * share) + extraGold(q, tier, now))
+  )
 }

@@ -1202,7 +1202,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         action !== 'cancel' ||
         confirm('Diesen Auftrag wirklich aufgeben? Der Fortschritt geht verloren.')
       )
-        send({ op, action, npc, id: item })
+        send({ op, action: action==='donate'?'turnIn':action, npc, id: item, ...(action==='donate' && {donate:true}) })
       return
     }
     if (op === 'learn') return send({ op, spell: item })
@@ -1549,7 +1549,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (!state.guided && !dialog)
         html =
           (trail ? '' : startJournal(p, null)) +
-          reputationPanel(state) +
+          reputationPanel(state,undefined,undefined,reading.line) +
           crownLink(p, stories ? undefined : reading.line) +
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
       html += journal(state, dialog, art, stories, reading.line, advanced)

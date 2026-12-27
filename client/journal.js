@@ -270,10 +270,9 @@ export function journal(s, dialog, art, stories, read, advanced) {
       (n.id === 'alrik'
         ? '<button class="meet" data-go="magic">Zauber lernen · Schriftrollen lesen</button>'
         : '') +
-      reputationPanel(s, n) +
+      reputationPanel(s,n,dialog.quest,read) +
       chain +
-      (chain ? '<h3>Einzelauftrag</h3>' : '') +
-      detail(n, q || dialog.quest, !!q) +
+      (q || !s.adventures ? detail(n,q||dialog.quest,!!q) : '') +
       '<button data-op="journal">Alle Aufträge</button>'
     )
   }

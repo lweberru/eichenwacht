@@ -171,6 +171,7 @@ export function strikepad(root, state, icon) {
 }
 
 const actionArt = {
+  encounter: 'quests',
   boat: 'water',
   npc: 'chat',
   player: 'team',

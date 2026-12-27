@@ -1,3 +1,4 @@
+import { objectiveText, objectivePoint, wordsFor } from './encounters.js'
 import { regionalTitle } from './regionalJournal.js'
 import { contact } from './reputation.js'
 import { dist, names, recipes } from './world.js'
@@ -155,6 +156,10 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
 
     if (ready) {
       detail = line(w.hand, npc?.name || t('Auftraggeber')) + (q.region ? ' · ' + q.region : '')
+    } else if (q.scene) {
+      point = objectivePoint(q.scene,p)
+      targetLabel = wordsFor(q.scene.kind)
+      detail = objectiveText(q.scene,language(),state.now)
     } else if (q.hunt && q.hunt.kills < q.hunt.count) {
       point = q.hunt
       targetLabel = q.hunt.name
@@ -184,6 +189,10 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     })
   }
 
+  for(const point of state.sharedEncounters||[]) {
+    all.push({key:'help:'+point.name+':'+point.kind,kind:'order',title:wordsFor(point.kind),ready:false,
+      detail:point.name+' · '+point.detail,nav:navLine(p,point,point.name),distance:Math.round(dist(p,point))})
+  }
   for (const { mayor, task, index, point, stop, ready } of localOrders(p)) {
     const inside = p.room && p.room.venue === mayor.hall.id
     const supply = !stop && !ready ? goodsStep(state, task.item, p.bag[task.item] || 0, task.count) : null

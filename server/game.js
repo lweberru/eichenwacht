@@ -111,6 +111,9 @@ import { burning, visibility, darkness, darknessCombat, chartFor, indexAt, seen 
 import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
+import { hasOffer } from '../client/adventures.js'
+import { patrons as questPatrons } from '../client/quests.js'
+import { interactEncounter, encounterView, advanceEncounter } from './questEncounters.js'
 import { Quests } from './quests.js'
 import { upgradeLandscape, settle } from './terrain-upgrade.js'
 import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
@@ -193,9 +196,10 @@ export class Game {
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     // Local course switches are never part of editable or persisted world settings.
-    const { martial, trialKit, runecraft, ...worldRules } = rules
+    const { martial, trialKit, runecraft, adventures, ...worldRules } = rules
     this.runecraft = martial === true && runecraft === true
     this.martial = martial === true
+    this.adventures = adventures === true
     if (this.martial) {
       this.war = new WarriorEffects(this)
       this.hunterFields = new HunterFields(this)
@@ -1732,6 +1736,7 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      if (typeof m.id==='string' && m.id.startsWith('scene/')) return interactEncounter(this,p,m.id)
       if (this.martial && !this.arena && !p.room && !p.instance) {
         if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
           face(markTrader)
@@ -2415,6 +2420,7 @@ export class Game {
     this.hazards.tick()
     this.fields.tick()
     this.quests.tick(dt)
+    for (const {p,match} of this.online.values()) if (!match && p.quests?.length) advanceEncounter(this,p,dt)
     const homes = this.db.homes
     if (this.tickCount % 20 === 0) {
       this.teams.returnDue()
@@ -2944,7 +2950,10 @@ export class Game {
     const guided = this.guiding(p)
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
-      .map(({ phase, ...n }) => n)
+      .map(({ phase, ...n }) => {
+        if(this.adventures && !guided && !n.court) n.offer=hasOffer(p,questPatrons.find(o=>o.id===n.id),this.now)
+        return n
+      })
     if (this.martial && !this.arena && !p.room && !p.instance) {
       if (this.runecraft) for (const station of runeStations) if (near(station)) {
         const lastHit = s.runeHit?.id === station.id && this.now - s.runeHit.at < 1000 ? s.runeHit.at : undefined
@@ -3110,6 +3119,8 @@ export class Game {
       me: bench || p.voyage || p.cupResult || freeCombat(this, p)
         ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
+      adventures: this.adventures || undefined,
+      sharedEncounters: encounterView(this,p,entities,near),
       entities,
       spent: this.instances.visibleSpent(p, this.now),
       timber: this.timber,

@@ -94,6 +94,7 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
         'house',
         'exit',
         'farm',
+        'encounter',
         'npc',
         'stall',
         'loot',
@@ -156,8 +157,8 @@ export function taskHint(item) {
   return supplies[item][1] + (recipe ? ' Zutaten mitbringen – ' + describe(recipe.cost) + '.' : '')
 }
 export const readyForReward = (q, bag) =>
-  q.done >= q.count &&
-  (bag[q.item] || 0) >= q.count &&
+  q.scene ? !!q.scene.done : (!q.count || (q.done >= q.count &&
+  (bag[q.item] || 0) >= q.count)) &&
   (!q.visit || q.visited) &&
   (!q.hunt || q.hunt.kills >= q.hunt.count)
 export function direction(p, o, coordinates = true) {

@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · lokal geprüft
+
+Der Spielserver aktiviert adventures in server/main.js. Einzelangebote und Aufträge mit Ortsruf laufen gemeinsam über server/quests.js und server/regionalOrders.js. Frühere Einzelaufträge bleiben abgebbar. Aktuelle Zuständigkeit über giver oder ownerOf ermitteln, da q.npc für Ortsaufträge weiterhin local/Ort enthält. client/adventures.js stellt das Angebot zusammen. Die KI darf nur eine der erlaubten Kennungen vorschlagen. Bei einem abweichenden Wunsch landet der Vorschlag hinter „Etwas anderes?“.
+
+server/questEncounters.js prüft die aktuelle Teamzugehörigkeit, auch bei späterem Beitritt oder Austritt. Punkte und Reisende bleiben im Auftrag der Figur gespeichert. Das Team erhält nur die aktuell sichtbaren Inhalte. Keine globale Beute oder zusätzlichen öffentlichen Monster. [Nebenquests](NEBENQUESTS.md) enthält Q01 bis Q08, Spielregeln und Testwege. tests/encounters.test.js deckt die persönlichen Begegnungen ab. N04 braucht künftig längere echte Spielzeiten.
+
 ## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · live
 
 Siehe [Nebenquests](NEBENQUESTS.md). Die feste Zuweisung steht in client/reputation.js. Der interne Schlüssel local/Ort hält den Platz unabhängig vom Einzelauftrag derselben Figur. Neue Zusagen speichern giver. Bei älteren Aufgaben wird die Person aus Ort und Rolle ermittelt. Übergaben und Annahmen brauchen serverseitig die aktuelle Position der Person in 2,6 m Reichweite. KI geht ebenfalls zur Person.

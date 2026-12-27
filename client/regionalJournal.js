@@ -1,12 +1,15 @@
+import { adventuresFor, jobFor, preview, bonusRate, trainingFor } from './adventures.js'
+import { objectiveText, objectivePoint, wordsFor } from './encounters.js'
 import { localStories } from './localStories.js'
 import { language, t } from './i18n.js'
 import { dist, names, skills } from './world.js'
-import { direction, readyForReward } from './quests.js'
+import { patrons, direction, readyForReward } from './quests.js'
 import {
   activeLimit,
   regions,
   homeRegion,
-  contact, contactRange,
+  contact,
+  contactRange,
   standing,
   reputation,
   localChoices,
@@ -151,20 +154,25 @@ const stories = {
   },
 }
 export function regionalTitle(q) {
+  if (q.scene) return wordsFor(q.scene.kind) + ' · ' + q.region
   if (q.story) return localStories[q.region][language()][0] + ' · ' + q.region
   return labels[language()][q.role] + ' · ' + q.region
 }
-export function reputationPanel(state, speaker) {
+export function reputationPanel(state, speaker, offer, read, selected) {
   const { me: p, now } = state
   if (!p || state.guided) return ''
   const l = labels[language()],
     words = stories[language()]
   const city = homeRegion(p),
-    quest = p.quests?.find((q) => q.region)
-  if (speaker && (speaker.city !== city || (quest && contact(quest)?.id !== speaker.id))) return ''
+    quest = state.adventures
+      ? selected || (speaker ? jobFor(p, speaker.id) : null)
+      : p.quests?.find((q) => q.region)
+  if (quest && !quest.region) return ''
+  if (speaker && ((!quest && speaker.city !== city) || (quest && contact(quest)?.id !== speaker.id)))
+    return ''
   const owner = (role) => contact({ region: city, role })
-  const at = (n) => state.entities?.find(o => o.id === n.id) || n
-  const nearby = (n) => homeRegion(p) === n.city && dist(p,at(n)) <= contactRange
+  const at = (n) => state.entities?.find((o) => o.id === n.id) || n
+  const nearby = (n) => homeRegion(p) === n.city && dist(p, at(n)) <= contactRange
   const locate = (n) => {
     const label = esc(n.name) + ' · ' + esc(t(direction(p, at(n), false)))
     return nearby(n)
@@ -191,13 +199,17 @@ export function reputationPanel(state, speaker) {
       '" value="' +
       score +
       '"></progress>' +
-      (ending ? '<small>✦ ' + seal + ' · ' + title + ' · ' + words[ending] + '<br>' + result + '</small>' : '') +
+      (ending
+        ? '<small>✦ ' + seal + ' · ' + title + ' · ' + words[ending] + '<br>' + result + '</small>'
+        : '') +
       (score >= 1500 ? '<small>♛ ' + words.seal + ' · ' + name + '</small>' : '') +
       '</div>'
     )
   }
   const button = (action, key, text, disabled = false) =>
-    '<button data-op="quest" data-npc="' + (speaker?.id || '') + '" data-action="' +
+    '<button data-op="quest" data-npc="' +
+    (speaker?.id || '') +
+    '" data-action="' +
     action +
     '" data-item="' +
     esc(key) +
@@ -222,8 +234,43 @@ export function reputationPanel(state, speaker) {
       ' %</span>'
     )
   }
-  const top = city || quest?.region
-  let html = '<article class="order" translate="no"><div class="eyebrow">' + l.title + '</div>' + (top ? line(top) : '')
+  const top = quest?.region || city
+  if (state.adventures && !speaker && !selected) {
+    const active = (p.quests || [])
+      .filter((q) => q.region)
+      .map((q) => reputationPanel(state, null, null, read, q))
+      .join('')
+    const contacts = patrons
+      .filter((n) => adventuresFor(p, n, now).length)
+      .sort((a, b) => dist(p, a) - dist(p, b))
+    return (
+      active +
+      '<details class="ui-fold" data-fame="available"><summary>! ' +
+      wordsFor('available') +
+      ' · ' +
+      contacts.length +
+      '</summary>' +
+      contacts
+        .map((n) => '<div class="row"><strong>' + n.city + '</strong>' + locate(n) + '</div>')
+        .join('') +
+      '</details><details class="ui-fold" data-fame="towns"><summary>★ ' +
+      l.title +
+      '</summary><p>' +
+      l.tip +
+      '</p><small>' +
+      l.premiums +
+      ' ' +
+      Math.min(heroCount(p, now), 3) +
+      '/3</small>' +
+      regions.map((r) => line(r.name)).join('') +
+      '</details>'
+    )
+  }
+  let html =
+    '<article class="order" translate="no"><div class="eyebrow">' +
+    l.title +
+    '</div>' +
+    (top ? line(top) : '')
   if (quest) {
     const q = quest,
       h = q.hunt,
@@ -235,19 +282,33 @@ export function reputationPanel(state, speaker) {
       regionalTitle(q) +
       ' · ' +
       l.levels[q.tier] +
-      '</h3>' +
-      '<p>' +
-      esc(t(names[q.item])) +
-      ' · ' +
-      Math.min(q.done, p.bag?.[q.item] || 0) +
-      '/' +
-      q.count +
-      '</p>'
+      (wordsFor(q.challenge) ? ' · ' + wordsFor(q.challenge) : '') +
+      '</h3>'
+    if (q.ai && q.speech)
+      html += '<blockquote>' + esc(q.speech) + '</blockquote>' + (read?.(giver.id, q.speech, !!speaker) || '')
+    if (q.scene) {
+      const point = objectivePoint(q.scene, p)
+      html +=
+        '<p>' +
+        objectiveText(q.scene, language(), now) +
+        '</p>' +
+        (point ? '<small>' + esc(t(direction(p, point))) + '</small>' : '')
+    } else if (q.count)
+      html +=
+        '<p>' +
+        esc(t(names[q.item])) +
+        ' · ' +
+        Math.min(q.done, p.bag?.[q.item] || 0) +
+        '/' +
+        q.count +
+        '</p>'
     if (q.story) html += '<p>' + words[q.role] + ' · ' + localStories[q.region][language()][1] + '</p>'
     if (q.expressUntil > now)
       html += '<small>✦ ' + words.delivery + ' · ' + Math.ceil((q.expressUntil - now) / 1000) + ' s</small>'
     if (q.unseen) html += '<small>✦ ' + words.scout + (q.visited ? ' ✓' : '') + '</small>'
-    if (h) html += '<p>' + esc(t(h.name)) + ' · ' + h.kills + '/' + h.count + ' · ' + esc(t(direction(p, h))) + '</p>'
+    if (h)
+      html +=
+        '<p>' + esc(t(h.name)) + ' · ' + h.kills + '/' + h.count + ' · ' + esc(t(direction(p, h))) + '</p>'
     if (q.visit && !q.visited)
       html +=
         '<p>' +
@@ -259,17 +320,72 @@ export function reputationPanel(state, speaker) {
         ' ' +
         (1 + q.route.length) +
         '</p>'
+    if (q.lesson)
+      html +=
+        '<small>' +
+        wordsFor('skill') +
+        ' · ' +
+        esc(t(skills[q.lesson])) +
+        ' +' +
+        bonusRate(q, tier) +
+        ' %</small>'
     if (!speaker) html += '<p>' + l.back + ' ' + q.region + ' · ' + locate(giver) + '</p>'
     html +=
       '<small>' +
       reward(tier, commissionValue(q, tier, now)) +
       '</small><div class="orderActions">' +
-      (speaker ? button('turnIn', q.id, l.turnIn, !ready || !nearby(giver)) : '') +
+      (speaker && ready && ['rescue', 'lost', 'escort', 'remedy'].includes(q.role)
+        ? '<p>' +
+          wordsFor('choice') +
+          '</p>' +
+          button('turnIn', q.id, wordsFor('reward'), !nearby(giver)) +
+          button('donate', q.id, wordsFor('donate'), !nearby(giver))
+        : speaker
+          ? button('turnIn', q.id, l.turnIn, !ready || !nearby(giver))
+          : '') +
       button('cancel', q.id, l.cancel) +
       '</div>'
   } else if (city) {
-    const choices = localChoices(p, city).filter(o => !speaker || owner(o.role)?.id === speaker.id)
-    if (!choices.length) return ''
+    const choices = state.adventures
+      ? adventuresFor(p, speaker, now)
+      : localChoices(p, city).filter((o) => !speaker || owner(o.role)?.id === speaker.id)
+    if (state.adventures) {
+      const o = choices.find((o) => o.key === offer?.id)
+      if (o) {
+        const paid = o.tier === 4 && heroCount(p, now) >= 3 ? 3 : o.tier
+        const [min, max] = payouts[paid]
+        const title = offer.ai ? offer.title : wordsFor(o.kind) || l[o.role]
+        const task = preview(o, language())
+        html +=
+          '<h3>✦ ' +
+          esc(title) +
+          ' · ' +
+          l.levels[o.tier] +
+          (wordsFor(offer.challenge) ? ' · ' + wordsFor(offer.challenge) : '') +
+          '</h3>' +
+          (o.follow ? '<p>' + wordsFor('later') + '</p>' : '') +
+          (offer.ai ? '<blockquote>' + esc(offer.speech) + '</blockquote>' : '') +
+          (read?.(speaker.id, offer.ai ? offer.speech : task, true) || '') +
+          '<p>' +
+          esc(task) +
+          '</p><small>' +
+          wordsFor('team') +
+          ' · ' +
+          wordsFor('skill') +
+          ' · ' +
+          esc(t(skills[trainingFor(o, p)])) +
+          ' +' +
+          bonusRate({ ...o, challenge: offer.challenge }, paid) +
+          ' %<br>' +
+          reward(paid, min + '–' + max) +
+          '</small><div class="orderActions">' +
+          button('accept', o.key, l.accept, !nearby(speaker)) +
+          (choices.filter((v) => !v.story).length > 1
+            ? button('another', o.key, wordsFor('more'), !nearby(speaker))
+            : '') +
+          '</div>'
+      }
+    }
     const paths = choices.filter((o) => o.story)
     if (paths.length) {
       const story = localStories[city],
@@ -298,11 +414,14 @@ export function reputationPanel(state, speaker) {
           esc(t(names[path.item])) +
           (path.role === 'patrol' ? ' + ' + l.hunt : '') +
           '</div>' +
-          (speaker ? button('commission', path.key, l.accept, !nearby(speaker) || p.quests?.length >= activeLimit) : locate(owner(path.role))) +
+          (speaker
+            ? button('commission', path.key, l.accept, !nearby(speaker) || p.quests?.length >= activeLimit)
+            : locate(owner(path.role))) +
           '</div>'
       }
       html += '<small>' + reward(2, '200–450') + '</small></details>'
     }
+    if (state.adventures) return html + '</article>'
     html +=
       '<details data-fame="offers" class="ui-fold"><summary>' +
       l.job +
@@ -328,7 +447,9 @@ export function reputationPanel(state, speaker) {
         '</summary><small>' +
         reward(bonus, min + '–' + max) +
         ' + ' +
-        { de: 'Warenwert', en: 'goods value', fr: 'valeur des biens', es: 'valor de la mercancía' }[language()] +
+        { de: 'Warenwert', en: 'goods value', fr: 'valeur des biens', es: 'valor de la mercancía' }[
+          language()
+        ] +
         '</small>'
       for (const o of items) {
         const skill = o.role === 'hunt' ? l.weapon : t(skills[workSkill(o.item)])
@@ -352,12 +473,14 @@ export function reputationPanel(state, speaker) {
               ? '<br>✦ ' + words.scout
               : '') +
           '</small></div>' +
-          (speaker ? button(
-            'commission',
-            o.key,
-            wait > 0 ? wait + ' min' : l.accept,
-            !nearby(speaker) || !o.eligible || wait > 0 || p.quests?.length >= activeLimit,
-          ) : locate(owner(o.role))) +
+          (speaker
+            ? button(
+                'commission',
+                o.key,
+                wait > 0 ? wait + ' min' : l.accept,
+                !nearby(speaker) || !o.eligible || wait > 0 || p.quests?.length >= activeLimit,
+              )
+            : locate(owner(o.role))) +
           '</div>'
       }
       html += '</details>'

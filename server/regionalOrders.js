@@ -1,3 +1,8 @@
+import { makeEncounter } from './questEncounters.js'
+import { adventuresFor, jobFor, trainingFor, bonusRate } from '../client/adventures.js'
+import { finishPractice, exercises, pointsFor } from '../client/progression.js'
+import { practicePreview } from '../client/recovery.js'
+import { wordsFor } from '../client/encounters.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, readyForReward } from '../client/quests.js'
 import { dist, safe, price } from '../client/world.js'
@@ -11,7 +16,9 @@ import {
   activeLimit,
   day,
   heroCount,
-  contact, contactRange, regions,
+  contact,
+  contactRange,
+  regions,
   homeRegion,
   itinerary,
   storyRoute,
@@ -72,10 +79,11 @@ export function karmaFor(p, tier, now) {
   return ++p.helpCount <= 3 ? 2 : p.helpCount <= 6 ? 1 : 0
 }
 
-function huntingGround(g, origin, tier) {
+function huntingGround(g, origin, tier, recent) {
   const level = [1, 2, 3, 4, 4][tier]
   const score = (o) =>
     dist(o, origin) +
+    (recent?.some((r) => dist(r, o) < 24) ? 90 : 0) +
     Math.abs(danger(o) - level) * (tier < 2 ? 10 : 140) +
     Math.abs(species[o.type].hp - [50, 65, 90, 135, 170][tier]) * 2
   let best,
@@ -111,7 +119,7 @@ function recordOrder(g, p, q, event, gold = 0) {
   if (event === 'finished' && elapsed > 0 && elapsed <= 3600000) {
     row.timed++
     row.ms += elapsed
-    row.gold += gold - q.count * price[q.item]
+    row.gold += gold - (q.count ? q.count * price[q.item] : 0)
   }
 }
 export function localOrder(g, s, m, pay) {
@@ -121,15 +129,29 @@ export function localOrder(g, s, m, pay) {
   const fail = (text) => g.note(p, text, 'bad')
   function present(q) {
     const n = contact(q)
-    const speaker = g.quests.people.find(o => o.id === n?.id)
-    if (speaker && speaker.id === m.npc && dist(p,speaker) <= contactRange && !p.death) return speaker
+    const speaker = g.quests.people.find((o) => o.id === n?.id)
+    if (speaker && speaker.id === m.npc && dist(p, speaker) <= contactRange && !p.death) return speaker
     if (n) fail('Sprich vor Ort mit ' + n.name + '.')
   }
-  const current = p.quests?.find((q) => q.region)
+  const current = g.adventures
+    ? m.action === 'commission'
+      ? jobFor(p, m.npc)
+      : p.quests?.find((q) => q.region && m.id === q.id)
+    : p.quests?.find((q) => q.region)
   if (m.action === 'commission') {
     if (!city || current || g.guiding(p) || p.trip || p.death) return
     if (p.quests?.length >= activeLimit) return fail('Höchstens fünf Aufträge gleichzeitig.')
-    const choice = localChoices(p, city).find((o) => o.key === m.id)
+    const patron = patrons.find((n) => n.id === m.npc && n.city === city)
+    if (!patron || dist(p, g.quests.people.find((o) => o.id === patron.id) || patron) > contactRange)
+      return fail('Sprich vor Ort mit ' + (patron?.name || city) + '.')
+    const offer = s.offers?.get(patron.id)
+    const choice = (g.adventures ? adventuresFor(p, patron, now) : localChoices(p, city)).find(
+      (o) => o.key === m.id,
+    )
+    if (g.adventures && !choice?.story && (!offer || offer.id !== m.id || !choice)) {
+      g.quests.adventure(s, patron)
+      return fail('Dieses Angebot gilt nicht mehr.')
+    }
     if (!choice?.eligible || choice.until > now) return
     const { key, tier, role, count, item } = choice
     const q = {
@@ -146,31 +168,69 @@ export function localOrder(g, s, m, pay) {
       speech: '',
       done: 0,
     }
+    if (g.adventures) {
+      q.giver = patron.id
+      q.lesson = trainingFor(choice, p)
+      q.challenge = offer?.id === key ? offer.challenge : 'normal'
+      if (offer?.ai && offer.id === key)
+        Object.assign(q, { ai: true, title: offer.title, speech: offer.speech, lang: offer.lang })
+      if (choice.follow) q.follow = true
+    }
     const speaker = present(q)
     if (!speaker) return
     q.giver = speaker.id
-    const origin = regions.find(o => o.name === city)
+    const origin = regions.find((o) => o.name === city)
+    if (choice.kind) {
+      q.scene = makeEncounter(
+        g,
+        p,
+        patron,
+        choice.kind,
+        tier + (q.challenge === 'rare' ? 2 : q.challenge === 'hard' ? 1 : 0),
+      )
+      if (!q.scene) return fail('Dieses Angebot gilt nicht mehr.')
+      if (!q.ai) q.title = wordsFor(choice.kind, 'de')
+    }
     if (choice.story) q.story = true
     if (role === 'hunt' || role === 'patrol') {
-      q.hunt = huntingGround(g, origin, tier)
+      q.hunt = huntingGround(g, origin, tier, p.encounterHistory?.slice(-6))
       if (!q.hunt) return fail('Kein Jagdgebiet verfügbar.')
       q.danger = danger(q.hunt)
     }
-    const legs = tier + (role === 'scout' ? 1 : 0)
-    const route = q.story ? storyRoute(city) : itinerary(city, legs, p.ordersDone || 0, tier)
+    const legs = q.scene || (g.adventures && role === 'hunt') ? 0 : tier + (role === 'scout' ? 1 : 0)
+    const recent = [
+      ...(p.lastSites || []),
+      ...(p.quests || []).flatMap((q) => [q.site, ...(q.route || [])].map((o) => o?.title)),
+    ]
+    if (g.adventures && city === 'Lichtfurt') recent.push('Westmühle')
+    const route = q.story ? storyRoute(city) : itinerary(city, legs, p.ordersDone || 0, tier, recent)
     if (route.length !== legs) return
     if (legs) {
       q.visit = true
       q.site = route.shift()
       q.route = route
     }
-    const stops = [origin, q.hunt, q.site, ...route, origin].filter(Boolean)
+    const stops = [origin, q.hunt, q.site, ...route, ...(q.scene?.points || []), origin].filter(Boolean)
     q.metres = Math.round(stops.slice(1).reduce((d, to, i) => d + dist(stops[i], to), 0))
     if (role === 'craft') q.expressUntil = now + 90000 * (tier + 1)
     if (role === 'scout') q.unseen = true
     q.reward = { gold: terms(p, q, now).gold }
     p.quests ??= []
     p.quests.push(q)
+    if (g.adventures) {
+      p.encounterHistory = [
+        ...(p.encounterHistory || []),
+        {
+          kind: role,
+          ...(q.scene?.area ||
+            (q.hunt && { x: q.hunt.x, z: q.hunt.z }) ||
+            (origin && { x: origin.x, z: origin.z })),
+        },
+      ].slice(-12)
+      s.offers?.clear()
+      s.suggestions?.clear()
+      s.send({ conversation: speaker.id, accepted: true, update: true })
+    }
     recordOrder(g, p, q, 'started')
     g.note(p, 'Angenommen · ' + speaker.name + ' · ' + city, 'gold')
     return
@@ -181,13 +241,28 @@ export function localOrder(g, s, m, pay) {
     p.quests.splice(p.quests.indexOf(current), 1)
     return g.note(p, 'Auftrag aufgegeben.')
   }
-  if (m.action !== 'turnIn' || current.region !== city || !readyForReward(current, p.bag) || g.guiding(p)) return
+  if (m.action !== 'turnIn' || current.region !== city || !readyForReward(current, p.bag) || g.guiding(p))
+    return
   const q = current
   const speaker = present(q)
   if (!speaker || (q.story && p.townStories?.[city])) return
-  if (!pay(p, { [q.item]: q.count })) return
+  if (q.count && !pay(p, { [q.item]: q.count })) return
   p.quests.splice(p.quests.indexOf(q), 1)
-  const { tier, fame, lo, hi, gold } = terms(p, q, now)
+  const { tier, lo, hi, ...payment } = terms(p, q, now)
+  const donate = q.scene && ['rescue', 'lost', 'escort', 'remedy'].includes(q.role) && m.donate === true
+  const gold = donate ? Math.floor(payment.gold / 2) : payment.gold
+  const fame = payment.fame + (donate ? 25 : 0)
+  if (q.follow && p.nextAdventure) delete p.nextAdventure[speaker.id]
+  if (donate) (p.nextAdventure ??= {})[speaker.id] = 'trail'
+  if (q.lesson && (p.skills[q.lesson] || 0) < 100) {
+    const rank = p.skills[q.lesson] || 0
+    const points =
+      pointsFor(q.lesson, rank) *
+      (2 + tier) *
+      (q.scene ? 1 + bonusRate(q, tier) / 100 : bonusRate(q, tier) / 100)
+    finishPractice(p, q.lesson, Math.min(exercises(rank), points) * practicePreview(p, q.lesson))
+    g.note(p, wordsFor('skill', s.lang || 'de') + ' · +' + bonusRate(q, tier) + ' %')
+  }
   recordOrder(g, p, q, 'finished', gold)
   if (q.tier === 4) {
     p.heroCount = heroCount(p, now) + 1
@@ -203,8 +278,19 @@ export function localOrder(g, s, m, pay) {
   addFame(p, city, fame)
   recordAdventure(g, p, 'order')
   record(g, p, 'order', speaker.id)
-  remember(g,p.id,'npc:'+speaker.id,'Half mir beim Ortsauftrag in '+city+'.')
+  remember(g, p.id, 'npc:' + speaker.id, 'Half mir beim Ortsauftrag in ' + city + '.')
   questReward(g, p, { gold }, payouts[tier][6], city)
   changeKarma(g, p, karmaFor(p, tier, now), city)
-  g.note(p, speaker.name + ' · ' + lore[speaker.id].thanks + ' · +' + gold + ' Gold' + (dust ? ' · +' + dust + ' Runenstaub' : ''), 'gold')
+  if (g.adventures) s.send({ conversation: speaker.id, finished: true, thanks: lore[speaker.id].thanks })
+  g.note(
+    p,
+    speaker.name +
+      ' · ' +
+      lore[speaker.id].thanks +
+      ' · +' +
+      gold +
+      ' Gold' +
+      (dust ? ' · +' + dust + ' Runenstaub' : ''),
+    'gold',
+  )
 }

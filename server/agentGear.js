@@ -127,6 +127,7 @@ export function shortages(p, project) {
     ? { [project.resource]: Math.max(0, 2 - (p.bag[project.resource] || 0)) }
     : missing(p, project?.item)
   for (const q of p.quests || []) {
+    if (!q.count) continue
     const n = Math.max(q.count - q.done, q.count - (p.bag[q.item] || 0))
     if (n <= 0) continue
     if (!recipes[q.item]) need[q.item] = Math.max(need[q.item] || 0, n)

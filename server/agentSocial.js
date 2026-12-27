@@ -101,6 +101,7 @@ export function situation(g, r, a) {
     localReputation: p.localFame, townStories:p.townStories,
     quests: p.quests?.map((q) => ({
       giver: contact(q)?.name || q.npc,
+      adventure: q.scene?.kind, stage: q.scene?.step, ready: q.scene?.done,
       item: q.item,
       count: q.count,
       done: q.done,

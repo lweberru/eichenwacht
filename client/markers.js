@@ -1,3 +1,5 @@
+import { hasOffer, jobFor } from './adventures.js'
+import { objectivePoint, wordsFor } from './encounters.js'
 import { contact } from './reputation.js'
 import { dist, objects, recipes, names } from './world.js'
 import { depthAt } from './depths.js'
@@ -7,13 +9,14 @@ import { localOrders } from './council.js'
 import { piers } from './land.js'
 
 const colors = {
+  available:'#ffdc73',active:'#ffd38e',
   order: '#d29aff',
   series: '#79ffd0',
   hunt: '#ff8461',
   return: '#95ed71',
   trail: '#7bffe3',
 }
-const mark = { order: '!', series: '◆', hunt: '×', return: '✓', trail: '✧' }
+const mark = { available:'!',active:'?', order: '!', series: '◆', hunt: '×', return: '✓', trail: '✧' }
 const getNpc = (id) => patrons.find((n) => n.id === id)
 const pools = {}
 const last = {}
@@ -73,15 +76,25 @@ export function questPins(s) {
     const target = goodsTarget(item, s)
     if (target) add(target.point, key, target.title)
   }
+  if(s.adventures && !s.guided) for(const n of patrons) {
+    const q=jobFor(p,n.id)
+    if(q && readyForReward(q,p.bag)) continue
+    if(q || hasOffer(p,n,s.now)) add(s.entities?.find(o=>o.id===n.id)||n,q?'active':'available',n.name)
+  }
+  for (const point of s.sharedEncounters || []) add(point,'order',point.name+' · '+wordsFor(point.kind))
   for (const q of p.quests || []) {
     const n = contact(q, s.entities) || getNpc(q.npc)
     if (readyForReward(q, p.bag)) {
       add(n, 'return', n.name)
       continue
     }
+    if (q.scene) {
+      add(objectivePoint(q.scene,p),'order',wordsFor(q.scene.kind))
+      continue
+    }
     if (q.hunt && q.hunt.kills < q.hunt.count) add(q.hunt, 'hunt', q.hunt.name)
     if (q.visit && !q.visited) add(q.site || n.site, 'order', (q.site || n.site).title)
-    if (q.done < q.count || !(p.bag[q.item] >= q.count)) goods(q.item, 'order')
+    if (q.count && (q.done < q.count || !(p.bag[q.item] >= q.count))) goods(q.item, 'order')
   }
   for (const {point, ready, task, stop} of localOrders(p)) {
     add(point, ready ? 'return' : 'order', point.title + ' · ' + task.title)

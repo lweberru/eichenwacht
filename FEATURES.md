@@ -1,5 +1,12 @@
 # Eichenwacht · Funktionsstand
 
+## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · lokal geprüft
+
+- [x] Nach dem Startpfad vergeben die 16 Bewohner persönliche Abenteuer. Das Buch führt direkt zur richtigen Person. „Etwas anderes?“ wechselt den Vorschlag. Die KI kann das Gespräch und die Alternative gestalten.
+- [x] Zwölf individuelle Begegnungen mit Teamhilfe, dazu Jagd, Erkundung, Fachaufträge und zehn verzweigte Ortsgeschichten. Die jüngste Auswahl und besuchte Gebiete beeinflussen neue Angebote. Alle Aufgaben sind allein lösbar.
+- [x] Fünf Stufen, regionaler Ruf, Übung in der passenden Fertigkeit, persönliche Lohnentscheidungen und Folgeaufträge. Aktive Altaufträge bleiben erhalten. [Konzept, Spielregeln und Prüfstand](docs/NEBENQUESTS.md).
+- [ ] N04 · Dauer, tatsächlichen Lernvorteil und Abwechslung im längeren Spielbetrieb auswerten.
+
 ## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · live
 
 - [x] 16 Auftraggeber in zehn Orten. Silja, Levin, Yrsa, Samir und Ivar haben eigene Kleidung, Dialoge und Stimmenprofile. Auch Ortsaufträge und Ortsgeschichten nimmt man direkt bei der jeweiligen Person an und gibt sie dort ab.

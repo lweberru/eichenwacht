@@ -5,6 +5,8 @@ import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
+import { contact as questGiver } from './reputation.js'
+import { wordsFor, symbols } from './encounters.js'
 import { initLanguages, receivePreferences, t, language } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
@@ -845,6 +847,7 @@ document.addEventListener('focusin', (e) => {
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) release()
 })
 const verbs = {
+  encounter: 'Untersuchen',
   guildstone: 'Gildenstein ansehen',
   venue: 'Eintreten',
   hall: 'Rathaus betreten',
@@ -967,6 +970,7 @@ function pick(x, y, touchLabel) {
         player: o.swimming ? 0.5 : 1.15,
         orcChief: 1.41,
         orc: 1.09,
+        encounter: o.part==='guide' || o.part==='captive' || o.part==='sender' || o.part==='recipient' ? 1.1 : 0.45,
         npc: 1.15,
         dummy: 1.28,
         stall: 1.6,
@@ -1487,15 +1491,24 @@ function overlays(arr, now) {
       tag(o.id, o.x, o.z, 3.35, t(o.name) + useHint, 'patron')
     } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
+    } else if (o.type === 'encounter') {
+      const person = ['guide','captive','sender','recipient'].includes(o.part)
+      const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
+      const label = o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
+        wordsFor(o.usable?o.part:({captive:'prisoner',cart:'broken',hurt:'patient'})[o.part])
+      const owner=o.owner===state.me.name?'':o.owner+' · '
+      if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)
+        tag(o.id,o.x,o.z,person?2.8:1.26,owner+symbol+' '+label + (o.usable && !['fox','lantern'].includes(o.part) ? useHint : ''),'deliver')
     } else if (o.type === 'npc') {
-      const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id)
+      const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id || questGiver(q)?.id===o.id)
       const done = q && readyForReward(q, state.me.bag)
+      const available = !state.adventures || o.offer
       tag(
         o.id,
         o.x,
         o.z,
         2.77,
-        (state.guided ? '' : o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
+        (state.guided ? '' : o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : available ? '! ' : '') + o.name + useHint,
         done ? 'deliver' : 'patron',
       )
     } else if (['cellGate', 'captive', 'reliquary', 'rescueOrder'].includes(o.type)) {
@@ -1663,6 +1676,7 @@ function updateAction(arr) {
   const nearby = arr.filter(
     (o) =>
       !(state.me.mount && requiresFooting(o)) &&
+      (o.type!=='encounter' || (o.usable && !['fox','lantern'].includes(o.part) && (!o.started || o.down || o.waiting))) &&
       dist(o, player) < interactionRange(o) &&
       sight(player, o) &&
       ((o.type === 'player' && !o.away && !state.combat) || verbs[o.type]) &&
@@ -1701,6 +1715,10 @@ function updateAction(arr) {
     if (o.type === 'counter' && state.me.room?.kind === 'council') {
       caption = 'Reden'
       msg = 'Mit ' + mayors[state.me.room.station].name + ' sprechen'
+    }
+    if (o.type === 'encounter') {
+      caption=o.part==='stone'?symbols[o.index]:'✦'
+      msg=(o.help || wordsFor(o.down?'help':o.part)) + (o.part==='stone' ? ' · '+symbols[o.index] : '')
     }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
     if (o.runeSmith) {

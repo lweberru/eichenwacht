@@ -1,5 +1,63 @@
 # Nebenaufträge und regionaler Ruf
 
+## Persönliche Abenteuer · 1.3.93
+
+**Ziel** Jede Nebenquest soll ein eigenes kleines Erlebnis bieten und den Fortschritt beschleunigen. Handgriffe wie das erste Brot gehören in den Startpfad. Danach gibt es pro Person ein Gespräch und einen aktuellen Vorschlag. Das frühere Angebot mit mehreren Stufen und der zusätzliche Einzelauftrag entfallen im Spiel. Die älteren Abschnitte ab „Spielidee“ dokumentieren die Entwicklung bis 1.3.92.
+
+### Arbeitsstand
+
+- [x] Q01 · Gemeinsame Vergabe für alle 16 Auftraggeber in zehn Orten. Bis zu fünf aktive Aufgaben, höchstens eine neue Zusage pro Person. Bereits angenommene Einzelaufträge und Ortsaufträge behalten ihren Inhalt und ihre Konditionen.
+- [x] Q02 · Persönliche Historie der letzten zwölf Annahmen einschließlich abgebrochener Aufgaben. Für Begegnungen entfallen laufende Arten und normalerweise die letzten acht bis neun Arten. Bei knappem Vorrat darf die älteste Art zurückkehren, außer sie war unter den letzten beiden. Die letzten sechs Gebiete erhalten bei der Platzsuche einen deutlichen Malus. Wiederholung desselben Angebots nach Abschluss frühestens nach 30 Minuten. Kein tägliches Auftragslimit.
+- [x] Q03 · Zwölf persönliche Begegnungen und weitere Jagd-, Erkundungs-, Handwerks- und Versorgungsaufträge. Die Westmühle bleibt ein Ort der Geschichten. Kurze Routen wählen aus mehreren Zielen. Jagd und Erkundung brauchen keine zusätzliche Warenlieferung. Die erste Auswahl legt den Schwerpunkt auf persönliche Begegnungen.
+- [x] Q04 · Die KI erhält eine begrenzte Auswahl aus dem möglichen Angebot mit Beruf, Motiv, Wetter, Ruf und letzten Aufgabenarten. Der Server legt Ziele, Kosten und Lohn fest. Das spielbare Angebot erscheint sofort. Ein anderer KI-Vorschlag wird als Alternative aufbewahrt. „Etwas anderes?“ wechselt die Aufgabe. Annehmen und Wechseln funktionieren auch im Sprachgespräch. Ohne Modell steht die lokale Beschreibung zur Verfügung.
+- [x] Q05 · Fünf Stufen, Ortsruf, persönliche Lernboni, Tagesregel für heroische Prämien und Auswertung nach Ort, Art und Stufe. Die Tabelle weiter unten enthält die Beutewerte.
+- [x] Q06 · Goldene Ausrufezeichen, Fragezeichen bei laufenden Aufträgen und grüne Haken zur Abgabe. J zeigt aktive Aufgaben, „Wer braucht Hilfe?“ nach Entfernung, Ortsruf und Auftragsreihen. Karte und Schnellansicht verweisen auf den aktuellen Schritt. Bedienung und Texte in DE, EN, FR und ES.
+- [x] Q07 · Zehn einmalige Ortsgeschichten mit zwei Wegen und Andenken. Bei Siegel, Befreiung, Tierhilfe und Geleit kann die Figur bei der Übergabe den halben Lohn für 25 zusätzliche Rufpunkte spenden. Die Wache verfolgt eine Spur. Der Auftraggeber bevorzugt danach die Spurensuche, sobald sie wieder verfügbar ist.
+- [ ] Q08 · Automatische Prüfungen, isolierte Spielprobe, Übernahme der bestehenden Welt und Live-Kontrolle. Die spätere Messung mit echten Spielzeiten gehört zu N04.
+
+### Persönlicher Spielraum
+
+Erst die Annahme erzeugt Gegenstände und Figuren im jeweiligen Auftrag. Sichtbar sind sie für die auftraggebende Spielfigur und deren aktuell beigetretene Teammitglieder, solange die Figur verbunden ist. Einladungen allein reichen nicht. Bei Benutzung prüft der Server Zugehörigkeit, Schritt, Reichweite und Sichtlinie erneut. Es gibt keine zusätzlichen Einträge in der gemeinsamen Beute, Monsterliste oder Kollision. Alle können am selben Fund mitwirken. Nur der Auftragnehmer erhält den Abschluss und entscheidet über den Lohn. Ortsgeschichten, gewöhnliche Gegner und öffentliche Hintergrundfiguren bleiben gemeinsam sichtbar.
+
+| Begegnung | Handlung |
+| --- | --- |
+| Das verlorene Siegel | Im Suchgebiet das Siegel finden und aufheben |
+| In Ketten | Schlüssel im Gras finden und an der Gefangenen die Fußfessel öffnen |
+| Der letzte Heimweg | Reisenden abholen, vor Monstern schützen und zum Auftraggeber zurückführen |
+| Spuren im Staub | Drei Spuren untersuchen und das Versteck entdecken |
+| Die Wilderer | Drei Fallen in beliebiger Reihenfolge entschärfen |
+| Ein verwundetes Tier | Zwei Heilpflanzen finden und den Fuchs versorgen |
+| Feuer am Pass | Drei Feuer innerhalb der Frist entzünden, bei Bedarf erneut versuchen |
+| Die drei Zeichen | Steine in der angezeigten Folge berühren. Ein Fehler startet nur die Folge neu |
+| Auf leisen Pfoten | In 4–12 m Abstand stillstehen und den Fuchs beobachten |
+| Die gebrochene Achse | Rad und Achse bergen, Karren reparieren |
+| Die geheime Botschaft | Brief beim Boten holen und der Wache übergeben |
+| Die Nachtwache | Im Umkreis von fünf Metern bei der Laterne Wache halten |
+
+Alle Aufgaben sind allein lösbar. Zum Helfen das Ziel antippen, anklicken oder in der Nähe E drücken. Suchziele zeigen zunächst die Umgebung. Beim Geleit darf die Gruppe Gegner umgehen. Der Reisende wartet bei mehr als 16 m Abstand und kann bei null Leben vor Ort wieder aufgerichtet werden. Es gibt keinen endgültigen Verlust und keinen Verbrauch eines eigenen Dietrichs. Für einen Abbruch dient „Aufgeben“. Fortschritt und Fundorte bleiben nach dem erneuten Anmelden erhalten.
+
+### Schwierigkeit und Übung
+
+Das Können für persönliche Abenteuer richtet sich nach der stärksten Fertigkeit oder zweimal der Zahl abgeschlossener Aufträge bis Rang 75, je nachdem, was höher ist. Ab 25 entfallen die einfache Siegelsuche und der Botengang. In einer fremden Stadt bleibt das Können erhalten. Für Meister- und Heldenstufe gelten zusätzlich 750 und 1500 Ruf. Fachaufträge richten sich nach dem passenden Handwerk oder der Kampferfahrung. Es gibt keinen automatischen Aufstieg aller Monster.
+
+Ab der dritten Stufe sind die Zielanteile 70 % passend, 25 % anspruchsvoll und 5 % außergewöhnlich. Die erste Stufe ist immer regulär. Die zweite hat 30 % anspruchsvolle Varianten. Je nach Aufgabe wachsen Suchgebiet, Weg, Dauer oder Länge des Rätsels. Beim Signalfeuer verkürzt sich die Frist. Der Zufallswert bleibt pro Spielfigur und Auftraggeber bis zur nächsten vollen oder halben Stunde gleich, auch nach Angebotswechsel oder erneuter Anmeldung. Die tatsächliche Verteilung hängt von der Wahl der Spielenden ab.
+
+Der Übungsbonus von 25, 40, 60 oder heroisch 80 % bezieht sich auf ein Aufgabenbudget von zwei bis sechs üblichen Übungen der angezeigten Fertigkeit. Bei Begegnungen gibt es Grundübung und Bonus zusammen, bei regulären Tätigkeiten nur den Bonus zusätzlich zur tatsächlichen Übung. Erholung, Wiedereinstieg, maximal ein Rang pro Übergabe und Rang 100 bleiben berücksichtigt. Die ersten drei heroischen Abschlüsse je UTC-Tag erhalten die volle Prämie, danach gilt die Meisterprämie. Der angestrebte Zeitvorteil von 25–35 % ist eine Balancinghypothese und muss im Spiel gemessen werden.
+
+### Prüfstand und Spielprobe
+
+In der isolierten Testwelt wurden die Schritte aller zwölf Begegnungen an zehn Orten geprüft. Die Tests setzen Figuren für die einzelnen Schritte gezielt um. Geleit mit Bewegung, Schaden und Wiederaufstehen, Teamwechsel, gleichzeitiger Zugriff und erneute Anmeldung haben eigene Prüfungen. Die Touchprobe in Chromium führte über J, „Wer braucht Hilfe?“, Mira und „Etwas anderes?“ zur Annahme der Befreiung.
+
+2.500 simulierte Annahmen mit anschließendem Abbruch, verteilt auf fünf Profile und alle 16 Bewohner, ergaben keine unmittelbar wiederholte Aufgabenart. In einem Fall lag der Mittelpunkt des Suchgebiets auf einer der letzten sechs Positionen. Bei den 2.000 Angeboten oberhalb der Einstiegsstufe mit mindestens 30 erledigten Aufgaben gab es 1.380 reguläre, 540 anspruchsvolle und 80 außergewöhnliche Aufträge. Die Stichprobe prüft die Angebotsauswahl. Zur Prüfung von N04 sind reale Laufwege, Kämpfe und Spielzeiten nötig.
+
+Für die Spielprobe zuerst nach dem Startpfad beim goldenen Ausrufezeichen eine Aufgabe annehmen. Bei einem persönlichen Fund anschließend eine zweite Figur einladen und die Annahme des Teams abwarten. Die zweite Figur kann das Ziel bedienen. Nach dem Austritt verschwindet es für sie wieder. Bei der Rückgabe entscheidet die erste Figur über den Lohn. Zum Vergleich mit einem fortgeschrittenen Charakter einen anderen Ort besuchen und die Stufe sowie die vorgeschlagene Übung vergleichen.
+
+**Einstieg für die weitere Arbeit** [Auswahl](../client/adventures.js), [Ziele und Sprachfassungen](../client/encounters.js), [Gespräch](../server/quests.js), [Annahme und Vergütung](../server/regionalOrders.js), [Begegnungen](../server/questEncounters.js), [3D-Modelle](../client/encounterModels.js), [Tests](../tests/encounters.test.js).
+
+
+## Historischer Stand bis 1.3.92
+
+
 Beschluss vom 27. Dezember 2026 auf Grundlage von 1.3.87. Vier einmalige Reihen mit je vier Kapiteln, 14 Rathausaufträge, zwei Wirtshausgeschichten, Rettungen und Gildenaufträge bleiben erhalten. Elf Einwohner vergeben zusätzlich wiederholbare Einzelaufträge. Die Auswertung des alten Systems ergab bei drei Waldwölfen mit Rang 75 nur 0,65 bis 2,40 Sekunden mittlere Kampfzeit pro Gruppe in der Arena. Reise, Gefahr und alternatives Handwerk verdienen eigenes Gewicht.
 
 ## Spielidee

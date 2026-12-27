@@ -355,7 +355,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         // After reconnect, the original task and its server-generated translation
         // are still on this character; accept only the wording for this language.
         const quest = p.quests?.find((q) => {
-          if (q.npc !== id || !q.speech) return false
+          if ((q.giver || q.npc) !== id || !q.speech) return false
           const translated = q.ai && questTranslation(q, lang)?.speech
           if (translated) return normalize(translated) === text
           return normalize(q.speech) === text || (!q.ai && lang !== 'de' && normalize(t(q.speech, lang)) === text)

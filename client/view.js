@@ -1,3 +1,4 @@
+import { encounterModel } from './encounterModels.js'
 import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
@@ -1027,6 +1028,16 @@ export function createView(canvas) {
     }
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
+      if (entity.type === 'encounter') {
+        let model=actors.get(entity.id)
+        if (!model) {
+          model=encounterModel(entity)
+          actors.set(entity.id,model)
+          scene.add(model)
+        }
+        model.update(entity,t,dt,altitude(entity))
+        continue
+      }
       if (entity.type === 'dummy' || entity.runeDummy) {
         let model = actors.get(entity.id)
         if (!model) {
