@@ -5,6 +5,7 @@ export const english = {
   "Unter dem Lebensbalken eines Monsters zeigt „Schwach“, welches Element mehr Schaden verursacht. „Resistent“ bedeutet weniger Schaden. Neutrale Gegner haben keine Zusatzzeile. Alle sehen neue Runenfunde ab Selten und Ausrüstungsfunde ab Episch.": "Under a monster’s health bar, “Weak” shows which elements deal more damage and “Resists” shows which deal less. Neutral creatures have no extra row. Everyone sees announcements for rare or better runes and epic or better equipment.",
   "Spielerfeedback · Eichenwacht": "Player feedback · Eichenwacht",
   "Deine Meinung zählt": "Your opinion matters",
+  "Auf BrowserMMORPG abstimmen": "Vote on BrowserMMORPG",
   "Eine Bewertung genügt. Alle weiteren Angaben sind freiwillig.": "One rating is enough. Everything else is optional.",
   "Datenschutz zum Feedback": "Feedback privacy",
   "Feedback": "Feedback",

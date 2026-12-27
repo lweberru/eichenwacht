@@ -17,6 +17,24 @@ import { normalize } from '../server/teamAddress.js'
 import { intentBody } from '../server/intentLanguage.js'
 import { regionPlan } from '../server/agentRegionPlans.js'
 import { requestedLanguage } from '../server/band.js'
+import { readFileSync } from 'node:fs'
+import { pageTemplate } from '../server/siteEnglish.js'
+
+test('The four homepage languages keep a single passive voting link', () => {
+  const source = readFileSync(new URL('../client/home.html', import.meta.url), 'utf8')
+  const labels = {
+    de: 'Auf BrowserMMORPG abstimmen',
+    en: 'Vote on BrowserMMORPG',
+    fr: 'Voter sur BrowserMMORPG',
+    es: 'Votar en BrowserMMORPG',
+  }
+  for (const [lang, label] of Object.entries(labels)) {
+    const html = pageTemplate(source, lang)
+    assert.equal(html.match(/browsermmorpg\.com/gi)?.length, 1, lang)
+    assert.ok(html.includes(`<a href="https://browsermmorpg.com/vote.php?id=2141" target="_blank" rel="noopener noreferrer">${label}</a>`), lang)
+    assert.doesNotMatch(html, /rating_card\.js|browsermmorpg\.com\/img\//i)
+  }
+})
 
 test('Both new languages cover all public and private dictionaries and rune grades', () => {
   for (const [lang, key] of [

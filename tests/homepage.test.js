@@ -223,6 +223,10 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   const homeRes = await fetch(base + '/')
   assert.equal(homeRes.status, 200)
   const homeHtml = await homeRes.text()
+  const footer = homeHtml.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0]
+  assert.ok(footer?.includes('<a href="https://browsermmorpg.com/vote.php?id=2141" target="_blank" rel="noopener noreferrer">Auf BrowserMMORPG abstimmen</a>'))
+  assert.equal(homeHtml.match(/browsermmorpg\.com/gi)?.length, 1)
+  assert.doesNotMatch(homeHtml, /rating_card\.js|browsermmorpg\.com\/img\//i)
   assert.ok(homeHtml.includes('<h1>Betritt die Welt von Eichenwacht</h1>'))
   assert.ok(homeHtml.includes('href="/spielen"'))
   assert.ok(homeHtml.includes('href="/handbuch"'))

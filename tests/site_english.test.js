@@ -53,6 +53,7 @@ test('Both languages are served as HTML for all public pages and galleries, incl
     assert.match(de, /class="site-language" href="\?lang=en"/)
   }
   const home = pages.render('home', { url: '/?lang=en' }).toString()
+  assert.ok(home.includes('<a href="https://browsermmorpg.com/vote.php?id=2141" target="_blank" rel="noopener noreferrer">Vote on BrowserMMORPG</a>'))
   assert.match(home, /automatic chat translation/)
   assert.match(home, /Turn on the sound for music and effects/)
   assert.match(home, /aria-label="Eichenwacht in 27 seconds"/)
