@@ -13,6 +13,7 @@ const release = { version: '1.1.0' }
 const origin = 'https://world.example'
 const env = { PUBLIC_URL: origin }
 const headings = {
+  feedback: 'Your opinion matters',
   medien: 'Media &amp; press',
   home: 'Enter the world of Eichenwacht',
   handbuch: 'Player guide',

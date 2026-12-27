@@ -1,3 +1,4 @@
+import { feedbackAdmin } from './feedbackAdmin.js'
 import { trafficPanel } from './traffic.js'
 import { sealAccountRequest } from './accountRequest.js'
 
@@ -15,12 +16,14 @@ if (en) {
   logout.textContent = 'Sign out'
 }
 let socket, key, period = 7
+const feedback = feedbackAdmin(en, m => { if (socket?.readyState === 1) socket.send(JSON.stringify(m)) })
 function clear() {
   const previous = socket
   socket = key = null
   previous?.close()
   panel.replaceChildren()
   resetReaders()
+  feedback.clear()
   panel.hidden = logout.hidden = login.disabled = true
   form.hidden = false
   form.reset()
@@ -43,6 +46,7 @@ function connect() {
   ws.onmessage = event => {
     if (socket !== ws) return
     const m = JSON.parse(event.data)
+    feedback.message(m)
     if (m.readers) showReaders(m)
     if (m.readerError) pairing.textContent = en ? "Check name and limit." : "Name und Anzahl der Zugänge prüfen."
     if (m.challenge) {
@@ -52,7 +56,7 @@ function connect() {
         status.textContent = ''
       }
     }
-    if (m.role === false || m.logout || (m.accountError && !panel.hidden)) {
+    if (m.role === false || m.logout || (m.accountError && form.hidden)) {
       clear()
       status.textContent = en ? 'Session ended.' : 'Sitzung beendet.'
     } else if (m.accountError) {
@@ -100,8 +104,8 @@ function resetReaders() {
   names = []
 }
 q('#readerHelp').textContent = en
-  ? 'Connect to ' + location.origin + '/mcp with OAuth. Enter the single-use code only on the Eichenwacht consent page within ten minutes. Read-only access to traffic, player counts, servers and world events.'
-  : 'Verbinde deinen Client per OAuth mit ' + location.origin + '/mcp. Gib den Einmalcode innerhalb von zehn Minuten nur auf der Eichenwacht-Freigabeseite ein. Reiner Lesezugriff auf Besucherzahlen, Spielerzahlen, Server und Weltereignisse.'
+  ? 'Connect to ' + location.origin + '/mcp with OAuth. Enter the single-use code only on the Eichenwacht consent page within ten minutes. Read-only access to traffic, player counts, servers, world events, feedback ratings and opted-in comments.'
+  : 'Verbinde deinen Client per OAuth mit ' + location.origin + '/mcp. Gib den Einmalcode innerhalb von zehn Minuten nur auf der Eichenwacht-Freigabeseite ein. Reiner Lesezugriff auf Besucherzahlen, Spielerzahlen, Server, Weltereignisse, Feedbackbewertungen und freigegebene Kommentare.'
 if (en) {
   readers.querySelector('summary').textContent = 'MCP · Reader access'
   q('#readerLabel').textContent = 'Access name'

@@ -30,7 +30,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -91,6 +91,12 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
   }
   function refresh() {
     for (const c of connections) if (c.adminView && c.acc?.admin) c.send(status(c.acc))
+  }
+  function notifyFeedback() {
+    const unread = feedback.unread()
+    for (const peer of connections)
+      if (peer.dashboard && peer.acc?.admin && !peer.acc.blocked && db.accounts[peer.acc.id] === peer.acc)
+        peer.send({ unread })
   }
   function attach(sock, transmit, ip) {
     const send = (m) => {
@@ -155,7 +161,7 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
     const offered = new Map()
     let deletion
     c.refreshRoster = () => {
-      if (!session && !busy && !c.adminView && !c.dashboard) roster()
+      if (!session && !busy && !c.adminView && !c.feedbackOnly && !c.dashboard) roster()
     }
     function roster(asleep = false, recoveryCode, rememberToken) {
       const a = c.acc
@@ -332,6 +338,7 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
       if (problem) return fail(problem)
       deletion = undefined
       if (input.op === 'deleteAccount') {
+        try { feedback?.forget(owner.id) } catch { console.warn('Feedback-Löschung ausstehend.') }
         handoff.revoke(owner.id)
         for (const peer of connections)
           if (peer.acc === owner) peer.logout('Dein Konto wurde gelöscht.', true)
@@ -540,6 +547,11 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
       } else if (op !== 'login' || !a || db.accounts[a.id] !== a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')
       if (a.blocked) return fail('Dieses Konto wurde gesperrt.')
+      if (input.feedback === true && op === 'login' && feedback) {
+        c.feedbackOnly = true
+        c.acc = a
+        return send({ feedbackLogin: true, mine: feedback.mine(a.id) })
+      }
       if (input.dashboard === true && op === 'login') {
         if (!a.admin) return fail('Nur für Administratoren.')
         if (input.turmwache !== undefined) {
@@ -550,7 +562,7 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
         }
         c.dashboard = true
         c.acc = a
-        return send({ traffic: stats.report(), readers: feed?.list() })
+        return send({ traffic: stats.report(), readers: feed?.list(), unread: feedback?.unread() })
       }
       c.acc = a
       if (Array.isArray(input.legacy))
@@ -729,6 +741,13 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
         if (c.dashboard) {
           if (!c.acc?.admin || c.acc.blocked || db.accounts[c.acc.id] !== c.acc)
             return fail('Nur für Administratoren.')
+          if (m.op === 'feedbackReport' && feedback) {
+            try {
+              const report = feedback.report(m)
+              if (m.mark) notifyFeedback()
+              return send({ feedbackReport: report })
+            } catch { return send({ feedbackError: 'report' }) }
+          }
           if (m.op === 'reader' && feed) {
             try { return send(feed.change(c.acc, m.action, m.name)) }
             catch { return send({ readerError: true }) }
@@ -736,6 +755,20 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
           if (m.op !== 'traffic') return fail('Nur für Administratoren.')
           return send({ traffic: stats.report(), readers: feed?.list() })
         }
+        if (m.op === 'feedbackReport') return fail('Nur für Administratoren.')
+        if (m.op === 'feedbackSubmit' && feedback) {
+          if (c.acc && (!c.feedbackOnly || c.acc.blocked || db.accounts[c.acc.id] !== c.acc))
+            return fail('Bitte erneut anmelden.')
+          if (Boolean(c.acc) !== (m.account === true)) return fail('Bitte erneut anmelden.')
+          try {
+            const result = feedback.submit(m, ip, c.acc)
+            notifyFeedback()
+            return send({ feedbackResult: result })
+          } catch (e) {
+            return send({ feedbackError: e.message === 'limit' ? 'limit' : 'invalid' })
+          }
+        }
+        if (c.feedbackOnly) return fail('Nur für Feedback.')
         if (m.op === 'secret') {
           busy = true
           const attempt = {}

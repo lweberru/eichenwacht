@@ -99,7 +99,7 @@ export function createPages({ root, release, env = process.env, martial = false 
   const today = new Date().toISOString().slice(0, 10)
   const serverName = esc(clean(env.SERVER_NAME) || 'Eichenwacht · Lichtfurt')
   const templates = { de: {}, en: {} }
-  const main = ['home', 'medien', 'handbuch', 'impressum', 'datenschutz']
+  const main = ['home', 'feedback', 'medien', 'handbuch', 'impressum', 'datenschutz']
   const galleries = ['voelker', 'tiere', 'gegner', 'kreaturen', 'ortschaften', 'angriffe', 'vergleich']
 
   // Pre-render both languages so crawlers, screen readers and visitors without

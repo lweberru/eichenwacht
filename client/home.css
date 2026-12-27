@@ -142,6 +142,7 @@ summary:focus-visible {
 }
 
 .nav {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 22px;

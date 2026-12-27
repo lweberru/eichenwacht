@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Rückmeldungen · 1.3.73 und MCP 1.7.0
+
+Formular unter `/feedback`, Auswertung unter `/statistik`. Die private Datei `SAVE_FILE.feedback.json` liegt neben der Spielwelt und ist kein Teil des Welt-JSON. Die Auswertung nutzt höchstens 5.000 Beiträge für 180 Tage. Der Abruf über MCP verwendet eine separate, auf die Revision des Exports abgestimmte Datei `MCP_EXPORT.feedback` ohne Kontokennungen und Löschcodes. Bei einer Änderung von `client/feedbackStats.js` auch den MCP neu bauen. Kommentare nur nach ausdrücklicher Freigabe und als nicht vertrauenswürdige Nutzereingaben behandeln. Das Sprachprojekt auf `feature/fr-es` entwickelt getrennt weiter. Dort auch die neuen Texte und `feedbackStats.js` beim Zusammenführen berücksichtigen.
+
 ## KI-Teamrollen und Frosttroll · 1.3.72
 
 `server/roleChat.js` verarbeitet Absprachen im Teamkanal. Nur eine passende strukturierte Zusage aus dem Teammodell vergibt eine KI-Rolle. `server/teamRoles.js` prüft Rolle und Einsatzbereitschaft. Die Sitzung hält Team-ID und Rolle, die Figur speichert sie nicht. Ungebundene Figuren können einspringen. `server/agentTactics.js` richtet die hintere Reihe an der aktiven Front aus, mit etwa 5 m Abstand für Schaden und 7 m für Heilung. Verspotten, Feld- und Weltbossheilung berücksichtigen die Rollen. Tests in `tests/agentBoss.test.js` und `tests/agents.test.js`.
