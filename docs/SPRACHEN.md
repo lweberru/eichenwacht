@@ -1,0 +1,25 @@
+# Eichenwacht in vier Sprachen
+
+Stand 27. Dezember 2026 · Ausgangspunkt 1.3.72 · Entwicklung getrennt von der Live-Welt
+
+## Ziel und Grenzen
+
+Französisch und Spanisch bieten denselben Spielumfang wie Deutsch und Englisch. Alle spielen gemeinsam. Nur die Darstellung ändert sich. Figuren, Weltdaten, Aufgaben-IDs, Belohnungen, Teamrollen und Berechtigungen bleiben sprachunabhängig. Keine Freischaltung einzelner Zwischenstände. Die bestehenden Filme dürfen ihre Originaltonspur behalten. Die technische Tonprüfung ist Voraussetzung für das Einspielen. Qualitatives Feedback zur Aussprache sammeln wir danach im Betrieb.
+
+## Arbeitsplan und Abnahme
+
+- [x] L01a Umfang und Freigabe definiert. Sechs bestehende Wörterbücher enthalten zusammen rund 6.900 unterschiedliche Schlüssel. Zusätzliche direkt im Code gebildete Sätze separat erfassen.
+- [ ] L01b Sprachregister und Auswahl per URL, Cookie, Browser und Konto. Alte Spielstände weiterladen. Statische Texte lokal verarbeiten. Unveröffentlichte Geschichten bleiben auf dem Server. Fehlende Schlüssel automatisch melden.
+- [ ] L02 Französische und spanische Stimmen mit stabiler Rollenzuordnung. Nutzungsbedingungen und technische Synthese prüfen. CHiAKi für beide Gesangssprachen erproben.
+- [ ] L03 Anmeldung, Figurenerstellung, Spieloberfläche, Einstellungen, Administration und Fehlermeldungen. Auch lange Texte auf Touchgeräten prüfen.
+- [ ] L04 Inventar, Gegenstände, Fertigkeiten, Zauber, Kampfkünste, Runen und Herstellung samt Mengen und Beschreibungen.
+- [ ] L05 Startpfad, Geschichte, Aufträge und NPCs. Erzeugte Texte je Zielsprache speichern, frühere Übersetzungen erhalten.
+- [ ] L06 Chat in zwölf Sprachrichtungen mit Original und abschaltbarer Übersetzung. KI versteht Absprachen in Team, Region und Gilde einschließlich Rollen, Einladungen und Bandwünschen. Auch ohne Sprachmodell sinnvolle Antworten.
+- [ ] L07 Spracheingabe, Kanalwahl, Sprachbefehle und flüssiges Vorlesen für alle vier Sprachen. Getrennte Zwischenspeicher für Stimme und Sprache.
+- [ ] L08 Sieben Gaststätten mit je vier exklusiven Liedern. 56 zusätzliche gesungene Fassungen mit zeitlich passenden Texten. Gemeinsame Spieluhr, Musikwünsche, Sprachwahl und Hörraum prüfen. Alle Audiodateien auf Dekodierung, Pegel, Länge und zeitliche Zuordnung testen.
+- [ ] L09 Homepage einschließlich Hilfe, Handbuch, Serverübersicht, Datenschutz, Presse, Galerie und Hörraum lokalisieren. Originalsprache der Filme kennzeichnen.
+- [ ] L10 Getrennte Testwelt mit vier Sprachen, Wiederanmeldung, gemischten Teams, Sprachwechsel, Stimmen und Band. Bestehende Tests und Vollständigkeitsprüfung müssen bestehen. Erst dann versionieren, sichern, per OpenTofu einspielen und Live-Stand prüfen.
+
+## Pflege
+
+Neue Begriffe mit Kontext pflegen. Orts- und Personennamen bleiben erkennbar. Formatparameter, Tasten, Zahlen und Verweise müssen erhalten bleiben. Keine Übersetzung von Spielbefehlen auf dem Transportweg. Keine privaten Chats oder Spielstände für die Erstellung der Sprachdateien verwenden. Modelle, Rohspuren und lokale Zwischendateien bleiben außerhalb des Repositories.
