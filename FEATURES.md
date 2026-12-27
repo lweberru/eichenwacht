@@ -2,7 +2,7 @@
 
 **Version 1.3.68 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Videogalerie · 1.3.68
+## Videogalerie · 1.3.68 live
 
 - [x] Alle 1.498 Tests bestanden, einschließlich Bereichsabrufen für alle acht Filme und deren Titelbilder.
 - [x] Ein Player für 15 Filme pro Seitensprache, acht neue Filme mit Originalsprache und Einzelzugriff auf der Medienseite. Instagram und YouTube sind externe Links.

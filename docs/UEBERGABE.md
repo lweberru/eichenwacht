@@ -8,6 +8,8 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Videogalerie · 1.3.68
 
+Am **27. Dezember 2026** ging **1.3.68** aus [e791cdd](https://github.com/lweberru/eichenwacht/commit/e791cdd) live. Alle 1.498 Tests bestanden. Beide Sicherungen waren lesbar, die geprüften Spielfelder identisch und alle Konten erhalten. HTTPS, beide Seitensprachen, alle 16 neuen Mediendateien und die Spielverbindung wurden geprüft. Der abschließende OpenTofu-Plan war leer.
+
 Die Startseite bietet unter `/#filme` einen lokalen Player. `client/filmGallery.js` verwaltet auch die Einzellinks auf `/medien#spielvideos`. Neue Filme jeweils als MP4 und JPEG in `client/filme` mit zweisprachiger Bezeichnung und tatsächlicher Sprache ergänzen. Die Aufnahmen zeigen eine Testwelt mit gesteuerten Figuren. Die lange Frosttroll-Fassung zeigt den ungekürzten Kampf, der Kurzfilm ist inszeniert.
 
 ## Deckung im Kampf · 1.3.67
