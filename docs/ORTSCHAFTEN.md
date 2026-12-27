@@ -2,6 +2,62 @@
 
 Stand vom 27. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
 
+## Zweite Ausbauphase · Regionale Architektur
+
+Die Entwürfe zeigen jeweils ein Leitgebäude im Maßstab der Spielfigur. Jeder Ort soll schon aus der Entfernung an Dach und Baukörper erkennbar sein. Der bestehende Ortsplan, Gartenwege, Übungsplätze, Durchgänge und die Beschränkung der Stadtmauer auf den Außenrand bleiben verbindlich. Südkap und Nordlicht behalten bis zur Abnahme ihre bisherigen regionalen Fassaden.
+
+| Ort und drehbare Studie | Ausbau vom einfachen Haus bis zum Wahrzeichen |
+| --- | --- |
+| [Goldhain](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain) | Fürstenstadt zwischen Florenz und Prag. Heller Sandstein und Gesimse im Wohnviertel, offene Säulengänge, Marmor, Goldschmied und schmiedeeiserne Balkone am Hof. Königliche Fahnen, Rosenhecken, Statuen und Brunnen vor der gepflegten Außenmauer. |
+| [Dornhafen](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-dornhafen) | Hansestadt mit rotem Backstein, Staffelgiebeln und Grünspan. Schmale Kaufmannshäuser, am Kai hohe Speicher mit Lastenwinden, Netzen und Salzfässern. Segel und Möwen am Hafen. |
+| [Lichtfurt](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-lichtfurt) | Süddeutsche Brückengassen. Heller Putz, vorspringendes Fachwerk und rote Ziegel. Erker, Blumen, Efeu, Wäsche und duftende Backstube. Mühle am Wasser als Wegmarke. |
+| [Falkenfels](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-falkenfels) | Terrassierte Bergfestung aus Granit mit dunklem Schiefer und schmalen Scharten. Flankenturm, eisenbeschlagene Läden, rote und schwarze Banner, Schilde und Falken über dem Wehrhof. |
+| [Frostwacht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-frostwacht) | Wehrhafte Bergbaustadt mit schweren Steinsockeln, dunklen Balken und Eisenbändern. Erzloren und Schmiedeglut zwischen Eiszapfen, Schnee und Dampf. |
+| [Weidenbrück](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-weidenbrueck) | Schwarzwälder Holzfällerhöfe mit moosigen Schindeln, Veranden, Schuppen und Reisigzäunen unter alten Bäumen. Sägewerk mit den drei Kerben auf dem Holz. |
+| [Hochquell](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-hochquell) | Tiroler Passdorf. Weißer Sockel, bemalte Rahmen, geschnitzte Balkone, Hausaltar und weit ausladende Schneefänger. Quellwasser im Holztrog, Laternen und Holzstapel. |
+| [Eisbucht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-eisbucht) | Fischerdorf auf Pfählen. Rote, blaue und ockerfarbene Hütten mit weißen Rahmen. Holzstege, Trockenfisch, Netze, Boote und ein kleines Leuchtfeuer zwischen Eisschollen. |
+| [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-suedkap) | Maurische Küste mit Kalkputz, Hufeisenbögen und Mosaiken. Dachterrassen, türkise Läden und flatternde Stoffe über Gewürzen und Amphoren. Palmen und gefliester Brunnen. |
+| [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-nordlicht) | Nordischer Langhaushafen. Verschneite Grasdächer, gekreuzte Drachenköpfe, Runen und Rundschilde. Felle, Feuerstelle, Langschiff und nachts Polarlicht. |
+
+Für jeden Ort folgen nach der Sichtprüfung einfachere Wohnhäuser und eine aufwendigere öffentliche Variante. Schmuck und Bewegungen auf markante Stellen begrenzen. Erst nach Freigabe auf echte Grundstücke setzen, mit Nachbarhäusern, Dächern, begehbaren Arkaden, Kollision, Deckung, Kamera, Hauszugang, Wegen, Karten und Leistung auf dem iPad prüfen. Die Galerie lädt die Studien unabhängig vom Spiel. Die Rückmeldung zur bisherigen Ortsleistung war gut, mit vereinzelten kurzen Hängern. Das ist noch keine Messung der neuen Modelle.
+
+### Abnahme je Ort
+
+Stand der Galerie in 1.3.85. Der erste Haken bedeutet, dass ein einzelnes Modell zur Ansicht vorliegt. Die Gestaltung des gesamten Ortes folgt in weiteren Schritten.
+
+- [x] Goldhain · Hoffahnen
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Dornhafen · Pendelnde Speicherlast
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Lichtfurt · Wasserrad
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Falkenfels · Kreisender Falke und Banner
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Frostwacht · Glut und Funken
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Weidenbrück · Bügelsäge
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Hochquell · Quellwasser
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Eisbucht · Drehendes Leuchtfeuer
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Südkap · Markisen im Wind
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+- [x] Nordlicht · Feuerschalen
+  - [ ] Stil freigegeben
+  - [ ] Ortsvarianten eingebaut und Wege, Kamera sowie Leistung geprüft
+
+Die Geometrie eines Modells umfasst höchstens 10.000 Dreiecke und fünf gemeinsam gezeichnete Teilgruppen einschließlich bewegter Teile, ohne Figur, Sockel und Schatten. Das ist die Obergrenze im Modelltest, keine Vorgabe für einzelne Wohnhäuser im Spiel. Die Einstellung für reduzierte Bewegung hält die Animationen an. Die Uhrzeit lässt sich weiterhin ändern.
+
 ## Was an einem Haus stimmen muss
 
 Die Ortsplanung bestimmt, welcher Haustyp auf ein Grundstück passt. Ein zu enger Bauplatz bekommt ein anderes Haus. Breite und Tiefe folgen gemeinsam dem Grundriss. Türen, Fenster, Balken und Treppen erhalten zum Geschoss passende Maße. Für eine geschlossene Zeile enden Dachüberstand und Seitenwände an der gemeinsamen Brandwand. Fenster zur Nachbarwand entfallen. Sichtbare Giebel, Dachfarben, Traufen und Eingangslagen dürfen wechseln.

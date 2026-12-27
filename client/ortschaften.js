@@ -1,4 +1,5 @@
-import { en, label } from './galleryLanguage.js'
+import { catalogue } from './architectureCatalogue.js'
+import { en, label, galleryLanguage } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
@@ -84,11 +85,18 @@ const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
 // The craft and the building share a name in German.
 const shops = { coach: 'Stagecoach', tailor: 'Tailor’s Shop', woodshop: 'Woodworker’s Shop', 'orc-lodge': 'Orc Camp' }
+const plans = catalogue(galleryLanguage)
+const designs = document.createElement('optgroup')
+designs.label = ({de:'Bauentwürfe',en:'Architectural studies',fr:'Études architecturales',es:'Estudios de arquitectura'})[galleryLanguage] || 'Bauentwürfe'
+for (const [key, plan] of plans) designs.append(new Option(plan.title, key))
+select.append(designs)
 for (const [key, name] of Object.entries(buildings)) {
   const title = en && shops[key] || name.split(' · ').map(label).join(' · ')
   select.add(new Option(title, key))
 }
-if (Object.hasOwn(buildings, location.hash.slice(1))) select.value = location.hash.slice(1)
+const requested = location.hash.slice(1)
+select.value = plans.has(requested) || Object.hasOwn(buildings, requested) ? requested : 'town0'
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const canvas = stage.querySelector('canvas')
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -220,6 +228,11 @@ async function townView(key) {
 }
 
 async function preview(key) {
+  const plan = plans.get(key)
+  if (plan) {
+    const { architecture } = await import('./architectureStyles.js')
+    return withVisitor(architecture(plan.id), {}, plan.visitor)
+  }
   if (key.startsWith('town') || key==='gardens') return townView(key)
   const size = Number(key.at(-1)), kind = key.slice(5)
   if (key === 'port') return coastalShip()
@@ -280,22 +293,25 @@ async function preview(key) {
     return group
   }
   const item = realisticProp(source, prop)
-  if (item && (item.structureHeight || source === 'rune-ruin')) {
-    const { kit } = residents3D['shop.post']
-    await preloadAvatar('', kit, kit.weapon)
-    const actor = residentModel('shop.post')
-    if (actor) {
-      const box = new T.Box3().setFromObject(item, true)
-      const gate = prop.type === 'arch'
-      const side = gate ? 0.9 : item.fittings ? -box.max.x * 0.92 : -Math.min(2.4, box.max.x * 0.64)
-      const front = gate ? 0.8 : item.fittings ? box.max.z + 0.45 : (item.door?.position.z ?? box.max.z) + 0.83
-      actor.position.set(side, box.min.y + 0.02, front)
-      actor.rotation.y = 0.38
-      actor.animate(0, 0, 0)
-      item.add(actor)
-      item.visitor = actor
-      item.standRadius = Math.hypot(side, front) + 0.48
-    }
+  if (item && (item.structureHeight || source === 'rune-ruin')) return withVisitor(item, prop)
+  return item
+}
+
+async function withVisitor(item, prop, spot) {
+  const { kit } = residents3D['shop.post']
+  await preloadAvatar('', kit, kit.weapon)
+  const actor = residentModel('shop.post')
+  if (actor) {
+    const box = new T.Box3().setFromObject(item, true)
+    const gate = prop.type === 'arch'
+    const side = gate ? 0.9 : item.fittings ? -box.max.x * 0.92 : -Math.min(2.4, box.max.x * 0.64)
+    const front = gate ? 0.8 : item.fittings ? box.max.z + 0.45 : (item.door?.position.z ?? box.max.z) + 0.83
+    actor.position.set(...(spot ?? [side, box.min.y + 0.02, front]))
+    actor.rotation.y = 0.38
+    actor.animate(0, 0, 0)
+    item.add(actor)
+    item.visitor = actor
+    item.standRadius = Math.hypot(actor.position.x, actor.position.z) + 0.48
   }
   return item
 }
@@ -329,7 +345,8 @@ async function show() {
     status.textContent = 'Das Modell konnte nicht geladen werden.'
     return
   }
-  if (next.name === 'town') tilt = 0.98
+  if (next.updateStyle && !current?.updateStyle) { angle = 0.41; tilt = 0.23 }
+  else if (next.name === 'town') tilt = 0.98
   else if (next.updateRoom) tilt = 0.66
   else if (current?.updateRoom || current?.name === 'town') tilt = 0.26
   release(current)
@@ -439,6 +456,7 @@ renderer.setAnimationLoop((now) => {
   if (!current) return
   if (current.visitor?.visible) current.visitor.animate(now / 1000, 0, 0)
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
+  current.updateStyle?.(reducedMotion.matches ? 0 : now * 0.001, night)
   current.updateCoach?.(now * 0.001)
   current.updateFire?.(now * 0.001)
   current.updateWater?.(now * 0.001, false)

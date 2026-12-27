@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · in Prüfung
+
+[Zweite Ausbauphase](ORTSCHAFTEN.md). client/architectureCatalogue.js ordnet die zehn Vorschauen mit stabilen Links und vier Sprachvarianten den Orten zu. client/ortschaften.js lädt client/architectureStyles.js und client/architectureKit.js nur bei Auswahl eines Entwurfs. Die Maße gelten für freistehende Beispiele. Die Ortspläne und die Modelle der Spielwelt bleiben auf dem vorherigen Stand.
+
+Als Nächstes Rückmeldung zu den Entwürfen einholen. Für freigegebene Orte mit Goldhain beginnend passende Eckhäuser, Reihenhäuser und Handwerksvarianten planen. Vor einem Einbau insbesondere die Höhen der Laufwege und offenen Arkaden prüfen. Das Modul der Galerie mit seinem eigenen Material und Figurenvergleich gehört nicht in die Spielschleife.
+
 ## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · live
 
 [H05 und H09](ORTSCHAFTEN.md) mit Bestandsvergleich gegen 1.3.80 und Messwerten für Kamera und Ortsdetails. tests/townAudit.test.js prüft zusätzlich die 29 Gartenwege und alle Ressourcen der offenen Welt. client/streetBatches.js trennt die Auswahl für Kamera und Schatten. client/townMap.js liefert gemeinsame Grundrisse für tools/chart.mjs und die 3D-Karte. Bei Kartenänderungen auch client/art/karte.webp und bei Änderungen an Übungsbahnen oder Toren das generierte HANDBUCH.md aktualisieren.

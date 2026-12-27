@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Regionale Architektur · 1.3.85** · Öffne [Goldhains Kronenarkaden](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain). Die Pfeile neben der Auswahl führen durch zehn Entwürfe. Ziehe das Modell zum Drehen und Neigen oder nutze bei ausgewählter Ansicht die Pfeiltasten. Vergleiche die Größe mit der Spielfigur und verschiebe die Uhrzeit für die Fensterbeleuchtung. Die Studien sind eine Vorschau auf die [zweite Ausbauphase](docs/ORTSCHAFTEN.md).
+
 **Neu in 1.3.84** · Auf der Karte sind Stadtmauern, offene Tore und Gartenzäune eingezeichnet. Die Hausgrundrisse zeigen, welche Gassen durchgängig sind. Das Handbuch führt zu den [Toren in Lichtfurt](HANDBUCH.md#stadttore-in-lichtfurt) und zu beiden Übungsplätzen.
 
 **Ortschaften und Wetter · 1.3.83** · Vergleiche die Bögen in [Südkap](https://eichenwacht.klue.de/ortschaften.html?lang=de#cape-house-tall) mit den geschnitzten Giebeln in [Nordlicht](https://eichenwacht.klue.de/ortschaften.html?lang=de#northern-house-small). Schilder und Waren zeigen dir, wo du zum Beispiel die [Bäckerei](https://eichenwacht.klue.de/ortschaften.html?lang=de#bakery) oder die Schmiede findest. Die Stadtmauern stehen nur am äußeren Rand. Im Norden liegt Schnee auf den Dächern und am Straßenrand.

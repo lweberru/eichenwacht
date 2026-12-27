@@ -1,5 +1,12 @@
 # Eichenwacht · Funktionsstand
 
+## Regionale Architektur · 1.3.85 · 27. Dezember 2026 · in Prüfung
+
+- [x] [Zehn drehbare Entwürfe](https://eichenwacht.klue.de/ortschaften.html?lang=de#stil-goldhain) in vier Sprachen. Je Ort ein Leitgebäude mit eigenem Umriss und bewegtem Detail. Tageszeit und Größenvergleich sind verfügbar.
+- [x] [Zweite Ausbauphase](docs/ORTSCHAFTEN.md) mit Abnahmeliste. Die Entwürfe werden nur für die Galerie geladen. Spielwelt und Spielstände bleiben unverändert.
+- [ ] Abschlusstests und Live-Prüfung.
+- [ ] Nach Sichtfreigabe je Ort die Wohnhäuser und Betriebe für reale Grundstücke ableiten und prüfen.
+
 ## Ortskarten, Wege und Sichtweite · 1.3.84 · 27. Dezember 2026 · live
 
 - [x] [Ortskonzept H05 und H09](docs/ORTSCHAFTEN.md). 249 Bauplätze, 29 Gartentore und die Sammelstellen der offenen Welt geprüft. Bestände und Kennungen seit 1.3.80 erhalten.
