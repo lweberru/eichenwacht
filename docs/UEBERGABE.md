@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Spielstart · 1.3.77 in Prüfung
+## Spielstart · 1.3.77 live
 
 1.3.76 las actors vor der Initialisierung. Im Browser reproduziert. Ein Abruf einzelner Dateien und die Verbindung allein prüfen den Start der 3D-Ansicht nicht. Vor und nach einem Client-Release die vollständige Anmeldung bis zum sichtbaren Passwortfeld aufrufen und neu laden. Mit Playwright und Chromium beispielsweise über `node tools/spielstart.mjs https://eichenwacht.klue.de`.
 
@@ -431,6 +431,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.77** aus [33b5d85](https://github.com/lweberru/eichenwacht/commit/33b5d859371ce087ea54edd3e7cec7a4372c3b38) mit Build aa5c46bfdbd1… live. 60 gezielte Grafik-, Sprach- und Geländetests bestanden. Nach Aktivierung Spielstart und Neuladen bis zum Passwortfeld in Chromium, HTTPS in vier Sprachen, Spielverbindung und die geänderten Clientdateien geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten und Erkundungskarten blieben erhalten. Abweichungen nur bei KI-Fertigkeiten und KI-Inventar. Abschließender OpenTofu-Plan ohne Änderungen.
+
+## Vorherige Veröffentlichung 1.3.76
 
 Am **27. Dezember 2026** ging **1.3.76** aus [e809c92](https://github.com/lweberru/eichenwacht/commit/e809c929cbfbbfc94ff87eb7b5616a19bf927bf4) mit Build 9c95f0a5664b… live. Alle 1.546 Spieltests bestanden. Kartenhilfe in vier Sprachen und Neigung mit simulierten Touchgesten im Browser geprüft. Ein echtes iPad Air steht noch aus. In der Testwelt legten Figuren beim Waten und Schwimmen dieselbe Strecke mit identischem Training zurück. Bewegungsprobe mit vier Völkern und drei Körpervarianten. Nach Aktivierung HTTPS in vier Sprachen, Spielverbindung und die 15 geänderten Clientdateien bytegenau geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten, Figuren und Erkundungskarten erhalten. Unterschiede nur bei KI-Fertigkeiten und KI-Inventaren. Abschließender OpenTofu-Plan ohne Änderungen.
 

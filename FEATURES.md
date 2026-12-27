@@ -1,8 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Spielstart · 1.3.77 in Prüfung
+## Spielstart · 1.3.77 live
 
 - [x] Figurenliste vor den Schutzeffekten anlegen. Ein allgemeiner Startfehler löst keinen Hinweis auf Hardwarebeschleunigung mehr aus.
+
+- [x] 60 gezielte Tests, Spielstart und Neuladen in Chromium lokal und live geprüft.
 
 ## Kartenbedienung und Waten · 1.3.76
 
@@ -27,7 +29,7 @@
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
 
-**Version 1.3.76 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.77 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
@@ -1308,6 +1310,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.77** vom 27. Dezember 2026 behebt den Startfehler und trennt Fehler der 3D-Ansicht von WebGL-Problemen.
 - **1.3.76** vom 27. Dezember 2026 ergänzt Kartenhinweise und einen Neigungsregler mit Gradangabe. Figuren waten ins Wasser.
 
 - **1.3.75** vom 27. Dezember 2026 bringt die Geländekarte, korrigiert Felder am Hang und akzeptiert kopierte Koordinaten beim Teleport.
