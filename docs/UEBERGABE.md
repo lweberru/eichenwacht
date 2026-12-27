@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · in Prüfung
+## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · live
 
 [Ortskonzept H02 und H03](ORTSCHAFTEN.md). Die Parzellen aus client/townPlans.js bestimmen Variante und Ort. client/frontages.js, client/workshops.js und client/harbourFacades.js erzeugen die zusätzlichen Details. Südkap ist Ort 8, Nordlicht Ort 9. Innenzeilen müssen hinten frei bleiben. tests/lichtfurt.test.js prüft alle 90 Rückseiten mit Kollision und Schusslinie. Bei Änderungen der Mauern Karten neu erzeugen.
 
@@ -469,6 +469,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.83** aus [732f3b5](https://github.com/lweberru/eichenwacht/commit/732f3b5a9ac282a48d27bb3bfe5fcf5222d4f83d) mit Build ba25f784182e… live. Alle 1.567 Tests bestanden. Die neue Galerie, das Speichern der Wetterregeln, der Weg am nordöstlichen Fußtor und der Weltstart wurden lokal geprüft. Die öffentlichen Dateien stimmen mit dem Release überein. Beide Spielstandsicherungen ließen sich laden. Die Dienste laufen, Spielstart und Neuladen über HTTPS funktionieren und der anschließende OpenTofu-Plan enthält keine Änderungen.
+
+## Vorherige Veröffentlichung 1.3.82
 
 Am **27. Dezember 2026** ging **1.3.82** aus [206f89c](https://github.com/lweberru/eichenwacht/commit/206f89c02375fca56c5c0c6a955e6de65f50682c) mit Build 779ef018aeed… live. 1.562 Tests bestanden, darunter die Wegprüfung der Patrouillen auf 29 Straßen in beiden Richtungen. In der Testwelt wurden die Scheune von Lindenacker und die Galerie mit Größenvergleich im Browser geprüft. Auf dem öffentlichen Server sind Spielstart, Neuladen, Spielverbindung, geänderte Clientdateien und alle vier Sprachfassungen der Galerie geprüft. Beide Sicherungen ließen sich laden. Konten, geprüfte menschliche Figuren, Karten, Häuser und die 684 Monsterstartpunkte blieben erhalten. Geänderte Inventare, Fertigkeiten und Aufträge betrafen nur aktive KI-Figuren. Der abschließende Betriebsplan ist leer.
 

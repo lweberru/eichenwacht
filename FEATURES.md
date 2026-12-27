@@ -1,11 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · in Prüfung
+## Fassaden, Stadtmauern und Wetter · 1.3.83 · 27. Dezember 2026 · live
 
 - [x] [Ortskonzept H02 und H03](docs/ORTSCHAFTEN.md). Zwölf Wohnhausvarianten, Handel und Handwerk, mediterranes Südkap und nordisches Nordlicht. Größenvergleich beider Hafenstile in der Galerie.
 - [x] Stadtmauern nur an den Außenzeilen. Neue Karten und Prüfungen für Bewegung und Deckung hinter jeder Häuserreihe.
 - [x] 3D-Regen, Schnee im Norden und Schneeränder an Straßen. Admins können Anteil und Dauer der automatischen Wetterphasen speichern. Bisherige Werte bleiben voreingestellt.
-- [ ] Abschlusstests und Live-Prüfung. Die Messung der Bildzeiten auf einem echten iPad bleibt offen.
+- [x] Alle 1.567 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
+- [ ] H05 und H09. Bildzeiten auf einem echten iPad messen.
 
 ## Sonderbauten und Spielerhäuser · 1.3.82 · 27. Dezember 2026 · live
 
