@@ -1,5 +1,7 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.": "Impossible de démarrer WebGL 2. Vérifie l’accélération matérielle du navigateur.",
+  "Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.": "La vue 3D n’a pas pu se charger. Signale cette erreur si elle persiste après le rechargement.",
   "Flache Karte mit Wegen und Orten": "Carte à plat avec routes et villes",
   "Schattierungen zeigen Hügel und Täler": "Les ombres révèlent les collines et les vallées",
   "Gelände in 3D drehen und neigen": "Pivote et incline le terrain en 3D",
@@ -6071,6 +6073,8 @@ export const french = {
 }
 
 export const spanish = {
+  "WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.": "No se pudo iniciar WebGL 2. Comprueba la aceleración de hardware del navegador.",
+  "Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.": "No se pudo cargar la vista 3D. Si el error persiste al recargar la página, avísanos.",
   "Flache Karte mit Wegen und Orten": "Mapa plano con caminos y poblaciones",
   "Schattierungen zeigen Hügel und Täler": "Las sombras muestran colinas y valles",
   "Gelände in 3D drehen und neigen": "Gira e inclina el terreno en 3D",

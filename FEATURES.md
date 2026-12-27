@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Kartenbedienung und Waten · 1.3.76 live
+## Spielstart · 1.3.77 in Prüfung
+
+- [x] Figurenliste vor den Schutzeffekten anlegen. Ein allgemeiner Startfehler löst keinen Hinweis auf Hardwarebeschleunigung mehr aus.
+
+## Kartenbedienung und Waten · 1.3.76
 
 - [x] Sichtbarer Neigungsregler mit Gradzahl in 3D, synchron mit Maus und Zwei-Finger-Gesten. Das eigene Bergsymbol verändert nur die Höhenbetonung.
 - [x] Bedienhinweise in allen vier Sprachen per Maus, Tastaturfokus oder längerem Drücken. Die Zoomtasten erhalten auch im Dungeon Hinweise.

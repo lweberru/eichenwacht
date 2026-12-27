@@ -6,7 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Kartenbedienung und Waten · 1.3.76 live
+## Spielstart · 1.3.77 in Prüfung
+
+1.3.76 las actors vor der Initialisierung. Im Browser reproduziert. Ein Abruf einzelner Dateien und die Verbindung allein prüfen den Start der 3D-Ansicht nicht. Vor und nach einem Client-Release die vollständige Anmeldung bis zum sichtbaren Passwortfeld aufrufen und neu laden. Mit Playwright und Chromium beispielsweise über `node tools/spielstart.mjs https://eichenwacht.klue.de`.
+
+## Kartenbedienung und Waten · 1.3.76
 
 client/mapHints.js erklärt die Tasten bei Mausbewegung, Tastaturfokus und nach 450 ms Halten. Der anschließende Klick wird abgefangen. client/mapToolbar.js synchronisiert den Neigungsregler mit den Gesten aus client/mapCamera.js. Der Bereich bleibt bei 12° bis 62°. Der bisherige Doppelpfeil ist jetzt ein Bergsymbol für die unabhängige Höhenbetonung. Regressionsprüfungen in tests/highlands.test.js.
 

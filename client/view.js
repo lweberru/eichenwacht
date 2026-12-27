@@ -241,6 +241,7 @@ export function createView(canvas) {
   const glowTex = auraTexture()
   let martial
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
+  const actors = new Map()
   const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position, actors)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
@@ -307,7 +308,6 @@ export function createView(canvas) {
     site = ring(1, 0x68ffbe),
     focus = ring(0.92, 0xffe699)
   const props = new Map(),
-    actors = new Map(),
     chunks = new Map()
   const falls = monsterFalls(scene, glowTex, removeActor)
   function removeActor(m) {

@@ -56,8 +56,9 @@ let view
 try {
   view = createView(canvas)
 } catch (e) {
-  $('#load p').textContent =
-    'WebGL 2 ist nicht verfügbar. Aktiviere die Hardwarebeschleunigung im Browser und lade die Seite neu.'
+  $('#load p').textContent = /^Error creating WebGL context/.test(e?.message)
+    ? t('WebGL 2 konnte nicht gestartet werden. Prüfe die Hardwarebeschleunigung im Browser.')
+    : t('Die 3D-Ansicht konnte nicht geladen werden. Bitte melde den Fehler, falls er nach dem Neuladen bleibt.')
   throw e
 }
 let state,
