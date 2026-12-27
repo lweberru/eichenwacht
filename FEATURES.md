@@ -2,8 +2,9 @@
 
 **Version 1.3.66 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Kampfrichtung und automatischer Standardangriff · 1.3.66
+## Kampfrichtung und automatischer Standardangriff · 1.3.66 live
 
+- [x] 1.489 Tests bestanden. Spielverbindung, Anleitung in beiden Sprachen und beide Sicherungen geprüft.
 - [x] Die vordere Hälfte einschließlich beider Seiten ist für gerichtete Angriffe offen. Die Auswahl bleibt beim Wegdrehen erhalten. Der Ring wird grau. Angriffe ins Leere, Rundumschläge, Hilfe und bereits liegende Felder bleiben möglich.
 - [x] Im Kampf dreht die Kamera die Figur. Rückwärts 70 %, seitwärts 85 %, vorwärts 100 % mit Sprintoption. Die Beine beider Figurenmodelle folgen der Bewegung, der Oberkörper dem Angriff. KI-Schützen können zurückweichen und die Front im Blick behalten.
 - [x] Standardangriff im Kampf mit regulären Kosten, Sichtprüfung und Waffenpause. Manuelle Fähigkeiten lassen sich vormerken. Unter **Einstellungen → Spiel & Figur** pro Browser abschaltbar.

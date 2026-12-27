@@ -374,6 +374,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.66** aus [980810e](https://github.com/lweberru/eichenwacht/commit/980810e9bf9e3949e9dd4dd92219b90d35d95a4a) mit Build `20b8ec3d8c97…` live. 1.489 Tests bestanden. HTTPS, WebSocket, neue Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten erhalten. Bei den KI-Figuren änderten sich Inventare, Fertigkeiten und ein Auftrag. Chromium mit simulierter Touchsteuerung und beide Figurenmodelle geprüft. Im Vergleich auf Rang 100 gewann der Nahkämpfer 15 von 20 Testduellen gegen den Bogenschützen. Eine Probe auf einem echten iPad steht aus.
+
+## Vorherige Veröffentlichung 1.3.65
+
 Am **27. Dezember 2026** ging **1.3.65** aus [24bf747](https://github.com/lweberru/eichenwacht/commit/24bf7476a91f7266e8752acefd665a7739ab959c) mit Build `0f88c3d0cdcd…` live. 1.475 Tests bestanden. Nach dem letzten Textzusatz im Webhandbuch wurden 54 Tests erneut ausgeführt. Lokale Browserproben auf Deutsch und Englisch prüften Direkttasten, Wiedereinüben und Todesdialog. Online stimmen HTTPS, WebSocket, zweisprachige Anleitung, alle 56 Zeitdateien und die geprüften MP3-Teilstücke und Dateilängen.
 
 OpenTofu hat nur Release und Aktivierung ersetzt. Der abschließende Plan ist leer. Mount, Dienste und Sicherungstimer aktiv. Beide privaten Sicherungen bestanden die Prüfsumme und die Ladeprobe. Konten, Rollen, Ränge, Grundwerte, ausgerüstete Gegenstände, Bücher und Aufträge blieben erhalten. Ein bisheriger Todesdialog verlor nur die alte Rangverlustberechnung. Während des Spiels kamen Sammelerträge und Lernfortschritte hinzu, zwei KI-Inventare änderten sich. Über alle gespeicherten Karten sind 27 Felder hinzugekommen und keine verloren gegangen.
