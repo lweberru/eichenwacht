@@ -1,10 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-## Kartenbedienung und Waten · 1.3.76 in Prüfung
+## Kartenbedienung und Waten · 1.3.76 live
 
 - [x] Sichtbarer Neigungsregler mit Gradzahl in 3D, synchron mit Maus und Zwei-Finger-Gesten. Das eigene Bergsymbol verändert nur die Höhenbetonung.
 - [x] Bedienhinweise in allen vier Sprachen per Maus, Tastaturfokus oder längerem Drücken. Die Zoomtasten erhalten auch im Dungeon Hinweise.
 - [x] Menschen und KI-Figuren waten am Ufer. Zwischen einem und 2,2 Metern Uferabstand geht der Schritt in Schwimmzüge über. Augenhöhe, Namensschild und Schutzeffekte folgen der Bewegung. Schwimmtempo und Lernfortschritt bleiben unverändert.
+- [x] 1.546 Spieltests, Browserproben in vier Sprachen und Vergleich des Schwimmtrainings in der Testwelt bestanden. Live-Dateien mit Git abgeglichen.
+- [ ] Neigungsregler und langes Drücken auf einem echten iPad Air prüfen.
 
 ## Gelände und Karte · 1.3.75 live
 
@@ -21,7 +23,7 @@
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
 
-**Version 1.3.75 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.76 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
