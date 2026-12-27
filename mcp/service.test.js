@@ -24,9 +24,12 @@ for (const role of ['mcp_player', 'mcp_reader'])
       community: { stage2: 2, review: ['hiddenName'], history: { '2026-12-26': { gold: 100, id:'hiddenName' } } },
       at: Date.now(),
       grants: [{ id: 'secretReader', hash: sha(pair).digest('hex'), role, until: Date.now() + 60000 }],
-      today: '2026-12-26',
+      today: '2026-12-27',
       days: {
-        '2026-12-26': {
+        '2026-12-26': { page_home: 1 },
+        '2026-12-27': {
+          src_browsermmorpg: 3, play_browsermmorpg: 2, registrations_browsermmorpg: 1, entries_browsermmorpg: 4,
+          play_browsergamestop: 2, registrations_browsergameindex: 1, entries_private: 'hiddenName',
           samples: 2,
           sumPlaying: 7,
           peakSignedIn: 5,
@@ -277,6 +280,17 @@ for (const role of ['mcp_player', 'mcp_reader'])
       assert.ok(result.structuredContent)
       assert.doesNotMatch(JSON.stringify(result), /hiddenName|secretReader|grants/)
       if (tool.name === 'empfehlungen_uebersicht') assert.equal(result.structuredContent.stage2,2)
+      if (tool.name === 'homepage_statistik') {
+        const [today, previous] = result.structuredContent.daily
+        const portals = today.values.directories
+        assert.equal(previous.values.directories, null)
+        assert.deepEqual(portals['browsermmorpg.com'], {
+          homepageViews: 3, playPageViews: 2, registrations: 1, worldEntries: 4,
+        })
+        assert.equal(portals['browsergames.top'].playPageViews, 2)
+        assert.equal(portals['browsergame-index.de'].registrations, 1)
+        assert.equal(Object.keys(portals).length, 3)
+      }
       if (tool.name === 'feedback_uebersicht') assert.equal(result.structuredContent.scores.sound.mean,4)
       if (tool.name === 'feedback_kommentare') assert.equal(result.structuredContent.entries[0].liked,'Gute Musik')
       if (tool.name === 'feedback_neu') assert.equal(result.structuredContent.total,1)

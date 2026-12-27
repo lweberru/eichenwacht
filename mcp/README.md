@@ -22,6 +22,10 @@ Als Admin auf [Statistik](https://eichenwacht.klue.de/statistik) unter **MCP · 
 - `homepage_statistik` zeigt Seitenaufrufe, Spielklicks, Quellen und Kampagnen. Beide Verläufe unterstützen 1 bis 60 Berliner Kalendertage über `days`, standardmäßig sieben.
 - `server_status` zeigt den lokalen Server und Verzeichniseinträge. `welt_status` liefert Wetter, Spielmodi und das aktuelle Ereignis.
 
+## Spieleverzeichnisse ab 1.9.0
+
+`homepage_statistik` gibt für autorisierte Leser in `daily[].values.directories` pro Domain `homepageViews`, `playPageViews`, `registrations` und `worldEntries` aus. Sie zählen Ereignisse mit bekannter Herkunft. Für Tage vor dem 27. Dezember 2026 fehlt die Erhebung (`null`). Der Einführungstag ist unvollständig. Die Startseitenwerte sind bereits in den Quellen enthalten. Für die Summen nur einmal zählen.
+
 ## Empfehlungen ab 1.8.0
 
 Nur mit dem erweiterten Lesezugang `mcp_reader` liefert `empfehlungen_uebersicht` Gesamtzahlen bestehender Konten sowie Tageswerte der letzten 90 Tage. Beispiel für Dot „Wie viele geworbene Konten haben mindestens zwei Stunden gespielt, wie viele das letzte Ziel erreicht und wie hoch ist die Feedbackquote?“ Die Antwort enthält keine Einladungslinks, Namen oder einzelnen Prüffälle. Für bestehende Verbindungen die Werkzeugliste neu laden.

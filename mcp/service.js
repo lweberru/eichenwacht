@@ -39,11 +39,25 @@ const range = {
     .describe('Kalendertage einschließlich heute, Europe/Berlin'),
 }
 const select = (data, keys) => Object.fromEntries(keys.map((k) => [k, data[k]]))
+// Read only the fixed public counters. No connection or account data goes into this summary.
+function directoryCounts(row) {
+  const count = key => Number.isSafeInteger(row[key]) && row[key] >= 0 ? row[key] : 0
+  return Object.fromEntries([
+    ['browsergamestop', 'browsergames.top'],
+    ['browsergameindex', 'browsergame-index.de'],
+    ['browsermmorpg', 'browsermmorpg.com'],
+  ].map(([id, host]) => [host, {
+    homepageViews: count('src_' + id),
+    playPageViews: count('play_' + id),
+    registrations: count('registrations_' + id),
+    worldEntries: count('entries_' + id),
+  }]))
+}
 function series(data, days, fn) {
   return Array.from({ length: days }, (_, i) => {
     const date = new Date(Date.parse(data.today) - i * 86400000).toISOString().slice(0, 10)
     const row = data.days[date]
-    return { date, values: row ? fn(row) : null }
+    return { date, values: row ? fn(row, date) : null }
   })
 }
 export function tools(read, role, ops, readFeedback) {
@@ -162,12 +176,13 @@ export function tools(read, role, ops, readFeedback) {
   )
   register(
     'homepage_statistik',
-    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. Aufrufe sind keine einzelnen Personen. Keine Zuschreibung einzelner Spielkonten.',
+    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. directories enthält je Spieleverzeichnis Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte ab 27.12.2026 (erster Tag unvollständig). Nur erkennbare Quellen. Vorgänge, keine einzelnen Personen oder Kontodaten.',
     range,
     (data, { days }) => ({
-      daily: series(data, days, (row) => ({
+      daily: series(data, days, (row, date) => ({
         views: row.page_home || 0,
         playClicks: row.clicks || 0,
+        directories: date >= '2026-12-27' ? directoryCounts(row) : null,
         ...Object.fromEntries(
           Object.entries(row).filter(
             ([k, v]) => /^(page|src|tag)_[a-z]+$/.test(k) && Number.isSafeInteger(v),
