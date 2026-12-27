@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Eingeschränkter Autoangriff · 1.3.70
+
+`server/autoAttack.js` verwaltet die Geschwindigkeiten, Winkel, Reichweitenfaktoren und die Zielerfassung. Die Gegnerzuordnung liegt nur in der Sitzung. Bereits ein gültiger Angriffsversuch zählt, auch wenn er verfehlt. Gegner mit der Figur als aktuellem Angriffsziel sind ebenfalls zulässig. Keine Übernahme über eine neue Spielsitzung oder ein nachrückendes Monster gleicher ID. `server/combat.js` startet die gesonderte Erholung nach Standardangriffen. `server/game.js` berücksichtigt die tatsächliche Bewegung pro Spielschritt und prüft beim Auslösen erneut. Die 700 ms für den Wechsel dürfen sich mit der Waffenpause überschneiden. Der erste Gegner löst keine zusätzliche Wartezeit aus. Tests in `tests/facing.test.js` und `tests/cover.test.js`.
+
 ## Medien und Presse · 1.3.69
 
 Am **27. Dezember 2026** ging **1.3.69** aus [be4d7a4](https://github.com/lweberru/eichenwacht/commit/be4d7a4) live. 1.498 Tests bestanden, Chromium in drei Breiten geprüft. Die 1.019 ausgelieferten Dateien stimmen mit dem Commit überein. Beide Weltsicherungen waren lesbar. Alle Konten und Figuren blieben erhalten, mit spieltypischen Inventaränderungen bei einer Figur. Beide Seitensprachen, alle 16 Mediendateien und die Spielverbindung wurden live geprüft. Der Folgeplan enthielt bereits parallel entwickelte Kampfänderungen und wurde nicht angewendet.

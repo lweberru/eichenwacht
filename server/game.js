@@ -1,3 +1,4 @@
+import { aiming, autoProfile, autoRecovering, autoTarget, rememberEnemy } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { deliverLetters } from './agentFriends.js'
 import { experience } from './agentBonds.js'
@@ -715,6 +716,11 @@ export class Game {
     if (this.martial) reveal(this, p)
     const session = this.online.get(p.id)
     if (session) {
+      delete session.autoFoes
+      delete session.autoLast
+      delete session.autoAim
+      delete session.autoPace
+      delete session.opponent
       delete session.attacks
       delete session.underAttackUntil
     }
@@ -806,23 +812,26 @@ export class Game {
   }
   // The right to reply belongs to these two live sessions, never to a colour or a guild.
   incoming(attacker, victim) {
-    if (this.arena) return
     const from = this.online.get(attacker.id), to = this.online.get(victim.id)
     if (from?.p !== attacker || to?.p !== victim) return
-    if (!attacker.automated) from.opponent = { id: victim.id, session: new WeakRef(to), until: this.now + 12000 }
-    if (!victim.automated) to.opponent = { id: attacker.id, session: new WeakRef(from), until: this.now + 12000 }
+    rememberEnemy(from, to, this.now)
+    rememberEnemy(to, from, this.now)
+    if (this.arena) return
+    if (!attacker.automated) from.opponent = { id: victim.id, until: this.now + 12000 }
+    if (!victim.automated) to.opponent = { id: attacker.id, until: this.now + 12000 }
     if (!attacker.automated || victim.automated) return
     from.attacks ??= new WeakMap()
     to.underAttackUntil = this.now + 12000
     from.attacks.set(to, to.underAttackUntil)
   }
-  aggressor(p, range, radial = false) {
+  aggressor(p, range, radial = false, auto = false) {
     const s = this.online.get(p.id)
     if (this.arena || p.automated || !s?.underAttackUntil || s.underAttackUntil <= this.now) return
     let best, nearest = Infinity
     for (const other of this.online.values()) {
       if (!(other.attacks?.get(s) > this.now) || other.away) continue
       const q = other.p
+      if (auto && !autoTarget(this, p, q)) continue
       if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !clearShot(this, p, q)) continue
       const d = dist(p, q)
       if (d < nearest) {
@@ -856,6 +865,7 @@ export class Game {
     if (killer?.name && !this.canPvP(killer, p, area)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
     if (killer?.name) this.incoming(killer, p)
+    else if (killer?.id) rememberEnemy(this.online.get(p.id), killer, this.now)
     const brain = p.automated && this.agents.active.get(p.id)
     if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + brain.style.revenge }
     const defense = []
@@ -906,6 +916,7 @@ export class Game {
     if (m.jail || !this.hunts.canHit(p, m)) return
     if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
     if (p.suppressedUntil > this.now) d = Math.round(d * 0.75)
+    if (!m.name) rememberEnemy(this.online.get(p.id), m, this.now)
     if (m.holding) return this.farms.hit(p, m, d)
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
@@ -1067,7 +1078,9 @@ export class Game {
       // Only a live, foreground controller can maintain automatic attacks.
       if (!p.automated) {
         s.autoUntil = m.auto === true ? now + 950 : 0
-        s.autoFocus = typeof m.focus === 'string' ? m.focus : null
+        const focus = typeof m.focus === 'string' ? m.focus : null
+        if (focus !== s.autoFocus) s.autoCheck = 0
+        s.autoFocus = focus
       }
       if (p.stunnedUntil > now) return
       if (Number.isFinite(m.facing) && !p.boat) p.a = Math.atan2(Math.sin(m.facing), Math.cos(m.facing))
@@ -1346,7 +1359,9 @@ export class Game {
     if (s.art) return
     if (s.saddle || now < s.next) {
       if (!s.saddle && s.autoLock === s.next && m.op === 'act' &&
-          ((m.key === 1 && Number.isInteger(m.special)) || m.key === 2 || m.key === 3 || m.key === 8)) {
+          (m.key === 1 || m.key === 2 || m.key === 3 || m.key === 8)) {
+        // Repeated basic inputs must not displace a queued heal or special.
+        if (m.key === 1 && m.special === undefined && s.pendingCast) return
         s.pendingCast = { at: s.next, message: m, weapon: p.weapon, instance: p.instance }
         return
       }
@@ -2014,23 +2029,32 @@ export class Game {
       return attempt(this, s, o, pay)
     }
   }
-  recentOpponent(p, q) {
-    const duel = this.online.get(p.id)?.opponent
-    const session = duel?.session.deref()
-    return duel?.until > this.now && session?.p === q && this.online.get(q.id) === session && !session.away
-  }
   autoAttack(s) {
     const { p } = s, now = this.now
-    if (!(s.autoUntil > now) || s.next > now || s.autoCheck > now || s.pendingCast || s.art ||
-        s.saddle || s.taming || s.supplyJob || s.away || s.sprinting || p.room || p.boat || p.hp <= 0 ||
-        p.fortressUntil > now || p.stunnedUntil > now || p.hidden > now || concealed(this, p)) return
+    const recovering = autoRecovering(s, now)
+    if (!(s.autoUntil > now) || s.pendingCast || s.art || s.saddle || s.taming || s.supplyJob ||
+        s.away || s.sprinting || p.room || p.boat || p.hp <= 0 || p.fortressUntil > now ||
+        p.stunnedUntil > now || p.hidden > now || concealed(this, p)) {
+      delete s.autoAim
+      return
+    }
+    // A target change can be lined up during recovery. Always revalidate at release.
+    if (s.autoCheck > now) return
     s.autoCheck = now + 150
-    const range = weapons[p.weapon].range
+    const range = weapons[p.weapon].range * autoProfile(p).reach
     if ((p.weapon === 'magic' ? p.mp : p.sp) < attackCost(p, p.weapon) || swimming(p, this.elements.ice)) return
     const find = id => this.enemy(p, id, range, undefined, undefined, false, true)
     const rival = s.opponent?.until > now && s.opponent
     const foe = (s.autoFocus && find(s.autoFocus)) || (rival && rival.id !== s.autoFocus && find(rival.id)) || find()
+    const acquiring = aiming(s, foe, now)
     if (!foe) return
+    if (acquiring || recovering || s.next > now) {
+      // Do not round the attack rate or the 700 ms aim time to the scan interval.
+      const speed = autoProfile(p).still
+      const ready = Math.max(s.next || 0, s.autoAim?.until || 0, now + (s.autoPace?.left || 0) / speed)
+      s.autoCheck = Math.min(s.autoCheck, ready)
+      return
+    }
     weaponAttack(this, s, { id: foe.id }, pay)
     if (s.next > now) s.autoLock = s.next
   }
@@ -2046,10 +2070,10 @@ export class Game {
   }
   enemy(p, id, range, heading, locked, radial = false, auto = false) {
     const view = this.viewRange(p)
-    const visible = q => (radial || inFront(p, q)) && dist(p, q) < view && clearShot(this, p, q)
+    const visible = q => (auto ? autoTarget(this, p, q) : radial || inFront(p, q)) && dist(p, q) < view && clearShot(this, p, q)
     if (p.room || (depthAt(p) && safe(p))) return null
     if (!id && !locked) {
-      const attacker = this.aggressor(p, range, radial)
+      const attacker = this.aggressor(p, range, radial, auto)
       if (attacker) return attacker
     }
     const guard = this.watch.posts.find(
@@ -2074,9 +2098,10 @@ export class Game {
       (o) => o.hp > 0 && reach(p, o, range) && samePlane(p, o) && (species[o.type].dmg || angry(o, p, this.now)),
     )
     const other = id && this.online.get(id)?.p
-    if (other && (!auto || this.arena || this.recentOpponent(p, other)) &&
+    if (other &&
         !other.trip && !other.room && other.hp > 0 && this.canPvP(p, other)) choices.push(other)
-    if (this.arena && !id) choices.push(...this.players.filter((q) => this.canPvP(p, q)))
+    if (!id && (this.arena || (auto && this.online.get(p.id)?.opponent?.until > this.now)))
+      choices.push(...this.players.filter(q => !q.trip && !q.room && q.hp > 0 && this.canPvP(p, q)))
     return choices
       .filter((o) => {
         if ((id && id !== o.id) || !reach(p, o, range) || !visible(o)) return false
@@ -2557,6 +2582,11 @@ export class Game {
         }
       }
       if (fighting) this.autoAttack(s)
+      else if (s.autoLast || s.autoAim || s.autoPace) {
+        delete s.autoLast
+        delete s.autoAim
+        delete s.autoPace
+      }
       const currentTown = town(p)
       if (currentTown || p.room?.royal || p.room?.venue) delete p.exposed
       if (currentTown) {

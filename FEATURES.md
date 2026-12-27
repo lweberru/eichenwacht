@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.69 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.70 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Eingeschränkter Autoangriff · 1.3.70
+
+- [x] Nur aktuelle Angreifer oder persönliche Gegner aus den letzten zwölf Sekunden. Auswahl, bloße Nähe oder die Kämpfe anderer Gruppenmitglieder reichen nicht aus.
+- [x] Nahkampf automatisch mit 160°, voller Reichweite und 90 % Tempo. Stab, Bogen und Armbrust automatisch mit 90°, 75 % Reichweite, 75 % Tempo im Stand und 50 % in Bewegung. Beim Gegnerwechsel 0,7 Sekunden zum Zielen.
+- [x] Manuelle Standardangriffe und Fähigkeiten gehen vor. Volles manuelles Tempo und volle Reichweite bleiben erhalten. Schaden und Kosten pro Einsatz bleiben gleich.
+- [ ] Spielgefühl beim Rückwärtslaufen und Gegnerwechsel auf dem iPad prüfen.
 
 ## Medien und Presse · 1.3.69 live
 

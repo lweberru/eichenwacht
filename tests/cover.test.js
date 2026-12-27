@@ -80,6 +80,7 @@ test('Hinter dem Stamm ruhen Standardangriff und Zielerfassung, ein freier Schus
   const { g, p, s, m, o } = battle()
   s.autoUntil = g.now + 900
   s.autoFocus = m.id
+  m.target = p.id
   assert.ok(!g.enemy(p, m.id, 12))
   g.autoAttack(s)
   assert.equal(s.next, 0)

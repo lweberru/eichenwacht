@@ -101,6 +101,7 @@ test('Autoangriff braucht Kampf, frische Eingaben, Reichweite, Ressourcen und Si
   tick(200)
   assert.equal(s.next, 0)
   const foe = mob(60, 61)
+  foe.target = p.id
   move({ auto: false })
   tick(200)
   move()
@@ -118,7 +119,11 @@ test('Autoangriff braucht Kampf, frische Eingaben, Reichweite, Ressourcen und Si
   tick(50)
   assert.equal(foe.hp, left)
   move()
-  tick(s.next - g.now)
+  const ready = s.next
+  tick(ready - g.now)
+  assert.equal(foe.hp, left)
+  move()
+  tick(Math.ceil(s.autoPace.left / 0.9))
   assert.ok(foe.hp < left)
   assert.equal(back.hp, back.max)
   assert.equal(far.hp, far.max)
@@ -127,12 +132,14 @@ test('Autoangriff braucht Kampf, frische Eingaben, Reichweite, Ressourcen und Si
 test('Heilung wird während eines automatischen Stabangriffs einmalig vorgemerkt', () => {
   const { g, p, s, mob, move, tick } = scene('magic')
   const foe = mob(60, 66)
+  foe.target = p.id
   p.hp = 50
   p.lastHit = g.now
   move({ focus: foe.id })
   tick()
   assert.ok(s.autoLock > g.now)
   g.handle(s, { op: 'cast', spell: 'heal' })
+  g.handle(s, { op: 'act', key: 1, id: foe.id })
   assert.equal(s.pendingCast?.message.spell, 'heal')
   tick(s.next - g.now)
   assert.ok(!s.pendingCast && p.hp > 50)
@@ -188,6 +195,7 @@ test('Ein Hügel blockiert auch die automatische Zielwahl und die KI-Gegenwehr',
   const { g, p, s, mob, move, tick } = scene('archery')
   Object.assign(p, { x: -76, z: -65, a: Math.PI, lastHit: g.now })
   const foe = mob(-76, -80)
+  foe.target = p.id
   const q = g.create('two', 'Dora')
   g.login('two', () => {})
   Object.assign(q, { x: foe.x, z: foe.z, automated: true })
@@ -201,6 +209,7 @@ test('Ein Hügel blockiert auch die automatische Zielwahl und die KI-Gegenwehr',
 test('Der gewählte Gegner geht vor. Ein vorgemerkter Wirbel löst genau einmal aus.', () => {
   const { g, p, s, mob, move, tick } = scene()
   const near = mob(60, 61), chosen = mob(60, 62)
+  near.target = chosen.target = p.id
   p.lastHit = g.now
   move({ focus: chosen.id })
   tick()
@@ -230,6 +239,7 @@ test('Nach dem Abmelden schlägt eine neue Sitzung bis zur Freigabe nicht automa
 test('Nachts bleibt ein Gegner jenseits der Sichtweite auch bei direkter Auswahl geschützt', () => {
   const { g, p, s, mob, move, tick } = scene('archery')
   const foe = mob(60, 75)
+  foe.target = p.id
   g.now += 720000
   p.lastHit = g.now
   move({ focus: foe.id })
@@ -238,4 +248,188 @@ test('Nachts bleibt ein Gegner jenseits der Sichtweite auch bei direkter Auswahl
   assert.ok(!g.enemy(p, foe.id, 18))
   p.litUntil = g.now + 4000
   assert.equal(g.enemy(p, foe.id, 18), foe)
+})
+
+// Controlled time, independent of movement, AI retargeting and network jitter.
+function duel(weapon, distance) {
+  const match = scene(weapon)
+  const { g, p, s, mob } = match
+  if (weapon === 'crossbow') {
+    p.bag.crossbow = 1
+    p.equipment.ranged = 'crossbow'
+    p.skills.crossbow = 75
+  }
+  const m = mob(60, 60 + distance)
+  m.target = p.id
+  p.lastHit = g.now
+  const check = (ms, moving = false) => {
+    g.now += ms
+    s.autoUntil = g.now + 950
+    if (moving) s.movedAt = g.now
+    g.autoAttack(s)
+  }
+  return { ...match, m, check }
+}
+
+for (const [mode, range, half, speed] of [
+  ['magic', 15, 45, 0.75], ['archery', 16.5, 45, 0.75],
+  ['crossbow', 18, 45, 0.75], ['blade', 2.8, 80, 0.9],
+]) {
+  test(mode + ' · automatische Reichweite und Winkel begrenzen nur die Automatik', () => {
+    const { p, s, g, m, check } = duel(mode, range + 0.01)
+    s.autoFocus = m.id
+    check(0)
+    assert.equal(s.next, 0)
+    if (mode !== 'blade') assert.equal(g.enemy(p, m.id, range / 0.75), m)
+    m.z = p.z + range
+    p.a = (half + 0.1) * Math.PI / 180
+    check(200)
+    assert.equal(s.next, 0)
+    assert.equal(g.enemy(p, m.id, range), m)
+    p.a = -half * Math.PI / 180
+    check(200)
+    assert.ok(s.autoLock > g.now)
+  })
+  for (const moving of [false, true]) {
+    const rate = moving && mode !== 'blade' ? 0.5 : speed
+    test(mode + ' · automatisches Tempo ' + rate + (moving ? ' in Bewegung' : ' im Stand'), () => {
+      const { g, s, check } = duel(mode, 2)
+      check(0, moving)
+      const normal = s.next - g.now
+      const first = s.next
+      assert.ok(normal > 0)
+      check(Math.ceil(normal / rate) - 1, moving)
+      assert.equal(s.next, first)
+      check(1, moving)
+      assert.ok(s.next > g.now)
+    })
+  }
+}
+
+test('Bewegungswechsel kurz vor dem Schuss macht die gelaufene Zeit nicht zum Stehen', () => {
+  const { g, s, check } = duel('archery', 6)
+  check(0)
+  const normal = s.next - g.now
+  check(normal, true)
+  check(Math.ceil(normal * 0.5 / 0.75) - 1)
+  assert.ok(s.next < g.now)
+  check(1)
+  assert.ok(s.next > g.now)
+})
+
+test('Automatik zieht weder unbeteiligte noch fremde Gegner in den Kampf', () => {
+  const { g, s, p, m, mob, check } = duel('magic', 6)
+  const untouched = mob(60, 61)
+  s.autoFocus = untouched.id
+  m.target = 'someoneElse'
+  check(0)
+  assert.equal(s.next, 0)
+  g.hit(p, m, 1)
+  m.target = 'someoneElse'
+  check(200)
+  assert.equal(s.autoLast, m)
+  assert.ok(s.autoLock > g.now)
+  check(12001)
+  assert.ok(s.next < g.now)
+})
+
+test('Ein eigener Fehlschuss zählt, ein neues Monster mit derselben ID nicht', () => {
+  const { g, s, m, check } = duel('archery', 6)
+  delete m.target
+  g.attackRoll = () => 1
+  g.handle(s, { op: 'act', key: 1, id: m.id })
+  assert.ok(s.next > g.now)
+  check(2000)
+  assert.ok(s.autoLock > g.now)
+  g.mobs = [{ ...m }]
+  check(2000)
+  check(701)
+  assert.ok(s.next < g.now)
+})
+
+test('Fernkampf braucht beim Zielwechsel 700 ms und prüft beim Auslösen erneut', () => {
+  const { s, g, m, mob, check, p } = duel('magic', 5)
+  check(0)
+  m.hp = 0
+  const second = mob(60, 66)
+  second.target = p.id
+  check(2000)
+  assert.ok(s.next < g.now)
+  check(699)
+  assert.ok(s.next < g.now)
+  check(1)
+  assert.equal(s.autoLast, second)
+  assert.ok(s.next > g.now)
+  second.hp = 0
+  const third = mob(60, 65)
+  third.target = p.id
+  check(2000)
+  third.z = 59
+  check(700)
+  assert.equal(s.autoLast, second)
+  assert.ok(s.next < g.now)
+})
+
+test('Zielwechsel überlappt die Waffenpause. Nahkämpfer brauchen keine Zielerfassung.', () => {
+  for (const mode of ['blade', 'archery']) {
+    const { s, g, m, mob, check, p } = duel(mode, 2)
+    check(0)
+    const normal = s.next - g.now
+    m.hp = 0
+    const next = mob(60, 62)
+    next.target = p.id
+    if (mode === 'archery') check(200)
+    check(Math.ceil(normal / (mode === 'blade' ? 0.9 : 0.75)) - (mode === 'blade' ? 0 : 200))
+    assert.equal(s.autoLast, next)
+    assert.ok(s.next > g.now)
+  }
+})
+
+test('Manueller Standardangriff geht bei normaler Waffenbereitschaft vor und nutzt volle Reichweite', () => {
+  const { g, p, s, m, mob, check, tick } = duel('archery', 6)
+  check(0)
+  const normal = s.next - g.now
+  const far = mob(60, 78)
+  g.handle(s, { op: 'act', key: 1, id: far.id })
+  assert.equal(s.pendingCast?.message.id, far.id)
+  tick(normal)
+  assert.equal(s.autoLast, far)
+  assert.equal(s.next, g.now + normal)
+  assert.equal(s.pendingCast, undefined)
+  assert.ok(m.target === p.id)
+})
+
+test('Eine Arena oder eine markierte fremde Figur allein startet keinen Autoangriff', () => {
+  const { p, s, g, check } = duel('magic', 6)
+  g.mobs = []
+  const q = g.create('two', 'Bero')
+  const other = g.login('two', () => {})
+  Object.assign(q, { x: 60, z: 62 })
+  s.autoFocus = q.id
+  g.arena = true
+  check(0)
+  assert.equal(s.next, 0)
+  g.incoming(q, p)
+  check(200)
+  assert.ok(s.next > g.now)
+  g.leave(other, true)
+  g.login('two', () => {})
+  check(2000)
+  assert.ok(s.next < g.now)
+})
+
+test('Tatsächliche Seitenschritte halbieren das automatische Bogentempo im laufenden Spiel', () => {
+  const { g, p, s, m, tick, move } = duel('archery', 6)
+  move({ focus: m.id })
+  tick()
+  const at = g.now, delay = s.next - at
+  assert.ok(delay > 0)
+  for (let elapsed = 50; elapsed < 2 * delay + 50; elapsed += 50) {
+    move({ focus: m.id, dx: elapsed % 400 < 200 ? 1 : -1 })
+    tick(50, 0.05)
+    assert.equal(s.movedAt, g.now)
+    if (elapsed < 2 * delay) assert.equal(s.autoLock, at + delay)
+  }
+  assert.equal(s.autoLock, g.now + delay)
+  assert.ok(p.hp > 0)
 })

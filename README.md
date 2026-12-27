@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.67** · Taktische Deckung für direkte Angriffe und Flächenzauber.
+**Neu in 1.3.70** · Der Autoangriff unterstützt dich gegen bereits beteiligte Gegner. Wer selbst angreift, nutzt die volle Waffenreichweite und das volle Tempo.
+
+**Seit 1.3.67** · Taktische Deckung für direkte Angriffe und Flächenzauber.
 
 **Seit 1.3.66** · 180° Angriffswinkel, animierte Seitenschritte und Rückwärtsgang für Menschen und KI sowie ein abschaltbarer automatischer Standardangriff.
 
@@ -339,7 +341,7 @@ Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wisch
 
 Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
 
-Der automatische Standardangriff beginnt erst im Kampf. Er nutzt die aktive Waffe, bevorzugt dein erreichbares Ziel und kostet wie gewohnt Mana oder Ausdauer. Beim Sprinten und in Tarnung pausiert er. Er eröffnet kein PvP in der offenen Welt. Während der Angriffspause kannst du die nächste Fähigkeit vormerken. Unter Einstellungen → Spiel & Figur kannst du die Automatik auf diesem Gerät ausschalten.
+Der automatische Standardangriff hilft nur gegen Gegner, die dich angreifen oder mit denen du bereits kämpfst. Eine Auswahl allein startet keinen Angriff. Im Nahkampf hast du 160° Angriffswinkel, volle Reichweite und 90 % Tempo. Stab, Bogen und Armbrust nutzen 90°, drei Viertel der Reichweite und 75 % Tempo im Stand oder 50 % in Bewegung. Beim Wechsel auf einen anderen Gegner brauchen sie 0,7 Sekunden zum Zielen. Manuell kannst du mit vollem Tempo, 180° und voller Reichweite angreifen. Die Automatik kostet wie gewohnt Mana oder Ausdauer und pausiert beim Sprinten und in Tarnung. Unter Einstellungen → Spiel & Figur kannst du sie abschalten.
 
 **Steuerkreis anpassen.** Öffne auf dem Touchscreen das Zahnrad und tippe auf **Steuerkreis verschieben**. Ziehe den Kreis mit dem Finger an die gewünschte Stelle und bestätige mit **Fertig**. **Standard → Fertig** stellt die ursprüngliche Position wieder her. Dein Browser merkt sich Hoch- und Querformat getrennt.
 

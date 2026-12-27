@@ -1,3 +1,4 @@
+import { rememberEnemy, startAutoRecovery } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { activeStone } from '../client/gear.js'
@@ -71,6 +72,7 @@ export function freePoint(g, p, heading, range) {
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   if (target.name) g.incoming(p, target)
+  else if (target.id) rememberEnemy(g.online.get(p.id), target, g.now)
   if (target.name && g.war?.dodge(target, fx !== 'swing', true)) return false
   if (fx !== 'swing' && p.smokeUntil > g.now) bonus -= 40
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
@@ -196,6 +198,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
           Math.min(ms, Math.round(delay / speed * (t.lockFactor ?? t.factor) * 0.88)),
         )
       : Math.round(delay / speed))
+  if (!t) startAutoRecovery(s, target, now)
   if (target && species[target.type]?.dmg > 0 && !target.pet) g.completeOnboarding(p, t ? 'special' : 'basic')
   const motion = { weapon: mode, slot: i ?? -1, ms }
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
