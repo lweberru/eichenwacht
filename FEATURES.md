@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · getestet
+## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · live
 
 - [x] Einmaliger kontoweiter Feedbackbonus, Einladung per Link oder lokalem QR-Code, Startpaket und drei Stufen für aktive Spielzeit. Titel in Figurenwahl und Rangliste. Vier Sprachen.
 - [x] Adminbereich Empfehlungen mit Tageswerten und Prüfhinweisen. MCP 1.8.0 liefert freigegebenen Lesern nur Summen und Tageswerte.
