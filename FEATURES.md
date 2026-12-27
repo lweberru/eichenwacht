@@ -1,10 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · in Prüfung
+## Persönliche Ortsaufträge und Schnellansicht · 1.3.92 · 27. Dezember 2026 · live
 
 - [x] 16 Auftraggeber in zehn Orten. Silja, Levin, Yrsa, Samir und Ivar haben eigene Kleidung, Dialoge und Stimmenprofile. Auch Ortsaufträge und Ortsgeschichten nimmt man direkt bei der jeweiligen Person an und gibt sie dort ab.
 - [x] Direkt im Spiel stehen Handlung, Ziel und Fortschritt neben der Richtung. Die Zeile bleibt rahmenlos und lange Ziele dürfen umbrechen. Bei mehreren Aufträgen gehört der Pfeil zur angezeigten Aufgabe.
-- [ ] Abschlusstests und Live-Prüfung.
+- [x] Alle 1.600 Tests bestanden. Beide Sicherungen, öffentliche Dateien, Spielstart, Neuladen und Sprachvarianten geprüft.
 
 ## Spieleverzeichnisse · 1.3.91 und MCP 1.9.0 · 27. Dezember 2026 · live
 
