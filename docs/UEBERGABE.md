@@ -104,6 +104,12 @@ Die Startseite bietet unter `/#filme` einen lokalen Player. `client/filmGallery.
 
 `client/abilityKeys.js` verwaltet die lokalen Tasten pro Figur und Schule. Buch, Favoritenleiste und Tastatur nutzen dieselbe Belegung. Die acht serverseitigen Schnellplätze bleiben unabhängig. Regressionstests in `tests/agents.test.js` und `tests/martialRack.test.js`.
 
+## Turmwache · Browserprüfung vom 27. Dezember 2026
+
+[Browserprobe](../turmwache/README.md) mit Commit `f5269b6` veröffentlicht und auf der Turmwache aktiviert. `probe.mjs` läuft in einer eigenen Unit ohne Betriebszugang. `startup.mjs` übernimmt nur feste Fehlerklassen und Messzeiten. Die Fälle „Spielstart im Browser“ und „Browsermessung“ bleiben außerhalb der Diagnose- und Freigabeschleife. In DOT über `betrieb_updates.browser` prüfen. Störungs-Push benötigt ein eigenes Abo für `betrieb.stoerung`.
+
+Geprüft mit 40 Turmwache-Tests und dem isolierten Vergleich 1.3.76 gegen 1.3.77. Der erste reguläre Browserlauf auf der Turmwache erreichte beide Male das Anmeldeformular. Keine Eingabe von Kontodaten. Die Prüfung deckt keine gerätespezifischen Grafikeinstellungen einzelner Spieler ab.
+
 ## Turmwache · Befehlspläne vom 26. Dezember 2026
 
 [Stufe 6](../turmwache/README.md) verwendet `turmwache/commands.mjs` als gemeinsamen Katalog. Änderungen an den Befehlen immer zusammen mit dem Ausführungsdienst, der Polkit-Regel und dem Admin-Ablauf prüfen. MCP 1.6.0 signiert nur nach Admin-Anmeldung und Bestätigung. Bei geänderten Befehlen, Zeitablauf oder unbekanntem Ergebnis nie automatisch wiederholen. Die Backuplogik bleibt getrennt.

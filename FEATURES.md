@@ -157,6 +157,11 @@
 - [x] 1.433 Tests bestanden. Live über HTTPS und WebSocket bestätigt. Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
 - [ ] Gesprächslänge und Spieltempo mit echten Gruppen beobachten. Physische Mac- und iPad-Tastaturen im Spiel prüfen.
 
+## Turmwache · Browserprüfung vom 27. Dezember 2026
+
+- [x] [Spielstart bis zur Anmeldung](turmwache/README.md) mit Erstaufruf und Neuladen regelmäßig sowie nach Versionswechsel prüfen. Wiederholte Fehler als möglichen Client-Bug melden. Keine Reparatur oder Freigabe.
+- [x] 40 Turmwache-Tests. Der Vergleich in isolierten Welten erkannte den JavaScript-Referenzfehler in 1.3.76. Erstaufruf und Neuladen mit 1.3.77 lokal und auf der Turmwache erfolgreich.
+
 ## Turmwache · Befehlspläne · MCP 1.6.0 · 26. Dezember 2026
 
 - [x] [Stufe 6](turmwache/README.md) mit einzeln signierten Befehlslisten, separatem Ausführungsdienst und Protokoll je Schritt. KI-Auswahl für TLS-Zeitgeber, Zertifikatserneuerung, nginx und MCP. Andere Eingriffe bleiben manuell.
