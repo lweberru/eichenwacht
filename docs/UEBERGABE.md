@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Lichtfurt · 1.3.80 · 27. Dezember 2026 · in Prüfung
+## Lichtfurt · 1.3.80 · 27. Dezember 2026 · live
 
 [Ortskonzept](ORTSCHAFTEN.md) mit H01 bis H09. Eigener Rundgang unter /lichtfurt.html aus der Ortschaftengalerie. client/lichtfurtPlan.js enthält Grundstücke, Laufwege und Hindernisse. client/lichtfurtHouses.js passt private Kopien der Spielmodelle an. client/lichtfurtStreet.js baut Tore und Stadtmöbel. client/lichtfurtMauer.js erzeugt verwitterte Quader, abgebrochene Zinnen und Moos. tests/lichtfurt.test.js vergleicht den Plan mit den Straßen der Spielwelt und prüft die Erreichbarkeit auf einem Halbmeter-Raster. Vor der Übernahme in die Spielwelt Proportionen, Gassen und Zugänge gemeinsam abnehmen. H02 und H03 danach weiter verfeinern und H05 mit echten Höhen und Speicherständen prüfen.
 
@@ -453,6 +453,16 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **27. Dezember 2026** ging **1.3.80** aus [b7153f9](https://github.com/lweberru/eichenwacht/commit/b7153f98854bcdd0af825d057c5bcd86c1e0f81e) mit Build bb026bc6cfac… live. Der separate [Rundgang durch Lichtfurt](https://eichenwacht.klue.de/lichtfurt.html) ist über Ortschaften erreichbar. Die Spielwelt nutzt weiterhin den bisherigen Grundriss.
+
+Alle 1.555 Tests bestanden. Die simulierten Modellladefehler aus weaponGrades.test.js betreffen den Testaufbau. Chromium mit Touchsimulation zeigte lokal alle sechs Stationen und öffentlich Gasse, Garten, Mauer, Übersicht und Abend. Prüfung bei 390 Pixel Breite eingeschlossen. Das echte iPad steht noch aus. Spielstart und Neuladen vor und nach der Aktivierung erfolgreich. Alle sieben Dateien des Rundgangs stimmen mit Git überein. Galerie und Spielseite in vier Sprachen geprüft. HTTPS und WebSocket melden denselben Build. Dienste aktiv, Sicherungen vor und nach dem Neustart mit Prüfsumme und Ladeprobe bestätigt. Alle Konten erhalten, geprüfte Figurenfelder identisch. Der Bitvergleich der Atlanten ergab ein zusätzlich erkundetes Feld und keinen Verlust. Abschlussplan leer.
+
+## Vorherige Veröffentlichung 1.3.79
+
+Die Gemeinschaftsfunktionen und MCP 1.8.0 gingen am 27. Dezember mit [d677fe0](https://github.com/lweberru/eichenwacht/commit/d677fe08679b685c1445e8c6d6f1bd61d526c7de) live. Prüfungen im Abschnitt Gemeinschaft.
+
+## Vorherige Veröffentlichung 1.3.78
 
 Am **27. Dezember 2026** ging **1.3.78** aus [4d0df75](https://github.com/lweberru/eichenwacht/commit/4d0df756b9208e983300e5780d4a232430be4cd8) mit Build 78cea29df6dc… live. Alle 1.548 Tests bestanden. In einer temporären Spielwelt Anmelden, Figur anlegen und Eintritt in die 3D-Welt geprüft. In der Browserprobe Wasserfall, ruhigeres Becken und Umströmung am Stein bei Falkenfels angesehen. Nach Aktivierung Spielstart und Neuladen bis zum Passwortfeld in Chromium, HTTPS in vier Sprachen, Spielverbindung und die geänderten Clientdateien geprüft. Beide Sicherungen bestanden Prüfsummen- und Ladeprobe. Konten und Erkundungskarten blieben erhalten. Ein KI-Inventar hatte sich verändert. Abschließender OpenTofu-Plan ohne Änderungen.
 
