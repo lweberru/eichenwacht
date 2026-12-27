@@ -1358,7 +1358,6 @@ kbd {
 }
 #film-controls :is(button, select):hover { background: var(--surface-strong) }
 #film-controls button:disabled { opacity: .55; cursor: default }
-#film-list { display: flex; flex-wrap: wrap; gap: 12px 24px }
 @media (max-width: 620px) {
   #film-controls:not([hidden]) { grid-template-columns: auto minmax(0, 1fr) auto; font-size: .88rem }
   #rotate { grid-column: 1 / -1 }

@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.68 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.69 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Medien und Presse · 1.3.69
+
+- [x] Alle 1.498 Tests mit unverändertem Stand bestanden, einschließlich Neustart und Downloads in beiden Sprachfassungen.
+- [x] Drei Spielszenen, fünf weitere Filme zum Aufklappen, acht MP4- und acht Titelbild-Downloads. Der gemeinsame Katalog enthält Anzeigezeiten, Sprache und Bildformat.
+- [x] Wiedergabewechsel und Layout für 390, 768 und 1440 Pixel geprüft. Keine MP4-Anforderung vor dem Abspielen.
+- [ ] Neue Aufnahmen mit der tatsächlichen Sprache, dem Format und der gerundeten Dauer im Katalog ergänzen.
 
 ## Videogalerie · 1.3.68 live
 

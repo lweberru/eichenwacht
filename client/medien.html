@@ -24,6 +24,7 @@
         </a>
         <nav class="nav" aria-label="Hauptnavigation">
           <a href="/">Startseite</a>
+          <a href="#spielvideos">Spielszenen</a>
           <a href="#filme">Kurzfilme</a>
           <a href="#bilder">Spielbilder</a>
           <a href="#presse">Pressekontakt</a>
@@ -39,7 +40,11 @@
             <h1>Medien &amp; Presse</h1>
             <p>Ein kostenloses 3D-Online-Rollenspiel für PC, Mac und iPad. Direkt im Browser, auf Deutsch und Englisch.</p>
             <a class="btn btn-primary" href="/presse/Eichenwacht-Presse.zip" download>Pressepaket laden <span aria-hidden="true">↓</span></a>
-            <p class="p-note">14 Spielbilder, Logo und Kurztext · ZIP · 6 MB</p>
+            <p class="p-note">14 Spielbilder, 8 Titelbilder, Logo und Kurztext · ZIP · 7,5 MB</p>
+            <div class="p-links">
+              <a href="https://www.instagram.com/lukasweberruss/" rel="noreferrer">Instagram ↗</a>
+              <a href="https://www.youtube.com/channel/UCgdICkbGKIAgHizNaJ1MHdw" rel="noreferrer">YouTube ↗</a>
+            </div>
             <div class="p-links">Titelbild <a href="/presse/Eichenwacht-01-Trailer-DE.jpg" download hreflang="de"><span aria-hidden="true">↓</span> DE</a>
 <a href="/presse/Eichenwacht-01-Trailer-EN.jpg" download hreflang="en"><span aria-hidden="true">↓</span> EN</a></div>
           </div>
@@ -52,9 +57,13 @@
         </div>
       </section>
       <section class="wrap p-block" id="spielvideos">
-        <h2>Spielszenen und Kurzfilme</h2>
-        <p>Aufnahmen aus der Testwelt mit gesteuerten Figuren und nachgestellten Dialogen. Der Gruppenkampf im Querformat läuft ungekürzt.</p>
-        <div id="film-list"></div>
+        <h2>Direkt aus dem Spiel</h2>
+        <p>Begleite Alva vom Markt zum Angeln, hör Merles Antwort im Regionschat oder erlebe den ganzen Kampf gegen den Frosttroll aus Sicht der Heilerin.</p>
+        <div class="p-gameplay" id="film-list"><!-- gameplay --></div>
+        <details class="p-more">
+          <summary>Weitere Kurzfilme und Musikvideos</summary>
+          <div class="p-clips"><!-- shorts --></div>
+        </details>
       </section>
       <section id="filme" class="wrap p-block">
         <h2>Kurzfilme im Hochformat</h2>
@@ -175,7 +184,8 @@
         </div>
         <div>
           <h2>Aufnahmen und Nutzung</h2>
-          <p>Die Filmszenen wurden im Spielclient 1.1.0 mit freier Kamera inszeniert. Chat und Kämpfe sind nachgestellt, die Stimmen synthetisch. Die Projektlizenz gilt für nichtkommerzielle Nutzung.</p>
+          <p>Die drei Spielszenen zeigen eine Testwelt mit gesteuerten Figuren und nachvertontem Spielton. Der Fang und Merles Antworten waren vorgegeben. Im ungekürzten Gruppenkampf bestimmten die Spielregeln den Ausgang.</p>
+          <p>Der Frosttroll-Kurzfilm und die Szenen im offiziellen Trailer sind inszeniert. Die Figuren sprechen mit synthetischen Stimmen. Die Projektlizenz gilt für nichtkommerzielle Nutzung.</p>
           <a href="https://github.com/lweberru/eichenwacht/blob/main/LICENSE.md">Projektlizenz</a> ·
           <a href="https://github.com/lweberru/eichenwacht/blob/main/THIRD_PARTY.md">Musik und Stimmen</a>
         </div>
@@ -187,6 +197,5 @@
       <a href="/impressum">Impressum</a>
       <a href="/datenschutz">Datenschutzerklärung</a>
     </div></footer>
-    <script type="module" src="/filmGallery.js"></script>
   </body>
 </html>

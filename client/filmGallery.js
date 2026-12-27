@@ -1,28 +1,10 @@
+import { filmCatalog } from './filmCatalog.js'
+
 const en = document.documentElement.lang === 'en'
 const label = (de, english) => en ? english : de
-const films = [
-  ['weltspiel', 'Lichtfurt entdecken', 'Exploring Lichtfurt', 'DE'],
-  ['merlespiel', 'Kommt Merle mit?', 'Will Merle join?', 'DE'],
-  ['frostspiel', 'Vier gegen den Frosttroll', 'Four against the frost troll', 'DE'],
-  ['einstieg', 'Kurzfilm · Willkommen', 'Short · Welcome', 'DE'],
-  ['merle', 'Kurzfilm · Regionsruf', 'Short · Regional chat', 'DE'],
-  ['frost', 'Kurzfilm · Frosttroll', 'Short · Frost troll', 'DE'],
-  ['streifzug', 'Streifzug durchs Reich', 'Across the realm', 'EN'],
-  ['krug', 'The Seventh Mug', 'The Seventh Mug', 'EN'],
-].map(([key, de, english, lang]) => ({
-  title: label(de, english) + ' · ' + lang,
-  src: '/filme/' + key + '.mp4', poster: '/filme/' + key + '.jpg',
+const films = filmCatalog(document.documentElement.lang).map(film => ({
+  ...film, title: film.title + ' · ' + film.language,
 }))
-
-const library = document.querySelector('#film-list')
-if (library) {
-  for (const film of films) {
-    const link = document.createElement('a')
-    link.href = film.src
-    link.textContent = film.title
-    library.append(link)
-  }
-}
 
 const video = document.querySelector('#preview-video')
 if (video) {

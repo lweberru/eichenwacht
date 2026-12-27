@@ -1,3 +1,4 @@
+import { filmCatalog } from '../client/filmCatalog.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { requestLanguage } from './language.js'
@@ -14,6 +15,26 @@ const esc = (s) =>
     .replaceAll("'", '&#39;')
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '')
+
+function pressFilms(lang, gameplay) {
+  const en = lang === 'en'
+  return filmCatalog(lang).filter(film => (film.format === 'gameplay') === gameplay).map(film => {
+    const title = esc(film.title)
+    const format = film.format === 'portrait' ? '9∶16' : '16∶9'
+    const name = 'Eichenwacht-' + film.key
+    return `<figure>
+      <video data-format="${film.format}" src="${film.src}" poster="${film.poster}" preload="none" controls playsinline aria-label="${title}"></video>
+      <figcaption>
+        <strong>${title}</strong>
+        <span>${film.duration} · ${format} · ${film.language}</span>
+        <div class="p-links">
+          <a href="${film.src}" download="${name}.mp4" aria-label="${title} – MP4">↓ MP4</a>
+          <a href="${film.poster}" download="${name}.jpg" aria-label="${title} – JPG">↓ ${en ? 'Poster' : 'Titelbild'}</a>
+        </div>
+      </figcaption>
+    </figure>`
+  }).join('\n')
+}
 
 function operatorHtml(env, lang) {
   const en = lang === 'en'
@@ -101,7 +122,11 @@ export function createPages({ root, release, env = process.env, martial = false 
         html = html.replace('<!-- trial-guide -->', () => chapter)
           .replace('<!-- reference -->', () => reference(lang, guide, esc))
       }
-      if (key === 'medien') html = html.replaceAll('__AUDIO__', lang.toUpperCase())
+      if (key === 'medien') {
+        html = html.replaceAll('__AUDIO__', lang.toUpperCase())
+          .replace('<!-- gameplay -->', () => pressFilms(lang, true))
+          .replace('<!-- shorts -->', () => pressFilms(lang, false))
+      }
       const anchor = main.includes(key) ? '</nav>' : '</header>'
       html = html.replace(anchor, anchor === '</nav>' ? anchor + switcher : switcher + anchor)
         .replace('</head>', `<link rel="stylesheet" href="/siteLanguage.css" />

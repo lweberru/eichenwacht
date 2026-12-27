@@ -216,7 +216,7 @@ Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeig
 
 In der [Videogalerie](https://eichenwacht.klue.de/#filme) wählst du über die Pfeile oder das Menü zwischen Spielszenen, Kurzfilmen und Trailern. Nur die Vorschaubilder wechseln automatisch. Sobald du einen Film auswählst oder startest, bleibt er stehen, bis du selbst weiterblätterst. Unter dem Player findest du Instagram und YouTube.
 
-Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Die Videos sind auch [einzeln auf GitHub](client/presse) verfügbar.
+Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Unter [Direkt aus dem Spiel](https://eichenwacht.klue.de/medien#spielvideos) findest du drei Spielszenen und weitere Kurzfilme zum Aufklappen. Dort kannst du jeden Film und sein Titelbild einzeln herunterladen. Die Dateien stehen auch auf GitHub unter [Presse](client/presse) und [Filme](client/filme).
 
 Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau aus Version 1.1.0 zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.
 

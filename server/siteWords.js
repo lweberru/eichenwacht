@@ -1,5 +1,12 @@
 // Public templates only. Keep the text of each German node or attribute as the key.
 export const english = {
+  "Spielszenen": "Gameplay",
+  "14 Spielbilder, 8 Titelbilder, Logo und Kurztext · ZIP · 7,5 MB": "14 screenshots, 8 posters, logo and fact sheet · ZIP · 7.5 MB",
+  "Direkt aus dem Spiel": "In-game footage",
+  "Begleite Alva vom Markt zum Angeln, hör Merles Antwort im Regionschat oder erlebe den ganzen Kampf gegen den Frosttroll aus Sicht der Heilerin.": "Follow Alva from the market to the fishing spot, hear Merle reply in regional chat or watch the entire frost troll fight from the healer’s perspective.",
+  "Weitere Kurzfilme und Musikvideos": "More short films and music videos",
+  "Die drei Spielszenen zeigen eine Testwelt mit gesteuerten Figuren und nachvertontem Spielton. Der Fang und Merles Antworten waren vorgegeben. Im ungekürzten Gruppenkampf bestimmten die Spielregeln den Ausgang.": "The three gameplay videos feature scripted characters in a test world with game audio added afterwards. The catch and Merle’s replies were scripted. The game rules determined the outcome of the uncut party fight.",
+  "Der Frosttroll-Kurzfilm und die Szenen im offiziellen Trailer sind inszeniert. Die Figuren sprechen mit synthetischen Stimmen. Die Projektlizenz gilt für nichtkommerzielle Nutzung.": "The frost troll short and the scenes in the official trailer were staged. Characters have synthetic voices. The project licence covers non-commercial use.",
   "Videos": "Videos",
   "Voriger Film": "Previous film",
   "Film auswählen": "Select a film",
@@ -7,8 +14,6 @@ export const english = {
   "Instagram ↗": "Instagram ↗",
   "YouTube ↗": "YouTube ↗",
   "Schalte den Ton für Musik und Effekte ein.": "Turn on the sound for music and effects.",
-  "Spielszenen und Kurzfilme": "Gameplay and short films",
-  "Aufnahmen aus der Testwelt mit gesteuerten Figuren und nachgestellten Dialogen. Der Gruppenkampf im Querformat läuft ungekürzt.": "Test world footage with scripted characters and staged dialogue. The widescreen group fight is shown in full.",
   "Deine Ränge bleiben erhalten. Nach 40 aktiven Stunden ohne Übung bringen die ersten fünf Einsätze auf Rang 25 bis 99 halbe Punkte, höchstens fünf aktive Minuten lang. Beim Tod kannst du dein Gepäck zehn Minuten lang frei zugänglich zurücklassen. Behältst du es, lernst du für 20 aktive Minuten um 25 % langsamer. Die ersten 250 Gold bleiben frei, vom Rest kostet die Bergung 2 %, höchstens 150 Gold. Während der Erholung fällt keine weitere Gebühr an. Es gilt nur der stärkere Lernabzug. Die ersten fünf aktiven Stunden sind geschützt.": "You keep your ranks. After 40 active hours without practice, the first five uses at ranks 25 to 99 grant half points for up to five active minutes. On death you can leave your pack open to anyone for ten minutes. Keeping it slows learning by 25% for 20 active minutes. The first 250 gold are protected. Recovery costs 2% of the rest, up to 150 gold. Repeated deaths during recovery cost no additional fee. Only the stronger learning penalty applies. Your first five active hours are protected.",
   "Je seltener eine Tätigkeit vorkommt, desto mehr Punkte kann sie bringen. Angeln gibt 3 Punkte pro Fang, ein gefällter Baum 6 und das Öffnen einer echten Truhe 36. Eine Aktion bringt höchstens so viele Punkte, wie der aktuelle Rang kostet. Unter K zeigt das kleine i die Punkte und die geschätzte Zahl der Einsätze bis zum Aufstieg. Ab Rang 50 steigen die acht Waffenfertigkeiten einschließlich Magie schneller. Die vier Grundwerte steigen weiterhin einmal je passender Übung.": "Less frequent activities can earn more points. Fishing grants 3 points per catch, felling a tree 6 and opening a real chest 36. Each use grants at most the cost of the current rank. Open K and select the small i for points and an estimate of uses until the next rank. All eight weapon skills, including magic, improve faster from rank 50. Each relevant exercise still trains its attributes once.",
   "Wie oft reicht dein Vorrat noch? Das siehst du direkt am Symbol. Im Handwerk füllst du den Bedarf für 10, 20 oder 30 Minuten auf und siehst, wie deine Fertigkeiten wachsen.": "How many uses do you have left? Check the number on each icon. Restock for 10, 20 or 30 minutes in Crafting and watch your skills grow.",
@@ -133,7 +138,6 @@ export const english = {
   "Medien &amp; Presse · Eichenwacht": "Media &amp; press · Eichenwacht",
   "Ein kostenloses 3D-Online-Rollenspiel für PC, Mac und iPad. Direkt im Browser, auf Deutsch und Englisch.": "A free 3D online role-playing game for PC, Mac and iPad. Play in your browser in German or English.",
   "Pressepaket laden": "Download press kit",
-  "14 Spielbilder, Logo und Kurztext · ZIP · 6 MB": "14 screenshots, logo and fact sheet · ZIP · 6 MB",
   "Titelbild": "Thumbnail",
   "Der offizielle Trailer": "Official trailer",
   "Kurzfilme im Hochformat": "Vertical short films",
@@ -164,7 +168,6 @@ export const english = {
   "Kurzbeschreibung": "About Eichenwacht",
   "Pressekontakt im Impressum →": "Press contact in the legal notice →",
   "Aufnahmen und Nutzung": "Footage and usage",
-  "Die Filmszenen wurden im Spielclient 1.1.0 mit freier Kamera inszeniert. Chat und Kämpfe sind nachgestellt, die Stimmen synthetisch. Die Projektlizenz gilt für nichtkommerzielle Nutzung.": "Scenes were staged in game client 1.1.0 with a free camera. Chat and combat were scripted and voices are synthetic. The project licence covers non-commercial use.",
   "Projektlizenz": "Project licence",
   "Musik und Stimmen": "Music and voices",
 

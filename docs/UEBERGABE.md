@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Medien und Presse · 1.3.69
+
+Lokal geprüft am 27. Dezember 2026 mit 1.498 bestandenen Tests und Chromium in drei Breiten. Der letzte bestätigte Live-Stand ist 1.3.68.
+
+Die Homepage und die serverseitig gerenderte Presseseite verwenden gemeinsam `client/filmCatalog.js`. Die drei Querformat-Aufnahmen aus der Testwelt stehen unter `/medien#spielvideos`. Weitere Clips sind aufklappbar. Neue Filme mit Titelbild und Spieldauer ergänzen und das ZIP sowie den Nutzungshinweis prüfen.
+
 ## Videogalerie · 1.3.68
 
 Am **27. Dezember 2026** ging **1.3.68** aus [e791cdd](https://github.com/lweberru/eichenwacht/commit/e791cdd) live. Alle 1.498 Tests bestanden. Beide Sicherungen waren lesbar, die geprüften Spielfelder identisch und alle Konten erhalten. HTTPS, beide Seitensprachen, alle 16 neuen Mediendateien und die Spielverbindung wurden geprüft. Der abschließende OpenTofu-Plan war leer.

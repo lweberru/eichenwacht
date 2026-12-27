@@ -174,3 +174,40 @@ figcaption {
     font-size: 0.8rem;
   }
 }
+
+.p-gameplay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+#spielvideos figcaption {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 1rem;
+}
+#spielvideos figcaption > span { color: var(--ink-muted) }
+#spielvideos .p-links { margin-top: auto }
+.p-more { margin-top: 1.5rem }
+.p-more summary {
+  color: var(--gold-bright);
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: bold;
+  cursor: pointer;
+}
+.p-more[open] summary { margin-bottom: 1rem }
+.p-more video { object-fit: contain }
+
+/* Stack the two wide clips next to the three vertical ones. */
+@media (min-width: 1001px) {
+  .p-more .p-clips { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.65fr) }
+  .p-more figure:has(video[data-format="portrait"]) { grid-row: span 2 }
+}
+.p-more video[data-format="landscape"] { aspect-ratio: 16/9 }
+@media (max-width: 600px) {
+  .p-more .p-clips { grid-template-columns: 1fr }
+  .p-more video { max-height: 55vh }
+}
