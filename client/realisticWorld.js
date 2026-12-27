@@ -62,6 +62,7 @@ function hashId(id = '') {
 
 export function buildingKeyFor(o) {
   if (!o) return null
+  if (o.parcel) return o.parcel.key==='hall'?'house-tall':o.parcel.key
   const site = landmarkKey(o)
   if (site) return site
   if (o.type === 'brazier') return o.until && o.shelter ? 'bivouac' : 'firepit'
@@ -187,7 +188,7 @@ export function realisticProp(key, o) {
   if (o.type === 'house') fitHouse(group, model, o, doorstep)
   // Scale the shared roofs to their actual parcel. A row of small houses
   // otherwise has eaves crossing the alley and hiding adjacent doorways.
-  if (o.type === 'district' || o.type === 'venue' || o.type === 'inn') {
+  if (!o.parcel && (o.type === 'district' || o.type === 'venue' || o.type === 'inn')) {
     model.scale.multiplyScalar(Math.min(1, (2.05 * o.r) / model.userData.footprint))
   }
   // The lodge includes a broad skirt of dirt and stakes. The front wall
@@ -208,6 +209,19 @@ export function realisticProp(key, o) {
     const tower = makeProp({ type: 'hall', style: o.style, x: 0, z: 0 })
     group.add(tower)
     group.setHour = tower.setHour
+  }
+  if(o.parcel && !['windmill','well','stall'].includes(key)) {
+    if(o.type==='hall'){
+      model.scale.setScalar(1)
+      const tower=group.children[1]
+      tower.position.z+=1.54
+      tower.scale.set(1.16,1.32,1.16)
+    }
+    const scale=profile(model,o.parcel)
+    if(group.door){
+      group.door.position.x*=scale
+      group.door.position.z*=scale
+    }
   }
   if (key === 'south-beacon') {
     const basket = new T.Group()
@@ -235,4 +249,60 @@ export function realisticProp(key, o) {
     group.structureHeight = new T.Box3().setFromObject(group).max.y
   group.isRealistic3d = true
   return group
+}
+
+const fitted = new WeakMap()
+// Adapt a private copy once per profile. Never change the live template,
+// original window coordinates or the full-size door attached to the group.
+function profile(model, lot) {
+  const shape=lot.row?'row'+lot.joinLeft+lot.joinRight:lot.key
+  const mesh=model.getObjectByProperty('isMesh',true)
+  const cache=fitted.get(mesh.geometry) || new Map()
+  fitted.set(mesh.geometry,cache)
+  const stored=cache.get(shape)
+  if(stored){
+    let i=0
+    model.traverse(part=>{
+      if(!part.isMesh)return
+      part.geometry=stored.geometries[i++]
+      part.castShadow=true
+    })
+    return stored.scale
+  }
+  const geometries=[]
+  model.updateMatrixWorld(true)
+  const size = new T.Box3().setFromObject(model).getSize(new T.Vector3())
+  const tall = lot.key === 'house-tall' || lot.key === 'hall'
+  const scale = (lot.row ? 7.5 : lot.width) / size.x
+  const p = new T.Vector3()
+  model.traverse((part) => {
+    if (!part.isMesh) return
+    const geometry = (part.geometry = part.geometry.clone())
+    geometries.push(geometry)
+    const vertices = geometry.attributes.position
+    const inverse = part.matrixWorld.clone().invert()
+    for (let i = 0; i < vertices.count; i++) {
+      p.fromBufferAttribute(vertices, i).applyMatrix4(part.matrixWorld)
+      // Both 1.7 m upper storeys gain 1.35 m. Keep roof pitch and eaves together.
+      if (tall) p.y += Math.max(0, Math.min(1, (p.y - 3.6) / 3.4)) * 2.7
+      if (lot.row && (p.x < 0 ? lot.joinLeft : lot.joinRight)) {
+        // Extend the plaster to the party wall. Stop the roof at this seam.
+        const side = Math.abs(p.x)
+        const edge = Math.min(
+          lot.width / 2 - 0.03,
+          side * scale + 0.79 * T.MathUtils.smoothstep(side, 1.58, 2.03),
+        )
+        p.x = Math.sign(p.x) * edge
+      } else p.x *= scale
+      p.z *= scale
+      p.applyMatrix4(inverse)
+      vertices.setXYZ(i, p.x, p.y, p.z)
+    }
+    geometry.computeBoundingBox()
+    geometry.computeBoundingSphere()
+    geometry.computeVertexNormals()
+    part.castShadow = true
+  })
+  cache.set(shape,{geometries,scale})
+  return scale
 }

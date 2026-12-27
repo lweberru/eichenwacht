@@ -1,6 +1,6 @@
 # Architektur und Ortschaften
 
-Entwurf vom 27. Dezember 2026. Als Erstes wird Lichtfurt zur begehbaren Maßstabsprobe. Nach der gemeinsamen Abnahme folgen die Spielwelt und die anderen Orte. Die Vorschau verwendet eigene Grundstücke, liest die vorhandenen Gebäude aus der Welt und speichert keine Spielfiguren.
+Stand vom 27. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
 
 ## Was an einem Haus stimmen muss
 
@@ -38,11 +38,30 @@ Lichtfurt erhält Fachwerk, Gartenwege und Brückengassen. Frostwacht bekommt st
 
 [Den Rundgang starten](https://eichenwacht.klue.de/lichtfurt.html). Die sechs Stationen zeigen Gasse, Gärten, Westtor, Markt, Brücke und Mauer. Die Übersicht markiert den eigenen Standort. Auf Touchgeräten links unten steuern und daneben zum Umsehen ziehen. Am Rechner funktionieren WASD und die Pfeiltasten. Tag und Abend lassen sich umschalten.
 
-Für H02 stehen je zwei Reihen mit je drei Häusern an beiden Ufern. Sechs Rückseiten schließen unmittelbar an die Stadtmauer an. Die äußeren Giebelseiten behalten den Dachüberstand. Vier freistehende Häuser haben Gärten mit offenen Doppeltoren. H03 verwendet die Werkstätten, das Rathaus, die Mühle und die Gasthäuser als erste Stellprobe. Die vier Haupttore messen 6,5 bis 7,6 m zwischen den Mauerenden, die sieben Pforten 3,2 bis 4 m. Der Fluss folgt dem Verlauf in der Welt, die Brücke liegt bei Z 3.
+Für H02 stehen je zwei Reihen mit je drei Häusern an beiden Ufern. Sechs Rückseiten schließen unmittelbar an die Stadtmauer an. Die äußeren Giebelseiten behalten den Dachüberstand. Vier freistehende Häuser haben Gärten mit offenen Doppeltoren. H03 verwendet die Werkstätten, das Rathaus, die Mühle und die Gasthäuser als erste Stellprobe. Die vier Haupttore messen 7,2 bis 9,5 m zwischen den Mauerenden, die sieben Pforten 3,2 bis 4 m. Der Fluss folgt dem Verlauf in der Welt, die Brücke liegt bei Z 3.
 
 Die Stadtmauer besteht aus räumlich ausgeformten Quadern mit abgeschrägten Kanten. Einzelne Verblendsteine fehlen und geben den Blick auf tiefer liegendes Bruchsteinmauerwerk frei. Die Krone zeigt abgebrochene und fehlende Zinnen. Das Moos wächst in zusammenhängenden Flecken über die Fugen hinweg, bevorzugt am Sockel, an der Nordseite und zum Fluss hin. Diese Schadstellen sind zu klein für einen Durchgang. Die Formvarianten werden über die ganze Stadt wiederverwendet.
 
-Die ebene Modellfläche dient dem Größenvergleich mit einer Spielfigur. Häuser, Tore und Zäune haben vereinfachte Hindernisse. Hausinnenräume, Geländeanschlüsse, Verkehr, tatsächliche Kutschenfahrten und Begegnungen sind Teil der späteren Integration. Für die Abnahme den Blick am Gasseneingang, die Wege vom Gartentor zur Tür, die Durchfahrt am Fluss und die Abkürzungen durch die Mauer prüfen.
+Die ebene Modellfläche dient dem Größenvergleich mit einer Spielfigur. Häuser, Tore und Zäune haben vereinfachte Hindernisse. Die eigentliche Spielwelt ergänzt die realen Höhen, Kutschen, Innenräume und Begegnungen. Für die Abnahme den Blick am Gasseneingang, die Wege vom Gartentor zur Tür, die Durchfahrt am Fluss und die Abkürzungen durch die Mauer prüfen.
+
+## Übernahme in die Spielwelt mit 1.3.81
+
+| Ort | Bauplätze | Häuser in Reihen | Gärten |
+| --- | ---: | ---: | ---: |
+| Lichtfurt | 31 | 12 | 4 |
+| Frostwacht | 30 | 12 | 3 |
+| Dornhafen | 38 | 15 | 3 |
+| Goldhain | 67 | 36 | 3 |
+| Falkenfels | 27 | 9 | 3 |
+| Weidenbrück | 21 | 0 | 5 |
+| Hochquell | 17 | 0 | 5 |
+| Eisbucht, Südkap und Nordlicht | je 6 | je 2 | je 1 |
+
+Lichtfurt teilt den Plan mit dem Rundgang. Am westlichen Seeauslauf trägt ein steinerner Kai die Häuserzeile. Der Fluss behält seine Brücke. Die anderen vier Städte erhalten Mauerstücke an den Rückseiten der Reihen. In den Dörfern dominieren freistehende Häuser. Die drei zusätzlichen Häfen erhalten je ein Doppelhaus. Die ortstypischen Sonderbauten und Dachformen oben bleiben gestalterische Ziele.
+
+Vom Markt durch das Nordtor nach links führt der Weg zu Garrik bei X −13, Z −22. Die 12 m lange Bahn verläuft nach Westen. Hinter dem Platz führt der Weg nach Norden zu Elara bei X −18,5, Z −54. Ihre Zielscheibe steht bei X −14,5, Z −65. Der Platz bietet 30 m freie Sicht, mit Marken unter anderem bei 22 und 24 m. Reichweiten und Trefferregeln gelten weiterhin. Stroh begrenzt beide Bahnen. Östlich der Ausfahrt steht Sivra bei X 8, Z −21 mit ihrer magischen Puppe. Tharion behält seine eigene Übungsfläche in Goldhain.
+
+Die Grundrisse greifen erst nach der bisherigen Welterzeugung. Gebäude, Ressourcen und Verliese behalten ihre Kennungen. Das Spiel prüft beim Laden versperrte Positionen. Nur verdrängte Spawnpunkte werden in der Nähe im gleichen Biom neu gesucht. Die Umgebung des Sonnenhofs bleibt für die Belagerung frei. Die 3D-Karte, Bewegung und die Fernkampfdeckung verwenden dieselben Grundstücke. Die Mauern und Gartenteile verwenden wiederholte Modelle und laden bei Annäherung. Nach einer Änderung der Standorte mit den vorhandenen Werkzeugen terrain.mjs, outlands.mjs und chart.mjs auch die Bodenschatten und die Weltkarte neu erzeugen.
 
 ## Arbeitspakete
 
@@ -50,8 +69,9 @@ Die ebene Modellfläche dient dem Größenvergleich mit einer Spielfigur. Häuse
 - [ ] H02 Wohnhäuser. Zuerst ein freistehender und ein angebauter Typ in Lichtfurt. Danach etwa 12–16 kombinierbare Varianten mit eigenen Fenstern, Dächern und Anbauten.
 - [ ] H03 Betriebe und Sonderbauten mit passenden Türen und Geschossen. Rathaus, Werkhöfe und Mühlen separat abnehmen.
 - [x] H04 Lichtfurt als getrennte, begehbare Vorschau mit Gassen, Gärten, Toren und Brücke.
-- [ ] H05 Gemeinsame Begehung und Abnahme. Danach Übernahme in die Spielwelt. Rechteckige Hausgrundrisse, Deckung, Kamera, Tageszeiten, NPCs, KI, Patrouillen, Kutschen, Handel und Questwege prüfen. Messen auf iPad und Desktop. Gemeinsame Materialien und Instanzen, drei Detailstufen ohne Detailverlust in der Nähe.
-- [ ] H06 Die sechs weiteren Orte und drei zusätzlichen Häfen einzeln umbauen.
+- [x] H05 Abnahme und Übernahme in die Welt mit Deckung, Geländehöhen, Türen und Kutschenwegen.
+- [ ] H05 Nachmessung der Bildzeiten auf dem iPad und Prüfung weiterer Detailstufen.
+- [x] H06 Die sechs weiteren Orte und drei zusätzlichen Häfen einzeln umbauen.
 - [ ] H07 Bauernhöfe, Lager, Türme, Mühlen, Ruinen, Kapellen, Leuchttürme, Schloss und Tore angleichen.
 - [ ] H08 Spielerhäuser samt Eigentum, Möbeln und Lagerbestand sicher übernehmen.
 - [ ] H09 Landschaft, Ressourcenzählung, Wegeprüfung, Karten, Handbuch und Abschlussmessung.

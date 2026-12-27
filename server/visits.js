@@ -13,17 +13,22 @@ export const currentVenue = (p) => p.room?.venue && venues.find((o) => o.id === 
 export function streetExit(origin, homes, venue) {
   const valid = q => town(q) && clear(q, nearby(q, homes))
   if (venue && origin && dist(origin, venue) <= venue.r + 2.5 && valid(origin)) return origin
+  if(venue?.parcel){
+    const q={x:venue.x+Math.sin(venue.a)*(venue.r+1.15),z:venue.z+Math.cos(venue.a)*(venue.r+1.15)}
+    if(valid(q))return q
+  }
   const centre = venue || origin
-  if (town(centre)) {
+  // The outer wall may lie beyond the old circular protection zone.
+  const inside = town(centre)
+  if (inside || nearby(centre).some(o=>o.barrier)) {
     const radius = venue ? venue.r + 1.15 : 0.5
     for (let d = radius; d <= 12; d += 0.5)
       for (let j = 0; j < 32; j++) {
         const a = (venue?.a || 0) + j * Math.PI / 16
         const q = { x: centre.x + d * Math.sin(a), z: centre.z + d * Math.cos(a) }
-        if (valid(q)) return q
+        if (inside ? valid(q) : clear(q,nearby(q,homes))) return q
       }
-    const { x, z } = town(centre)
-    return { x, z }
+    if (inside) return { x: inside.x, z: inside.z }
   }
   return { x: 0, z: 0 }
 }

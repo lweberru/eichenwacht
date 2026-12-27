@@ -114,6 +114,7 @@ await bake('land.webp', async () => {
     }
   }
   for (const o of objects) {
+    if (o.barrier) continue // Long thin walls and fences cast directional shadows in the game.
     if (Math.max(Math.abs(o.x), Math.abs(o.z)) > 104) continue
     const r =
       { inn: 5, tree: 2.7, well: 2.8, stall: 2.8, lamp: 0.7, rock: 1.55, herb: 0.46, fence: 0.87 }[

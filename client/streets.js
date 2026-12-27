@@ -426,3 +426,15 @@ export function buildStreets(objects, add) {
   }
   return piers
 }
+
+// Replace the preliminary lanes only after all seeded objects have their IDs.
+export function layOutStreets(extra) {
+  grid.clear()
+  const keep = lanes.filter(s=>s.kind==='road'||(s.city!==0&&s.kind!=='door'))
+  lanes.length=0
+  lanes.push(...keep)
+  const council=plazas.find(s=>s.city===0 && s.kind==='council')
+  Object.assign(council,{x:-10,u:-10,z:12,v:12,r:3.3})
+  for (const s of [...lanes,...plazas]) index(s)
+  for(const [city,x,z,u,v,r,kind] of extra) if(Math.hypot(u-x,v-z)>.001) line(city,x,z,u,v,r,kind)
+}

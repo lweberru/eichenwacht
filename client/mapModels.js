@@ -17,7 +17,15 @@ function collect() {
     'tree',
   ])
   return [
-    ...objects.filter((o) => o.x < 400 && kinds.has(o.type)),
+    ...objects.filter(
+      (o) =>
+        o.x < 400 &&
+        (kinds.has(o.type) ||
+          o.type === 'district' ||
+          o.type === 'hall' ||
+          o.barrier === 'wall' ||
+          o.barrier === 'pier'),
+    ),
     ...depths.map((d) => ({ ...d.gate, type: 'gate' })),
     ...BRIDGES.map((z) => ({ x: river(z), z, type: 'bridge', a: Math.PI / 2, halfLen: 6 })),
     ...streamBridges.map((b) => ({ ...b, type: 'bridge', a: b.a })),
@@ -90,7 +98,10 @@ export function miniatures(g, cam, view, survey) {
           if (Number(top[j][0] < top[i][0]) === pass) face(palette[i], top[i], top[j], point)
         }
     }
-    if (type === 'tree') {
+    if (o.barrier) block(0, 0, o.hx, o.hz, o.cover, 0, '#aa9681', '#796354')
+    else if (o.parcel && o.cover > 0)
+      block(0, 0, o.parcel.width * 0.46, o.parcel.depth * 0.43, o.cover - 2, 2.4, '#ecd19a', '#946e4a')
+    else if (type === 'tree') {
       const r = Math.min(2.4, (o.s || 1) * 1.3)
       block(0, 0, r, r, 0.5, r * 3.3, '#334838', '#29372a')
     } else if (type === 'bridge') {

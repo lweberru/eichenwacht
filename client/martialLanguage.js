@@ -80,6 +80,7 @@ export const martialEnglish = {
   'Taron vor Schloss Abendrot in Goldhain': 'Taron outside Castle Abendrot in Goldhain',
   'Besuche Taron vor Schloss Abendrot': 'Visit Taron outside Castle Abendrot',
   'Prüfe deinen Bossmarkenstand': 'Check your boss token balance',
+  'Übungsplatz am Nordtor': 'North Gate training yard', 'Schießstand am Nordtor': 'North Gate archery range',
   Waffenmeister: 'Weapon master', Waldläuferin: 'Ranger', Schießstand: 'Archery range',
   Übungspuppe: 'Training dummy', Zielscheibe: 'Archery target',
   'Schütze dich mit Eiserner Haut. Mit einem Schild blockst du noch mehr Schaden.':

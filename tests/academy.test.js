@@ -231,6 +231,7 @@ test('At Elara’s side the selected bullseye keeps the attack button, and both 
   const { interactionIcon, primaryButton } = await import('../client/strikepad.js')
   const { p, s, g, send, tick, teacher, target } = setup('ranged')
   Object.assign(p, { x: teacher.x + 1.4, z: teacher.z + 0.5 })
+  p.a = Math.atan2(target.x-p.x,target.z-p.z)
   p.skills.crossbow = 40
   p.bag.crossbow = 1
   const b = { dataset: {}, setAttribute() {} }

@@ -1462,7 +1462,8 @@ test('AI invisibility during pursuit requires a learned spell and pays the real 
 })
 
 test('An AI can jump or swim at the same stream and saves its jump when the crossing is too wide', () => {
-  for (const [z, offset, roll, jump] of [[12, 2.67, 0, true], [12, 2.67, 0.99, false], [-193, 3.38, 0, false]]) {
+  // Cross opposite the southern wicket. The new garden at z=12 routes walkers to the bridge.
+  for (const [z, offset, roll, jump] of [[19, 2.67, 0, true], [19, 2.67, 0.99, false], [-193, 3.38, 0, false]]) {
     const { g, p, r } = setup()
     const x = river(z)
     Object.assign(p, { x: x - offset, z, sp: 100, litUntil: g.now + 60000 })

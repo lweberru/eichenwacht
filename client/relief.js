@@ -85,6 +85,14 @@ export function shapeLand(objects, zones, random) {
 export function finishRelief(objects) {
   raiseHighlands(data, edge, stride, bank, stamp, ground, objects)
 }
+// Grade the parcel once, before the terrain buffers are built. Keep the
+// resulting pad and its transition identical on the server and in the browser.
+export function gradeSite(x,z,hx,hz,y,blend=3) {
+  stamp(x,z,Math.hypot(hx,hz)+blend+2,(i,d,u,v)=>{
+    const edge=Math.max(Math.abs(x-u)-hx,Math.abs(z-v)-hz)
+    data[i]+= (y-data[i])*smooth(1-edge/blend)
+  })
+}
 export function ground(x, z) {
   if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)
   if (x > ORIGIN + SIZE + 48 || x < ORIGIN - SIZE - 48 || z > ORIGIN + SIZE + 48 || z < ORIGIN - SIZE - 48)

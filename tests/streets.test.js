@@ -70,7 +70,15 @@ test('All neighbourhoods have verge lanterns, clear respawns and unobstructed st
 test('Post roads and lanes clear the frontages in every settlement', () => {
   const paths = lanes.filter(s => s.kind !== 'door')
   for (const o of objects.filter(o => ['venue', 'inn', 'hall', 'district', 'tailor', 'stall', 'well'].includes(o.type))) {
-    for (const s of paths) assert.ok(margin(s, o.x, o.z) >= o.r, o.id + ' ' + s.kind)
+    for (const s of paths) {
+      if(!o.parcel) assert.ok(margin(s,o.x,o.z)>=o.r, o.id+' '+s.kind)
+      else if(margin(s,o.x,o.z)<8) {
+        // Use the physical envelope at the lane centre, including the corners of long houses.
+        const body=s.kind==='road'?1.23:.45
+        for(let d=0;d<s.length;d+=.15)
+          assert.ok(clear({x:s.x+d*s.dx,z:s.z+d*s.dz},[o],body,true),o.id+' '+s.kind)
+      }
+    }
   }
   assert.equal(objects[18592].type, 'cache')
   assert.equal(objects[18785].type, 'rescueOrder')

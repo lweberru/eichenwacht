@@ -396,8 +396,11 @@ export function iceAt(p, ice) {
     }
   return last
 }
-export const swimming = (p, ice) => p.x < 2500 && wet(p) && !bridge(p) && !iceAt(p, ice)
-export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
+// A stone quay carries the western lane over the original lake outlet.
+export const quays=[{x:-42.1,z:-10.3,hx:15.4,hz:8.1},{x:-27.6,z:-21.1,hx:1.85,hz:2.7}]
+export const onQuay=p=>quays.some(q=>Math.abs(p.x-q.x)<=q.hx&&Math.abs(p.z-q.z)<=q.hz)
+export const swimming = (p, ice) => p.x < 2500 && wet(p) && !onQuay(p) && !bridge(p) && !iceAt(p, ice)
+export const fishing = (p) => !onQuay(p) && !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   // Cast from the side of a jetty or a bridge, away from the planks.
   if (onPier(p)) {

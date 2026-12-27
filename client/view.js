@@ -38,6 +38,7 @@ import { friendly } from './cooperation.js'
 import { inFront } from './facing.js'
 import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
+import { townScenery } from './lichtfurtStreet.js'
 import { streetscape } from './pavement.js'
 import { darkness, burning, hour } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
@@ -471,6 +472,7 @@ export function createView(canvas) {
     scene.add(leaf)
   }
   const showStreets = streetscape(scene)
+  const showTowns = townScenery(scene)
   const fields = meadowLod(scene, chunks, meadow, showStreets)
   const creatures = creatureView()
   const resources = resourceInstances(scene)
@@ -689,7 +691,7 @@ export function createView(canvas) {
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal' || o.type === 'cellGate') {
-        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : m.updateGate ? 3.9 : 1.55
+        const r = inn ? (o.parcel ? Math.abs(axes.c)*o.hx+Math.abs(axes.s)*o.hz+.52 : o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : m.updateGate ? 3.9 : 1.55
         const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : 4)
         const hidden = !axes.eyes && !cut && (tree
           ? obscuresPlayer(m, lateral, dz, base, cameraDepth, frame.y)
@@ -907,6 +909,7 @@ export function createView(canvas) {
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
+    showTowns(p,outside,axes.eyes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)

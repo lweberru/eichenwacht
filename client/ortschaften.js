@@ -154,7 +154,7 @@ async function townView(key) {
   const r = Math.min(centre.r + 1, 32)
   const props = localObjects(centre, r).filter(
     (o) =>
-      dist(o, centre) + (o.r || 1) < r && !['peak', 'rock', 'herb', 'fence', 'cache', 'piazza'].includes(o.type)
+      dist(o, centre) + (o.r || 1) < r && !['peak', 'rock', 'herb', 'fence', 'cache', 'piazza', 'abutment'].includes(o.type)
   )
   const keys = new Set(props.map(buildingKeyFor).filter(Boolean))
   await Promise.all([...keys].map(preloadBuilding))

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bank, river, BRIDGES, trails, biome, fishing, ridges, woods, meadows, woodAt, meadowAt, ridgeAt, landscapeName, east, south, pier, westWall, northWall, mountainWall } from '../client/land.js'
+import { onQuay, bank, river, BRIDGES, trails, biome, fishing, ridges, woods, meadows, woodAt, meadowAt, ridgeAt, landscapeName, east, south, pier, westWall, northWall, mountainWall } from '../client/land.js'
 import { objects, towns, portals, clear, nearby, dist, safe, move, buildable } from '../client/world.js'
 import { ground } from '../client/relief.js'
 import { createWorldBorder } from '../client/worldBorder.js'
@@ -37,7 +37,7 @@ test('Landmarks, towns, dungeon exits and resources are on dry ground', () => {
   const zones = new Set()
   for (const o of objects) {
     if (o.x > 360) continue
-    assert.ok(bank(o.x, o.z) >= o.r, 'Water at ' + o.type + ' ' + o.id)
+    assert.ok(bank(o.x, o.z) >= (o.barrier ? 0 : o.r) || ((o.parcel || o.barrier) && onQuay(o)), 'Water at ' + o.type + ' ' + o.id)
     zones.add(biome(o.x, o.z))
   }
   assert.ok(zones.size >= 5)

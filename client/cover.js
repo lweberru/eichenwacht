@@ -5,7 +5,7 @@ import { altitude } from './relief.js'
 // Combat uses the same obstacles on the client and the server. Keep this
 // separate from sight for talking, gathering, pathfinding and quest markers.
 const buildings = new Set([
-  'venue', 'inn', 'mill', 'farm', 'barn', 'palace', 'district', 'hall',
+  'venue','tailor', 'inn', 'mill', 'farm', 'barn', 'palace', 'district', 'hall',
   'keep', 'tower', 'drowHouse', 'lodge', 'beacon', 'watch',
 ])
 const stone = new Set(['abutment', 'monolith', 'obelisk'])
@@ -16,10 +16,11 @@ for (const o of solid) {
   if (o.x > 400) continue
   const tree = o.type === 'tree', rock = o.type === 'rock', wall = o.type === 'wall'
   if (!(tree || rock || wall || buildings.has(o.type) || stone.has(o.type))) continue
-  const r = tree ? 0.32 * o.s : rock ? 0.63 * o.s : wall ? 2.2 * o.s : o.r
-  const height = tree ? 6 * o.s : rock ? 1.16 * o.s : wall ? 3 * o.s : stone.has(o.type) ? 3.2 : 5
+  const r = o.hx ? Math.hypot(o.hx,o.hz) : tree ? 0.32 * o.s : rock ? 0.63 * o.s : wall ? 2.2 * o.s : o.r
+  const height = o.hx ? o.cover : tree ? 6 * o.s : rock ? 1.16 * o.s : wall ? 3 * o.s : stone.has(o.type) ? 3.2 : 5
+  if(!height) continue
   const block = { o, r, top: altitude(o) + height, resource: tree || rock,
-    wall, sin: wall && Math.sin(o.a), cos: wall && Math.cos(o.a) }
+    wall:wall||o.hx, sin: wall ? Math.sin(o.a) : 0, cos: wall ? Math.cos(o.a):1 }
   for (let x = cell(o.x - r); x <= cell(o.x + r); x++)
     for (let z = cell(o.z - r); z <= cell(o.z + r); z++) {
       const key = x * 256 + z
@@ -39,8 +40,8 @@ function crossesWall(block, x, z, dx, dz) {
   const { sin, cos, o } = block
   let enter = 0, leave = 1
   for (const [pos, speed, half] of [
-    [x*cos - z*sin, dx*cos - dz*sin, 2.1 * o.s],
-    [x*sin + z*cos, dx*sin + dz*cos, 0.45 * o.s],
+    [x*cos - z*sin, dx*cos - dz*sin, o.hx || 2.1 * o.s],
+    [x*sin + z*cos, dx*sin + dz*cos, o.hz || 0.45 * o.s],
   ]) {
     if (Math.abs(speed) < 1e-9) {
       if (Math.abs(pos) > half) return false

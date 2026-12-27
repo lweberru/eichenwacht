@@ -6,9 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Ortschaften und Übungsplätze · 1.3.81 · 27. Dezember 2026 · in Prüfung
+
+[Ortskonzept](ORTSCHAFTEN.md). Gebäudekennungen immer erhalten. Nach dem Aufbau der alten Welt setzt client/townPlans.js die Grundstücke aus client/lichtfurtPlan.js und client/townParcels.js, legt den Boden an und ergänzt Hindernisse. client/realisticWorld.js teilt die Geometrie gleicher Hausformen. client/lichtfurtStreet.js baut die Verzierungen je Ort bei Annäherung. Neue Übungsbahnen in client/martialGrounds.js, Schutzzonen in client/townPlans.js. Tests in tests/lichtfurt.test.js und tests/streets.test.js. Nächste Sichtprüfung auf einem echten iPad mit Kutsche, Gassen und beiden Bahnen. H07 und H08 bleiben eigene Vorhaben.
+
 ## Lichtfurt · 1.3.80 · 27. Dezember 2026 · live
 
-[Ortskonzept](ORTSCHAFTEN.md) mit H01 bis H09. Eigener Rundgang unter /lichtfurt.html aus der Ortschaftengalerie. client/lichtfurtPlan.js enthält Grundstücke, Laufwege und Hindernisse. client/lichtfurtHouses.js passt private Kopien der Spielmodelle an. client/lichtfurtStreet.js baut Tore und Stadtmöbel. client/lichtfurtMauer.js erzeugt verwitterte Quader, abgebrochene Zinnen und Moos. tests/lichtfurt.test.js vergleicht den Plan mit den Straßen der Spielwelt und prüft die Erreichbarkeit auf einem Halbmeter-Raster. Vor der Übernahme in die Spielwelt Proportionen, Gassen und Zugänge gemeinsam abnehmen. H02 und H03 danach weiter verfeinern und H05 mit echten Höhen und Speicherständen prüfen.
+[Ortskonzept](ORTSCHAFTEN.md) mit H01 bis H09. Eigener Rundgang unter /lichtfurt.html aus der Ortschaftengalerie. client/lichtfurtPlan.js enthält Grundstücke, Laufwege und Hindernisse. client/lichtfurtHouses.js passt private Kopien der Spielmodelle an. client/lichtfurtStreet.js baut Tore und Stadtmöbel. client/lichtfurtMauer.js erzeugt verwitterte Quader, abgebrochene Zinnen und Moos. tests/lichtfurt.test.js vergleicht den Plan mit den Straßen der Spielwelt und prüft die Erreichbarkeit auf einem Halbmeter-Raster. Der Rundgang wurde für die Übernahme in 1.3.81 abgenommen.
 
 ## Gemeinschaft · 1.3.79 · 27. Dezember 2026 · live
 

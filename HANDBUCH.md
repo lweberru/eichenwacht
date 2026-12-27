@@ -249,9 +249,9 @@ B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und J�
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe liegen über dem Standardangriff.
 
-Am Schießstand bei Elara in Lichtfurt wählst du einen Bogen oder eine Armbrust. Tippe die Zielscheibe an und nutze den Standardangriff oder tippe sie erneut an. An Garriks Übungspuppe geht das mit einer Nahkampfwaffe. Die Trefferanzeige gehört dir allein.
+Geh durch das Nordtor von Lichtfurt. Links liegt Garriks Übungsplatz mit 12 m Anlauf. Folge dem Weg weiter nach Norden zu Elaras 30 m langer Schussbahn. Am Schießstand wählst du einen Bogen oder eine Armbrust. Tippe die Zielscheibe an und nutze den Standardangriff oder tippe sie erneut an. An Garriks Übungspuppe geht das mit einer Nahkampfwaffe. Die Trefferanzeige gehört dir allein.
 
-Runenwerkstatt · Öffne die Werkstatt im Rucksack. Sivra in Lichtfurt (7, −9) bearbeitet Aufträge bis zur seltenen Güte. Tharion in Goldhain (−144, 206) beherrscht alle fünf regulären Stufen. Geh bis auf 2,45 m heran und beende zuerst den Kampf.
+Runenwerkstatt · Öffne die Werkstatt im Rucksack. Sivra in Lichtfurt (8, −21) bearbeitet Aufträge bis zur seltenen Güte. Tharion in Goldhain (−144, 206) beherrscht alle fünf regulären Stufen. Geh bis auf 2,45 m heran und beende zuerst den Kampf.
 
 Tippe in der Nähe auf den Namen oder auf Runen. Wähle „Runen ausprobieren“ oder tippe die magische Übungspuppe an. Wähle ein Runenwort oder bestücke die fünf Plätze einzeln. Der Probekampf vergleicht Angriff, Heilung und Abwehr mit und ohne Runen. Alle 25 Arten, acht Bosskräfte und zwölf Wörter stehen kostenlos zur Verfügung. Am verwundeten Golem gelingen Zufallseffekte immer. Im Kampf gelten die angegebenen Chancen. Die Übung bringt keine Beute, Erfahrung oder Entdeckungen. Vom Rucksack aus kannst du den Weg zur Werkstatt markieren oder die Werkstatt direkt für eine ausgewählte Rune öffnen.
 
@@ -370,7 +370,7 @@ Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen 
 | Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Wächter erlischt, regenerierst du über 5 s insgesamt 3 / 5 / 7 % deines maximalen Lebens. |
 | Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Nach einem kritischen Treffer gegen ein gepanzertes Monster trifft der nächste direkte Angriff auf dasselbe Ziel innerhalb von 6 s um 10 / 15 / 20 % stärker. |
 
-## Kriegerbuch · Garrik · Schmiede · Übungspuppe
+## Kriegerbuch · Garrik · Übungsplatz am Nordtor · Übungspuppe
 
 | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -402,7 +402,7 @@ Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen 
 
 **Übungsfolge** · Eiserne Haut → Blutiger Schnitt → Ansturm
 
-## Jägerbuch · Elara · Schießstand · Zielscheibe
+## Jägerbuch · Elara · Schießstand am Nordtor · Zielscheibe
 
 | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -882,25 +882,25 @@ Champions teilen 363–1.182 Gold und ein gebundenes Versorgungspaket nach Beute
 
 | Ort | Marktplatz | Marktstand | Rathausplatz |
 | --- | --- | --- | --- |
-| Lichtfurt | 0,0 / 0,0 | 6,3 / -4,7 | -7,0 / 9,0 |
-| Frostwacht | -64,0 / -263,0 | -58,0 / -258,0 | -76,0 / -263,0 |
-| Dornhafen | 229,0 / 86,0 | 236,0 / 82,0 | 239,0 / 100,0 |
-| Goldhain | -122,0 / 212,0 | -128,0 / 208,0 | -122,0 / 229,0 |
-| Falkenfels | -253,0 / -70,0 | -260,5 / -69,9 | -253,0 / -79,0 |
-| Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -504,0 / -39,0 |
-| Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -305,0 / -514,0 |
+| Lichtfurt | 0,0 / 0,0 | 5,6 / -4,5 | -10,0 / 12,0 |
+| Frostwacht | -64,0 / -263,0 | -58,0 / -258,0 | -79,0 / -257,0 |
+| Dornhafen | 229,0 / 86,0 | 236,0 / 82,0 | 241,0 / 101,0 |
+| Goldhain | -122,0 / 212,0 | -128,0 / 208,0 | -119,0 / 232,0 |
+| Falkenfels | -253,0 / -70,0 | -260,5 / -69,9 | -253,0 / -81,0 |
+| Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -511,0 / -36,0 |
+| Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -303,0 / -514,0 |
 
 ## Rathäuser und Ortsaufträge
 
 | Ort | Rathaus bei X / Z | Am Ratstisch | Erster Auftrag | Zweiter Auftrag |
 | --- | --- | --- | --- | --- |
-| Lichtfurt | -14,0 / 12,0 | Adelheid | Das erste Brot | Ein Dach über dem Ofen |
-| Frostwacht | -83,7 / -261,1 | Torben | Sprödes Eisen | Die nächste Frostnacht |
-| Dornhafen | 246,0 / 100,0 | Jette | Die Flutmarke | Suppe für die Lotsen |
-| Goldhain | -122,0 / 237,0 | Eckart | Die stumme Krone | Ein Siegel für den Rat |
-| Falkenfels | -253,0 / -85,0 | Ragna | Der letzte Wagen | Haken für den Steig |
-| Weidenbrück | -509,0 / -32,0 | Wilm | Mehlstaub im Sägemehl | Für die Holzflößer |
-| Hochquell | -298,0 / -514,0 | Selma | Die kalte Quelle | Wundverband für den Pass |
+| Lichtfurt | -10,0 / 19,0 | Adelheid | Das erste Brot | Ein Dach über dem Ofen |
+| Frostwacht | -86,0 / -257,0 | Torben | Sprödes Eisen | Die nächste Frostnacht |
+| Dornhafen | 248,0 / 101,0 | Jette | Die Flutmarke | Suppe für die Lotsen |
+| Goldhain | -119,0 / 239,0 | Eckart | Die stumme Krone | Ein Siegel für den Rat |
+| Falkenfels | -253,0 / -88,0 | Ragna | Der letzte Wagen | Haken für den Steig |
+| Weidenbrück | -511,0 / -29,0 | Wilm | Mehlstaub im Sägemehl | Für die Holzflößer |
+| Hochquell | -296,0 / -514,0 | Selma | Die kalte Quelle | Wundverband für den Pass |
 
 Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe draußen in der angegebenen Reihenfolge an die markierten Ziele heran. Das Auftragsbuch zeigt, was noch fehlt. Bring die geforderten Waren zur Abgabe ins selbe Rathaus mit. Jeder Ortsauftrag bringt einmalig Gold und 3 Karma.
 
@@ -908,17 +908,17 @@ Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe dr
 
 | Haltestelle | Schalter bei X / Z | Direkte Ziele |
 | --- | --- | --- |
-| Post · Lichtfurt | -10,9 / -8,5 | Frostwacht, Dornhafen, Goldhain, Falkenfels |
-| Post · Frostwacht | -75,0 / -271,0 | Lichtfurt, Hochquell |
-| Post · Dornhafen | 218,3 / 77,9 | Lichtfurt, Goldhain |
-| Post · Goldhain | -142,3 / 230,0 | Lichtfurt, Dornhafen, Falkenfels |
-| Post · Falkenfels | -262,0 / -80,0 | Lichtfurt, Goldhain, Weidenbrück |
-| Post · Weidenbrück | -489,3 / -31,1 | Falkenfels, Hochquell |
-| Post · Hochquell | -301,1 / -495,7 | Weidenbrück, Frostwacht |
-| Hafen · Dornhafen | 237,5 / 107,7 | Eisbucht, Südkap |
-| Hafen · Eisbucht | 240,9 / -200,9 | Nordlicht, Dornhafen |
-| Hafen · Südkap | 290,7 / 242,1 | Dornhafen |
-| Hafen · Nordlicht | 285,9 / -484,8 | Eisbucht |
+| Post · Lichtfurt | -10,0 / -11,2 | Frostwacht, Dornhafen, Goldhain, Falkenfels |
+| Post · Frostwacht | -74,0 / -275,0 | Lichtfurt, Hochquell |
+| Post · Dornhafen | 219,0 / 75,0 | Lichtfurt, Goldhain |
+| Post · Goldhain | -144,0 / 233,0 | Lichtfurt, Dornhafen, Falkenfels |
+| Post · Falkenfels | -265,0 / -80,0 | Lichtfurt, Goldhain, Weidenbrück |
+| Post · Weidenbrück | -489,0 / -20,0 | Falkenfels, Hochquell |
+| Post · Hochquell | -298,0 / -494,0 | Weidenbrück, Frostwacht |
+| Hafen · Dornhafen | 241,0 / 122,0 | Eisbucht, Südkap |
+| Hafen · Eisbucht | 242,0 / -203,0 | Nordlicht, Dornhafen |
+| Hafen · Südkap | 291,0 / 237,0 | Dornhafen |
+| Hafen · Nordlicht | 285,0 / -483,0 | Eisbucht |
 
 ## Reisezeiten in beiden Richtungen
 
@@ -943,13 +943,13 @@ Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein dire
 
 | Ort | Bäckerei | Fischhandel | Schmiede | Wirtshaus |
 | --- | --- | --- | --- | --- |
-| Lichtfurt | 4,7 / -14,2 | -49,5 / 12,1 | 32,6 / -14,6 | -14,6 / 5,0 |
-| Frostwacht | -60,9 / -278,5 | -81,0 / -282,8 | -72,9 / -251,5 | -52,0 / -268,0 |
-| Dornhafen | 225,0 / 73,0 | 206,1 / 45,0 | 232,8 / 98,0 | 220,8 / 97,5 |
-| Goldhain | -119,6 / 196,1 | -86,0 / 235,7 | -168,6 / 207,3 | -111,0 / 220,0 |
-| Falkenfels | -247,3 / -62,6 | -293,8 / -58,9 | -242,0 / -79,0 | -259,6 / -58,7 |
-| Weidenbrück | -504,3 / -49,4 | -483,8 / -66,7 | -498,8 / -61,1 | -470,6 / -50,7 |
-| Hochquell | -327,0 / -502,9 | -315,6 / -488,4 | -339,2 / -508,6 | -333,0 / -517,4 |
+| Lichtfurt | 4,9 / -11,9 | -50,4 / 12,0 | 29,0 / -23,5 | -13,1 / 6,6 |
+| Frostwacht | -59,0 / -283,0 | -80,0 / -285,0 | -79,0 / -243,0 | -46,0 / -269,0 |
+| Dornhafen | 229,0 / 74,0 | 206,0 / 44,0 | 241,0 / 112,0 | 214,0 / 111,0 |
+| Goldhain | -120,0 / 189,0 | -88,0 / 248,0 | -167,0 / 192,0 | -106,0 / 246,0 |
+| Falkenfels | -241,0 / -59,0 | -293,0 / -45,0 | -242,0 / -82,0 | -262,0 / -55,0 |
+| Weidenbrück | -503,0 / -62,0 | -483,0 / -69,0 | -493,0 / -70,0 | -469,0 / -52,0 |
+| Hochquell | -339,0 / -501,0 | -316,0 / -488,0 | -346,0 / -511,0 | -336,0 / -520,0 |
 
 ## Sortiment der Fachgeschäfte
 
@@ -1177,7 +1177,7 @@ Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle R
 
 | Ort | X | Z |
 | --- | --- | --- |
-| Westmühle | -19 | 19 |
+| Westmühle | -22 | 20 |
 | Goldmühle | -105 | 203 |
 | Feuer von Dornhafen | 245 | 81 |
 | Südwacht | 212 | 288 |

@@ -110,3 +110,74 @@ test('Die 3D-Mauer hat eingetiefte Bruchstellen und verschieden hohe Zinnen bei 
   assert.ok(blocks.some((b) => b[1] > 3.8 && b[4] > 0.6))
   assert.ok(blocks.some((b) => b[1] > 3.8 && b[4] < 0.5))
 })
+
+test('Die Übungsplätze vor dem Nordtor bieten geschützte Bahnen mit freier Sicht und Kugelfang', async () => {
+  const { instructors, ranges, practiceTargets } = await import('../client/martialGrounds.js')
+  const { clearShot } = await import('../client/cover.js')
+  const { clear, nearby, safe } = await import('../client/world.js')
+  const { ground } = await import('../client/relief.js')
+  const { runeStations } = await import('../client/runeLore.js')
+  for (const p of [...instructors, ...runeStations]) {
+    assert.ok(safe(p) && clear(p, nearby(p), 0.9), p.name)
+  }
+  assert.deepEqual(
+    ranges.map((o) => o.length),
+    [12, 30],
+  )
+  for (const [i, target] of practiceTargets.entries()) {
+    const { length, half, alongZ } = ranges[i]
+    function point(d, v = 0) {
+      return { x: target.x + (alongZ ? v : d), z: target.z + (alongZ ? d : v) }
+    }
+    for (let d = 0; d <= length; d += 0.5)
+      for (let v = -half; v <= half; v += 0.5) {
+        const p = point(d, v)
+        assert.ok(safe(p) && clear(p, nearby(p), 0.42), JSON.stringify(p))
+        assert.equal(ground(p.x, p.z), 0)
+      }
+    assert.ok(clearShot({}, point(length), target))
+    assert.ok(!clearShot({}, point(length), point(-3)))
+    assert.ok(!clear(point(-1.6), nearby(target)))
+  }
+})
+
+test('Die Spielwelt verwendet jeden Bauplatz genau einmal und hält alle Durchgänge frei', async () => {
+  const { districts } = await import('../client/townPlans.js')
+  const { clear, nearby, town } = await import('../client/world.js')
+  const { clearShot } = await import('../client/cover.js')
+  const ids = new Set()
+  assert.equal(districts.length, 10)
+  for (const group of districts)
+    for (const plot of group.plots) {
+      assert.ok(!ids.has(plot.id))
+      ids.add(plot.id)
+      const o = objects[Number(plot.id.slice(1))]
+      assert.equal(o.parcel, plot)
+      const p = { x: o.x + Math.sin(o.a) * (o.r + 0.71), z: o.z + Math.cos(o.a) * (o.r + 0.71) }
+      assert.ok(town(p) && clear(p, nearby(p), 0.39), plot.id)
+    }
+  assert.equal(ids.size, 249)
+  for (const { x, z, horizontal, width } of gateways) {
+    const p = { x, z },
+      dx = horizontal ? 0 : 1,
+      dz = horizontal ? 1 : 0
+    assert.ok(clear(p, nearby(p), width >= 5 ? 1.23 : 0.45))
+    assert.ok(clearShot({}, { x: x - dx, z: z - dz }, { x: x + dx, z: z + dz }))
+  }
+  assert.ok(!clearShot({}, { x: -6, z: -16 }, { x: -6, z: -19 }))
+})
+
+test('Wiederanmeldung und Ladenausgang setzen die Figur auf eine freie Stelle im selben Ort', async () => {
+  const { Game } = await import('../server/game.js')
+  const { streetExit } = await import('../server/visits.js')
+  const { clear, nearby, dist } = await import('../client/world.js')
+  const g = new Game({ spawns: [] })
+  const p = g.create('rejoin', 'Alva')
+  const shop = objects[42]
+  Object.assign(p, { x: shop.x, z: shop.z })
+  g.login('rejoin', () => {})
+  for (const q of [p, streetExit({ x: 0, z: 0 }, [], shop)]) {
+    assert.ok(clear(q, nearby(q)))
+    assert.ok(dist(q, shop) < 8)
+  }
+})

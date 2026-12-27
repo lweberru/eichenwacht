@@ -355,7 +355,9 @@ test('Six regional battle themes change orchestration across three passes', () =
 })
 test('Fire costs reagents only for valid targets, survives a restart and delays regrowth until after the burn', () => {
   const { g, p, s } = setup()
-  const tree = objects.find((o) => o.type === 'tree' && o.id === 'o23')
+  // The old market tree now grows against the tailor's wall. Use a freestanding tree.
+  const tree = objects.find(o => o.type === 'tree' && o.x < 300 && o.z < -55 &&
+    !nearby(o, [], 4).some(v => v !== o) && !swimming(o))
   Object.assign(p, { x: tree.x - 2, z: tree.z })
   s.p.weapon = 'magic'
   const fire = (point) => g.handle(s, { op: 'cast', spell: 'fire', point })

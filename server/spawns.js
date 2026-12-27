@@ -1,4 +1,5 @@
-import { organize } from './habitats.js'
+import {districtAt,inYard,overlaps} from '../client/townPlans.js'
+import {offRoad, organize } from './habitats.js'
 import { strength, addOrcs, addBastions } from './frontier.js'
 import { mounts } from '../client/mounts.js'
 import { addHerds, addFauna, addWaterFauna } from './fauna.js'
@@ -77,6 +78,21 @@ export function populate(game) {
   }
   organize(game.db)
   addEncounters(game.db)
+  // Only move displaced surface packs. Preserve identifiers, counts and respawn rules.
+  for(const p of game.db.spawns){
+    if(p.x>396 || species[p.type]?.aquatic)continue
+    const hostile=species[p.type]?.dmg
+    if(!inYard(p.x,p.z)&&!(hostile&&districtAt(p))&&
+      !nearby(p).some(o=>(o.parcel||o.barrier)&&overlaps(o,p.x,p.z,.6)))continue
+    for(let i=1;i<=1800;i++){
+      const d=Math.sqrt(i)*1.24
+      const q={x:p.x+d*Math.cos(2.4*i),z:p.z+d*Math.sin(2.4*i)}
+      if(safe(q)||inYard(q.x,q.z,4)||!clear(q,nearby(q,game.db.homes),.72)||
+         (hostile&&!offRoad(q))||biome(p.x,p.z)!==biome(q.x,q.z))continue
+      Object.assign(p,q)
+      break
+    }
+  }
   markWolfGround(game)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
 }

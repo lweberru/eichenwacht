@@ -1,3 +1,4 @@
+import {installTownPlans, districtAt, overlaps,inYard} from './townPlans.js'
 import { registerSockets, runePower } from './gear.js'
 import { seedFarms, farms, onFarm } from './farms.js'
 import { shapeLand, finishRelief, levelPlot, leap, ground } from './relief.js'
@@ -47,7 +48,7 @@ export const SAFE = 21,
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 let expanded = false
 export const town = (p) =>
-  (expanded ? zones : towns).find((t) => Math.abs(t.x - p.x) < t.r && dist(t, p) < t.r)
+  (expanded ? zones : towns).find((t) => Math.abs(t.x - p.x) < t.r && dist(t, p) < t.r) || (expanded ? districtAt(p) : undefined)
 export const safe = (p) => !!p.trip || !!p.room || !!town(p) || (!!depthAt(p) && p.z > 19)
 // Dungeon coordinates are local to each floor. Its protected entrance is
 // reachable without crossing a portal. Outside, compare the actual spawn sites.
@@ -631,6 +632,7 @@ for (const gate of portals.filter(o => o.x < 400))
 for (const d of floors) buildCells(d, add)
 // Keep all existing cell, chest and resource IDs stable.
 for (const { x, z, r } of gatePiers) add('abutment', x, z, r)
+installTownPlans(objects,add)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -649,10 +651,10 @@ export function localObjects(p, r = 48) {
   return a
 }
 export function nearby(p, extra = [], r = 6) {
-  return localObjects(p, r + 4)
+  return localObjects(p, r + 6)
     .filter(
       (o) => o.type !== 'peak' && o.r && (o.type !== 'cellGate' || !unlocked(p, o.id)) &&
-        Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r,
+        Math.abs(p.x - o.x) < r + (o.hx || o.r) && Math.abs(p.z - o.z) < r + (o.hz || o.r),
     )
     .concat(extra)
 }
@@ -695,7 +697,7 @@ export function clear(p, obstacles, body = 0.32, canSwim = false) {
   } else if (!canSwim && swimming(p)) {
     return false
   }
-  for (const o of obstacles) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.r + body) ** 2) return false
+  for (const o of obstacles) if (overlaps(o,p.x,p.z,body)) return false
   return true
 }
 export function move(p, dx, dz, obstacles, ice) {
@@ -708,6 +710,16 @@ export function move(p, dx, dz, obstacles, ice) {
     let x = p.x + dx / n,
       z = p.z + dz / n
     for (const o of obstacles) {
+      if(o.hx){
+        const ax=Math.min(o.x+o.hx,Math.max(o.x-o.hx,x))
+        const az=Math.min(o.z+o.hz,Math.max(o.z-o.hz,z))
+        const d=Math.hypot(x-ax,z-az)
+        if(d>0&&d<.321){
+          x=ax+(x-ax)*.321/d
+          z=az+(z-az)*.321/d
+        }
+        continue
+      }
       const d = Math.hypot(x - o.x, z - o.z),
         r = o.r + 0.321
       if (d < r && d) {
@@ -732,7 +744,7 @@ export function plot(p) {
   return { x: p.x, z: p.z - 4.3, r: 3.75 }
 }
 export function siteProblem(h, homes, people, loot) {
-  if (zones.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (inYard(h.x,h.z,4) || zones.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
   if (farms.some((f) => onFarm(h, f, 4))) return 'Halte Felder und Weiden frei.'
   if (road(h.x, h.z) < 3.7) return 'Halte die Poststraße frei.'
   if (campAt(h)) return 'Hier verteidigen Orks ihr Lager.'

@@ -7,7 +7,7 @@ export const inClass = (p, teacher) => !p.room && !p.trip && !p.jail && !p.death
   dist(p, teacher) <= 2.45 && sight(p, teacher)
 
 export const courses = {
-  melee: { intro: 'Garrik · Waffenmeister', site: 'Schmiede',
+  melee: { intro: 'Garrik · Waffenmeister', site: 'Übungsplatz am Nordtor',
     steps: [
       ['N02', 'Schütze dich mit Eiserner Haut. Mit einem Schild blockst du noch mehr Schaden.'],
       ['N01', 'Geh dicht an die Übungspuppe. Wähle sie aus und setze Blutiger Schnitt ein.'],
@@ -15,7 +15,7 @@ export const courses = {
     ],
     done: 'Jetzt sitzt der Ansturm. Im Kampf kannst du damit die Lücke zu einem Schützen schließen.',
   },
-  ranged: { intro: 'Elara · Waldläuferin', site: 'Schießstand',
+  ranged: { intro: 'Elara · Waldläuferin', site: 'Schießstand am Nordtor',
     steps: [
       ['F02', 'Mit Bogen oder Armbrust kannst du Windlauf einsetzen. Einen Bogen baust du aus 4 Holz und 2 Glutharz oder kaufst ihn am Markt.'],
       ['F01', 'Tippe die Zielscheibe an und löse Schnellschuss aus. Schau, wie viele Pfeile noch im Köcher sind.'],

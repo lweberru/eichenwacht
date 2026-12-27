@@ -2,7 +2,11 @@ import { masonry } from './lichtfurtMauer.js'
 import * as T from './vendor/three.module.min.js'
 import { grain } from './surfaces.js'
 import { random } from './world.js'
-import { river, riverWidth } from './land.js'
+import { ranges } from './martialGrounds.js'
+import { quays, river, riverWidth } from './land.js'
+import { districts } from './townPlans.js'
+import { settlements, ports } from './provinces.js'
+import { ground } from './relief.js'
 import { paths, plots, walls, gateways, fences, gardens } from './lichtfurtPlan.js'
 
 // Paint a single road atlas for the walkable sample. Stone sizes stay in
@@ -73,9 +77,17 @@ function paving(rand) {
   return mesh
 }
 
-export function streets(scene) {
+export function streets(scene, plan, city = 0, focus = null) {
+  const preview = !plan
+  const {
+    plots: lots,
+    walls: curtains,
+    gateways: gates,
+    fences: rails,
+    gardens: beds,
+  } = plan || { plots, walls, gateways, fences, gardens }
   const rand = random(7853)
-  scene.add(paving(rand))
+  if (preview) scene.add(paving(rand))
   const cube = new T.BoxGeometry()
   const plant = new T.DodecahedronGeometry(1, 0)
   const cone = new T.ConeGeometry(1, 1, 9)
@@ -85,7 +97,7 @@ export function streets(scene) {
     dark = 0x422a22,
     gold = 0xf6c66b
   function piece(color, x, y, z, w, h, d, yaw = 0, tilt = 0, geometry = cube) {
-    dummy.position.set(x, y, z)
+    dummy.position.set(x, preview ? y : ground(x, z) + y, z)
     dummy.scale.set(w, h, d)
     dummy.rotation.set(0, yaw, tilt, 'YXZ')
     dummy.updateMatrix()
@@ -105,9 +117,9 @@ export function streets(scene) {
       place(0xb07d48, (length * j) / n, 1.13, 0.19, 0.09, 0.19)
     }
   }
-  walls.forEach(rampart.curtain)
-  fences.forEach(fence)
-  for (const { horizontal, x, z, width, pier } of gateways) {
+  curtains.forEach(rampart.curtain)
+  rails.forEach(fence)
+  for (const { horizontal, x, z, width, pier } of gates) {
     const a = horizontal ? 0 : Math.PI / 2
     const gate = width >= 5
     const top = gate ? 4.8 : 3.18
@@ -174,7 +186,7 @@ export function streets(scene) {
   }
 
   // Open the two leaves inward along the path. There is no bar across the entrance.
-  for (const g of gardens) {
+  for (const g of beds) {
     const { x, z, sign, front, gate, half } = g
     for (const s of [-1, 1]) {
       const ax = gate + s * 1.24
@@ -206,7 +218,7 @@ export function streets(scene) {
   }
 
   // Projecting cornices and tied beams close the seams between row houses.
-  for (const lot of plots.filter((p) => p.row)) {
+  for (const lot of lots.filter((p) => p.row)) {
     const sign = lot.south ? 1 : -1
     for (const side of [-1, 1]) {
       if (!(side * sign < 0 ? lot.joinLeft : lot.joinRight)) continue
@@ -215,7 +227,10 @@ export function streets(scene) {
     }
     const bx = lot.x - 1.52 * sign
     piece(wood, bx, 3.38, lot.z + sign * 3.26, 0.14, 0.12, 1.44)
-    const dye = [0x883a42, 0x22676a, 0x385588][lot.index % 3]
+    const palette = [
+      0x883a42, 0x446ba1, 0x23727b, 0x98472a, 0x604378, 0x657136, 0x2d6782, 0x65819a, 0xb05d32, 0x40487a,
+    ]
+    const dye = city ? palette[city] : [0x883a42, 0x22676a, 0x385588][lot.index % 3]
     piece(dye, bx, 2.56, lot.z + sign * 3.78, 0.075, 1.43, 0.88)
     piece(gold, bx, 2.6, lot.z + sign * 3.78, 0.46, 0.46, 0.09, Math.PI / 2, Math.PI / 4)
     piece(dye, bx, 2.6, lot.z + sign * 3.78, 0.29, 0.29, 0.1, Math.PI / 2, Math.PI / 4)
@@ -223,66 +238,92 @@ export function streets(scene) {
     piece(gold, bx, 1.96, lot.z + sign * 3.78, 0.09, 0.065, 0.88)
   }
 
-  for (let i = 0; i < 135; i++) {
-    const x = rand() * 154 - 77,
-      z = rand() * 78 - 39
-    if (Math.abs(x) < 67 && z > -28 && z < 31) continue
-    if (Math.abs(z) < 6 || Math.abs(x) < 5 || Math.abs(x - river(z)) < 4) continue
-    const h = 7 + rand() * 9
-    piece(wood, x, h * 0.3, z, 0.43, h * 0.6, 0.43)
-    for (let k = 0; k < 4; k++)
-      piece(
-        [0x264838, 0x3c5636, 0x4e663f, 0x586f47][k],
-        x,
-        h * (0.45 + k * 0.13),
-        z,
-        h * (0.23 - 0.035 * k),
-        h * 0.39,
-        h * (0.23 - 0.035 * k),
-        rand(),
-        0,
-        cone,
-      )
-  }
-
-  // Low stone embankments follow the river. Keep the deck and landings clear.
-  for (let i = 0; i < 165; i++) {
-    const z = rand() * 65 - 32
-    if (Math.abs(z - 3) < 3.3) continue
-    for (const s of [-1, 1]) {
-      const r = 0.1 + rand() * 0.32
-      piece(
-        stone(),
-        river(z) + s * (riverWidth(z) - 0.17),
-        -0.05,
-        z,
-        r,
-        0.07 + r * 0.62,
-        r * 1.12,
-        rand(),
-        0,
-        plant,
-      )
+  if (!preview && city === 0) {
+    // Retaining platform over the lake outlet, below the raised paving.
+    for (const quay of quays) piece(0x95836f, quay.x, -0.169, quay.z, quay.hx * 2, 0.4, quay.hz * 2)
+    // The instructor stands beside each lane. Flush brass lines mark five-metre intervals.
+    for (const { x, z, length: len, half, alongZ } of ranges) {
+      function mark(color, u, y, v, w, h, d) {
+        if (alongZ) piece(color, x + v - z, y, z + u - x, d, h, w)
+        else piece(color, u, y, v, w, h, d)
+      }
+      for (const side of [-1, 1]) {
+        mark(0x97633b, x + len / 2, 0.045, z + side * half, len + 0.8, 0.055, 0.12)
+        for (let i = 0; i <= len; i += 5) mark(gold, x + i, 0.056, z + side * (half - 0.36), 0.12, 0.06, 0.75)
+      }
+      for (const d of len === 30 ? [5, 10, 15, 20, 22, 24, 30] : [4, 8, 12])
+        mark(d === len ? gold : 0xb99163, x + d, 0.046, z, 0.105, 0.034, half * 1.6)
+      // Layered straw bales behind the target catch stray shots.
+      for (let j = 0; j < 3; j++)
+        for (let i = -1; i <= 1; i++) {
+          mark(j % 2 ? 0xa57439 : 0xb78342, x - 1.6, 0.34 + j * 0.65, z + i * 1.53, 0.81, 0.64, 1.5)
+          for (const offset of [-0.47, 0.47])
+            mark(0x614426, x - 1.6, 0.34 + j * 0.65, z + i * 1.53 + offset, 0.84, 0.665, 0.055)
+        }
     }
   }
-  const water = [],
-    faces = []
-  for (let i = 0; i <= 168; i++) {
-    const z = i / 2 - 42
-    for (const s of [-1, 1]) water.push(river(z) + s * riverWidth(z), 0.038, z)
-    if (i) faces.push(2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 2, 2 * i + 1, 2 * i - 1)
-  }
-  const channel = new T.BufferGeometry()
-  channel.setAttribute('position', new T.Float32BufferAttribute(water, 3))
-  channel.setIndex(faces)
-  channel.computeVertexNormals()
-  scene.add(new T.Mesh(channel, new T.MeshPhongMaterial({ color: 0x328c92, shininess: 65 })))
-  const bridge = river(3)
-  for (let i = -15; i <= 15; i++)
-    piece(i % 2 ? wood : 0x96603b, bridge + i * 0.337, 0.09, 3, 0.32, 0.16, 5.86)
-  for (const z of [0.12, 5.88]) {
-    for (let i = -5; i <= 5; i += 2) piece(dark, bridge + i, 0.64, z, 0.19, 1.18, 0.19)
-    for (const y of [0.5, 1.13]) piece(wood, bridge, y, z, 10.2, 0.12, 0.17)
+  if (preview) {
+    for (let i = 0; i < 135; i++) {
+      const x = rand() * 154 - 77,
+        z = rand() * 78 - 39
+      if (Math.abs(x) < 67 && z > -28 && z < 31) continue
+      if (Math.abs(z) < 6 || Math.abs(x) < 5 || Math.abs(x - river(z)) < 4) continue
+      const h = 7 + rand() * 9
+      piece(wood, x, h * 0.3, z, 0.43, h * 0.6, 0.43)
+      for (let k = 0; k < 4; k++)
+        piece(
+          [0x264838, 0x3c5636, 0x4e663f, 0x586f47][k],
+          x,
+          h * (0.45 + k * 0.13),
+          z,
+          h * (0.23 - 0.035 * k),
+          h * 0.39,
+          h * (0.23 - 0.035 * k),
+          rand(),
+          0,
+          cone,
+        )
+    }
+
+    // Low stone embankments follow the river. Keep the deck and landings clear.
+    for (let i = 0; i < 165; i++) {
+      const z = rand() * 65 - 32
+      if (Math.abs(z - 3) < 3.3) continue
+      for (const s of [-1, 1]) {
+        const r = 0.1 + rand() * 0.32
+        piece(
+          stone(),
+          river(z) + s * (riverWidth(z) - 0.17),
+          -0.05,
+          z,
+          r,
+          0.07 + r * 0.62,
+          r * 1.12,
+          rand(),
+          0,
+          plant,
+        )
+      }
+    }
+    const water = [],
+      faces = []
+    for (let i = 0; i <= 168; i++) {
+      const z = i / 2 - 42
+      for (const s of [-1, 1]) water.push(river(z) + s * riverWidth(z), 0.038, z)
+      if (i) faces.push(2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 2, 2 * i + 1, 2 * i - 1)
+    }
+    const channel = new T.BufferGeometry()
+    channel.setAttribute('position', new T.Float32BufferAttribute(water, 3))
+    channel.setIndex(faces)
+    channel.computeVertexNormals()
+    scene.add(new T.Mesh(channel, new T.MeshPhongMaterial({ color: 0x328c92, shininess: 65 })))
+    const bridge = river(3)
+    for (let i = -15; i <= 15; i++)
+      piece(i % 2 ? wood : 0x96603b, bridge + i * 0.337, 0.09, 3, 0.32, 0.16, 5.86)
+    for (const z of [0.12, 5.88]) {
+      for (let i = -5; i <= 5; i += 2) piece(dark, bridge + i, 0.64, z, 0.19, 1.18, 0.19)
+      for (const y of [0.5, 1.13]) piece(wood, bridge, y, z, 10.2, 0.12, 0.17)
+    }
   }
   const mat = new T.MeshLambertMaterial()
   mat.onBeforeCompile = (shader) => {
@@ -295,6 +336,36 @@ export function streets(scene) {
       )
   }
   mat.defines = { USE_UV: 1 }
+  if (!preview) {
+    // Clip only the section between a third-person camera and its player.
+    // Use the same world-space aperture for stone, timber and foliage.
+    for (const m of [mat, rampart.material]) {
+      const prepare = m.onBeforeCompile
+      m.onBeforeCompile = (shader) => {
+        prepare(shader)
+        shader.uniforms.streetFocus = { value: focus }
+        shader.vertexShader =
+          'varying vec3 streetPoint;\n' +
+          shader.vertexShader.replace(
+            '#include <project_vertex>',
+            '#include <project_vertex>\n streetPoint=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;',
+          )
+        shader.fragmentShader =
+          'varying vec3 streetPoint; uniform vec4 streetFocus;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            [
+              '#include <color_fragment>',
+              'vec3 ray=cameraPosition-streetFocus.xyz;',
+              'vec3 delta=streetPoint-streetFocus.xyz;',
+              'float u=dot(ray,delta)/max(.01,dot(ray,ray));',
+              'if(streetFocus.w>0. && u>0. && u<1. && delta.y>-.84 && length(delta-ray*u)<1.9+u*.85) discard;',
+            ].join('\n'),
+          )
+      }
+      m.customProgramCacheKey = () => 'town' + (m === mat ? 'Wood' : 'Stone')
+    }
+  }
   for (const [shape, rows] of batches) {
     const mesh = new T.InstancedMesh(
       shape,
@@ -307,5 +378,25 @@ export function streets(scene) {
     })
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
+  }
+}
+
+// Only construct street furniture when the town first comes into range.
+// The game provides its own roads, terrain, water and working bridges.
+export function townScenery(scene) {
+  const focus = new T.Vector4()
+  const regions = [...settlements, ...ports.slice(1)].map((t, city) => ({ t, city }))
+  return (p, outside, eyes) => {
+    focus.set(p.x, ground(p.x, p.z) + 1, p.z, eyes ? 0 : 1)
+    for (const region of regions) {
+      const { city, t } = region
+      const near = outside && Math.abs(p.x - t.x) < 148 && Math.abs(p.z - t.z) < 148
+      if (near && !region.root) {
+        region.root = new T.Group()
+        streets(region.root, districts[city], city, focus)
+        scene.add(region.root)
+      }
+      if (region.root) region.root.visible = near
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { bank, biome, road, trails } from '../client/land.js'
 import { zones } from '../client/provinces.js'
 import { fauna } from '../client/bestiary.js'
-import { clear, nearby, dist, portals, random } from '../client/world.js'
+import { clear, nearby, dist, portals, random, safe } from '../client/world.js'
 
 // Sampled road vertices are at most a few metres apart. The extra margin
 // protects the bends in between as well as both shoulders of the road.
@@ -132,7 +132,7 @@ export function organize(db) {
         if (
           biome(x, z) !== region ||
           bank(x, z) < 1.5 ||
-          !clear(pos, nearby(pos, db.homes), 0.66) ||
+          safe(pos) || !clear(pos, nearby(pos, db.homes), 0.66) ||
           zones.some((q) => dist(q, pos) < q.r + 14) ||
           portals.some((q) => dist(q, pos) < 9) ||
           !offRoad(pos) ||

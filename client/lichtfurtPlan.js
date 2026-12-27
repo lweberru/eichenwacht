@@ -1,4 +1,4 @@
-// Standalone survey in world metres. Do not edit the live object registry.
+// Shared survey in world metres. Both the walk-through and the simulation use these parcels.
 import { river, riverWidth } from './land.js'
 
 export const plots = []
@@ -8,7 +8,7 @@ export const gateways = []
 export const fences = []
 export const gardens = []
 export const blocks = []
-const sizes = {
+export const sizes = {
   'house-small': [6.5, 5.7],
   'house-tall': [7.5, 7.13],
   bakery: [8.5, 8.92],
@@ -127,12 +127,12 @@ curtain(true, -17.48, -56, 9, [
 ])
 curtain(false, -56, -17.48, 26, [
   [-9, 3.2],
-  [1, 7.6],
+  [-0.65, 8.6],
   [19, 3.6],
 ])
 curtain(true, 26, -56, 13, [
   [-30, 3.6],
-  [0, 6.5],
+  [-2.95, 9.5],
 ])
 curtain(false, 23, -18, 24, [
   [-9, 3.6],
@@ -143,8 +143,10 @@ curtain(true, -17.48, 23, 51, [[46.7, 3.6]])
 
 // Paving through the market, past the gates and over the bridge at Z 3.
 path(-0.9, -31, 0, 0, 5.8)
-path(0, 0, 0, 32, 5.4)
-path(-65, 1, -49, 1, 5.6)
+path(0, 0, 0, 22, 5.4)
+path(0, 22, -6, 31, 4.6)
+path(0, 22, 0, 27.5, 2.4)
+path(-65, -4.25, -49, 1.6, 5.6)
 path(-49, 1, -28, 3, 5.6)
 path(-28, 3, -15, 0, 5.6)
 path(-15, 0, 0, 0, 5.6)
@@ -153,8 +155,9 @@ path(8, 3, 42, 3, 5.6)
 path(42, 3, 66, 17, 5.6)
 path(42, 3, 64, -25, 4.4)
 path(-54, -9, -61, -9, 2.6)
-path(-53, -9, -53, 1, 2.6)
-path(-28, -23, -29.1, 3, 2.9)
+path(-52, -9, -52, 1, 2.6)
+path(-27, -23, -28, -17.48, 2.4)
+path(-28, -17.48, -29.1, 3, 2.9)
 path(-29.1, -9, -28, -9, 2.8)
 path(-61, 19, -45, 19, 2.8)
 path(-45, 19, -45, 4, 2.8)
@@ -189,7 +192,7 @@ for (const [x, z] of lamps) solid(x, z, 0.24, 0.24, 3, 'lamp')
 export const stops = [
   { x: -31.0, z: -8.95, yaw: -Math.PI / 2 },
   { x: -40, z: 4.7, yaw: 0.46 },
-  { x: -62, z: 1, yaw: Math.PI / 2 },
+  { x: -62, z: -3, yaw: 1.2 },
   { x: -2, z: 3, yaw: -2.45 },
   { x: 13, z: 3, yaw: Math.PI / 2 },
   { x: -36.4, z: 31.35, yaw: 2.55, pitch: 0.115 },

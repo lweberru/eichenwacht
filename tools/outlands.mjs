@@ -104,6 +104,7 @@ await bake('outlands.webp', async () => {
   for (const t of (await import('/provinces.js')).zones) spot(t.x, t.z, 16, '#e1be8f')
   for (const [x, z] of ruins) spot(x, z, 14, '#635b6d')
   for (const o of objects) {
+    if (o.barrier) continue // Long thin walls and fences cast directional shadows in the game.
     if (o.x > 380) continue
     const r =
       { inn: 5, tree: 3.3, well: 3, stall: 2.8, rock: 1.75, peak: o.r * 1.72 }[o.type] || o.r || 0.65

@@ -106,6 +106,13 @@ function coach(points) {
       const objects = nearby(p)
       const q = { ...p }
       for (const o of objects) {
+        if (o.hx) {
+          const ax=Math.max(o.x-o.hx, Math.min(q.x,o.x+o.hx))
+          const az=Math.max(o.z-o.hz, Math.min(q.z,o.z+o.hz))
+          const d=Math.hypot(q.x-ax,q.z-az)
+          if(d && d<1.23){q.x=ax+(q.x-ax)*1.23/d;q.z=az+(q.z-az)*1.23/d}
+          continue
+        }
         const r = dist(o, q)
         if (r >= o.r + 1.23 || !r) continue
         q.x += ((q.x - o.x) * (o.r + 1.23 - r)) / r
