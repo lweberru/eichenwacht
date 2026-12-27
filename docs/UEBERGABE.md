@@ -398,6 +398,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **27. Dezember 2026** ging **1.3.71** aus [10144cf](https://github.com/lweberru/eichenwacht/commit/10144cfd9180f1ed358a90d4dc9efd00636a9bc3) mit Build `e5b1aca89af2…` live. 1.521 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Konten und Karten blieben erhalten. Im Vergleich änderten sich nur Fertigkeiten, Inventar und Aufträge von KI-Figuren. In einer isolierten 20-Sekunden-Probe mit vier abwechselnden Angreifern und 40 gleich starken Treffern sank die Zahl der Zielwechsel beim Champion Frosttroll von 39 auf 0. Der Film „Vier gegen den Frosttroll“ zeigt weiter den früheren Stand.
+
+## Vorherige Veröffentlichung 1.3.70
+
 Am **27. Dezember 2026** ging **1.3.70** aus [13f0049](https://github.com/lweberru/eichenwacht/commit/13f0049ff32278adc55a07c10e321369cec39bd7) mit Build `597b53a26960…` live. 1.518 Tests bestanden. HTTPS, WebSocket, ausgelieferte Spielmodule und das Handbuch in beiden Sprachen geprüft. OpenTofu ersetzte Release und Aktivierung, der abschließende Plan ist leer. Beide Sicherungen bestanden die Prüfsumme und Ladeprobe. Die geprüften Spielfelder und Karten waren identisch, alle Konten blieben erhalten. Die Zwischenstände 1.3.68 und 1.3.69 sind oben unter Videogalerie und Medien und Presse dokumentiert. Im isolierten Test auf Rang 75 mit konstanten Ressourcen über 30 Sekunden lag der Bogen bei 38 manuellen, 29 automatischen und 19 automatischen Angriffen in Bewegung. Beim Magier waren es 34, 25 und 18. Die Praxisprobe auf dem iPad steht noch aus.
 
 ## Vorherige Veröffentlichung 1.3.67
