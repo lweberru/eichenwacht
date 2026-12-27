@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Videogalerie · 1.3.68
+
+Die Startseite bietet unter `/#filme` einen lokalen Player. `client/filmGallery.js` verwaltet auch die Einzellinks auf `/medien#spielvideos`. Neue Filme jeweils als MP4 und JPEG in `client/filme` mit zweisprachiger Bezeichnung und tatsächlicher Sprache ergänzen. Die Aufnahmen zeigen eine Testwelt mit gesteuerten Figuren. Die lange Frosttroll-Fassung zeigt den ungekürzten Kampf, der Kurzfilm ist inszeniert.
+
 ## Deckung im Kampf · 1.3.67
 
 `client/cover.js` kombiniert `sight` für Gelände und Dungeons mit einem räumlichen Index für feste Hindernisse. `clearShot` prüft die Schusslinie in 1,4 m Höhe anhand vereinfachter Körper. Häuser nutzen den Kollisionsradius, Mauern ihr gedrehtes Rechteck. Spielerhäuser und der Zustand von Ressourcen kommen aus dem aktuellen Spielstand. Der Server prüft beim Einschlag erneut vom Abschussort aus. Die allgemeine Sicht für Interaktionen bleibt separat. Für einen gezielten Brandpfeil darf die Linie am Baum enden. Siehe `tests/cover.test.js`, `tests/agentMartial.test.js` und die Sonnenhof-Szenarien in `tests/raids.test.js`.

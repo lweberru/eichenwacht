@@ -1,5 +1,14 @@
 // Public templates only. Keep the text of each German node or attribute as the key.
 export const english = {
+  "Videos": "Videos",
+  "Voriger Film": "Previous film",
+  "Film auswählen": "Select a film",
+  "Nächster Film": "Next film",
+  "Instagram ↗": "Instagram ↗",
+  "YouTube ↗": "YouTube ↗",
+  "Schalte den Ton für Musik und Effekte ein.": "Turn on the sound for music and effects.",
+  "Spielszenen und Kurzfilme": "Gameplay and short films",
+  "Aufnahmen aus der Testwelt mit gesteuerten Figuren und nachgestellten Dialogen. Der Gruppenkampf im Querformat läuft ungekürzt.": "Test world footage with scripted characters and staged dialogue. The widescreen group fight is shown in full.",
   "Deine Ränge bleiben erhalten. Nach 40 aktiven Stunden ohne Übung bringen die ersten fünf Einsätze auf Rang 25 bis 99 halbe Punkte, höchstens fünf aktive Minuten lang. Beim Tod kannst du dein Gepäck zehn Minuten lang frei zugänglich zurücklassen. Behältst du es, lernst du für 20 aktive Minuten um 25 % langsamer. Die ersten 250 Gold bleiben frei, vom Rest kostet die Bergung 2 %, höchstens 150 Gold. Während der Erholung fällt keine weitere Gebühr an. Es gilt nur der stärkere Lernabzug. Die ersten fünf aktiven Stunden sind geschützt.": "You keep your ranks. After 40 active hours without practice, the first five uses at ranks 25 to 99 grant half points for up to five active minutes. On death you can leave your pack open to anyone for ten minutes. Keeping it slows learning by 25% for 20 active minutes. The first 250 gold are protected. Recovery costs 2% of the rest, up to 150 gold. Repeated deaths during recovery cost no additional fee. Only the stronger learning penalty applies. Your first five active hours are protected.",
   "Je seltener eine Tätigkeit vorkommt, desto mehr Punkte kann sie bringen. Angeln gibt 3 Punkte pro Fang, ein gefällter Baum 6 und das Öffnen einer echten Truhe 36. Eine Aktion bringt höchstens so viele Punkte, wie der aktuelle Rang kostet. Unter K zeigt das kleine i die Punkte und die geschätzte Zahl der Einsätze bis zum Aufstieg. Ab Rang 50 steigen die acht Waffenfertigkeiten einschließlich Magie schneller. Die vier Grundwerte steigen weiterhin einmal je passender Übung.": "Less frequent activities can earn more points. Fishing grants 3 points per catch, felling a tree 6 and opening a real chest 36. Each use grants at most the cost of the current rank. Open K and select the small i for points and an estimate of uses until the next rank. All eight weapon skills, including magic, improve faster from rank 50. Each relevant exercise still trains its attributes once.",
   "Wie oft reicht dein Vorrat noch? Das siehst du direkt am Symbol. Im Handwerk füllst du den Bedarf für 10, 20 oder 30 Minuten auf und siehst, wie deine Fertigkeiten wachsen.": "How many uses do you have left? Check the number on each icon. Restock for 10, 20 or 30 minutes in Crafting and watch your skills grow.",

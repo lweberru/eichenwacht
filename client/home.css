@@ -492,7 +492,7 @@ h3 {
 .video-frame video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .video-meta {
@@ -1336,4 +1336,31 @@ kbd {
   #rune-lab { grid-template-columns:1fr }
   .rune-stage { min-height:clamp(290px,76vw,400px) }
   .rune-controls .pair { grid-template-columns:1fr }
+}
+
+#filme.video-stage { scroll-margin-top: 6rem }
+#film-controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#film-controls :is(button, select) {
+  background: var(--bg-soft);
+  color: var(--gold-bright);
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#film-controls :is(button, select):hover { background: var(--surface-strong) }
+#film-controls button:disabled { opacity: .55; cursor: default }
+#film-list { display: flex; flex-wrap: wrap; gap: 12px 24px }
+@media (max-width: 620px) {
+  #film-controls:not([hidden]) { grid-template-columns: auto minmax(0, 1fr) auto; font-size: .88rem }
+  #rotate { grid-column: 1 / -1 }
+  .video-frame { aspect-ratio: 1 }
 }

@@ -214,6 +214,8 @@ Die letzte Zeile hat eigene Höchstwerte über 30 Sekunden. **Empfang/Welt** ver
 
 Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeige fragt der Browser etwa alle zwei Sekunden kurz nach den Serverzeiten. Die Gerätewerte bleiben im Browser. Das Spiel speichert keine Messprotokolle.
 
+In der [Videogalerie](https://eichenwacht.klue.de/#filme) wählst du über die Pfeile oder das Menü zwischen Spielszenen, Kurzfilmen und Trailern. Nur die Vorschaubilder wechseln automatisch. Sobald du einen Film auswählst oder startest, bleibt er stehen, bis du selbst weiterblätterst. Unter dem Player findest du Instagram und YouTube.
+
 Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Die Videos sind auch [einzeln auf GitHub](client/presse) verfügbar.
 
 Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau aus Version 1.1.0 zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.

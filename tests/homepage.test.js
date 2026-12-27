@@ -263,6 +263,9 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     assert.equal(Buffer.from(await res.arrayBuffer()).readUInt16BE(), 0xffd8, still)
   }
   const preview = homeHtml.match(/<video\b[^>]*id="preview-video"[\s\S]*?<\/video>/)?.[0]
+  assert.match(preview, /preload="none"/)
+  assert.equal(homeHtml.match(/<video\b/g).length, 1)
+  for (const path of ['/filmGallery.js', 'https://www.instagram.com/lukasweberruss/', 'https://www.youtube.com/channel/UCgdICkbGKIAgHizNaJ1MHdw']) assert.ok(homeHtml.includes(path))
   assert.ok(preview?.includes('src="/art/vorschau.mp4?v=110"'))
   assert.ok(preview.includes('src="/art/vorschau.webm?v=110"'))
   assert.match(preview, /\bmuted\b/)
@@ -363,6 +366,9 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     ['/hirsch/paving.webp', 'image/webp'],
     ['/bossMusic/orcChief/crown.mp3', 'audio/mpeg'],
     ['/foley/wing.mp3', 'audio/mpeg'],
+    ...['weltspiel', 'merlespiel', 'frostspiel', 'einstieg', 'merle', 'frost', 'streifzug', 'krug'].flatMap(key => [
+      ['/filme/' + key + '.mp4', 'video/mp4'], ['/filme/' + key + '.jpg', 'image/jpeg'],
+    ]),
     ['/art/vorschau.webm?v=110', 'video/webm'],
     ['/art/vorschau.mp4?v=110', 'video/mp4'],
   ]) {

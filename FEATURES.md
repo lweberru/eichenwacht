@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.67 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.68 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Videogalerie · 1.3.68
+
+- [x] Alle 1.498 Tests bestanden, einschließlich Bereichsabrufen für alle acht Filme und deren Titelbilder.
+- [x] Ein Player für 15 Filme pro Seitensprache, acht neue Filme mit Originalsprache und Einzelzugriff auf der Medienseite. Instagram und YouTube sind externe Links.
+- [x] Lokaler Chromium-Test bei 375 und 1400 Pixeln Breite mit Bildwechsel, reduzierter Bewegung und Wiedergabe im Hochformat.
+- [ ] Bei weiteren Aufnahmen den Katalog und die Titelbilder ergänzen.
 
 ## Deckung im Kampf · 1.3.67 live
 

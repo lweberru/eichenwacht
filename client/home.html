@@ -93,6 +93,7 @@
         </a>
         <nav class="nav" aria-label="Hauptnavigation">
           <a href="#vorschau">3D-Vorschau</a>
+          <a href="#filme">Videos</a>
           <a href="#hoerraum">Hörraum</a>
           <a href="#stimme-ki">Stimme &amp; KI</a>
           <a href="#funktionen">Spielwelt</a>
@@ -236,19 +237,24 @@
             </a>
           </div>
 
-          <figure class="video-stage">
+          <figure class="video-stage" id="filme">
+            <div id="film-controls" hidden>
+              <button data-step="-1" aria-label="Voriger Film">←</button>
+              <select aria-label="Film auswählen"></select>
+              <button data-step="1" aria-label="Nächster Film">→</button>
+              <button id="rotate"></button>
+            </div>
             <div class="video-frame">
               <video
                 id="preview-video"
                 poster="/home/lichtfurt.jpg"
                 width="1280"
                 height="720"
-                loop
                 muted
                 playsinline
                 controls
                 controlslist="nodownload"
-                preload="metadata"
+                preload="none"
                 aria-label="Eichenwacht in 27 Sekunden"
               >
                 <source src="/art/vorschau.mp4?v=110" type="video/mp4" />
@@ -259,10 +265,11 @@
             </div>
             <figcaption class="video-meta">
               <span class="video-note">
-                27 Sekunden aus Version 1.1.0. Schalte den Ton für Musik und Effekte ein.
+                Schalte den Ton für Musik und Effekte ein.
               </span>
               <a href="/medien">Alle Trailer &amp; Kurzfilme →</a>
-              <a href="/spielen">Selbst in Lichtfurt ausprobieren →</a>
+              <a href="https://www.instagram.com/lukasweberruss/" rel="noreferrer">Instagram ↗</a>
+              <a href="https://www.youtube.com/channel/UCgdICkbGKIAgHizNaJ1MHdw" rel="noreferrer">YouTube ↗</a>
             </figcaption>
           </figure>
 
@@ -765,5 +772,6 @@
 
     <script type="module" src="/adventurers.js"></script>
     <script type="module" src="/home.js" defer></script>
+    <script type="module" src="/filmGallery.js"></script>
   </body>
 </html>
