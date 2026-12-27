@@ -13,6 +13,7 @@ import {
   thresholds,
   rollDamage,
 } from '../client/combat.js'
+import { groupPractice } from './practice.js'
 import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
@@ -359,9 +360,14 @@ export function groupTargets(g, p, key) {
   )
 }
 export function groupSpell(g, p, key, group) {
+  let healed = false, helped = false
   for (const q of group) {
     if (key === 'chorus') {
       const amount = Math.min(maxima(q).hp - q.hp, g.healing(q, healingPower(p, key, q)))
+      if (amount > 0) {
+        healed = true
+        if (q !== p) helped = true
+      }
       g.support(p, q, amount, true)
       q.hp += amount
       g.event(p, key, q, Math.ceil(amount) || undefined)
@@ -372,4 +378,5 @@ export function groupSpell(g, p, key, group) {
     }
     g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · ' + (q.aegis - g.now) / 1000 + ' s')
   }
+  groupPractice(p, healed, helped, key === 'aegis' && group.length > 0)
 }

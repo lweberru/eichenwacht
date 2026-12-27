@@ -1,7 +1,8 @@
+import { recoveryOffer } from './recovery.js'
 import { showBadges } from './effectBadges.js'
 import { duelKey } from './duels.js'
 import { memberLink } from './partyMap.js'
-import { dist, revivalPoint, safe, skills } from './world.js'
+import { dist, revivalPoint, safe } from './world.js'
 import { sight } from './depths.js'
 
 const mates = (state) => state.party?.members || []
@@ -305,18 +306,7 @@ export function cooperation(send, select, action) {
     }
     if (deathId === d.id) return
     deathId = d.id
-    const impact = d.losses
-      .map(
-        ({ key, points }) =>
-          '<span>' +
-          skills[key] +
-          ' <b>' +
-          p.skills[key] +
-          ' → ' +
-          (p.skills[key] - points) +
-          '</b></span>',
-      )
-      .join('')
+    const { fee, duration, remaining } = recoveryOffer(p)
     modal.innerHTML =
       '<div class="soul-mark">✦</div><h2>Du bist gefallen</h2><p>' +
       d.by +
@@ -326,15 +316,17 @@ export function cooperation(send, select, action) {
       Math.round(d.x) +
       ' / ' +
       Math.round(d.z) +
-      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Andere können den Beutel plündern. Team- und Gildenmitglieder können ihn für dich bergen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
-      (impact
-        ? 'Du verlierst je 5 % deiner drei höchsten Fertigkeiten, auf ganze Punkte aufgerundet.'
-        : 'Du hast noch keine Fertigkeitspunkte zu verlieren.') +
-      '</p><div class="losses">' +
-      impact +
+      '</p><div class="fates"><section><h3>Selbst bergen</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Andere können den Beutel plündern. Team- und Gildenmitglieder können ihn für dich bergen.</p>' +
+      (remaining ? '<div class="losses">Erholung läuft weiter · ' + Math.ceil(remaining / 60000) + ' Min.</div>' : '') +
+      '<button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
+      (duration
+        ? 'Während der Erholung erhältst du 25 % weniger Übungspunkte. Nur aktive Spielzeit zählt. Deine Kampfkraft bleibt gleich.'
+        : 'In den ersten 5 aktiven Stunden behältst du alles ohne Gebühr und ohne Lernabzug.') +
+      '</p><div class="losses"><span>Bergungsgebühr <b>' + fee + ' Gold</b></span><span>' +
+      (remaining ? 'Erholung erneut' : 'Erholung') + ' <b>' + duration / 60000 + ' Min.</b></span>' +
       '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Wiederbelebung · <b>' +
       revivalPoint(d).name +
-      '</b><br>Grundwerte, Zauber und Karte bleiben erhalten.</small>'
+      '</b><br>Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten.</small>'
     modal.showModal()
     modal.focus()
   }

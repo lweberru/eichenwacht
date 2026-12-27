@@ -98,7 +98,7 @@ function equipmentGuide(martial) {
     '</div>'
   )
 }
-export const tamingHint = '<p>Das Futter wird sofort verbraucht. Bleib fünf Sekunden in Sichtweite und höchstens vier Meter vom Tier entfernt. Eine andere Aktion oder Schaden am Tier bricht den Versuch ab. Jeder abgeschlossene Versuch bringt doppelte Übung, auch bei einem Fehlschlag oder vollem Stall.</p>'
+export const tamingHint = '<p>Das Futter wird sofort verbraucht. Bleib fünf Sekunden in Sichtweite und höchstens vier Meter vom Tier entfernt. Eine andere Aktion oder Schaden am Tier bricht den Versuch ab. Jeder abgeschlossene Versuch bringt 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag oder vollem Stall.</p>'
 
 export function guide(filter, button, player) {
   const list = Object.entries({ ...species, ...farmAnimals })

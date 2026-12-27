@@ -140,7 +140,7 @@ test('Dauerzauber funktionieren beim späten Beitritt, die Falle wechselt genau 
 test('Gruppenzauber behalten den eigenen Namen für alle Empfänger', () => {
   const events = []
   const game = { event: (p, key, q) => events.push([key, q.id]), support() {}, note() {}, now: 5000 }
-  const group = [{ id: 'one' }, { id: 'two' }]
+  const group = [{ id: 'one', skills:{}, stats:{ int:25 }, training:{} }, { id: 'two' }]
   groupSpell(game, group[0], 'aegis', group)
   assert.deepEqual(events, [
     ['aegis', 'one'],

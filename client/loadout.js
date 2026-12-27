@@ -322,7 +322,7 @@ export function inventory(p, now, filters) {
     usage +
     '</p>' +
     qualities.map((q) => '<b style="color:' + q.color + '">' + q.name + '</b>').join(' · ') +
-    '<p>Wähle ein Stück im Raster und tippe auf Details für den Vergleich. In der Charakteransicht bereitest du drei Waffen vor. Du ziehst sie über die untere Leiste. Beim Tod behältst du Werkzeuge und eine einfache Klinge. Du kannst dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p></details>'
+    '<p>Wähle ein Stück im Raster und tippe auf Details für den Vergleich. In der Charakteransicht bereitest du drei Waffen vor. Du ziehst sie über die untere Leiste. Beim Tod behältst du Werkzeuge und eine einfache Klinge. Die Bergung schützt dein Gepäck. Das Todesfenster zeigt die Gebühr und die Erholungszeit.</p></details>'
   )
 }
 export function stables(p, button) {

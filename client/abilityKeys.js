@@ -1,16 +1,18 @@
 import { spells } from './world.js'
 import { activeSchool, learnedIn, schoolIds, schoolOf } from './martialRack.js'
+import { pageKeys } from './actions.js'
 
-// Keep movement, quick slots, menus and browser/OS modifiers available.
-// Read the key label (not its US position) for QWERTZ and QWERTY keyboards.
-const keys = [
-  ...'FGNPQRUXYZÄÖÜß+',
-  ...[...'BCEFGHIJKLMNOPQRTUVYZÄÖÜ'].map(key => '⇧' + key),
-]
+// Use the printed label on QWERTZ and QWERTY. Movement, combat, chat,
+// quick slots and browser/OS modifiers are deliberately outside this list.
+const letters = [...'BCEFGHIJKLMNOPQRTUVXYZÄÖÜ']
+const keys = [...letters, 'ß', '+', ...letters.map(key => '⇧' + key)]
+const actions = { E: 'interact', L: 'torch', T: 'steal', V: 'ride' }
 let voice = false
 export function reserveSpeechKey(value) {
   voice = !!value
 }
+const allowed = key => keys.includes(key) && !(voice && key.endsWith('X'))
+export const defaultAction = key => actions[key] || pageKeys[key.toLowerCase()]
 
 const cache = new Map()
 function bindings(p, school) {
@@ -32,35 +34,60 @@ function bindings(p, school) {
 export function abilityKey(p,id) {
   const school = schoolOf(id)
   const key = school && bindings(p,school).labels.get(id)
-  return voice && key === 'X' ? '' : key || ''
+  return key && allowed(key) ? key : ''
+}
+
+export function keyChoices(p,id) {
+  const layout = bindings(p,schoolOf(id))
+  if (layout.choices?.voice === voice && layout.choices.id === id) return layout.choices
+  const free = [], taken = []
+  for (const key of keys) {
+    if (!allowed(key)) continue
+    const owner = layout.values.get(key) || defaultAction(key)
+    if (!owner) free.push(key)
+    else if (owner !== id) taken.push({key,owner})
+  }
+  layout.choices = { id, voice, free, taken }
+  return layout.choices
 }
 
 export function freeKeys(p,id) {
-  const { values } = bindings(p,schoolOf(id))
-  return keys.filter(key => !(voice && key === 'X') && (!values.has(key) || values.get(key) === id))
+  return keyChoices(p,id).free
 }
 
-export function bindAbility(p,id,key) {
+// A takeover requires explicit confirmation of the *same* owner displayed
+// in the book. Default commands remain intact underneath the school overlay.
+export function bindAbility(p,id,key,replace) {
   const school = schoolOf(id)
-  if (!school || !learnedIn(p,school)?.includes(id) || (key !== '' && !freeKeys(p,id).includes(key))) return false
-  const { values, labels, name } = bindings(p,school)
-  values.delete(labels.get(id))
-  labels.set(id,key)
-  if (key) values.set(key,id)
-  // Explicit empty values keep cleared factory bindings clear after reload.
-  const data = Object.fromEntries(schoolIds[school].map(k => [k,'']))
-  for (const [key,owner] of values) data[owner] = key
-  try { localStorage.setItem(name,JSON.stringify(data)) } catch { return false }
+  if (!school || !learnedIn(p,school)?.includes(id) || (key !== '' && !allowed(key))) return false
+  const layout = bindings(p,school)
+  const owner = layout.values.get(key) || defaultAction(key)
+  if (owner && owner !== id && owner !== replace) return false
+  // Write before updating either cache. A storage error must leave both
+  // shortcuts usable. Save explicit blanks to keep removed defaults cleared.
+  const data = Object.fromEntries(schoolIds[school].map(k => [k,layout.labels.get(k) || '']))
+  const previous = layout.values.get(key)
+  if (previous) data[previous] = ''
+  data[id] = key
+  try { localStorage.setItem(layout.name,JSON.stringify(data)) } catch { return false }
+  layout.values.delete(layout.labels.get(id))
+  if (previous) layout.labels.delete(previous)
+  layout.labels.set(id,key)
+  if (key) layout.values.set(key,id)
+  delete layout.choices
   return true
+}
+
+export function assignedAbility(p,key,shift = false) {
+  const school = p?.weapon === 'magic' ? 'magic' : activeSchool(p)
+  if (!school || (voice && key === 'X')) return
+  const { values } = bindings(p,school)
+  const id = (shift && values.get('⇧'+key)) || values.get(key)
+  if (id && learnedIn(p,school)?.includes(id)) return id
 }
 
 export function pressedAbility(p,event) {
   if (!p || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
-  const school = p.weapon === 'magic' ? 'magic' : activeSchool(p)
-  if (!school) return
   const key = event.key === 'ß' ? 'ß' : event.key.toUpperCase()
-  if (key === 'X' && voice) return
-  const { values } = bindings(p,school)
-  const id = (event.shiftKey && values.get('⇧'+key)) || values.get(key)
-  if (id && learnedIn(p,school)?.includes(id)) return id
+  return assignedAbility(p,key,event.shiftKey)
 }

@@ -95,7 +95,7 @@ export function supplyPanel(send, navigate) {
         (job ? bar(done, total) : '') +
         Object.keys(start).map(k => '<div><strong>' + t(skills[k]) + '</strong> ' + start[k].toFixed(1) +
           ' → ' + skillValue(p,k).toFixed(1) + (rank(p,k) < 100 ?
-            ' · ' + (p.practice?.[k] || 0) + '/' + exercises(rank(p,k)) + ' ' + l('Übungen','practice') : '') + '</div>').join('') + '</div>'
+            ' · ' + (p.practice?.[k] || 0) + '/' + exercises(rank(p,k)) + ' ' + l('Punkte','points') : '') + '</div>').join('') + '</div>'
       for (const row of rows) {
         const have = availableSupply(p, row.id)
         html += '<div class="stock-line">' + art(row.id) + '<div>' + item(row.id) + ' · ' +

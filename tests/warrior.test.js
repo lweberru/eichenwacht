@@ -94,7 +94,7 @@ for (const id of ids) test(id + ' · cost, deadline, repeated input and missing 
   for (const [k, n] of Object.entries(a.cost)) assert.equal(p.bag[k], before[k] - n)
   assert.equal(p.wear?.starter || 0, 0)
   if (a.factor) assert.ok(m.hp < m.max)
-  assert.ok((p.practice?.tactics || 0) <= 1)
+  assert.ok((p.practice?.tactics || 0) <= 1.15)
 })
 
 test('N01 · Six pulses, no critical bleed, no duplicate training, per-attacker refresh', () => {
@@ -108,7 +108,7 @@ test('N01 · Six pulses, no critical bleed, no duplicate training, per-attacker 
   assert.equal(m.hp, hp)
   tick(5001)
   assert.equal(hp - m.hp, Math.round(normal * 0.9))
-  assert.equal(p.practice.tactics, 1)
+  assert.equal(p.practice.tactics, 1.15)
   assert.equal(g.war.get('N01', m), undefined)
   cast('N01')
   tick(1000)
@@ -183,7 +183,7 @@ test('N06 and N16 · separate contacts, movement, target budget, single training
   m.z = 72
   tick(400)
   assert.equal(s.art, undefined)
-  assert.equal(p.practice.tactics, 1)
+  assert.equal(p.practice.tactics, 1.15)
   tick(400)
   for (let i = 0; i < 7; i++) add(1 + i * 0.15)
   cast('N16')
@@ -196,7 +196,7 @@ test('N06 and N16 · separate contacts, movement, target budget, single training
   assert.equal(g.mobs.filter(o => o.hp < o.max).length, 7)
   assert.equal(g.mobs[7].hp, 1000)
   assert.equal(g.mobs[2].hp, 1000 - 6 * Math.round(normal * 0.6))
-  assert.equal(p.practice.tactics, 2)
+  assert.equal(p.practice.tactics, 2.3)
 })
 
 test('N07 and N17 · wall stops, scaled displacement, PvP diminishing returns across casters', () => {

@@ -1,3 +1,4 @@
+import { recoveryLeft } from './recovery.js'
 import { artCost } from './gear.js'
 import { arts, availableSupply, martialItems } from './martial.js'
 import { rank, weapons } from './progression.js'
@@ -33,7 +34,7 @@ const labels = {
   hidden: 'Getarnt', stunImmune: 'Schutz vor Betäubung', rootImmune: 'Schutz vor Fesselung',
   hope: 'Licht der Hoffnung', oak: 'Segen der Eiche', path: 'Dornenpfad', bastion: 'Letzte Bastion', rock: 'Felsenbruch',
   vines:'Herz der Eiche', oath:'Eid des Unbeugsamen', veil:'Seele der Nacht', granite:'Herz aus Stein',
-  aiming: 'Zielen', guardian: 'Wächterrune',
+  aiming: 'Zielen', guardian: 'Wächterrune', recovery: 'Erholung · −25 % Übungspunkte',
 }
 const harmful = new Set(['stun', 'root', 'silence', 'slow', 'aim', 'aiming', 'F17', 'F18', 'F21', 'F22', 'N19'])
 const timers = {
@@ -76,6 +77,7 @@ export function combatEffects({ me: p, now, artActions = [] }) {
         (a.id === 'F14' && effects.has('silence'))) continue
     add(a.id, a.until, harmful.has(a.id) || arts[a.id].target === 'enemy')
   }
+  add('recovery', now + recoveryLeft(p), true)
   return [...effects.values()]
 }
 

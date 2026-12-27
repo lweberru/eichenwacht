@@ -146,6 +146,6 @@ export function restPanel({ me: p, weather, now, campError }, button) {
           ? '<strong role="status">Feuer brennt</strong>' + button('Schlafen & Figur wechseln', 'sleep')
           : button('Lagerfeuer entzünden', 'camp')) +
         '</div></div>') +
-    '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden und verlernt ungenutzte Fertigkeiten.</p>'
+    '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden. Übung und Erholung pausieren.</p>'
   )
 }

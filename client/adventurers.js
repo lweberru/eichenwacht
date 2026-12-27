@@ -197,7 +197,7 @@ function learning(a) {
   if (a.lesson) {
     const {cause,keptBag,cautious} = a.lesson
     lines.push(l('Letzte Niederlage','Last defeat')+(cause?' · '+esc(cause):'')+' · '+
-      (keptBag?l('Gepäck behalten','Kept belongings'):l('Fertigkeiten behalten','Kept skills'))+
+      (keptBag?l('Gepäck behalten','Kept belongings'):l('Gepäck zurückgelassen','Left belongings behind'))+
       (cautious?' · '+l('Meidet die Gefahr vorerst','Avoids this danger for now'):''))
   }
   for(const name of a.setbacks) lines.push(esc(name)+' · '+l('Nach der Niederlage kein eigener zweiter Angriff beim selben Erscheinen.','After a defeat, will not initiate another attack during that appearance.'))

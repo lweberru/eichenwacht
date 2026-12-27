@@ -1,4 +1,4 @@
-import { pressedAbility, reserveSpeechKey } from './abilityKeys.js'
+import { assignedAbility, pressedAbility, reserveSpeechKey } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
@@ -449,7 +449,9 @@ function connect() {
         log(
           document.body.classList.contains('touch')
             ? 'Tippe auf eine Figur zum Einladen. Chat und Skills findest du rechts unten.'
-            : 'WASD · Laufen   Pfeiltasten · Kamera   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
+            : ['WASD · Laufen', 'Pfeiltasten · Kamera', 'E · Interagieren', 'B · Zauberbuch',
+                'J · Auftragsbuch', 'K · Fertigkeiten', 'M · Weltkarte']
+                .filter(row => !assignedAbility(m.me,row.split(' ')[0])).join('   '),
         )
       }
       if (
@@ -767,7 +769,9 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
-  if (['Comma', 'Period', 'Minus', 'Slash'].includes(e.code))
+  // On German keyboards the physical Minus key prints ß.
+  if (['Comma', 'Period', 'Minus', 'Slash'].includes(e.code) &&
+      !(e.key === 'ß' && assignedAbility(state?.me,'ß')))
     return act(1, undefined, Math.min(2, ['Comma', 'Period', 'Minus', 'Slash'].indexOf(e.code)))
   if (k === 'f4') {
     e.preventDefault()
@@ -1084,7 +1088,7 @@ function choose(e) {
           ' Leben · ' +
           (safe(o) || safe(state.me) || !state.rules.pvp
             ? 'Geschützt'
-            : 'Leertaste · Angriff · T Diebstahl'),
+            : 'Leertaste · Angriff' + (assignedAbility(state.me,'T') ? '' : ' · T Diebstahl')),
       )
     return
   }
@@ -1275,7 +1279,7 @@ function walk(dt, now, arr) {
 function overlays(arr, now) {
   let keep = new Set()
   const raiders = []
-  const useHint = document.body.classList.contains('touch') ? '' : ' · E'
+  const useHint = document.body.classList.contains('touch') || assignedAbility(state.me,'E') ? '' : ' · E'
   function tag(id, x, z, h, text, style = '', symbol = '', bar = null) {
     const pos = view.actors.get(id)?.position
     const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
@@ -1658,7 +1662,7 @@ function updateAction(arr) {
         msg = plan.name + ' betreten · ' + o.condition + ' %'
         caption = 'Einsteigen'
       } else if (o.own && o.condition <= 0) {
-        msg = plan.name + ' (0 %) · unter H reparieren'
+        msg = plan.name + ' (0 %) · unter Heim & Tiere reparieren'
         caption = 'Boot'
       }
     }
@@ -1751,15 +1755,17 @@ function updateAction(arr) {
     const button = pad.firstElementChild
     if (button.dataset.nearby !== (o?.id || '')) button.dataset.nearby = o?.id || ''
   }
-  if ($('#use').dataset.msg !== msg) {
-    $('#use').dataset.msg = msg
-    const button = $('#use button')
-    if (!msg) $('#use').replaceChildren()
-    else if (button) button.lastChild.textContent = msg
+  const use = $('#use'), useKey = assignedAbility(state.me,'E') ? '' : 'E'
+  if (use.dataset.msg !== msg || use.dataset.key !== useKey) {
+    if (!msg) use.replaceChildren()
+    else if (use.firstElementChild && use.dataset.key === useKey)
+      use.firstElementChild.lastChild.textContent = msg
     else {
-      $('#use').innerHTML = '<button><kbd>E</kbd></button>'
-      $('#use button').append(msg)
+      use.innerHTML = useKey ? '<button><kbd>E</kbd></button>' : '<button></button>'
+      use.firstElementChild.append(msg)
     }
+    use.dataset.msg = msg
+    use.dataset.key = useKey
   }
   if (symbol && (o.type === 'wheat' || o.type === 'tree' || o.type === 'rock' || o.type === 'herb'))
     return o

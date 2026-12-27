@@ -1,3 +1,4 @@
+import { refreshSkill } from '../client/recovery.js'
 import { runeNames } from '../client/runeLore.js'
 import { skills, names, zone } from '../client/world.js'
 import { t } from '../client/i18n.js'
@@ -80,7 +81,7 @@ function alter(g, p, op, arg) {
     for (const id of all ? Object.keys(skills) : [k]) {
       p.skills[id] = n
       if (p.practice) delete p.practice[id]
-      if (p.idle) delete p.idle[id]
+      refreshSkill(p, id)
     }
   } else if (op === 'wert') {
     const k = lookup(values, key)

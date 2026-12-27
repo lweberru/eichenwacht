@@ -4,7 +4,7 @@ import { t, language } from './i18n.js'
 
 const icons = {
   hope:'aegis', oak:'ward', path:'N09', bastion:'lifeflow', rock:'N05',
-  guardian: 'shield', stun: 'N10', slow: 'ice', root: 'F08', silence: 'F14', aim: 'target', aiming: 'bow',
+  recovery: 'bandage', guardian: 'shield', stun: 'N10', slow: 'ice', root: 'F08', silence: 'F14', aim: 'target', aiming: 'bow',
   brace: 'shield', hidden: 'invisible', stunImmune: 'will', rootImmune: 'N09',
 }
 

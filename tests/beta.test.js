@@ -46,7 +46,7 @@ for (const n of [50, 75]) test('Beta ' + n + ' · dauerhafter Start mit regulär
   const restored = new Game(structuredClone(g.db), { martial: true })
   const q = restored.login('b', () => {}).p
   assert.equal(q.betaLevel, n)
-  assert.equal(q.practice.blade, 1)
+  assert.equal(q.practice.blade, 1.4)
   assert.equal(q.bag.arrow, 4 * n - 1)
   assert.deepEqual(q.arts, b.arts)
 })

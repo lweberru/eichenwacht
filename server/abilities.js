@@ -1,3 +1,4 @@
+import { available } from './practice.js'
 import { reveal } from './karma.js'
 import { perform } from './performance.js'
 import { petStats, roster } from '../client/companions.js'
@@ -58,7 +59,7 @@ function challenge(game, s, nearby, err) {
     m.retaliation = { id: p.id, until: now + seconds * 1000, taunt: true }
     m.tauntReady = now + taunt.immunity * 1000
   }
-  train(p, 'tactics')
+  train(p, { key:'tactics', points:4 })
   game.event(p, 'taunt', p, undefined, { activity: 'tactics' })
   game.note(p, 'Verspotten · ' + targets.length + ' Gegner auf dich gezogen.')
   s.next = now + 650
@@ -84,15 +85,18 @@ export function ability(game, s, k, pay) {
     return err('Verbergen nur unentdeckt und 6 s nach dem letzten Treffer. Im Ort nur zu Fuß mit negativem Karma.')
   }
   const bonus = rank(p, k)
+  let lesson = k
   p.hidden = 0
   if (k === 'meditation') {
     if (p.mp >= max.mp) return err('Mana ist bereits voll.')
+    if (max.mp - p.mp < 10 || !available(p,k,now,10000)) lesson = { key:k, points:1 }
     p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3) + Math.round((max.mp - 100) * 0.15))
   } else if (k === 'vet') {
     if (!p.pets.length || p.stabled) return err('Rufe zuerst ein Tier unter Heim & Tiere.')
     const data = roster(p)[0]
     if (data.until > now) return err('Dein Begleiter ist noch satt.')
     if (!pay(p, { fish: 1 })) return err('Eine Forelle benötigt.')
+    lesson = { key:k, points:12 }
     data.until = now + 60000
     const xp = Math.min(1000 - data.xp, 6 + Math.floor(bonus / 10))
     data.xp += xp
@@ -116,6 +120,8 @@ export function ability(game, s, k, pay) {
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
     const prey = horse || nearby[0]
     if (!prey) return err('Keine Spuren in Reichweite.')
+    if (p.lastTrack?.id === prey.id && dist(p,p.lastTrack) < 30) lesson = { key:k, points:1 }
+    else p.lastTrack = { id:prey.id, x:p.x, z:p.z }
     const name = species[prey.type].name
     s.trail = { id: prey.id, name, until: now + 45000 + bonus * 450, zone: depthAt(p)?.x }
     game.note(p, name + ' · ' + direction(p, prey) + ' · Folge den leuchtenden Spuren.')
@@ -148,6 +154,8 @@ export function ability(game, s, k, pay) {
   } else if (k === 'hide') {
     p.hidden = now + 10000 + bonus * 250
     p.sneak = 0
+    p.hidePractice = { at:now+8000, until:p.hidden }
+    lesson = { key:k, points:1, deferred:p.hidePractice }
     game.note(
       p,
       'Verborgen · Schleiche bis zu ' +
@@ -155,6 +163,7 @@ export function ability(game, s, k, pay) {
         ' m ohne zu sprinten.',
     )
   } else if (k === 'music') {
+    let restored = false
     for (const q of game.players) {
       if (
         dist(p, q) >= radius + 1 ||
@@ -165,6 +174,7 @@ export function ability(game, s, k, pay) {
       )
         continue
       const limit = maxima(q).sp
+      if (q.sp < limit) restored = true
       q.sp = Math.min(
         limit,
         q.sp +
@@ -173,6 +183,7 @@ export function ability(game, s, k, pay) {
           Math.round((limit - 100) * 0.1),
       )
     }
+    if (!restored || !available(p,k,now,6000)) lesson = { key:k, points:1 }
   } else if (k === 'steal') {
     if (combatTime(p, now)) return err('Im Kampf fehlt dir die Ruhe für Taschenspielertricks.')
     const wait = remaining(p, 'trick', now)
@@ -181,7 +192,7 @@ export function ability(game, s, k, pay) {
     train(p, 'steal')
     const tier = bonus >= 60 ? 2 : bonus >= 25 ? 1 : 0
     const lines = sleightTricks[tier]
-    const line = lines[((p.practice?.steal || 0) + rank(p, 'steal')) % lines.length]
+    const line = lines[Math.floor((p.practice?.steal || 0) + rank(p, 'steal')) % lines.length]
     game.note(p, line + ' · Diebeskunst ' + decimal(skillValue(p, 'steal')))
     game.event(p, 'steal', p, undefined, { activity: 'steal' })
     s.next = now + 1250
@@ -201,6 +212,7 @@ export function ability(game, s, k, pay) {
       game.engage(p)
     }
     p.sp -= 12
+    if (!foes.some(f => !(f[k === 'peace' ? 'peace' : 'weak'] > now))) lesson = { key:k, points:1 }
     for (const f of foes) {
       if (k === 'peace') {
         f.peace = now + (instrument === 'lute' ? 6000 : 4000) + bonus * 100
@@ -213,7 +225,7 @@ export function ability(game, s, k, pay) {
       }
     }
   } else return
-  train(p, k)
+  train(p, lesson)
   if (playing) {
     p.songUntil = now + 2400
     game.event(p, k, p, undefined, { instrument })

@@ -1,4 +1,6 @@
 // In the station order of settlements in provinces.js. Media loads only inside an inn.
+// Change the media URL when replacing a mix, even for cached streaming ranges.
+export const innTrack = (id,lang) => './innSongs/' + id + lang + '.mp3?mix=2'
 export const innPrograms = [
   [ // Lichtfurt
     {"id": "01", "duration": 122, "de": "Der siebte Krug", "en": "The Seventh Mug"},

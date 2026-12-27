@@ -706,6 +706,9 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   Object.assign(q, { stats: stats(100), bag: {}, z: p.z })
   p.bag.emberSalt = 20
   const cast = (spell, distance, target = q) => {
+    // Isolate falloff: the previous impacts may already have raised resistance.
+    target.skills.resist = 0
+    target.practice = { resist:0 }
     target.x = p.x + distance
     target.hp = 350
     p.mp = 250

@@ -1,3 +1,4 @@
+import { earned } from './practice.js'
 import { dist, names } from '../client/world.js'
 import { faceWater, fishing } from '../client/land.js'
 import { combatTime, recovery } from '../client/survival.js'
@@ -34,6 +35,7 @@ export function gatherHerb(game, s, node) {
     return game.note(p, 'Verwechselt! Nur unbrauchbares Kraut. Kräuterkunde geübt.', 'bad')
   const qty = 7 + Math.floor(level / 40) + (harvestBonus(level, game.gatherRoll()) ? 2 : 0)
   p.bag[node.plant] = (p.bag[node.plant] || 0) + qty
+  earned(p,node.plant,qty)
   game.completeOnboarding(p, 'gather')
   game.quests.collect(p, node.plant, qty)
   game.note(p, '+' + qty + ' ' + names[node.plant] + ' · Kräuterkunde ' + decimal(skillValue(p, 'herb')))

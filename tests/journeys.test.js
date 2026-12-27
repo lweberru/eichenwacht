@@ -111,7 +111,7 @@ test('Players swim across a river, practise by distance and recover at rest with
   const { p, s, g, go, send, swim, tick } = setup()
   swim()
   assert.ok(p.x > river(0) + 2.32)
-  assert.equal(p.practice.swim, 1)
+  assert.equal(p.practice.swim, 3)
   assert.ok(p.sp < 100)
   assert.ok(p.swimMeters > 0 && p.swimMeters < 1)
   const before = p.swimMeters

@@ -68,7 +68,7 @@ export class Elements {
     const stripHerbs = () => {
       for (const t of herbs) g.spent[t.id] = g.now + recovery.herb
     }
-    if (v.wind) return stripHerbs
+    if (v.wind) return herbs.length ? stripHerbs : undefined
     const trees = plants.filter(
       (t) =>
         t.type === 'tree' &&

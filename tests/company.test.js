@@ -1,3 +1,4 @@
+import { warmup } from '../client/recovery.js'
 import { guideHome, guideMate, journeyLabel, route, follow } from '../client/visits.js'
 import { partyPins } from '../client/partyMap.js'
 import test from 'node:test'
@@ -119,7 +120,7 @@ test('Death survives a disconnect, leaves no duplication path and grants only th
   assert.equal(q.death.id, id)
   q.bag.gold = 17
   copy.handle(s, { op: 'revive', choice: 'keep', id })
-  assert.deepEqual(q.skills, { archery: 66, magic: 38, wood: 1, ore: 1 })
+  assert.deepEqual(q.skills, { archery: 70, magic: 40, wood: 2, ore: 1 })
   assert.equal(q.bag.gold, 27)
   assert.equal(q.weapon, 'blade')
   assert.equal(q.bag.bow4, 1)
@@ -137,7 +138,7 @@ test('Death survives a disconnect, leaves no duplication path and grants only th
   assert.equal(bag.z, -29)
   assert.equal(bag.bag.gold, 27)
   assert.equal(bag.until, copy.now + 600000)
-  assert.equal(q.skills.magic, 38)
+  assert.equal(q.skills.magic, 40)
   assert.deepEqual(q.bag, {})
 })
 test('Every protected settlement, ward and port offers a dry, walkable resurrection site', () => {
@@ -317,24 +318,25 @@ test('Ranking includes offline characters and scores only usable active equipmen
     'total',
   ])
 })
-test('Training takes more practice at high ranks, neglect affects only untrained skills in waking time', () => {
+test('Waking time marks only untrained skills as rusty and keeps every earned rank', () => {
   const { g, a } = setup()
   const p = a.p
   train(p, 'wood')
-  assert.equal(p.practice.wood, 1)
+  assert.equal(p.practice.wood, 6)
   p.practice.wood = 0
   p.skills.wood = 80
   p.skills.ore = 80
-  ageSkills(g, p, 479 * 60)
+  ageSkills(g, p, 2399 * 60)
   train(p, 'wood')
   ageSkills(g, p, 60)
-  assert.equal(p.skills.ore, 79)
+  assert.equal(p.skills.ore, 80)
   assert.equal(p.skills.wood, 80)
-  for (let i = 1; i < exercises(80); i++) train(p, 'wood')
+  for (let i = 6; i < exercises(80); i += 6) train(p, 'wood')
   assert.equal(p.skills.wood, 81)
   const db = structuredClone(g.db)
   const copy = new Game(db)
-  assert.equal(copy.db.players.Ada.idle.ore, 0)
+  assert.equal(warmup(copy.db.players.Ada, 'ore').ready, true)
+  assert.equal(warmup(copy.db.players.Ada, 'wood'), undefined)
   assert.ok(exercises(90) > exercises(50) && exercises(50) > exercises(10))
 })
 test('Rest needs a live nearby fire outside town, bad weather impedes ignition and losing the connection leaves one attackable figure', () => {
@@ -349,7 +351,8 @@ test('Rest needs a live nearby fire outside town, bad weather impedes ignition a
   }
   g.rules.weather = 'storm'
   camp(g, a, pay, () => 0.5)
-  assert.equal(p.practice.firemaking, 1)
+  assert.equal(p.skills.firemaking, 1)
+  assert.equal(p.practice.firemaking, 0)
   assert.ok(!p.fire)
   g.rules.weather = 'sun'
   camp(g, a, pay, () => 0.5)

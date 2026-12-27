@@ -1,5 +1,5 @@
 import { battles, landscapes, overtures } from './recordings.js'
-import { innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
+import { innTrack, innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
 
 // Reuse at most two streaming elements. Only overlap them during a transition.
 // Standalone previews use wall time. The game supplies its server clock.
@@ -156,7 +156,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       grace: ctx.currentTime + (tail && !tail.until ? 1.8 : battle ? .2 : region ? .36 : .8),
     }
     current = entry
-    const path = song.path || './innSongs/' + song.id + singing + '.mp3'
+    const path = song.path || innTrack(song.id,singing)
     try {
       if (!source) {
         audio = new host.Audio()
@@ -199,7 +199,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       }
       audio.src = new URL(path, import.meta.url).href
       play()
-      if (!song.path) host.fetch?.(new URL(path.replace(/mp3$/, 'json'), import.meta.url))
+      if (!song.path) host.fetch?.(new URL(path.replace(/\.mp3\?.*$/, '.json'), import.meta.url))
         .then((r) => r.ok ? r.json() : null)
         .then((data) => { if (entry === current) entry.timing = data })
         .catch(() => {}) // Missing animation data must never stop the music.

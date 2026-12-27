@@ -1,4 +1,5 @@
 import { catalog, rank } from './skillCatalog.js'
+import { learningFactor } from './recovery.js'
 import { runePower } from './gear.js'
 export * from './skillCatalog.js'
 
@@ -30,9 +31,9 @@ export function initialize(p) {
   p.weapon ??= 'blade'
 }
 // A geometric cost per rank gives logarithmic growth in total practice.
-// Keep integer counters in the save. Only completed ranks unlock equipment and spells.
+// Keep integer thresholds and fractional practice. Only completed ranks unlock equipment and spells.
 // Round cumulative costs instead of individual steps so the full climb is
-// exactly 100,000 attempts. Both curves leave 5,500 for the final rank.
+// exactly 100,000 points. Both curves leave 5,500 for the final rank.
 export const mastery = 100000
 function curve(start, rate) {
   const thresholds = Array.from({ length: 101 }, (_, n) =>
@@ -50,32 +51,51 @@ export const skillValue = (p, k) => partial(rank(p, k), p.practice?.[k], exercis
 export const statValue = (p, k) => partial(p.stats[k], p.training[k], statExercises)
 export const decimal = (n) => n.toFixed(1).replace('.', ',')
 
-// Losing a whole rank preserves the fraction already earned towards the next one.
-export function loseRanks(p, k, loss) {
-  const n = rank(p, k),
-    next = Math.max(0, n - loss)
-  if (p.practice?.[k])
-    p.practice[k] = n >= 100 ? 0 : Math.floor((p.practice[k] * exercises(next)) / exercises(n))
-  p.skills[k] = next
+// Points per completed action. The weapon curve changes only at rank 50.
+// Skill points never multiply attribute gains, boss rewards or beta grants.
+export const weaponPractice = {
+  blade: 1.4, axe: 1.35, mace: 1.35, fencing: 1.35,
+  wrestle: 1.2, magic: 1.2, archery: 1.15, crossbow: 1.15,
 }
-
-function advance(values, counts, key, cost) {
+export const practicePoints = {
+  ...weaponPractice,
+  tactics: 1.15, anatomy: 1.3, parry: 1, armoring: 1, focus: 3,
+  heal: 6, resist: 8, evaluate: 1.5, meditation: 6, spirit: 12, inscription: 7,
+  firemaking: 120, ride: 6, climb: 5, swim: 3, wood: 6, ore: 6, fish: 3, herb: 5,
+  tame: 20, lore: 2, vet: 3, track: 15, map: 12,
+  craft: 7, smith: 8, alchemy: 2, cooking: 5, tailoring: 6, fletcher: 3, tinker: 6,
+  trade: 4, steal: 2, locks: 6, hide: 8, stealth: 2, music: 3, peace: 10, discord: 10,
+}
+export function pointsFor(k, level) {
+  return level < 50 && Object.hasOwn(weaponPractice,k) ? 1 : practicePoints[k]
+}
+const rounded = value => Math.round(value * 10000) / 10000
+function advance(values, counts, key, cost, points = 1) {
   const n = values[key] || 0
   if (n >= 100) return
-  const count = (counts[key] || 0) + 1
-  if (count >= cost(n)) {
+  const required = cost(n)
+  const count = rounded((counts[key] || 0) + points)
+  if (count >= required) {
     values[key] = n + 1
-    counts[key] = 0
+    counts[key] = n === 99 ? 0 : rounded(count - required)
   } else counts[key] = count
 }
 
+// A delayed effect (e.g. hiding) finishes the original exercise without
+// a second attribute gain or consuming another warm-up use.
+export function finishPractice(p, key, points) {
+  advance(p.skills, p.practice ??= {}, key, exercises, points)
+}
+
 export function train(p, ...keys) {
-  p.practice ??= {}
-  p.idle ??= {}
   const stats = new Set()
-  for (const k of keys) {
-    p.idle[k] = 0
-    advance(p.skills, p.practice, k, exercises)
+  for (const entry of keys) {
+    const k = typeof entry === 'string' ? entry : entry.key
+    const n = rank(p, k)
+    const points = entry.points ?? pointsFor(k, n)
+    const factor = learningFactor(p, k)
+    finishPractice(p, k, Math.min(points, exercises(n)) * factor)
+    if (entry.deferred) entry.deferred.factor = factor
     stats.add(catalog[k][1])
     if (agilitySkills.includes(k)) stats.add('agi')
   }

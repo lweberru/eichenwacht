@@ -1,7 +1,6 @@
 import { catalog, attributes, maxima, exercises, statExercises } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
 import { mounts, ridingLimit } from '../client/mounts.js'
-import { deathLosses } from './defeat.js'
 
 // Run once, after restoring any interrupted admin test. Never refill a
 // partially spent bar on login or during normal attribute progression.
@@ -46,8 +45,7 @@ export function migrateTraining(p) {
   for (const stat of Object.keys(attributes))
     convert(p.stats, p.training, stat, 25, () => 10, statExercises)
   for (const [k, limit] of Object.entries(maxima(p))) p[k] = Math.min(p[k], limit)
-  if (p.death) p.death.losses = deathLosses(p)
-  else reconcile(p)
+  if (!p.death) reconcile(p)
   if (p.mount && (!mounts[p.mount] || ridingLimit(p, mounts[p.mount]))) p.mount = null
   p.trainingVersion = 1
 }

@@ -1,3 +1,4 @@
+import { refreshSkill } from '../client/recovery.js'
 import { attributes, catalog, exercises, statExercises, weapons } from '../client/progression.js'
 
 // Evidence belongs to the contribution row. A weapon swap just before the
@@ -47,11 +48,10 @@ export function bossProgress(p, skills) {
   const result = ['+1 Bossmarke']
   if (skills.length) {
     p.practice ??= {}
-    p.idle ??= {}
     for (const [i, key] of skills.entries()) {
       const n = bonus(p.skills, p.practice, key, exercises, i ? 5 : 10)
       if (n) {
-        p.idle[key] = 0
+        refreshSkill(p, key)
         result.push(catalog[key][0] + ' +' + n)
       }
     }

@@ -1,3 +1,4 @@
+import { assignedAbility } from './abilityKeys.js'
 import { attackCost, maneuverSeconds } from './combat.js'
 import { availableSupply } from './martial.js'
 import { language as uiLanguage, t as translate } from './i18n.js'
@@ -235,7 +236,8 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
     if (b.dataset.line !== phase) b.dataset.line = phase
   } else if (b.dataset.line) delete b.dataset.line
   const lang = uiLanguage()
-  if (b.dataset.symbol === (symbol || '') && b.dataset.label === text &&
+  const hint = symbol ? (assignedAbility(state.me,'E') ? '' : 'E') : 'Leertaste'
+  if (b.dataset.hintKey === hint && b.dataset.symbol === (symbol || '') && b.dataset.label === text &&
       b.dataset.captionSource === caption && b.dataset.captionLang === lang) return
   b.dataset.captionSource = caption
   b.dataset.captionLang = lang
@@ -246,9 +248,9 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
   b.title = symbol ? text : 'Standardangriff · Leertaste · ' + standardInfo(mode, state.me)
   b.setAttribute('aria-label', symbol ? text : 'Standardangriff')
   const art = symbol || weaponArt[mode] || 'bad'
-  if (art !== b.dataset.art || b.dataset.hintKey !== (symbol ? 'E' : 'Leertaste')) {
-    b.dataset.hintKey = symbol ? 'E' : 'Leertaste'
-    b.innerHTML = icon(art) + '<kbd>' + b.dataset.hintKey + '</kbd>'
+  if (art !== b.dataset.art || b.dataset.hintKey !== hint) {
+    b.dataset.hintKey = hint
+    b.innerHTML = icon(art) + (hint ? '<kbd>' + hint + '</kbd>' : '')
     b.dataset.art = art
   }
 }

@@ -28,7 +28,7 @@ function setup() {
 const reload = (g) => new Game(JSON.parse(JSON.stringify(g.db)))
 const step = (g, ms = 50) => g.tick(0.05, g.now + ms)
 
-test('Each skill and attribute needs 100,000 attempts, including 5,500 from 99 to 100', () => {
+test('Each skill and attribute needs 100,000 points, including 5,500 from 99 to 100', () => {
   for (const [first, cost] of [
     [0, exercises],
     [25, statExercises],
@@ -45,10 +45,11 @@ test('Each skill and attribute needs 100,000 attempts, including 5,500 from 99 t
     assert.equal(cost(100), 0)
   }
   const { p } = setup()
-  for (let n = 1; n < 100000; n++) train(p, 'focus')
-  for (const v of [skillValue(p, 'focus'), statValue(p, 'dex'), statValue(p, 'agi')])
-    assert.equal(decimal(v), '99,9')
+  for (let n = 0; n < 33333; n++) train(p, 'focus')
+  assert.equal(decimal(skillValue(p, 'focus')), '99,9')
   assert.equal(rank(p, 'focus'), 99)
+  for (let n = 33333; n < 99999; n++) train(p, 'focus')
+  for (const v of [statValue(p, 'dex'), statValue(p, 'agi')]) assert.equal(decimal(v), '99,9')
   for (let i = 0; i < 5; i++) train(p, 'focus')
   assert.equal(p.skills.focus, 100)
   assert.equal(p.stats.agi, 100)
@@ -108,25 +109,26 @@ test('Existing figures get twice their reconstructed practice exactly once, incl
   assert.deepEqual(reload(copy).db.players.one, q)
 })
 
-test('Pending revival uses the migrated loss preview and keeps escrow intact. Aging preserves valid counters', () => {
+test('Pending revival discards legacy loss previews, keeping escrow and accumulated practice intact', () => {
   const { p, g } = setup()
   p.skills.wood = 100
   g.die(p)
+  p.death.losses = [{ key: 'wood', points: 2 }]
   delete p.trainingVersion
   const copy = reload(g),
     q = copy.db.players.one
-  assert.deepEqual(q.death.losses, [{ key: 'wood', points: 2 }])
+  assert.equal(q.death.losses, undefined)
   assert.equal(q.hp, 0)
   const s = copy.login('one', () => {})
   copy.handle(s, { op: 'revive', choice: 'keep', id: q.death.id })
-  assert.equal(q.skills.wood, 26)
+  assert.equal(q.skills.wood, 28)
   assert.deepEqual(q.bag, p.death.bag)
   q.skills.wood = 99
   q.practice.wood = 5499
-  ageSkills(copy, q, 480 * 60)
-  assert.equal(q.skills.wood, 98)
-  assert.ok(q.practice.wood < exercises(98))
-  assert.equal(skillValue(q, 'wood'), 98.9)
+  ageSkills(copy, q, 40 * 3600)
+  assert.equal(q.skills.wood, 99)
+  assert.equal(q.practice.wood, 5499)
+  assert.equal(skillValue(q, 'wood'), 99.9)
 })
 
 test('Cartography can be practiced again after thirty-two other surveys without losing map data', () => {
@@ -138,12 +140,12 @@ test('Cartography can be practiced again after thirty-two other surveys without 
   }
   survey(0, 0)
   survey(1, 1)
-  assert.equal(p.practice.map, 1)
+  assert.equal(p.practice.map, 12)
   for (let i = 0; i < 32; i++) survey(-320 + 40 * (i % 8), -320 + 40 * Math.floor(i / 8))
   const map = structuredClone(g.db.atlases)
-  const prior = p.practice.map
+  const prior = p.practice.map, level = rank(p,'map')
   survey(0, 0)
-  assert.equal(p.practice.map, prior + 1)
+  assert.equal(p.practice.map + (rank(p,'map') > level ? exercises(level) : 0), prior + 12)
   assert.deepEqual(g.db.atlases, map)
 })
 

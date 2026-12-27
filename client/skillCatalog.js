@@ -107,7 +107,7 @@ export const groups = {
     tame: [
       'Tierzähmung',
       'dex',
-      'Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du doppelte Übung, auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
+      'Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
     ],
     lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
     vet: [

@@ -1,5 +1,5 @@
 import { battles, landscapes, overtures } from './recordings.js'
-import { innPrograms } from './innPrograms.js'
+import { innTrack, innPrograms } from './innPrograms.js'
 import { bossScores } from './bossScores.js'
 import { bossMusic } from './rootMusic.js'
 
@@ -12,6 +12,15 @@ const title = find('.record h3'), label = find('.record small'), note = find('.c
 const player = find('audio'), stopButton = find('.record button')
 const trailer = document.querySelector('#preview-video')
 const towns = ['Lichtfurt','Frostwacht','Dornhafen','Goldhain','Falkenfels','Weidenbrück','Hochquell']
+const styles = [
+  'Folk', 'Bluegrass', text('Stride-Walzer','Stride waltz'), text('Klavierpop','Piano pop'),
+  'Folk', 'Hard Rock', text('Jazzwalzer','Jazz waltz'), 'Dream Pop',
+  text('Keltischer Folkrock','Celtic folk rock'), text('Countrywalzer','Country waltz'), 'Folk', 'Swing',
+  'Folk', text('Akustikpop','Acoustic pop'), 'Rockabilly', 'Jazz',
+  'Folk', 'Country', 'Blues', 'Folk Punk',
+  'Americana', 'Swing', 'Trip-Hop', 'Funk Rock',
+  'Folk', 'Synthpop', 'Honky-Tonk', text('Rockballade','Rock ballad'),
+]
 const categories = [text('Orchester','Orchestra'),text('Wirtshaus','Tavern'),text('Weltboss','World boss'),text('Geräusche','Sounds'),text('Kampf','Battle')]
 const pictures = ['schlosspark','gefaehrten','gegner','magie','mantikor']
 const effects = [
@@ -163,7 +172,7 @@ function show(index) {
   } else if (mode === 1) {
     select(towns,town,text('Ort','Town'),value=>town=value)
     select(['Deutsch','English'],Number(lang==='en'),text('Gesang','Vocals'),value=>lang=value?'en':'de')
-    for (const song of innPrograms[town]) track(song[lang],'./innSongs/'+song.id+lang+'.mp3')
+    for (const song of innPrograms[town]) track(song[lang]+' · '+styles[Number(song.id)-1],innTrack(song.id,lang))
     note.textContent = text('Vier eigene Lieder pro Ort. Gesang mit CHiAKi (DiffSinger).',
       'Four original songs per town. Vocals with CHiAKi (DiffSinger).')
   } else {

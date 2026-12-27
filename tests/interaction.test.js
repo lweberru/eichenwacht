@@ -248,7 +248,7 @@ test('Only reeling in during the bite grants fish, dew, quest credit and practic
     assert.equal(p.bag.fish, 1 + Math.floor(level / 20))
     assert.ok([4,6].includes(p.bag.dew - Math.floor(level/40)))
     assert.equal(p.quests[0].done, p.bag.fish)
-    if (!level) assert.equal(p.practice.fish, 1)
+    if (!level) assert.equal(p.practice.fish, 3)
   }
 })
 test('Leaving a spot, combat, expiry and reconnect invalidate the line without granting a catch', () => {
@@ -311,7 +311,7 @@ test('Herbalism distinguishes lookalikes. One patch yields one attempt, only goo
     const amount = success ? 7 + Math.floor(level / 40) : 0
     assert.equal(p.bag.herb, before + amount)
     assert.equal(p.quests[0].done, amount)
-    if (!level) assert.equal(p.practice.herb, 1)
+    if (!level) assert.equal(p.practice.herb, 5)
   }
 })
 

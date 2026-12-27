@@ -1,3 +1,4 @@
+import { recoveryOffer } from '../client/recovery.js'
 import { recordAdventure } from './agentChronicle.js'
 import { lostHunt } from './agentHunts.js'
 import { clearMyth } from './mythicCombat.js'
@@ -6,19 +7,11 @@ import { transferDetails } from './gearTransfer.js'
 import { endTest } from './testProfile.js'
 import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
-import { maxima, loseRanks } from '../client/progression.js'
+import { maxima } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
 import { label, revivalPoint, zone } from '../client/world.js'
 import { depthAt } from '../client/depths.js'
 import { elixirs } from '../client/arcana.js'
-
-export function deathLosses(p) {
-  return Object.entries(p.skills)
-    .filter(([, n]) => n > 0)
-    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
-    .slice(0, 3)
-    .map(([key, n]) => ({ key, points: Math.ceil(n / 20) }))
-}
 
 function killerLabel(killer) {
   if (!killer) return 'die Wildnis'
@@ -58,7 +51,6 @@ export function fall(game, p, killer) {
       p.bounty = 0
     } else killer.bounty += 30
   }
-  const losses = deathLosses(p)
   // Hold the original inventory in escrow while the player decides. Income from
   // sales and later event rewards must not become part of a previous death.
   p.death = {
@@ -67,7 +59,6 @@ export function fall(game, p, killer) {
     z: p.z,
     place: zone(p),
     by,
-    losses,
     bag: p.bag,
     instance: p.instance || null,
   }
@@ -137,9 +128,12 @@ export function revive(game, s, { id, choice }) {
         instance: d.instance || undefined,
       })
     }
+    delete p.earnedStock
     Object.assign(p, { weapon: 'blade', equipment: {} })
   } else {
-    for (const { key, points } of d.losses) loseRanks(p, key, points)
+    const { fee, duration } = recoveryOffer(p)
+    if (fee) d.bag.gold -= fee
+    if (duration) p.recoveryEnd = p.activeMs + duration
     for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
     for (const [key,n] of Object.entries(d.bag)) transferDetails(d,p,key,n)
     reconcile(p)

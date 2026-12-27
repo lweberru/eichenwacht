@@ -32,6 +32,22 @@ Pro Waffe haben die drei Spezialangriffe einen eigenen Klang. [Sternlanze](https
 - `client/foley.js` kombiniert sie mit wechselnden Varianten aus der Kampfbank. Bei Schüssen sitzt der Impuls am Abschuss, im Nahkampf am Kontakt. Die Ebenen einer Aktion teilen sich die räumliche Quelle und das bestehende Stimmenlimit. Fehlende Bänke blockieren den Kampf nicht.
 - Chromium und WebKit haben die 24 Mischungen bei 48 kHz gerendert. Auf dem iPad stehen Lautstärke und Unterscheidbarkeit im Kampf noch zur Hörabnahme aus.
 
+## Neue Arrangements · 1.3.65
+
+22 Lieder haben eine neue Begleitung in beiden Sprachen. Die sechs mit „Folk“ markierten Titel behalten ihre Originalfassung. Gesang mit CHiAKi (DiffSinger), Texte, Melodien, Dauer, Takt, Gesangseinsätze und gemeinsame Spieluhr bleiben erhalten. Sieben Orte mit je vier exklusiven Titeln, insgesamt 68 Minuten und 48 Sekunden je Sprache. Der Hörraum nennt die Stile. Im Spiel werden weiterhin nur die jeweils benötigten Dateien geladen.
+
+| Ort | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Lichtfurt | Folk | Bluegrass | Stride-Walzer | Klavierpop |
+| Frostwacht | Folk | Hardrock | Jazzwalzer mit Vibraphon | Dream Pop |
+| Dornhafen | Keltischer Folkrock | Countrywalzer | Folk | Kneipenswing |
+| Goldhain | Folk | Akustikpop | Rockabilly | Jazzwalzer |
+| Falkenfels | Folk | Country | Blues | Folk-Punk |
+| Weidenbrück | Americana | Swing | Trip-Hop | Funkrock |
+| Hochquell | Folk | Synthpop | Honky-Tonk | Rockballade |
+
+Abgemischte MP3s und aktualisierte Pegel in den Begleitdateien. Die neuen Aufnahmen liegen zwischen −17,1 und −17,0 LUFS, höchste Spitze −2,1 dBTP. Keine isolierten Stimmspuren im Projekt. Die Musikeranimation nutzt unverändert die Takte und Silbenzeiten. Die sichtbaren Instrumente der Band bleiben gleich.
+
 ## Die sieben Schänken · 1.3.6
 
 **Gesang mit CHiAKi (DiffSinger)**. Jeder Ort hat vier eigene Kompositionen mit jeweils vier Strophen, Refrain und Instrumentalteilen. Es gibt je eine singbare deutsche und englische Fassung. Die Sammlung dauert je Sprache 68:48 Minuten. „Der siebte Krug“ erzählt in den neuen Strophen von der Mutter am Fenster und vom Platz für den Heimkehrer. Der Ausgang der Quest bleibt offen.

@@ -1,10 +1,11 @@
-import { abilityKey, bindAbility, freeKeys } from './abilityKeys.js'
+import { abilityKey, bindAbility, defaultAction, keyChoices } from './abilityKeys.js'
+import { pages } from './bindings.js'
 import { runeNames } from './runeLore.js'
 import {
-  chapterOf, schoolOf, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
+  chapterOf, schoolOf, schools, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
   activeSchool, artLayout, favoriteLimit, artCooldown as cooldownFor, artStatus,
 } from './martialRack.js'
-import { hasSource } from './i18n.js'
+import { hasSource, language, t } from './i18n.js'
 import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
 import { instructors, practiceTargets } from './martialGrounds.js'
@@ -76,7 +77,12 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
           <button data-favorite></button>
           <select data-replace-favorite hidden aria-label="Favorit ersetzen"></select>
           <button data-bind-art>Belegen</button>
-          <select data-ability-key aria-label="Direkttaste" title="Direkttaste"></select>
+          <select data-ability-key translate="no" aria-label="Direkttaste" title="Direkttaste"></select>
+          <div data-key-change hidden>
+            <span data-key-message role="status" translate="no"></span>
+            <button type="button" data-key-cancel>Abbrechen</button>
+            <button type="button" data-key-accept>Taste übernehmen</button>
+          </div>
         </div>
         <button data-staff hidden>Zauberstab anlegen</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
@@ -91,23 +97,85 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const supplies = find('.supplies'), team = find('[data-art-team]'), tree = find('[data-tree]')
   const tabs = {}, choices = {}, remembered = { magic: 'fire', melee: 'N01', ranged: 'F01' }
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
-  const direct = find('[data-ability-key]')
-  direct.onchange = () => {
-    if (!bindAbility(current.me,selected,direct.value))
+  const direct = find('[data-ability-key]'), change = find('[data-key-change]')
+  const commands = { ...pages, interact: 'Interagieren', torch: 'Fackel', ride: 'Reittier', steal: 'Diebstahl' }
+  const ownerName = owner => t(entries[owner]?.name || (owner === 'magic' ? schools[schoolOf(selected)] : commands[owner]))
+  let shown, shownLanguage, pending
+  function cancelChange() {
+    pending = null
+    change.hidden = true
+    direct.value = abilityKey(current.me,selected)
+  }
+  function save(key,owner) {
+    if (!bindAbility(current.me,selected,key,owner))
       notice('Taste konnte nicht dauerhaft gespeichert werden.', 'bad')
-    direct.blur()
+    cancelChange()
     update(current)
+  }
+  direct.onchange = () => {
+    const key = direct.value
+    direct.blur()
+    if (!shown) return
+    const conflict = shown.taken.find(row => row.key === key)
+    if (!conflict) return save(key)
+    pending = conflict
+    change.hidden = false
+    const hint = entries[conflict.owner]
+      ? 'Die bisherige Fähigkeit kannst du im Buch neu belegen.'
+      : 'Taste entfernen stellt die Standardfunktion wieder her.'
+    find('[data-key-message]').textContent = key + ' · ' + ownerName(conflict.owner) + ' → ' + ownerName(selected) + '. ' + t(hint)
+    find('[data-key-cancel]').focus({ preventScroll: true })
+    change.scrollIntoView({ block: 'nearest' })
+  }
+  find('[data-key-accept]').onclick = () => {
+    if (pending) save(pending.key,pending.owner)
+  }
+  find('[data-key-cancel]').onclick = cancelChange
+  change.onkeydown = e => {
+    if (e.key === 'Escape') cancelChange()
+    if (['Escape','Enter',' '].includes(e.key)) e.stopPropagation()
   }
   function showKeys(p, learned) {
     direct.hidden = !learned
-    if (!learned) return
+    if (!learned) {
+      shown = null
+      if (pending) cancelChange()
+      return
+    }
+    const options = keyChoices(p,selected)
+    if (shown === options && shownLanguage === language()) return
+    shown = options
+    shownLanguage = language()
+    cancelChange()
+    direct.title = t('Direkttaste')
+    direct.setAttribute('aria-label',direct.title)
     const key = abilityKey(p,selected)
-    const free = freeKeys(p,selected)
-    const signature = [selected,key,...free].join('|')
-    if (direct.dataset.options === signature) return
-    direct.dataset.options = signature
-    direct.replaceChildren(new Option(key ? 'Taste entfernen' : 'Taste wählen', ''))
-    for (const k of free) direct.add(new Option(k === key ? 'Taste · ' + k : k,k))
+    const restore = key && defaultAction(key)
+    direct.replaceChildren(new Option(key ? t('Taste entfernen') + (restore ? ' → ' + ownerName(restore) : '') : t('Taste wählen'), ''))
+    if (key) direct.add(new Option(t('Taste') + ' · ' + key, key))
+    function group(name, style) {
+      const row = document.createElement('optgroup')
+      row.label = t(name)
+      row.className = style
+      direct.append(row)
+      return row
+    }
+    const free = group('Frei','free')
+    for (const k of options.free) free.append(new Option(k,k))
+    const taken = group('Belegt','taken')
+    for (const {key:k,owner} of options.taken) taken.append(new Option(k + ' · ' + ownerName(owner),k))
+    const locked = group('Gesperrt','locked')
+    locked.disabled = true
+    for (const [k,name] of [
+      ['WASD','Bewegung'], [t('Leertaste'),'Angriff'], ['⇧','Laufen & Sprinten'],
+      ['← ↑ ↓ →','Kamera'], ['1–8','Schnellplätze und Spezialangriffe'],
+      ['0','Schnelltasten'], ['9','Team'], ['Enter','Chat'], ['Esc','Schließen'],
+      ...(options.voice ? [['X','Push-to-Talk']] : []),
+    ]) {
+      const option = new Option(k + ' · ' + t(name), k)
+      option.disabled = true
+      locked.append(option)
+    }
     direct.value = key
   }
   const replace = find('[data-replace-favorite]')
@@ -198,6 +266,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
 
 
   function select(id) {
+    shown = null
     selected = id
     const school = schoolOf(id)
     if (learnedIn(current.me, school).includes(id)) remembered[school] = id

@@ -1,3 +1,4 @@
+import { refreshSkill } from '../client/recovery.js'
 import { skills, spells } from '../client/world.js'
 import { attributes, maxima } from '../client/progression.js'
 import { gear, prepare, slots, worn } from '../client/gear.js'
@@ -17,7 +18,7 @@ export function betaStart(g, p, arg) {
     if ((p.skills[k] || 0) >= level) continue
     p.skills[k] = level
     if (p.practice) delete p.practice[k]
-    if (p.idle) delete p.idle[k]
+    refreshSkill(p, k)
   }
   for (const k of Object.keys(attributes)) {
     if (p.stats[k] >= level) continue

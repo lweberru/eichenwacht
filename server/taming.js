@@ -1,3 +1,4 @@
+import { available } from './practice.js'
 import { perform } from './performance.js'
 import { randomUUID } from 'node:crypto'
 import { species, sight } from '../client/depths.js'
@@ -141,7 +142,7 @@ export function tendAnimal(g, s) {
   const chance = odds(p, m.type)
   const fail = text => g.note(p, text, 'bad')
   release(s)
-  train(p, 'tame', 'tame')
+  train(p, available(p,'tame',now,60000,m.id) ? 'tame' : { key:'tame', points:2 })
   p.tamingAt = now + 2500
   const roll = (g.tameRoll?.() ?? Math.random()) * 100
   if (roll < chance) {

@@ -136,6 +136,7 @@ import {
   byproduct, yieldAmount,
 } from '../client/progression.js'
 import { ability } from './abilities.js'
+import { available, climbPractice, checkHiding, groupPractice, earned, spentStock, salePractice } from './practice.js'
 import { markets, town, localObjects } from '../client/world.js'
 import { randomUUID } from 'node:crypto'
 import {
@@ -185,6 +186,7 @@ const amount = (p, k) => p.bag[k] || 0
 const add = (p, k, n) => {
   p.bag[k] = amount(p, k) + n
   if (!p.bag[k]) delete p.bag[k]
+  if (n < 0) spentStock(p,k,-n)
 }
 const cost = (p, items) => Object.entries(items).every(([k, n]) => amount(p, k) >= n)
 function pay(p, items) {
@@ -257,6 +259,12 @@ export class Game {
       delete p.fed
       migrateTraining(p)
       endTest(this, p)
+      // Previous saves only counted partial minutes. Start a fresh active
+      // clock once, including starter protection, and ignore old loss quotes.
+      p.activeMs ??= 0
+      delete p.awake
+      delete p.idle
+      if (p.death) delete p.death.losses
       delete p.runeTrial
       delete p.trialWord
       migrateVitals(p)
@@ -507,6 +515,7 @@ export class Game {
       outfit: 0,
       arcana: 1,
       trainingVersion: 1,
+      activeMs: 0,
       vitalsVersion: 1,
       loadoutVersion: 1,
       equipment: {},
@@ -848,7 +857,8 @@ export class Game {
     if (Object.keys(p.equipment || {}).some((k) => worn(p, k)?.needs.includes('armoring')))
       defense.push('armoring')
     if (equipped(p, 'shield')) defense.push('parry')
-    if (magic) defense.push('resist')
+    if (magic && killer && killer !== p && killer.id !== p.id && d > 0 &&
+        available(p,'resist',this.now,1000,killer.id ?? killer.type ?? 'world')) defense.push('resist')
     for (const key of defense) train(p, key)
     p.hidden = 0
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
@@ -1579,13 +1589,13 @@ export class Game {
         const owned = p.bag[k] || 0
         if (k === 'arrow' && qty < 2) return err('Ab zwei Pfeilen')
         if (owned < qty) return err(qty > 1 ? 'Nicht genügend Stück im Rucksack.' : 'Gegenstand fehlt.')
+        const own = Math.min(owned,p.earnedStock?.[k] || 0)
         if (!pay(p, { [k]: qty })) return err('Gegenstand fehlt.')
         transferDetails(p, {}, k, qty)
         if (gear[k]) updateLoadout(p)
         const unit = sellPrice(p, k)
         const total = Math.floor(unit * qty)
-        const reps = Math.min(qty, 5)
-        for (let i = 0; i < reps; i++) train(p, 'trade')
+        salePractice(p,qty,own)
         if (shopId) this.shops.put(shopId, shopKind, k, qty, now)
         add(p, 'gold', total)
         this.note(p, (qty > 1 ? qty + ' × verkauft' : 'Verkauft') + ' · +' + total + ' Gold')
@@ -1625,7 +1635,7 @@ export class Game {
           return err('Zwei Tiere der aktiven Art, drei Fische und ein freier Platz nötig.')
         p.pets.push(p.pets[0])
         roster(p)
-        train(p, 'tame')
+        train(p, { key:'tame', points:1 })
         perform(this, p, 'vet')
         this.note(p, 'Nachwuchs im Stall!')
         return
@@ -1686,7 +1696,7 @@ export class Game {
       add(q, item, -n)
       add(p, item, n)
       perform(this, p, 'steal', q)
-      train(p, 'steal')
+      train(p, { key:'steal', points:available(p,'steal',now,600000,q.id) ? 6 : 1 })
       const what = n + ' × ' + names[item]
       this.note(q, p.name + ' stiehlt dir ' + what + '! Zwei Minuten vor Diebstahl geschützt.', 'bad')
       this.note(p, what + ' gestohlen. Kopfgeld steigt um 10.')
@@ -1860,7 +1870,7 @@ export class Game {
             const stone = runeDrop('vault', null, 1, null, this.runeRoll)
             if (stone) items[stone] = 1
           }
-          train(p, 'locks')
+          train(p, { key:'locks', points:36 })
           rollScroll(items, underground ? 'depth' : 'chest')
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
           martialLoot(this, items, underground ? 'depthChest' : 'chest')
@@ -1883,6 +1893,7 @@ export class Game {
             changeKarma(this, p, -15, 'Fremdes Gepäck geplündert')
           for (const [k, n] of Object.entries(o.bag)) {
             add(p, k, n)
+            if (!o.ownerId) earned(p,k,n)
             transferDetails(o, p, k, n)
           }
           if (o.eventId) {
@@ -1960,12 +1971,14 @@ export class Game {
       }
       const n = yieldAmount(item, level, Math.random()) * this.rules.harvest
       add(p, item, n)
+      earned(p,item,n)
       this.completeOnboarding(p, item)
       this.quests.collect(p, item, n)
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
       const extra = byproduct(item, level, this.gatherRoll())
       add(p, reagent, extra)
+      earned(p,reagent,extra)
       this.note(p, '+' + extra + ' ' + names[reagent])
       this.note(
         p,
@@ -2104,8 +2117,11 @@ export class Game {
       const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
       p.a = Math.atan2(aim.x - p.x, aim.z - p.z)
       return this.projectiles.launch(p, key, aim, undefined, () => {
-        if (field) train(p, 'magic')
-        this.elements.plan(key, aim)?.(p)
+        const effect = this.elements.plan(key, aim)
+        if (effect) {
+          effect(p)
+          train(p, 'magic')
+        }
       })
     }
     if (foe) {
@@ -2150,11 +2166,9 @@ export class Game {
         }
       })
     }
-    if (healing) train(p, 'heal', 'magic')
-    else if (key === 'chorus') train(p, 'magic', 'spirit', 'heal')
-    else if (group || key === 'spring' || key === 'ward') train(p, 'magic', 'spirit')
-    else train(p, 'magic')
     if (group) return groupSpell(this, p, key, group)
+    if (key === 'ward') train(p, 'magic', 'spirit')
+    else if (!healing && key !== 'spring') train(p, 'magic')
     if (key === 'lifeflow') {
       // One stream per target, even across casters. Restart both clocks
       // only after the new cast has passed all checks and paid its costs.
@@ -2173,6 +2187,7 @@ export class Game {
         this.healing(patient, healingPower(p, key, patient)),
         duelHeal ? duelHealLimit(p) : Infinity,
       )
+      if (n > 0) train(p, 'heal', 'magic')
       this.support(p, patient, n, true)
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n) || undefined)
@@ -2222,13 +2237,20 @@ export class Game {
           sight(p, q) &&
           (q === p || (this.arena ? allied(p, q) : friends(p, q))),
       )
+      let healed = false, helped = false, refreshed = false
       for (const q of friendsList) {
         const n = Math.min(maxima(q).hp - q.hp, this.healing(q, healingPower(p, key, q)))
         this.support(p, q, n, true)
         q.hp += n
+        if (n > 0) {
+          healed = true
+          if (q !== p) helped = true
+        }
+        if (q.sp < maxima(q).sp) refreshed = true
         q.sp = maxima(q).sp
         this.event(p, key, q, Math.ceil(n) || undefined)
       }
+      groupPractice(p, healed, helped, refreshed)
     }
   }
   spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false) {
@@ -2350,6 +2372,7 @@ export class Game {
       if (p.wordState || (this.runecraft && this.tickCount % 20 === 0)) wordTick(this, p)
       if(p.mythPower) mythTick(this,p)
       if (p.lifeflow) pulseLife(this, p)
+      if (p.hidePractice) checkHiding(p, now)
       if (s.pendingCast && now >= pending.at) {
         delete s.pendingCast
         this.handle(s, pending.message)
@@ -2432,7 +2455,7 @@ export class Game {
             p.climbMeters = (p.climbMeters || 0) + gained
             if (p.climbMeters >= 3) {
               p.climbMeters -= 3
-              train(p, 'climb')
+              climbPractice(p, altitude(p), now)
             }
           }
           if (distanceInWater > 0) {
@@ -2467,6 +2490,7 @@ export class Game {
             const last = Math.floor(p.sneak / 2)
             p.sneak += length
             if (last !== Math.floor(p.sneak / 2)) train(p, 'stealth')
+            if (!sprint && p.hidePractice && p.sneak >= 4) checkHiding(p, now)
             if (sprint || p.sneak >= 4 + rank(p, 'stealth') * 0.23) p.hidden = 0
           }
           p.a = Math.atan2(vx, vz)

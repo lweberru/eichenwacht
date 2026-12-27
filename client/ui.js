@@ -1,3 +1,5 @@
+import { practiceInfo } from './practiceGuide.js'
+import { recoveryLeft, warmup } from './recovery.js'
 import { bandDialogue, bandIntent } from './band.js'
 import { practiceNear } from './runePractice.js'
 import { previewDummy } from './runePreview.js'
@@ -17,6 +19,7 @@ import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
 import { setupChat, chatHistory } from './hudChat.js'
+import { assignedAbility } from './abilityKeys.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
@@ -96,7 +99,6 @@ import {
   skillMode,
   maxima,
   rank,
-  exercises,
   statExercises,
   skillValue,
   statValue,
@@ -404,10 +406,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const journalBtn = $('#journal')
     if (journalBtn) {
       journalBtn.classList.toggle('ready', view.readyCount > 0)
-      if (journalBtn.dataset.guided !== String(state.guided)) {
-        journalBtn.dataset.guided = String(state.guided)
-        journalBtn.title = t(state.guided ? 'Startpfad · J' : 'Auftragsbuch · J')
-      }
       setText(
         $('#journal span'),
         state.guided ? 'Startpfad' : 'Aufträge' +
@@ -609,6 +607,27 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     tradeInvite = null
     renderTradeInvite()
   })
+  // Only the active weapon school shadows the standard letter commands.
+  const menuKeys = [...menu.querySelectorAll('.shortcut kbd')]
+  let lastKeys
+  function syncKeyHints(p) {
+    const hidden = [...'BIKCHOMJV'].filter(k => assignedAbility(p,k)).join('')
+    const book = schools[activeSchool(p) || 'magic']
+    const sig = [hidden,book,language(),state.guided].join('|')
+    if (lastKeys === sig) return
+    lastKeys = sig
+    for (const badge of menuKeys) badge.hidden = hidden.includes(badge.textContent)
+    const trigger = menu.querySelector('[data-go=magic]')
+    trigger.setAttribute('aria-label', book)
+    trigger.title = book + (hidden.includes('B') ? '' : ' · B')
+    $('#journal b').hidden = hidden.includes('J')
+    $('#journal').title = (state.guided ? 'Startpfad' : 'Auftragsbuch') + (hidden.includes('J') ? '' : ' · J')
+    const mapKey = hidden.includes('M') ? '' : ' · M'
+    $('#radar').title = 'Weltkarte' + mapKey
+    $('#world-event').title = 'Weltereignis auf der Karte anzeigen' + mapKey
+    if (hidden.includes('V')) saddle.removeAttribute('aria-keyshortcuts')
+    else saddle.setAttribute('aria-keyshortcuts', 'V')
+  }
   const tip = $('#tip')
   for (const el of document.querySelectorAll('[data-act],.shortcut')) {
     el.onmouseenter = () => {
@@ -618,7 +637,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))
       tip.innerHTML = key
         ? '<strong class="gold">' + el.getAttribute('aria-label') + '</strong><br>' + el.dataset.hint
-        : titles[k] + ' · ' + menus[k]
+        : el.getAttribute('aria-label') + (el.querySelector('kbd').hidden ? '' : ' · ' + menus[k])
       tip.style.display = 'block'
       let r = el.getBoundingClientRect()
       tip.style.left =
@@ -1141,8 +1160,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return showRestMessage(
         op === 'logout' ? 'Abmelden' : 'Figur wechseln',
         state.me.room
-          ? 'Ohne Schlaf verliert deine Figur weiter Fertigkeiten. Trotzdem trennen?'
-          : 'Ohne Schlaf bleibt deine Figur angreifbar und verliert mit der Zeit Fertigkeiten. Trotzdem trennen?',
+          ? 'Ohne Schlaf bleibt deine Figur im Haus. Trotzdem trennen?'
+          : 'Ohne Schlaf bleibt deine Figur angreifbar. Trotzdem trennen?',
         op,
       )
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
@@ -1421,7 +1440,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council, state.innShow,
                         inBand() && band.position(state)],
                       (page === 'venue' || page === 'market') && state.shopStock,
-                      page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
+                      page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills],
+                        Math.ceil(recoveryLeft(p) / 60000), Math.floor(p.activeMs / 60000), p.warmups],
                       page === 'craft' && [craftTab, craftFilter, p.artSupplies, state.supplyJob, state.supplyHistory, !!state.combat],
                       home,
                       p.room,
@@ -1530,6 +1550,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
       const gains = attributeText(p)
+      const recovery = recoveryLeft(p)
       const groupKeys = ['Alle', ...Object.keys(groups)]
       if (!groupKeys.includes(skillGroup)) skillGroup = 'Alle'
       html =
@@ -1577,8 +1598,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ),
           )
           .join('') +
-        '</div><details class="ui-fold"><summary>Regeln · Training & Abbau</summary>' +
-        '<p>Nach je 8 wachen Stunden ohne Übung sinkt eine Fertigkeit um 1 Rang (Schlaf pausiert den Abbau). Aktive Fertigkeiten startest du selbst, begleitende steigen automatisch mit. Flöte: +4 m Reichweite, Laute: +5 Ausdauer & längere Lieder. Ausführliche Werte stehen im Handbuch.</p></details></div>'
+        '</div><details class="ui-fold"><summary>Regeln · Training & Erholung</summary>' +
+        '<p>Nach 40 aktiven Stunden Pause sind Fertigkeiten auf Rang 25–99 eingerostet. Ab dem ersten Einsatz gibt es für fünf Übungen oder höchstens fünf aktive Minuten halbe Punkte. Ränge bleiben erhalten. Bei gleichzeitiger Erholung gilt nur der stärkere Abzug. Aktive Fertigkeiten startest du selbst, begleitende steigen automatisch mit. Flöte: +4 m Reichweite, Laute: +5 Ausdauer & längere Lieder. Ausführliche Werte stehen im Handbuch.</p></details></div>' +
+        (recovery ? '<small class="muted-hint">Erholung · −25 % Übungspunkte · ' + Math.ceil(recovery / 60000) + ' Min.</small>' : '')
       html +=
         '<div class="panel-tabs">' +
         groupKeys
@@ -1617,6 +1639,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         if (skillGroup === 'Alle') html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of visible) {
           const isOpen = openSkills.has(k)
+          const warm = warmup(p, k)
           const quickBtn = action
             ? '<span class="key-options">' + button(action, 'skill', k) + pin(p, 'skill.' + k) + '</span>'
             : k === 'inscription'
@@ -1636,6 +1659,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '/100</span></div><div class="grow"><div style="width:' +
             skillValue(p, k) +
             '%"></div></div>' +
+            (warm ? '<small class="skill-detail">' + (warm.ready ? 'Eingerostet' : 'Aufwärmen') +
+              ' · ' + warm.left + ' × · max. ' + Math.ceil(warm.ms / 60000) + ' Min. · −50 %</small>' : '') +
             (isOpen
               ? '<small class="skill-detail"><b class="skill-type">' +
                 skillMode(k) +
@@ -1643,9 +1668,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 attributes[stat] +
                 (agilitySkills.includes(k) ? ' + Tempo' : '') +
                 (rank(p, k) < 100
-                  ? ' · Übung ' + (p.practice?.[k] || 0) + ' / ' + exercises(rank(p, k))
+                  ? '<br><span translate="no">' + practiceInfo(p,k,language() === 'en') + '</span>'
                   : '') +
-                (rank(p, k) ? ' · Abbau in ' + (480 - (p.idle?.[k] || 0)) + ' Min.' : '') +
                 '<br>' +
                 desc +
                 '</small>'
@@ -2293,7 +2317,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 ['L / V / F2 / F3', 'Fackel, Reittier, Rangliste, Gilden'],
                 ['Enter / Esc', 'Chat · Schließen'],
               ]
-                .map(([key, text]) => row('', text, '<strong>' + key + '</strong>'))
+                .map(([key, text]) => row('', text, '<strong>' +
+                  key.split(' / ').map(k => assignedAbility(p,k) ? '–' : k).join(' / ') + '</strong>'))
                 .join('')) +
           '<small class="muted-hint">Alle Details zu Steuerung und Regeln findest du im Handbuch.</small></details>' +
           '<h3>Kontoschutz (Wiederherstellungscode)</h3><div id="account-recovery"></div>'
@@ -2664,7 +2689,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ? 'Absteigen'
           : 'Aufsteigen'
       setText(saddle.lastChild, caption)
-      saddle.title = caption + ' · ' + label[p.mount || p.favorite || p.steeds[0]] + ' · V'
+      saddle.title = caption + ' · ' + label[p.mount || p.favorite || p.steeds[0]] + (assignedAbility(p,'V') ? '' : ' · V')
       saddle.classList.toggle('mounted', down)
       saddle.disabled = !!state.saddle || data.cool > 0
       if (state.saddle)
@@ -2704,15 +2729,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (trial) for (let i = 0; i < bar.children.length; i++)
       comboBadge(bar.children[i], binding(p, i + 1), state, trial.target())
     rack.update(state)
-    if (trial) {
-      const label = schools[activeSchool(p) || 'magic']
-      const trigger = menu.querySelector('[data-go=magic]')
-      if (trigger.dataset.bookName !== label) {
-        trigger.dataset.bookName = label
-        trigger.setAttribute('aria-label', label)
-        trigger.title = label + ' · B'
-      }
-    }
+    syncKeyHints(p)
     portrait($('#portrait .art'), p)
     strikepad($('#strikepad'), state, icon)
     $('#interior').hidden = !p.room

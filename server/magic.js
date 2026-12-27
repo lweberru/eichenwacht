@@ -1,6 +1,6 @@
 import { elixirs, master, spellLessons } from '../client/arcana.js'
 import { spells, dist, names } from '../client/world.js'
-import { maxima, rank } from '../client/progression.js'
+import { maxima, rank, train } from '../client/progression.js'
 import { potionPower, potionSeconds } from '../client/vitals.js'
 import { remaining } from '../client/combat.js'
 import { recharge } from './combat.js'
@@ -15,9 +15,13 @@ export function pulseLife(game, patient) {
   const amount = Math.min(maxima(patient).hp - patient.hp, game.healing(patient, count * flow.power))
   if (amount > 0) {
     const caster = game.online.get(flow.caster)
-    if (caster && !caster.away && !caster.match && !caster.p.death && !caster.p.jail)
+    if (caster && !caster.away && !caster.match && !caster.p.death && !caster.p.jail) {
+      if (!flow.practiced) {
+        train(caster.p, 'magic', 'heal')
+        flow.practiced = true
+      }
       game.support(caster.p, patient, amount, true)
-    else game.teams.contributions.heal(patient, null, amount)
+    } else game.teams.contributions.heal(patient, null, amount)
     patient.hp += amount
     game.event(patient, 'lifetick', patient, Math.ceil(amount))
   }

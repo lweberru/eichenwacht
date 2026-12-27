@@ -409,12 +409,13 @@ function defeat(t, enemy = { type: 'wolf' }, where = { x: 79, z: -17 }) {
 }
 function veteran() {
   const t = setup()
+  t.p.activeMs = 5 * 3600000
   t.p.skills.archery = 65
   t.p.bag = { bow: 1, arrow: 8, gold: 3 }
   outfit(t.g, t.s, profile)
   return t
 }
-test('Niederlage kostet bevorzugt die regulären Ränge und die KI erinnert sich auch nach einem Neustart', () => {
+test('Die KI nutzt die Schonzeit und erinnert sich auch nach einem Neustart an die Niederlage', () => {
   const t = setup(),
     { g, p, r } = t
   Object.assign(p.skills, { wood: 5, archery: 7, swim: 2, ore: 3 })
@@ -422,7 +423,8 @@ test('Niederlage kostet bevorzugt die regulären Ränge und die KI erinnert sich
   const before = structuredClone(p.bag)
   defeat(t)
   assert.deepEqual(p.bag, before)
-  assert.deepEqual(p.skills, { wood: 4, archery: 6, swim: 2, ore: 2 })
+  assert.deepEqual(p.skills, { wood: 5, archery: 7, swim: 2, ore: 3 })
+  assert.equal(p.recoveryEnd, undefined)
   assert.equal(g.db.loot.length, 0)
   const snapshot = situation(g, r, r.profile)
   assert.match(snapshot.lastDefeat, /Waldwolf.*Gepäck behalten/)
@@ -433,7 +435,7 @@ test('Niederlage kostet bevorzugt die regulären Ränge und die KI erinnert sich
   assert.match(restored.agents.report()[0].lastDefeat, /Waldwolf/)
   assert.equal(restored.agents.report()[0].lessons, undefined)
 })
-test('Auch teures Training rechtfertigt weder ein Risiko mit seltener Beute noch gefährliche Rückwege', () => {
+test('Die KI zahlt auch die Bergungsgebühr für wertvolle Beute und meidet gefährliche Rückwege', () => {
   for (const mode of [
     'rare',
     'boss',
@@ -461,11 +463,23 @@ test('Auch teures Training rechtfertigt weder ein Risiko mit seltener Beute noch
     const killer = mode === 'pvp' ? t.join('PrivaterSpieler').p : mode === 'unknown' ? {} : enemy
     const bag = structuredClone(p.bag)
     defeat(t, killer, mode === 'far' ? { x: -600, z: -600 } : undefined)
+    if (mode === 'gold') bag.gold -= 5
     assert.deepEqual(p.bag, bag, mode)
+    assert.equal(p.recoveryEnd, p.activeMs + 1200000)
     assert.equal(g.db.loot.length, 0, mode)
-    assert.equal(p.skills.archery, mode === 'novice' ? undefined : 61, mode)
+    assert.equal(p.skills.archery, mode === 'novice' ? undefined : 65, mode)
     assert.doesNotMatch(JSON.stringify(situation(g, r, r.profile)), /PrivaterSpieler/)
   }
+})
+test('Bei laufender Erholung lohnt selbst ein kurzer Rückweg für die KI selten', () => {
+  const t = veteran()
+  const { p, g } = t
+  p.recoveryEnd = p.activeMs + 19 * 60000
+  const bag = structuredClone(p.bag)
+  defeat(t)
+  assert.deepEqual(p.bag, bag)
+  assert.equal(g.db.loot.length, 0)
+  assert.equal(p.recoveryEnd, p.activeMs + 20 * 60000)
 })
 test('Bergung geht vor Aufträgen und Weltereignissen. Rückweg, Einsammeln und Ausrüsten laufen über die Spielregeln', () => {
   const t = veteran(),

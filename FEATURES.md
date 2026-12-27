@@ -1,8 +1,16 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.64 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.65 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Kampfvorrat und Alchemie · 1.3.64 live
+## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65
+
+- [x] [Alle 47 Fertigkeiten samt Zeitvergleich](docs/FERTIGKEITEN.md). Gewichtete Punkte mit Restfortschritt, Vorschau unter K und Schutz vor mehrfacher Gutschrift. Die acht Waffen behalten bis 50 das bisherige Tempo. Die vier Grundwerte, Runen und Bossboni behalten ihre Regeln.
+- [x] Dauerhafte Ränge. Wiedereinüben ab 40 aktiven Stunden ohne Einsatz. Bei einer Niederlage bleibt die Wahl zwischen Bergen und Zurücklassen. Neue und bestehende Figuren erhalten fünf aktive Stunden Schutz. Verbindungsabbruch und Neustart verlängern keine Lernabzüge.
+- [x] Direkttasten aller drei Bücher nach frei, belegt und gesperrt geordnet. Besitzwechsel nach Bestätigung, automatische Rückkehr der Standardaktion und angepasste Hinweise.
+- [x] [22 Arrangements](docs/AUDIO.md) in beiden Sprachen in den sieben Wirtshäusern und im Hörraum. Die übrigen sechs behalten die Originalbegleitung. Sprache, Reihenfolge, Dauer und Silbenzeiten bleiben gleich.
+- [ ] Langzeitwerte mit neuen Figuren vergleichen. Kombination mit Umschalt auf einer physischen Mac-Tastatur und Gesangsverständlichkeit auf iPad-Lautsprechern prüfen.
+
+## Kampfvorrat und Alchemie · 1.3.64
 
 - [x] [Konzept mit Kosten aller 75 Buchfähigkeiten und Vergleichsrechnung](docs/KAMPFVORRAT.md). Je eine Materialsorte, vier Alchemierezepte ab Rang 0, berechnete Anwendungen im Buch für Magie sowie auf Favoriten und Schnellplätzen aller Schulen.
 - [x] Handwerk mit Verbrauchsschätzung, anpassbaren Zielmengen, Ersatzpflanzen, Fundorten und abbrechbarer Serie mit Bestandsbalken und Übungsanzeige. Mehr Ertrag beim Sammeln abhängig von Fertigkeit und Glück.
@@ -703,7 +711,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Einstellungen |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. Die Warnung erscheint beim Abmelden oder Figurenwechsel. Gebietswechsel lösen keinen Lagerhinweis aus. | O, K |
 | Wiederbelebung | Beide Todesoptionen führen zum nächsten von 22 Schutzpunkten nach Luftlinie oder in den Vorraum der aktuellen Dungeon-Ebene. Die Vorschau zeigt das Ziel auch nach der Wiederanmeldung | Fenster beim Tod |
-| Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
+| Todeswahl | Gepäck zehn Minuten frei zugänglich ablegen oder mit zeitweiligem Lernabzug und möglicher Gebühr behalten. Vorschau vor der Wahl | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche und englische Serverstimmen für die Bewohner, den Erzähler und den Tresen. Die Stimme bleibt bei Folgeauftrag und Wiederholung beim Auftraggeber. Bei der Abgabe antwortet die angesprochene Person. Kurze Grüße mit stummem Sprachkontext. Musik und Wetter treten während der Wiedergabe zurück. Versionsabhängiger MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, eigene Figuren oder Konto löschen, Übernahme alter Browserfiguren | Start, O |
@@ -748,7 +756,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Bestiarium | 34 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 19 erweiterte Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons sowie Riffhai, Seeschlange und Moorkrokodil. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | [Grundwerte und Heilung](HANDBUCH.md#wirkung-der-grundwerte) | Je nach Rang bis zu 350 Leben, 225 Ausdauer, 250 Mana und 20 % mehr Tempo an Land. Stärkere Waffen, Zauber, Trefferchance und Erholung. Vorschau für Tränke und Zauber, Teamheilung je nach Ziel und Obergrenzen auch im Adminmenü. Die einmalige Umstellung erhält den anteiligen Füllstand aller drei Balken. | K, I, B |
-| Charakterentwicklung | 47 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
+| Charakterentwicklung | 47 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Punkte je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Wiedereinüben nach 40 aktiven Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, Leertaste, 4 |
 | [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Aktionsvorschau und direkter Zugang zum Vergleich im Charakterfenster. | I |
 | [Zauberleiste](docs/Zauberleiste.jpg) | Der Stab öffnet bis zu 16 Zauber. Pfeil und Kategorien klappen separat ein. Am Griff frei verschiebbar, automatische Anpassung an die Minikarte, gespeicherte Position je Ausrichtung. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Buch, Ordnen |
@@ -786,7 +794,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung. Auch allein angreifbar. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
 | Handwerk und Wirtschaft | 91 Rezepte einschließlich Gütestufen, sieben Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
-| Tierzähmung | Fünf Sekunden pro Versuch. Doppelte Übung bei Abschluss, auch bei vollem Stall und Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
+| Tierzähmung | Fünf Sekunden pro Versuch. 20 Punkte bei Abschluss, beim selben Tier binnen einer Minute 2, auch bei vollem Stall und Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten, bis zu sechs Begleiter je Figur. Rufen, Einstallen, Füttern, Freilassen und Zucht. Einzeltierwerte, Stufe 1–11, dauerhaft bis zu fünf zusätzliche Schadenspunkte durch Treffer und Pflege. Sättigung dauert eine Minute. | 7, H, K |
 | Fertigkeitsauswahl | Situationsabhängige Auswahl neben Sprung mit fünf Aktionen je Seite. Übersicht mit aktivem und begleitendem Training, erklärten Wirkungen, Instrumentenwahl und direkter Herstellung von Reiserunen. | Skills, K, [Prüfung aller 47 Fertigkeiten](docs/Fertigkeiten.md) |
 | Fertigkeiten unterwegs | Flöte für Reichweite, Laute für Wirkung, Gesang ohne Instrument. Verbergen und Schleichen, Dietrichübung am Markt, Kochen am Feuer oder Ofen. Nur Gold, Holz und Eisenerz bei Diebstahl, mit persönlichen Sperrzeiten. | Skills, C, K |
@@ -896,7 +904,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 - [ ] Fahrpreise und Reisezeiten sowie die Dichte der neuen Reviere mit mehreren aktiven Gruppen über längere Zeit abstimmen.
 - [ ] Weitere begehbare Wohnhäuser und eigene freie Gesprächsrollen in Weidenbrück und Hochquell.
 
-- [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
+- [ ] Lernzeiten seltener Berufe, Erholung nach dem Tod und Wiedereinüben bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
 - [ ] Ziehen von Symbolen, Questanzeige bei verschobenem Menü, Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit den Serverstimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.

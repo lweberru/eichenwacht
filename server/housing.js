@@ -1,3 +1,4 @@
+import { earned } from './practice.js'
 import { perform } from './performance.js'
 import { throne } from '../client/crown.js'
 import { randomUUID } from 'node:crypto'
@@ -206,6 +207,7 @@ export class Housing {
         return fail('Du brauchst Ofen, Fisch und Holz.')
       p.bag.bread = (p.bag.bread || 0) + 2
       g.quests.collect(p, 'bread', 2)
+      earned(p,'bread',2)
       train(p, 'cooking')
       perform(g, p, 'cooking')
       return g.note(p, 'Zwei Fischbrote gebacken.')

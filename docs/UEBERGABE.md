@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Fertigkeiten, Tasten und Wirtshausmusik · 1.3.65
+
+[Messung und Regeln](FERTIGKEITEN.md) · Gewichte in `client/progression.js`, Vorschau in `client/practiceGuide.js`, Auslöser in `server/practice.js` und bei den Aktionen. `p.practice` erlaubt Bruchteile. Alte Ränge und Teilpunkte bleiben erhalten. `client/recovery.js` rechnet mit verbundener Spielzeit. Frühere Spielstände haben keinen solchen Gesamtzähler und bekommen beim ersten Start fünf Stunden Schutz. Für alte noch offene Todesentscheidungen gilt die neue Berechnung. Die vollständige Langzeitprobe mit realen Figuren steht aus.
+
+`client/abilityKeys.js` und `client/martialTrial.js` regeln die Übernahme von Direkttasten pro Figur, Schule und Browser. [Wirtshausmusik](AUDIO.md) behält die Silbenzeiten und die gemeinsame Uhr. Bei erneuten Änderungen der Aufnahmen die Versionskennung in `innTrack` beachten. Öffentlich liegen nur fertige Mischungen.
+
 ## Kampfvorrat · 1.3.64
 
 [Konzept und Modellwerte](KAMPFVORRAT.md) · Gemeinsame Planung in `client/provisions.js`, Ansicht in `client/supplyPanel.js`, serverseitiger Auftrag und Championanteile in `server/provisions.js`. Die normale Herstellung und die Serie teilen eine Abbuchung je Ansatz. `p.saltsGranted` verhindert eine zweite Startgutschrift, `p.artSupplies` enthält gebundene Ware und `p.kitCredit` den Anteil am nächsten Paket. Der Verbrauchsverlauf im Speicher und laufende Serien überstehen keinen Serverneustart. Regressionstests in `tests/provisions.test.js`. Nächste Probe mit echten Laufwegen und dem iPad, besonders Magie in Falkenfels. Gold je Gruppe nach Champion- und Weltbosskampf prüfen.

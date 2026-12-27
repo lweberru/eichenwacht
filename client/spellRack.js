@@ -147,7 +147,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget, restock
     const text = selecting
       ? selected
         ? catalog()[selected].name + ' · Ziel wählen'
-        : 'Ordnen (' + total + '/' + favoriteLimit + ') · aus B ziehen'
+        : 'Ordnen (' + total + '/' + favoriteLimit + ') · aus dem Buch ziehen'
       : key && catalog()[key]
         ? (() => {
             const st = status(key)

@@ -5,7 +5,7 @@ import { ranking } from '../server/survival.js'
 import { variation } from '../server/quests.js'
 import { petStats } from '../client/companions.js'
 import { mistOpacity, dayMs, chartFor, blockIndex } from '../client/exploration.js'
-import { catalog, skillMode, rank, train } from '../client/progression.js'
+import { catalog, skillMode, rank, train, pointsFor } from '../client/progression.js'
 import { patrons, readyForReward } from '../client/quests.js'
 import { questPins } from '../client/markers.js'
 import { opportunities } from '../client/skillMenu.js'
@@ -197,7 +197,7 @@ test('Only a nearby flame permits cooking. Writing and travelling consume the co
   assert.equal(p.bag.bread, count + 1)
   send(a, 'craft', { item: 'parchment' })
   assert.equal(p.bag.parchment, 1)
-  assert.equal(p.practice.inscription, 1)
+  assert.equal(p.practice.inscription, 7)
   p.skills.inscription = 25
   Object.assign(p.bag, { shard: 4, herb: 3, resin: 3 })
   send(a, 'craft', { item: 'rune' })
@@ -225,7 +225,7 @@ test('Singing, flute and lute have different reach and audible instrument identi
   send(a, 'skill', { skill: 'music' })
   assert.equal(p.sp, 15)
   assert.equal(b.messages.at(-1).motion.instrument, 'lute')
-  assert.equal(p.practice.craft, 2)
+  assert.equal(p.practice.craft, 14)
 })
 function skirmish() {
   const { g, a, b, c } = world(3)
@@ -253,7 +253,7 @@ test('Taunt holds the nearest six through hits, spells and healing, with shorter
   assert.equal(a.p.sp, 85)
   assert.ok(a.messages.some((m) => m.fx === 'taunt' && m.activity === 'tactics'))
   assert.equal(a.p.cooldowns['skill.tactics'], start + 24000)
-  assert.equal(a.p.practice.tactics, 1)
+  assert.equal(a.p.practice.tactics, 4)
   assert.equal(g.snapshot(a).entities.filter((o) => o.tauntedByMe).length, 6)
   assert.equal(g.snapshot(b).entities.filter((o) => o.tauntedUntil).length, 6)
   assert.equal(mobs[6].retaliation, undefined)
@@ -470,8 +470,9 @@ test('All 47 skills have an activation mode, a training path, a linked stat and 
     assert.ok(['Aktiv', 'Begleitend'].includes(skillMode(key)), name)
     assert.ok(desc.length > 24 && stat in a.p.stats, name)
     train(a.p, key)
-    assert.equal(rank(a.p, key), 0)
-    assert.equal(a.p.practice[key], 1)
+    const points = pointsFor(key,0)
+    assert.equal(rank(a.p, key), points >= 21 ? 1 : 0)
+    assert.equal(a.p.practice[key], points >= 21 ? 0 : points)
   }
 })
 test('A cooldown fills clockwise, including the longer PvP self heal, and clears on expiry', () => {
@@ -500,7 +501,7 @@ test('The market practice lock consumes one pick, pays nothing, and is unavailab
   send(a, 'skill', { skill: 'locks' })
   assert.equal(p.bag.lockpick, 2)
   assert.equal(p.bag.gold, before)
-  assert.equal(p.practice.locks, 1)
+  assert.equal(p.practice.locks, 6)
 })
 
 test('Sleight-of-hand tricks train stealing peacefully without PvP, gold, karma or bounty, enforce cooldown and block combat', () => {
@@ -517,7 +518,7 @@ test('Sleight-of-hand tricks train stealing peacefully without PvP, gold, karma 
   assert.equal(matchVoiceCommand('Diebeskunst üben')?.skill, 'steal')
 
   send(a, 'skill', { skill: 'steal' })
-  assert.equal(p.practice.steal, 1)
+  assert.equal(p.practice.steal, 2)
   assert.equal(p.bag.gold, goldBefore)
   assert.equal(p.karma, karmaBefore)
   assert.equal(p.bounty, bountyBefore)
@@ -526,19 +527,19 @@ test('Sleight-of-hand tricks train stealing peacefully without PvP, gold, karma 
   // Blocked during the 4 s cooldown.
   g.now += 2000
   send(a, 'skill', { skill: 'steal' })
-  assert.equal(p.practice.steal, 1)
+  assert.equal(p.practice.steal, 2)
 
   // Available again after 4 s.
   g.now += 2500
   send(a, 'skill', { skill: 'steal' })
-  assert.equal(p.practice.steal, 2)
+  assert.equal(p.practice.steal, 4)
 
   // Blocked during active combat outside town.
   Object.assign(p, { x: 60, z: 60 })
   g.now += 5000
   p.lastHit = g.now
   send(a, 'skill', { skill: 'steal' })
-  assert.equal(p.practice.steal, 2)
+  assert.equal(p.practice.steal, 4)
 })
 
 test('Action cues require a successful action, follow visibility and never enter the save', () => {

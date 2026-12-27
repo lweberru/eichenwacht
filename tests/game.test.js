@@ -74,8 +74,8 @@ test('Resources are shared, timed, range-limited and materials cannot be duplica
   op(a, { op: 'craft', item: 'sword' })
   assert.equal(a.p.bag.sword, 1)
   assert.equal(a.p.bag.wood, 5)
-  assert.equal(a.p.practice.smith, 1)
-  assert.equal(a.p.practice.wood, 1)
+  assert.equal(a.p.practice.smith, 8)
+  assert.equal(a.p.practice.wood, 6)
 })
 test('Market settles once with an offline seller, private inventory stays private', () => {
   const { g, a, b, op } = setup()
@@ -296,7 +296,7 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   g.now += 12000
   doIt({ op: 'weapon', item: 'magic' })
   assert.equal(p.weapon, 'magic')
-  g.hurt(p, 10, undefined, true)
+  g.hurt(p, 10, wolf, true)
   act(a, 3)
   p.mp = 30
   skill('meditation')

@@ -1,3 +1,4 @@
+import { earned } from './practice.js'
 import { rollScroll } from './magic.js'
 import { gear, slots } from '../client/gear.js'
 import { rates, martialRates, favored, focusChance, bossFocusChance, strongTypes, relicId, bosses } from '../client/finds.js'
@@ -77,7 +78,10 @@ export function spoils(bag, m, floor = depthAt(m), random = Math.random) {
 export function grant(game, p, items, from, log = from) {
   const entries = Object.entries(items)
   if (!entries.length) return
-  for (const [id, n] of entries) p.bag[id] = (p.bag[id] || 0) + n
+  for (const [id, n] of entries) {
+    p.bag[id] = (p.bag[id] || 0) + n
+    earned(p,id,n)
+  }
   game.online.get(p.id)?.send({ pickup: { from, items }, log })
   for (const [id] of entries) {
     if (gear[id]?.tier >= 3) game.broadcast({ discovery: { player: p.name, item: id, from } })

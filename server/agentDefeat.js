@@ -1,4 +1,4 @@
-import { exercises, catalog } from '../client/progression.js'
+import { recoveryOffer } from '../client/recovery.js'
 import { dist, price, revivalPoint } from '../client/world.js'
 import { gear } from '../client/gear.js'
 import { depthAt, sight, species } from '../client/depths.js'
@@ -17,10 +17,10 @@ export function danger(a, point, now) {
   )
 }
 
-// Approximate the time to earn the ranks back on the actual training curve.
-// Even a long training setback does not justify risking irreplaceable loot.
-function keepReason(p, a, d, now) {
-  if (!d.losses.length) return 'Keine Ränge gefährdet'
+// Compare the additional time spent recovering to a short trip for cheap
+// supplies. Valuable items and dangerous return trips always take priority.
+function keepReason(p, a, d, now, offer) {
+  if (!offer.duration) return 'Kostenlose Bergung'
   if (a.retrieval) return 'Bergung noch offen'
   const { type, elite, eventId } = d.cause || {}
   if (!type || type === 'pvp' || elite || eventId || depthAt(d)) return 'Gefährlicher Rückweg'
@@ -36,10 +36,11 @@ function keepReason(p, a, d, now) {
     value += cost * n
   }
   if (value > 120) return 'Wertvolles Gepäck'
-  let effort = 0
-  for (const { key, points } of d.losses)
-    for (let i = 1; i <= points; i++) effort += exercises(p.skills[key] - i)
-  if (effort < Math.max(100, 2 * value)) return 'Übung leichter nachzuholen'
+  // Budget 10 s for pickup, 4 m/s travel and 2 s replacement risk per gold.
+  const trip = 10 + dist(revivalPoint(d), d) / 4 + 2 * value
+  const cost = (offer.duration - offer.remaining) / 4000 + 2 * offer.fee
+  if (cost <= trip || !Object.values(p.skills).some(n => n > 0 && n < 100))
+    return 'Kurze Erholung lohnt sich'
 }
 
 export function reviveAgent(g, r, a) {
@@ -53,7 +54,8 @@ export function reviveAgent(g, r, a) {
   r.task = 'Erholt sich nach einer Niederlage'
   if (g.now < r.reviveAt) return false
   const empty = !Object.values(d.bag).some((n) => n > 0)
-  const reason = empty ? undefined : keepReason(p, a, d, g.now)
+  const offer = recoveryOffer(p)
+  const reason = empty ? undefined : keepReason(p, a, d, g.now, offer)
   const choice = reason ? 'keep' : 'drop'
   const id = g.handle(s, { op: 'revive', choice, id: d.id })
   if (p.death) return false
@@ -71,12 +73,11 @@ export function reviveAgent(g, r, a) {
     cause,
     place,
     choice,
-    reason: empty ? 'Leerer Rucksack' : reason || 'Hoher Trainingsaufwand und kurzer Weg',
+    reason: empty ? 'Leerer Rucksack' : reason || 'Kurzer Weg und günstiges Gepäck',
     until: g.now + (repeat ? 15 : 5) * minute,
-    loss:
-      choice === 'keep'
-        ? d.losses.map(({ key, points }) => (catalog[key]?.[0] || key) + ' −' + points).join(', ')
-        : '',
+    loss: choice === 'keep' && offer.duration
+      ? 'Erholung · ' + offer.duration / minute + ' Min. · ' + offer.fee + ' Gold'
+      : '',
   }
   a.lessons = [entry, ...(a.lessons || [])].slice(0, 6)
   const pack = id && g.db.loot.find((b) => b.id === id && b.ownerId === p.id)
@@ -116,7 +117,7 @@ export function lastLesson(a, now) {
   return [
     h.place,
     h.cause,
-    h.choice === 'keep' ? 'Gepäck behalten' : 'Fertigkeiten behalten',
+    h.choice === 'keep' ? 'Gepäck behalten' : 'Gepäck zurückgelassen',
     h.reason,
     h.loss,
     h.outcome,

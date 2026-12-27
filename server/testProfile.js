@@ -5,7 +5,8 @@ import { mounts, ridingLimit } from '../client/mounts.js'
 import { reconcile } from '../client/equipment.js'
 
 // Only copy training and the spell book. Rolling back a bag could duplicate traded items.
-const fields = ['skills', 'stats', 'practice', 'training', 'idle', 'awake', 'book']
+const fields = ['skills', 'stats', 'practice', 'training', 'skillUses', 'warmups', 'book',
+  'earnedStock', 'practiceTimers', 'hidePractice', 'lastTrack']
 // Only the server's test session grants this exemption. Never use a client flag or fake inventory.
 export const freeCombat = (g, p) => g.db.testProfiles?.[p.id]?.freeCombat === true
 export function testProfile(g, p, level) {
@@ -17,8 +18,12 @@ export function testProfile(g, p, level) {
   p.stats = Object.fromEntries(Object.keys(attributes).map((k) => [k, level]))
   p.practice = {}
   p.training = Object.fromEntries(Object.keys(attributes).map((k) => [k, 0]))
-  p.idle = {}
-  p.awake = 0
+  p.skillUses = Object.fromEntries(Object.keys(skills).map(k => [k, p.activeMs]))
+  delete p.warmups
+  delete p.earnedStock
+  delete p.practiceTimers
+  delete p.hidePractice
+  delete p.lastTrack
   p.book = Object.keys(spells)
   Object.assign(p, maxima(p))
 }

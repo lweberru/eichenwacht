@@ -1,9 +1,10 @@
+import { available } from './practice.js'
 import { perform } from './performance.js'
 import { shownKarma } from './karma.js'
 import { atFire, restProblem, campChance } from '../client/survival.js'
 import { equipped, places } from '../client/equipment.js'
-import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
-import { train, catalog, loseRanks, skillValue } from '../client/progression.js'
+import { town, spells, clear, nearby, dist } from '../client/world.js'
+import { train, catalog, skillValue } from '../client/progression.js'
 import { altitude } from '../client/relief.js'
 
 // Keep the open side facing the fire. The shelter is scenery and never
@@ -46,7 +47,7 @@ export function camp(g, s, pay, roll = Math.random) {
   if (!pay(p, { wood: 2 })) return fail('Du brauchst 2 Holz für das Lagerfeuer.')
   const lit = roll() * 100 < campChance(p, g.weather)
   perform(g, p, 'firemaking', spot)
-  train(p, 'firemaking')
+  train(p, available(p,'firemaking',g.now,180000) ? 'firemaking' : { key:'firemaking', points:1 })
   s.next = g.now + 1800
   if (!lit) return fail('Das Feuer geht aus. Du hast Feuermachen geübt.')
   g.completeOnboarding(p, 'camp')
@@ -105,21 +106,10 @@ export function ranking(game) {
   })
   return rows
 }
-// Never charge for server downtime, sleep or a pending revival.
+// Only simulation time advances the clock. A disconnected figure can still
+// be attacked but cannot recover or grow rusty in the player's absence.
 export function ageSkills(game, p, seconds) {
-  p.awake = (p.awake || 0) + seconds
-  if (p.awake < 60) return
-  const minutes = Math.floor(p.awake / 60)
-  p.awake -= minutes * 60
-  p.idle ??= {}
-  for (const [key, n] of Object.entries(p.skills)) {
-    if (!n || !Object.hasOwn(catalog, key)) continue
-    const elapsed = (p.idle[key] || 0) + minutes
-    p.idle[key] = elapsed % 480
-    const loss = Math.min(n, Math.floor(elapsed / 480))
-    if (loss) {
-      loseRanks(p, key, loss)
-      game.note(p, skills[key] + ' · −' + loss + ' wegen fehlender Übung.')
-    }
-  }
+  const session = game.online.get(p.id)
+  if (!session || session.away || session.match || p.death || p.trip || p.jail || game.arena) return
+  p.activeMs = (p.activeMs || 0) + Math.round(seconds * 1000)
 }

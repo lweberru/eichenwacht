@@ -1,4 +1,5 @@
 import { runeItems, sockets, grades, fee, words, runeKinds, wordDetail } from '../client/runeLore.js'
+import { practiceRate, practiceTip } from '../client/practiceGuide.js'
 import { martialGuide } from '../server/martialGuide.js'
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
@@ -94,7 +95,7 @@ out.push(
   '',
   'Unter **K** siehst du alle ' +
     Object.keys(skills).length +
-    ' Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
+    ' Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die nötigen Punkte und die ungefähre Zahl der Einsätze bis zum nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Nach 40 aktiven Stunden ohne Einsatz gelten Fertigkeiten auf Rang 25–99 als eingerostet. Ab dem ersten Einsatz bringen die ersten fünf Übungen höchstens fünf aktive Minuten lang halbe Punkte. Unter K stehen Zeit und Restübungen. Die Sondergutschrift eines Weltbosses zählt voll und beendet das Aufwärmen für die belohnten Fertigkeiten. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
   '- Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.',
   '- Geschick erhöht Ausdauer und Trefferchance. Es verkürzt die Grundpause der Waffe um bis zu 20 %.',
@@ -158,7 +159,7 @@ table(
 )
 table(
   'Übungen pro Rang',
-  ['Rang', 'Fertigkeit ab 0', 'Bis zum nächsten Rang', 'Grundwert ab 25', 'Bis zum nächsten Grundwert'],
+  ['Rang', 'Fertigkeitspunkte ab 0', 'Punkte bis zum nächsten Rang', 'Grundwert ab 25', 'Bis zum nächsten Grundwert'],
   [0, 1, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99, 100].map((level) => [
     level,
     number(sumUntil(exercises, 0, level)),
@@ -190,7 +191,7 @@ out.push(
   '',
   'Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. In allen sieben Orten patrouillieren zwei Stadtwachen, in Goldhain zusätzlich die Schlosswache. Sie erkennen Geächtete im selben Ort auf zwölf Meter, sprinten auf sie zu und können sie verhaften. Das gilt auch für KI-Figuren. Bevor die Wache dich entdeckt, kannst du dich zu Fuß verbergen und mit mehr als zwei Metern Abstand vorbeischleichen. Nach einer Festnahme kannst du drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).',
   '',
-  '**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
+  '**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod bleiben alle Ränge erhalten. Du kannst dein Gepäck zehn Minuten frei zugänglich am Todesort lassen oder es behalten. Bei Bergung erhältst du 20 aktive Minuten lang 25 % weniger Fertigkeitspunkte. Während des Aufwärmens greift allein der stärkere Abzug. Die Bergung kostet 2 % des mitgeführten Goldes über 250, abgerundet bis höchstens 150 Gold. Eine weitere Bergung während der Erholung setzt nur die Zeit zurück. In den ersten fünf aktiven Spielstunden ist die Bergung kostenlos und ohne Abzug.',
   '',
   'Unter **O → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
   '',
@@ -208,7 +209,7 @@ out.push(
   '',
   `Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet ${strokeCost.wood}, Bergbau ${strokeCost.ore} Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **E**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.`,
   '',
-  'Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.',
+  'Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt mindestens vier Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.',
   '',
   'Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.',
   '',
@@ -218,12 +219,13 @@ out.push(
 for (const [group, entries] of Object.entries(groups))
   table(
     group,
-    ['Fertigkeit', 'Training', 'Grundwert', 'Übung und Wirkung', 'Schaltfläche unter K'],
+    ['Fertigkeit', 'Training', 'Grundwert', 'Punkte je Einsatz', 'Übung und Wirkung', 'Schaltfläche unter K'],
     Object.entries(entries).map(([id, [name, stat, desc, action]]) => [
       name,
       skillMode(id),
       attributes[stat] + (agilitySkills.includes(id) ? ' + Tempo' : ''),
-      desc,
+      practiceRate(id),
+      (desc + ' ' + practiceTip(id)).trim(),
       action ||
         (id === 'inscription'
           ? 'Rune schreiben'
@@ -864,7 +866,7 @@ table(
   ]),
 )
 out.push(
-  'Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt zwei Übungen, auch bei einem Fehlschlag. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
+  'Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt 20 Punkte, auch bei einem Fehlschlag. Am selben Tier gibt es innerhalb einer Minute nur 2 Punkte. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
   '',
 )
 table(

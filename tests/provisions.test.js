@@ -67,7 +67,7 @@ test('A queued batch costs time, trains once and recalculates yield after a rank
   tick()
   assert.equal(p.bag.emberSalt, 11)
   assert.equal(p.bag.nettle, 8)
-  assert.equal(p.practice.alchemy, 1)
+  assert.equal(p.practice.alchemy, 3) // One point carried from the first batch.
   assert.equal(s.supplyJob, undefined)
 })
 
@@ -79,11 +79,11 @@ test('A series does not double spend, accelerate on repeated starts or train for
   act({op:'craft',item:'emberSalt'})
   tick(350)
   assert.equal(p.bag.emberSalt,5)
-  assert.equal(p.practice.alchemy,1)
+  assert.equal(p.practice.alchemy,2)
   delete p.bag.nettle
   tick()
   assert.ok(!s.supplyJob)
-  assert.equal(p.practice.alchemy,1)
+  assert.equal(p.practice.alchemy,2)
   assert.equal(p.bag.resin,14)
 })
 
@@ -102,7 +102,7 @@ test('Cancel, combat, movement, death and logout preserve only finished batches'
     }
     tick(5000)
     assert.equal(p.bag.emberSalt,5,action)
-    assert.equal(p.practice.alchemy,1,action)
+    assert.equal(p.practice.alchemy,2,action)
     assert.ok(!s.supplyJob,action)
   }
 })

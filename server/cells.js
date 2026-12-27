@@ -64,7 +64,7 @@ export function cellAction(g, p, o, pay) {
     if (!pay(p, { lockpick: 1 })) return g.note(p, 'Fertige einen Dietrich unter Handwerk an.', 'bad')
     entry.doors.add(c.id)
     g.instances.markSpent(p, o, untilReset)
-    train(p, 'locks')
+    train(p, { key:'locks', points:36 })
     g.event(p, 'craft', p, undefined, { activity: 'locks' })
     // The rescued prisoner remains available to other party members.
     if (c.person && p.rescues?.[d.x] === 'done') return ambush(g, p, c, entry.doors)

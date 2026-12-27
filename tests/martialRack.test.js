@@ -272,3 +272,77 @@ test('Direct keys cover every spell and art per character and school, without hi
     else globalThis.localStorage = old
   }
 })
+
+test('Direkttasten · eine bewusste Übernahme verdrängt nur das angezeigte Ziel der aktuellen Schule', async () => {
+  const { abilityKey, bindAbility, keyChoices, defaultAction, pressedAbility, reserveSpeechKey } =
+    await import('../client/abilityKeys.js')
+  const { primaryButton } = await import('../client/strikepad.js')
+  const p = { ...player(), id: 'key-override', book: ['fire', 'heal', 'ice', 'burst'], weapon: 'magic' }
+  const original = globalThis.localStorage
+  const saved = new Map()
+  globalThis.localStorage = { getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v) }
+  const owner = key => keyChoices(p,'heal').taken.find(row => row.key === key)?.owner
+  try {
+    assert.equal(owner('H'),'home')
+    assert.equal(owner('F'),'ice')
+    assert.equal(owner('E'),'interact')
+    assert.equal(owner('T'),'steal')
+    assert.equal(owner('V'),'ride')
+    assert.equal(owner('L'),'torch')
+    for (const key of ['W','A','S','D','⇧W',' ','Enter','Escape','0','1','9','F4','Alt+H']) {
+      assert.ok(!bindAbility(p,'heal',key,defaultAction(key)))
+      assert.ok(!keyChoices(p,'heal').free.includes(key))
+    }
+    assert.ok(!bindAbility(p,'heal','H'))
+    assert.ok(!bindAbility(p,'heal','H','ice'))
+    assert.ok(!bindAbility(p,'lifeflow','H','home'))
+    assert.ok(bindAbility(p,'heal','H','home'))
+    assert.equal(pressedAbility(p,{key:'h'}),'heal')
+    assert.equal(pressedAbility({...p,weapon:'archery'},{key:'h'}),undefined)
+    assert.equal(pressedAbility({...p,book:['fire']},{key:'h'}),undefined)
+    assert.equal(pressedAbility({...p,id:'other'},{key:'h'}),undefined)
+    assert.ok(bindAbility(p,'fire','⇧H'))
+    assert.equal(pressedAbility(p,{key:'H',shiftKey:true}),'fire')
+    assert.equal(pressedAbility(p,{key:'h'}),'heal')
+    assert.ok(bindAbility(p,'heal','F','ice'))
+    assert.equal(pressedAbility(p,{key:'h'}),undefined)
+    assert.equal(owner('H'),'home')
+    assert.equal(abilityKey(p,'ice'),'')
+    assert.equal(pressedAbility(p,{key:'f'}),'heal')
+    assert.ok(!bindAbility(p,'fire','F','ice'))
+    const reload = await import('../client/abilityKeys.js?takeover')
+    assert.equal(reload.abilityKey(p,'ice'),'')
+    assert.equal(reload.pressedAbility(p,{key:'f'}),'heal')
+    assert.ok(bindAbility(p,'ice','F','heal'))
+    assert.equal(abilityKey(p,'heal'),'')
+    assert.equal(pressedAbility(p,{key:'f'}),'ice')
+    reserveSpeechKey(true)
+    assert.ok(!bindAbility(p,'heal','X','burst'))
+    assert.ok(!bindAbility(p,'heal','⇧X'))
+    assert.equal(owner('X'),undefined)
+    reserveSpeechKey(false)
+    assert.equal(pressedAbility(p,{key:'x'}),'burst')
+
+    const b = { dataset:{}, setAttribute() {} }
+    const paint = () => primaryButton({firstElementChild:b},{me:p},'chat','Reden',k => k)
+    paint()
+    assert.equal(b.innerHTML,'chat<kbd>E</kbd>')
+    assert.ok(bindAbility(p,'heal','E','interact'))
+    paint()
+    assert.equal(b.innerHTML,'chat')
+    assert.ok(bindAbility(p,'heal',''))
+    paint()
+    assert.equal(b.innerHTML,'chat<kbd>E</kbd>')
+    assert.equal(owner('E'),'interact')
+
+    globalThis.localStorage.setItem = () => { throw new Error('Storage full') }
+    assert.ok(!bindAbility(p,'fire','F','ice'))
+    assert.equal(abilityKey(p,'fire'),'⇧H')
+    assert.equal(abilityKey(p,'ice'),'F')
+    assert.equal(pressedAbility(p,{key:'f'}),'ice')
+  } finally {
+    reserveSpeechKey(false)
+    if (original === undefined) delete globalThis.localStorage
+    else globalThis.localStorage = original
+  }
+})

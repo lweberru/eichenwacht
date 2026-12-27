@@ -198,7 +198,12 @@ export class Fields {
       def = zonesOfMagic[o.key]
     // Missed ticks are skipped after a stall. Never stack retroactive damage.
     f.next = o.start + (Math.floor((g.now - o.start) / 1000) + 1) * 1000
-    g.elements.plan(o.key, o)?.(p)
+    const effect = g.elements.plan(o.key, o)
+    if (effect) {
+      effect(p)
+      if (!f.trained) train(p, 'magic', 'evaluate')
+      f.trained = true
+    }
     const hits = []
     for (const m of this.targets(f)) {
       if (!f.trained) {

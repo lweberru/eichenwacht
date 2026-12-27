@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { pointsFor } from '../client/progression.js'
 import { Game } from '../server/game.js'
 import { arts, starterSupplies } from '../client/martial.js'
 import { arrowTravel, castBufferMs } from '../client/combat.js'
@@ -125,8 +126,8 @@ for (const [id, a] of Object.entries(arts)) {
     if (a.factor || ['F18', 'F21', 'F24'].includes(id)) assert.ok(m.hp < m.max)
     assert.equal(p.bag.gold, gold)
     assert.equal(g.db.loot.length, 0)
-    const training = Object.values(p.practice || {})
-    assert.ok(training.length && training.every(n => n === 1), id + ' ' + JSON.stringify(p.practice))
+    const training = Object.entries(p.practice || {})
+    assert.ok(training.length && training.every(([key,n]) => n === pointsFor(key,p.skills[key] || 0)), id + ' ' + JSON.stringify(p.practice))
     const before = state(p)
     const next = reconnect()
     assert.ok(!next.art && !next.pendingCast)
@@ -255,7 +256,7 @@ test('T01 · Ein Sieg vergibt auch bei Doppel-Eingabe, Serie oder Flächenschade
     tick(2000)
     assert.equal(rewards, 1, id)
     assert.ok(p.bag.gold > gold, id)
-    assert.ok((p.practice?.tactics || 0) <= 1, id)
+    assert.ok((p.practice?.tactics || 0) <= 1.15, id)
   }
 })
 

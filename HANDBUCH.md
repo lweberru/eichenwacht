@@ -10,7 +10,7 @@ Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsb
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 47 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 47 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die nötigen Punkte und die ungefähre Zahl der Einsätze bis zum nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Nach 40 aktiven Stunden ohne Einsatz gelten Fertigkeiten auf Rang 25–99 als eingerostet. Ab dem ersten Einsatz bringen die ersten fünf Übungen höchstens fünf aktive Minuten lang halbe Punkte. Unter K stehen Zeit und Restübungen. Die Sondergutschrift eines Weltbosses zählt voll und beendet das Aufwärmen für die belohnten Fertigkeiten. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.
 - Geschick erhöht Ausdauer und Trefferchance. Es verkürzt die Grundpause der Waffe um bis zu 20 %.
@@ -47,7 +47,7 @@ Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grun
 
 ## Übungen pro Rang
 
-| Rang | Fertigkeit ab 0 | Bis zum nächsten Rang | Grundwert ab 25 | Bis zum nächsten Grundwert |
+| Rang | Fertigkeitspunkte ab 0 | Punkte bis zum nächsten Rang | Grundwert ab 25 | Bis zum nächsten Grundwert |
 | --- | --- | --- | --- | --- |
 | 0 | 0 | 21 | – | – |
 | 1 | 21 | 22 | – | – |
@@ -86,7 +86,7 @@ Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternat
 
 Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. In allen sieben Orten patrouillieren zwei Stadtwachen, in Goldhain zusätzlich die Schlosswache. Sie erkennen Geächtete im selben Ort auf zwölf Meter, sprinten auf sie zu und können sie verhaften. Das gilt auch für KI-Figuren. Bevor die Wache dich entdeckt, kannst du dich zu Fuß verbergen und mit mehr als zwei Metern Abstand vorbeischleichen. Nach einer Festnahme kannst du drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).
 
-**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
+**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod bleiben alle Ränge erhalten. Du kannst dein Gepäck zehn Minuten frei zugänglich am Todesort lassen oder es behalten. Bei Bergung erhältst du 20 aktive Minuten lang 25 % weniger Fertigkeitspunkte. Während des Aufwärmens greift allein der stärkere Abzug. Die Bergung kostet 2 % des mitgeführten Goldes über 250, abgerundet bis höchstens 150 Gold. Eine weitere Bergung während der Erholung setzt nur die Zeit zurück. In den ersten fünf aktiven Spielstunden ist die Bergung kostenlos und ohne Abzug.
 
 Unter **O → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
 
@@ -104,7 +104,7 @@ Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und b
 
 Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet 6, Bergbau 7 Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **E**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
-Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
+Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt mindestens vier Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
 
 Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.
 
@@ -112,75 +112,75 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 ## Waffen & Abwehr
 
-| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- | --- |
-| Axtkampf | Begleitend | Stärke | Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
-| Armbrustschießen | Begleitend | Geschick | Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen. | Begleitend |
-| Schwertkampf | Begleitend | Stärke | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
-| Bogenschießen | Begleitend | Geschick | Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen. | Begleitend |
-| Fechten | Begleitend | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Begleitend |
-| Keulenkampf | Begleitend | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
-| Ringen | Begleitend | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
-| Taktik | Aktiv | Intelligenz | Waffentreffer und Verspotten. Schadensbonus alle zehn Ränge. Verspotten bindet im Nahkampf bis zu 6 Gegner auf 8 m für 6 s, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit. | Verspotten |
-| Anatomie | Begleitend | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Begleitend |
-| Parieren | Begleitend | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Begleitend |
-| Rüstungskunde | Begleitend | Stärke | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Begleitend |
-| Konzentration | Begleitend | Geschick + Tempo | Beim Sprinten Ausdauer verbrauchen. Alle 24 m eine Übung. Schnellere Erholung und Training für Tempo. | Begleitend |
+| Fertigkeit | Training | Grundwert | Punkte je Einsatz | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- | --- |
+| Axtkampf | Begleitend | Stärke | 1 → 1,35 ab 50 | Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
+| Armbrustschießen | Begleitend | Geschick | 1 → 1,15 ab 50 | Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen. | Begleitend |
+| Schwertkampf | Begleitend | Stärke | 1 → 1,4 ab 50 | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
+| Bogenschießen | Begleitend | Geschick | 1 → 1,15 ab 50 | Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen. | Begleitend |
+| Fechten | Begleitend | Geschick + Tempo | 1 → 1,35 ab 50 | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Begleitend |
+| Keulenkampf | Begleitend | Stärke | 1 → 1,35 ab 50 | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
+| Ringen | Begleitend | Stärke | 1 → 1,2 ab 50 | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
+| Taktik | Aktiv | Intelligenz | 1,15 | Waffentreffer und Verspotten. Schadensbonus alle zehn Ränge. Verspotten bindet im Nahkampf bis zu 6 Gegner auf 8 m für 6 s, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit. Verspotten mit Gegnerkontakt gibt 4. | Verspotten |
+| Anatomie | Begleitend | Intelligenz | 1,3 | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Begleitend |
+| Parieren | Begleitend | Geschick | 1 | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Begleitend |
+| Rüstungskunde | Begleitend | Stärke | 1 | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Begleitend |
+| Konzentration | Begleitend | Geschick + Tempo | 3 | Beim Sprinten Ausdauer verbrauchen. Alle 24 m eine Übung. Schnellere Erholung und Training für Tempo. | Begleitend |
 
 ## Magie & Heilung
 
-| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- | --- |
-| Magie | Begleitend | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Begleitend |
-| Heilkunde | Begleitend | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Begleitend |
-| Magieresistenz | Begleitend | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Begleitend |
-| Magiekunde | Begleitend | Intelligenz | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Begleitend |
-| Meditation | Aktiv | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
-| Geistkunde | Begleitend | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Begleitend |
-| Inschriftenkunde | Aktiv | Intelligenz | Unter C ab Rang 0 Pergament (1 Holz, 1 Sternkraut) und Eschenstäbe fertigen. Ab Rang 25 Reiserunen (3 Mondsplitter, 2 Sternkraut, 2 Glutharz) für entdeckte Städte (25 Min. Pause). Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
+| Fertigkeit | Training | Grundwert | Punkte je Einsatz | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- | --- |
+| Magie | Begleitend | Intelligenz | 1 → 1,2 ab 50 | Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. Wirksame Gruppenheilung für andere gibt 2. | Begleitend |
+| Heilkunde | Begleitend | Intelligenz | 6 | Wunden heilen oder verbinden. Mehr Heilung. Einmal je wirksamer Heilung, auch bei Lebensstrom. | Begleitend |
+| Magieresistenz | Begleitend | Stärke | 8 | Magische Treffer erleiden. −1 Schaden je 10 Ränge. Kämpfe gegen Zauberwirker. Je Angreifer höchstens einmal pro Sekunde. | Begleitend |
+| Magiekunde | Begleitend | Intelligenz | 1,5 | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. Einmal pro Trefferzauber oder wirksamer Fläche. | Begleitend |
+| Meditation | Aktiv | Intelligenz | 6 | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. Ab 10 Mana alle 10 s, sonst 1. | Meditieren |
+| Geistkunde | Begleitend | Intelligenz | 12 | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. Schutz oder Segen muss etwas bewirken. | Begleitend |
+| Inschriftenkunde | Aktiv | Intelligenz | 7 | Unter C ab Rang 0 Pergament (1 Holz, 1 Sternkraut) und Eschenstäbe fertigen. Ab Rang 25 Reiserunen (3 Mondsplitter, 2 Sternkraut, 2 Glutharz) für entdeckte Städte (25 Min. Pause). Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
 
 ## Wildnis & Tiere
 
-| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- | --- |
-| Feuermachen | Aktiv | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
-| Reiten | Begleitend | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Begleitend |
-| Klettern | Begleitend | Stärke | Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg. | Begleitend |
-| Schwimmen | Begleitend | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Begleitend |
-| Holzfällen | Aktiv | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
-| Bergbau | Aktiv | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
-| Angeln | Aktiv | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
-| Kräuterkunde | Aktiv | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Am Ziel oder im Handwerk |
-| Tierzähmung | Aktiv | Geschick | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du doppelte Übung, auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Am Ziel oder im Handwerk |
-| Tierkunde | Begleitend | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
-| Tierpflege | Aktiv | Intelligenz | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. | Tier füttern |
-| Fährtenlesen | Aktiv | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
-| Kartografie | Aktiv | Intelligenz | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Truhen bis 50–150 m. Aufgedeckte Orte verblassen erst nach 14–56 Tagen. | Vermessen |
+| Fertigkeit | Training | Grundwert | Punkte je Einsatz | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- | --- |
+| Feuermachen | Aktiv | Geschick | 120 | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. Auch bei Fehlschlag. Alle 3 min, sonst 1. | Zum Lager |
+| Reiten | Begleitend | Tempo | 6 | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Begleitend |
+| Klettern | Begleitend | Stärke | 5 | Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg. Gleicher Absatz innerhalb einer Minute gibt 1. | Begleitend |
+| Schwimmen | Begleitend | Geschick + Tempo | 3 | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Begleitend |
+| Holzfällen | Aktiv | Stärke | 6 | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
+| Bergbau | Aktiv | Stärke | 6 | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
+| Angeln | Aktiv | Geschick | 3 | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
+| Kräuterkunde | Aktiv | Intelligenz | 5 | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Am Ziel oder im Handwerk |
+| Tierzähmung | Aktiv | Geschick | 20 | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. Dasselbe Tier innerhalb einer Minute gibt 2. | Am Ziel oder im Handwerk |
+| Tierkunde | Begleitend | Intelligenz | 2 | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
+| Tierpflege | Aktiv | Intelligenz | 3 | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. Füttern gibt 12. | Tier füttern |
+| Fährtenlesen | Aktiv | Intelligenz + Tempo | 15 | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. Wechsle die Spur oder bewege dich 30 m, sonst 1. | Spuren suchen |
+| Kartografie | Aktiv | Intelligenz | 12 | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Truhen bis 50–150 m. Aufgedeckte Orte verblassen erst nach 14–56 Tagen. Neues 40-m-Feld oder nach 32 anderen Feldern. | Vermessen |
 
 ## Handwerk & Handel
 
-| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- | --- |
-| Schreinerei | Aktiv | Stärke | Bausätze, Flöten und Lauten herstellen. Ab Rang 10 mehr Bausätze. Häuser ab hohem Rang. | Am Ziel oder im Handwerk |
-| Schmiedekunst | Aktiv | Stärke | Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60. | Am Ziel oder im Handwerk |
-| Alchemie | Aktiv | Intelligenz | Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke. | Am Ziel oder im Handwerk |
-| Kochen | Aktiv | Intelligenz | Am Lagerfeuer oder Hausofen Brot backen. Höhere Ausbeute und bessere Heilung beim Essen. | Brot backen |
-| Schneiderei | Aktiv | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. Fertige Umhänge, Beinlinge und Schuhe. | Am Ziel oder im Handwerk |
-| Bogenbau | Aktiv | Geschick | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Am Ziel oder im Handwerk |
-| Feinmechanik | Aktiv | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. Stelle Ringe und Ketten her. | Am Ziel oder im Handwerk |
-| Handel | Aktiv | Intelligenz | Waren an Händler und Marktstände verkaufen. Steigert den Ankaufspreis von 25 % auf bis zu 40 % des Kaufpreises. | Am Ziel oder im Handwerk |
+| Fertigkeit | Training | Grundwert | Punkte je Einsatz | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- | --- |
+| Schreinerei | Aktiv | Stärke | 7 | Bausätze, Flöten und Lauten herstellen. Ab Rang 10 mehr Bausätze. Häuser ab hohem Rang. | Am Ziel oder im Handwerk |
+| Schmiedekunst | Aktiv | Stärke | 8 | Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60. | Am Ziel oder im Handwerk |
+| Alchemie | Aktiv | Intelligenz | 2 | Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke. | Am Ziel oder im Handwerk |
+| Kochen | Aktiv | Intelligenz | 5 | Am Lagerfeuer oder Hausofen Brot backen. Höhere Ausbeute und bessere Heilung beim Essen. | Brot backen |
+| Schneiderei | Aktiv | Geschick | 6 | Verbände nähen. Ab Rang 10 zusätzliche Verbände. Fertige Umhänge, Beinlinge und Schuhe. | Am Ziel oder im Handwerk |
+| Bogenbau | Aktiv | Geschick | 3 | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Am Ziel oder im Handwerk |
+| Feinmechanik | Aktiv | Geschick | 6 | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. Stelle Ringe und Ketten her. | Am Ziel oder im Handwerk |
+| Handel | Aktiv | Intelligenz | 4 | Waren an Händler und Marktstände verkaufen. Steigert den Ankaufspreis von 25 % auf bis zu 40 % des Kaufpreises. Eigene Ware, bis 5 Stück je Verkauf. Fremdware gibt 1. | Am Ziel oder im Handwerk |
 
 ## List & Musik
 
-| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- | --- |
-| Diebeskunst | Aktiv | Geschick | Mit Taschenspielertricks überall außerhalb des Kampfs üben (ohne Beute, Karma- oder Kopfgeldverlust). In der Wildnis bei fremden Spielern bis 2,3 m stehlen: 3–8 Gold oder 1–2 Holz bzw. Erz (+10 Kopfgeld). | Taschenspielertrick |
-| Schlösser öffnen | Aktiv | Geschick | Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute. | Am Ziel oder im Handwerk |
-| Verbergen | Aktiv | Geschick | Verbirg dich 10 bis 35 Sekunden vor Monstern. Mit negativem Karma kannst du vor der Entdeckung im Ort zu Fuß schleichen. Halte mehr als 2 m Abstand zur Wache. | Verstecken |
-| Schleichen | Begleitend | Geschick + Tempo | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
-| Musizieren | Aktiv | Geschick | Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf. | Musik spielen |
-| Besänftigen | Aktiv | Intelligenz | Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger. | Besänftigen |
-| Dissonanz | Aktiv | Intelligenz | Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute. | Missklang |
+| Fertigkeit | Training | Grundwert | Punkte je Einsatz | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- | --- |
+| Diebeskunst | Aktiv | Geschick | 2 | Mit Taschenspielertricks überall außerhalb des Kampfs üben (ohne Beute, Karma- oder Kopfgeldverlust). In der Wildnis bei fremden Spielern bis 2,3 m stehlen: 3–8 Gold oder 1–2 Holz bzw. Erz (+10 Kopfgeld). Trick alle 4 s. Diebstahl gibt 6 je Opfer alle 10 min. | Taschenspielertrick |
+| Schlösser öffnen | Aktiv | Geschick | 6 | Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute. Übung am Markt. Truhen und Zellentore geben 36. | Am Ziel oder im Handwerk |
+| Verbergen | Aktiv | Geschick | 8 | Verbirg dich 10 bis 35 Sekunden vor Monstern. Mit negativem Karma kannst du vor der Entdeckung im Ort zu Fuß schleichen. Halte mehr als 2 m Abstand zur Wache. 8 s verborgen oder 4 m geschlichen, sonst 1. | Verstecken |
+| Schleichen | Begleitend | Geschick + Tempo | 2 | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
+| Musizieren | Aktiv | Geschick | 3 | Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf. Mit Ausdauergewinn alle 6 s, sonst 1. | Musik spielen |
+| Besänftigen | Aktiv | Intelligenz | 10 | Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger. Mindestens ein neues Ziel, sonst 1. | Besänftigen |
+| Dissonanz | Aktiv | Intelligenz | 10 | Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute. Erst nach Ende der Schwächung, sonst 1. | Missklang |
 
 Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.
 
@@ -1325,7 +1325,7 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 126 | 17 | Physisch im Nahkampf | – | – |
 | Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 212 | 19 | Magisch im Nahkampf | – | – |
 
-Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt zwei Übungen, auch bei einem Fehlschlag. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
+Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt 20 Punkte, auch bei einem Fehlschlag. Am selben Tier gibt es innerhalb einer Minute nur 2 Punkte. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
 
 ## Adminbefehle
 

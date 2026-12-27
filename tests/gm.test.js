@@ -112,14 +112,15 @@ test('Character editor validates all changes before mutation and never accepts a
 test('Edits use actual game rules for progress, equipment, belongings, appearance and animals', () => {
   const { p, apply, send } = setup()
   p.practice = { magic: 7, wood: 3 }
-  p.idle = { magic: 479 }
+  p.activeMs = 42 * 3600000
+  p.skillUses = { magic: 10 }
   p.training.int = 33
   apply('/skill Magie 85')
   apply('/wert Intelligenz 99')
   apply('/heilen')
   assert.equal(skillValue(p, 'magic'), 85)
   assert.equal(p.practice.wood, 3)
-  assert.ok(!p.idle.magic)
+  assert.equal(p.skillUses.magic, p.activeMs)
   assert.equal(p.training.int, 0)
   assert.equal(p.mp, 247)
   apply('/wert Intelligenz 25')
@@ -181,7 +182,8 @@ test('High-level test is temporary and does not inflate skills in rankings or re
   gameMaster(g, { admin: true }, ss, { op: 'chat', text: '/test 100' }, () => {})
   fall(g, p)
   assert.deepEqual(p.skills, before.skills)
-  assert.equal(p.death.losses[0].key, 'magic')
+  assert.equal(p.death.losses, undefined)
+  assert.equal(p.practice.magic, 4)
 })
 test('Teleport resolves named sites, moving NPCs and players, clears motion and respects private rooms', () => {
   const { g, p, q, s, send, apply } = setup()

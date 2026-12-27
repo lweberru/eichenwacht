@@ -1,3 +1,4 @@
+import { spentStock } from './practice.js'
 import { transferDetails, updateLoadout } from './gearTransfer.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
@@ -253,6 +254,7 @@ export class Trading {
       }
       for (const [k, n] of Object.entries(offer.items)) {
         from.bag[k] -= n
+        spentStock(from,k,n)
         if (from.bag[k] <= 0) delete from.bag[k]
         to.bag[k] = (to.bag[k] || 0) + n
         transferDetails(from, to, k, n)
