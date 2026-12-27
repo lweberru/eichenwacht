@@ -629,7 +629,7 @@ table(
   ),
 )
 out.push(
-  'Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die beiden kürzeren Auftragsreihen sind freiwillig.',
+  'Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die vier kürzeren Auftragsreihen sind freiwillig.',
   '',
   'Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegner im goldenen Kreis. Teammitglieder können dir bis 18 m Entfernung helfen. Bestätige den Abschluss im Jagdgebiet oder auf der jeweiligen Dungeon-Ebene. Läden musst du betreten.',
   '',
@@ -743,7 +743,13 @@ table(
   ]),
 )
 out.push(
-  'Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.',
+  'Eine Lieferung kann auch eine Jagd oder einen Ortsbesuch umfassen. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold mit Verband. Ein Besuch gibt stattdessen 20 Gold über Warenwert, einen Wegzuschlag ab 40 m und eine Reiserune. Eine Jagd gibt 12 Gold über Warenwert plus 16 je Ziel und zwei Verbände.',
+  '',
+  '### Ortsruf und regionale Aufträge',
+  '',
+  'Unter **J → Ortsruf** kannst du zusätzlich im Freien einen regionalen Auftrag annehmen und dort im selben Ort wieder abgeben. Sammeln, Herstellung, Jagd und ab 100 Ruf Erkundung. Bei mehrteiligen Reisen wechselt die Markierung nach jedem besuchten Ziel. Bis zu fünf Einzelaufträge einschließlich eines regionalen Auftrags dürfen gleichzeitig laufen. Für dieselbe Aufgabe gelten 30 Minuten Pause nach Abschluss. Es gibt keine Tagesgrenze für die Zahl der Aufträge.',
+  '',
+  'Je Ort gelten fünf Rufstufen bei 0, 100, 300, 750 und 1500. Ab 300 erhältst du fünf Prozent Einkaufsrabatt beim örtlichen Händler, abgerundet auf ganze Goldstücke. Die Auftragsstufen erfordern 0, 25, 50, 75 oder 90 in der zugehörigen Fertigkeit. Meisterhaft erfordert zusätzlich 750 Ruf, Heroisch 1500. Nach den ersten drei heroischen Abschlüssen am UTC-Tag gilt bis zum Tageswechsel die Meisterbelohnung. Häufige leichte Wiederholungen geben weniger Karma. [Zahlen und Chancen](docs/NEBENQUESTS.md).',
   '',
 )
 out.push(

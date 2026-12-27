@@ -1,3 +1,5 @@
+import { patrons } from '../client/quests.js'
+import { addFame } from './regionalOrders.js'
 import { perform } from './performance.js'
 import { questReward } from './rewards.js'
 import { contribute } from './guildOrders.js'
@@ -44,6 +46,7 @@ export function advance(game, s, m, pay) {
     if (progress.bonus) reward.ruby = 1
     const following = begin(p, series, progress.step + 1, next?.paths ? m.route : progress.route)
     questReward(game, p, reward, following ? 'journey' : 'series', ch.title)
+    addFame(p, patrons.find(o=>o.id===ch.npc)?.city, following ? 30 : 80)
     changeKarma(game, p, following ? 5 : 10, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
     game.event(p, 'craft', p, undefined, { activity: 'handover' })
     game.note(

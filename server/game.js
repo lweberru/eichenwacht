@@ -1,3 +1,5 @@
+import { recoverFame } from './regionalOrders.js'
+import { shopPrice } from '../client/reputation.js'
 import { forecast } from '../client/climate.js'
 import { aiming, autoProfile, autoRecovering, autoTarget, rememberEnemy } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
@@ -523,6 +525,7 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
+    recoverFame(p)
     // Time keeps running while asleep. Do not replay missed healing on login.
     if (p.lifeflow && !prior) {
       const { until } = p.lifeflow
@@ -1592,7 +1595,7 @@ export class Game {
         const have = shopId ? this.shops.available(shopId, shopKind, k, now) : Infinity
         if (have <= 0) return err('Aktuell ausverkauft – neue Lieferung folgt.')
         if (have < qty) return err('Nur noch ' + have + ' Stück auf Lager.')
-        const totalCost = price[k] * qty
+        const totalCost = shopPrice(p, venue || market, price[k] * qty)
         if (!pay(p, { gold: totalCost })) return err('Zu wenig Gold.')
         if (shopId) this.shops.take(shopId, shopKind, k, qty, now)
         add(p, k, qty)

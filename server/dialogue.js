@@ -30,6 +30,7 @@ function prompt(game, n, p, turns, text, lang) {
   const event = game.events.data.active
   const order = n.venue && councilOrder(p, n)
   const state = {
+    Ortsruf: !guided && n.city ? { Ort:n.city, Punkte:p.localFame?.[n.city]||0, HeldAb:1500 } : undefined,
     Ortsauftrag: !guided && n.venue ? order ? {
       Titel: order.task.title, Bitte: order.task.text, Ziel: order.detail, Lieferung: order.delivery,
       Gold: order.task.gold, Status: order.ready ? 'abgabebereit' : order.active ? 'angenommen' : 'angeboten',

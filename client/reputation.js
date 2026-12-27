@@ -1,0 +1,106 @@
+import { settlements, ports } from './provinces.js'
+import { town, recipes, price, dist, landmarks } from './world.js'
+import { supplies } from './quests.js'
+import { weapons } from './skillCatalog.js'
+import { depthAt } from './depths.js'
+
+export const regions = [...settlements, ...ports.slice(1)]
+export const standing = [0, 100, 300, 750, 1500]
+export const thresholds = [0, 25, 50, 75, 90]
+export const reputation = (p, city) => p.localFame?.[city] || 0
+export const homeRegion = (p) => (!p.room && !p.trip && !p.boat && !depthAt(p) ? town(p)?.name : undefined)
+export const discount = (p, city) => (reputation(p, city) >= 300 ? 5 : 0)
+export function shopPrice(p, shop, price) {
+  if (!p.localFame || !shop) return price
+  const city =
+    shop.type === 'stall'
+      ? town(shop)?.name
+      : (shop.harbor !== undefined || shop.kind === 'port' ? ports : settlements)[shop.station]?.name
+  return price - Math.floor((price * discount(p, city)) / 100)
+}
+export const contact = (q) => (q.region ? regions.find((o) => o.name === q.region) : null)
+export const activeLimit = 5
+export const day = (now) => Math.floor(now / 86400000)
+export const heroCount = (p, now) => (p.heroDay === day(now) ? p.heroCount || 0 : 0)
+export const payouts = [
+  // fee, maximum, karma, fame, min/max dust, counts by exclusive rarity (1/10000)
+  [25, 70, 2, 20, 0, 0, [430, 68, 2, 0, 0]],
+  [80, 180, 4, 35, 2, 5, [600, 180, 20, 0, 0]],
+  [200, 450, 6, 55, 5, 15, [900, 520, 80, 0, 0]],
+  [500, 1000, 10, 80, 15, 35, [1000, 1200, 290, 10, 0]],
+  [1200, 2500, 15, 110, 35, 75, [1000, 2200, 750, 50, 0]],
+]
+const trades = [
+  ['wood', 'bread'],
+  ['ore', 'lockpick'],
+  ['fish', 'potion'],
+  ['herb', 'potion'],
+  ['ore', 'lockpick'],
+  ['wood', 'bread'],
+  ['herb', 'potion'],
+  ['fish', 'lockpick'],
+  ['fish', 'bread'],
+  ['wood', 'potion'],
+]
+export function workSkill(item) {
+  return recipes[item]?.skill || item
+}
+export function localChoices(p, city) {
+  const index = regions.findIndex((o) => o.name === city)
+  if (index < 0) return []
+  const [local, craft] = trades[index]
+  const points = reputation(p, city)
+  const skills = p.skills || {}
+  const fight = Math.max(...Object.keys(weapons).map((k) => skills[k] || 0))
+  const result = []
+  for (const [role, item] of [
+    ['gather', local],
+    ['craft', craft],
+    ['hunt', local],
+    ['scout', craft],
+  ]) {
+    if (role === 'scout' && points < 100) continue
+    const skill = role === 'hunt' ? fight : skills[workSkill(item)] || 0
+    for (const [tier, required] of thresholds.entries()) {
+      const key = [index, role, tier].join('/')
+      const need = tier >= 3 ? standing[tier] : role === 'scout' ? 100 : 0
+      const count = supplies[item][0] * [1, 2, 3, 4, 5][tier]
+      result.push({
+        key,
+        role,
+        tier,
+        item,
+        skill,
+        required,
+        need,
+        count,
+        eligible: points >= need && skill >= required,
+        until: p.orderWait?.[key] || 0,
+      })
+    }
+  }
+  return result
+}
+
+// Find a new leg only on acceptance or after reaching the previous stop.
+// Only fixed, outdoor locations can be assigned.
+export function itinerary(city, steps, seed) {
+  const origin = regions.find((o) => o.name === city)
+  const candidates = landmarks
+    .filter((o) => !depthAt(o) && dist(origin, o) > 12)
+    .sort((a, b) => dist(origin, a) - dist(origin, b))
+    .slice(0, Math.max(4, steps + 2))
+  const route = []
+  for (let i = 0; i < steps && candidates.length; i++) {
+    const { title, x, z } = candidates.splice((seed + i) % candidates.length, 1)[0]
+    route.push({ title, x, z })
+  }
+  return route
+}
+export function commissionValue(q, tier = q.tier) {
+  const [min, max] = payouts[tier]
+  const miles = q.metres || 0
+  const risk = q.hunt ? 0.32 + 0.055 * (q.danger || 1) : 0
+  const share = Math.min(1, risk + miles / (350 + tier * 340))
+  return q.count * price[q.item] + Math.round(min + (max - min) * share)
+}

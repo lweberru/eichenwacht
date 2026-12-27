@@ -1,3 +1,4 @@
+import { contact } from './reputation.js'
 import { dist, objects, recipes, names } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, readyForReward } from './quests.js'
@@ -67,7 +68,7 @@ export function questPins(s) {
     add(source(item, s), key, names[item] || 'Wasser')
   }
   for (const q of p.quests || []) {
-    const n = getNpc(q.npc)
+    const n = contact(q) || getNpc(q.npc)
     if (readyForReward(q, p.bag)) {
       add(n, 'return', n.name)
       continue

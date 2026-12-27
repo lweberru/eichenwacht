@@ -1,3 +1,5 @@
+import { shopPrice } from './reputation.js'
+import { reputationPanel } from './regionalJournal.js'
 import { localWeather } from './climate.js'
 import { camera as mapCamera, mapGestures, preferences as mapPreferences, span as mapSpan } from './mapCamera.js'
 import { streams, reliefLayer, landscape3D } from './mapTerrain.js'
@@ -1407,7 +1409,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   story,
                   p.crown,
                   p.journeys,
-                  p.ordersDone,
+                  p.ordersDone, p.localFame, Math.floor(state.now/60000),
                   p.bag,
                   Math.round(p.x),
                   Math.round(p.z),
@@ -1547,6 +1549,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (!state.guided && !dialog)
         html =
           (trail ? '' : startJournal(p, null)) +
+          reputationPanel(state) +
           crownLink(p, stories ? undefined : reading.line) +
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
       html += journal(state, dialog, art, stories, reading.line, advanced)
@@ -1940,8 +1943,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '>' +
           label +
           '</button>'
-        for (const [k, n] of Object.entries(price))
+        for (const [k, basePrice] of Object.entries(price))
           if (!specialty.includes(k) && k !== 'ruby') {
+            const seller = shop ? null : markets.find(m=>dist(p,m)<6)
+            const n = shopPrice(p,seller,basePrice)
+            const five = shopPrice(p,seller,basePrice*5)
+            const ten = shopPrice(p,seller,basePrice*10)
             const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
             const stockText =
               avail > 0
@@ -1951,8 +1958,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               ? qtyBtn(n + ' G · Kaufen', 'buy', k, 1, !(p.bag.gold >= n && avail >= 1))
               : '<div class="options" style="gap:4px">' +
                 qtyBtn('×1 (' + n + ' G)', 'buy', k, 1, !(p.bag.gold >= n && avail >= 1)) +
-                qtyBtn('×5 (' + n * 5 + ' G)', 'buy', k, 5, !(p.bag.gold >= n * 5 && avail >= 5)) +
-                qtyBtn('×10 (' + n * 10 + ' G)', 'buy', k, 10, !(p.bag.gold >= n * 10 && avail >= 10)) +
+                qtyBtn('×5 (' + five + ' G)', 'buy', k, 5, !(p.bag.gold >= five && avail >= 5)) +
+                qtyBtn('×10 (' + ten + ' G)', 'buy', k, 10, !(p.bag.gold >= ten && avail >= 10)) +
                 '</div>'
             html += row(k, names[k] + stockText, controls)
           }
@@ -2383,7 +2390,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     const draft = inBand() && main.querySelector('.band-chat input')
     const typing = draft && draft===document.activeElement
+    const journalScroll = page === "quests" ? main.scrollTop : 0
+    const openFame = page === 'quests' && new Set([...main.querySelectorAll('details[data-fame][open]')].map(e=>e.dataset.fame))
     main.innerHTML = html
+    if(openFame?.size) for(const entry of main.querySelectorAll('details[data-fame]')) entry.open = openFame.has(entry.dataset.fame)
+    if (journalScroll) main.scrollTop = journalScroll
     const form = inBand() && main.querySelector('.band-chat')
     if (form) {
       const field = form.querySelector('input')

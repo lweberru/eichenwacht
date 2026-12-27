@@ -1,3 +1,4 @@
+import { shopPrice } from './reputation.js'
 import { bandMember } from './band.js'
 import { mayors, localOrders, councilOrder } from './council.js'
 import { talkButton } from './dialogue.js'
@@ -262,13 +263,13 @@ export function visitPanel(state, page, id, button, row, read, selection) {
         .map((k) => {
           const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
           const owned = p.bag[k] || 0
-          const unitBuy = price[k]
+          const unitBuy = shopPrice(p,o,price[k])
           const unitSell = sellPrice(p, k)
           const stackable = ['bread', 'fish', 'arrow', 'torch', 'lockpick', 'bandage', 'potion'].includes(k)
           const buyBtns = stackable
             ? qtyBtn('Kauf ×1 (' + unitBuy + ' G)', 'buy', k, 1, gold < unitBuy || avail < 1) +
-              qtyBtn('×5', 'buy', k, 5, gold < unitBuy * 5 || avail < 5) +
-              qtyBtn('×10', 'buy', k, 10, gold < unitBuy * 10 || avail < 10)
+              qtyBtn('×5 (' + shopPrice(p,o,price[k]*5) + ' G)', 'buy', k, 5, gold < shopPrice(p,o,price[k]*5) || avail < 5) +
+              qtyBtn('×10 (' + shopPrice(p,o,price[k]*10) + ' G)', 'buy', k, 10, gold < shopPrice(p,o,price[k]*10) || avail < 10)
             : qtyBtn('Kauf · ' + unitBuy + ' G', 'buy', k, 1, gold < unitBuy || avail < 1)
           const sellBtns = k === 'arrow' ? qtyBtn('×' + Math.min(50,owned) + ' (+' + Math.floor(unitSell * Math.min(50,owned)) + ' G)', 'sell', k, Math.min(50,owned), owned < 2) :
             owned >= 5

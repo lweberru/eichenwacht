@@ -1,3 +1,4 @@
+import { addFame } from './regionalOrders.js'
 import { councilOrder, mayors } from '../client/council.js'
 import { dist } from '../client/world.js'
 import { changeKarma } from './karma.js'
@@ -23,6 +24,7 @@ export function councilAction(g, s, m, hall, pay) {
     return g.note(p, 'Noch offen · ' + order.detail, 'bad')
   p.council[hall.station] = { index: index + 1 }
   p.bag.gold = (p.bag.gold || 0) + task.gold
+  addFame(p, mayor.city, 40)
   changeKarma(g, p, 3, mayor.city)
   perform(g, p, 'trade')
   g.note(p, task.title + ' abgeschlossen · +' + task.gold + ' Gold', 'gold')

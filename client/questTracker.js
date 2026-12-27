@@ -1,3 +1,5 @@
+import { regionalTitle } from './regionalJournal.js'
+import { contact } from './reputation.js'
 import { dist, names, recipes } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, direction, readyForReward } from './quests.js'
@@ -57,7 +59,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   }
 
   for (const q of p.quests || []) {
-    const npc = getNpc(q.npc)
+    const npc = contact(q) || getNpc(q.npc)
     const npcPos = npc ? at(npc) : null
     const ready = readyForReward(q, p.bag)
     let point = npcPos
@@ -86,7 +88,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     all.push({
       key: 'q:' + q.id,
       kind: 'order',
-      title: q.title || (npc ? 'Auftrag von ' + npc.name : 'Auftrag'),
+      title: q.region ? regionalTitle(q) : q.title || (npc ? 'Auftrag von ' + npc.name : 'Auftrag'),
       ready,
       npcName: npc?.name || '',
       detail,

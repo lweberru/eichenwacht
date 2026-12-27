@@ -1060,7 +1060,7 @@ Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten u
 | 53 · Bis neun | Gib Siva das neunte Blatt und den Ring der Königin. | – | 5 × Reiserune |
 | 54 · Zwei Hände, eine Krone | Entscheide bei König Aldren über das Schicksal des Siegels. | – | 500 × Gold, 5 × Reiserune, 2 × Wächterkern und Kronenornat mit Titel |
 
-Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die beiden kürzeren Auftragsreihen sind freiwillig.
+Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die vier kürzeren Auftragsreihen sind freiwillig.
 
 Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegner im goldenen Kreis. Teammitglieder können dir bis 18 m Entfernung helfen. Bestätige den Abschluss im Jagdgebiet oder auf der jeweiligen Dungeon-Ebene. Läden musst du betreten.
 
@@ -1147,7 +1147,13 @@ Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag
 | Alrik · Zaubermeister | Lichtfurt | 2 × Sternkraut, 1 × Heiltrank, 1 × Brot | Schrein der alten Eiche |
 | Kuno · Bote | Falkenfels | 1 × Brot, 2 × Forelle, 2 × Dietrich | Klippenmonolith |
 
-Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
+Eine Lieferung kann auch eine Jagd oder einen Ortsbesuch umfassen. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold mit Verband. Ein Besuch gibt stattdessen 20 Gold über Warenwert, einen Wegzuschlag ab 40 m und eine Reiserune. Eine Jagd gibt 12 Gold über Warenwert plus 16 je Ziel und zwei Verbände.
+
+### Ortsruf und regionale Aufträge
+
+Unter **J → Ortsruf** kannst du zusätzlich im Freien einen regionalen Auftrag annehmen und dort im selben Ort wieder abgeben. Sammeln, Herstellung, Jagd und ab 100 Ruf Erkundung. Bei mehrteiligen Reisen wechselt die Markierung nach jedem besuchten Ziel. Bis zu fünf Einzelaufträge einschließlich eines regionalen Auftrags dürfen gleichzeitig laufen. Für dieselbe Aufgabe gelten 30 Minuten Pause nach Abschluss. Es gibt keine Tagesgrenze für die Zahl der Aufträge.
+
+Je Ort gelten fünf Rufstufen bei 0, 100, 300, 750 und 1500. Ab 300 erhältst du fünf Prozent Einkaufsrabatt beim örtlichen Händler, abgerundet auf ganze Goldstücke. Die Auftragsstufen erfordern 0, 25, 50, 75 oder 90 in der zugehörigen Fertigkeit. Meisterhaft erfordert zusätzlich 750 Ruf, Heroisch 1500. Nach den ersten drei heroischen Abschlüssen am UTC-Tag gilt bis zum Tageswechsel die Meisterbelohnung. Häufige leichte Wiederholungen geben weniger Karma. [Zahlen und Chancen](docs/NEBENQUESTS.md).
 
 Bei Auftragsreihen zeigt **Zurück zu …** nach erfüllten Zielen die Kontaktperson an. Geh bis auf 2,6 m heran und wähle im Gespräch oder unter **J → Auftragsreihen** einen Weg oder schließe das Kapitel ab. Bei der Übergabe gibst du die geforderte Menge aus deinem Rucksack ab.
 

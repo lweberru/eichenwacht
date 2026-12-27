@@ -605,9 +605,15 @@ In Lichtfurt gehen drei, in Frostwacht, Dornhafen, Goldhain und Falkenfels je zw
 
 ![Gespräch mit Mira in Lichtfurt mit einem Beispielauftrag aus der Testwelt](docs/Auftrag.jpg)
 
+### Ortsruf und regionale Aufträge
+
+Öffne nach dem Startpfad im Freien **J → Ortsruf → Ortsauftrag**. Wähle eine Stufe und eine Aufgabe. **Alle Orte** zeigt den Fortschritt in jeder der zehn Ortschaften. Bereits vor dem Auftrag gesammelte Ware zählt erst nach neuer Beschaffung. Behalte genug für die Übergabe. Folge bei einer Reise den Markierungen und gib den Auftrag im Freien im selben Ort über **J** ab. Du kannst einen solchen Auftrag und weitere Einwohneraufträge bis insgesamt fünf gleichzeitig annehmen.
+
+Mit 100 Ruf kommen Erkundungen hinzu. Ab 300 sparst du beim Einkauf bei örtlichen Händlern 5 % auf den Gesamtpreis, abgerundet auf ganze Goldstücke. Beim Handel zwischen Spielern ändern sich die Preise nicht. Ab 750 Ruf kannst du mit der passenden Fertigkeit auf 75 Meisteraufträge übernehmen. Ab 1500 und Fertigkeit 90 gibt es heroische Aufträge. Der Ruf gilt je Figur und Ort, unabhängig vom Karma. [Stufen und Belohnungen](docs/NEBENQUESTS.md).
+
 ### Auftragsreihen
 
-Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du kannst beide parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.
+Unter **J → Auftragsreihen** findest du vier zusammenhängende Geschichten. Du kannst sie parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.
 
 - **Die versunkene Fracht** beginnt bei Mira in Lichtfurt. Schwimme vier Meter und suche an der Westmühle nach dem Zeichen der Fährleute. Entscheide anschließend zwischen der Bergung des Kahns und der Rettung der Besatzung. Die Spur führt über Dornhafen in die Aschengruft.
 - **Das gebrochene Siegel** beginnt bei Jorik in Frostwacht. Untersuche das Frosttor, stelle Dietriche her und bringe sie Brann. Du kannst die Fährte am Adlertor verfolgen oder Ida die Tinte untersuchen lassen. Das Finale führt in beide Hallen des Eisenschlunds.

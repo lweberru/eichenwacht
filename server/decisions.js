@@ -1,3 +1,4 @@
+import { homeRegion, localChoices, contact } from '../client/reputation.js'
 import { teamRole, canHeal } from './teamRoles.js'
 import { clearShot } from '../client/cover.js'
 import { availableSupply } from '../client/martial.js'
@@ -680,10 +681,20 @@ export function decide(controller, r, a) {
     return
   }
   if (intent === 'quest') {
-    const n = distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))
+    const city = homeRegion(p)
+    if(!quest && city && (r.turn%3===0 || !patrons.some(o=>o.city===city))){
+      const choice = localChoices(p,city).filter(o=>o.eligible && o.until<=now && o.role==='gather').at(-1)
+      if(choice) return send('quest',{ action:'commission',id:choice.key })
+    }
+    const n = (quest?.region && contact(quest)) || distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))
     if (!n) return finish()
     if (!quest || readyForReward(quest, p.bag)) {
       r.task = (quest ? 'Liefert bei ' : 'Besucht ') + n.name
+      if(quest?.region){
+        if(city!==quest.region) return approach(g,r,n,5)
+        send('quest',{action:'turnIn',id:quest.id})
+        return finish()
+      }
       if (!approach(g, r, n, 2.1) || s.waiting) return
       if (!quest && !s.offers?.has(n.id)) return act(0, n)
       send('quest', {

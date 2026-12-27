@@ -20,7 +20,7 @@ function bossPool(weapon) {
 export function treasure(bag, source, random = Math.random, type, weight = 1, weapon) {
   if (!(weight > 0)) return
   const martialBoss = source === 'boss' && weapon !== undefined
-  const row = martialBoss ? martialRates.boss : rates[source]
+  const row = Array.isArray(source) ? source : martialBoss ? martialRates.boss : rates[source]
   // Scale every rarity equally, leaving the rest of the interval empty.
   let ticket = Math.floor((random() * 10000) / Math.min(1, weight))
   for (let tier = row.length; tier > 0; tier--) {

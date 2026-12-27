@@ -1,3 +1,5 @@
+import { localOrder, addFame, karmaFor, rememberOrder, signature } from './regionalOrders.js'
+import { activeLimit } from '../client/reputation.js'
 import { languageOrDefault } from '../client/languages.js'
 import { recordAdventure } from './agentChronicle.js'
 import { prepareQuests } from './language.js'
@@ -19,7 +21,7 @@ function contract(n, choices, suggestion, completed) {
   const ai = suggestion && choices.includes(suggestion.item)
   const item = ai ? suggestion.item : choices[completed % choices.length]
   const [count, , title] = supplies[item]
-  const visit = ai ? suggestion.visit : completed % 2 === 1
+  const visit = ai ? suggestion.visit : completed % 4 === 0 && completed > 0
   const reward = { gold: price[item] * count + 8 + (visit ? 12 : 0), [visit ? 'rune' : 'bandage']: 1 }
   return {
     id: randomUUID(),
@@ -137,10 +139,32 @@ export class Quests {
     const finish = (answer) => {
       s.waiting = false
       if (this.game.online.get(p.id) !== s || this.game.guiding(p)) return
-      const q = contract(patron, choices, answer, complete)
+      let q = contract(patron, choices, answer, complete)
       s.offers ??= new Map()
       if (q.ai && languageOrDefault(lang) !== 'de') q.lang = lang
       variation(this.game, p, patron, q, complete + (p.quests?.length || 0) + s.offers.size)
+      // If the same work just paid out, rotate to another product or destination.
+      for (let i=0; p.orderWait?.[signature(q)]>this.game.now && i<choices.length*2; i++) {
+        q = contract(patron,choices,null,i)
+        q.visit = i >= choices.length
+        q.reward={gold:price[q.item]*q.count+8,bandage:1}
+        if(q.visit) {
+          q.reward = { gold:price[q.item]*q.count+20,rune:1 }
+          variation(this.game,p,patron,q,(complete+i+1)*4)
+        }
+      }
+      if(p.orderWait?.[signature(q)]>this.game.now) {
+        const place=landmarks.filter(o=>!depthAt(o) && !(p.orderWait[signature({...q,site:o})]>this.game.now))
+          .sort((a,b)=>dist(n,a)-dist(n,b))[0]
+        if(place){
+          q.visit=true
+          q.site={title:place.title,x:place.x,z:place.z}
+          q.reward={gold:price[q.item]*q.count+20,rune:1}
+        }
+      }
+      // Preserve the advertised terms of previously accepted jobs.
+      if (q.visit) q.reward.gold += Math.max(0, Math.round((dist(n,q.site)-40)/4))
+      q.fame = q.hunt ? 25 : q.visit ? 20 : 15
       s.offers.set(n.id, q)
       if (lang !== s.lang && s.lang) void prepareQuests(this.game,s)
       send({ conversation: n.id, quest: q, update: true })
@@ -154,6 +178,8 @@ export class Quests {
   handle(s, m, pay) {
     const { p } = s
     const fail = (text) => this.game.note(p, text, 'bad')
+    if(m.action==='commission' || p.quests?.some(q=>q.region && q.id===m.id))
+      return localOrder(this.game,s,m,pay)
     const n = this.people.find((n) => n.id === m.npc)
     if (!n) return
     const active = p.quests?.find((q) => q.id === m.id && q.npc === n.id)
@@ -168,6 +194,8 @@ export class Quests {
       const q = s.offers?.get(n.id)
       if (!q || q.id !== m.id || p.quests?.some((a) => a.npc === n.id))
         return fail('Dieses Angebot gilt nicht mehr.')
+      if(p.orderWait?.[signature(q)]>this.game.now)return fail('Dieses Angebot gilt nicht mehr.')
+      if(p.quests?.length>=activeLimit) return fail('Höchstens fünf Aufträge gleichzeitig.')
       p.quests ??= []
       p.quests.push(q)
       s.offers.delete(n.id)
@@ -189,7 +217,9 @@ export class Quests {
       p.lastOrder[n.id] = active.item
       remember(this.game, p.id, 'npc:' + n.id, 'Half beim Auftrag (' + (names[active.item] || active.item) + ')')
       questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
-      changeKarma(this.game, p, 4, 'Auftrag erfüllt')
+      addFame(p,byId(n.id).city,active.fame||15)
+      rememberOrder(p,signature(active),this.game.now)
+      changeKarma(this.game,p,active.fame ? karmaFor(p,active.hunt ? 1 : 0,this.game.now) : 4,'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
       this.game.event(p, 'craft', p, undefined, { activity: 'handover' })
       this.game.note(p, n.name + ' · ' + lore[n.id].thanks + ' · ' + describe(active.reward))
@@ -202,7 +232,7 @@ export class Quests {
     for (const q of p.quests || []) {
       if (q.item !== item || q.done >= q.count) continue
       q.done = Math.min(q.count, q.done + count)
-      this.game.note(p, byId(q.npc).name + ' · ' + names[item] + ' ' + q.done + '/' + q.count)
+      this.game.note(p, (q.region || byId(q.npc).name) + ' · ' + names[item] + ' ' + q.done + '/' + q.count)
     }
   }
   victory(killer, m) {
@@ -224,10 +254,11 @@ export class Quests {
   explore(p) {
     if (!p.quests?.length || this.game.guiding(p)) return
     for (const q of p.quests || []) {
-      if (!q.visit || q.visited) continue
+      if (!q.visit || q.visited || (q.region && (p.room || p.trip || p.boat))) continue
       const site = q.site || byId(q.npc).site
       if (dist(p, site) < 6) {
-        q.visited = true
+        if(q.route?.length) q.site=q.route.shift()
+        else q.visited = true
         this.game.note(p, site.title + ' erkundet · ' + q.title)
       }
     }

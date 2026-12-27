@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Ortsruf und regionale Aufträge · 1.3.88 · 27. Dezember 2026 · in Prüfung
+
+[Nebenaufträge](NEBENQUESTS.md). Die Namen in client/provinces.js sind die stabilen Schlüssel für p.localFame. server/regionalOrders.js rechnet bei der ersten Anmeldung alte Leistungen einmalig an. Die Obergrenze beträgt 1500 je Ort. Aufträge bleiben in p.quests, der Ortsauftrag benutzt q.region und kein physisches NPC-Objekt. Der Server bestätigt Annahme und Abgabe im Freien. Regionale Ausrüstung hat eine eigene Tabelle, persönliche Aufträge bleiben bei ihrer bisherigen Ausrüstungschance. Weiter mit N03 und der Erprobung der Zeitkorridore.
+
 ## Mühlbach und Schutzzonen · 1.3.87 · 27. Dezember 2026 · live
 
 [Ortsplan](ORTSCHAFTEN.md). client/millRace.js nutzt die Strömung aus client/brooks.js und die Architekturbauteile für die steinerne Rinne. Die Geometrie liegt außerhalb des ausblendbaren Gebäudemodells. Beim Versetzen der Zimmerei den Verlauf im Westen von Lichtfurt mitprüfen. tests/millRace.test.js prüft die tatsächliche Schaufelposition, Strömungsrichtung, Pflaster, Schutzstatus und die beiden Windmühlen. In client/view.js entfällt nur die Markierung der Schutzzonen am Boden.

@@ -111,7 +111,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
       '<div><strong>' +
       describe(q.reward) +
       '</strong><small>' +
-      questHint('order') +
+      questHint('order') + (q.fame ? ' · +' + q.fame + ' ★ ' + n.city : '') +
       '<br>Lieferung an ' +
       n.name +
       ' · ' +
@@ -286,7 +286,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
     html +=
       '<p>Sprich mit einer Person mit goldenem Ausrufezeichen. Klicke sie an oder drücke in ihrer Nähe E. Erst ab Annahme zählt dein Fortschritt.</p>'
   for (const q of quests)
-    html += detail(
+    if (!q.region) html += detail(
       patrons.find((n) => n.id === q.npc),
       q,
       true,
