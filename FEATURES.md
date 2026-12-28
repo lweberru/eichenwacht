@@ -2,7 +2,7 @@
 
 **Version 1.3.112 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · lokal
+## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · live
 
 [Konzept und Spielprobe](docs/KRAEUTERATLAS.md). Unter Skills → Kräuter aufspüren oder K → Kräuterkunde → Kräuterbuch findest du die zehn Arten samt Blüte, Lebensraum und Tränken. Gezielte und allgemeine Suche für Menschen und KI. Die Weltkarte zeigt auf Wunsch eigene historische Fundgebiete. In Wiesen, Steppe und an warmen Küsten stehen vereinzelte Sträucher, Säulenkakteen und Palmen als reine Dekoration.
 
