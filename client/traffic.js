@@ -1,4 +1,5 @@
 import { gameDirectories } from './gameDirectories.js'
+import { catalog } from './skillCatalog.js'
 import { t } from './i18n.js'
 const metrics = {
   page_home: ['Startseitenaufrufe', 'Homepage views'],
@@ -20,7 +21,7 @@ export function trafficPanel(report, period, en) {
   const current = rows.slice(0, period), previous = rows.slice(period)
   const sum = (key, list = current) => list.reduce((total, row) => total + (row.values?.[key] || 0), 0)
   const keys = [...new Set(current.flatMap(row => Object.keys(row.values || {})))]
-  const lang = en ? 'en' : globalThis.document?.documentElement?.lang
+  const lang = en ? 'en' : globalThis.document?.documentElement?.lang || 'de'
   const copy = {
     de: ['Spieleverzeichnisse', 'Heute läuft noch. Aufrufe sind keine einzelnen Personen.',
       'Erkannte Aufrufe der Start- und Spielseite. Neue Konten und Welteintritte zählen beim direkten Spielbesuch oder beim Wechsel von der Startseite ins Spiel. Spätere Besuche ohne Quelle lassen sich nicht zuordnen.'],
@@ -56,6 +57,22 @@ export function trafficPanel(report, period, en) {
     return '<div class="traffic-row"><span>' + date + '</span><meter max="' + max + '" value="' +
       (Number(n) || 0) + '"></meter><b>' + n + '</b></div>'
   }).join('')
+  const stat=(group,key)=>sum('playtime_'+group+'_'+key)
+  const adventure=['human','ai','test'].map((group,i)=>{
+    const n=key=>stat(group,key)
+    const mins=key=>Math.round(n(key)*5/6)/10
+    const entries=[['started','Neue Figuren'],['watchman','Verwundete Wache'],['basic','Erster Angriff'],['combat','Erster Sieg'],
+      ['skip','Übersprungene Schritte'],['done','Einführung beendet'],['dismiss','Einführung abgebrochen'],
+      ['return1','Rückkehr am Folgetag'],['return7','Rückkehr an Tag 7']]
+    const figures=i?'':entries.map(([key,title])=>t(title,lang)+' · '+n(key)).join('<br>')
+    const time=[['fight','Kampf'],['supply','Beschaffung'],['travel','Unterwegs'],['menu','Menüs'],['team','Im Team mit KI']]
+      .map(([key,title])=>t(title,lang)+' · '+mins(key)+' min').join('<br>')
+    const uses=Object.entries(catalog).filter(([k])=>n('use_'+k)>0).map(([k,[name]])=>t(name,lang)+' · '+n('use_'+k))
+    const ranks=i?'':[75,90,100].map(r=>'L'+r+' · '+n('rank'+r)+' ×'+
+      (n('rank'+r)>=10?' · Ø '+Math.round(n('seconds'+r)/3600/n('rank'+r))+' h':'')).join('<br>')
+    return '<details><summary>'+t(['Spielfiguren','KI-Figuren','Testwelt und Testprofile'][i],lang)+'</summary><p>'+figures+
+      '</p><p>'+time+'</p><p>'+ranks+'</p><p>'+uses.join(' · ')+'</p></details>'
+  }).join('')
   return '<div class="options">' + [1,7,30].map(n => '<button type="button" data-do="traffic" data-id="' +
     n + '" aria-pressed="' + (n === period) + '">' + (n === 1 ? label('Heute','Today') : n + label(' Tage',' days')) +
     '</button>').join('') + '</div><p>' + current.at(-1).key + ' – ' + report.today +
@@ -65,6 +82,7 @@ export function trafficPanel(report, period, en) {
     '</div><p>' + note + '</p><h4>' + heading + '</h4>' +
     '<div class="directory-counts">' + directories + '</div><p>' + explanation + '</p>' +
     '<h4>' + label('Startseite pro Tag', 'Homepage by day') + '</h4>' + chart +
+    '<h4>'+t('Spielverlauf',lang)+'</h4><p>'+t('Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Rückkehr nur für neue Figuren seit Serverstart. Kleine Stichproben sind nicht repräsentativ.',lang)+'</p>'+adventure+
     group(label('Herkunft der Startseitenaufrufe','Homepage sources'), 'src_') +
     group(label('Markierte Kampagnen','Tagged campaigns'), 'tag_') +
     group(label('Seitenaufrufe','Page views'), 'page_')

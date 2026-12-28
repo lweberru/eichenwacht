@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung in 1.3.103 lokal. Die Bewertung mit echten Spielzeiten steht aus.
 
 ## Arbeitsweise
 
@@ -122,14 +122,23 @@ Je ein Rahmen für Waffe, Rüstung, Buch und Trophäe. Drei befristete Besuche a
 
 ### A11 · Aufträge für Handwerker und regionale Wirtschaft
 
-- [ ] Verbundene Märkte um Kaufgesuche und Auftragsarbeiten mit Frist, Güte, Lohn und gestelltem Material ergänzen. Gold und Ware hinterlegen, atomar übergeben oder zurückgeben. Gleiche Regeln für Mensch und KI.
-- [ ] Begrenzte regionale Preisunterschiede aus Vorräten, Transport und Ereignissen. Tests bei leerem Markt, Abbruch, paralleler Annahme, Löschung und Neustart. Keine endlosen Handelsgewinne.
+- [x] Verbundene Märkte um Kaufgesuche und Auftragsarbeiten mit Frist, Güte, Lohn und gestelltem Material ergänzen. Gold und Ware hinterlegen, atomar übergeben oder zurückgeben. Gleiche Regeln für Mensch und KI.
+- [x] Begrenzte regionale Preisunterschiede aus Vorräten, Transport und Ereignissen. Tests bei leerem Markt, Abbruch, paralleler Annahme, Löschung und Neustart. Keine endlosen Handelsgewinne.
+
+Am Marktstand unter **Gesuche** sind drei Aufträge pro Figur möglich, insgesamt 128. Die Laufzeit beträgt 1, 6 oder 24 Stunden, die Vergütung 1 bis 999 Gold für den gesamten Auftrag. Sieben Rohstoffe in Mengen von 1, 5 oder 10 Stück und 72 konkrete herstellbare Ausrüstungsstücke stehen zur Wahl. Die Güte folgt dem Gegenstand. Der Auftraggeber hinterlegt das Gold und beim Handwerk alle Zutaten. Der Markt prüft bei Lieferung die tatsächliche Fertigkeit. Der erste gültige Abschluss tauscht Ware gegen Gold in einem Schritt. Das Handwerk übt die jeweilige Fertigkeit. Eine bestehende Waffe bleibt mit ihren Runen erhalten.
+
+Rücknahme und Ablauf geben die Hinterlegung auch offline einmalig zurück. Löschen der auftraggebenden Figur entfernt ihr eigenes Gesuch. KI-Figuren dürfen liefern und prüfen dafür die eigenen Reserven, die Vergütung und mögliche Interessenkonflikte. Bei knappen oder vollen Beständen schwanken die Grundpreise für Holz, Erz, Fisch, Kräuter, Harz und Tau um bis zu fünf Prozent. Auf ganze Goldstücke abgerundet fällt das vor allem bei größeren Mengen auf. Dazu gelten weiterhin Ruf und die Folgen der Ereignisse und Versorgungstransporte aus A08.
 
 ## Begleitende Auswertung
 
-- [ ] Aggregierte Zähler für erste Begegnung, Sieg, übersprungene Schritte, Ende und Abbruch der Einführung. Abbruch nicht aus einer einzelnen Trennung ableiten. Menschliche Figuren, KI und Testwelt getrennt auswerten.
-- [ ] Rückkehr nach einem und sieben Tagen, Teamspiel mit KI, Fertigkeitsverwendung und aktive Zeit für Kampf, Beschaffung, Wege und Menüs prüfen. Bestehende Statistik und Datenschutzoptionen verwenden. Keine Gesprächsinhalte oder Bewegungsprofile. Für kleine Stichproben keine allgemeinen Schlüsse ziehen.
+- [x] Aggregierte Zähler für erste Begegnung, Sieg, übersprungene Schritte, Ende und Abbruch der Einführung. Abbruch nicht aus einer einzelnen Trennung ableiten. Menschliche Figuren, KI und Testwelt getrennt auswerten.
+- [x] Die Admin-Statistik zeigt getrennte Zähler für menschliche Figuren, KI sowie Testwelt und Testprofile. Nur Tageswerte für 60 Tage, ohne Namen, Gesprächsinhalte oder Bewegungsprofile. Die zusätzlichen Zähler beachten DNT und GPC.
+- [ ] Rückkehr, Teamspiel mit KI und Fertigkeitsfortschritt mit ausreichend echten Spieltagen auswerten.
 - [ ] Spielbalance anhand echter Spielzeit prüfen. Ziel rund drei Minuten Beschaffung je zehn Minuten Kampf. Hauptfertigkeit 75 nach etwa 60–72, 90 nach 130–145 und 100 nach etwa 230 Stunden gemischten Spiels als Modellannahme. Keine Zugangssperren nach Spielzeit.
+
+Alle fünf Sekunden schätzt der Server die aktive Zeit für Kampf, Beschaffung einschließlich Herstellung, Wege und Menüs. Pro Stichprobe gilt die erste zutreffende Kategorie, Teamzeit ist ein Teil davon. Ein geöffnetes Menü zählt höchstens 30 Sekunden am Stück. Fertigkeiten zählen Intervalle mit Lernfortschritt, keine einzelnen Klicks und keine Anwendungen auf Rang 100. Für den jeweils höchsten Rang werden Schwellenübertritte und bisherige Spielzeit ohne Betastart gezählt. Mittelwerte erst ab zehn Messungen. Bei der Einführung zählen Entscheidungen, auch nach Wiederaufnahme. Eine Trennung zählt nie als Abbruch.
+
+Tag 1 und Tag 7 beziehen sich auf den ersten Eintritt neu erstellter Figuren nach Berliner Kalender. Die Zuordnung endet spätestens beim Neustart. Deshalb sind Rückkehrzahlen Untergrenzen. Erst nach durchgängigem Betrieb über vollständige Beobachtungsfenster bewerten.
 
 ## Grenzen
 

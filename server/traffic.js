@@ -44,9 +44,9 @@ export function traffic(file, clock = Date.now) {
     }
     return days[key]
   }
-  function count(key) {
+  function count(key, amount=1) {
     const row = today()
-    row[key] = (row[key] || 0) + 1
+    row[key] = (row[key] || 0) + amount
     dirty = true
   }
   function visit(req, page) {

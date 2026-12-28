@@ -1,3 +1,4 @@
+import { contract, expireContracts } from './contracts.js'
 import { houseLife, showStable } from './houseLife.js'
 import { changeTrial, trialStatus } from './floorTrials.js'
 import { trials } from '../client/floorTrials.js'
@@ -405,6 +406,7 @@ export class Game {
     const ledger = p.onboarding
     if (ledger.steps[stepId] || ledger.skipped?.[stepId]) return false
     ledger.steps[stepId] = true
+    this.adventureStats?.step(p,stepId)
     if (stepId === 'welcome' && !ledger.gift && deliveryOrder.every(id => ledger.steps[id])) {
       ledger.gift = true
       p.bag.cloak1 = (p.bag.cloak1 || 0) + 1
@@ -419,6 +421,7 @@ export class Game {
     const ob = p.onboarding
     const settled = ({ id, reward }) => ob.skipped?.[id] || (ob.steps?.[id] && (!reward || ob.claimed?.[id]))
     if (!trailSteps(ob).every(settled)) return
+    if(!ob.done) this.adventureStats?.step(p,'done')
     ob.done = true
     this.note(p, 'Startpfad beendet. Im Auftragsbuch kannst du Übungen nachholen.', 'gold')
   }
@@ -446,10 +449,14 @@ export class Game {
     const ob = (p.onboarding ??= { active: true, steps: {}, claimed: {} })
     ob.steps ??= {}
     ob.claimed ??= {}
-    if (m.action === 'dismiss') ob.dismissed = true
+    if (m.action === 'dismiss' && !ob.dismissed && !ob.done) {
+      this.adventureStats?.step(p,'dismiss')
+      ob.dismissed = true
+    }
     if (m.action === 'skip' && view.current && m.id === view.current.id) {
       ob.skipped ??= {}
       ob.skipped[m.id] = true
+      this.adventureStats?.step(p,'skip')
       this.finishOnboarding(p)
     }
     if (m.action === 'claim') {
@@ -1457,6 +1464,10 @@ export class Game {
     }
     const home = this.home(p, m.house)
     const market = markets.find((o) => reach(p, o, 3.8))
+    if (m.op === 'contract') {
+      if(!market) return err('Geh zum Marktstand oder an die Haustür.')
+      return contract(this,s,m,pay)
+    }
     if (m.op === 'boat') return this.boats.handle(s, m, pay)
     if (venue && ['act', 'exit', 'board', 'meal', 'innTale', 'council'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
@@ -1671,7 +1682,7 @@ export class Game {
         const have = shopId ? this.shops.available(shopId, shopKind, k, now) : Infinity
         if (have <= 0) return err('Aktuell ausverkauft – neue Lieferung folgt.')
         if (have < qty) return err('Nur noch ' + have + ' Stück auf Lager.')
-        const totalCost = shopPrice(p, venue || market, price[k] * qty, k, this.guiding(p) ? undefined : this.events.data.recovery?.filter(r=>r.until>this.now))
+        const totalCost = shopPrice(p, venue || market, price[k] * qty, k, this.guiding(p) ? undefined : this.events.data.recovery?.filter(r=>r.until>this.now), this.adventures && market && !venue ? have : undefined)
         if (!pay(p, { gold: totalCost })) return err('Zu wenig Gold.')
         if (shopId) this.shops.take(shopId, shopKind, k, qty, now)
         add(p, k, qty)
@@ -2499,6 +2510,7 @@ export class Game {
       this.duels.tick(dt)
       this.agents.tick()
     }
+    if(this.tickCount%20===0) expireContracts(this)
     if (this.tickCount % 1200 === 0) this.housing.tick()
     if (this.tickCount % 20 === 0)
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
@@ -3201,7 +3213,7 @@ export class Game {
           if (v && trades[v.kind]) return this.shops.stockFor(v.id, v.kind, this.now)
         }
         if (!p.room) {
-          const nearStall = markets.find((o) => dist(p, o) < 5)
+          const nearStall = markets.find((o) => reach(p,o,3.8) || dist(p,o)<5)
           if (nearStall) return this.shops.stockFor('market:' + nearStall.id, 'market', this.now)
         }
         return undefined
@@ -3240,6 +3252,9 @@ export class Game {
       homes: this.db.homes.map((h) => this.housing.describe(p, h)),
       boats: this.db.boats.map((b) => this.boats.describe(p, b)),
       offers: this.db.offers,
+      contracts: this.adventures && !this.arena && !p.room && !s.match && !this.db.testProfiles?.[p.id] &&
+        markets.some(m=>reach(p,m,3.8)) ?
+        (this.db.contracts||[]).map(o=>({...o,name:this.teams.characters.get(o.owner)?.name})) : undefined,
       loot: this.db.loot
         .filter((o) => samePlane(p, o))
         .map(({ bag, claim, instance, ...b }) => ({

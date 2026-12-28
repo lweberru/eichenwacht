@@ -12,7 +12,11 @@ export const thresholds = [0, 25, 50, 75, 90]
 export const reputation = (p, city) => p.localFame?.[city] || 0
 export const homeRegion = (p) => (!p.room && !p.trip && !p.boat && !depthAt(p) ? town(p)?.name : undefined)
 export const discount = (p, city) => (reputation(p, city) >= 300 ? 5 : 0)
-export function shopPrice(p, shop, price, item, impacts) {
+export function shopPrice(p, shop, price, item, impacts, stock) {
+  // A nearly bare shelf costs up to 5% more. A full delivery discounts by
+  // the same amount. Recovery and the local reputation discount still apply.
+  if(shop?.type==='stall' && ['wood','ore','herb','fish','resin','dew'].includes(item))
+    price+=Math.floor(price/20)*(stock<=5?1:stock>=24?-1:0)
   if ((!p.localFame && !impacts?.length) || !shop) return price
   const city =
     shop.type === 'stall'

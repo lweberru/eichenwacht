@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.102 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.103 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · lokal
+
+- [x] [A11](docs/ABENTEUER.md) am Marktstand unter **Gesuche**. Material und Lohn liegen beim Markt. Handwerker liefern die gewählte Güte. Vorräte wirken sich auf sechs Rohstoffpreise aus.
+- [x] Admin-Statistik für Einführung, Aktivität und Fertigkeiten. Rückkehr nur für neue Figuren innerhalb derselben Serverlaufzeit. Langzeitbalance und echte Geräte bleiben offen.
 
 ## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · live
 
@@ -1474,6 +1479,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.103** vom 28. Dezember 2026 bringt Kaufgesuche, Handwerksaufträge und eine anonyme Spielauswertung.
 - **1.3.102** vom 28. Dezember 2026 ergänzt Hausgalerie, Besuch auf Zeit, Garten und Stall.
 - **1.3.101** vom 28. Dezember 2026 gibt allen neun Verliesebenen eigene Gefahren und eine freiwillige Meisterprobe.
 - **1.3.100** vom 28. Dezember 2026 verbindet Weltereignisse mit regionaler Hilfe, Versorgungswagen und Stadtfesten.

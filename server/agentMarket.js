@@ -1,4 +1,6 @@
 import { price, recipes, names, dist, markets } from '../client/world.js'
+import { gear } from '../client/gear.js'
+import { rank } from '../client/progression.js'
 import { nextProject } from './agentGear.js'
 
 const professions = { potion:'alchemy', bread:'cooking', ore:'ore', fish:'fish', wood:'wood', herb:'herb' }
@@ -29,8 +31,24 @@ export function sellSurplus(g,r,preview=false) {
   const {p}=r.s, a=r.profile
   if (r.marketAt>g.now || (!preview && !markets.some(m=>dist(m,p)<=3.5))) return false
   const offers=g.db.offers
-  if (offers.filter(o=>o.owner===p.id).length>=2) return false
   const project=r.project || nextProject(p,a)
+  if(g.adventures) for(const o of g.db.contracts||[]){
+    const issuer=g.teams.characters.get(o.owner)
+    if(!issuer||issuer.automated||o.until<=g.now||(p.team && issuer.team===p.team)||
+        (p.guild && issuer.guild===p.guild)) continue
+    const recipe=gear[o.item] && recipes[o.item]
+    if(recipe){
+      if(rank(p,recipe.skill)<(recipe.level||0)||o.deposit.gold<5+gear[o.item].tier*4) continue
+    } else if(!professions[o.item]||o.deposit.gold<price[o.item]*o.qty*0.8||
+        !(p.bag[o.item]>=o.qty+reserve(p,project,o.item))) continue
+    if(preview) return true
+    if(r.s.next>g.now||r.s.saddle) return false
+    r.marketAt=g.now+120000
+    r.task=names[o.item]+' · '+o.deposit.gold+' Gold'
+    g.handle(r.s,{op:'contract',action:'fill',id:o.id})
+    return true
+  }
+  if (offers.filter(o=>o.owner===p.id).length>=2) return false
   const goods=Object.keys(professions).filter(k=>a.weights[professions[k]]>=4)
   goods.sort((x,y)=>a.weights[professions[y]]-a.weights[professions[x]] ||
     (p.bag[y]||0)-(p.bag[x]||0))

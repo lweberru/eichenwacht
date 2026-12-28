@@ -710,7 +710,7 @@ function steer(dx, dz, run = false, force = false) {
     return
   dir = { dx, dz, run, facing: force ? camera.forward : facing, auto, focus: lock, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
   lastSend = now
-  send({ op: 'move', ...dir })
+  send({ op: 'move', ...dir, menu:ui.page?true:undefined })
 }
 function release() {
   orbit = null

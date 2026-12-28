@@ -103,7 +103,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       if (peer.dashboard && peer.acc?.admin && !peer.acc.blocked && db.accounts[peer.acc.id] === peer.acc)
         peer.send({ unread })
   }
-  function attach(sock, transmit, ip) {
+  function attach(sock, transmit, ip, noStats=false) {
     const send = (m) => {
       m = localPacket(m, session?.lang)
       session?.voice?.hear(m)
@@ -295,6 +295,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
+      game.adventureStats?.entry(session,noStats)
       c.inputAt = Date.now()
       controllers.set(session, { mark: Symbol(), account: a.id, detach })
       offered.clear()
@@ -868,6 +869,10 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
           if (m.op === 'stt') return session.stt?.hear(m, session.lang)
           if ((m.op === 'move' && (m.dx || m.dz || m.stop)) ||
               ['act', 'chat', 'cast', 'attack', 'interact'].includes(m.op)) c.inputAt = Date.now()
+          if(m.op==='move' && !session.noStats){
+            if(m.menu===true) session.menuAt??=game.now
+            else delete session.menuAt
+          }
           game.handle(session, m)
           return
         }
@@ -893,6 +898,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
             )
           }
           a.chars.push(k)
+          if (m.op === 'create' && !noStats) game.adventureStats?.start(db.players[k])
           if (m.op === 'create') rewards?.start(a, db.players[k])
           rewards?.ensureCode(a)
           save()

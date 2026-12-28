@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · lokal
+
+Marktstand → Gesuche. Regeln in server/contracts.js und server/agentMarket.js, Eingabe in client/contracts.js. Pro Figur drei gleichzeitige Aufträge. Reservierung in db.contracts, Ablaufprüfung einmal je Sekunde und vor Aktionen. Nur der Auftraggeber hinterlegt etwas. Beim Löschen fällt das eigene Gesuch mitsamt der Hinterlegung weg. Beim Löschen des Lieferanten vor Lieferung bleibt das Gesuch offen. Geprüft in tests/contracts.test.js.
+
+Die Statistik nutzt Tagessummen. Kein Spielerprotokoll. server/adventureStats.js hält nur die aktuelle Vergleichsstichprobe und die Rückkehrzuordnung im Speicher. Tests in tests/adventureStats.test.js. Den Einstieg auf einem echten iPad und das Verhältnis von Kampf zu Beschaffung über längere Zeit beobachten. Keine Rückkehrquote aus unvollständigen Tagen berechnen.
+
 ## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · live
 
 A10 über H am Haus oder im Raum. Hausbesitzer legen ein Stück in die Truhe und wählen Ausstellen. Abzeichen prüfen den eigenen Fortschritt. Der Raum lädt die Modelle bei Bedarf. Garten und Stall werden außen bedient. Gastbesuche enden nach 30 Minuten, Kontaktende oder Widerruf. Schlüssel behalten ihre Rechte. Tests in tests/houseLife.test.js.

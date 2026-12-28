@@ -15,6 +15,7 @@ import { createSTT } from './stt.js'
 import { releaseInfo, transfers } from './updates.js'
 import { createDirectory, startHeartbeat } from './directory.js'
 import { createPages, resolveOrigin } from './pages.js'
+import { adventureStats } from './adventureStats.js'
 import { traffic, shortcuts } from './traffic.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
@@ -78,6 +79,7 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+game.adventureStats=adventureStats(game,stats)
 const publicAgents = directoryCache(game)
 game.bandConverse = completion(process.env, fetch, {
   budget: 180, timeout: 11500, limit: 170, temperature: 0.67, parallel: 3, json: true,
@@ -387,7 +389,8 @@ ws.on('connection', (sock, req) => {
   }
   const address = req.socket.remoteAddress
   const viaProxy = process.env.TRUST_LOCAL_PROXY === '1' && address === '127.0.0.1'
-  const handle = attach(sock, send, viaProxy ? req.headers['x-real-ip'] || address : address)
+  const handle = attach(sock, send, viaProxy ? req.headers['x-real-ip'] || address : address,
+    req.headers.dnt==='1'||req.headers['sec-gpc']==='1')
   sock.on('message', (data) => {
     if (Date.now() > at) {
       at = Date.now() + 1000
@@ -431,6 +434,7 @@ setInterval(() => {
 }, 50)
 let presence = 0
 setInterval(() => {
+  game.adventureStats.sample()
   const feedOK = feed?.sample(attach.population())
   save()
   pulse?.publish(game, feedOK)

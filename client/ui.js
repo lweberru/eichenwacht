@@ -3,6 +3,7 @@ import { contactPanel } from './contactPanel.js'
 import { kitPanel } from './kitPanel.js'
 import { rememberKeys, restoreKeys } from './abilityKeys.js'
 import { deedsPanel } from './deeds.js'
+import { requests } from './contracts.js'
 import { shopPrice } from './reputation.js'
 import { reputationPanel } from './regionalJournal.js'
 import { localWeather } from './climate.js'
@@ -336,6 +337,7 @@ export function setText(el, t) {
   if (el.textContent !== t && !hasSource(el, t)) el.textContent = t
 }
 export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery, toggleMeter) {
+  const orderDraft={item:'ore',qty:1,hours:6,gold:5}
   let folio, pick={stake:0, mask:0, to:'house'}
   const reading = panelSpeech(speech, animateSpeech)
   const inBand = () => page === 'venue' && shop === 'band' && state?.me.room?.kind === 'inn'
@@ -838,6 +840,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(b.dataset.contract){
+      const action=b.dataset.contract
+      return send({op:'contract',action,...(action==='post'?{...orderDraft,balance:state.me.bag.gold,qty:gear[orderDraft.item]?1:orderDraft.qty}:{id:b.dataset.id})})
+    }
     if(b.dataset.houseLife) return send({op:'houseLife',house:b.dataset.house,action:b.dataset.houseLife,
       item:b.dataset.houseLife==='invite'?$('#visitor')?.value:b.dataset.item})
     if(b.dataset.master) return send({op:'masterFloor',floor:Number(b.dataset.master),enable:!state.masterTrial?.active})
@@ -1383,6 +1389,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send(b.dataset.house ? { op, item, house: b.dataset.house } : { op, item })
   })
   main.onchange = (e) => {
+    const field=e.target.dataset.draft
+    if(field && field!=='gold'){
+      orderDraft[field]=field==='item'?e.target.value:Number(e.target.value)
+      signature=''
+      return render()
+    }
     if (e.target.id === 'auto-attack') return setAutoAttack(e.target.checked)
     if (e.target.id === 'step-toggle') {
       sound.enableSteps(e.target.checked)
@@ -1398,6 +1410,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'wardrobe') preview(main, state.me.outfit)
   }
   main.oninput = (e) => {
+    if(e.target.dataset.draft==='gold') return orderDraft.gold=Number(e.target.value)
     if (e.target.id === 'pack-search') {
       pack.search = e.target.value
       return refreshPack(true)
@@ -1566,6 +1579,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'home' ? ownHomes : null,
                       p.boat,
                       state.offers,
+                      page==='market' && [state.contracts,tab==='requests' && Math.floor(state.now/60000)],
                       tab,
                       p.bounty,
                       p.quick, p.artQuick,
@@ -1591,6 +1605,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     )
     // A snapshot must never replace the canvas under a touch in progress.
     if (page === 'map' && ($('#big')?.dragging || $('#big')?.adjustingPitch) && mapView.depth === (depthAt(p)?.x ?? 'surface')) return
+    if(page==='market' && tab==='requests' && document.activeElement?.dataset.draft==='gold') return
     if (sig === signature) {
       if (page === 'voyage' && state.voyage) {
         const bearing = main.querySelector('.tale-goal p')
@@ -1984,7 +1999,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? money(p)
         : money(p) +
           '<div class="tabs">' +
-          ['shop', 'sell', 'market']
+          (state.contracts ? ['shop','sell','market','requests'] : ['shop','sell','market'])
             .map(
               (t, i) =>
                 '<button class="' +
@@ -1992,7 +2007,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 '" data-op="tab" data-item="' +
                 t +
                 '">' +
-                ['Einkauf', 'Verkauf', 'Spielermarkt'][i] +
+                ['Einkauf', 'Verkauf', 'Spielermarkt', 'Gesuche'][i] +
                 '</button>',
             )
             .join('') +
@@ -2036,9 +2051,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         for (const [k, basePrice] of Object.entries(price))
           if (!specialty.includes(k) && k !== 'ruby') {
             const seller = shop ? null : markets.find(m=>dist(p,m)<6)
-            const n = shopPrice(p,seller,basePrice,k,state.impacts)
-            const five = shopPrice(p,seller,basePrice*5,k,state.impacts)
-            const ten = shopPrice(p,seller,basePrice*10,k,state.impacts)
+            const n = shopPrice(p,seller,basePrice,k,state.impacts,state.adventures?stockMap[k]:undefined)
+            const five = shopPrice(p,seller,basePrice*5,k,state.impacts,state.adventures?stockMap[k]:undefined)
+            const ten = shopPrice(p,seller,basePrice*10,k,state.impacts,state.adventures?stockMap[k]:undefined)
             const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
             const stockText =
               avail > 0
@@ -2080,6 +2095,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             html += row(k, names[k] + ' × ' + n, controls)
           }
       }
+      if(tab==='requests' && !shop && state.contracts) html+=requests(state,orderDraft,t)
       if (tab === 'market') {
         const goods = Object.keys(p.bag).filter((k) => k !== 'gold')
         if (!shop || owner === p.id) {

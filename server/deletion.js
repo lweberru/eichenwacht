@@ -120,7 +120,7 @@ export function deleteOwned(game, account, input, save) {
     for (const mob of game.mobs) if (gone(mob.target)) set(mob, 'target')
     for (const bag of db.loot) exclude(bag.claim, 'ids', gone)
     exclude(db, 'loot', (o) => gone(o.ownerId))
-    for (const key of ['offers', 'homes', 'boats']) exclude(db, key, (o) => gone(o.owner))
+    for (const key of ['offers', 'homes', 'boats', 'contracts']) exclude(db, key, (o) => gone(o.owner))
     for (const key of keys) set(db.players, key)
     exclude(account, 'chars', (key) => keys.includes(key))
     if (whole) {
