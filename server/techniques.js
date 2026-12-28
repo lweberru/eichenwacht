@@ -1,3 +1,4 @@
+import { rescueWave } from './floorTrials.js'
 import { extra } from './battleNotes.js'
 import { invisible } from './karma.js'
 import { dist } from '../client/world.js'
@@ -127,7 +128,7 @@ export function triggerBossPhase(g, m, q, strike) {
   const wave1 = [{ x: q.x, z: q.z }]
   for (const p of g.players)
     if (
-      !invisible(p, g.now) &&
+      !invisible(p, g.now) && samePlane(m,p) &&
       wave1.length < (next === 3 ? 3 : 2) &&
       dist(m, p) < 13 &&
       wave1.every((v) => dist(v, p) > r * 1.65)
@@ -148,6 +149,7 @@ export function triggerBossPhase(g, m, q, strike) {
       instance: m.instance || null,
     })
   }
+  rescueWave(g,m,q,g.hazards.zones[g.hazards.zones.length-wave1.length])
   // Wave 2 follows 1.4s later as staggered perimeter rings around the boss, rewarding movement without overlapping wave 1.
   const ringCount = next === 3 ? 4 : 3
   const wave2Delay = delay + 1400

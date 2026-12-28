@@ -1,3 +1,5 @@
+import { trials } from '../client/floorTrials.js'
+import { armTrial, guarded } from './floorTrials.js'
 import { found } from './deeds.js'
 import { clearShot } from '../client/cover.js'
 import { wordClue } from '../client/runeLore.js'
@@ -118,6 +120,24 @@ export class Hazards {
     const radius = isBoss ? 4.1 : hard ? 3.6 : 2.9
     const dmg = isBoss ? 46 : 14 + d.grade * 6
     this.begin(d, p, radius, hard ? 1450 : 1950, dmg, true, m.instance || null)
+    if (this.game.adventures && d.vault && m.type==='warden') {
+      const z=this.zones.at(-1)
+      z.source=m.id
+      if(m.hp<=m.max*0.65){
+        if(d.x===900){
+          Object.assign(z,{x:m.x,z:m.z,shape:'cone',a:Math.atan2(p.x-m.x,p.z-m.z),r:8,arc:1.55})
+          this.game.note(p,trials[900][0],'gold')
+        } else if(d.x===1300) {
+          z.trial=1300
+          this.game.note(p,trials[1300][0],'gold')
+        }
+        if(m.hp<=m.max*0.30) {
+          z.damage=Math.ceil(dmg/2)
+          this.zones.push({...z,shape:'circle',trial:undefined,x:p.x,z:p.z,r:3.3,
+            delay:z.delay+1600,until:z.until+1600})
+        }
+      }
+    }
     this.game.cry(m, 'special')
     m.nextBlast = now + (isBoss ? 4200 : hard ? 4800 : 6500)
   }
@@ -159,9 +179,17 @@ export class Hazards {
         }
       }
       if (z.tech === 'fire' || z.tech === 'ice') game.elements.plan(z.tech, z)?.(attacker)
+      if(z.rescue && players.some(p=>!p.death && !safe(p) && samePlane(z,p) &&
+        dist(p,z)<=z.core && sight(z,p) && !game.online.get(p.id)?.away)) {
+        if(attacker) attacker.exposedUntil=now+3000
+        return false
+      }
       let hits = 0
       for (const p of players) {
-        if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !clearShot(this.game, z, p)) continue
+        if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !clearShot(this.game, z.origin||z, p)) continue
+        if(guarded(game,p,z)) continue
+        const master=game.online.get(p.id)?.masterFloor
+        const damage=master && master===depthAt(p)?.x ? Math.round(z.damage*1.25) : z.damage
         if (attacker && (z.shape !== 'line' || z.counter) && !clearShot(this.game, attacker, p)) continue
         if (game.martial && attacker?.elite && !game.hunts.canHit(p, attacker)) continue
         if (z.counter) {
@@ -188,10 +216,10 @@ export class Hazards {
           p,
           z.ice ? 'blizzard' : z.tech && z.tech !== 'fire' ? 'splash' : 'burst',
           p,
-          game.damage(p, z.damage, true, 0.5),
+          game.damage(p, damage, true, 0.5),
         )
         if (z.ice && !(p.willUntil > now)) p.slow = now + hinder(p,1700,false)
-        game.hurt(p, z.damage, source, true, 0.5)
+        game.hurt(p, damage, source, true, 0.5)
       }
       if (attacker) {
         const impactFx =
@@ -223,6 +251,10 @@ export class Hazards {
         const target = { x: d.x + plate[0], z: plate[1] }
         const key = inst + ':' + d.x + ':' + plate[0] + ',' + plate[1]
         if (this.recharge.get(key) > now || dist(p, target) > 1.65 || !sight(p, target)) continue
+        if(game.adventures){
+          if (armTrial(game,p,d,target)) this.recharge.set(key,now+7000)
+          continue
+        }
         this.recharge.set(key, now + 7000)
         this.begin(d, target, 2.4, 1800 - d.grade * 100, 9 + d.grade * 5, false, p.instance || null)
         game.note(p, d.ice ? 'Frostfalle! Verlasse den Kreis.' : 'Glutfalle! Verlasse den Kreis.', 'bad')

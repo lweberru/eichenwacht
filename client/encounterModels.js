@@ -16,6 +16,7 @@ export function encounterRevision({ part, id }) {
   return people[part] ? residentRevision(people[part]) : ''
 }
 
+const shadow = new T.MeshBasicMaterial({color:0xb489ff,transparent:true,opacity:0.47,depthWrite:false})
 const marker = new T.OctahedronGeometry()
 const jade = new T.MeshStandardMaterial({ color: 0x2fd3ab, emissive: 0x147e77 })
 const flame = new T.SphereGeometry(1, 10, 8)
@@ -28,7 +29,10 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   const person = o.id === 'delivery/rescue' ? 'brann' : people[o.part]
   const beast = wildlife[o.part]
   let figure, fire
-  if (person) {
+  if(o.part==='shade'){
+    figure=hero('hero',o.index,o.weapon||'blade')
+    figure.traverse(c=>{if(c.isMesh){c.material=shadow;c.castShadow=false}})
+  } else if (person) {
     figure = (revision && residentModel(person)) || hero('npc', o.index + 1, 'wrestle', person)
     root.disposeAvatar = () => figure.disposeAvatar?.()
   } else if (beast) {

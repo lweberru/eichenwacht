@@ -1,25 +1,27 @@
 import { counterColors, counterFX } from './counterFX.js'
+import { undergroundHeight } from './deepWings.js'
 import { ground } from './relief.js'
 import * as T from './vendor/three.module.min.js'
 import { depthAt } from './depths.js'
 
 // Keep the same vertex buffers even when the breath angle changes with range.
 function sectorGeometry(arc, inner = 0, geometry = new T.BufferGeometry()) {
-  const segments = 28
+  const segments=28, bands=inner ? 1 : 8
   if (!geometry.attributes.position)
-    geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(segments * (inner ? 18 : 9)), 3))
-  const positions = geometry.attributes.position
-  let j = 0
-  for (let i = 0; i < segments; i++) {
-    const a0 = arc * (i / segments - 0.5), a1 = arc * ((i + 1) / segments - 0.5)
-    const x0 = Math.sin(a0), z0 = Math.cos(a0), x1 = Math.sin(a1), z1 = Math.cos(a1)
-    positions.setXYZ(j++, x0 * inner, 0, z0 * inner)
-    positions.setXYZ(j++, x0, 0, z0)
-    positions.setXYZ(j++, x1, 0, z1)
-    if (inner) {
-      positions.setXYZ(j++, x0 * inner, 0, z0 * inner)
-      positions.setXYZ(j++, x1, 0, z1)
-      positions.setXYZ(j++, x1 * inner, 0, z1 * inner)
+    geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(segments*bands*18),3))
+  const positions=geometry.attributes.position
+  let j=0
+  for(let i=0;i<segments;i++){
+    const a=arc*(i/segments-0.5), b=arc*((i+1)/segments-0.5)
+    const x=Math.sin(a), z=Math.cos(a), u=Math.sin(b), v=Math.cos(b)
+    for(let k=bands-1;k>=0;k--){
+      const lo=inner+(1-inner)*k/bands, hi=inner+(1-inner)*(k+1)/bands
+      positions.setXYZ(j++,x*lo,0,z*lo)
+      positions.setXYZ(j++,x*hi,0,z*hi)
+      positions.setXYZ(j++,u*hi,0,v*hi)
+      positions.setXYZ(j++,x*lo,0,z*lo)
+      positions.setXYZ(j++,u*hi,0,v*hi)
+      positions.setXYZ(j++,u*lo,0,v*lo)
     }
   }
   positions.needsUpdate = true
@@ -102,11 +104,36 @@ export function warnings(scene) {
   const cones = []
   const lines = []
 
+  // Underground terraces vary only along Z. Warp the height component in
+  // existing buffers and restore it once when reusing the mesh outdoors.
+  function conform(group,cone=false){
+    const {x,y,z}=group.position, inside=x>=460 && Math.abs(z)<80
+    const a=group.rotation.y, sin=Math.sin(a), cos=Math.cos(a)
+    for (const mesh of group.children){
+      if(!mesh.visible || (!inside && !mesh.slope)) continue
+      const u=group.scale.x*mesh.scale.x, v=group.scale.z*(cone?mesh.scale.z:mesh.scale.y)
+      const off=mesh.position.z*cos-mesh.position.x*sin
+      const prev=mesh.slope
+      if(inside && prev && prev.x===x && prev.z===z && prev.a===a && prev.u===u && prev.v===v &&
+          prev.off===off && prev.arc===group.arc) continue
+      const attr=mesh.geometry.attributes.position
+      for(let j=0;j<attr.count;j++){
+        const along=cone?attr.getZ(j):-attr.getY(j)
+        const height=inside ? undergroundHeight(x,z+off+along*v*cos-attr.getX(j)*u*sin)-y+0.105 : 0
+        if(cone) attr.setY(j,height)
+        else attr.setZ(j,height)
+      }
+      attr.needsUpdate=true
+      mesh.slope=inside?{x,z,a,u,v,off,arc:group.arc}:null
+      if(!prev || !inside || prev.x!==x || prev.z!==z) mesh.geometry.computeBoundingSphere()
+    }
+  }
+
   function makeCircle() {
     const group = new T.Group()
     const ring = (inner, outer, opacity, y) => {
       const m = new T.Mesh(
-        new T.RingGeometry(inner, outer, 64),
+        new T.RingGeometry(inner, outer, 64,inner<0.1?8:1),
         new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }),
       )
       m.rotation.x = -Math.PI / 2
@@ -140,7 +167,7 @@ export function warnings(scene) {
     const group = new T.Group()
     const plane = (opacity, y) => {
       const m = new T.Mesh(
-        new T.PlaneGeometry(1, 1),
+        new T.PlaneGeometry(1, 1, 3, 10),
         new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }),
       )
       m.rotation.x = -Math.PI / 2
@@ -177,7 +204,8 @@ export function warnings(scene) {
       disc.material.opacity = t === null ? 0.09 : 0.21 + 0.21 * t
       rim.material.opacity = t === null ? 0.46 : 1
       inner.visible = t !== null
-      if (inner.visible) inner.scale.setScalar(t)
+      if (inner.visible) inner.scale.set(t,t,1)
+      conform(group)
     }
 
     function markCone(x, z, a, r, arc, color, t) {
@@ -200,6 +228,7 @@ export function warnings(scene) {
       fill.material.opacity = 0.16 + 0.18 * t
       pulse.material.opacity = 0.26 + 0.34 * t
       pulse.scale.set(t, 1, t)
+      conform(group,true)
     }
 
     function markLine(x, z, a, length, width, color, t) {
@@ -224,6 +253,7 @@ export function warnings(scene) {
       right.position.set(width / 2, 0.076, length / 2)
       front.scale.set(width, 0.14, 1)
       front.position.set(0, 0.078, length)
+      conform(group)
     }
 
     const warning = state.boss?.quake
@@ -255,6 +285,7 @@ export function warnings(scene) {
       if (o.shape === 'line') markLine(o.x, o.z, o.a, o.length || o.r || 6, o.width || 2.1, color, prog)
       else if (o.shape === 'cone') markCone(o.x, o.z, o.a, o.r || 5, o.arc || 1.65, color, prog)
       else markCircle(o.x, o.z, o.r, color, prog)
+      if(o.core) markCircle(o.x,o.z,o.core,0x33ff9c,1)
     }
     counters?.end()
     for (let i = cCount; i < circles.length; i++) circles[i].visible = false

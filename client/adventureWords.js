@@ -1,7 +1,12 @@
+import { trials, rescue, masterHint } from './floorTrials.js'
 import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
 export const adventureWords = [
   ...Object.values(distinctions),
+  ...Object.values(trials), rescue, masterHint,
+  ['Meisterprobe starten','Start master trial','Commencer l’épreuve de maîtrise','Iniciar prueba de maestría'],
+  ['Meisterprobe beenden','End master trial','Fin de l’épreuve de maîtrise','Finalizar prueba de maestría'],
+  ['Die Platte ist nach sieben Sekunden wieder scharf.','The plate resets after seven seconds.','La dalle se réarme après sept secondes.','La placa se reactiva tras siete segundos.'],
   ['Überfall auf den Handelsweg','Trade route raid','Raid sur la route commerciale','Asalto a la ruta comercial'],
   ['Drachenbrand','Dragon fire','Feu de dragon','Fuego de dragón'],
   ['Wintereinbruch','Cold snap','Vague de froid','Ola de frío'],

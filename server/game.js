@@ -1,3 +1,5 @@
+import { changeTrial, trialStatus } from './floorTrials.js'
+import { trials } from '../client/floorTrials.js'
 import { supplyRegion, recoveryView } from './regionalRecovery.js'
 import { quietLeave, exposed as needsWatch, arrive, depart, recap } from './pause.js'
 import { record as battleNote, observeProtection, endFight, extra as battleExtra, readBattle } from './battleNotes.js'
@@ -733,6 +735,7 @@ export class Game {
     if (this.martial) reveal(this, p)
     const session = this.online.get(p.id)
     if (session) {
+      delete session.masterFloor
       delete session.autoFoes
       delete session.autoLast
       delete session.autoAim
@@ -1064,6 +1067,7 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if(m.op==='masterFloor') return changeTrial(this,s,m)
     if(m.op==='supplyRegion') return supplyRegion(this,s,m,pay)
     if(m.op==='recap') return recap(this,s)
     if(m.op==='battleBook') return readBattle(this,s,m)
@@ -1913,6 +1917,7 @@ export class Game {
         if (o.type === 'inscription') return readInscription(this, p, o)
         if (o.type === 'portal') {
           if (p.boat) this.boats.leave(p, false, null)
+          delete s.masterFloor
           const wasUnderground = !!depthAt(p)
           const destFloor = depthAt(o.dest)
           Object.assign(p, o.dest, { hidden: 0, mount: null })
@@ -1920,6 +1925,7 @@ export class Game {
             if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor, p)
             else if (!wasUnderground) this.instances.enter(p, destFloor)
             found(this,p,'floors',destFloor.x)
+            if(this.adventures) this.note(p,trials[destFloor.x][0],'gold')
             this.completeOnboarding(p, 'dungeon')
           } else {
             this.instances.leave(p)
@@ -3036,6 +3042,11 @@ export class Game {
         if(this.adventures && !guided && !n.court) n.offer=hasOffer(p,questPatrons.find(o=>o.id===n.id),this.now)
         return n
       })
+    if(this.adventures && depthAt(p)) {
+      for(const z of this.hazards.zones)
+        if(z.shade!==undefined && near(z)) entities.push({x:z.x,z:z.z,a:z.a||0,
+          id:'echo/'+z.until+'/'+z.x+'/'+z.z,part:'shade',index:z.shade,weapon:z.echoWeapon,type:'encounter'})
+    }
     if (guided && p.onboarding?.delivery) showDelivery(this, p, entities, near)
     if (this.martial && !this.arena && !p.room && !p.instance) {
       if (this.runecraft) for (const station of runeStations) if (near(station)) {
@@ -3203,6 +3214,7 @@ export class Game {
         ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
+      masterTrial: trialStatus(this,s),
       impacts: recoveryView(this,p,entities,near),
       sharedEncounters: encounterView(this,p,entities,near),
       entities,

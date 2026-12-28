@@ -76,6 +76,7 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
+import { trials, masterHint } from './floorTrials.js'
 import { recoveryPanel, localKey } from './recoveryPanel.js'
 import { returnPanel } from './returnPanel.js'
 import { canSleep, skillMenu } from './skillMenu.js'
@@ -836,6 +837,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(b.dataset.master) return send({op:'masterFloor',floor:Number(b.dataset.master),enable:!state.masterTrial?.active})
     if(b.dataset.supply) return send({op:'supplyRegion',id:b.dataset.supply})
     if (op === 'bandTalk' && state?.me.room?.kind === 'inn') return talkToBand(Number(item))
     if (inBand() && b.dataset.band) return band.choose(b.dataset.band,state)
@@ -1509,7 +1511,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.visitedTowns,
                       Math.ceil(remaining(p, 'travel', state.now) / 60),
                       p.discoveries,
-                      localKey(state), !!state.combat, state.impacts && [p.bag, Math.floor(state.now/60000)],
+                      state.masterTrial, localKey(state), !!state.combat, state.impacts && [p.bag, Math.floor(state.now/60000)],
                       state.worldEvent?.id,
                       state.boss?.title,
                       camps.map((c) => survey?.known(c.x, c.z)),
@@ -2177,7 +2179,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '</div>'
       }
       if (dungeon) {
-        html += '<div class="map-meta"><strong id="survey"></strong></div>' + dungeonGuide(p, dungeon, state.guided)
+        html += '<div class="map-meta"><strong id="survey"></strong></div>' +
+          (state.adventures?'<p>'+trials[dungeon.x][0]+'</p><small>Die Platte ist nach sieben Sekunden wieder scharf.</small>':'') +
+          (state.masterTrial?'<p>'+masterHint[0]+'</p><button data-master="'+dungeon.x+'"'+
+            (state.masterTrial.change?'':' disabled')+'>'+(state.masterTrial.active?'Meisterprobe beenden':'Meisterprobe starten')+'</button>':'')+
+          dungeonGuide(p, dungeon, state.guided)
       } else if (mapTab === 'overview') {
         html +=
           '<div class="map-meta"><strong id="survey"></strong><small>Reiserunen: ' +

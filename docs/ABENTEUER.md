@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 in 1.3.101 lokal. A10, A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -96,8 +96,22 @@ Die Varianten ändern Versorgung und Preise. Brücke und Mine werden nicht physi
 
 ### A09 · Eigenständige Verliese und Bosse
 
-- [ ] Pro Verlies eine erkennbare Regel mit Vorschau, Gegenmittel und Rücksetzweg. Eis und Feuer, Deckung vor Drachenatem, Geräusche in Gräbern, Loren und Stollen, Lichtspiegel, Alarm, sichere Luftbereiche. Alle neun Ebenen der vier Verliese einzeln prüfen.
-- [ ] Bossphasen mit veränderlicher Arena, Rettung, Doppelgängern, Umwelt und Flucht. Solo-Alternative für Gruppenmechaniken normaler Verliese. Freiwillige Meistervariante nach Abschluss. Weltbosse bleiben auf Gruppen ausgelegt.
+- [x] Pro Verlies eine erkennbare Regel mit Vorschau, Gegenmittel und Rücksetzweg. Eis und Feuer, Deckung vor Drachenatem, Geräusche in Gräbern, Loren und Stollen, Lichtspiegel, Alarm, sichere Luftbereiche. Alle neun Ebenen der vier Verliese einzeln prüfen.
+- [x] Bossphasen mit veränderlicher Arena, Rettung, Doppelgängern, Umwelt und Flucht. Solo-Alternative für Gruppenmechaniken normaler Verliese. Freiwillige Meistervariante nach Abschluss. Weltbosse bleiben auf Gruppen ausgelegt.
+
+| Ebene | Regel und Ausweg |
+|---|---|
+| Halle der Urnen | Ohne Sprint über die Platte gehen oder dem Echo ausweichen |
+| Glutgewölbe | Den Feuerfächer verlassen oder Deckung hinter einer Wand suchen |
+| Vorwerk | Seitlich aus der markierten Lorenbahn treten |
+| Kettenwerk | Zwei Alarmkreise meiden oder das erste Siegel wecken |
+| Herz aus Eis | Fackel entzünden oder den Kältekreis verlassen |
+| Leuchtende Grotte | Im grünen Luftkern bleiben oder ganz hinausgehen |
+| Kristalldom | Licht lenkt Plattenstrahlen ab und öffnet kurz die Deckung des nahen Kolosses |
+| Schwebende Brücken | Zwei versetzte Sternenböen diagonal queren |
+| Sanktum der Sterne | Die eigene Schattenfigur markiert den verzögerten zweiten Einschlag |
+
+Alle Platten laden nach sieben Sekunden wieder auf. Die Karte erklärt Gegenmittel. Warnkreise, Linien und Fächer liegen auf den Rampen. Zwei Kronenwächter ändern ihr Muster bei 65 und 30 Prozent Leben. Beim Koloss kann eine Figur im grünen Kern den ganzen Ring retten. Der Astralboss zeigt das Schattenabbild beim Phasenwechsel. Die Ausweichwege bleiben solo offen. Nach der ersten Entdeckung des Kronenschatzes im Abenteuerbuch ist die Meisterprobe für dieses Verlies im sicheren Eingang per Karte wählbar. Nur die eigene Figur erhält 25 Prozent mehr Schaden aus markierten Flächen auf dieser Ebene. Die Probe endet bei Wechsel der Ebene, Tod oder Trennung. Weltbosse sind davon ausgenommen.
 
 ### A10 · Das Haus erzählt eine Geschichte
 

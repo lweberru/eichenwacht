@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.100 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.101 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · lokal
+
+- [x] [A09](docs/ABENTEUER.md) mit neun Ebenenregeln, Hinweisen auf der Karte, Gefahren auf Rampen, Rettungsring, Schatten und neuen Phasen für zwei Kronenwächter. Jede Mechanik erlaubt eine Reaktion ohne Gruppe.
+- [x] Eigene Meisterprobe am sicheren Eingang nach dem Kronenschatz. Bei Tod, Trennung oder Ebenenwechsel endet sie. Weltbosse bleiben unverändert.
 
 ## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · live
 
@@ -1465,6 +1470,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.101** vom 28. Dezember 2026 gibt allen neun Verliesebenen eigene Gefahren und eine freiwillige Meisterprobe.
 - **1.3.100** vom 28. Dezember 2026 verbindet Weltereignisse mit regionaler Hilfe, Versorgungswagen und Stadtfesten.
 - **1.3.99** vom 28. Dezember 2026 ergänzt die Abmeldefrist und den freiwilligen Rückblick.
 - **1.3.98** vom 28. Dezember 2026 bringt Kontakte, KI-Beziehungen, Rückblick bei Niederlagen und freiwillige Kampfberichte.

@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · lokal
+
+- [x] [A09](docs/ABENTEUER.md) mit neun Ebenenregeln, Hinweisen auf der Karte, Gefahren auf Rampen, Rettungsring, Schatten und neuen Phasen für zwei Kronenwächter. Jede Mechanik erlaubt eine Reaktion ohne Gruppe.
+- [x] Eigene Meisterprobe am sicheren Eingang nach dem Kronenschatz. Bei Tod, Trennung oder Ebenenwechsel endet sie. Weltbosse bleiben unverändert.
+
 ## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · live
 
 - [x] [A08](docs/ABENTEUER.md) mit 45 Sekunden Vorwarnung bei der Orkbande, Lager und Folgen für die Versorgung der sieben Marktorte. Aufträge und Karte zeigen die Aufgabe. Ein Sieg, eine Lieferung und die Eskorte eines Versorgungswagens zählen je zwei Punkte.
