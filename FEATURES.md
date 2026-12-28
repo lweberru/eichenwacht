@@ -2,7 +2,7 @@
 
 **Version 1.3.106 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · lokal
+## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · live
 
 - [x] Über Brann und anderen Abgabepersonen hat ein grüner Haken Vorrang vor Angeboten. Abgabebereite Kapitel stehen im Gespräch vor neuen Aufträgen. Auch bei Ratsaufträgen sind Rathaus und Ratstisch gekennzeichnet. Die Kartenlegende ordnet alle sieben Zeichen zu.
 - [x] Für alle sieben Ortsziele stehen die Aufgabe im zugehörigen Weltereignis, Richtung, erlaubte Beiträge und Festbelohnung im Buch und auf der Karte. Nach einer Lieferung werden die verbleibenden Möglichkeiten angezeigt. Französische und spanische Begriffe für Ziele und Abgaben überarbeitet.

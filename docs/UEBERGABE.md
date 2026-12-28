@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · lokal
+## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · live
 
 Brann als Empfänger des ersten Kapitels von Das gebrochene Siegel war im Tracker abgabebereit, das Namensschild prüfte nur Einzelaufträge. client/markers.js ermittelt die Abgaben je Servermeldung und für beide Karten. client/recoveryPanel.js zeigt die Aufgabe aus client/events.js, Weg, verbleibende Zeit und Festvorteil. server/agentRegionPlans.js unterscheidet den Wunsch nach Aufnahme vom Aufruf zum Mitkommen. Regulärer Einladungsweg mit erneuter Prüfung der Berechtigung und Reichweite. KI-Antworten im Test mit vorgegebenen Modellausgaben geprüft.
 
@@ -591,6 +591,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.106** aus [db2e2e5](https://github.com/lweberru/eichenwacht/commit/db2e2e505816663df61513cc8a741c28ace50bef) mit Build 15db69cb2f15 live. Alle 1.679 Tests bestanden. Alle Kapitelzweige und sieben Ortsereignisse geprüft. Test der Bitte um Aufnahme mit simulierten Modellantworten, darunter Annahme der echten Einladung, Absage, volle Gruppe und Ortswechsel. Die früheren Einträge der 20 menschlichen Figuren blieben über den zweiten Neustart erhalten. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.105
 
 Am **28. Dezember 2026** ging **1.3.105** aus [dccf304](https://github.com/lweberru/eichenwacht/commit/dccf304970ca2ee8e04f73a9dd8675d6853f0a22) mit Build c4886458856b live. Alle 1.672 Tests bestanden. 248 Sicherungen bis unmittelbar vor 1.3.96 ausgewertet, alle 20 damaligen menschlichen Figuren geprüft. Bei fünf Figuren zusammen 26 zusätzliche Sammlungseinträge sowie zwei Titel nachgetragen. Der erste Abzug lag vor dem ersten Speichertakt. Alle Nachweise und Revisionen anschließend gegen die erneut geladene Sicherung geprüft, temporäre Importdatei entfernt. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
