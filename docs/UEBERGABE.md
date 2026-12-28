@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · lokal
+
+[A05 und A06](ABENTEUER.md). server/contacts.js verwaltet Kontakte, bestehende KI-Beziehungen sowie Briefwünsche und Geschenke. Freigabe und Sichtbarkeit sind unabhängig von der Kampfallianz. server/battleNotes.js führt die Rückblicke pro Sitzung. Die Teamübersicht liest bestehende Beiträge nach der Belohnung aus. Ein geteiltes Ergebnis gilt nur für dieselbe Begegnung. Als Nächstes A07 mit den Abmeldewegen in server/accounts.js, server/game.js und server/survival.js.
+
 ## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · live
 
 [A03 und A04](ABENTEUER.md). Die Wache prüft Nähe, Sicht, Richtung und Tarnung beim Annähern sowie an der Truhe. Nur persönlich unentdeckt geborgene Bücher zählen bei Abgabe. client/keepsakes.js leitet die acht Freischaltungen aus vorhandenen Nachweisen ab. Nur die Auswahl wird auf p.keepsakes gespeichert. Server und Client teilen die Vorlagenprüfung aus client/kits.js. p.savedKits bleibt aus den laufenden Weltpaketen heraus. Tastenkürzel speichert der Browser nach Bestätigung für Figur, Platz und Version. Nächster Schritt A05, bestehende Kontakte und KI-Erinnerungen prüfen.

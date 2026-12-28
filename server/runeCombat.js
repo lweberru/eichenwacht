@@ -1,3 +1,4 @@
+import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { syncWords, wordStrike } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
@@ -45,6 +46,7 @@ export function onStrike(g, p, m, dealt, weaponId, contact) {
       g.healing(p, (dealt * (stone.power + extra)) / (pvp ? 200 : 100)),
     )
     if (heal > 0) {
+      battleNote(g,p,'healed',heal)
       p.hp += heal
       g.event(p, 'heal', p, Math.ceil(heal))
     }

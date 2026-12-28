@@ -1,3 +1,4 @@
+import { blocked } from './contacts.js'
 import { spentStock } from './practice.js'
 import { transferDetails, updateLoadout } from './gearTransfer.js'
 import { randomUUID } from 'node:crypto'
@@ -34,7 +35,7 @@ export class Trading {
   }
 
   canTrade(a, b, maxDist = MAX_DIST) {
-    if (!a || !b || a === b) return 'Ungültiger Handelspartner.'
+    if (!a || !b || a === b || blocked(a,b)) return 'Ungültiger Handelspartner.'
     if (this.game.arena) return 'Im Übungsduell ist kein Handel möglich.'
     if (a.automated || b.automated) return 'Mit KI-Figuren kannst du nicht direkt handeln.'
     if (a.death || b.death) return 'Gefallene Figuren können nicht handeln.'

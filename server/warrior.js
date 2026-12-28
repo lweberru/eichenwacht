@@ -1,3 +1,4 @@
+import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { boostDuration, hinder } from './runeCombat.js'
 import { ArtCombos } from './combos.js'
@@ -309,6 +310,7 @@ export class WarriorEffects {
       const hp = maxima(p).hp
       const bonus = combo.N01 ? (m.name ? 1.12 : 1.25) : 1
       const heal = Math.min(hp - p.hp, this.healing(p, Math.min(dealt * 0.4 * bonus, hp * (m.name ? 0.10 : 0.18))))
+      battleNote(this.g,p,'healed',heal)
       p.hp += heal
       if (heal > 0) {
         contact = { healed: true }

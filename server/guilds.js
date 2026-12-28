@@ -1,3 +1,4 @@
+import { blocked } from './contacts.js'
 import { relationship } from './agentBonds.js'
 import { perform } from './performance.js'
 import { hearChannel } from './agentChat.js'
@@ -245,7 +246,7 @@ export class Guilds {
           ? this.characters.get(id)
           : [...this.characters.values()].find((q) => fold(q.name) === name)
         : p
-      if (!target || target.guild) return fail('Wähle eine Figur ohne Gilde.')
+      if (!target || target.guild || (invite && blocked(p,target))) return fail('Wähle eine Figur ohne Gilde.')
       if (g.requests.some((r) => r.player === target.id)) return fail('Eine Anfrage ist bereits offen.')
       if (s.guildAt > game.now) return fail('Warte kurz vor der nächsten Anfrage.')
       s.guildAt = game.now + 1500

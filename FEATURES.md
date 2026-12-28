@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.97 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.98 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · lokal
+
+- [x] [A05](docs/ABENTEUER.md) unter Team → Kontakte mit gegenseitiger Bestätigung, Blockieren und Entfernen. KI-Beziehungen aus gemeinsamen Erlebnissen, Briefwunsch und freiwilliger Hilfe aus dem eigenen Vorrat.
+- [x] A06 mit aufklappbarem Rückblick auf die letzten zwölf Sekunden bei einer Niederlage. Unter Team → Kampfbericht den letzten Sieg im Verlies oder über einen Weltboss ansehen und bei Bedarf mit den beteiligten Teammitgliedern teilen.
 
 ## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · live
 
@@ -1450,6 +1455,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.98** vom 28. Dezember 2026 bringt Kontakte, KI-Beziehungen, Rückblick bei Niederlagen und freiwillige Kampfberichte.
 - **1.3.97** vom 28. Dezember 2026 ergänzt den Diebesauftrag, acht Erinnerungsstücke und drei Ausrüstungsvorlagen.
 - **1.3.96** vom 28. Dezember 2026 bringt zwölf Sammlungen und vier Ehrentitel ins Auftragsbuch.
 - **1.3.95** vom 28. Dezember 2026 bringt die verschwundene Lieferung, freiwillige Übungen und neun persönliche Entwicklungswege.

@@ -1,3 +1,4 @@
+import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { activeMyth } from '../client/gear.js'
 import { maxima } from '../client/progression.js'
@@ -43,6 +44,7 @@ export function mythTick(g, p) {
     if (s.left && s.next <= now) {
       const amount = Math.min(maxima(p).hp - p.hp, g.healing(p, s.amount))
       if (amount > 0) {
+        battleNote(g,p,'healed',amount)
         p.hp += amount
         g.event(p, 'heal', p, Math.ceil(amount))
       }

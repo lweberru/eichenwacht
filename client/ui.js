@@ -1,3 +1,5 @@
+import { battlePanel } from './battleReview.js'
+import { contactPanel } from './contactPanel.js'
 import { kitPanel } from './kitPanel.js'
 import { rememberKeys, restoreKeys } from './abilityKeys.js'
 import { deedsPanel } from './deeds.js'
@@ -176,6 +178,8 @@ const titles = {
   material: 'Verwendung',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
+  battle: 'Kampfbericht',
+  contacts: 'Kontakte',
   kits: 'Ausrüstungsvorlagen',
   deeds: 'Meine Abenteuer',
   market: 'Markt von Lichtfurt',
@@ -456,7 +460,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.innerHTML = html
   }
   let page = '',
-    personalDeeds, kitBook,
+    personalDeeds, kitBook, contactsBook, battleBook,
     tab = 'shop',
     state,
     dialog,
@@ -756,6 +760,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       folio=null
       send({op:'voyage',action:'read'})
     }
+    if (page === 'battle') {
+      battleBook=undefined
+      send({op:'battleBook'})
+    }
+    if (page === 'contacts') {
+      contactsBook=undefined
+      send({op:'contacts',action:'read'})
+    }
     if (page === 'kits') {
       kitBook=undefined
       if(!state.duel && !state.testing) send({op:'kits',action:'read'})
@@ -775,7 +787,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     panel.className = page
     $('#badge').innerHTML = icon(
-      page === 'material'
+      ['contacts','battle'].includes(page) ? 'team' : page === 'material'
         ? 'bag'
         : page === 'trade' || page === 'bossShop' || page === 'runeForge'
           ? 'market'
@@ -849,6 +861,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (['review','result'].includes(b.dataset.forge))
         main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
+    }
+    if(page==='battle' && b.dataset.report){
+      const action=b.dataset.report
+      return send({op:'battleBook',at:battleBook?.at,share:action==='read'?undefined:action==='share'})
+    }
+    if(page==='contacts' && b.dataset.contact){
+      const action=b.dataset.contact, id=b.dataset.person
+      if(action==='invite'){
+        send({op:'team',action,id})
+        return open('team')
+      }
+      return send({op:'contacts',action,id,item:b.dataset.gift})
     }
     if(page==='kits' && b.dataset.preset && kitBook){
       const slot=Number(b.dataset.presetSlot)
@@ -1412,6 +1436,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sig = JSON.stringify(
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
+      page==='battle'?[!!battleBook]:
+      page==='contacts'?[!!contactsBook]:
       page==='kits'?[kitBook?.revision,p.bag,p.equipment,p.skills,p.weapon,!!state.combat,state.testing,state.duel?.id]:
       page==='deeds'?[personalDeeds?.revision,p.keepsakes,p.distinction,p.localFame,p.visitedTowns,p.seals,p.knownWords,p.innTales]:
       page==='voyage'?[story,folio?.turn,folio?.back]:
@@ -1562,13 +1588,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     else if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'cups') html=cupPage(state,pick)
+    if (page === 'battle') html=battlePanel(battleBook)
+    if (page === 'contacts') html=contactPanel(contactsBook)
     if (page === 'kits') html=kitPanel(p,kitBook,state)
     if (page === 'deeds') html=deedsPanel(p,personalDeeds?.deeds,!!state.artActions)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team')
-      html = state.lobby || state.duel ? duels(state) : partyPanel(state) + duels(state)
+      html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'ranking')
@@ -2915,6 +2943,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     whisperUpdate(m) {
       const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
       log(prefix + ' · ' + m.whisper, 'whisper',m)
+    },
+    battle(m) {
+      if(page!=='battle'||m.owner!==state?.me.id) return
+      battleBook=m
+      signature=''
+      render()
+    },
+    contacts(m) {
+      if(page!=='contacts') return
+      if(m.contactChanged) return send({op:'contacts',action:'read'})
+      if(m.owner!==state?.me.id) return
+      contactsBook=m
+      signature=''
+      render()
     },
     kits(m) {
       if(m.owner!==state?.me.id) return

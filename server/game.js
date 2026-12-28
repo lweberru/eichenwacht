@@ -1,3 +1,5 @@
+import { record as battleNote, observeProtection, endFight, extra as battleExtra, readBattle } from './battleNotes.js'
+import { manageContacts, blocked } from './contacts.js'
 import { manageKits } from './kits.js'
 import { toggleKeepsake } from '../client/keepsakes.js'
 import { found, advanceDeed, trackPerformance } from './deeds.js'
@@ -499,13 +501,13 @@ export class Game {
     const target = [...this.online.values()].find(
       (o) => !o.away && o.p !== p && o.p.name.toLocaleLowerCase('de') === needle,
     )
-    if (!target) return this.note(p, 'Spieler „' + rawTarget + '“ ist nicht online.', 'bad')
+    if (!target || blocked(p,target.p)) return this.note(p, 'Spieler „' + rawTarget + '“ ist nicht online.', 'bad')
     if (target.p.automated) return this.note(p, 'Sprich KI-Abenteurer mit @' + target.p.name + ' an.')
     s.chatAt = now + 650
     // Names can be reassigned by an admin while a translation is in flight.
     s.lastWhisper = target.p.id
     s.send({ whisper: text, from: p.name, to: target.p.name, dir: 'out' })
-    sendChat(this, s, [target], { whisper: text, from: p.name, to: target.p.name, dir: 'in' })
+    sendChat(this, s, [target], { whisper: text, from: p.name, to: target.p.name, dir: 'in' }, () => !blocked(p,target.p))
   }
   get weather() {
     return this.rules.weather === 'auto'
@@ -752,6 +754,7 @@ export class Game {
     }
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     this.teams.contributions.clearWounds(p)
+    endFight(this,session)
     fall(this, p, killer)
   }
   activeFires() {
@@ -820,7 +823,10 @@ export class Game {
   support(p, q, n, healing = false) {
     if (n > 0 && p !== q && (this.arena ? allied(p,q) : friends(p,q))) assistWord(this,p,q,healing)
     if (healing && n > 0 && p !== q && friends(p,q)) advanceDeed(this,p,'healing',n)
-    if (healing && n > 0) this.teams.contributions.heal(q, p, n)
+    if (healing && n > 0) {
+      battleNote(this,q,'healed',n)
+      this.teams.contributions.heal(q,p,n)
+    }
     if (q === p || n <= 0 || !combatTime(q, this.now)) return
     this.engage(p)
     p.aidedAt = this.now
@@ -896,14 +902,15 @@ export class Game {
     let damage = killer?.name ? this.duelDamage(p, d, magic, ranged, killer) : this.damage(p, d, magic, pierce, ranged)
     if (magic && d > damage && !area && killer) mitigatedMagic(this,p,!!killer.name)
     damage = wordDefense(this,p,damage,killer,magic,ranged,area)
-    const dealt = this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
+    const incoming=this.war ? this.war.share(p,killer,damage) : damage
+    const dealt = this.receive(p,incoming,killer,defense,d-(damage-incoming),magic)
     if (brain && killer?.name && dealt > 0 &&
         !(brain.rival?.player === killer && brain.rival.until > this.now))
       experience(this, p, killer, 'clash')
     if (!magic && !ranged && !area) reflect(this, p, killer, dealt)
     return dealt
   }
-  receive(p, damage, killer, defense) {
+  receive(p, damage, killer, defense, raw=damage, magic=false) {
     damage = mythDefense(this,p,absorb(this, p, damage, killer),killer)
     const dealt = Math.max(0, Math.min(p.hp, damage))
     if (damage > 0 && this.martial) reveal(this, p)
@@ -911,6 +918,12 @@ export class Game {
     if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
     this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage), defense)
+    const prevented=Math.max(0,raw-damage)
+    battleExtra(this,monster,p,'defended',prevented)
+    battleNote(this,p,'taken',dealt)
+    battleNote(this,p,'defended',prevented)
+    if(magic) battleNote(this,p,'magic',dealt)
+    if(killer?.name) battleNote(this,killer,'dealt',dealt)
     p.hp -= damage
     if (p.hp <= 0 && !this.war?.survive(p)) this.die(p, killer)
     return dealt
@@ -956,6 +969,7 @@ export class Game {
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage, null, false)
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     const dealt = Math.min(m.hp, damage)
+    battleNote(this,p,'dealt',dealt)
     m.hp -= damage
     m.peace = 0
     retaliate(this, m, p, periodic)
@@ -1050,6 +1064,8 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if(m.op==='battleBook') return readBattle(this,s,m)
+    if(m.op==='contacts') return manageContacts(this,s,m)
     if (this.martial) {
       const shooting = m.op === 'act' && m.key === 1
       if (p.cloakUntil > now && !shooting && !['move', 'chat', 'guildChat', 'whisper', 'art', 'team'].includes(m.op))
@@ -1523,6 +1539,7 @@ export class Game {
       if (wait > 0) return err('Verband erst wieder in ' + Math.ceil(wait) + ' s bereit.')
       if (p.hp >= max.hp || !pay(p, { bandage: 1 })) return err('Verletzung und Verband nötig.')
       const n = Math.min(max.hp - p.hp, this.healing(p, 17 + Math.floor(rank(p, 'heal') / 3)))
+      battleNote(this,p,'healed',n)
       p.hp += n
       train(p, 'heal')
       recharge(p, 'bandage', now, 12)
@@ -2000,6 +2017,7 @@ export class Game {
       if (!paySupplies(p, { potion: 1 }, pay, now)) return err('Keine Heiltränke mehr.')
       recharge(p, 'potion', now, 10)
       const n = Math.min(max.hp - p.hp, this.healing(p, potionPower(p, 'potion', max)))
+      battleNote(this,p,'healed',n)
       p.hp += n
       this.event(p, 'heal', p, Math.ceil(n), { activity: 'drink' })
       s.next = now + 900
@@ -2393,7 +2411,8 @@ export class Game {
       const baseSlow = foe.name || foe.elite ? 2000 : 6000
       if (!(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
     }
-    if (key === 'drain')
+    if (key === 'drain') {
+      const before=p.hp
       p.hp = Math.min(
         maxima(p).hp,
         p.hp + this.healing(p,
@@ -2405,6 +2424,8 @@ export class Game {
             ) / 2,
           )),
       )
+      battleNote(this,p,'healed',p.hp-before)
+    }
     this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone, {crit,hidden})
     if (spell.radius) {
       const extra = (this.arena ? this.players : this.mobs)
@@ -2485,6 +2506,7 @@ export class Game {
       const { p, dx, dz } = s
       if (this.adventures && !p.automated && this.tickCount % 20 === 0 && (p.room?.kind === 'inn' || s.performance))
         trackPerformance(this,s)
+      observeProtection(this,s)
       if (s.supplyJob) advanceSupplies(this, s, pay)
       const traveling = !!s.art?.end
       if (s.art) advanceArt(this, s, pay)
@@ -3174,8 +3196,8 @@ export class Game {
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: bench || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       sharedEncounters: encounterView(this,p,entities,near),

@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. Als Nächstes A05 mit Kontakten und Beziehungen. A06 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 in 1.3.98 lokal. Danach A07 Pause und Rückkehr. A08 bis A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -60,13 +60,13 @@ Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerh
 
 ### A05 · Freundschaften und Rivalitäten
 
-- [ ] Kontakte zu Menschen mit Zustimmung, Blockieren und Entfernen. Bei KI-Figuren bekannte Gesichter, Vertrauen, Freundschaft, Rivalität und Feindschaft anhand belegter gemeinsamer Erlebnisse zeigen. Keine privaten Chats speichern.
-- [ ] Einladungen, Hilfe, Konkurrenz, persönliche Briefe und freiwillige Geschenke aus dem eigenen Besitz nach Charakter, Lage und tatsächlicher Begegnung. Abwesenheit und Löschung berücksichtigen. [KI-Grundlagen](KI-SPIELER.md) weiterverwenden.
+- [x] Team → Kontakte zeigt erreichbare Figuren im selben Regionsbereich. Anfrage und Annahme sind getrennt. Zurückziehen, Ablehnen, Entfernen und Entsperren funktionieren auch offline. Bis zu 64 Kontakte, 16 offene Anfragen pro Richtung und 100 blockierte Figuren. Blockieren trennt den Kontakt und sperrt Flüstern, direkte Team-, Handels-, Gilden- und Duelleinladungen. Bestehende Teams und öffentliche Kanäle bleiben bestehen. Löschung entfernt Gegenverweise. Es werden nur Figurenkennungen gespeichert.
+- [x] Eigene KI-Beziehungen aus server/agentBonds.js mit letztem Ereignis, Vertrauen, Dankbarkeit und Rivalität. Die [bestehende KI](KI-SPIELER.md) nutzt diese Werte für Verbündete, Einladung und Rivalenjagd. Bei positiver Beziehung ist ein Brief zur nächsten Anmeldung möglich. Hilfsbereite Freunde mit Überschuss bieten in vier Metern Entfernung eine fehlende Versorgung an. Erst die Annahme überträgt einen Trank, eine Fackel oder ein Brot. Pro KI höchstens einmal am Tag, mindestens drei Stück bleiben zurück. Keine Chatprotokolle.
 
 ### A06 · Aus Niederlagen lernen
 
-- [ ] Letzte Sekunden und Ursachen aus echten Kampfdaten. Erlittener und verursachter Schaden, Heilung, ausgelaufene Schilde, Bewegungshemmung und ein passender Hinweis. Todesentscheidung sofort zugänglich halten.
-- [ ] Freiwillige Teamübersicht für Bosse und Verliese mit wirksamer Heilung, Abwehr, Unterbrechungen und Beute. Begrenzter Speicher, keine öffentliche Rangliste daraus.
+- [x] Nach einer Niederlage bleiben beide Entscheidungen sofort erreichbar. Darunter optional die letzten zwölf Sekunden mit Schaden, abgewehrten Punkten, Magieanteil, aktiver Heilung, Schutzende, Bewegungseinschränkungen und passendem Hinweis. Die Werte kommen aus tatsächlichen Aktionen, in höchstens zwölf Zeitabschnitten je Sitzung. Keine dauerhafte Speicherung.
+- [x] Team → Kampfbericht zeigt die letzte gewonnene Begegnung gegen einen Weltboss oder einen einzelnen Verliesgegner. Eigene Beute, Schaden, Abwehr, tatsächlich auf Monsterwunden angerechnete Heilung und erfolgreiche Unterbrechungen. Beiträge sind an die bestehende Beuteberechtigung gebunden. Freigabe pro Sieg ist freiwillig und widerrufbar. Nur mitbeteiligte Teammitglieder können die Freigabe abrufen, höchstens 30 Minuten in derselben Sitzung. Keine öffentliche Rangliste.
 
 ### A07 · Pause und Rückkehr
 

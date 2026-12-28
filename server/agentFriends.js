@@ -27,14 +27,19 @@ export function deliverLetters(g,p) {
   for (const [key,a] of Object.entries(g.agents.profiles)) {
     const b=a.bonds?.find(o=>o.id===p.id)
     if (!b?.letter) continue
-    const {until,en}=b.letter
+    const {until,en,lang}=b.letter
     delete b.letter
     const author=g.db.players[key]
     if (until<g.now || !author || relationship(a,p.id,g.now).value<=0) continue
     const thanks=b.thanks>0
     const line=thanks ? (en?'Your healing meant a lot to me. Thank you.':'Danke für deine Heilung. Das vergesse ich dir nicht.') :
       (en?'I remember our victory. Shall we fight together again?':'Ich denke noch an unseren Sieg. Ziehen wir wieder gemeinsam los?')
-    g.note(p,(en?'Letter from ':'Brief von ')+author.name+' (KI) · '+line,'sys')
+    const localized=lang==='fr'
+      ? 'Lettre de '+author.name+' (IA) · '+(thanks?'Merci pour tes soins. Je ne les oublierai pas.':'Je repense à notre victoire. On repart ensemble ?')
+      : lang==='es'
+        ? 'Carta de '+author.name+' (IA) · '+(thanks?'Gracias por curarme. No lo olvidaré.':'Recuerdo nuestra victoria. ¿Volvemos a luchar juntos?')
+        : (en?'Letter from ':'Brief von ')+author.name+(en?' (AI) · ':' (KI) · ')+line
+    g.note(p,localized,'sys')
     b.letterAt=g.now
   }
 }

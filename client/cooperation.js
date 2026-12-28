@@ -1,3 +1,4 @@
+import { lastSeconds } from './battleReview.js'
 import { recoveryOffer } from './recovery.js'
 import { showBadges } from './effectBadges.js'
 import { duelKey } from './duels.js'
@@ -326,7 +327,7 @@ export function cooperation(send, select, action) {
       (remaining ? 'Erholung erneut' : 'Erholung') + ' <b>' + duration / 60000 + ' Min.</b></span>' +
       '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Wiederbelebung · <b>' +
       revivalPoint(d).name +
-      '</b><br>Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten.</small>'
+      '</b><br>Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten.</small>' + lastSeconds(p.defeatReview)
     modal.showModal()
     modal.focus()
   }

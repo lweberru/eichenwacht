@@ -89,6 +89,7 @@ export function deleteOwned(game, account, input, save) {
     }
     for (const p of teams.characters.values()) {
       if (gone(p.id)) continue
+      if(p.contacts) for(const key of ['pending','sent','friends','blocked']) exclude(p.contacts,key,gone)
       exclude(p, 'rescued', (pack) => gone(pack.ownerId))
       if (p.rescued?.length === 0) set(p, 'rescued')
       if (houses.has(p.room?.id) || boats.has(p.boat)) {

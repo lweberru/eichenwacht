@@ -799,3 +799,6 @@ body:has(#panel:not([hidden])) .player-actions {
 .mate-link span {flex:1}
 .mate-link small {display:block;color:#cadade;margin-top:3px}
 .mate-link strong {color:#b4e6f4}
+.last-seconds { margin-top: .8rem; text-align: left; color: #ffe0ac }
+.last-seconds summary { cursor: pointer; padding: .5rem; text-align: center }
+.last-seconds p { margin: .25rem 0 }

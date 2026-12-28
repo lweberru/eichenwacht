@@ -1,3 +1,4 @@
+import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { syncMyth } from './mythicCombat.js'
 import { runeWords } from '../client/runeWords.js'
@@ -128,6 +129,7 @@ export function wordTick(g, p) {
   const max = maxima(p).hp
   const heal = Math.min(max - p.hp, g.healing(p, (count * max * w.power) / (w.pvp ? 1000 : 500)))
   if (heal > 0) {
+    battleNote(g,p,'healed',heal)
     p.hp += heal
     g.event(p, 'lifetick', p, Math.ceil(heal))
   }

@@ -1,3 +1,4 @@
+import { blocked } from './contacts.js'
 import { mythTimers, syncMyth } from './mythicCombat.js'
 import { wordTimers } from './runeWords.js'
 import { randomUUID } from 'node:crypto'
@@ -68,7 +69,7 @@ export class Duels {
     if (l.host !== s) return
     if (m.action === 'invite') {
       const q = g.online.get(m.target)
-      if (!available(g, q) || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
+      if (!available(g, q) || blocked(s.p,q.p) || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
         return fail('Diese Figur steht für ein Duell gerade nicht zur Verfügung.')
       const side = l.mode === 'solo' ? null : m.side === 0 ? 0 : 1
       if (side !== null && [...l.entries.values()].filter((e) => e.side === side).length >= 4)

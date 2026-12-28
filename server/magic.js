@@ -1,3 +1,4 @@
+import { record as battleNote } from './battleNotes.js'
 import { elixirs, master, spellLessons } from '../client/arcana.js'
 import { spells, dist, names } from '../client/world.js'
 import { maxima, rank, train } from '../client/progression.js'
@@ -21,7 +22,10 @@ export function pulseLife(game, patient) {
         flow.practiced = true
       }
       game.support(caster.p, patient, amount, true)
-    } else game.teams.contributions.heal(patient, null, amount)
+    } else {
+      battleNote(game,patient,'healed',amount)
+      game.teams.contributions.heal(patient,null,amount)
+    }
     patient.hp += amount
     game.event(patient, 'lifetick', patient, Math.ceil(amount))
   }

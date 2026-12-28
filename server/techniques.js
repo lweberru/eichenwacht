@@ -1,3 +1,4 @@
+import { extra } from './battleNotes.js'
 import { invisible } from './karma.js'
 import { dist } from '../client/world.js'
 import { species } from '../client/depths.js'
@@ -89,6 +90,7 @@ export function interruptWindUp(g, m, p) {
   m.attackAt = Math.max(m.attackAt || 0, g.now + 1300)
   const label = m.title || species[m.type]?.name || 'Gegner'
   g.note(p, 'Unterbrochen! ' + label + ' gerät kurz ins Wanken.', 'gold')
+  extra(g,m,p,'interrupted',1)
   g.event(m, 'interrupt', m)
   return true
 }

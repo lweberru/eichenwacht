@@ -1,3 +1,5 @@
+import { summarize } from './battleNotes.js'
+import { blocked } from './contacts.js'
 import { found, advanceDeed } from './deeds.js'
 import { recordAdventure } from './agentChronicle.js'
 import { sameRegion } from './region.js'
@@ -46,7 +48,7 @@ export class Teams {
       !s.p.death && s.p.hp > 0 && !s.p.jail && !s.p.trip && !(s.p.hidden > this.game.now) && !invisible(s.p, this.game.now)
   }
   canInvite(s, other) {
-    return other !== s && this.available(other) && !other.p.team && this.available(s) && sameRegion(s, other)
+    return other !== s && this.available(other) && !blocked(s.p,other.p) && !other.p.team && this.available(s) && sameRegion(s, other)
   }
   nearbyPlayers(s) {
     const { p } = s, ids = this.groups[p.team]
@@ -65,7 +67,7 @@ export class Teams {
     const ids = this.groups[team]
     if (!Array.isArray(ids) || !ids.length || ids.length >= teamLimit || s.p.team || !this.available(s)) return
     const leader = this.game.online.get(ids[0])
-    if (!this.available(leader) || leader.p.team !== team) return
+    if (!this.available(leader) || leader.p.team !== team || ids.some(id=>blocked(s.p,this.characters.get(id)))) return
     const local = ids.map(id => this.game.online.get(id)).filter(member =>
       this.available(member) && member.p.team === team && sameRegion(s, member))
     if (local.length) return { leader, member: local[0], local }
@@ -347,6 +349,7 @@ export class Teams {
         invite.until <= g.now ||
         !party ||
         !owner ||
+        blocked(p,owner.p) ||
         owner.away ||
         owner.match ||
         owner.p.death ||
@@ -439,6 +442,7 @@ export class Teams {
   reward(monster, bag, source) {
     const g = this.game
     const from = monsterName(monster)
+    const rows = this.contributions.fights.get(monster)
     const recipients = this.contributions.finish(monster)
     for (const {p, weight} of recipients) {
       if (!p.automated || weight < 0.2) continue
@@ -475,7 +479,9 @@ export class Teams {
       if (Object.keys(items).length) grant(g, p, items, from, log)
       else if (dust) g.note(p, log, 'gold')
       else g.online.get(p.id)?.send({ log: log + ' · Kein Fund', tone: 'sys' })
+      if(dust && rows?.get(p.id)) rows.get(p.id).dust=dust
     }
+    summarize(g,monster,from,recipients,rows)
   }
   splitGold(p, bag, party) {
     const share = Math.floor((bag.gold || 0) / party.length)
