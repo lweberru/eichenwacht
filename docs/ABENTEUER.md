@@ -4,6 +4,12 @@ Ausgangspunkt ist [1.3.94](https://github.com/lweberru/eichenwacht/commit/1c1172
 
 Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sind Entwurfsziele. Mit Einsteigern prüfen, ob sie den ersten Kampf finden, warum sie aufhören und ob sie ohne Handbuch weiterspielen können.
 
+## Stand am 28. Dezember 2026
+
+Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
+
+Als Nächstes A03 um die fehlenden kosmetischen Freischaltungen und den Nachweis für Diebesaufträge ergänzen. Anschließend A04 mit dem vorhandenen Ausrüstungsvergleich beginnen. A05 bis A11 und die begleitende Auswertung sind geplant.
+
 ## Arbeitsweise
 
 Die Nummern geben die vereinbarte Reihenfolge an. Pro Schritt kleine spielbare Änderungen bündeln. Erledigt erst nach Abnahme der jeweiligen Kriterien. Teilstände mit Versionsnummer vermerken. Server entscheidet über Fortschritt, Kosten, Sichtbarkeit und Belohnungen. Neue Ziele bleiben freiwillig. Bestehende Spielstände, Rechte, Sprachen (DE/EN/FR/ES), Touch, Maus und Tastatur berücksichtigen. Keine weiteren dauerhaften HUD-Flächen. Wegweiser, Auftragsbuch, Karte und vorhandene 3D-Modelle wiederverwenden.
@@ -16,9 +22,9 @@ Vor Freigabe mit neuen und alten Figuren, nach Abbruch, Doppelklick und Neuanmel
 
 Seit 1.3.95 live. Sieben Schritte für neue menschliche Figuren. Die Sonderaktion bleibt freiwillig. Im Wirtshaus begrüßen die Gäste den Spieler per Meldung. Das Geschenk setzt alle sieben erledigten Schritte voraus. Sieben Übungsgruppen und zusätzliche Hinweise im Auftragsbuch. Das sichere Beenden wird in A07 vertieft.
 
-- [x] Mira berichtet vom Überfall. Eine verwundete Wache weist zum Kampf. Standardangriff und erste Sonderaktion am Anfang lernen. Eine leichte Begegnung gewinnen.
+- [x] Mira berichtet vom Überfall. Eine verwundete Wache weist zum Kampf. Der Standardangriff wird geübt, die erste Sonderaktion als Versuch vorgeschlagen. Eine leichte Begegnung gewinnen.
 - [x] Verschlossene Kiste mit Dietrich oder alternativer Lösung öffnen. Händler befreien und im Stillen Hirsch die Rückkehr feiern. Einmalig besondere Ausrüstung verdienen. Gesamtdauer als Ziel 10–15 Minuten.
-- [x] Die 18 bisherigen Übungen erhalten. Vertiefungen zu Handwerk, Magie, Tieren, Runen, Verlies, Team, Reisen und Wohnen selbst wählen. Schlafen bewusst beim Beenden anbieten. Nach Abschluss oder Abbruch reguläre Quests freigeben.
+- [x] Alle bisherigen Übungen erhalten. Sieben Übungsgruppen und vier direkte Hinweise zu Tieren, Runen, Team und Wohnen nach Wahl. Rasten und Schlafen sind als Übung verfügbar. Nach Abschluss oder Abbruch reguläre Quests freigeben.
 - [x] Alte Reihenfolge und Guthaben laufender Einführungen respektieren. Persönliche Ziele unabhängig von anderen Spielern halten. Die Kiste öffnet sich auch ohne Dietrich mit dem kostenlosen Wagenschlüssel. Der Ablauf benötigt keinen KI-Dienst.
 - [x] In der isolierten Testwelt mit allen acht Waffenarten per regulärem Standardangriff am Waldwolf, ohne weitere Gegenstände im Rucksack und mit Schlüssel bis zum Umhang geprüft. Für die Wege wurde die Figur an die Stationen gesetzt.
 - [ ] Dauer und Wegführung mit Einsteigern auf dem iPad prüfen.
@@ -28,13 +34,13 @@ Seit 1.3.95 live. Sieben Schritte für neue menschliche Figuren. Die Sonderaktio
 Seit 1.3.95 live. Alle neun Wege automatisiert geprüft. Elementarmagier in einer isolierten Spielwelt mit Touch und 3D-Grafik ausgewählt.
 
 - [x] Freie Wahl und Wechsel zwischen Ritter, Berserker, Waldläufer, Assassine, Elementarmagier, Heiler, Tiermeister, Meisterschmied und Abenteurer. Keine Klassensperren oder Werteboni.
-- [x] Unter Figur die wirklichen Ränge der wichtigsten Fertigkeiten, ein erreichbares nächstes Ziel, einen Übungsweg und die nächste Freischaltung zeigen. Bereits erfüllte Ziele überspringen, Wahl speichern und auch entfernen können. Dieselben Regeln wie im [Fertigkeitsmodell](FERTIGKEITEN.md) verwenden.
+- [x] Unter Fertigkeiten (K) die wirklichen Ränge der wichtigsten Fertigkeiten, ein erreichbares nächstes Ziel, einen Übungsweg und die nächste Freischaltung zeigen. Bereits erfüllte Ziele überspringen, Wahl speichern und auch entfernen können. Dieselben Regeln wie im [Fertigkeitsmodell](FERTIGKEITEN.md) verwenden.
 
 ### A03 · Meine Abenteuer
 
-1.3.96 vorbereitet. J → Meine Abenteuer öffnet die Sammlung außerhalb der geführten Einführung. Sie gehört der Figur. Nur beim Öffnen, Ändern des Titels und bei neuen Einträgen mit geöffnetem Buch wird das persönliche Verzeichnis abgerufen. Pro Fundart oder Objekt zählt der erste Nachweis. Übernommene Ortsbesuche, Siegel, Geschichten und bekannte Runenwörter bleiben ohne erfundenes Datum. Ortsruf zeigt den aktuellen Stand. Die Daten verschwinden mit der Figur.
+Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerhalb der geführten Einführung. Sie gehört der Figur. Nur beim Öffnen, Ändern des Titels und bei neuen Einträgen mit geöffnetem Buch wird das persönliche Verzeichnis abgerufen. Pro Fundart oder Objekt zählt der erste Nachweis. Übernommene Ortsbesuche, Siegel, Geschichten und bekannte Runenwörter bleiben ohne erfundenes Datum. Ortsruf zeigt den aktuellen Stand. Die Daten verschwinden mit der Figur.
 
-- [x] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
+- [x] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Datum und Fortschritt anzeigen. Zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf erfassen. Bestiarium und Karte verlinken.
 - [x] Zwölf Sammlungen und vier Ehrentitel. Für Bosse und Champions zählt die volle Beutechance einschließlich Verteidigung und Heilung. Für Tiere zählt erfolgreiches Zähmen, für Ausrüstung der tatsächliche Fund ab legendär. Zehn Sekunden einer Darbietung im Wirtshaus zählen auch bei Stummschaltung oder Gastlied. Gepflückte Pflanzen, tatsächlich hergestellte Rezepte und abgeschlossene Wirtshausgeschichten ergänzen die Sammlung.
 - [x] Titel für zehn Champions, 1.000 wirksam geheilte Lebenspunkte bei Verbündeten, 50 erfolgreiche Angelvorgänge und einen in der eigenen Soloinstanz geöffneten Kronenschatz. Es gibt aktuell eine gemeinsame Fischressource. Titel überdecken nur die Anzeige eines Geschichtstitels. Abwählen stellt ihn wieder her. Kein Wertebonus. Wiederholung, Testprofil, Neuanmeldung und Löschung geprüft.
 - [ ] Unentdeckte Diebesaufträge brauchen einen belegten Auftragsabschluss mit Erkennung. Gewöhnlichen Diebstahl und das Öffnen fremder Kisten dafür nicht als Auftrag zählen.
@@ -57,7 +63,7 @@ Seit 1.3.95 live. Alle neun Wege automatisiert geprüft. Elementarmagier in eine
 
 ### A07 · Pause und Rückkehr
 
-- [ ] Sicher im Ort abmelden, Vorteile von Bett und Feuer erhalten. In der Wildnis 60 Sekunden ohne Gefahr abwarten. Bei Kampf beginnt die Frist nach Kampfende neu. Kein Entkommen durch Tabwechsel, keine doppelte Figur. Verbindungsabbruch, PvP, Haft, Reisen und Neustart prüfen.
+- [ ] Beim Beenden bewusst Schlafen anbieten. Sicher im Ort abmelden, Vorteile von Bett und Feuer erhalten. In der Wildnis 60 Sekunden ohne Gefahr abwarten. Bei Kampf beginnt die Frist nach Kampfende neu. Kein Entkommen durch Tabwechsel, keine doppelte Figur. Verbindungsabbruch, PvP, Haft, Reisen und Neustart prüfen.
 - [ ] Bei Rückkehr auf Wunsch belegte letzte Erlebnisse, Fortschritt, offene Ziele, Post und Veränderungen der Welt zusammenfassen. Direkt weiterspielen können.
 
 ### A08 · Folgen für die Welt

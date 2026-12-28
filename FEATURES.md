@@ -2,17 +2,17 @@
 
 **Version 1.3.96 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Meine Abenteuer · 1.3.96 · 28. Dezember 2026 · vorbereitet
+## Meine Abenteuer · 1.3.96 · 28. Dezember 2026 · live
 
 - [x] [A03](docs/ABENTEUER.md) im Auftragsbuch mit zwölf persönlichen Sammlungen und vier frei an- und ablegbaren Ehrentiteln. Die bisherigen Titel der Hauptgeschichte bleiben erhalten. Neue Nachweise mit Datum, ältere nur aus vorhandenen Spielständen. Der Server bestätigt Funde und Fortschritt. Die Sammlung wird getrennt von den laufenden Positionsmeldungen geladen.
-- [x] Alle 1.621 Tests bestanden. Automatische Prüfungen für frühere Spielstände, Beuteanteile, Titelwahl, Sammeln, Herstellung, Gastlieder, erneute Anmeldung, Privatsphäre und Löschung. Touchprobe in einer isolierten Spielwelt.
+- [x] Alle 1.621 Tests bestanden. Automatische Prüfungen für frühere Spielstände, Beuteanteile, Titelwahl, Sammeln, Herstellung, Gastlieder, erneute Anmeldung, Privatsphäre und Löschung. Touchprobe in einer isolierten Spielwelt. Nach Korrektur von Begrüßung und französischer Bezeichnung des Bestiariums 57 Sprach-, Dialog-, Einstiegs- und Abenteuerbuchtests erneut bestanden sowie beide Texte in der französischen 3D-Ansicht geprüft.
 - [ ] Weitere kosmetische Belohnungen und Erfolge für unentdeckte Diebesaufträge. Praxistest auf dem iPad.
 
 ## Die verschwundene Lieferung und Entwicklungswege · 1.3.95 · 28. Dezember 2026 · live
 
 - [x] [A01 und A02](docs/ABENTEUER.md) für neue Figuren in sieben Schritten ab Mira. Persönliche Begegnungen, erster Kampf, Schlüssel oder Dietrich, Händlerrettung und einmaliger Nebelumhang im Stillen Hirsch bei vollständigem Abschluss. Laufende ältere Einführungen behalten die bisherige Reihenfolge.
 - [x] Vertiefungen im Auftragsbuch und neun frei wechselbare Entwicklungswege unter Fertigkeiten mit eigenem Fortschritt und Übungstipps in vier Sprachen. Alle 1.616 Tests bestanden, darunter Prüfungen für beide Kistenwege, Wiedereinstieg, Überspringen und Profilwechsel.
-- [ ] Zeit und Verständlichkeit mit echten Einsteigern auf dem iPad prüfen. A03 beginnt mit belegten persönlichen Meilensteinen.
+- [ ] Zeit und Verständlichkeit mit echten Einsteigern auf dem iPad prüfen.
 
 ## 3D-Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · live
 
