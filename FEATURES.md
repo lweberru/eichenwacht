@@ -2,7 +2,7 @@
 
 **Version 1.3.101 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · lokal
+## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · live
 
 - [x] [A09](docs/ABENTEUER.md) mit neun Ebenenregeln, Hinweisen auf der Karte, Gefahren auf Rampen, Rettungsring, Schatten und neuen Phasen für zwei Kronenwächter. Jede Mechanik erlaubt eine Reaktion ohne Gruppe.
 - [x] Eigene Meisterprobe am sicheren Eingang nach dem Kronenschatz. Bei Tod, Trennung oder Ebenenwechsel endet sie. Weltbosse bleiben unverändert.
