@@ -2,7 +2,7 @@
 
 **Version 1.3.95 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Die verschwundene Lieferung und Entwicklungswege · 1.3.95 · 28. Dezember 2026 · vorbereitet
+## Die verschwundene Lieferung und Entwicklungswege · 1.3.95 · 28. Dezember 2026 · live
 
 - [x] [A01 und A02](docs/ABENTEUER.md) für neue Figuren in sieben Schritten ab Mira. Persönliche Begegnungen, erster Kampf, Schlüssel oder Dietrich, Händlerrettung und einmaliger Nebelumhang im Stillen Hirsch bei vollständigem Abschluss. Laufende ältere Einführungen behalten die bisherige Reihenfolge.
 - [x] Vertiefungen im Auftragsbuch und neun frei wechselbare Entwicklungswege unter Fertigkeiten mit eigenem Fortschritt und Übungstipps in vier Sprachen. Alle 1.616 Tests bestanden, darunter Prüfungen für beide Kistenwege, Wiedereinstieg, Überspringen und Profilwechsel.

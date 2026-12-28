@@ -14,7 +14,7 @@ Vor Freigabe mit neuen und alten Figuren, nach Abbruch, Doppelklick und Neuanmel
 
 ### A01 · Die verschwundene Lieferung
 
-In 1.3.95 vorbereitet. Sieben Schritte für neue menschliche Figuren. Die Sonderaktion bleibt freiwillig. Im Wirtshaus begrüßen die Gäste den Spieler per Meldung. Das Geschenk setzt alle sieben erledigten Schritte voraus. Sieben Übungsgruppen und zusätzliche Hinweise im Auftragsbuch. Das sichere Beenden wird in A07 vertieft.
+Seit 1.3.95 live. Sieben Schritte für neue menschliche Figuren. Die Sonderaktion bleibt freiwillig. Im Wirtshaus begrüßen die Gäste den Spieler per Meldung. Das Geschenk setzt alle sieben erledigten Schritte voraus. Sieben Übungsgruppen und zusätzliche Hinweise im Auftragsbuch. Das sichere Beenden wird in A07 vertieft.
 
 - [x] Mira berichtet vom Überfall. Eine verwundete Wache weist zum Kampf. Standardangriff und erste Sonderaktion am Anfang lernen. Eine leichte Begegnung gewinnen.
 - [x] Verschlossene Kiste mit Dietrich oder alternativer Lösung öffnen. Händler befreien und im Stillen Hirsch die Rückkehr feiern. Einmalig besondere Ausrüstung verdienen. Gesamtdauer als Ziel 10–15 Minuten.
@@ -24,12 +24,14 @@ In 1.3.95 vorbereitet. Sieben Schritte für neue menschliche Figuren. Die Sonder
 
 ### A02 · Persönliche Entwicklungsziele
 
+Seit 1.3.95 live. Alle neun Wege automatisiert geprüft. Elementarmagier in einer isolierten Spielwelt mit Touch und 3D-Grafik ausgewählt.
+
 - [x] Freie Wahl und Wechsel zwischen Ritter, Berserker, Waldläufer, Assassine, Elementarmagier, Heiler, Tiermeister, Meisterschmied und Abenteurer. Keine Klassensperren oder Werteboni.
 - [x] Unter Figur die wirklichen Ränge der wichtigsten Fertigkeiten, ein erreichbares nächstes Ziel, einen Übungsweg und die nächste Freischaltung zeigen. Bereits erfüllte Ziele überspringen, Wahl speichern und auch entfernen können. Dieselben Regeln wie im [Fertigkeitsmodell](FERTIGKEITEN.md) verwenden.
 
 ### A03 · Meine Abenteuer
 
-- [ ] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, neun Verliese, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
+- [ ] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
 - [ ] Weitere Sammlungen für Lieder, Pflanzen, Fische, Rezepte und Geschichten sowie Erfolge für Heilung, unentdeckte Diebesaufträge und Alleingänge. Nur belegte Leistungen zählen. Keine vergangenen Ereignisse erfinden.
 - [ ] Titel, Umhänge, Geschirr, Laterne, Laute, Wappen und Trophäen einmalig freischalten. Keine Pflicht für Kampfstärke. Wiederholung und Konto-/Figurenlöschung testen.
 
@@ -60,7 +62,7 @@ In 1.3.95 vorbereitet. Sieben Schritte für neue menschliche Figuren. Die Sonder
 
 ### A09 · Eigenständige Verliese und Bosse
 
-- [ ] Pro Verlies eine erkennbare Regel mit Vorschau, Gegenmittel und Rücksetzweg. Eis und Feuer, Deckung vor Drachenatem, Geräusche in Gräbern, Loren und Stollen, Lichtspiegel, Alarm, sichere Luftbereiche. Alle neun Orte einzeln prüfen.
+- [ ] Pro Verlies eine erkennbare Regel mit Vorschau, Gegenmittel und Rücksetzweg. Eis und Feuer, Deckung vor Drachenatem, Geräusche in Gräbern, Loren und Stollen, Lichtspiegel, Alarm, sichere Luftbereiche. Alle neun Ebenen der vier Verliese einzeln prüfen.
 - [ ] Bossphasen mit veränderlicher Arena, Rettung, Doppelgängern, Umwelt und Flucht. Solo-Alternative für Gruppenmechaniken normaler Verliese. Freiwillige Meistervariante nach Abschluss. Weltbosse bleiben auf Gruppen ausgelegt.
 
 ### A10 · Das Haus erzählt eine Geschichte
