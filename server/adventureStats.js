@@ -2,39 +2,68 @@ import {skills} from '../client/world.js'
 import {combatTime} from '../client/survival.js'
 
 const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'})
-const date=now=>Date.parse(calendar.format(now))/86400000
+const dayNumber=day=>Date.parse(day)/86400000
 const supply=new Set(['wood','ore','fish','herb','cooking','alchemy','fletcher','smith','tinker','craft','tailoring','inscription'])
 const keys=Object.keys(skills)
 
-// Only aggregate counters reach the existing 60-day store. Restarting the
-// process also forgets the cohort, so never interpret returns as a rate.
+// Keep the short-lived eligibility markers and their daily totals in the
+// same atomic world save. Only anonymous totals enter the statistics report.
 export function adventureStats(g,stats){
-  const first=new WeakMap(), samples=new WeakMap()
+  const samples=new WeakMap(), db=g.db
+  stats.includeReturns(()=>db.returnTotals)
+  let checked
+  function prune(){
+    const today=calendar.format(g.now)
+    if(today===checked) return
+    checked=today
+    const n=dayNumber(today)
+    for(const [id,window] of Object.entries(db.returnWindows||{})){
+      if(window.day && n-dayNumber(window.day)>7) delete db.returnWindows[id]
+    }
+    for(const key of Object.keys(db.returnTotals||{})){
+      if(n-dayNumber(key)>=60) delete db.returnTotals[key]
+    }
+  }
+  prune()
   const group=p=>g.arena||g.trialKit||g.db.testProfiles?.[p.id]?'test':p.automated?'ai':'human'
   function count(p,key){
     if(g.online.has(p.id) && !g.online.get(p.id).noStats) stats.count('playtime_'+group(p)+'_'+key)
   }
-  function entry(s,disabled){
+  function start(p){
+    // No date until the first actual selection, even across a restart.
+    if(group(p)==='human') (db.returnWindows??={})[p.id]={}
+  }
+  function entry(s,disabled,continued=false){
     const p=s.p
     s.noStats=!!disabled
     samples.delete(s)
-    if(disabled || group(p)!=='human') return first.delete(p)
-    const cohort=first.get(p)
-    if(!cohort) return
-    const today=date(g.now)
-    if(cohort.day===undefined){
-      cohort.day=today
-      count(p,'started')
-    } else {
-      const elapsed=today-cohort.day
-      if((elapsed===1 || elapsed===7) && cohort.last!==elapsed){
-        count(p,'return'+elapsed)
-        cohort.last=elapsed
-      }
-      if(elapsed>=7) first.delete(p)
+    prune()
+    const window=db.returnWindows?.[p.id]
+    if(!window) return
+    if(disabled || group(p)!=='human'){
+      delete db.returnWindows[p.id]
+      return
     }
+    // An automatic update handoff or a device takeover continues a session.
+    if(continued) return
+    const today=calendar.format(g.now)
+    const elapsed=window.day ? dayNumber(today)-dayNumber(window.day) : 0
+    let metric
+    if(!window.day){
+      window.day=today
+      metric='started'
+    } else if(elapsed===1 && !window.nextDay){
+      window.nextDay=true
+      metric='return1'
+    } else if(elapsed===7){
+      delete db.returnWindows[p.id]
+      metric='return7'
+    } else return
+    const row=(db.returnTotals??={})[today]??={}
+    row[metric]=(row[metric]||0)+1
   }
   function sample(){
+    prune()
     for(const s of g.online.values()){
       const p=s.p
       if(s.away||s.match||s.noStats||p.death||p.trip||p.jail){samples.delete(s); continue}
@@ -66,7 +95,7 @@ export function adventureStats(g,stats){
       if(!p.automated && p.team && g.teams.members(p).some(q=>q.automated && g.online.has(q.id))) count(p,'team')
     }
   }
-  return {start:p=>first.set(p,{}),entry,sample,step:(p,key)=>{
+  return {start,entry,sample,step:(p,key)=>{
     if(!p.onboarding?.course && p.onboarding?.delivery && ['watchman','basic','combat','skip','done','dismiss'].includes(key)) count(p,key)
   }}
 }

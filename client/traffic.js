@@ -82,7 +82,7 @@ export function trafficPanel(report, period, en) {
     '</div><p>' + note + '</p><h4>' + heading + '</h4>' +
     '<div class="directory-counts">' + directories + '</div><p>' + explanation + '</p>' +
     '<h4>' + label('Startseite pro Tag', 'Homepage by day') + '</h4>' + chart +
-    '<h4>'+t('Spielverlauf',lang)+'</h4><p>'+t('Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Rückkehr nur für neue Figuren seit Serverstart. Kleine Stichproben sind nicht repräsentativ.',lang)+'</p>'+adventure+
+    '<h4>'+t('Spielverlauf',lang)+'</h4><p>'+t('Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Ab 1.3.104 zählt die Rückkehr neuer Figuren am Folge- und siebten Tag auch über Neustarts hinweg. Automatische Wiederverbindungen nach Updates zählen nicht. Kleine Stichproben sind nicht repräsentativ.',lang)+'</p>'+adventure+
     group(label('Herkunft der Startseitenaufrufe','Homepage sources'), 'src_') +
     group(label('Markierte Kampagnen','Tagged campaigns'), 'tag_') +
     group(label('Seitenaufrufe','Page views'), 'page_')

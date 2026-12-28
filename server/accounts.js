@@ -262,7 +262,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       logout('Die Figur wird jetzt auf einem anderen Gerät gespielt.')
       return true
     }
-    function select(id, proof, takeover = false) {
+    function select(id, proof, takeover = false, resumed = false) {
       const a = c.acc
       const k = a.chars.find((t) => db.players[t].id === id)
       if (!k) return fail('Keine Berechtigung für diese Figur.')
@@ -295,7 +295,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
-      game.adventureStats?.entry(session,noStats)
+      game.adventureStats?.entry(session, noStats, resumed || switching)
       c.inputAt = Date.now()
       controllers.set(session, { mark: Symbol(), account: a.id, detach })
       offered.clear()
@@ -462,7 +462,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
           return fail('Der Server wurde aktualisiert. Bitte melde dich erneut an.')
         c.acc = owner
         roster()
-        return select(ticket.character, input.proof)
+        return select(ticket.character, input.proof, false, true)
       }
       if (input.op === 'resetPassword') {
         const { name, code, password } = input

@@ -30,7 +30,8 @@ function source(req) {
 const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
 const day = 86400000
 export function traffic(file, clock = Date.now) {
-  let days = {}, dirty = false
+  let days = {}, dirty = false, returns
+  function includeReturns(read) { returns = read }
   try {
     if (fs.existsSync(file)) days = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch { console.warn('Statistik nicht lesbar. Neue Zählung beginnt.') }
@@ -80,7 +81,18 @@ export function traffic(file, clock = Date.now) {
   }
   function report() {
     today()
-    return { today: date.format(clock()), days }
+    // Older versions counted these metrics directly in the traffic file.
+    // Merge on read only, including the day of the upgrade, without ever
+    // copying the new totals into the separately flushed traffic file.
+    const combined = { ...days }
+    for (const [key, totals] of Object.entries(returns?.() || {})) {
+      const row = combined[key] = { ...days[key] }
+      for (const metric of ['started', 'return1', 'return7']) {
+        const name = 'playtime_human_' + metric
+        if (totals[metric]) row[name] = (row[name] || 0) + totals[metric]
+      }
+    }
+    return { today: date.format(clock()), days: combined }
   }
   function sample({ signedIn, inWorld, active5m }) {
     const row = today()
@@ -94,5 +106,5 @@ export function traffic(file, clock = Date.now) {
     row.peakActive = Math.max(row.peakActive || 0, active5m)
     dirty = true
   }
-  return { visit, count, flush, report, sample }
+  return { visit, count, flush, report, sample, includeReturns }
 }

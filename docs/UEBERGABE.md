@@ -6,11 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · lokal
+
+server/adventureStats.js hält db.returnWindows für neu erstellte menschliche Figuren. Bis zum ersten Eintritt nur ein leerer Vermerk, danach Kalenderdatum und gegebenenfalls das Merkmal für Tag 1. Rückkehr an Tag 7, Ablauf, Löschung sowie Eintritt mit DNT oder GPC entfernen die Zuordnung. server/accounts.js unterscheidet Auswahl, Übernahme und automatische Wiederverbindung. Rückkehr- und Startsummen in db.returnTotals werden mit dem Spielstand atomar gespeichert. server/traffic.js addiert diese Summen nur beim Lesen zu den bisherigen Tageswerten. Keine individuellen Daten im Bericht.
+
+Die früheren Zuordnungen aus 1.3.103 waren flüchtig. Keine rückwirkende Schätzung aus Bestandsfiguren. Tests in tests/adventureStats.test.js, tests/contacts.test.js und tests/network.test.js.
+
 ## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · live
 
 Marktstand → Gesuche. Regeln in server/contracts.js und server/agentMarket.js, Eingabe in client/contracts.js. Pro Figur drei gleichzeitige Aufträge. Reservierung in db.contracts, Ablaufprüfung einmal je Sekunde und vor Aktionen. Nur der Auftraggeber hinterlegt etwas. Beim Löschen fällt das eigene Gesuch mitsamt der Hinterlegung weg. Beim Löschen des Lieferanten vor Lieferung bleibt das Gesuch offen. Geprüft in tests/contracts.test.js.
 
-Die Statistik nutzt Tagessummen. Kein Spielerprotokoll. server/adventureStats.js hält nur die aktuelle Vergleichsstichprobe und die Rückkehrzuordnung im Speicher. Tests in tests/adventureStats.test.js. Den Einstieg auf einem echten iPad und das Verhältnis von Kampf zu Beschaffung über längere Zeit beobachten. Keine Rückkehrquote aus unvollständigen Tagen berechnen.
+Die Statistik nutzt Tagessummen. Kein Spielerprotokoll. In 1.3.103 blieben Vergleichsstichprobe und Rückkehrzuordnung im Arbeitsspeicher. Ab 1.3.104 gilt die oben beschriebene Änderung. Tests in tests/adventureStats.test.js. Den Einstieg auf einem echten iPad und das Verhältnis von Kampf zu Beschaffung über längere Zeit beobachten. Keine Rückkehrquote aus unvollständigen Tagen berechnen.
 
 ## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · live
 

@@ -85,7 +85,7 @@ export function deleteOwned(game, account, input, save) {
         }
         for (const field of ['wear','makers','runeMakers','gearCopies']) set(owner,field,restored[field])
       }
-      for (const map of [db.atlases, db.visits, db.dialogues, db.memories, db.testProfiles]) if (map) set(map, p.id)
+      for (const map of [db.atlases, db.visits, db.dialogues, db.memories, db.testProfiles, db.returnWindows]) if (map) set(map, p.id)
     }
     for (const p of teams.characters.values()) {
       if (gone(p.id)) continue

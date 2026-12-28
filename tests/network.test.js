@@ -492,6 +492,13 @@ test(
     assert.equal(transfer.entries.length, 1)
     assert.equal(transfer.entries[0][0], proof)
     assert.ok(!readFileSync(file, 'utf8').includes(proof))
+    // Simulate an update spanning midnight. The automatic handoff must
+    // preserve eligibility for a later explicit return on the next day.
+    const saveBeforeUpdate = JSON.parse(readFileSync(file))
+    const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Berlin' }).format(Date.now())
+    const yesterday = new Date(Date.parse(localDate) - 86400000).toISOString().slice(0,10)
+    saveBeforeUpdate.returnWindows = { [old.id]: { day:yesterday } }
+    writeFileSync(file, JSON.stringify(saveBeforeUpdate))
     writeFileSync(file + '.handoff', JSON.stringify({ ...transfer, build: 'previous' }))
     await start()
     const f = await client()
@@ -499,6 +506,10 @@ test(
     assert.equal(resumed.me.id, old.id)
     await f.request({ op: 'logout' }, (m) => m.logout)
     await f.secret({ op: 'resume', token }, deny)
+    await stop()
+    const afterUpdate = JSON.parse(readFileSync(file))
+    assert.deepEqual(afterUpdate.returnWindows[old.id], { day:yesterday })
+    assert.equal(afterUpdate.returnTotals?.[localDate]?.return1, undefined)
   },
 )
 

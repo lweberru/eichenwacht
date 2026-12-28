@@ -1349,6 +1349,8 @@ Unter [Statistik](https://eichenwacht.klue.de/statistik) sehen Admins im Reiter 
 
 Öffne unten auf der Homepage **Homepage-Statistik · Admins** oder direkt [/statistik](https://eichenwacht.klue.de/statistik). Melde dich mit Kontoname und Passwort deines Admin-Kontos an. Du kannst die Auswertung ohne Spielstart oder Figurenwahl nutzen. Die Anmeldung auf der Statistikseite ist von einer laufenden Spielpartie unabhängig. Über **Abmelden** schließt du die Statistik und löschst die Ansicht.
 
+Unter **Spielverlauf → Spielfiguren** zählt ab 1.3.104 die erste Auswahl einer neuen Figur am Tag nach ihrem ersten Spieleintritt und am siebten Tag danach. Beispiel für einen Start am Montag sind Dienstag und der folgende Montag. Maßgeblich sind Berliner Kalendertage. Serverneustarts bewahren die Zuordnung. Automatische Wiederverbindungen bei Updates und Übernahmen laufender Sitzungen zählen nicht. Die 1.3.103-Werte können unvollständig sein. Die Zahlen beziehen sich auf Figuren, auch wenn ein Konto mehrere Figuren hat.
+
 Die Übersicht zeigt die Tageswerte für heute, sieben oder 30 Tage einschließlich heute. Eine Zeitraumtaste lädt die Werte neu. Die Vorperiode erscheint erst, wenn der vorherige Zeitraum vollständig vorliegt. Kalendertage richten sich nach Berlin.
 
 Gezählt werden Aufrufe der aufgeführten Seiten, Klicks auf die Spielverweise der Startseite, erfolgreiche Registrierungen und Eintritte mit einer Figur. Wiederholte Aufrufe und Eintritte zählen erneut. Automatische Abrufe können die Zahlen beeinflussen. Die Kategorien für Herkunft und Kampagnen beziehen sich nur auf die Startseite. Sie liefern keine Zuordnung einzelner Konten. Fehlt der Herkunftshinweis, erscheint „Direkt / unbekannt“.

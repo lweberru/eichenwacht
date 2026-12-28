@@ -1,11 +1,16 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.103 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.104 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · lokal
+
+- [x] Für neue Figuren ab 1.3.104 zählt der erste eigene Eintritt nach einem und sieben Berliner Kalendertagen je einmal. Automatische Wiederverbindungen nach Updates und Geräteübernahmen zählen als Fortsetzung. Vorhandene Summen bleiben erhalten.
+- [x] Kurzlebige Zuordnung im Spielstand, automatische Bereinigung auch ohne erneutes Anmelden. Tagessummen bleiben 60 Kalendertage abrufbar. Hinweise in der Statistik und im Datenschutz in vier Sprachen.
 
 ## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · live
 
 - [x] [A11](docs/ABENTEUER.md) am Marktstand unter **Gesuche**. Material und Lohn liegen beim Markt. Handwerker liefern die gewählte Güte. Vorräte wirken sich auf sechs Rohstoffpreise aus.
-- [x] Admin-Statistik für Einführung, Aktivität und Fertigkeiten. Rückkehr nur für neue Figuren innerhalb derselben Serverlaufzeit. Langzeitbalance und echte Geräte bleiben offen.
+- [x] Admin-Statistik für Einführung, Aktivität und Fertigkeiten. In 1.3.103 war die Rückkehrzählung noch auf eine Serverlaufzeit begrenzt. Langzeitbalance und echte Geräte bleiben offen.
 
 ## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · live
 
@@ -1479,6 +1484,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.104** vom 28. Dezember 2026 erhält die Rückkehrzählung über Neustarts und schließt automatische Wiederverbindungen aus.
 - **1.3.103** vom 28. Dezember 2026 bringt Kaufgesuche, Handwerksaufträge und eine anonyme Spielauswertung.
 - **1.3.102** vom 28. Dezember 2026 ergänzt Hausgalerie, Besuch auf Zeit, Garten und Stall.
 - **1.3.101** vom 28. Dezember 2026 gibt allen neun Verliesebenen eigene Gefahren und eine freiwillige Meisterprobe.

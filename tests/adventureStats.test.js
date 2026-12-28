@@ -54,3 +54,65 @@ test('Five-second activity and skill counters keep people, agents and tests sepa
   assert.equal(row().playtime_human_travel,undefined)
   assert.match(trafficPanel(stats.report(),1,true),/Gameplay/)
 })
+
+test('First selection, D1 and D7 survive separate world reloads, even across a 23-hour Berlin day',()=>{
+  let {p,s,g,log,stats}=setup()
+  function reboot(time){
+    const db=JSON.parse(JSON.stringify(g.db))
+    p={...p}
+    s={p}
+    g={now:Date.parse(time),db,online:new Map([[p.id,s]])}
+    stats=traffic('',()=>g.now)
+    log=adventureStats(g,stats)
+  }
+  log.start(p)
+  reboot('2026-03-28T22:30Z')
+  log.entry(s,false)
+  reboot('2026-03-28T23:10Z')
+  log.entry(s,false,true)
+  assert.equal(stats.report().days['2026-03-29'].playtime_human_return1,undefined)
+  log.entry(s,false)
+  reboot('2026-03-29T21:59Z')
+  log.entry(s,false)
+  reboot('2026-04-03T22:01Z')
+  log.entry(s,false)
+  reboot('2026-04-04T10:00Z')
+  log.entry(s,false)
+  const {days}=stats.report()
+  assert.equal(days['2026-03-28'].playtime_human_started,1)
+  assert.equal(days['2026-03-29'].playtime_human_return1,1)
+  assert.equal(days['2026-04-04'].playtime_human_return7,1)
+  assert.ok(!g.db.returnWindows[p.id])
+  assert.doesNotMatch(JSON.stringify(days),/PrivateID|Invisible/)
+})
+test('Legacy figures, expired windows, DNT and GPC cannot acquire a fabricated return',()=>{
+  const {p,s,g,log,stats}=setup()
+  log.entry(s,false)
+  assert.equal(g.db.returnTotals,undefined)
+  log.start(p)
+  log.entry(s,false)
+  log.entry(s,true,true)
+  assert.ok(!g.db.returnWindows[p.id])
+  g.now+=86400000
+  log.entry(s,false)
+  assert.equal(stats.report().days[stats.report().today].playtime_human_return1,undefined)
+  const q={id:'Other'}
+  log.start(q)
+  log.entry({p:q},false)
+  g.now+=8*86400000
+  log.sample()
+  assert.ok(!g.db.returnWindows[q.id])
+  g.now+=60*86400000
+  log.sample()
+  assert.deepEqual(g.db.returnTotals,{})
+})
+test('Upgrade day adds historic daily sums exactly once, even when requested repeatedly',()=>{
+  const {p,s,g,log,stats}=setup()
+  stats.count('playtime_human_started',3)
+  log.start(p)
+  log.entry(s,false)
+  for(let i=0;i<3;i++) assert.equal(stats.report().days[stats.report().today].playtime_human_started,4)
+  g.now+=7*86400000
+  log.entry(s,false)
+  assert.equal(stats.report().days[stats.report().today].playtime_human_return7,1)
+})

@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Die Bewertung mit echten Spielzeiten steht aus.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Rückkehr über Neustarts hinweg in 1.3.104 lokal. Die Bewertung mit echten Spielzeiten steht aus.
 
 ## Arbeitsweise
 
@@ -138,7 +138,7 @@ Rücknahme und Ablauf geben die Hinterlegung auch offline einmalig zurück. Lös
 
 Alle fünf Sekunden schätzt der Server die aktive Zeit für Kampf, Beschaffung einschließlich Herstellung, Wege und Menüs. Pro Stichprobe gilt die erste zutreffende Kategorie, Teamzeit ist ein Teil davon. Ein geöffnetes Menü zählt höchstens 30 Sekunden am Stück. Fertigkeiten zählen Intervalle mit Lernfortschritt, keine einzelnen Klicks und keine Anwendungen auf Rang 100. Für den jeweils höchsten Rang werden Schwellenübertritte und bisherige Spielzeit ohne Betastart gezählt. Mittelwerte erst ab zehn Messungen. Bei der Einführung zählen Entscheidungen, auch nach Wiederaufnahme. Eine Trennung zählt nie als Abbruch.
 
-Tag 1 und Tag 7 beziehen sich auf den ersten Eintritt neu erstellter Figuren nach Berliner Kalender. Die Zuordnung endet spätestens beim Neustart. Deshalb sind Rückkehrzahlen Untergrenzen. Erst nach durchgängigem Betrieb über vollständige Beobachtungsfenster bewerten.
+Tag 1 und Tag 7 beziehen sich auf den ersten Eintritt neu erstellter Figuren nach Berliner Kalender. Für Figuren ab 1.3.104 übersteht die Zuordnung Neustarts. Nur der erste eigene Eintritt pro Zieltag zählt. Die automatische Wiederverbindung nach einem Update und ein Wechsel auf ein anderes Gerät in derselben Sitzung zählen nicht. Eine Rückkehr an Tag 7 zählt auch ohne Besuch an Tag 1. Die Zuordnung endet bei der Rückkehr an Tag 7, spätestens mit Ablauf dieses Tages, bei Löschung der Figur oder beim Eintritt mit DNT oder GPC. Alte Summen aus 1.3.103 bleiben erhalten und können unvollständig sein. Die Tageszahlen messen Figuren, keine eindeutigen Personen und keine Rückkehrquote.
 
 ## Grenzen
 

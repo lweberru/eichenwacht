@@ -41,7 +41,9 @@ test('Kontakte · Nähe, Tarnung, wechselseitige Zustimmung, Rücknahme, Löschu
   assert.deepEqual(copy.db.players.b.contacts.friends,[a.p.id])
   const acc={id:'owner',name:'Probe',chars:['a']}
   copy.db.accounts={owner:acc}
+  copy.db.returnWindows={[a.p.id]:{day:'2026-12-28'},[b.p.id]:{}}
   deleteOwned(copy,acc,{op:'deleteCharacter',id:a.p.id,confirmation:a.p.name},()=>{})
+  assert.deepEqual(copy.db.returnWindows,{[b.p.id]:{}})
   assert.equal(copy.db.players.b.contacts.friends?.length||0,0)
   a.op('remove',b)
   assert.deepEqual(b.p.contacts.friends,[])
