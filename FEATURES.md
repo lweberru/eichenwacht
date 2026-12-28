@@ -2,7 +2,7 @@
 
 **Version 1.3.97 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · lokal
+## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · live
 
 - [x] [A03](docs/ABENTEUER.md) mit einem Diebesauftrag im normalen NPC-Angebot. Wer das Schmugglerbuch selbst unbemerkt holt und zurückbringt, verdient „Schatten der Gassen“ und Nachtseide. Acht optische Erinnerungsstücke für Rücken, Umhang und Reittier.
 - [x] A04 vergleicht im Rucksack und an der Figur Schaden, Tempo, Reichweite, Schutz und Setwechsel. Drei benannte Vorlagen mit Favoriten und Schnellplätzen je Figur. Tastenkürzel je Gerät. Fehlende Teile und verlorene Ränge verhindern einen Teilwechsel.

@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · lokal
+## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · live
 
 [A03 und A04](ABENTEUER.md). Die Wache prüft Nähe, Sicht, Richtung und Tarnung beim Annähern sowie an der Truhe. Nur persönlich unentdeckt geborgene Bücher zählen bei Abgabe. client/keepsakes.js leitet die acht Freischaltungen aus vorhandenen Nachweisen ab. Nur die Auswahl wird auf p.keepsakes gespeichert. Server und Client teilen die Vorlagenprüfung aus client/kits.js. p.savedKits bleibt aus den laufenden Weltpaketen heraus. Tastenkürzel speichert der Browser nach Bestätigung für Figur, Platz und Version. Nächster Schritt A05, bestehende Kontakte und KI-Erinnerungen prüfen.
 
@@ -548,6 +548,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.97** aus [caaa5b1](https://github.com/lweberru/eichenwacht/commit/caaa5b13c2b82f4e03201f76a4211f004292159c) mit Build f16f692b1794 live. Alle 1.627 Tests bestanden. Lokale Touchprobe mit Nachtseide, Festlaute und Vorlagen. Beim Wechsel blieben menschliche Spielstände, Konten, Häuser, Karten und 684 Spawnpunkte unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.96
 
 Am **28. Dezember 2026** ging **1.3.96** aus [bb62f8a](https://github.com/lweberru/eichenwacht/commit/bb62f8a6ffe52c4d0d9c8a107e47ed7fa999fce4) mit Build 7f6f24f197fc live. Alle 1.621 Tests im getrennten Durchlauf bestanden. Parallele CPU-Grafiklast hatte zuvor die Zeitgrenze des Netzwerktests überschritten. Anschließend die Begrüßung und den französischen Namen des Bestiariums korrigiert und alle 57 gezielten Nachtests bestanden. Touchprobe in Chromium mit französischer 3D-Ansicht und Wechsel zwischen Auftragsbuch und Sammlungen. Sicherungen vor und nach dem Wechsel erfolgreich geladen. Konten, Häuser, Spawnpunkte und die verglichenen menschlichen Figurenwerte unverändert. Ein KI-Rucksack geändert, 17 Karteneinträge dazugekommen, keiner verloren. Spieldateien, Handbuch und Website in vier Sprachen sowie WebSocket, Browserstart und Neuladen geprüft. OpenTofu meldet keine offenen Änderungen.
 

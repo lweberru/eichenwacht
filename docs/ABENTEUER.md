@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 in 1.3.97 lokal. Als Nächstes A05 mit Kontakten und Beziehungen. A06 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. Als Nächstes A05 mit Kontakten und Beziehungen. A06 bis A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
