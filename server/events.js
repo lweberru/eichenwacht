@@ -1,21 +1,22 @@
 import { beginRecovery, tickRecovery, settleRecovery } from './regionalRecovery.js'
-import { grant } from './rewards.js'
 import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
-import { changeKarma } from './karma.js'
 import { retaliating } from './pursuit.js'
 import { orders, objective, assaultPack, attackObjective } from './assaults.js'
 import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
-import { events, recommendedParty } from '../client/events.js'
+import { battlefield } from './eventSites.js'
+import { deployMission, tasks, eventTick, missionDone, interact, onFall, status, eventEntities, eliteTick, reinforcement } from './eventMissions.js'
+import { practiceObservers } from '../client/progression.js'
+import { awardEvent, practiceWatch } from './eventRewards.js'
+import { events, grades, drawEvent, wavePause, recommendedParty } from '../client/events.js'
 import { species } from '../client/depths.js'
 import { trails } from '../client/land.js'
 import { clear, nearby, dist, portals, safe, zone } from '../client/world.js'
 
 const seconds = (low, high) => 1000 * (low + Math.floor(Math.random() * (high - low + 1)))
-const pick = (items) => items[Math.floor(Math.random() * items.length)]
 const spacing = 7 // Route samples, at most half a metre apart.
-const pursuitRadius = (e) => (e.route ? 27 : 22)
+const pursuitRadius = (e) => (e.route ? 36 : 30)
 
 // Choose a stretch of road that is free of houses, water and protected areas.
 // A new patrol never appears within striking distance of a player.
@@ -54,10 +55,13 @@ function road(game, combat) {
 }
 
 // These are organized raids. Ordinary spawns and the peaceful star hunt keep their rules.
-function prepareRaider(m, wave) {
+function prepareRaider(m, wave, e) {
   const base = species[m.type]
-  const max = Math.round(Math.max(150, 3.4 * base.hp) * (1 + 0.25 * (wave - 1)))
-  const strike = Math.round(Math.max(13, 1.5 * base.dmg + 2) * (1 + 0.12 * (wave - 1)))
+  const grade = e.grade - events[e.kind].grade
+  const heavy = ['orcChief','dragon','golem','drake'].includes(m.type)
+  const life = (m.life || (heavy ? 1.28 : 1)) * (e.elite ? 1.18 : 1) * 1.25**grade
+  const max = Math.round(Math.max(150, 3.4 * base.hp) * (1 + 0.25 * (wave - 1)) * life)
+  const strike = Math.round(Math.max(13, 1.5 * base.dmg + 2) * (1 + 0.12 * (wave - 1)) * 1.085**grade)
   // A pre-update wave keeps its casualties, positions and relative injuries.
   const hp = m.max ? Math.ceil((Math.max(0, m.hp) * max) / m.max) : max
   return Object.assign(m, { max, hp, strike })
@@ -74,27 +78,39 @@ export class WorldEvents {
     }
     const e = this.data.active
     if (e) {
+      e.grade ??= events[e.kind].grade
       if (e.expires <= game.now) this.finish('expired')
       else {
-        for (const m of e.members) if (m.strike == null) prepareRaider(m, e.wave || 1)
+        for (const m of e.members) if (m.strike == null) prepareRaider(m, e.wave || 1, e)
         game.mobs.push(...e.members)
       }
     }
   }
 
+  add(e, unit) {
+    const m = prepareRaider({ id: randomUUID(), eventId:e.id, a:0, ...unit, track:[] }, e.wave,e)
+    e.members.push(m)
+    this.game.mobs.push(m)
+    return m
+  }
+  use(s,id) { return interact(this,s,id) }
+  show(p,list,near) { eventEntities(this,p,list,near) }
   targets(e) {
-    return e.members.length
+    return e.members.length && (e.kind!=='stars' || e.members.some(m=>m.hp>0))
       ? e.members.filter((m) => m.hp > 0)
       : this.game.db.loot.filter((b) => b.eventId === e.id)
   }
 
-  snapshot() {
+  snapshot(p) {
     const e = this.data.active
     if (!e) return null
-    const points = this.targets(e).map(({ x, z }) => ({
+    const current=status(e,p,this.game.now)
+    const points = this.targets(e).map(({ x, z, id }) => ({
+      ...(current.focus===id ? {focus:true} : {}),
       x: Math.round(x * 10) / 10,
       z: Math.round(z * 10) / 10,
     }))
+    if (e.paths) points.unshift(...tasks(e,p).filter(n=>n.usable).map(n=>({x:n.x,z:n.z,task:true})))
     if (e.lanes || !points.length) points.unshift({ x: e.x, z: e.z })
     const { id, kind, expires, total, arrival, wave, waves, integrity, tactic } = e
     const fires = Object.values(this.game.elements.blazes).filter((b) => b.eventId === e.id)
@@ -112,6 +128,10 @@ export class WorldEvents {
       integrity,
       tactic,
       burning,
+      ...current,
+      ...(e.kind==='stars' && e.members.some(m=>m.hp>0) ? {step:'Wächter besiegen',count:e.members.filter(m=>m.hp<=0).length,max:e.members.length}:{}),
+      grade:e.grade, elite:e.elite, helpers:e.participants.length,
+      centre:e.paths ? {x:e.x,z:e.z} : undefined,
       remaining: this.targets(e).length,
     }
   }
@@ -122,12 +142,12 @@ export class WorldEvents {
       start: info.call,
       join: 'Bereits im Gange. ' + info.goal,
       warning: 'Noch eine Minute! ' + info.goal,
-      muster: 'Die nächste Welle kommt in 90 Sekunden. Bereitet euch vor!',
+      muster: 'Nächste Welle · '+wavePause(e.grade)+' s',
       wave: 'Welle ' + e.wave + ' von ' + e.waves + ' ist eingetroffen!',
       alarm: 'Die Scheune droht einzustürzen. Bringt Holz!',
       blaze: 'Ein Baum brennt! Wählt „Feuer löschen“ oder wirkt Frost.',
       loss: 'Ein Baum ist verbrannt. Noch ' + e.integrity + ' bis zur Niederlage.',
-      defeat:
+      defeat: e.paths ? 'Ziel verloren' :
         e.kind === 'siege'
           ? 'Die Orks haben die Ernte geraubt.'
           : 'Drei Bäume sind verbrannt. Der Hain ist verloren.',
@@ -137,40 +157,54 @@ export class WorldEvents {
     }[phase]
     const area = zone(e.lanes ? e : this.targets(e)[0] || e)
     const advice =
-      info.pack && (phase === 'start' || phase === 'join')
-        ? ' Empfohlen sind ' + recommendedParty(e.kind) + ' Abenteurer.'
+      (info.pack || info.mission) && (phase === 'start' || phase === 'join')
+        ? ' Empfohlen sind ' + recommendedParty(e.kind,e.grade) + ' Abenteurer.'
         : ''
-    send({ worldMessage: { phase, kind: e.kind, area, message: message + advice } })
+    send({ worldMessage: { phase, kind: e.kind, area, message: message + advice, title:info.title+' · '+grades[e.grade]+(e.elite?' · Elite':'') } })
   }
-  start(kind) {
+  start(kind, grade, elite = false) {
     const game = this.game
     if (this.data.active) return 'Es läuft bereits ein Weltereignis.'
     if (typeof kind !== 'string' || !Object.hasOwn(events, kind)) return 'Unbekanntes Weltereignis.'
     const info = events[kind]
-    const site = info.objective ? objective(game, kind) : null
-    if (info.objective && !site) return 'Es gibt gerade keinen freien Anmarschweg zum Ziel.'
-    const route = site ? null : road(game, info.pack)
+    if (grade!==undefined && (!Number.isInteger(grade) || grade<1 || grade>5)) return 'Unbekanntes Weltereignis.'
+    grade ??= info.grade
+    const site = info.mission ? battlefield(game,kind) : info.objective ? objective(game, kind) : null
+    if ((info.objective || info.mission) && !site) return 'Es gibt gerade keinen freien Anmarschweg zum Ziel.'
+    const route = site ? null : road(game, info.pack || elite)
     if (!site && !route) return 'Keine freie Straße gefunden.'
     const e = (this.data.active = {
       id: randomUUID(),
-      kind,
+      kind, grade, elite:!info.mission && !!elite,
       expires: game.now + 1200000,
-      total: info.pack?.length || info.count,
+      total: info.pack?.length || info.count || 0,
       wave: 1,
-      waves: site ? 3 : info.pack ? 2 : 1,
+      waves: info.mission ? (kind==='walls'?4:1) : site ? 3 : info.pack ? 2 : 1,
       participants: [],
       members: [],
       ...(site || route[0]),
     })
     beginRecovery(game,this.data,e)
+    e.city=this.data.recovery?.find(r=>r.id===e.id)?.city
     if (site) {
-      e.arrival = game.now + 60000
-      orders(game, e)
+      e.arrival = game.now + (grade===5 ? 180000 : 60000)
+      if (e.lanes) orders(game, e)
     } else if (info.pack) {
       Object.assign(e, { route, index: 0, step: 1 })
-      if (game.adventures && kind==='orcs') e.arrival = game.now + 45000
+      if (grade===5) e.arrival=game.now+180000
+      else if (game.adventures && kind==='orcs') e.arrival = game.now + 45000
       else this.deploy(e)
     } else {
+      if(grade===5) {
+        e.arrival=game.now+180000
+        e.pendingStars=route
+      } else this.scatter(e,route)
+    }
+    this.announce('start')
+  }
+  scatter(e,route) {
+      const game=this.game, info=events.stars
+      if(e.elite) e.guardRoute=route
       for (let i = 0; i < info.count; i++)
         game.db.loot.push({
           ...route[Math.round((i * (route.length - 1)) / (info.count - 1))],
@@ -181,12 +215,23 @@ export class WorldEvents {
           bag: { shard: 2 },
           until: e.expires,
         })
-    }
-    this.announce('start')
+      if(e.elite) eliteTick(this,e)
   }
   deploy(e) {
     const { game } = this
-    const { pack } = events[e.kind]
+    delete e.arrival
+    if(e.pendingStars) {
+      this.scatter(e,e.pendingStars)
+      delete e.pendingStars
+      return
+    }
+    if (e.paths) {
+      deployMission(this,e)
+      e.total = e.members.length
+      return
+    }
+    const pack = [...events[e.kind].pack]
+    if(e.elite && e.kind==='orcs') pack.push('cultist')
     if (e.route && (e.wave > 1 || (e.arrival && game.players.some(p=>dist(p,e)<24)))) {
       // Start reinforcements on the side of the road furthest from the defenders.
       const last = e.route.length - 1 - (pack.length - 1) * spacing
@@ -205,12 +250,14 @@ export class WorldEvents {
           const slot = (pack.length - 1 - i) * spacing
           return { type, slot, ...e.route[e.index + slot] }
         })
-    e.members = units.map((unit) => {
-      return prepareRaider({ id: randomUUID(), eventId: e.id, a: 0, ...unit, track: [] }, e.wave)
-    })
+    if(e.elite && e.kind==='siege') {
+      const open=e.lanes.findIndex((_,i)=>!units.some(m=>m.lane===i))
+      const lane=open<0?5:open, progress=open<0?6:0
+      units.push({lane,progress,...e.lanes[lane].route[progress],type:'orcChief',slot:units.length})
+    }
+    for(const unit of units) this.add(e,unit)
+    if(e.elite && e.kind==='orcs') e.members.at(-1).title='Orkschamane'
     e.total = e.members.length
-    game.mobs.push(...e.members)
-    delete e.arrival
   }
   protects(o) {
     return this.data.active?.lanes?.some((l) => l.id === o.id && !l.lost)
@@ -247,11 +294,13 @@ export class WorldEvents {
   credit(p) {
     const e = this.data.active
     if (!e.participants.includes(p.id)) e.participants.push(p.id)
+    practiceWatch(this.game,e,p)
   }
   contribute(p, o) {
     const e = this.data.active
     if (!e || o.eventId !== e.id) return
     this.credit(p)
+    if (o.hp<=0 && e.paths) onFall(this,e,o)
     this.check(e)
   }
   counter(m, p) {
@@ -278,14 +327,15 @@ export class WorldEvents {
     })
   }
   check(e) {
-    if (e.arrival || this.targets(e).length) return
+    if (this.data.active!==e || e.arrival || (e.paths ? !missionDone(e) : this.targets(e).length)) return
     if (e.kind === 'arson' && Object.values(this.game.elements.blazes).some((b) => b.eventId === e.id))
       return
     if (!e.waves || e.wave === e.waves) return this.finish('victory')
     this.game.mobs = this.game.mobs.filter((m) => m.eventId !== e.id)
     e.members = []
     e.wave++
-    e.arrival = this.game.now + 90000
+    e.arrival = this.game.now + wavePause(e.grade)*1000
+    e.extra = 0
     if (e.lanes) orders(this.game, e)
     this.announce('muster')
   }
@@ -295,12 +345,11 @@ export class WorldEvents {
     if (!e) return
     this.announce(phase)
     settleRecovery(game,data,e,phase)
-    if (phase === 'victory') {
-      const { gold } = events[e.kind]
-      for (const p of Object.values(game.db.players)) {
-        if (!e.participants.includes(p.id)) continue
-        changeKarma(game, p, 12, 'Weltereignis gewonnen')
-        grant(game, p, { gold, rune: 1 }, events[e.kind].title)
+    if (phase !== 'stopped') {
+      for (const id of e.participants) {
+        const p = game.teams.characters.get(id)
+        if (!p) continue
+        awardEvent(game,e,p,phase)
       }
     }
     if (phase === 'stopped')
@@ -311,7 +360,9 @@ export class WorldEvents {
       }
     game.mobs = game.mobs.filter((m) => m.eventId !== e.id)
     game.db.loot = game.db.loot.filter((b) => b.eventId !== e.id)
+    data.recent = [...(data.recent || []), e.kind].slice(-4)
     data.lastKind = e.kind
+    for(const p of game.players) practiceObservers.delete(p)
     delete data.active
     data.nextAt = game.now + seconds(480, 900)
   }
@@ -324,10 +375,14 @@ export class WorldEvents {
       if (!data.enabled || !game.onlineCount) return
       if (!data.nextAt) data.nextAt = game.now + seconds(90, 150)
       if (game.now >= data.nextAt) {
-        const choices = Object.keys(events).filter((k) => k !== data.lastKind)
-        if (this.start(pick(choices))) data.nextAt = game.now + 60000
+        const choice = drawEvent(data.recent || [data.lastKind])
+        if (this.start(choice, undefined, Math.random()<0.2)) data.nextAt = game.now + 60000
       }
       return
+    }
+    if (!(e.observeAt > game.now)) {
+      e.observeAt=game.now+1000
+      for(const p of game.players) if(dist(p,e)<45) practiceWatch(game,e,p)
     }
     if (!e.warned && e.expires - game.now <= 60000) {
       e.warned = true
@@ -340,6 +395,9 @@ export class WorldEvents {
       }
       return
     }
+    if (e.paths) return eventTick(this,e)
+    if (e.elite) eliteTick(this,e)
+    if (e.route || e.lanes) reinforcement(this,e)
     if (!e.route) return
     if (
       e.members.every(
@@ -354,17 +412,21 @@ export class WorldEvents {
   }
   post(m) {
     const e = this.data.active
+    if (m.post) return m.post
     return e.lanes ? e.lanes[m.lane].route[m.progress] : e.route[e.index + m.slot]
   }
   inRange(m, q) {
     const e = this.data.active
     if (!e || m.eventId !== e.id) return false
     // Leave room for the longer flanking route around the barn at 20 ticks/s.
-    if (m.track.length >= (e.kind === 'siege' ? 220 : 160)) m.returning = true
+    if (m.track.length >= 720 || (m.track.length >= 420 && !(m.hurtAt+12000>this.game.now))) m.returning = true
     if (m.returning) return false
     const distance = dist(q, this.post(m))
     if (distance > pursuitRadius(e)) return false
-    if (e.route || retaliating(m, q, this.game.now)) return true
+    if (m.runner && !retaliating(m,q,this.game.now)) return false
+    if (m.target===q.id && (m.hurtAt+12000>this.game.now || m.warnUntil>this.game.now)) return true
+    if (e.route || retaliating(m, q, this.game.now) || (m.warned===q.id && m.warnUntil>this.game.now)) return true
+    if (e.paths || m.post) return distance <= (m.assault ? 6 : 20)
     if (m.target === q.id && dist(m, q) < 3) return true
     if (e.kind === 'siege' && e.tactic === 'sturm' && e.members.find((a) => a.hp > 0) === m)
       return distance <= 16
@@ -376,26 +438,41 @@ export class WorldEvents {
     if (this.data.recovery?.some(r=>r.cart?.path.some(touches))) return true
     return (
       e &&
-      (e.route?.some(touches) ||
+      (e.paths && dist(h,e)<h.r+14 || e.route?.some(touches) ||
         e.lanes?.some((l) => l.route.some(touches)) ||
         e.members.some((m) => touches(m) || m.track.some(touches)))
     )
   }
   march(m, dt) {
     const e = this.data.active
-    if (!e || e.id !== m.eventId || m.shotUntil > this.game.now) return
-    const back = m.track.at(-1),
-      to = back || this.post(m),
-      d = dist(m, to)
-    const step =
-      (back ? 3.5 : e.tactic === 'sturm' ? 2.45 : 1.75) * dt * (m.slow > this.game.now ? 0.45 : 1)
+    if (!e || e.id !== m.eventId || m.shotUntil > this.game.now || m.rootUntil > this.game.now) return
+    // Retrace actual movement, including short steps around cover, at a constant
+    // speed. Consuming a whole tick per breadcrumb made slow approaches sticky.
+    const slow = m.slow > this.game.now ? 0.45 : 1
+    let budget = 5.2 * dt * slow
+    while (m.track.length && budget > 0) {
+      const previous=m.track.at(-1), length=dist(m,previous)
+      m.a=Math.atan2(previous.x-m.x,previous.z-m.z)
+      if(length>budget) {
+        m.x+=Math.sin(m.a)*budget
+        m.z+=Math.cos(m.a)*budget
+        return
+      }
+      Object.assign(m,m.track.pop())
+      budget-=length
+      if(!m.track.length) {
+        m.returning=false
+        return
+      }
+    }
+    const to=this.post(m), d=dist(m,to)
+    const step = (e.tactic === 'sturm' ? 2.45 : 1.75) * dt * slow
     if (d > 0) m.a = Math.atan2(to.x - m.x, to.z - m.z)
     if (d <= step) {
       m.x = to.x
       m.z = to.z
-      if (back) m.track.pop()
-      if (!m.track.length) m.returning = false
-      if (!back && e.lanes) attackObjective(this, e, m)
+      m.returning=false
+      if (e.lanes && !m.post) attackObjective(this, e, m)
     } else {
       m.x += Math.sin(m.a) * step
       m.z += Math.cos(m.a) * step

@@ -41,7 +41,7 @@ import {
   crownTier,
 } from '../client/finds.js'
 import { journeys, goalName } from '../client/journeys.js'
-import { events } from '../client/events.js'
+import { events, grades as eventGrades, recommendedParty } from '../client/events.js'
 import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { camps, bastions, frontier } from '../client/frontier.js'
@@ -879,13 +879,13 @@ out.push(
 )
 table(
   'Weltereignisse',
-  ['Ereignis', 'Gemeinsames Ziel', 'Bonus pro beteiligter Figur'],
-  Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
+  ['Ereignis', 'Grad · Gruppe', 'Gemeinsames Ziel', 'Bonus pro beteiligter Figur'],
+  Object.entries(events).map(([k,e]) => [e.title, eventGrades[e.grade]+' · '+recommendedParty(k), e.goal, e.gold + ' Gold und eine Reiserune']),
 )
 out.push(
-  'Am **Sonnenhof** fängt beim Sturmangriff ein Ork die Verteidiger ab. Weitere Orks lösen sich bei Treffern vom Hof und verfolgen euch bis zu 22 m von ihrem Posten. Weicht den markierten Gegenschüssen aus. Die übrigen Orks schlagen alle 2,5 Sekunden auf die Scheune ein. Mehrere Hiebe zusammen kosten den Hof einen Prozentpunkt Schutz.',
+  'Am **Sonnenhof** fängt beim Sturmangriff ein Ork die Verteidiger ab. Weitere Orks lösen sich bei Treffern vom Hof und verfolgen euch bis zu 30 m von ihrem Posten. Weicht den markierten Gegenschüssen aus. Die übrigen Orks schlagen alle 2,5 Sekunden auf die Scheune ein. Mehrere Hiebe zusammen kosten den Hof einen Prozentpunkt Schutz.',
   '',
-  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Rechnet auf der Straße mit drei, am Hof und im Hain mit drei bis fünf und gegen Drachen mit vier bis fünf Abenteurern. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
+  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen je nach Grad 30 bis 60 Sekunden. Extreme Einsätze haben drei Minuten Vorlauf. Die Empfehlung ist keine Mindestbesetzung. Mit **E** oder per Berührung erledigt ihr die markierten Aufgaben. Elitevarianten der sieben klassischen Ereignisse bringen 40 % mehr Gold. Ab schwer ist ein Runenstein sicher, ab sehr schwer mindestens ungewöhnlich, ab extrem mindestens selten. Der Übungsbonus von 0, 10, 20, 35 oder 50 % gilt für tatsächlich geübte Kampffertigkeiten und zugehörige Hilfen bis höchstens einem Rang. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
   '',
 )
 table(

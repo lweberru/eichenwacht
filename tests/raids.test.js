@@ -607,7 +607,7 @@ test('An attack on the farm has three waves. Repair and healing earn the same on
   g.handle(c, { op: 'cast', spell: 'heal', id: a.p.id })
   assert.ok(e.participants.includes(c.p.id))
   for (const m of e.members) g.hit(a.p, m, m.max)
-  assert.equal(e.arrival, g.now + 90000)
+  assert.equal(e.arrival, g.now + 40000)
   assert.equal(g.mobs.length, 0)
   const saved = new Game(structuredClone(g.db)),
     next = saved.events.data.active

@@ -45,7 +45,7 @@ const namedGoals = [
   ...Object.values(bosses).map((title) => ['boss', title]),
 ].map(([kind, title]) => ({
   kind, title,
-  names: [title, english[title], t(title,'fr'), t(title,'es')].filter(Boolean).map((s) => normalize(s).replace(/^(der |the |le |la |el )/, '')),
+  names: [title, english[title] || t(title,'en'), t(title,'fr'), t(title,'es')].filter(Boolean).map((s) => normalize(s).replace(/^(der |the |le |la |el )/, '')),
 }))
 
 function request(text) {
@@ -99,6 +99,20 @@ function speak(g, r, channel, text, lang, valid = () => true) {
   sendChat(g, { p, lang }, g.online.values(), packet, (reader) =>
     g.online.get(p.id) === s && !s.away && valid() && allowed(reader))
   return true
+}
+
+export function missionLine(g,r,e,n) {
+  const {p}=r.s
+  if(!p.team || concealed(g,p) || r.lastDuty===n.id || r.dutyAt>g.now) return
+  const audience=g.teams.members(p).find(q=>!q.automated)
+  if(!audience) return
+  const lang=g.online.get(audience.id)?.lang || 'de'
+  const team=p.team
+  if(speak(g,r,'team',t('Ich übernehme',lang)+' · '+t(n.help,lang),lang,
+    ()=>p.team===team && g.events.data.active===e)) {
+    r.lastDuty=n.id
+    r.dutyAt=g.now+20000
+  }
 }
 
 // New rally messages go to the smallest relevant audience with human listeners.

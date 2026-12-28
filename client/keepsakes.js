@@ -1,6 +1,7 @@
 // Earned from permanent evidence, never from an inventory stack or a client claim.
 // The three slots only affect the appearance packet.
 export const keepsakes = {
+  eclipse: ['mantle','Blutmondseide','Blood moon silk','Soie de lune sanglante','Seda de luna de sangre','extremeEvents',2],
   dusk: ['mantle','Nachtseide','Dusk silk','Soie du crépuscule','Seda del ocaso','heists',1],
   dawn: ['mantle','Morgenrot','Daybreak','Aurore','Amanecer','plants',5],
   tack: ['harness','Sonnengeschirr','Sun harness','Harnais solaire','Arnés solar','tamed',2],
@@ -10,7 +11,7 @@ export const keepsakes = {
   crown: ['souvenir','Trophäe der Tiefe','Trophy of the depths','Trophée des profondeurs','Trofeo de las profundidades','vaults',1],
   fang: ['souvenir','Trophäe der Jagd','Hunting trophy','Trophée de chasse','Trofeo de caza','bosses',1],
 }
-export const mantleColors = {dusk:0x442669,dawn:0xdc5324}
+export const mantleColors = {eclipse:0x961636,dusk:0x442669,dawn:0xdc5324}
 export function progress(p,d,key) {
   const [, , , , ,kind,goal] = keepsakes[key]
   let count

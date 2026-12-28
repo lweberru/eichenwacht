@@ -123,6 +123,7 @@ import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
 import { burning, visibility, darkness, darknessCombat, chartFor, indexAt, seen } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
+import { burnNest } from './eventMissions.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
 import { hasOffer } from '../client/adventures.js'
@@ -797,6 +798,7 @@ export class Game {
     return poisoned ? 0.5 : 0.4
   }
   healing(p, amount) {
+    if(p.infectedUntil>this.now) amount*=0.6
     return this.war ? this.war.healing(p, amount) : amount
   }
   mobDamage(m, d, periodic = false) {
@@ -836,6 +838,7 @@ export class Game {
     if (n > 0 && p !== q && (this.arena ? allied(p,q) : friends(p,q))) assistWord(this,p,q,healing)
     if (healing && n > 0 && p !== q && friends(p,q)) advanceDeed(this,p,'healing',n)
     if (healing && n > 0) {
+      if(q.infectedUntil>this.now) { q.infectedUntil=0; q.immunityUntil=this.now+8000 }
       battleNote(this,q,'healed',n)
       this.teams.contributions.heal(q,p,n)
     }
@@ -971,6 +974,8 @@ export class Game {
     }
     if (m.hp <= 0) return
     if (m.elite || m.eventId) m.hurtAt = this.now
+    if(m.eventId && m.title!=='Schildträger' && this.events.data.active?.kind==='walls' &&
+       this.events.data.active.members.some(a=>a.hp>0 && a.title==='Schildträger' && dist(a,m)<8)) d=Math.ceil(d*0.68)
     delete m.trust
     delete m.flight
     if (directStone && activeStone(p,0)?.id===directStone) d=rockDamage(this,p,m,d)
@@ -1821,6 +1826,7 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      if (typeof m.id==='string' && m.id.startsWith('raid/')) return this.events.use(s,m.id)
       if (typeof m.id === 'string' && m.id.startsWith('supply/'))
         return escortCart(this,s,{id:m.id.replace(/^supply\/(guide\/)?/,''),join:true})
       if (typeof m.id === 'string' && m.id.startsWith('delivery/')) return deliveryInteraction(this, p, m.id)
@@ -1996,6 +2002,8 @@ export class Game {
         }
         if (o.type === 'loot') {
           if (o.until <= now) return err('Dieser Beutel ist nicht mehr verfügbar.')
+          if (o.eventId && this.events.data.active?.id===o.eventId &&
+              this.events.data.active.members.some(m=>m.hp>0)) return err('Wächter besiegen')
           if (!this.teams.collect(p, o)) return err('Diese Beute ist noch für ein Team reserviert.')
           perform(this, p, 'loot')
           this.db.loot.splice(this.db.loot.indexOf(o), 1)
@@ -2279,10 +2287,12 @@ export class Game {
       Math.round(
         Math.min(spell.delay, pvpCast ? 1100 : 1050) * (1 - rank(p, 'magic') * (pvpCast ? 0.0011 : 0.0022)),
       )
+    if (p.coldUntil>now) s.next+=240
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(this, p, heading, spell.range)
       return this.projectiles.launch(p, key, aim, undefined, () => {
+        if(spellElement[key]==='fire') burnNest(this.events,p,aim)
         const effect = this.elements.plan(key, aim)
         if (effect) {
           effect(p)
@@ -2295,7 +2305,7 @@ export class Game {
       const tier = armament(p, now).weapon?.tier || 0
       const exposed = !foe.name && foe.exposedUntil > now ? 1.35 : 1
       const elem = spellElement[key] || null
-      const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
+      const affMult = !foe.name && elem ? elementMultiplier(foe.aspect || foe.type, elem, false) : 1
       const darkAtk = !foe.name ? this.darkState(p, now).attackMult : 1
       const stone = activeStone(p,0)?.id
       const factor = attackFactor(p,foe)
@@ -2321,6 +2331,7 @@ export class Game {
         train(p, 'magic', 'evaluate')
         if (!foe.name && ['ice', 'bolt', 'blizzard', 'chain'].includes(key)) interruptWindUp(this, foe, p)
         if (!foe.name && foe.exposedUntil > this.now) this.event(p, 'counter', foe)
+        if(elem==='fire') burnNest(this.events,p,foe)
         this.elements.plan(key, foe)?.(p)
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
@@ -2875,7 +2886,7 @@ export class Game {
       if ((m.chase || m.homeward) && returning(this, m, dt)) continue
       const kind = species[m.type]
       // Changing focus must not extend a boss's chase after the party withdraws.
-      const vision = m.eventId ? 28 : m.elite ? 19 : 13
+      const vision = m.eventId ? 37 : m.elite ? 19 : 13
       const visible = players.filter(
         (p, index) =>
           !p.death &&
@@ -2884,7 +2895,9 @@ export class Game {
           // A moving archer may already be beyond weapon range when the shot lands.
           dist(p, m) < (m.chase?.id === p.id
             ? longestShot + 10
-            : m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision * visionScale[index]) &&
+            : m.elite !== 'boss' && retaliating(m, p, now)
+              ? m.eventId ? vision : longestShot + 3
+              : vision * visionScale[index]) &&
           (m.eventId && retaliating(m, p, now) ? sight(m, p) : clearShot(this, m, p)),
       )
       if (!(m.callAt > now)) {
@@ -2957,7 +2970,12 @@ export class Game {
       if (covered || (retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
         const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
         const pace = 1 - (m.slow > now ? 0.55 : m.caltropsUntil > now ? 0.50 : 0) * slowScale
-        const step = dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
+        if (q && m.eventId && !kind.range && !retreat && d>5 && !(m.surgeReady>now) &&
+            (m.warnUntil>now || retaliating(m,q,now))) {
+          m.surgeUntil=now+1600
+          m.surgeReady=now+6500
+        }
+        const step = dt * (q ? m.surgeUntil>now ? 6.6 : chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
         pursue(this, m, chase?.dest || q || m.goal, q, step, retreat)
       } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
@@ -2984,7 +3002,9 @@ export class Game {
           if (kind.range && m.smokeUntil > this.now && this.attackRoll() < 0.40) return
           if (this.war?.dodge(q, !!kind.range, false)) return
           if (kind.slow && !(q.willUntil > this.now)) q.slow = this.now + hinder(q,kind.slow,false)
-          if (m.type === 'dragon') {
+          if (m.type==='spider' && m.eventId && !(q.immunityUntil>now) && !(q.willUntil>now))
+            q.infectedUntil=now+4000
+          if (m.type === 'dragon' && (!m.power || m.power==='fire')) {
             this.elements.plan('fire', q)?.(m)
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)
           }
@@ -2993,7 +3013,7 @@ export class Game {
           this.hurt(q, strike, m, kind.magic, pierce, !!kind.range)
         }
         if (kind.range)
-          this.projectiles.launch(m, m.type === 'dragon' ? 'fire' : 'bolt', q, undefined, attack)
+          this.projectiles.launch(m, m.type === 'dragon' && (!m.power || m.power==='fire') ? 'fire' : 'bolt', q, undefined, attack)
         else attack()
         m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
@@ -3076,6 +3096,7 @@ export class Game {
         if(z.shade!==undefined && near(z)) entities.push({x:z.x,z:z.z,a:z.a||0,
           id:'echo/'+z.until+'/'+z.x+'/'+z.z,part:'shade',index:z.shade,weapon:z.echoWeapon,type:'encounter'})
     }
+    if(!guided) this.events.show(p,entities,near)
     if(this.adventures) showStable(this,p,entities,near)
     if (guided && p.onboarding?.delivery) showDelivery(this, p, entities, near)
     if (this.martial && !this.arena && !p.room && !p.instance) {
@@ -3166,7 +3187,7 @@ export class Game {
           max,
           hostile: angry(m, p, this.now) || undefined,
           level: m.level,
-          eventId: m.eventId,
+          eventId: m.eventId, ram:m.role==='ram'||undefined, aspect:m.aspect, airUntil:m.airUntil>this.now?m.airUntil:undefined,
           elite: m.elite,
           title: m.title,
           tauntedUntil: taunted(m, this.now) ? m.retaliation.until : undefined,
@@ -3235,7 +3256,7 @@ export class Game {
         p.room || p.boat || this.boats.of(p).length >= maxBoats
           ? undefined
           : boatSiteProblem(p, this.db.boats, this.elements.ice),
-      worldEvent: this.events.snapshot(),
+      worldEvent: this.events.snapshot(p),
       rules: this.rules,
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,

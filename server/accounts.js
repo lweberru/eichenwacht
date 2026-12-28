@@ -656,7 +656,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
             peer.send({ role: target.admin })
           }
       } else if (m.action === 'startEvent') {
-        const problem = game.events.start(m.id)
+        const problem = game.events.start(m.id, m.grade, m.elite === true)
         if (problem) return fail(problem)
       } else if (m.action === 'stopEvent') {
         if (!game.events.data.active || m.id !== game.events.data.active.id)

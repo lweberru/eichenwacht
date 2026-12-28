@@ -79,7 +79,7 @@ export function precipitation(scene) {
     mesh.renderOrder = 2
     scene.add(mesh)
   }
-  return (p, sky, outside, base, t, night, low) => {
+  return (p, sky, outside, base, t, night, low, blizzard=false) => {
     if (!outside || (sky !== 'rain' && sky !== 'storm')) {
       if (mesh) mesh.visible = false
       return
@@ -90,7 +90,7 @@ export function precipitation(scene) {
     mesh.geometry.instanceCount = low ? (storm ? 2100 : 1300) : storm ? capacity : 3400
     uniforms.centre.value.set(p.x, base + 6, p.z)
     uniforms.seconds.value = t
-    uniforms.snow.value = +winter(p.x, p.z)
+    uniforms.snow.value = +(blizzard || winter(p.x, p.z))
     uniforms.storm.value = +storm
     uniforms.light.value = 1 - night * 0.56
   }

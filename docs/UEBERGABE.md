@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Weltereignisse · 1.3.111 · 28. Dezember 2026 · lokal
+
+[Konzept und Testwege](WELTEREIGNISSE.md). client/events.js und eventWords.js enthalten Auswahl, Werte und vier Sprachen. server/events.js verwaltet Beginn, Wellen, Verfolgung und Wiederanlauf. eventSites.js prüft Standorte, eventMissions.js verwaltet Ziele und Angriffe, eventRewards.js zahlt einmal pro beteiligter Figur. Aktive ältere Wellen behalten ihre Gegner. Neue Felder für Verlauf, Übung und KI-Erinnerung werden bei Bedarf angelegt. Im Spiel weiterhin echte Eingaben mit E oder Antippen verwenden. KI nutzt dieselben Aktionen. Tests in worldMissions, raids, agents, events und regionalRecovery.
+
+Zum Nachtesten erst eine normale und eine Elite-Orkbande vergleichen, dann Sonnenhof, Ritualsteine, Tor und drei Drachen prüfen. Keine echten Einsätze als Teil der technischen Live-Prüfung starten.
+
 ## Rangliste · 1.3.110 · 28. Dezember 2026 · live
 
 server/survival.js berechnet die bisherigen Weltränge vor dem Filtern. rankingPage liefert höchstens 20 öffentliche Zeilen plus standings mit Seitenzahl, Trefferzahl und eigenem Rang. Der Sprung zur eigenen Figur verwendet den Zeilenindex, auch bei geteilten Plätzen. Das echte Karma sieht nur die eigene Figur. client/ranking.js behält Eingaben bei Aktualisierungen und verwirft veraltete Antworten. Tests in company, network und justice. Keine Spielstandänderung.

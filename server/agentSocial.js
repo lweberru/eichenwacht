@@ -78,6 +78,9 @@ export function situation(g, r, a) {
     event: event && {
       name: events[event.kind].title,
       goal: events[event.kind].goal,
+      next: g.events.snapshot(p)?.step,
+      progress: event.progress,
+      grade: event.grade,
       remaining: g.events.targets(event).length,
       distance: Math.round(dist(p, event)),
       seconds: Math.ceil((event.expires - g.now) / 1000),

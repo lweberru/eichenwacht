@@ -1,3 +1,4 @@
+import { encounterProp } from './encounterProps.js'
 import { encounterModel, encounterRevision } from './encounterModels.js'
 import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
@@ -809,6 +810,8 @@ export function createView(canvas) {
       }
     }
     const underground = depthAt(p),
+      raid=state.worldEvent,
+      nearbyRaid=raid?.centre && !raid.arrival && !p.room && !underground && Math.hypot(p.x-raid.centre.x,p.z-raid.centre.z)<32 ? raid.kind : '',
       night = p.room ? 0 : darkness(state.now),
       lit = burning(state.me, state.now)
     const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
@@ -907,7 +910,7 @@ export function createView(canvas) {
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
-    shower(p, state.weather, outside, base, t, night, low)
+    shower(p, nearbyRaid==='winter'?'storm':state.weather, outside, base, t, night, low, nearbyRaid==='winter')
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)
@@ -935,6 +938,10 @@ export function createView(canvas) {
     water.material.uniforms.daylight.value = waterDaylight
     worldBorder.update(!p.room && !underground, waterDaylight)
     sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
+    if(nearbyRaid==='bloodmoon') {
+      sun.color.set(0xff6047)
+      sun.intensity=Math.max(0.65,sun.intensity*0.68)
+    }
     // Automatic Day/Night streetlamps across all towns: OFF in daylight, warm flickering glow + point light at night!
     const lampOn = !p.room && !underground && night >= 0.08
     updateWindowLights(lampOn ? night : 0, t)
@@ -1099,7 +1106,8 @@ export function createView(canvas) {
       const useRealistic =
         remote.type === 'player' &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
-      let modelKey = beastKeyFor(remote) || (foeReady(role) ? role : null)
+      const ram=remote.eventId && remote.ram
+      let modelKey = ram ? 'ram' : beastKeyFor(remote) || (foeReady(role) ? role : null)
       // When one template finishes downloading all pack members become
       // ready together. Spread their upgrades while retaining live poses.
       if (creature && modelKey && m?.modelKey !== modelKey) {
@@ -1159,7 +1167,13 @@ export function createView(canvas) {
                 remote.type === 'npc' ? remote.id : remote.type === 'farmer' ? 'farmer' : '',
                 instructor?.kit || remote,
               )
-            : animal(role)
+            : ram ? new T.Group() : animal(role)
+        if(ram) {
+          const beam=encounterProp('raid-ram')
+          beam.rotation.y=-Math.PI/2
+          m.add(beam)
+          m.animate=(time,step,attack)=>{beam.position.z=0.4*attack;beam.position.y=0.04*Math.abs(step)}
+        }
         if (resident && previous?.speech) m.speech = previous.speech
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
         if (useRealistic && remote.veiled) {
@@ -1272,6 +1286,7 @@ export function createView(canvas) {
       m.position.y = aboard
         ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
         : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
+      if(remote.airUntil>state.now) m.position.y+=2.6*Math.sin(Math.PI*Math.min(1,(remote.airUntil-state.now)/2400))
       if (m.strikeYaw !== undefined && m.swing < 0.44) m.strikeYaw = undefined
       const a = (m.strikeYaw ?? o.a) - m.rotation.y
       const turnRate = m.strikeYaw !== undefined ? 39 : 19

@@ -138,7 +138,9 @@ export function propBuilder(id) {
     return mesh
   }
   function box(color, x, y, z, w, h, d, angle = 0) {
-    part(new T.BoxGeometry(w, h, d), color, x, y, z).rotation.z = angle
+    const mesh = part(new T.BoxGeometry(w, h, d), color, x, y, z)
+    mesh.rotation.z = angle
+    return mesh
   }
   function oval(color, x, y, z, w, h, d, angle = 0) {
     const mesh = part(new T.SphereGeometry(1, 16, 10), color, x, y, z)

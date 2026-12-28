@@ -12,6 +12,8 @@ import { language, t } from './i18n.js'
 import { distinctions, deedGoals, earnedTitle } from './distinctions.js'
 
 const flags = {
+  extremeEvents:'Verschiedene extreme Siege',
+  events: 'Gemeinsame Siege',
   heists: 'Diebesauftrag unentdeckt abgegeben',
   champions: 'Champions mit voller Beutechance',
   healing: 'Andere geheilt · Lebenspunkte',

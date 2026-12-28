@@ -1303,19 +1303,29 @@ Wähle ein Ziel oder schau in die gewünschte Richtung und löse den Zauber aus.
 
 ## Weltereignisse
 
-| Ereignis | Gemeinsames Ziel | Bonus pro beteiligter Figur |
-| --- | --- | --- |
-| Orkbande | Besiegt zwei Orkbanden mit je einem Häuptling und drei Kriegern. | 60 Gold und eine Reiserune |
-| Drachenüberfall | Besiegt in zwei Wellen je einen Glutdrachen und zwei Eiswyvern. | 145 Gold und eine Reiserune |
-| Der eisige Marsch | Zerschlagt zwei Wellen mit je zwei Eisengolems und drei Frostflatterern. | 95 Gold und eine Reiserune |
-| Geisterzug | Bannt in zwei Wellen die Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
-| Sturm auf den Sonnenhof | Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit zwei Holz. | 210 Gold und eine Reiserune |
-| Brandstifter im Hain | Besiegt drei Wellen. Wählt „Feuer löschen“ oder wirkt Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
-| Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter ein. | 35 Gold und eine Reiserune |
+| Ereignis | Grad · Gruppe | Gemeinsames Ziel | Bonus pro beteiligter Figur |
+| --- | --- | --- | --- |
+| Orkbande | Leicht · 1–2 | Besiegt zwei Orkbanden mit je einem Häuptling und drei Kriegern. | 60 Gold und eine Reiserune |
+| Drachenüberfall | Schwer · 3–4 | Besiegt in zwei Wellen je einen Glutdrachen und zwei Eiswyvern. | 145 Gold und eine Reiserune |
+| Der eisige Marsch | Mittel · 2–3 | Zerschlagt zwei Wellen mit je zwei Eisengolems und drei Frostflatterern. | 95 Gold und eine Reiserune |
+| Geisterzug | Leicht · 1–2 | Bannt in zwei Wellen die Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
+| Sturm auf den Sonnenhof | Schwer · 3–4 | Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit zwei Holz. | 210 Gold und eine Reiserune |
+| Brandstifter im Hain | Schwer · 3–4 | Besiegt drei Wellen. Wählt „Feuer löschen“ oder wirkt Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
+| Sternenregen | Leicht · 1–2 | Sammelt gemeinsam alle sechs Sternensplitter ein. | 35 Gold und eine Reiserune |
+| Die Nacht der Wölfe | Mittel · 2–3 | Rette mindestens zwei der vier Tiere und töte den Alphawolf vor dem nächsten Heulen. | 110 Gold und eine Reiserune |
+| Der Schatz der Räuber | Mittel · 2–3 | Stoppe die Träger, öffne zwei Truhen und besiege den Hauptmann. Die dritte Truhe bringt 40 Gold extra. | 130 Gold und eine Reiserune |
+| Die Brut der Spinnenkönigin | Schwer · 3–4 | Zerstöre die Kokons mit Feuer oder von Hand. Befreie Gefährten aus Netzen und töte die Königin. | 190 Gold und eine Reiserune |
+| Die schwarzen Segel | Schwer · 3–4 | Feuere die Geschütze ab. Rette ein Lager und besiege den Kapitän. | 210 Gold und eine Reiserune |
+| Die Seuche von Eichenwacht | Schwer · 3–4 | Reinige drei Herde und besiege den Seuchenmagier. Heilung oder Sternkraut lindert die Infektion. | 200 Gold und eine Reiserune |
+| Der Riss zur Unterwelt | Sehr schwer · 4–5 | Halte beim Ritual vier Sekunden die Stellung. Schließe drei Siegel und töte den Dämonenfürsten. | 290 Gold und eine Reiserune |
+| Der ewige Winter | Sehr schwer · 4–5 | Entzünde drei Feuer und erschlage den Eisriesen. Wärme dich an den Flammen. | 300 Gold und eine Reiserune |
+| Die Belagerung | Sehr schwer · 4–5 | Halte das Tor vier Wellen lang. Stoppe den Rammbock und repariere mit zwei Holz. | 330 Gold und eine Reiserune |
+| Die Blutmondnacht | Extrem · 5+ | Zerstöre drei Altäre und töte den Nekromanten. Reinige die Gebeine vor der Wiederkehr. | 400 Gold und eine Reiserune |
+| Das Erwachen der drei Drachen | Extrem · 5+ | Trenne und töte die drei Drachen. Nahe Drachen heilen einander, Überlebende erben die Kräfte der Gefallenen. | 450 Gold und eine Reiserune |
 
-Am **Sonnenhof** fängt beim Sturmangriff ein Ork die Verteidiger ab. Weitere Orks lösen sich bei Treffern vom Hof und verfolgen euch bis zu 22 m von ihrem Posten. Weicht den markierten Gegenschüssen aus. Die übrigen Orks schlagen alle 2,5 Sekunden auf die Scheune ein. Mehrere Hiebe zusammen kosten den Hof einen Prozentpunkt Schutz.
+Am **Sonnenhof** fängt beim Sturmangriff ein Ork die Verteidiger ab. Weitere Orks lösen sich bei Treffern vom Hof und verfolgen euch bis zu 30 m von ihrem Posten. Weicht den markierten Gegenschüssen aus. Die übrigen Orks schlagen alle 2,5 Sekunden auf die Scheune ein. Mehrere Hiebe zusammen kosten den Hof einen Prozentpunkt Schutz.
 
-Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Rechnet auf der Straße mit drei, am Hof und im Hain mit drei bis fünf und gegen Drachen mit vier bis fünf Abenteurern. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
+Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen je nach Grad 30 bis 60 Sekunden. Extreme Einsätze haben drei Minuten Vorlauf. Die Empfehlung ist keine Mindestbesetzung. Mit **E** oder per Berührung erledigt ihr die markierten Aufgaben. Elitevarianten der sieben klassischen Ereignisse bringen 40 % mehr Gold. Ab schwer ist ein Runenstein sicher, ab sehr schwer mindestens ungewöhnlich, ab extrem mindestens selten. Der Übungsbonus von 0, 10, 20, 35 oder 50 % gilt für tatsächlich geübte Kampffertigkeiten und zugehörige Hilfen bis höchstens einem Rang. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
 
 ## Kreaturen
 

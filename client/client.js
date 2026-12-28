@@ -1513,6 +1513,11 @@ function overlays(arr, now) {
     } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'encounter') {
+      if(o.raid) {
+        if(o.help && !o.lit && dist(player,o)<13)
+          tag(o.id,o.x,o.z,2.1,t(o.help)+(o.hp!==undefined?' · '+o.hp+'%':'')+(o.usable?useHint:''),'deliver')
+        continue
+      }
       if(o.part==='shade'||o.part==='stable') continue
       const person = ['guide','captive','sender','recipient','lookout'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
@@ -1587,14 +1592,14 @@ function overlays(arr, now) {
                   : o.level === 1
                     ? 'Leicht · '
                     : '') +
-          (o.title || label[o.type]) +
+          (o.eventId && o.title ? t(o.title) : o.title || label[o.type]) +
           '  ' +
           Math.ceil(o.hp) +
           '/' +
           o.max,
         o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
         '',
-        { hp: o.hp, max: o.max, species: o.type },
+        { hp: o.hp, max: o.max, species: o.aspect || o.type },
       )
     else if (
       o.hp &&
@@ -1733,7 +1738,8 @@ function updateAction(arr) {
     }
     if (o.type === 'encounter') {
       caption=o.part==='stone'?symbols[o.index]:'✦'
-      if (o.id.startsWith('supply/')) {
+      if (o.raid) msg=caption=t(o.help)
+      else if (o.id.startsWith('supply/')) {
         caption=t('Geleitschutz')
         msg=t('Geleitschutz übernehmen')
       } else msg=(o.help || wordsFor(o.down?'help':o.part)) + (o.part==='stone' ? ' · '+symbols[o.index] : '')

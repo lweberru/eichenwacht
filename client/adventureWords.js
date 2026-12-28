@@ -1,7 +1,9 @@
 import { trials, rescue, masterHint } from './floorTrials.js'
 import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
+import { eventWords } from './eventWords.js'
 export const adventureWords = [
+  ...eventWords,
   ['Mein Platz','My rank','Mon rang','Mi puesto'],
   ['Weltrang','Rank','Rang','Puesto'],
   ['Figur suchen','Search by name','Chercher un nom','Buscar por nombre'],

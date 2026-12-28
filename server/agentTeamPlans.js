@@ -130,8 +130,11 @@ export function teamObjective(g,r,language) {
   const e = g.events.data.active, boss = g.hunts.boss
   const lang = languageOrDefault(language)
   const target = (kind,name) => ({art:kind,name:t(name,lang),vereinbart:!!m})
-  if (e?.id===id && e.expires>g.now && (!m || m.kind==='event'))
-    return {...target('event',events[e.kind].title),auftrag:t(events[e.kind].goal,lang),welle:e.wave,wellen:e.waves}
+  if (e?.id===id && e.expires>g.now && (!m || m.kind==='event')) {
+    const current=g.events.snapshot(p)
+    return {...target('event',events[e.kind].title),auftrag:t(events[e.kind].goal,lang),welle:e.wave,wellen:e.waves,
+      ...(current.step ? {schritt:t(current.step,lang),stand:current.count,ziel:current.max} : {})}
+  }
   if (boss?.id===id && boss.hp>0 && boss.until>g.now && r.bossWarning!==id && (!m || m.kind==='boss'))
     return target('boss',boss.title)
   const camp = m?.kind==='camp' && camps.find(c=>'camp:'+c.id===id)

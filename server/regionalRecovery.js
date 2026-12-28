@@ -18,8 +18,8 @@ export function beginRecovery(g,data,e){
   const list = data.recovery ??= []
   // A new event never cancels a promised festival or an escort in progress.
   if (list.some(r=>r.city===site.name && r.until>g.now)) return
-  list.push({id:e.id,city:site.name,kind:e.kind,stage:e.lanes||e.kind==='orcs'?'warning':'raid',until:e.expires,
-    warningMs:e.lanes?60000:e.kind==='orcs'?45000:0,at:g.now,done:0,helped:[],camp:{x:e.x,z:e.z}})
+  list.push({id:e.id,city:site.name,kind:e.kind,stage:e.grade===5||e.paths||e.lanes||e.kind==='orcs'?'warning':'raid',until:e.expires,
+    warningMs:e.grade===5?180000:e.paths||e.lanes?60000:e.kind==='orcs'?45000:0,at:g.now,done:0,helped:[],camp:{x:e.x,z:e.z}})
 }
 
 function celebrate(g,r) {

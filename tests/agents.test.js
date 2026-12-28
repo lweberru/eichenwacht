@@ -1129,7 +1129,7 @@ test('Bären in der Wellenpause gemeinsam jagen, dann den Einsatz fortsetzen und
   step(2000)
   say('Was sollen wir nun machen?')
   await settle()
-  assert.match(caller.messages.at(-1).chat,/Nächste Welle in 87 s/)
+  assert.match(caller.messages.at(-1).chat,/Nächste Welle in 27 s/)
   assert.equal(r.sideHunt,undefined)
   assert.equal(r.mission,order)
   g.events.finish('victory')
@@ -2847,4 +2847,23 @@ test('Zwischen Entscheidungen folgt die KI dem geprüften Weg und respektiert ei
   g.handle(s,{op:'move',dx:0,dz:0})
   followRoute(g,r)
   assert.ok(!s.goal)
+})
+
+test('KI am Riss bleibt am Stein stehen und schließt das Ritual wie ein Spieler ab',()=>{
+  const {g,p,step}=setup([],{adventures:true,martial:true})
+  g.events.start('rift')
+  const e=g.events.data.active
+  g.now=e.arrival
+  g.events.tick()
+  const n=e.nodes[0]
+  Object.assign(p,{x:n.x,z:n.z,hp:200})
+  step()
+  assert.equal(n.ritual?.id,p.id)
+  step()
+  g.now+=2800
+  g.events.tick()
+  assert.equal(e.progress,1)
+  assert.ok(e.participants.includes(p.id))
+  g.events.finish('defeat')
+  assert.ok(p.eventSetbacks.rift>g.now)
 })

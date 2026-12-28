@@ -106,7 +106,7 @@ import { displayGuide } from './guideModels.js'
 import { guide, tamingHint } from './fieldguide.js'
 import { iceAt, swimming } from './land.js'
 import { journal, journeyRequest, questHistory } from './journal.js'
-import { events, recommendedParty } from './events.js'
+import { events, recommendedParty, grades, eventGold, practiceBonus } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
@@ -283,14 +283,17 @@ function updateEvent(state) {
     info = events[e.kind],
     seconds = Math.max(0, Math.ceil((e.expires - state.now) / 1000))
   const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-  const point =
-    e.points.find((o) => o.fire) || e.points.reduce((a, b) => (dist(p, b) < dist(p, a) ? b : a))
+  const tasks=e.points.filter(o=>o.task)
+  const point = e.points.find(o=>o.fire || o.focus) ||
+    (tasks.length?tasks:e.points).reduce((a,b)=>dist(p,b)<dist(p,a)?b:a)
   const where = p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, point, false)
   const remaining = e.remaining ?? e.points.length
   const eta = Math.max(0, Math.ceil((e.arrival - state.now) / 1000))
-  const wave = e.waves > 1 ? 'Welle ' + e.wave + '/' + e.waves : ''
+  const wave = e.waves > 1 ? t('Welle')+' ' + e.wave + '/' + e.waves : ''
   const count = e.arrival
-    ? wave + ' in ' + eta + ' s'
+    ? (wave || t('Beginn')) + ' · ' + eta + ' s'
+    : e.step ? [wave, t(e.step)+' '+(e.seconds!==undefined?e.seconds+' s':e.count+'/'+e.max),
+        e.cold?t('Zum Feuer'):e.sick?t('Infiziert'):''].filter(Boolean).join(' · ')
     : e.kind === 'siege'
       ? 'Hof ' + e.integrity + ' % · ' + wave
       : e.kind === 'arson'
@@ -306,7 +309,10 @@ function updateEvent(state) {
         (e.burning ? ' · ' + (e.burning === 1 ? '1 Brand' : e.burning + ' Brände') : '') +
         (plan ? ' · ' + plan : '')
       : ''
-  if (card.dataset.kind !== e.kind) {
+  if (card.dataset.event !== e.id || card.dataset.locale!==language()) {
+    card.dataset.event=e.id
+    card.dataset.locale=language()
+    setText(card.querySelector('small'),t('Weltereignis')+' · '+t(grades[e.grade])+(e.elite?' · '+t('Elite'):''))
     card.dataset.kind = e.kind
     card.querySelector('.pennant').innerHTML = icon(e.kind === 'stars' ? 'magic' : 'bad')
     setText(card.querySelector('strong'), info.title)
@@ -320,6 +326,10 @@ function updateEvent(state) {
   if (target)
     setText(
       target,
+      [t(grades[e.grade]), e.elite?t('Elite'):'', t('Empfehlung')+' '+recommendedParty(e.kind,e.grade),
+       t('Teilnehmer')+' '+e.helpers].filter(Boolean).join(' · ')+'\n'+
+      eventGold(e)+' '+t('Gold')+' · 1 '+t('Reiserune')+' · +'+practiceBonus[Math.min(e.grade,info.grade)]+' % '+t('Übung')+
+      (Math.min(e.grade,info.grade)>=3?' · '+t('Runenstein'):'')+'\n'+
       count + detail + ' · ' + time + ' übrig\n' + (depthAt(p) ? where : direction(p, point)),
     )
 }
@@ -2270,7 +2280,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '</h3><b id="event-target"></b><small>' +
             info.goal +
             '</small>' +
-            (info.pack ? '<button data-go="team">Team bilden</button>' : '') +
+            (info.pack || info.mission || state.worldEvent.elite ? '<button data-go="team">Team bilden</button>' : '') +
             '</div>'
         }
         html +=
@@ -3418,13 +3428,13 @@ function map(c, s, full, survey) {
   }
   if (!s.guided && !depth && s.worldEvent) {
     const e = s.worldEvent,
-      star = e.kind === 'stars'
+      star = e.kind === 'stars' && !e.step
     const size = full && !star ? 18 : 13
-    const points = full && !star ? e.points.slice(0, 1) : e.points
+    const points = full && !star ? e.points.filter((o,i)=>!i || o.task || o.fire || o.focus) : e.points
     g.save()
     for (const o of points) {
       if (!survey?.known(o.x, o.z)) continue
-      disk(o.x, o.z, size, star ? '#194570' : '#892d27', true)
+      disk(o.x, o.z, size, o.task ? '#126459' : star ? '#194570' : '#892d27', true)
       g.strokeStyle = star ? '#81fffc' : '#ffb074'
       g.lineWidth = 4
       g.beginPath()
@@ -3434,7 +3444,7 @@ function map(c, s, full, survey) {
       g.font = 'bold ' + size * 1.65 + 'px Inter'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.fillText(star ? '✦' : o.fire ? '♨' : '!', X(o.x, o.z), Z(o.z, o.x) + 1)
+      g.fillText(o.task ? '◆' : star ? '✦' : o.fire ? '♨' : '!', X(o.x, o.z), Z(o.z, o.x) + 1)
     }
     g.restore()
   }

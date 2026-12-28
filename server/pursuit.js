@@ -129,7 +129,9 @@ export function rally(g, m, p) {
   if (m.alertAt > g.now || (m.type === 'wolf' && !m.eventId &&
       (m.packUntil > g.now || m.warnUntil > g.now))) return
   m.alertAt = g.now + 5000
-  for (const ally of g.mobs) {
+  const raid = m.eventId && g.events?.data.active
+  let responding = raid ? raid.members.filter(a=>a !== m && a.hp>0 && (a.target===p.id || (a.warned===p.id && a.warnUntil>g.now))).length : 0
+  for (const ally of raid ? raid.members : g.mobs) {
     if (
       ally === m ||
       ally.hp <= 0 ||
@@ -141,9 +143,11 @@ export function rally(g, m, p) {
       continue
     if (!m.eventId && m.type !== ally.type) continue
     if (m.type === 'wolf' && !m.eventId && (ally.rangeId !== m.rangeId || !samePlane(m,ally))) continue
-    if (dist(ally, m) < (m.eventId ? 14 : 8) && clearShot(g, m, ally)) {
+    if (raid && (ally.runner || ally.assault || ((raid.lanes || raid.paths) && responding >= 2))) continue
+    if (dist(ally, m) < (m.eventId ? 22 : 8) && clearShot(g, m, ally)) {
       ally.warned = p.id
-      ally.warnUntil = g.now + 4000
+      ally.warnUntil = g.now + (raid ? 12500 : 4000)
+      responding++
     }
   }
 }

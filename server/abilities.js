@@ -120,11 +120,12 @@ export function ability(game, s, k, pay) {
         (o) => o.hp > 0 && mounts[o.type] && !p.steeds.includes(o.type) && dist(p, o) < 50 + bonus * 1.5,
       )
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
-    const prey = horse || nearby[0]
+    const carrier=nearby.find(o=>o.role==='carrier' && o.eventId && o.hp>0)
+    const prey = carrier || horse || nearby[0]
     if (!prey) return err('Keine Spuren in Reichweite.')
     if (p.lastTrack?.id === prey.id && dist(p,p.lastTrack) < 30) lesson = { key:k, points:1 }
     else p.lastTrack = { id:prey.id, x:p.x, z:p.z }
-    const name = species[prey.type].name
+    const name = prey.title || species[prey.type].name
     s.trail = { id: prey.id, name, until: now + 45000 + bonus * 450, zone: depthAt(p)?.x }
     game.note(p, name + ' · ' + direction(p, prey) + ' · Folge den leuchtenden Spuren.')
   } else if (k === 'map') {

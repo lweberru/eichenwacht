@@ -20,7 +20,7 @@ export function recoveryPanel(state){
   return state.impacts.map(r=>{
     const [title,good,material,n]=recoveryPlans[r.kind]
     const info=events[r.kind]
-    const source=t(title)+' · '+t(info.title)
+    const source=title===info.title?t(title):t(title)+' · '+t(info.title)
     const city=regions.find(o=>o.name===r.city)
     const here=!p.room&&!p.boat&&!p.trip&&town(p)?.name===r.city
     const minutes=Math.max(1,Math.ceil((r.until-state.now)/60000))

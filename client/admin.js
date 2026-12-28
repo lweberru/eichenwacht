@@ -1,5 +1,5 @@
 import { precipitationRates, weatherMinutes } from './climate.js'
-import { events } from './events.js'
+import { events, grades } from './events.js'
 import { weatherNames } from './world.js'
 import { agentPanel } from './agents.js'
 
@@ -53,18 +53,20 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
    .join('')}`
   const active = m.worldEvent
   if (page === 'events') return ` <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
+ ${active ? '' : `<label>Schwierigkeit <select id="event-grade">${grades.map((grade,i)=>'<option value="'+i+'">'+(grade||'Wie vorgesehen')+'</option>').join('')}</select></label>
+ <label><input id="event-elite" type="checkbox"> ✦ Elitevariante</label>`}
  <div class="options admin-events">${
    active
      ? '<strong>' +
-       esc(events[active.kind].title) +
+       esc(events[active.kind].title) + ' · '+grades[active.grade || events[active.kind].grade] + (active.elite?' · Elite':'') +
        ' · ' +
        (active.waves > 1
          ? 'Welle ' + active.wave + ' / ' + active.waves
-         : active.total - active.points.length + ' / ' + active.total) +
+         : active.total - active.remaining + ' / ' + active.total) +
        '</strong>' +
        button('Ereignis beenden', 'stopEvent', active.id)
      : Object.entries(events)
-         .map(([k, e]) => button(e.title + ' starten', 'startEvent', k))
+         .map(([k, e]) => button(e.title + ' · ' + grades[e.grade] + (e.mission?'':' ✦'), 'startEvent', k))
          .join('')
  }</div>
 `

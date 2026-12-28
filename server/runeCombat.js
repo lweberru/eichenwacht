@@ -73,7 +73,7 @@ export function onStrike(g, p, m, dealt, weaponId, contact) {
       .sort((a, b) => dist(a, m) - dist(b, m))[0]
     if (!q) return
     trigger(g, p, 'runeReady', 2000)
-    const damage = Math.max(1, Math.round(dealt * 0.4 * elementMultiplier(q.type, 'air')))
+    const damage = Math.max(1, Math.round(dealt * 0.4 * elementMultiplier(q.aspect || q.type, 'air')))
     g.event(p, 'jump', q, damage)
     g.hit(p, q, damage, true, true, true, p.weapon)
   } else if (stone.kind === 'frost') {

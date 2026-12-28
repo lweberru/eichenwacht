@@ -43,6 +43,82 @@ function build(part, index) {
     rod(gold, x, y, z, 0.04, 0.25).rotation.x = PI / 2
   }
   switch (part) {
+    case 'raid-ship':
+      for(let i=0;i<5;i++) box(i===4?edge:oak,0,i*0.18,0,4.35+i*0.42,0.2,1.12+i*0.31)
+      for(const s of [-1,1]) {
+        box(iron,s*2.83,0.54,0,0.2,1.45,2.1,-s*0.34)
+        for(let i=-2;i<=2;i++) oval(i%2?iron:gold,i,0.64,s*1.21,0.32,0.32,0.06)
+      }
+      rod(oak,0,2.85,0,0.13,4.8,0,0.074)
+      rod(edge,0,4.64,0,0.072,4.9,PI/2)
+      for(let i=-4;i<=4;i++) box(i%2?0x24212c:0x372837,i*0.48,3.32,0.49-i*i*0.021,0.49,2.53,0.11).rotation.y=i*0.088
+      gem(gold,0,3.23,0.58,0.48,0.91,0.09)
+      break
+    case 'raid-ram':
+    case 'raid-cannon': {
+      const ram=part==='raid-ram'
+      for(const s of [-1,1]) {
+        for(const x of ram?[-0.84,0.84]:[0]) {
+          wheel(x,0.5,s*0.54)
+          if(ram) {
+            box(oak,x,1.26,s*0.37,0.17,1.54,0.17)
+            box(iron,x,1.06,0,0.1,0.78,0.7)
+            rod(gold,x,1.45,0,0.048,0.8)
+          }
+        }
+        box(edge,0,0.6,s*0.38,ram?2.45:1.7,0.21,0.17)
+        if(ram) box(iron,0,1.91,s*0.37,2.65,0.14,1.12).rotation.x=s*0.58
+      }
+      rod(ram?oak:iron,0,1,0,0.29,ram?3.5:2,ram?-PI/2:-1.33,0.22)
+      for(const x of [-0.62,0.46,0.92]) rod(ram?iron:gold,x,ram?1:1+x*0.24,0,0.295,0.085,ram?-PI/2:-1.33)
+      if(ram) gem(iron,1.74,1,0,0.43,0.39,0.39)
+      else oval(0x16131e,0.99,1.25,0,0.04,0.18,0.18)
+      break
+    }
+    case 'raid-stock':
+    case 'raid-gate': {
+      const gate=part==='raid-gate'
+      for(let i=-4;i<=4;i++) {
+        const height=gate?1.95+0.12*(i%2):1.24
+        box(i%2?edge:oak,i*0.36,height/2,0,0.34,height,gate?0.27:1.6)
+        if(gate) rod(edge,i*0.36,height+0.13,0,0.18,0.3,0,0.01)
+      }
+      for(const s of [-1,1]) {
+        for(const y of [0.26,1.07]) box(iron,0,y,s*(gate?0.15:0.81),3.29,0.13,0.07)
+        box(gold,0,0.7,s*(gate?0.21:0.86),0.54,0.54,0.08,PI/4)
+      }
+      break
+    }
+    case 'raid-web':
+    case 'raid-nest':
+      if(part==='raid-nest') for(let i=-1;i<=1;i++) oval(0xe6dcc8,i*0.36,0.49,0.2*i*i,0.31,0.56,0.3,-i*0.34)
+      for(let i=0;i<7;i++) rod(steel,0,0.83,0,0.016,1.7,i*PI/7)
+      for(const r of [0.23,0.46,0.72]) ring(0xfaf0df,0,0.83,0,r,0.019)
+      break
+    case 'raid-bones':
+      for(const s of [-1,1]) {
+        rod(0xe8dbc4,0,0.13,0,0.062,1.12,PI/2).rotation.set(0,s*0.5,PI/2)
+        oval(0xe8dbc4,s*0.24,0.26,0,0.19,0.22,0.18)
+        for(const x of [-0.06,0.06]) oval(iron,s*0.24+x,0.27,0.15,0.052,0.05,0.036)
+      }
+      break
+    case 'raid-rift':
+    case 'raid-altar':
+    case 'raid-mist':
+    case 'raid-stone': {
+      const hue=part==='raid-altar'?0xe33545:part==='raid-mist'?0x99de49:0x8669fe
+      rod(iron,0,0.15,0,0.84,0.38,0,0.62)
+      ring(gold,0,0.31,0,0.66,0.043,true)
+      if(part==='raid-rift') {
+        ring(iron,0,1.53,0,1.46,0.2)
+        ring(hue,0,1.53,0,1.23,0.11)
+      } else {
+        for(let i=0;i<6;i++) gem(iron,0.43*sin(i*PI/3),0.53,0.43*cos(i*PI/3),0.14,0.54,0.14)
+        gem(hue,0,0.94,0,0.39,0.76,0.39)
+        ring(gold,0,0.95,0,0.34,0.035,true)
+      }
+      break
+    }
     case 'captive':
       box(oak, -0.65, 0.64, 0, 0.17, 1.28, 0.17)
       for (const y of [0.26, 1.2]) box(iron, -0.65, y, 0, 0.19, 0.076, 0.19)

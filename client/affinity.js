@@ -99,7 +99,7 @@ export function elementMultiplier(mobType, element, weaponBonus = false) {
 export function applyElementStatus(g, attacker, target, element, dealt, roll) {
   if (!element || !target || target.name || target.hp <= 0) return null
   const now = g.now
-  const mult = elementMultiplier(target.type, element, false)
+  const mult = elementMultiplier(target.aspect || target.type, element, false)
   // Resistant monsters resist the status more often; weak monsters are slightly more susceptible.
   const baseChance = element === 'ice' ? 0.3 : element === 'fire' ? 0.28 : 0.25
   const chance = Math.min(0.45, Math.max(0.1, baseChance * mult))

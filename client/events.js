@@ -1,6 +1,18 @@
 // Shared by the simulation, map, administration and handbook.
-export const recommendedParty = (kind) =>
-  kind === 'dragons' ? '4–5' : events[kind].objective ? '3–5' : '3'
+import { missions } from './eventWords.js'
+export const grades = ['', 'Leicht', 'Mittel', 'Schwer', 'Sehr schwer', 'Extrem']
+export const practiceBonus = [0,0,10,20,35,50]
+export const wavePause = grade => [0,30,35,40,50,60][grade]
+export const recommendedParty = (kind, grade = events[kind].grade) => ['','1–2','2–3','3–4','4–5','5+'][grade]
+export const eventGold = e => Math.round(events[e.kind].gold * (e.elite ? 1.4 : 1))
+export function drawEvent(recent, roll = Math.random) {
+  const keys = Object.keys(events).filter(k => !recent.includes(k))
+  const groups = [20,30,25,18,7].map((weight,i) =>
+    ({ weight, pool:keys.filter(k=>events[k].grade===i+1) })).filter(g=>g.pool.length)
+  let n = roll()*groups.reduce((sum,g)=>sum+g.weight,0)
+  const {pool} = groups.find(g=>(n-=g.weight)<0) || groups.at(-1)
+  return pool[Math.floor(roll()*pool.length)]
+}
 export const events = {
   orcs: {
     title: 'Orkbande',
@@ -61,3 +73,8 @@ export const events = {
     gold: 35,
   },
 }
+
+for (const [kind,grade] of Object.entries({ stars:1, ghosts:1, orcs:1, frost:2, dragons:3, siege:3, arson:3 }))
+  events[kind].grade = grade
+for (const [kind,[grade,gold,base,[title],[goal]]] of Object.entries(missions))
+  events[kind] = { grade, gold, title, goal, call:goal, success:'Gefahr gebannt', mission:true, base }

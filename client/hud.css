@@ -141,7 +141,12 @@
   white-space: nowrap;
   font-weight: 650;
 }
-#quest-column #world-event strong { white-space: normal; }
+#quest-column #world-event :is(strong, small, #event-progress) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#quest-column #world-event .event-title { min-width: 0; }
+#quest-column #world-event small { letter-spacing: 0.6px; }
 #quest-column #world-event .pennant, #boss-event .pennant { height: 41px; }
 #quest-column #world-event strong, #quest-column #boss-event strong {
   display: block;

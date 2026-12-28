@@ -212,7 +212,7 @@ export class Fields {
       }
       const elem = spellElement[o.key] || null
       const baseRaw = Math.round(fieldDamage(p, def, g.now, !!m.name) * attackFactor(p,m))
-      const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.type, elem, false))) : baseRaw
+      const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.aspect || m.type, elem, false))) : baseRaw
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
       const value = m.name ? g.duelDamage(m, damage, true) : g.mobDamage(m, damage)
       hits.push({ x: m.x, z: m.z, to: m.id, value })

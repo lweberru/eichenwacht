@@ -4,7 +4,7 @@ import { animal, hero } from './models.js'
 import { beastReady } from './beasts.js'
 import { residentModel, residentRevision } from './residents3d.js'
 
-const people = { lookout: 'kuno', guide: 'senn', sender: 'kuno', recipient: 'jorik', captive: 'lene' }
+const people = { 'raid-watch':'kuno', lookout: 'kuno', guide: 'senn', sender: 'kuno', recipient: 'jorik', captive: 'lene' }
 const wildlife = { hurt: 'fox', fox: 'fox' }
 
 // The quest keeps its own ID, scope and interactions. Only the appearance is
@@ -22,7 +22,12 @@ const marker = new T.OctahedronGeometry()
 const jade = new T.MeshStandardMaterial({ color: 0x2fd3ab, emissive: 0x147e77 })
 const flame = new T.SphereGeometry(1, 10, 8)
 const firelight = new T.MeshBasicMaterial({ color: 0xffc659 })
-const markers = { fox: 1.41, hurt: 0.99, stone: 1.51, lantern: 1.93, flame: 1.84, chest: 1.25, cart: 1.41, rim: 1.32 }
+const aura = {
+  mist:new T.MeshBasicMaterial({color:0x92e134,transparent:true,opacity:0.2,depthWrite:false}),
+  rift:new T.MeshBasicMaterial({color:0xa362ff,transparent:true,opacity:0.53,depthWrite:false}),
+  altar:new T.MeshBasicMaterial({color:0xff0022,transparent:true,opacity:0.39,depthWrite:false}),
+}
+const markers = { 'raid-gate':2.65,'raid-cannon':1.72,'raid-stone':1.96,'raid-web':1.96,'raid-nest':1.9,'raid-altar':1.98,'raid-mist':1.96,'raid-torch':1.82, fox: 1.41, hurt: 0.99, stone: 1.51, lantern: 1.93, flame: 1.84, chest: 1.25, cart: 1.41, rim: 1.32 }
 
 export function encounterModel(o, revision = encounterRevision(o)) {
   const root = new T.Group()
@@ -30,28 +35,31 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   const person = o.id === 'delivery/rescue' ? 'brann' : people[o.part]
   const beast = wildlife[o.part]
   let figure, fire
-  if(o.part==='stable'){
+  if(o.part==='stable' || o.part==='raid-animal'){
     figure=animal(o.animal)
     root.disposeAvatar=()=>figure.disposeAvatar?.()
   } else if(o.part==='shade'){
     figure=hero('hero',o.index,o.weapon||'blade')
     figure.traverse(c=>{if(c.isMesh){c.material=shadow;c.castShadow=false}})
   } else if (person) {
-    figure = (revision && residentModel(person)) || hero('npc', o.index + 1, 'wrestle', person)
+    figure = (revision && residentModel(person)) || hero('npc', (o.index||0) + 1, 'wrestle', person)
     root.disposeAvatar = () => figure.disposeAvatar?.()
   } else if (beast) {
     figure = animal(beast)
     figure.resting = o.part === 'hurt'
   }
   if (figure) root.add(figure)
-  if (!figure || o.part === 'captive') root.add(encounterProp(o.part === 'ledger' ? 'chest' : o.part, o.index))
+  const prop = ({ledger:'chest','raid-chest':'chest','raid-torch':'flame'})[o.part] || o.part
+  if (!figure || o.part === 'captive') root.add(encounterProp(prop, o.index))
+  const glow=o.raid && aura[o.kind] && new T.Mesh(flame,aura[o.kind])
+  if(glow) root.add(glow)
   const wheels = o.part === 'supplyCart' && encounterProp('supplyWheels')
   if (wheels) {
     wheels.position.y = 0.5
     root.add(wheels)
   }
   const lantern = o.part === 'lantern'
-  if (lantern || o.part === 'flame' || o.part === 'camp') {
+  if (lantern || prop === 'flame' || o.part === 'camp') {
     fire = new T.Mesh(flame, firelight)
     fire.scale.setScalar(lantern ? 0.106 : 0.2)
     fire.position.y = lantern ? 1.13 : 1.24
@@ -83,6 +91,21 @@ export function encounterModel(o, revision = encounterRevision(o)) {
     if (fire) {
       fire.visible = lantern || !!v.lit
       fire.scale.y = (lantern ? 0.16 : 0.32) * (1 + 0.18 * Math.sin(t * 7))
+    }
+    if(v.raid) {
+      root.visible=!v.lit || v.kind==='torch' || v.kind==='cannon'
+      if(v.kind==='ship') {
+        root.position.y=0.07*Math.sin(t*1.8+v.z)
+        root.rotation.z=0.025*Math.cos(t*1.5+v.z)
+        root.rotation.y=Math.PI/2
+      }
+      if(glow) {
+        const wave=0.08*Math.sin(t*3)
+        glow.position.y=(v.kind==='mist'?0.38:v.kind==='rift'?1.53:1)+wave
+        if(v.kind==='mist') glow.scale.set(4.85,0.54+wave,4.85)
+        else if(v.kind==='rift') glow.scale.set(1.25,1.25,0.19+wave)
+        else glow.scale.setScalar(0.56+wave)
+      }
     }
     spark.visible = v.usable
     spark.rotation.y = t * 2

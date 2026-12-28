@@ -566,6 +566,9 @@ export function gate(transmit, leave, audio, gm, icon) {
       )
     )
       return
+    if (op === 'startEvent') return transmit({ op:'admin', action:op, id,
+      grade:Number(document.querySelector('#event-grade')?.value) || undefined,
+      elite:document.querySelector('#event-elite')?.checked })
     transmit({ op: 'admin', action: op, id, ...(op === 'mute' ? { minutes: 60 } : {}) })
   }
   return {

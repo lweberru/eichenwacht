@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.110 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.111 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Weltereignisse · 1.3.111 · 28. Dezember 2026 · lokal
+
+- [x] [Zehn neue Einsätze](docs/WELTEREIGNISSE.md) mit fünf Schwierigkeitsgraden, wechselnden Zielen und lokalen 3D-Objekten. Von der Wolfsnacht über Belagerung und Unterweltriss bis zu Blutmond und drei Drachen.
+- [x] Alle sieben bisherigen Ereignisse haben eine Elitevariante. Gemeinsame Gegenwehr, begrenzte Verfolgung, kurze Sprints und zusätzliche Lebenspunkte ausgewählter Gegner. KI kann etwa Geschütze bedienen oder ein Ritual halten.
+- [x] Richtung und Aufgabe im Spiel, Gruppengröße und Belohnung auf der Karte. Wahl von Typ, Schwierigkeit und Elite in der Weltverwaltung. Ruf, Übung, Gold, Runensteine, Titel und Umhang. Anleitung in vier Sprachen.
+- [x] Alle 1.744 Tests bestanden. Zwölf Objekte separat in WebGL gerendert. Zusätzliche Stichprobe mit 32 Fernangriffen und anschließendem Rückzug im Konzept dokumentiert.
+- [ ] Kampfdauer, Schwierigkeit mit menschlichen Gruppen und Darstellung auf einem echten iPad nach dem Release prüfen.
 
 ## Rangliste · 1.3.110 · 28. Dezember 2026 · live
 

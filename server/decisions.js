@@ -38,7 +38,8 @@ import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
 import { samePlane } from './instances.js'
-import { mission, occasion, callForAid } from './agentChat.js'
+import { tasks } from './eventMissions.js'
+import { mission, occasion, callForAid, missionLine } from './agentChat.js'
 import { nearbyPlayer, recruit, pause } from './agentSocial.js'
 import { combatTime } from '../client/survival.js'
 import { study, martialAttack, avoidWatch } from './agentMartial.js'
@@ -327,6 +328,37 @@ export function decide(controller, r, a) {
     if (s.next > now && !r.hazards?.length && d < 6 && d > 0 && range > 7 && !p.mount && !p.boat &&
         !p.room && !(r.stepAt > now)) combatStep(g, r, m)
   }
+  const raid=call?.event
+  if(raid?.nodes && !raid.arrival && dist(p,raid)<26 && !p.room && !p.boat && !g.guiding(p)) {
+    const work=tasks(raid,p)
+    if(work.some(n=>n.mine)) {
+      r.task='Ritual schützen'
+      return halt(g,r)
+    }
+    const friends=party.filter(q=>q!==p && close(q,22))
+    const role=teamRole(g,p)
+    const protect=role==='heal' && friends.some(q=>q.hp<maxima(q).hp*0.75)
+    // A nearby healthy fighter can break away for an objective. Tank and healer
+    // stay on duty while pressed. Reserve only the walk, never the action.
+    const options=work.filter(n=>n.usable && (n.kind!=='gate' || p.bag.wood>=2 && n.hp<90) &&
+      !friends.some(q=>g.online.get(q.id)?.raidDuty?.id===n.id && g.online.get(q.id).raidDuty.until>now))
+    const job=distance(p,options.filter(n=>n.kind==='web')) || distance(p,options)
+    if(job && !protect && p.hp>full.hp*0.43 && (!threat || (role!=='tank' && role!=='heal' &&
+        threat.eventId===raid.id && (friends.length || dist(p,job)<3 || !threat.target || threat.target!==p.id)))) {
+      s.raidDuty={id:job.id,until:now+1800}
+      r.task=job.help
+      r.onMission=true
+      missionLine(g,r,raid,job)
+      if(approach(g,r,job,1.55)) act(0,job)
+      return
+    }
+    if(!threat || threat.eventId===raid.id) {
+      const priorities=foes.filter(m=>m.eventId===raid.id && reachable(m))
+      const urgent=distance(p,priorities,m=>['healer','ram','carrier'].includes(m.role) ||
+        (m.role==='boss' && raid.kind==='wolves'))
+      if(!protect && urgent && (!threat || role!=='tank')) threat=urgent
+    }
+  }
   if (threat) {
     r.reason = threat === r.rival?.player ? 'Überfall' :
       threat === r.revenge?.player || threat.target === p.id ? 'Selbstverteidigung' : 'Team in Gefahr'
@@ -471,7 +503,8 @@ export function decide(controller, r, a) {
     }
     const partner = order || party.find((q) => close(q, 30))
     // After losing to this event, regroup before setting off again.
-    const risky = danger(a, { ...target, eventId: call.event?.id }, now)
+    const risky = danger(a, { ...target, eventId: call.event?.id }, now) ||
+      (call.event && p.eventSetbacks?.[call.event.kind]>now && !order)
     if (!call.boss && risky && !following && !party.some(q => close(q, 18))) {
       r.task = 'Sucht mehr Verstärkung · ' + call.name
       return halt(g, r)

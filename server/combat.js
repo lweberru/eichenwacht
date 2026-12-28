@@ -198,6 +198,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
           Math.min(ms, Math.round(delay / speed * (t.lockFactor ?? t.factor) * 0.88)),
         )
       : Math.round(delay / speed))
+  if (p.coldUntil>now) s.next+=240
   if (!t) startAutoRecovery(s, target, now)
   if (target && species[target.type]?.dmg > 0 && !target.pet) g.completeOnboarding(p, t ? 'special' : 'basic')
   const motion = { weapon: mode, slot: i ?? -1, ms }
@@ -244,7 +245,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
     const factor = (t?.factor || 1) * (exec ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
-      const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
+      const affMult = elementMultiplier(m.aspect || m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
       const baseDmg = damage * factor * exposed * affMult * darkAtk * boost * attackFactor(p,m)
       const rolled = rollDamage(baseDmg, p, mode, {

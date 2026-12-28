@@ -87,6 +87,8 @@ export function finishPractice(p, key, points) {
   advance(p.skills, p.practice ??= {}, key, exercises, points)
 }
 
+// The world can observe earned practice without persisting callbacks on a character.
+export const practiceObservers = new WeakMap()
 export function train(p, ...keys) {
   const stats = new Set()
   for (const entry of keys) {
@@ -94,7 +96,9 @@ export function train(p, ...keys) {
     const n = rank(p, k)
     const points = entry.points ?? pointsFor(k, n)
     const factor = learningFactor(p, k)
-    finishPractice(p, k, Math.min(points, exercises(n)) * factor)
+    const earned = Math.min(points, exercises(n)) * factor
+    finishPractice(p, k, earned)
+    if (earned > 0) practiceObservers.get(p)?.(k,earned)
     if (entry.deferred) entry.deferred.factor = factor
     stats.add(catalog[k][1])
     if (agilitySkills.includes(k)) stats.add('agi')
