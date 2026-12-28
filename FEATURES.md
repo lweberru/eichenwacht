@@ -2,7 +2,7 @@
 
 **Version 1.3.108 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · lokal
+## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · live
 
 - [x] Die acht Schnellplätze bleiben für Schwert, Bogen und Stab gleich. Wechsel und erneute Anmeldung bewahren die Belegung. Ein erneuter Tipp auf die aktive Waffe hat keine Wirkung. Die rechte Leiste und die drei Spezialangriffe wechseln weiter.
 - [x] Bei einem KI-Angriff werden Name und Lebensbalken für den Angegriffenen zwölf Sekunden rot. Auch bei Verkleidung. Für andere Spieler gelten weiterhin ihre eigenen Beziehungen und das sichtbare Karma.

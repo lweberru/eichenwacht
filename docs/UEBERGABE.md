@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · lokal
+## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · live
 
 Beim Laden übernimmt unifyBar aus client/bindings.js für jede Figur und jede Ausrüstungsvorlage die Belegung der zuletzt aktiven Waffe. Ein leerer Eintrag für die Schule bedeutet Standardbelegung. Es bleibt nur quick. Die frühere Aufteilung unter artQuick entfällt. Belegte Kampfkünste einer anderen Schule bleiben sichtbar und verschiebbar. Nur mit passender Waffe kann man sie ausführen. Tests in martialRack und kits.
 
@@ -609,6 +609,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.108** aus [eb156e2](https://github.com/lweberru/eichenwacht/commit/eb156e2e8c0a8153d57b36e8482ab34e793eddfa) mit Build 0fbd88c49607 live. Alle 1.707 Tests bestanden. 27 aktive Leisten einschließlich Vorlagen stimmten nach dem Neustart mit der vorherigen Auswahl überein. Alle Konten und Häuser blieben erhalten. Browserproben für die vier Sprachen beim Kampfvorrat, für Waffenwechsel und Angreiferfarbe, Chat und den Tonschalter mit Neuladen bestanden. Sitzpose mit 24 Körpervorlagen geprüft. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.107
 
 Am **28. Dezember 2026** ging **1.3.107** aus [0952e87](https://github.com/lweberru/eichenwacht/commit/0952e8723b9dc386e8b06318583821d717cd5fed) mit Build 945d4ee853d2 live. Alle 1.698 Tests bestanden. Zusätzliche Proben mit erfundenen Nachrichten in vier Sprachen am eingerichteten Modell sowie eine Simulation mit zwölf Figuren. Branns Angebot, laufender Auftrag und Abgabestatus in isolierten Browserproben geprüft. Der Test zur Orkbande verwendet vorgegebene Modellantworten. 420 simulierte Fernangriffe auf Waldwölfe. Beim Sicherungsvergleich änderte sich nur der Rucksack einer KI-Figur in den geprüften Feldern. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
