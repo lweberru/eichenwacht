@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Rangliste · 1.3.110 · 28. Dezember 2026 · lokal
+
+server/survival.js berechnet die bisherigen Weltränge vor dem Filtern. rankingPage liefert höchstens 20 öffentliche Zeilen plus standings mit Seitenzahl, Trefferzahl und eigenem Rang. Der Sprung zur eigenen Figur verwendet den Zeilenindex, auch bei geteilten Plätzen. Das echte Karma sieht nur die eigene Figur. client/ranking.js behält Eingaben bei Aktualisierungen und verwirft veraltete Antworten. Tests in company, network und justice. Keine Spielstandänderung.
+
 ## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · live
 
 client/gate.js öffnet aus der Figurenwahl und im Spiel dasselbe Dialogfenster. client/admin.js und admin.css liefern Übersicht und Navigation. gm.js wird für Figurenwerte darin eingebunden, auch bei /admin und /hilfe. Im Chat bleiben die privaten Befehle. In client/agents.js wird genau ein Profil gerendert. client/wardrobe.js hält Würfelergebnisse bis zum nächsten Wurf. server/autonomy.js prüft die Werte vor der Änderung. Fehlen sie im Paket, behalten bestehende Figuren ihr Aussehen.

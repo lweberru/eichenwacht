@@ -74,6 +74,8 @@ export function sleep(g, s) {
   delete p.fire
   return true
 }
+const skillKeys = Object.keys(catalog)
+const armorSlots = Object.keys(places).filter(k => !['melee', 'ranged', 'magic', 'outfit'].includes(k))
 export function ranking(game) {
   const rows = Object.values(game.db.players)
     .map((hero) => {
@@ -85,11 +87,9 @@ export function ranking(game) {
       const quality = (k) => Math.min(5, (equipped(user, k)?.tier ?? -1) + 1)
       const gear =
         15 * quality(p.weapon) +
-        Object.keys(places)
-          .filter((k) => !['melee', 'ranged', 'magic', 'outfit'].includes(k))
-          .reduce((sum, k) => sum + (['armor', 'shield'].includes(k) ? 6 : 2) * quality(k), 0)
+        armorSlots.reduce((sum, k) => sum + (['armor', 'shield'].includes(k) ? 6 : 2) * quality(k), 0)
       const ability =
-        Object.keys(catalog).reduce((sum, k) => sum + Math.round(10 * skillValue(p, k)), 0) / 10
+        skillKeys.reduce((sum, k) => sum + Math.round(10 * skillValue(p, k)), 0) / 10
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
       return {
         name: p.name,
@@ -117,4 +117,39 @@ export function ageSkills(game, p, seconds) {
   const session = game.online.get(p.id)
   if (!session || session.away || session.match || p.death || p.trip || p.jail || game.arena) return
   p.activeMs = (p.activeMs || 0) + Math.round(seconds * 1000)
+}
+
+// Assign shared world ranks before filtering. The cache contains only public values.
+const pageSize = 20
+const fold = name => name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß','ss')
+export function rankingPage(game, player, request) {
+  if (!(game.rankedAt > game.now)) {
+    const rows = ranking(game)
+    const byName = new Map(rows.map((row, i) => [row.name, i]))
+    const online = rows.filter(row => row.online).length
+    game.leaders = { rows, byName, online, names: rows.map(row => fold(row.name)) }
+    game.rankedAt = game.now + 750
+  }
+  const { rows, byName, online, names } = game.leaders
+  const mine = byName.get(player.name)
+  const jump = request.mine === true && mine !== undefined
+  const query = !jump && typeof request.query === 'string' ? fold(request.query.slice(0, 40).trim()) : ''
+  const active = !jump && request.online === true
+  const type = !jump && ['human','ai'].includes(request.type) ? request.type : ''
+  const results = !query && !active && !type ? rows : rows.filter((row, i) =>
+    (!active || row.online) && (!type || !!row.automated === (type === 'ai')) &&
+    (!query || names[i].includes(query)))
+  const pages = Math.max(1, Math.ceil(results.length / pageSize))
+  const requested = Number.isSafeInteger(request.page) ? request.page : 1
+  const page = jump ? Math.floor(mine / pageSize) + 1 : Math.max(1, Math.min(requested, pages))
+  const offset = (page - 1) * pageSize
+  return {
+    ranking: results.slice(offset, offset + pageSize).map(row =>
+      row.name === player.name ? { ...row, karma: player.karma } : row),
+    standings: {
+      serial: Number.isSafeInteger(request.serial) ? request.serial : 0,
+      total: rows.length, online, matches: results.length, page, pages,
+      place: rows[mine]?.place, score: rows[mine]?.total,
+    },
+  }
 }

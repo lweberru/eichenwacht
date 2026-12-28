@@ -88,7 +88,8 @@ import { duels } from './duels.js'
 import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
-import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
+import { floorStatus, dungeonGuide, restKey, restPanel } from './records.js'
+import { openRanking } from './ranking.js'
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { binding, pages } from './bindings.js'
 import { showBadges } from './effectBadges.js'
@@ -731,7 +732,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     advanced = null
     reading.close()
     if (reply) speech.stop()
-    if (page === 'ranking') board = null
+    board?.close()
+    board = null
     if (page === 'map') {
       const chart = $('#big')
       chart?.finishTransition?.()
@@ -795,7 +797,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       personalDeeds = undefined
       send({ op:'deeds' })
     }
-    if (page === 'ranking') send({ op: 'ranking' })
     if (page === 'guilds') {
       guildPane = ''
       guildBook = null
@@ -830,6 +831,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('h2').textContent = inBand() ? t('Musikwunsch') : page === 'venue' && state.me.room?.kind === 'council'
       ? 'Ratssaal' : shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
+    if (page === 'ranking') board = openRanking(main, state.me.name, send)
     if (page === 'magic' && trial) {
       $('h2').textContent = schools[bookGroup]
       main.innerHTML = bookTabs()
@@ -1467,7 +1469,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     )
   }
   function render() {
-    if (!page || page === 'dialogue') return
+    if (!page || page === 'dialogue' || page === 'ranking') return
     // The shared book updates its live controls in place, including the open picker.
     if (page === 'magic') return
     const p = state.me,
@@ -1498,9 +1500,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ]
         : page === 'team'
           ? partyKey(state)
-          : page === 'ranking'
-            ? [board, p.name]
-            : page === 'quests'
+          : page === 'quests'
               ? [
                   p.onboarding,
                   p.quests,
@@ -1649,8 +1649,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'trade') html = tradePanel(state, activeTrade)
-    if (page === 'ranking')
-      html = '<button data-go="guilds">Gildenverzeichnis · F3</button>' + leaderboard(board, p)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'armory') html = characterSheet(p, state.now, sheet)
@@ -2682,7 +2680,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const previousVenue = state?.me.room?.venue
     if (page === 'deeds' && state?.me.deedRevision !== data.me.deedRevision)
       send({ op:'deeds' })
-    if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
+    if (state?.presence !== data.presence) board?.presence()
     const c=data.cup
     if(c?.id!==state?.cup?.id||c?.phase!==state?.cup?.phase){
       pick.mask=0
@@ -3044,9 +3042,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       personalDeeds = m
       render()
     },
-    leaders(rows) {
-      board = rows
-      if (page === 'ranking') render()
+    leaders(message) {
+      board?.receive(message)
     },
     reply: (m) => reply?.(m),
     conversation,

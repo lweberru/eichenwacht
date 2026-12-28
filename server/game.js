@@ -86,7 +86,7 @@ import { chaseMove, lostTarget, returning } from './chase.js'
 import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
-import { ageSkills, camp, ranking } from './survival.js'
+import { ageSkills, camp, rankingPage } from './survival.js'
 import { inFront, shotHeading, combatStride } from '../client/facing.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js'
@@ -1062,16 +1062,7 @@ export class Game {
       this.guiding(p)
     ) return
     if (m.op === 'guild') return this.guilds.handle(s, m, pay)
-    if (m.op === 'ranking') {
-      if (!(this.rankedAt > now)) {
-        this.rankedAt = now + 750
-        this.leaders = ranking(this)
-      }
-      s.send({
-        ranking: this.leaders.map((row) => (row.name === p.name ? { ...row, karma: p.karma } : row)),
-      })
-      return
-    }
+    if (m.op === 'ranking') return s.send(rankingPage(this, p, m))
     if (p.death) {
       if (m.op === 'revive') return revive(this, s, m)
       return

@@ -663,7 +663,9 @@ Unter **K** siehst du je Fertigkeit die Punkte pro Einsatz und wie viele Einsät
 
 Abmeldung, eine zurückgelassene Figur, Schlaf, automatische Fahrt, Haft, ausstehende Wiederbelebung und Serverstillstand pausieren die Uhr. Der Stand bleibt beim Ausloggen gespeichert. Vorhandene Figuren beginnen mit frischen Fristen, weil die bisherigen Spielstände keine Gesamtspielzeit enthalten.
 
-**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär und mythisch zählen als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt auch abgemeldete Figuren. **Mein Platz** springt zu deiner hervorgehobenen Zeile und hebt Filter auf. Suche nach Namen oder kombiniere **Alle**, **Ohne KI** oder **Nur KI** mit **Nur online**. Die Weltränge bleiben beim Filtern erhalten. Eine Seite enthält bis zu 20 Figuren. Mit den Pfeilen blätterst du oder springst zum Anfang und Ende. Du kannst die Seitenzahl direkt eingeben. Unter **Punkteberechnung** findest du die Wertung.
+
+Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär und mythisch zählen als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
 
 ## Schnelltasten und Ausrüstung
 

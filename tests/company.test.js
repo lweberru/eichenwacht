@@ -526,3 +526,40 @@ test('Four distant or overlapping teammate pins stay legible within both charts'
     }
   }
 })
+
+test('Ranking pages keep world ties across pages and locate the actual row even for shared ranks', () => {
+  const { g, a, op } = setup()
+  const responses = []
+  a.send = packet => responses.push(packet)
+  for (let i=0; i<49; i++) {
+    const p = g.create('guest'+i, 'Adalbert '+String(i).padStart(2,'0'))
+    p.skills.archery = 5
+    p.automated = i%2 === 0
+  }
+  g.db.players.guest48.name = 'Äneas Weiß'
+  op(a,'ranking',{ page:2, serial:4 })
+  const second = responses.at(-1)
+  assert.equal(second.ranking.length,20)
+  assert.equal(second.standings.total,52)
+  assert.equal(second.standings.online,3)
+  assert.equal(second.standings.pages,3)
+  assert.equal(second.standings.serial,4)
+  assert.ok(second.ranking.every(row => row.place === 1))
+  assert.equal(second.standings.place,50)
+  op(a,'ranking',{ query:'  ANEAS WEISS ', type:'ai', page:999 })
+  assert.deepEqual(responses.at(-1).ranking.map(q=>q.name),['Äneas Weiß'])
+  assert.equal(responses.at(-1).standings.page,1)
+  op(a,'ranking',{ type:'human', online:true })
+  assert.deepEqual(responses.at(-1).ranking.map(q=>q.place),[50,50,50])
+  op(a,'ranking',{ type:'ai', online:true })
+  assert.equal(responses.at(-1).standings.matches,0)
+  assert.deepEqual(responses.at(-1).ranking,[])
+  op(a,'ranking',{ mine:true, query:'abc', type:'ai' })
+  assert.equal(responses.at(-1).standings.page,3)
+  assert.equal(responses.at(-1).ranking.length,12)
+  assert.ok(responses.at(-1).ranking.some(q=>q.name === 'Ada'))
+  op(a,'ranking',{ page:-1, type:'oops', query:{}, serial:[] })
+  assert.equal(responses.at(-1).standings.page,1)
+  assert.equal(responses.at(-1).standings.serial,0)
+  assert.equal(responses.at(-1).ranking.length,20)
+})

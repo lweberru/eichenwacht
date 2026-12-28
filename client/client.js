@@ -551,7 +551,7 @@ function connect() {
     } else if (m.deeds) {
       ui.deeds(m)
     } else if (m.ranking) {
-      ui.leaders(m.ranking)
+      ui.leaders(m)
     } else if (m.voice && player) {
       if (m.voice === 'death' && state) view.falls.mark(m, state.me, received * .001)
       audio.voice(m.type, m.voice, dist(player, m), m.source, m)

@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.109 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.110 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Rangliste · 1.3.110 · 28. Dezember 2026 · lokal
+
+- [x] Über F2 oder Team die Rangliste öffnen. Mein Platz zeigt den persönlichen Weltrang und die Gesamtpunkte und springt zur eigenen Zeile. Namenssuche, Alle, Ohne KI, Nur KI und Nur online lassen sich kombinieren. Die Weltwertung und geteilte Plätze bleiben erhalten.
+- [x] Bis zu 20 Figuren pro Seite, direkte Seitenwahl, feste Spaltenüberschriften, kompakte Aufschlüsselung auf schmalen Geräten und ausklappbare Punkteberechnung. An- und Abmeldungen lösen gebündelte Aktualisierungen aus.
+- [x] Im Testspiel mit 207 Figuren Suche, Seitenwahl und Touch geprüft. Separate Serverprobe mit 10.000 Testfiguren und 500 Seiten. Alle 1.714 Tests bestanden.
+- [ ] Bedienung auf einem echten iPad prüfen.
 
 ## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · live
 
@@ -1011,7 +1018,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Gildeneinladungen | Bis zu fünf passende Figurennamen beim Tippen, auch offline. Berücksichtigt Umlaute und Teilnamen. Bereits gebundene Figuren und offene Anfragen dieser Gilde werden ausgeblendet. | F3 → Meine Gilde → Einladen, Klick, Touch oder ↑ / ↓ und Enter |
 | [Gildenaufträge](README.md#gildenaufträge-und-stufen) | Acht gemeinsame Aufträge, fünf Gildenstufen, Fortschritt über Neustarts, 25 % mehr Ruhm ab zwei beteiligten Figuren, bis 20 % mehr Auftragsgold, anteilige Auszahlung auch offline und Chronik der letzten acht Abschlüsse | Aktionen → Gilden → Aufträge, F3 |
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
-| Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Einstellungen |
+| Rangliste | Namenssuche, Filter, eigener Platz, 20 Figuren pro Seite, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Einstellungen |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. Die Warnung erscheint beim Abmelden oder Figurenwechsel. Gebietswechsel lösen keinen Lagerhinweis aus. | O, K |
 | Wiederbelebung | Beide Todesoptionen führen zum nächsten von 22 Schutzpunkten nach Luftlinie oder in den Vorraum der aktuellen Dungeon-Ebene. Die Vorschau zeigt das Ziel auch nach der Wiederanmeldung | Fenster beim Tod |
 | Todeswahl | Gepäck zehn Minuten frei zugänglich ablegen oder mit zeitweiligem Lernabzug und möglicher Gebühr behalten. Vorschau vor der Wahl | Fenster beim Tod |

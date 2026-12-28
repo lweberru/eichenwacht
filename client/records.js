@@ -1,7 +1,5 @@
 import { localWeather } from './climate.js'
-import { word } from './community.js'
 import { decimal, skillValue } from './progression.js'
-import { karmaText } from './justice.js'
 import { activated } from './labyrinth.js'
 import { restProblem, campChance, atFire } from './survival.js'
 import { town, weatherNames } from './world.js'
@@ -63,42 +61,6 @@ export function dungeonGuide(p, d, guided = false) {
     '<p>Weiche leuchtenden Kreisen aus. ' +
     (d.ice ? 'Frost verlangsamt dich. ' : '') +
     'Im Süden führt der türkis markierte Weg zurück. Der Vorraum ist geschützt.</p>'
-  )
-}
-export function leaderboard(rows, p) {
-  if (!rows) return '<p>Die Rangliste wird geladen …</p>'
-  return (
-    '<div class="options"><strong>' +
-    rows.length +
-    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Ein Fertigkeitsrang bringt einen Punkt, ein Zehntel 0,1 Punkte. Jeder bekannte Spruch bringt 12 Punkte. Je Gütestufe zählt die aktive Waffe 15 Punkte, Brust und Schild je 6, die übrigen neun Rüstungs- und Schmuckplätze je 2. Zusammen sind das bis zu 225 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
-    rows
-      .map(
-        (q) =>
-          '<div class="' +
-          (p.name === q.name ? 'mine' : '') +
-          '"><b>' +
-          q.place +
-          '</b><span><i class="' +
-          (q.online ? 'lit' : '') +
-          '"></i>' +
-          q.name + (q.communityTitle?' · '+word(q.communityTitle):'') +
-          (q.automated ? ' · KI' : '') +
-          '</span><span class="' +
-          (q.karma < 0 ? 'outlaw' : 'virtue') +
-          '">' +
-          karmaText(q.karma) +
-          '</span><span>' +
-          decimal(q.ability) +
-          '</span><span>' +
-          q.gear +
-          '</span><span>' +
-          q.magic +
-          '</span><strong>' +
-          decimal(q.total) +
-          '</strong></div>',
-      )
-      .join('') +
-    '</div><small>Grün · in der Welt &nbsp; Grau · abgemeldet</small>'
   )
 }
 export function restKey({ me: p, weather, now, campError }) {
