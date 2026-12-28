@@ -2,7 +2,7 @@
 
 **Version 1.3.107 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Freie KI-Gespräche und persönliche Kapitelaufträge · 1.3.107 · 28. Dezember 2026 · lokal
+## Freie KI-Gespräche und persönliche Kapitelaufträge · 1.3.107 · 28. Dezember 2026 · live
 
 - [x] [K13 bis K19](docs/KI-SPIELER.md) ergänzen Team, Region und Gilde. Eine freie Bitte kann zur Rückfrage, Zusage, Absage oder einem eigenen Vorschlag führen. Gemeinsame Pläne haben höchstens drei Schritte. Die Spielsituation wird vor jedem Schritt geprüft.
 - [x] Auf Fragen nach dem Plan beziehen sich Teammitglieder auf den laufenden Einsatz. Sie unterscheiden eigene Vorschläge von vereinbarten Zielen.

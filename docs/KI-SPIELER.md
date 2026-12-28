@@ -6,15 +6,15 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 ## K13 bis K19 · Freie Gespräche und gemeinsame Pläne
 
-Umgesetzt in 1.3.107 lokal. Das frühere K13 zu Runenwörtern bleibt unter 1.3.52 dokumentiert.
+Umgesetzt seit 1.3.107 live. Das frühere K13 zu Runenwörtern bleibt unter 1.3.52 dokumentiert.
 
-- [ ] **K13 · Verstehen.** Eindeutige Rufe bleiben schnell. Bei freier Sprache in Team, Region und Gilde bekommt der Dialogdienst eine gemeinsame, begrenzte Anfrage. Auch diktierte Nachrichten, Umschreibungen und Rückfragen funktionieren ohne @Team. An Menschen gerichtete Nachrichten bleiben außen vor.
-- [ ] **K14 · Handeln.** Das Modell schlägt nur angebotene Schritte vor. Der Server prüft Absender, Ziel, Berechtigungen, Kosten und Lage vor jedem Schritt. Eine Frage darf eine Antwort oder einen Vorschlag ergeben. Eine Einladung braucht die normale Annahme. Keine vom Modell gelieferten IDs, Koordinaten, Befehle, Geld- oder Inventartransfers.
-- [ ] **K15 · Wahrnehmung.** Rolle, persönliche Ziele, Beziehung, Kräfte, sichtbare Gegner, Entfernung, Gruppensituation, Ereignis und Zeit bis zur Welle bestimmen die Möglichkeiten. Keine privaten Chats anderer Spieler oder versteckten Ziele.
-- [ ] **K16 · Erinnerung.** Bis 90 Sekunden Gesprächskontext, höchstens 15 Minuten für strukturierte Absprachen in derselben Sitzung und Gruppe. Keine Gesprächsprotokolle im Spielstand. Die bestehende Beziehungspflege zählt weiter echte Erlebnisse.
-- [ ] **K17 · Diskussion.** Eigene Stimmen, begründete Absagen, konkrete Rückfragen und freiwilliges Umdenken nach einem Gegenargument. Kein Mehrheitszwang und keine Endlosschleifen zwischen KI-Figuren.
-- [ ] **K18 · Etappen.** Kurze Abfolgen wie Warten und anschließendes Sammeln beim Rufer. Vor jedem Folgeschritt erneut prüfen. Neue Befehle, Gefahr oder eine veränderte Welle können den Plan beenden. Im Spieltakt keine zusätzlichen Modellaufrufe.
-- [ ] **K19 · Kontrolle.** Im Adminbereich nur Entscheidungskategorie, Ergebnis, Häufigkeit und Dauer. Tests für alle vier Sprachen, ausbleibende Antworten, Gruppenwechsel, veraltete Ziele und viele Zuhörer. Gemeinsames Einspielen nach dem Abschlusstest.
+- [x] **K13 · Verstehen.** Eindeutige Rufe bleiben schnell. Bei freier Sprache in Team, Region und Gilde bekommt der Dialogdienst eine gemeinsame, begrenzte Anfrage. Auch diktierte Nachrichten, Umschreibungen und Rückfragen funktionieren ohne @Team. An Menschen gerichtete Nachrichten bleiben außen vor.
+- [x] **K14 · Handeln.** Das Modell schlägt nur angebotene Schritte vor. Der Server prüft Absender, Ziel, Berechtigungen, Kosten und Lage vor jedem Schritt. Eine Frage darf eine Antwort oder einen Vorschlag ergeben. Eine Einladung braucht die normale Annahme. Keine vom Modell gelieferten IDs, Koordinaten, Befehle, Geld- oder Inventartransfers.
+- [x] **K15 · Wahrnehmung.** Rolle, persönliche Ziele, Beziehung, Kräfte, sichtbare Gegner, Entfernung, Gruppensituation, Ereignis und Zeit bis zur Welle bestimmen die Möglichkeiten. Keine privaten Chats anderer Spieler oder versteckten Ziele.
+- [x] **K16 · Erinnerung.** Bis 90 Sekunden Gesprächskontext, höchstens 15 Minuten für strukturierte Absprachen in derselben Sitzung und Gruppe. Keine Gesprächsprotokolle im Spielstand. Die bestehende Beziehungspflege zählt weiter echte Erlebnisse.
+- [x] **K17 · Diskussion.** Eigene Stimmen, begründete Absagen, konkrete Rückfragen und freiwilliges Umdenken nach einem Gegenargument. Kein Mehrheitszwang und keine Endlosschleifen zwischen KI-Figuren.
+- [x] **K18 · Etappen.** Kurze Abfolgen wie Warten und anschließendes Sammeln beim Rufer. Vor jedem Folgeschritt erneut prüfen. Neue Befehle, Gefahr oder eine veränderte Welle können den Plan beenden. Im Spieltakt keine zusätzlichen Modellaufrufe.
+- [x] **K19 · Kontrolle.** Im Adminbereich nur Entscheidungskategorie, Ergebnis, Häufigkeit und Dauer. Tests für alle vier Sprachen, ausbleibende Antworten, Gruppenwechsel, veraltete Ziele und viele Zuhörer. Gemeinsames Einspielen nach dem Abschlusstest.
 
 ### Ablauf und Grenzen
 
