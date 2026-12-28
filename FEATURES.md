@@ -1,6 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.106 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.107 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Freie KI-Gespräche und persönliche Kapitelaufträge · 1.3.107 · 28. Dezember 2026 · lokal
+
+- [x] [K13 bis K19](docs/KI-SPIELER.md) ergänzen Team, Region und Gilde. Eine freie Bitte kann zur Rückfrage, Zusage, Absage oder einem eigenen Vorschlag führen. Gemeinsame Pläne haben höchstens drei Schritte. Die Spielsituation wird vor jedem Schritt geprüft.
+- [x] Auf Fragen nach dem Plan beziehen sich Teammitglieder auf den laufenden Einsatz. Sie unterscheiden eigene Vorschläge von vereinbarten Zielen.
+- [x] Spielleitung sieht bei aktiven Figuren Ergebnis, Dauer und Zahl der freien Entscheidungen ohne Gesprächsinhalte. Handbuch und Hinweise zum Gesprächskontext in vier Sprachen aktualisiert.
+- [x] Persönliche Voraussetzungen bei Brann, Nele, Ida, Tilda und Arvo tragen eine violette Raute zur Annahme. Der Haken steht für eine echte Abgabe. Schnellansicht und Karte führen nach Annahme zum aktuellen Ziel. Im Kapitel stehen Auftrag, Wegpunkte, noch zu sammelnde Menge und ein direkter Verweis auf den Auftrag.
+- [x] Getroffene Waldwölfe können im Umkreis von 18 m bis zu zwei freie Rudelmitglieder zu Hilfe rufen, im Startgebiet eines. Deckung und Rückzug bleiben wirksam.
+- [ ] Im Alltag auf natürliches Umdenken, unnötige Rückfragen und Last bei vielen gleichzeitigen Gesprächen achten.
 
 ## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · live
 
@@ -1494,6 +1503,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.107** vom 28. Dezember 2026 ergänzt freie Gespräche mit KI-Spielern und erklärt persönliche Aufträge in Kapitelketten.
 - **1.3.106** vom 28. Dezember 2026 kennzeichnet Abgaben bei Auftragsreihen, nennt zu jedem Ortsziel das Weltereignis und ermöglicht Bitten um Teameinladung im Regionschat.
 - **1.3.105** vom 28. Dezember 2026 ergänzt nachweisbare frühere Erfolge, trennt erledigte Geschichten von offenen Aufgaben und erklärt den Einkaufsrabatt beim Stadtfest.
 - **1.3.104** vom 28. Dezember 2026 erhält die Rückkehrzählung über Neustarts und schließt automatische Wiederverbindungen aus.

@@ -158,6 +158,20 @@ export function regionalTitle(q) {
   if (q.story) return localStories[q.region][language()][0] + ' · ' + q.region
   return labels[language()][q.role] + ' · ' + q.region
 }
+// The stock in the backpack and progress since acceptance are separate checks.
+export function jobRequirements(p,q,now) {
+  const lines=[]
+  if (q.scene && !q.scene.done) lines.push(objectiveText(q.scene,language(),now))
+  if (q.hunt && q.hunt.kills<q.hunt.count) lines.push(t(q.hunt.name)+' · '+q.hunt.kills+'/'+q.hunt.count)
+  if (q.visit && !q.visited && q.site) lines.push(t('Noch zu besuchen')+' · '+[q.site,...(q.route||[])].map(o=>t(o.title)).join(' → '))
+  if (q.count) {
+    const have=p.bag?.[q.item]||0
+    const action=q.role==='craft'?'Seit Annahme herstellen':'Seit Annahme neu sammeln'
+    if (q.done<q.count || have<q.count) lines.push(t(q.done<q.count?action:'Im Rucksack benötigt')+
+      ' · '+t(names[q.item])+' '+(q.done<q.count?q.done:have)+'/'+q.count)
+  }
+  return lines.map(line=>'<small translate="no">'+esc(line)+'</small>').join('')
+}
 export function reputationPanel(state, speaker, offer, read, selected) {
   const { me: p, now } = state
   if (!p || state.guided) return ''
@@ -266,9 +280,11 @@ export function reputationPanel(state, speaker, offer, read, selected) {
       '</details>'
     )
   }
+  const person = speaker || contact(quest)
+  const personal = state.adventures && person && (quest || offer?.id)
   let html =
-    '<article class="order" translate="no"><div class="eyebrow">' +
-    l.title +
+    '<article class="order" translate="no"'+(personal?' data-job-for="'+person.id+'" tabindex="-1"':'')+'><div class="eyebrow">' +
+    (personal ? t('Persönlicher Auftrag')+' · '+esc(person.name) : l.title) +
     '</div>' +
     (top ? line(top) : '')
   if (quest) {
@@ -296,9 +312,11 @@ export function reputationPanel(state, speaker, offer, read, selected) {
     } else if (q.count)
       html +=
         '<p>' +
+        (q.done<q.count ? t(q.role==='craft'?'Seit Annahme herstellen':'Seit Annahme neu sammeln')+' · ' :
+          (p.bag?.[q.item]||0)<q.count ? t('Im Rucksack benötigt')+' · ' : '') +
         esc(t(names[q.item])) +
         ' · ' +
-        Math.min(q.done, p.bag?.[q.item] || 0) +
+        (q.done<q.count ? q.done : Math.min(q.done, p.bag?.[q.item] || 0)) +
         '/' +
         q.count +
         '</p>'
@@ -318,7 +336,8 @@ export function reputationPanel(state, speaker, offer, read, selected) {
         ' · ' +
         l.stops +
         ' ' +
-        (1 + q.route.length) +
+        (1 + (q.route?.length||0)) +
+        (q.route?.length ? ' → '+q.route.map(o=>esc(t(o.title))).join(' → ') : '') +
         '</p>'
     if (q.lesson)
       html +=

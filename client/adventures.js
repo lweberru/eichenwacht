@@ -1,10 +1,19 @@
 import { encounterOffers, objectives, wordsFor } from './encounters.js'
-import { contact, localChoices, workSkill } from './reputation.js'
+import { activeLimit, contact, localChoices, workSkill } from './reputation.js'
 import { names } from './world.js'
 import { t } from './i18n.js'
+import { patrons, readyForReward } from './quests.js'
 
 export const ownerOf = (q) => q.giver || contact(q)?.id || q.npc
 export const jobFor = (p, id) => p.quests?.find((q) => ownerOf(q) === id)
+export function jobInstruction(state,id) {
+  const p = state.me
+  const job = jobFor(p,id)
+  if (job) return readyForReward(job,p.bag) ? 'Abgeben' : 'Auftrag erledigen'
+  if (p.quests?.length>=activeLimit) return 'Erst Auftragsplatz freimachen'
+  return !state.adventures || hasOffer(p,patrons.find(n=>n.id===id),state.now)
+    ? 'Auftrag annehmen' : 'Später nach einem Auftrag fragen'
+}
 export const lesson = {
   lost: 'track',
   heist: 'stealth',

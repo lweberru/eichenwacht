@@ -1,3 +1,4 @@
+import { freeConversation } from './freeConversation.js'
 import { t } from './language.js'
 import { intentBody } from './intentLanguage.js'
 import { modelLanguages, languageOrDefault } from '../client/languages.js'
@@ -182,6 +183,7 @@ function warnOfBoss(g, sender, input, candidates, en, reply) {
 export async function hearChannel(g, sender, channel, text) {
   if (g.arena || sender.p.automated || hasCommand(text) || sender.away) return
   const allowed = channelAudience(sender, channel)
+  sender.dialogTurn = (sender.dialogTurn || 0) + 1
   const eligible = (r) => g.agents.active.get(r.s.p.id) === r && g.online.get(r.s.p.id) === r.s &&
     !r.s.away && !r.s.match && !r.s.p.jail && allowed(r.s) && !concealed(g, r.s.p)
   const agents = [...g.agents.active.values()].filter(eligible)
@@ -199,12 +201,12 @@ export async function hearChannel(g, sender, channel, text) {
     })
   const team = channel === 'team'
   const region = channel === 'region'
-  const roster = team ? g.teams.members(sender.p) : region ?
+  const roster = team ? g.teams.members(sender.p) : region || channel==='guild' ?
     [...g.online.values()].filter(s => allowed(s) && !s.away && !concealed(g,s.p)).map(s => s.p) : null
   const mixed = team && roster.some(p => p !== sender.p && !p.automated)
   const target = roster ? teamAddress(text,roster) : null
   if (target?.ambiguous) {
-    if (region) return g.note(sender.p,'Bitte nenne den vollständigen Namen.','sys')
+    if (!team) return g.note(sender.p,'Bitte nenne den vollständigen Namen.','sys')
     g.note(sender.p, 'Mehrere Teammitglieder heißen so. Bitte nenne den vollständigen Namen.', 'sys')
     return
   }
@@ -237,6 +239,8 @@ export async function hearChannel(g, sender, channel, text) {
     if (!sent) busy(r)
     return sent
   }
+  const free = (uncertain=false) => freeConversation(g,sender,channel,text,candidates,
+    {direct:directed || !!named,mentioned:target?.mentioned && !directed,allowed,uncertain},current,reply)
   const name = named && normalize(named.s.p.name)
   const addressed = intentBody(target ? target.body : named ?
     address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input, sender.lang)
@@ -253,11 +257,15 @@ export async function hearChannel(g, sender, channel, text) {
   const second = named && findName(addressed.replace(/^(und|and) /,'') + ' ')
   const warned = second && second !== named ? [named,second] : candidates
   if (!mentioned && warnOfBoss(g,sender,addressed,warned,en,reply)) return
+  // Do not truncate a sequence to the first recognizable verb.
+  const interpret = g.agents.interpret && addressed
+  if (interpret && /\b(danach|anschliessend|dann|zuerst|then|afterwards|ensuite|puis|luego|despues)\b/.test(addressed)) return free()
   if (region && !mentioned) {
     if (asksForInvite(target?.body || input))
       return discussInvite(g,sender,candidates,current,reply)
     const plan = regionPlan(g,sender,addressed,namedGoals,occasion)
     if (plan) {
+      if (plan.skip && interpret) return free(true)
       if (plan.skip || !outside(sender) || concealed(g,sender.p)) return
       const nearby = r => current(r) && outside(sender) && outside(r.s) && !concealed(g,sender.p)
       const validGoal = () => !plan.id || plan.camp || occasion(g,plan.kind)?.id === plan.id
@@ -327,6 +335,7 @@ export async function hearChannel(g, sender, channel, text) {
   const well = team && /\b(wie geht( es| s)? (dir|euch)|wie gehts( dir| euch)?|wie geht es$|how are you|como estas|como estais|comment ca va|comment vas tu|ca va)\b/.test(input)
   const local = !mentioned && (where || ready || well || (hello && !text.includes('?') &&
     (!team || /^(hallo|hi|hey|grusse|gruss dich|moin|servus|hello|greetings|salut|bonjour|hola|buenas)( zusammen| alle| everyone| team)?$/.test(addressed) || !addressed)))
+  if (interpret && (!local || hello && addressed.split(' ').length>3)) return free()
   if (team && input && teammate && (!local || candidates.length > 1 || mixed)) {
     if (directed && candidates.every(r => r.speaking)) return busy(teammate)
     const question = text.includes('?') || /^(wer|wie|wo|was|wann|warum|kannst|hast|willst|wollen|sollen|who|how|where|what|when|why|can you|shall we)\b/.test(addressed)

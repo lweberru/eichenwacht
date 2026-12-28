@@ -19,6 +19,17 @@ export function biases(profile) {
   const preferred = profiles[profile][1].split(' ')
   return Object.fromEntries(Object.keys(catalog).map((k) => [k, preferred.includes(k) ? 5 : 2]))
 }
+function dialogueStatus(d) {
+  const result = {done:'Handlung begonnen',declined:'Abgelehnt',changed:'Lage geändert',talk:'Gespräch',suggest:'Vorschlag',
+    clarify:'Rückfrage',silent:'Enthaltung',error:'Keine gültige Antwort'}
+  const goal = {follow:'Begleiten',meet:'Treffpunkt',wait:'Warten',untilWave:'Wellenpause',rest:'Rast',cancel:'Abbruch',invite:'Einladung',
+    apply:'Beitritt',hunt:'Jagd',camp:'Orklager',event:'Ereignis',boss:'Weltboss',heal:'Heilung',healer:'Heilerrolle',
+    tank:'Schutzrolle',damage:'Schadensrolle',wood:'Holz',fish:'Fischen',ore:'Erz',herb:'Kräuter'}
+  return ['Freie Gespräche', {team:'Team',region:'Region',guild:'Gilde'}[d.channel],
+    result[d.result],goal[d.action],d.ms+' ms',d.remaining && d.remaining+' Etappen',
+    d.count+' Entscheidungen',d.actions+' Zusagen',d.errors+' Ausfälle'].filter(Boolean).join(' · ')
+}
+
 export function agentPanel(state, esc, button) {
   const options = (set, v) =>
     Object.entries(set)
@@ -96,6 +107,7 @@ export function agentPanel(state, esc, button) {
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
  ${a.behavior ? '<p>' + esc(a.behavior) + '</p>' : ''}
+ ${a.dialogue ? '<p>' + esc(dialogueStatus(a.dialogue)) + '</p>' : ''}
  ${a.relationships?.length ? '<details><summary>Beziehungen · ' + a.relationships.length + '</summary>' +
    a.relationships.map(b => '<p><b>' + esc(b.name) + '</b> · ' + esc(b.status) + ' · ' + esc(b.last) +
     '<br>Vertrauen ' + b.trust + ' · Sympathie ' + b.liking + ' · Respekt ' + b.respect +

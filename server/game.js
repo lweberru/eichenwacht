@@ -2798,6 +2798,10 @@ export class Game {
             chase: null,
             homeward: null,
             returnUntil: 0,
+            packUntil: 0,
+            alertAt: 0,
+            warnUntil: 0,
+            warned: null,
             rushReady: 0,
             goal: null,
             weak: 0,
@@ -2858,8 +2862,8 @@ export class Game {
       if (!m.eventId && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) {
         // Field damage never grants the pursuit sprint. Give a straggler
         // bounded time to finish its normal walk home when the area sleeps.
-        if (!(m.returnUntil > now) || dist(m, m.base) <= 3) continue
         m.retaliation = m.target = null
+        if (!(m.returnUntil > now) || dist(m, m.base) <= 3) continue
         if (!(m.rootUntil > now)) pursue(this, m, m.base, null, dt * 0.85)
         continue
       }

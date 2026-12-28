@@ -8,6 +8,8 @@ import { profiles, storyLimit, ethics } from '../client/agents.js'
 import { catalog, weapons } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
+import { advance } from './agentAgreements.js'
+import { expireDialogue } from './freeConversation.js'
 import { address, overhear, situation } from './agentSocial.js'
 import { lastLesson } from './agentDefeat.js'
 import { personality, validTraits, disposition } from './personality.js'
@@ -49,6 +51,7 @@ export class Autonomy {
       const context = r ? [role,r.reason,skip && 'Weltboss ausgelassen · ' + skip].filter(Boolean).join(' · ') + ' · ' : ''
       return {
         ...profile,
+        dialogue: r?.dialogStats && {...r.dialogStats, remaining:r.itinerary?.steps.length || 0},
         relationships: bondReport(g, a),
         behavior: context + (outlaw(a,p) ? outlaw(a,p) + ' · ' : '') + (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
           Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
@@ -225,6 +228,7 @@ export class Autonomy {
     const { g } = this
     if (!(this.nextObservation > g.now)) {
       this.nextObservation = g.now + 5000
+      for (const sender of g.online.values()) if (sender.dialogTurn) expireDialogue(sender,g.now)
       for (const [key,a] of Object.entries(this.profiles))
         if (a.awake || a.chronicle?.days[0]?.date !== day(g.now))
           observe(a,g.db.players[key],g.now)
@@ -260,6 +264,7 @@ export class Autonomy {
         delete r.teamReply
         if (pending.until > g.now && !p.death) pending.send()
       }
+      if (r.itinerary) advance(g,r)
       const callId = (!bossConcern(g,p) && g.hunts.boss?.id) || g.events.data.active?.id
       if (callId && callId !== r.lastCall) r.planAt = Math.min(r.planAt, g.now + randomInt(12000))
       r.lastCall = callId

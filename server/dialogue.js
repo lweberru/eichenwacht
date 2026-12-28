@@ -1,7 +1,7 @@
 import { nextLesson } from '../client/onboarding.js'
 import { miraCall } from '../client/delivery.js'
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
-import { jobFor } from '../client/adventures.js'
+import { jobFor, jobInstruction } from '../client/adventures.js'
 import { objectiveText } from '../client/encounters.js'
 import { contact, localChoices } from '../client/reputation.js'
 import { councilOrder } from '../client/council.js'
@@ -104,13 +104,15 @@ function prompt(game, n, p, turns, text, lang) {
       const path = j.chapters[1].paths?.[v.route]?.choice
       const current = chapter(j, v)
       const goals = current?.goals.map(
-        (goal, i) => goalName(goal) + ' ' + v.counts[i] + '/' + goal.count,
+        (goal, i) => goal.type==='order' && v.counts[i]<goal.count
+          ? residents.find(r=>r.id===goal.npc).name+' · '+jobInstruction({me:p,now:game.now,adventures:game.adventures},goal.npc)
+          : goalName(goal) + ' ' + v.counts[i] + '/' + goal.count,
       )
       return [
         j.name,
         path,
         current ? 'Kapitel ' + (v.step + 1) + ' · ' + current.title : 'abgeschlossen',
-        current && 'Übergabe bei ' + residents.find((r) => r.id === current.npc).name,
+        current && (delivered(current,v,p.bag) ? 'Abgabebereit bei ' : 'Spätere Übergabe bei ') + residents.find((r) => r.id === current.npc).name,
         goals?.join(', '),
       ]
         .filter(Boolean)

@@ -2483,3 +2483,310 @@ test('Regionschat · Absage, ausgefallenes Modell, Ortswechsel und volle Teams o
     assert.ok(!user.messages.some(m=>m.voiceId && m.chat.includes('Gerne')))
   }
 })
+
+function freeParty(mode='request',steps=['follow']) {
+  const group = bearParty()
+  const {g} = group, prompts=[], votes=[]
+  g.agents.interpret=async messages=>{
+    prompts.push(JSON.parse(messages[1].content))
+    return JSON.stringify({mode,steps,...(steps.includes('wait')?{seconds:8}:{})})
+  }
+  g.agents.teamDecision=g.agents.regionDecision=async messages=>{
+    const c=JSON.parse(messages[1].content)
+    votes.push(c)
+    return JSON.stringify(c.erlaubt.includes('yes') ? {action:'yes',say:'Das klingt vernünftig.'}
+      : {action:'none',say:'Sollen wir es zusammen versuchen?'})
+  }
+  return {...group,prompts,votes}
+}
+
+test('Teampläne nennen das gewählte Ereignis auch aus der Ferne und verwerfen erfundene Reiseziele',async()=>{
+  const {g,r,p,caller,say,votes}=freeParty('plan',[])
+  g.events.start('orcs')
+  const e=g.events.data.active
+  Object.assign(e,{x:p.x+280,z:p.z})
+  for (const m of e.members) Object.assign(m,{x:e.x,z:e.z})
+  r.occasion=e.id
+  r.profile.story='Ich stamme aus Goldwacht.'
+  g.agents.teamDecision=async messages=>{
+    votes.push(JSON.parse(messages[1].content))
+    return JSON.stringify({action:'none',say:'Gehen wir nach Goldwacht.'})
+  }
+  say('Was machen wir?')
+  await settle()
+  assert.equal(votes[0].einsatz.name,'Orkbande')
+  assert.equal(votes[0].einsatz.vereinbart,false)
+  assert.match(caller.messages.at(-1).chat,/Mein Vorschlag · Orkbande/)
+  assert.ok(!r.mission)
+  g.now+=3000
+  say('Kommt zur Orkbande!')
+  const mission=r.mission
+  assert.equal(mission.target,e.id)
+  g.now+=3000
+  say('Woran arbeiten wir denn gerade gemeinsam?')
+  await settle()
+  assert.equal(votes.at(-1).einsatz.vereinbart,true)
+  assert.match(caller.messages.at(-1).chat,/Unser vereinbartes Ziel · Orkbande/)
+  assert.equal(r.mission,mission)
+  g.now+=3000
+  say('Was machen wir?')
+  g.events.finish('victory')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/Lage hat sich geändert/)
+})
+
+test('Ein allgemeiner Weltruf ersetzt weder eine Warteabsprache noch ein anderes Ziel',async()=>{
+  const {g,r,say,votes}=freeParty('plan',[])
+  g.events.start('orcs')
+  r.occasion=g.events.data.active.id
+  say('Wartet hier 60 Sekunden')
+  assert.equal(r.mission?.kind,'wait')
+  g.now+=3000
+  say('Was machen wir jetzt?')
+  await settle()
+  assert.equal(votes[0].absprache,'wait')
+  assert.equal(votes[0].einsatz,undefined)
+})
+
+test('K13–K15 · freie Bitte im Regionschat löst genau eine echte Einladung aus, auch bei zwölf Figuren',async()=>{
+  const {g,join,p} = setup()
+  const user=join('Stina')
+  let reads=0, decisions=0
+  for (let i=1;i<12;i++) {
+    assert.equal(g.agents.manage({...profile,name:'Probe '+i}),undefined)
+    const {id}=g.agents.report().at(-1)
+    g.agents.manage({action:'agentOn',id})
+  }
+  assert.equal(g.agents.active.size,12)
+  for(const {s} of g.agents.active.values()) Object.assign(s.p,{x:user.p.x,z:user.p.z})
+  const text='In eurer Truppe würde ich noch gut mitmischen, habt ihr ein Plätzchen?'
+  g.agents.interpret=async messages=>{
+    const c=JSON.parse(messages[1].content)
+    reads++
+    assert.equal(c.nachricht,text)
+    assert.equal(c.figuren.length,2)
+    assert.ok(c.figuren[0].möglichkeiten.invite)
+    assert.ok(c.rufer.ort)
+    assert.ok(!messages[1].content.includes(user.p.id))
+    return '{"mode":"request","steps":["invite"]}'
+  }
+  g.agents.regionDecision=async ()=>{ decisions++; return '{"action":"yes","say":"Ich hätte noch Platz!"}' }
+  g.handle(user,{op:'chat',channel:'region',text})
+  await settle()
+  assert.equal(reads,1)
+  assert.equal(decisions,1)
+  assert.equal(user.invite.owner,p.id)
+  assert.ok(!user.p.team)
+  assert.equal(user.messages.at(-1).channel,'region')
+  assert.equal(user.messages.at(-1).chat,'Ich hätte noch Platz!')
+})
+
+test('K13 · vier Sprachen, direkte Anrede, Menschen und deterministische Rufe',async()=>{
+  for (const [lang,line] of Object.entries({de:'Bleib mir auf den Fersen',en:'Shadow my footsteps',fr:'Reste dans mon sillage',es:'Pisa donde yo pise'})) {
+    const {caller,say,r,prompts,votes,g,other} = freeParty()
+    caller.lang=lang
+    say('Merle, '+line)
+    await settle()
+    assert.equal(prompts[0].nachricht,'Merle, '+line)
+    assert.equal(prompts[0].direkt,true)
+    assert.equal(votes[0].sprache,prompts[0].sprache)
+    assert.equal(r.mission.kind,'follow')
+    g.now+=3000
+    Object.assign(other.p,{x:79,z:-17})
+    g.handle(caller,{op:'team',action:'invite',id:other.p.id})
+    g.handle(other,{op:'team',action:'accept',id:other.invite.id})
+    say('Janne, '+line)
+    await settle()
+    assert.equal(prompts.length,1)
+    g.now+=3000
+    say('Wartet hier 10 Sekunden')
+    await settle()
+    assert.equal(prompts.length,1)
+    assert.equal(r.mission.kind,'wait')
+  }
+})
+
+test('K14 · ungültige oder fehlende Vorschläge, Rückfragen und Ablehnung bleiben ohne Spielaktion',async()=>{
+  for(const result of [null,'','invalid','{"mode":"request","steps":["follow"],"id":"fake"}',
+    '{"mode":"request","steps":["heal"]}','{"mode":"request","steps":["/item"]}',
+    '{"mode":"request","steps":["wait"],"seconds":601}','{"mode":"confirm","steps":[]}',
+    '{"mode":"clarify","steps":[]}','{"mode":"request","steps":["follow"]}']) {
+    const {g,r,say,caller}=freeParty()
+    g.agents.interpret=async()=>result
+    g.agents.teamDecision=async()=>'{"action":"none","say":"Ich bleibe lieber hier."}'
+    say('Bleib mir dicht auf den Fersen')
+    await settle()
+    assert.ok(!r.mission && !r.sideHunt && !r.speaking)
+    assert.notEqual(caller.messages.at(-1).id,caller.p.id)
+    assert.ok(!JSON.stringify(g.agents.report()).includes('auf den Fersen'))
+    assert.ok(!JSON.stringify(g.db).includes('auf den Fersen'))
+  }
+})
+
+test('K16 · Angebot nur im gleichen Team kurz bestätigbar, keine Gesprächsdaten im Spielstand',async()=>{
+  for (const age of [3000,91000]) {
+    const {g,r,say,votes,caller}=freeParty('suggest',['follow'])
+    say('Wäre ein gemeinsamer Weg sinnvoll?')
+    await settle()
+    assert.ok(!r.mission)
+    g.now+=age
+    let followup
+    g.agents.interpret=async m=>{followup=JSON.parse(m[1].content);return '{"mode":"confirm","steps":[]}'}
+    say('Einverstanden, machen wir so.')
+    await settle()
+    assert.equal(!!r.mission,age===3000)
+    assert.equal(followup.bisher.length,age===3000?1:0)
+    assert.equal(votes.length,age===3000?2:1)
+    assert.ok(!JSON.stringify(g.db).includes('gemeinsamer Weg'))
+    assert.ok(!JSON.stringify(g.agents.report()).includes('Einverstanden'))
+    assert.ok(caller.messages.some(m=>m.chat==='Sollen wir es zusammen versuchen?'))
+  }
+})
+
+test('K17 · eigene Stimmen, eine freiwillige Gegenrede, kein Zwang zur Mehrheit',async()=>{
+  const {g,caller,say,r}=freeParty()
+  const friends=[r]
+  for(const name of ['Rike','Jan']) {
+    g.now+=1800
+    g.agents.manage({...profile,name})
+    const {id}=g.agents.report().find(p=>p.name===name)
+    g.agents.manage({action:'agentOn',id})
+    const ally=g.agents.active.get(id)
+    Object.assign(ally.s.p,{x:79,z:-17})
+    g.handle(caller,{op:'team',action:'invite',id})
+    g.handle(ally.s,{op:'team',action:'accept',id:ally.s.invite.id})
+    friends.push(ally)
+  }
+  const voices=[]
+  g.agents.teamDecision=async messages=>{
+    const c=JSON.parse(messages[1].content)
+    voices.push(c)
+    return c.name==='Jan'?'{"action":"none","say":"Ich halte hier Wache."}':'{"action":"yes","say":"Ich bin dabei."}'
+  }
+  say('Bleibt mir dicht auf den Fersen.')
+  await settle()
+  assert.deepEqual(friends.map(a=>!!a.mission),[true,true,false])
+  assert.equal(voices.length,4)
+  assert.equal(voices[3].mehrheit,'yes')
+  assert.equal(voices[3].diskussion.length,3)
+})
+
+test('K18 · Etappen prüfen Zeit, Wellen, Gefahr und neue Befehle',async()=>{
+  for (const change of ['none','wave','injury','order','leave']) {
+    const {g,say,r,caller,step,prompts}=freeParty('request',['wait','follow'])
+    say('Erst acht Sekunden innehalten, dann hinter mir her.')
+    await settle()
+    assert.equal(r.mission.kind,'wait')
+    step(4000)
+    assert.equal(r.mission.kind,'wait')
+    if(change==='wave') g.events.start('orcs')
+    if(change==='injury') r.s.p.hp=10
+    if(change==='order') say('Treffen wir uns hier')
+    if(change==='leave') g.handle(caller,{op:'team',action:'leave'})
+    step(4100)
+    assert.equal(r.mission?.kind,change==='none'?'follow':change==='order'?'meet':undefined)
+    assert.ok(!r.itinerary)
+    assert.equal(prompts.length,1)
+  }
+})
+
+test('K19 · verspätete Stimmen und Wechsel der Gruppe, Diagnose ohne Klartext',async()=>{
+  const {g,say,r,caller}=freeParty()
+  let release
+  g.agents.teamDecision=()=>new Promise(resolve=>{release=resolve})
+  say('Bleib mir auf den Fersen')
+  await settle()
+  g.handle(caller,{op:'team',action:'leave'})
+  release('{"action":"yes","say":"Bin hinter dir."}')
+  await settle()
+  assert.ok(!r.mission && !r.speaking)
+  assert.equal(g.agents.report()[0].dialogue.result,'changed')
+  assert.ok(!caller.messages.some(m=>m.chat==='Bin hinter dir.'))
+})
+
+test('K14 · Heilung kostet echte Reagenzien, erst danach darf das Team los',async()=>{
+  for(const reagents of [0,2]) {
+    const {g,p,say,r,caller,step}=freeParty('request',['heal','follow'])
+    Object.assign(p,{weapon:'magic',mp:75,book:['heal']})
+    p.bag.herb=reagents
+    p.skills.magic=70
+    caller.p.hp=40
+    say('Flicke mich zusammen, danach benötige ich deinen Geleitschutz.')
+    await settle()
+    assert.equal(caller.p.hp>40,!!reagents)
+    assert.equal(p.bag.herb,reagents?1:0)
+    assert.ok(!r.mission)
+    step(1500)
+    assert.equal(r.mission?.kind,reagents?'follow':undefined)
+    assert.equal(g.agents.report()[0].dialogue.actions,Number(!!reagents))
+  }
+})
+
+test('K15 · ein verschwundenes Tier wird nicht durch einen neuen Spawn ersetzt',async()=>{
+  const {g,say,r,caller}=freeParty('request',['hunt:bear'])
+  let release
+  g.agents.teamDecision=()=>new Promise(resolve=>{release=resolve})
+  say('Das braune Tier neben uns, schnappen wir uns das!')
+  await settle()
+  const bear=g.mobs.find(m=>m.id==='bear1')
+  g.mobs.push({...bear,id:'bear2'})
+  bear.hp=0
+  release('{"action":"yes","say":"Ich bin bereit."}')
+  await settle()
+  assert.ok(!r.sideHunt)
+  assert.match(caller.messages.at(-1).chat,/geändert/)
+})
+
+test('K16 · keine Übernahme aus dem Team in die Gilde, Gildenantwort bleibt intern',async()=>{
+  const {g,p,say,caller,other,prompts}=freeParty('talk',[])
+  g.guilds.groups.push({id:'group'})
+  p.guild=caller.p.guild='group'
+  say('Was hältst du vom Kristallpass?')
+  await settle()
+  g.now+=3000
+  g.handle(caller,{op:'guildChat',guild:p.guild,text:'Und was hältst du von den Minen?'})
+  await settle()
+  assert.equal(prompts[1].kanal,'guild')
+  assert.deepEqual(prompts[1].bisher,[])
+  assert.ok(!JSON.stringify(prompts[1]).includes('Kristallpass'))
+  assert.match(caller.messages.at(-1).guildChat,/versuchen/)
+  assert.ok(!other.messages.some(m=>m.guildChat))
+})
+
+test('K18 · rechtzeitig vor einer Welle wieder zum Ereignis und ohne erneute Modellabfrage',async()=>{
+  const {g,say,r,step,prompts}=freeParty('request',['untilWave','event'])
+  g.events.start('orcs')
+  const e=g.events.data.active
+  Object.assign(e,{x:79,z:-17})
+  for(const m of e.members) m.hp=0
+  g.events.check(e)
+  e.arrival=g.now+24000
+  say('Kurze Verschnaufpause, dann wieder zum Gefecht sobald die nächste Welle naht.')
+  await settle()
+  assert.equal(r.mission.kind,'wait')
+  assert.equal(r.mission.until,e.arrival-10000)
+  step(14200)
+  assert.equal(r.mission.kind,'event')
+  assert.equal(r.mission.target,e.id)
+  assert.equal(prompts.length,1)
+  assert.match(agentPanel({agents:g.agents.report()},String,()=>''),/Freie Gespräche · Team · Handlung begonnen/)
+})
+
+test('K19 · nach Ortswechsel keine Einladung, bei Ausfall Feedback ohne Befehl',async()=>{
+  for (const leave of [true,false]) {
+    const {g,p,join}=setup()
+    const user=join('Stina')
+    Object.assign(user.p,{x:p.x,z:p.z})
+    let release
+    g.agents.interpret=()=>new Promise(resolve=>{release=resolve})
+    g.agents.regionDecision=async()=>'{"action":"yes","say":"Ich hätte Platz."}'
+    g.handle(user,{op:'chat',channel:'region',text:'Ist noch ein Plätzchen unter euch frei?'})
+    await settle()
+    if(leave) user.p.x+=100
+    release(leave?'{"mode":"request","steps":["invite"]}':null)
+    await settle()
+    assert.ok(!user.invite)
+    assert.equal(g.agents.report()[0].dialogue.result,leave?'changed':'error')
+    if(!leave) assert.match(JSON.stringify(user.messages.at(-1)),/antworten/)
+  }
+})

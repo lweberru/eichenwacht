@@ -97,6 +97,9 @@ game.agents.planner = completion(process.env, fetch, {
   temperature: 0.65,
 })
 // Separate public invitations, party deliberation and direct conversations.
+game.agents.interpret = completion(process.env, fetch, {
+  budget: 180, timeout: 4000, limit: 110, temperature: 0.1, parallel: 4, json: true,
+})
 game.agents.regionDecision = completion(process.env, fetch, {
   budget: 120, timeout: 5000, limit: 110, temperature: 0.72, parallel: 4,
 })

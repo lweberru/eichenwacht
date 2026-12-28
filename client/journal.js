@@ -1,5 +1,6 @@
-import { language as uiLanguage } from './i18n.js'
-import { reputationPanel } from './regionalJournal.js'
+import { jobFor, jobInstruction } from './adventures.js'
+import { language as uiLanguage, t } from './i18n.js'
+import { jobRequirements, regionalTitle, reputationPanel } from './regionalJournal.js'
 import { questHint } from './finds.js'
 import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
@@ -57,7 +58,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
       title +
       '</button>'
     return (
-      '<article class="order"><div class="eyebrow">' +
+      '<article class="order" data-job-for="'+n.id+'" tabindex="-1"><div class="eyebrow">' +
       n.name +
       ' · ' +
       n.job +
@@ -210,7 +211,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
           hint = recipes[g.item] ? 'C · ' + describe(recipes[g.item].cost) : taskHint(g.item)
           hint += ' · Im Rucksack ' + (p.bag[g.item] || 0) + ' / ' + g.count
         }
-        if (g.type === 'order') hint = 'Sprich mit ' + contact.name + ' und wähle den Einzelauftrag.'
+        if (g.type === 'order' && value<g.count) hint = t(jobInstruction(s,g.npc))
         if (g.type === 'swim') hint = 'Abseits der Brücke ins Wasser gehen'
         const count =
           value >= g.count
@@ -220,7 +221,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
               g.count
         body +=
           '<div class="row"><div>' +
-          goalName(g) +
+          (g.type==='order' ? t('Persönlicher Auftrag')+' · '+contact.name : goalName(g)) +
           '<small>' +
           hint +
           '</small></div><strong>' +
@@ -245,8 +246,21 @@ export function journal(s, dialog, art, stories, read, advanced) {
       ' bei ' +
       location +
       '</small></div></div>'
+    const prerequisite = progress && ch.goals.find((g,i)=>g.type==='order' && progress.counts[i]<g.count)
     let controls
-    if (!progress) {
+    if (prerequisite) {
+      const job = jobFor(p,prerequisite.npc)
+      const title = job?.region ? regionalTitle(job) : job?.title
+      const why = job ? 'Für dieses Kapitel fehlt noch die Abgabe des persönlichen Auftrags.'
+        : 'Zuerst den persönlichen Auftrag annehmen, erledigen und abgeben.'
+      body += '<p translate="no">'+t(why)+'</p>'
+      if (title) body += '<strong translate="no">'+escape(title)+'</strong>'
+      if (job) body += jobRequirements(p,job,s.now)
+      const show = job || speaker && dialog?.quest
+      controls = show || available && jobInstruction(s,contact.id)==='Auftrag annehmen'
+        ? '<button data-op="chapterJob" data-item="'+contact.id+'" translate="no">'+t('Persönlichen Auftrag anzeigen')+' · '+contact.name+'</button>'
+        : '<button data-go="map">'+contact.name+' · '+guide(at(contact))+'</button>'
+    } else if (!progress) {
       controls = action('Reihe beginnen')
     } else if (ready && !available) {
       const where = depthAt(p) ? 'Oberfläche' : direction(p, at(contact), false)

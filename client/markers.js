@@ -4,7 +4,7 @@ import { t } from './i18n.js'
 import { dist, objects, recipes, names } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, readyForReward } from './quests.js'
-import { journeys, chapter, waypoints, delivered } from './journeys.js'
+import { journeys, chapter, waypoints, delivered, requiredJobs } from './journeys.js'
 import { localOrders } from './council.js'
 import { piers } from './land.js'
 
@@ -76,12 +76,22 @@ export function turnInCheck({me:p,guided,duel}) {
   return o => o.type === 'counter' ? desk : ids.has(o.id)
 }
 
-export function npcBadge(s,o,ready) {
+export function npcBadge(s,o,ready,required) {
   if (s.guided) return ''
   if (ready) return '✓ '
   if (o.court) return '♛ '
   if (jobFor(s.me,o.id)) return '? '
-  return !s.adventures || o.offer ? '! ' : ''
+  if (s.adventures && !o.offer) return ''
+  return (required ?? requiredJobs(s.me)).has(o.id) ? '◆ ' : '! '
+}
+
+export function npcTag(s,o,done,required,useHint='') {
+  const badge = npcBadge(s,o,done,required)
+  const offer = badge === '◆ '
+  return {
+    text:badge + o.name + (done ? ' · '+t('Abgeben') : offer ? ' · '+t('Auftrag annehmen') : '') + useHint,
+    style:done ? 'deliver turn-in' : offer ? 'patron chapter-job' : 'patron',
+  }
 }
 
 export function questPins(s) {
@@ -104,13 +114,14 @@ export function questPins(s) {
     const target = goodsTarget(item, s)
     if (target) add(target.point, key, target.title)
   }
-  const handIn = turnInCheck(s)
+  const handIn = turnInCheck(s), required = requiredJobs(p)
   for (const n of patrons) {
     const ready = handIn(n)
-    if (!ready && !s.adventures) continue
+    if (!ready && !s.adventures && !required.has(n.id)) continue
     const q = jobFor(p,n.id)
-    if (ready || q || hasOffer(p,n,s.now))
-      add(s.entities?.find(o=>o.id===n.id)||n,ready?'return':q?'active':'available',n.name)
+    const offer = !s.adventures || hasOffer(p,n,s.now)
+    if (ready || q || offer)
+      add(s.entities?.find(o=>o.id===n.id)||n,ready?'return':q?'active':required.has(n.id)?'series':'available',n.name)
   }
   for (const point of s.sharedEncounters || []) add(point,'order',point.name+' · '+wordsFor(point.kind))
   for (const q of p.quests || []) {
@@ -133,7 +144,6 @@ export function questPins(s) {
     if (!j) continue
     chapter(series, j)?.goals.forEach((v, i) => {
       if (j.counts[i] >= v.count && (v.type !== 'goods' || p.bag[v.item] >= v.count)) return
-      if (v.type === 'order' && !handIn(getNpc(v.npc))) add(getNpc(v.npc), 'series', getNpc(v.npc).name)
       if (v.type === 'goods' || v.type === 'swim') goods(v.item || 'swim', 'series')
     })
   }

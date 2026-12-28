@@ -1,3 +1,4 @@
+import { jobFor, jobInstruction } from './adventures.js'
 import { objectiveText, objectivePoint, wordsFor } from './encounters.js'
 import { regionalTitle } from './regionalJournal.js'
 import { contact } from './reputation.js'
@@ -45,25 +46,25 @@ function navLine(p, point, label = '') {
 const words = {
   de: {
     gather: 'sammeln', craft: 'herstellen', hunt: 'besiegen', visit: 'besuchen', swim: 'Schwimmen',
-    hand: 'Abgeben bei', order: 'Auftrag abgeben bei', free: 'befreien',
+    hand: 'Abgeben bei', free: 'befreien',
     talk: 'sprechen', inspect: 'untersuchen', seals: 'Siegel aktivieren', near: 'In der Nähe',
     enemies: 'Gegner besiegen', coach: 'Post in Lichtfurt', bring: 'mitbringen',
   },
   en: {
     gather: 'Gather', craft: 'Craft', hunt: 'Hunt', visit: 'Visit', swim: 'Swim',
-    hand: 'Turn in to', order: 'Turn in an order to', free: 'Rescue',
+    hand: 'Turn in to', free: 'Rescue',
     talk: 'Talk to', inspect: 'Inspect', seals: 'Activate seals', near: 'Nearby',
     enemies: 'Defeat enemies', coach: 'Lichtfurt coach', bring: 'Bring',
   },
   fr: {
     gather: 'Récolter', craft: 'Fabriquer', hunt: 'Chasser', visit: 'Visiter', swim: 'Nager',
-    hand: 'Remettre à', order: 'Rendre une quête à', free: 'Libérer',
+    hand: 'Remettre à', free: 'Libérer',
     talk: 'Parler à', inspect: 'Examiner', seals: 'Activer les sceaux', near: 'À proximité',
     enemies: 'Vaincre les ennemis', coach: 'Relais de Lichtfurt', bring: 'Apporter',
   },
   es: {
     gather: 'Recoger', craft: 'Fabricar', hunt: 'Cazar', visit: 'Visitar', swim: 'Nadar',
-    hand: 'Entregar a', order: 'Entregar un encargo a', free: 'Rescatar a',
+    hand: 'Entregar a', free: 'Rescatar a',
     talk: 'Hablar con', inspect: 'Examinar', seals: 'Activar sellos', near: 'Cerca',
     enemies: 'Derrotar enemigos', coach: 'Posta de Lichtfurt', bring: 'Llevar',
   },
@@ -100,7 +101,7 @@ function seriesStep(state, g, done, at) {
   }
   if (g.type === 'order') {
     const npc = at(getNpc(g.npc))
-    return { point: npc, label: npc.name, detail: line(w.order, npc.name) }
+    return { point: npc, label: npc.name, detail: npc.name + ' · ' + t(jobInstruction(state,g.npc)) }
   }
   const floor = depthAt(g.point)
   const point = floor && !depthAt(p) ? floor.gate : g.point
@@ -219,6 +220,17 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     const npcPos = npc ? at(npc) : null
     const index = ch.goals.findIndex((g, i) =>
       j.counts[i] < g.count || (g.type === 'goods' && (p.bag[g.item] || 0) < g.count))
+    // Show an accepted prerequisite once, with its real objective and bearing.
+    // The chapter becomes a separate return only after the server credits it.
+    if (!ready && ch.goals[index]?.type === 'order') {
+      const job = jobFor(p,ch.goals[index].npc)
+      const row = job && all.find(o=>o.key==='q:'+job.id)
+      if (row) {
+        row.title = ch.title+' · '+row.title
+        if (!row.ready) row.detail = row.npcName+' · '+row.detail
+        continue
+      }
+    }
     const { point, label, detail } = ready
       ? { point: npcPos, label: npc?.name, detail: line(w.hand, npc?.name) }
       : seriesStep(state, ch.goals[index], j.counts[index] || 0, at)

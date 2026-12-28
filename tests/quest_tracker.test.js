@@ -205,7 +205,7 @@ test('Aktive Nebenreihe folgt dem offenen Ziel statt dem ersten beliebigen Karte
   assert.match(quick(s), /Abgeben bei Mira/)
   j.step=2
   j.counts=[0]
-  assert.match(quick(s), /Auftrag abgeben bei Nele/)
+  assert.match(quick(s), /Nele · Auftrag annehmen/)
 })
 
 test('Beide Hauptgeschichten zeigen Jagdfortschritt neben der Richtung', () => {
@@ -234,7 +234,7 @@ test('Aufgabe und Zähler sind in allen vier Sprachen direkt lesbar', () => {
   } finally {setLanguage('de')}
 })
 
-import { legend, npcBadge, questPins, turnInCheck } from '../client/markers.js'
+import { legend, npcBadge, npcTag, questPins, turnInCheck } from '../client/markers.js'
 import { nearbyAction } from '../client/quests.js'
 import { mayors } from '../client/council.js'
 import { journal } from '../client/journal.js'
@@ -296,4 +296,74 @@ test('Abgabe · regionaler Auftrag vor offenem Auftrag und Ratstisch nur im pass
   assert.equal(turnInCheck(s)({type:'counter'}),true)
   s.me.room.venue=mayors[1].venue
   assert.equal(turnInCheck(s)({type:'counter'}),false)
+})
+
+test('Persönliche Voraussetzungen in allen fünf Kapiteln führen erst zur Annahme, dann zum Ziel und zur Abgabe',()=>{
+  const seen=[]
+  for(const series of journeys) for(const [step,row] of series.chapters.entries())
+    for(const [route,ch] of (row.paths||[row]).entries()) {
+      const index=ch.goals.findIndex(g=>g.type==='order')
+      if(index<0) continue
+      const npc={...patrons.find(n=>n.id===ch.goals[index].npc),offer:true,type:'npc'}
+      seen.push(npc.id)
+      npc.x+=1
+      const s=activeState(), p=s.me
+      const counts=ch.goals.map((goal,i)=>i===index?0:goal.count)
+      for(const goal of ch.goals) if(goal.type==='goods') p.bag[goal.item]=goal.count
+      Object.assign(p,{x:npc.x,z:npc.z+1,journeys:{[series.id]:{step,route,counts}},skills:{}})
+      Object.assign(s,{adventures:true,now:1,entities:[npc]})
+      const badge=()=>npcBadge(s,npc,turnInCheck(s)(npc))
+      const pins=()=>questPins(s).filter(q=>q.title===npc.name).map(q=>[q.x,q.z,q.key])
+      assert.ok(quick(s).includes(npc.name+' · Auftrag annehmen'))
+      assert.doesNotMatch(quick(s),/abgeben/i)
+      assert.equal(badge(),'◆ ')
+      assert.deepEqual(npcTag(s,npc,false),{text:'◆ '+npc.name+' · Auftrag annehmen',style:'patron chapter-job'})
+      assert.deepEqual(pins(),[[npc.x,npc.z,'series']])
+      assert.match(journal(s,{conversation:npc.id},()=>'',false,()=>''),/Persönlicher Auftrag.*Auftrag annehmen/s)
+      npc.offer=false
+      const job={id:'side',giver:npc.id,region:npc.city,role:'hunt',hunt:{name:'Waldwolf',count:3,kills:1,x:p.x+22,z:p.z}}
+      p.quests.push(job)
+      assert.equal(badge(),'? ')
+      assert.deepEqual(pins(),[[npc.x,npc.z,'active']])
+      assert.equal(collectTrackedQuests(s).total,1)
+      assert.match(quick(s),/Waldwolf besiegen · 1\/3.*22 m/)
+      assert.doesNotMatch(quick(s),/abgeben/i)
+      job.hunt.kills=3
+      assert.equal(badge(),'✓ ')
+      assert.equal(collectTrackedQuests(s).readyCount,1)
+      assert.deepEqual(pins(),[[npc.x,npc.z,'return']])
+      assert.ok(quick(s).includes('Abgeben bei '+npc.name))
+      p.quests=[]
+      counts[index]=1
+      assert.equal(badge(),'✓ ')
+      assert.equal(collectTrackedQuests(s).readyList[0].kind,'series')
+      assert.deepEqual(pins(),[[npc.x,npc.z,'return']])
+    }
+  assert.deepEqual(seen.sort(),['arvo','brann','ida','nele','tilda'])
+})
+
+test('Adlertor · Ortsruf und Kapitel nennen denselben persönlichen Auftrag, Altbestand zählt nicht',()=>{
+  const n=patrons.find(n=>n.id==='brann')
+  const s=activeState()
+  Object.assign(s,{adventures:true,entities:[n],now:100})
+  const q={id:'a',region:n.city,giver:n.id,role:'gather',tier:2,visit:true,npc:'local/'+n.city,
+    site:{title:'Westmühle',x:10,z:10},route:[{title:'Steinkreis von Silberhang',x:50,z:50}],item:'ore',done:0,count:9}
+  Object.assign(s.me,{x:n.x,z:n.z,skills:{},quests:[q],bag:{ore:100},journeys:{seal:{step:1,route:0,counts:[1,0]}}})
+  const render=()=>journal(s,{conversation:n.id,quest:q},()=>'',false,()=>'')
+  let html=render()
+  assert.match(html,/data-job-for="brann".*Persönlicher Auftrag · Brann/)
+  assert.match(html,/Im Schatten des Adlertors.*Vorräte · Falkenfels.*Westmühle → Steinkreis von Silberhang.*Seit Annahme neu sammeln · Eisenerz 0\/9.*data-op="chapterJob"/s)
+  assert.doesNotMatch(html,/Kapitel abschließen/)
+  assert.match(quick(s),/Brann · Westmühle besuchen/)
+  q.visited=true
+  q.done=9
+  s.me.bag.ore=1
+  assert.match(render(),/Im Rucksack benötigt · Eisenerz 1\/9/)
+  s.me.bag.ore=9
+  assert.match(quick(s),/Abgeben bei Brann/)
+  s.me.quests=[]
+  s.me.journeys.seal.counts[1]=1
+  html=render()
+  assert.match(html,/Kapitel abschließen/)
+  assert.doesNotMatch(html,/data-op="chapterJob"/)
 })

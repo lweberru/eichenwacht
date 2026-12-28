@@ -282,6 +282,18 @@ export function journeySpeaker(series, progress) {
     ? chapter(series, { step: progress.step - 1, route: progress.route }).npc
     : series.start
 }
+// A chapter may require a separate job before its own hand-in opens.
+export function requiredJobs(p) {
+  const ids = new Set()
+  for (const series of journeys) {
+    const j = p.journeys?.[series.id]
+    if (!j?.counts?.length) continue
+    chapter(series,j)?.goals.forEach((g,i)=>{
+      if (g.type==='order' && j.counts[i]<g.count) ids.add(g.npc)
+    })
+  }
+  return ids
+}
 export function delivered(ch, progress, bag) {
   return ch.goals.every(
     (goal, i) =>

@@ -79,7 +79,9 @@ export function retaliate(g, m, p, periodic = false) {
   // reveals its owner behind cover, and a volley still needs a clear shot.
   const exposed = clearShot(g, m, p)
   if (!exposed && (periodic || !m.eventId || !sight(m, p))) return
-  rally(g, m, p)
+  if (m.type === 'wolf' && !m.eventId) {
+    if (!periodic) defendPack(g,m,p)
+  } else rally(g, m, p)
   if (m.hp <= 0) return
   if (species[m.type].dmg) delete m.anger
   if (exposed && m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
@@ -94,9 +96,38 @@ export function retaliate(g, m, p, periodic = false) {
 export const retaliating = (m, q, now) =>
   m.retaliation?.until > now && m.retaliation.id === q.id && m.target === q.id
 
+// A direct hit can be seen from farther away than a passing traveller.
+// Helpers close at ordinary speed and never relay the call. A second hit on
+// the same pack cannot keep adding fresh attackers while they are answering.
+function defendPack(g, m, p) {
+  const now = g.now
+  if (m.elite || m.packUntil > now || m.pet || m.owner || m.holding || !samePlane(m,p)) return
+  const limit = m.level === 1 ? 1 : 2
+  const helpers = []
+  for (const a of g.mobs) {
+    if (a === m || a.type !== 'wolf' || a.hp <= 0 || a.elite || a.eventId || a.rangeId !== m.rangeId ||
+        a.pet || a.owner || a.holding || a.tamer || a.trust?.until > now || a.peace > now ||
+        a.stunnedUntil > now || a.homeward || a.chase || a.target || a.packUntil > now) continue
+    const d = dist(a,m)
+    if (d > 18 || dist(a.base || a,m.base || m) > 22 || dist(a,p) > 32 ||
+        !samePlane(a,m) || safe(a) || !clearShot(g,m,a) || !clearShot(g,a,p)) continue
+    helpers.push({a,d})
+  }
+  m.packUntil = now + 10000
+  helpers.sort((x,y) => x.d-y.d)
+  for (const {a} of helpers.slice(0,limit)) {
+    focusOn(a,p,now)
+    a.packUntil = m.packUntil
+    a.retaliation = {id:p.id,until:now+8500}
+    a.returnUntil = now+45000
+  }
+  if (helpers.length) g.cry(helpers[0].a,'alert')
+}
+
 // Sound a short local alarm. Ordinary wildlife only defends its own species.
 export function rally(g, m, p) {
-  if (m.alertAt > g.now) return
+  if (m.alertAt > g.now || (m.type === 'wolf' && !m.eventId &&
+      (m.packUntil > g.now || m.warnUntil > g.now))) return
   m.alertAt = g.now + 5000
   for (const ally of g.mobs) {
     if (
@@ -109,6 +140,7 @@ export function rally(g, m, p) {
     )
       continue
     if (!m.eventId && m.type !== ally.type) continue
+    if (m.type === 'wolf' && !m.eventId && (ally.rangeId !== m.rangeId || !samePlane(m,ally))) continue
     if (dist(ally, m) < (m.eventId ? 14 : 8) && clearShot(g, m, ally)) {
       ally.warned = p.id
       ally.warnUntil = g.now + 4000

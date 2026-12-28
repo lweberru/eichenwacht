@@ -751,6 +751,12 @@ main input[type='range'] {
   color: #93ebca;
   border-color: #67b9a2;
 }
+.tag.patron.chapter-job {
+  color: #f6e5ff;
+  border: 2px solid #d5a5ff;
+  background: #312041;
+  font-weight: 700;
+}
 .tag.deliver.turn-in {
   color: #efffdf;
   border: 2px solid #afff82;

@@ -1256,6 +1256,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         op,
       )
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
+    if (op === 'chapterJob') {
+      const card = [...main.querySelectorAll('[data-job-for]')].find(el=>el.dataset.jobFor===item)
+      if (card) {
+        card.focus({preventScroll:true})
+        card.scrollIntoView({block:'start'})
+      } else act(0,item)
+      return
+    }
     if (op === 'journey') return send(journeyRequest(b.dataset))
     if (op === 'magnify') {
       const c = $('#big')

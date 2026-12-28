@@ -34,13 +34,13 @@ export function huntReady(q) {
 
 // Only the AI's own initiative is subject to this estimate. A person can
 // choose to pull or explicitly call for help under the normal game rules.
-export function bossConcern(g, p, party) {
+export function bossConcern(g, p, party, humanCall = false) {
   const m = g.hunts.boss
   if (!m || m.hp <= 0 || m.until <= g.now) return
   if (g.agents.active.get(p.id)?.bossWarning === m.id) return 'Warnung vor diesem Weltboss'
   party ??= g.teams.members(p)
   if (sameDefeat(g,p,m)) return 'Schon gegen diesen Weltboss gefallen'
-  if (party.some(q => !q.automated)) return 'Spieler entscheiden über den Angriff'
+  if (!humanCall && party.some(q => !q.automated)) return 'Spieler entscheiden über den Angriff'
   if (party.some(q => g.agents.active.get(q.id)?.bossWarning === m.id)) return 'Team wurde vor diesem Boss gewarnt'
   if (party.length < 4) return 'Gruppe kleiner als vier'
   if (party.some(q => sameDefeat(g,q,m))) return 'Teammitglied bereits an diesem Boss gescheitert'

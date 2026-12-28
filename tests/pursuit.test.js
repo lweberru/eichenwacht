@@ -201,3 +201,68 @@ test('A passer-by does not trigger a sprint and a starter wolf remains easier to
   }
   assert.ok(!p.lastHit && dist(wolf, p) > 7)
 })
+
+function packMate(g,wolf,id,dx,attrs={}) {
+  const base={x:wolf.x+dx,z:wolf.z}
+  const a={...wolf,...base,base,id,...attrs}
+  g.mobs.push(a)
+  return a
+}
+
+test('Direkter Fernangriff ruft die zwei nächsten freien Rudelwölfe, ohne Kettenalarm oder Extrasprint',()=>{
+  const {g,p,wolf,tick}=encounter()
+  wolf.x = wolf.base.x = -73
+  p.x = -53
+  const reserve=packMate(g,wolf,'reserve',-14)
+  const a=packMate(g,wolf,'a',-3)
+  const b=packMate(g,wolf,'b',10)
+  const far=packMate(g,wolf,'far',-20)
+  g.hit(p,wolf,1,true)
+  const x=a.x
+  tick()
+  assert.equal(a.target,p.id)
+  assert.equal(b.target,p.id)
+  assert.ok(a.x>x && a.x-x<=0.18)
+  assert.ok(!a.chase && !b.chase)
+  g.hit(p,a,1,true)
+  for(let i=0;i<20;i++) tick()
+  assert.ok(!reserve.target && !far.target)
+  p.invisibleUntil=g.now+5000
+  tick()
+  assert.ok(!b.target && !b.retaliation)
+})
+
+test('Auch ein tödlicher Treffer ruft im Startgebiet nur einen Helfer. Schutz und fremde Rudel bleiben gültig',()=>{
+  const {g,p,wolf,tick}=encounter()
+  wolf.level=1
+  const ignored=[{rangeId:'other'},{type:'fox'},{elite:'champion'},{peace:g.now+10000},{tamer:'other'},
+    {trust:{until:g.now+5000}},{pet:true},{homeward:{locked:true}},{target:'other'},{hp:0},
+    {eventId:'raid'},{stunnedUntil:g.now+2000},{owner:'other'}]
+    .map((attrs,i)=>packMate(g,wolf,'ignore'+i,1,attrs))
+  const a=packMate(g,wolf,'a',4),b=packMate(g,wolf,'b',6)
+  g.hit(p,wolf,1000,true)
+  assert.ok(wolf.hp<=0)
+  assert.equal(a.target,p.id)
+  assert.ok(!b.target)
+  assert.ok(ignored.every(m=>m.target!==p.id))
+  g.mobs=[a,b]
+  Object.assign(p,{x:0,z:0})
+  tick()
+  assert.ok(!a.target)
+})
+
+test('Kein Rudelruf durch Schaden über Zeit oder verborgene Angreifer. Helfer lassen Flüchtende ziehen',()=>{
+  const {g,p,wolf,tick}=encounter()
+  const a=packMate(g,wolf,'a',3)
+  g.hit(p,wolf,1,true,false,true)
+  assert.ok(!a.target && !a.warned)
+  p.hidden=g.now+1000
+  g.hit(p,wolf,1,true)
+  assert.ok(!a.target)
+  p.hidden=0
+  g.hit(p,wolf,1,true)
+  assert.equal(a.target,p.id)
+  p.x+=100
+  for(let i=0;i<200;i++) tick()
+  assert.ok(!a.target && !a.chase && dist(a,a.base)<4)
+})

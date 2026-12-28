@@ -2,6 +2,21 @@ import { trials, rescue, masterHint } from './floorTrials.js'
 import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
 export const adventureWords = [
+  ["Zuerst den persönlichen Auftrag annehmen, erledigen und abgeben.","First accept, complete and turn in the personal quest.","Accepte, termine et rends d’abord la quête personnelle.","Primero acepta, completa y entrega el encargo personal."],
+  ["Für dieses Kapitel fehlt noch die Abgabe des persönlichen Auftrags.","To complete this chapter, you still need to turn in the personal quest.","Pour finir ce chapitre, il te reste à rendre la quête personnelle.","Para completar este capítulo aún tienes que entregar el encargo personal."],
+  ["Persönlichen Auftrag anzeigen","View personal quest","Voir la quête personnelle","Ver encargo personal"],
+  ["Seit Annahme neu sammeln","Gather after accepting","Récolter après acceptation","Recoger tras aceptar"],
+  ["Seit Annahme herstellen","Craft after accepting","Fabriquer après acceptation","Fabricar tras aceptar"],
+  ["Noch zu besuchen","Still to visit","Lieux à visiter","Por visitar"],
+  ["Im Rucksack benötigt","Required in backpack","Nécessaire dans le sac","Necesario en la mochila"],
+  ["Auftrag erledigen","Complete quest","Terminer la quête","Completar el encargo"],
+  ["Erst Auftragsplatz freimachen","Free up a quest slot first","Libère d’abord une place dans ton journal","Libera un hueco para el encargo"],
+  ["Später nach einem Auftrag fragen","Ask for a quest later","Reviens demander une quête plus tard","Vuelve más tarde a pedir un encargo"],
+  ["Persönlicher Auftrag","Personal quest","Quête personnelle","Encargo personal"],
+  ["Ich bin nicht sicher, was du meinst. Kannst du das genauer sagen?","I’m not sure what you mean. Could you be more specific?","Je ne suis pas sûr de comprendre. Peux-tu préciser ?","No sé muy bien a qué te refieres. ¿Puedes concretar?"],
+  ["Die KI konnte gerade nicht antworten. Bitte versuche es gleich noch einmal.","The AI could not reply. Please try again shortly.","L’IA n’a pas pu répondre. Réessaie dans un instant.","La IA no ha podido responder. Inténtalo en un momento."],
+  ["Einen Augenblick, ich bin noch am Überlegen.","Give me a moment to think.","Laisse-moi un instant pour réfléchir.","Dame un momento para pensar."],
+  ["Die Lage hat sich geändert. Lass uns neu überlegen.","Things have changed. Let’s reconsider.","La situation a changé. Repensons notre plan.","La situación ha cambiado. Pensemos de nuevo."],
   ["Du bist bereits in einem Team.","You are already in a team.","Tu fais déjà partie d’une équipe.","Ya estás en un equipo."],
   ["Keine Einladung erhalten. Unter Team kannst du Gruppen in der Nähe anfragen.", "No invitation received. Use Team to ask to join nearby groups.", "Pas d’invitation reçue. Dans Équipe, demande à rejoindre un groupe à proximité.", "No has recibido invitación. En Equipo puedes solicitar unirte a grupos cercanos."],
   ["Unter Team wartet bereits eine Einladung.", "An invitation is already waiting under Team.", "Une invitation t’attend déjà dans Équipe.", "Ya tienes una invitación en Equipo."],

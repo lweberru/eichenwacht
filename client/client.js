@@ -6,7 +6,9 @@ import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
 import { festivalMinutes } from './impacts.js'
-import { turnInCheck, npcBadge } from './markers.js'
+import { requiredJobs } from './journeys.js'
+let requiredJobIds = new Set()
+import { turnInCheck, npcTag } from './markers.js'
 let isTurnIn = () => false
 import { wordsFor, symbols } from './encounters.js'
 import { initLanguages, receivePreferences, t, language } from './i18n.js'
@@ -515,6 +517,7 @@ function connect() {
       if (state?.me.team && state.me.team !== m.me.team) speech.leaveTeam()
       state = m
       isTurnIn = turnInCheck(m)
+      requiredJobIds = requiredJobs(m.me)
       if (!trial) {
         trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim, cast, !!m.artActions)
         ui.setTrial(trial)
@@ -1518,15 +1521,8 @@ function overlays(arr, now) {
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)
         tag(o.id,o.x,o.z,person?2.8:o.part==='garland'?4.04:1.26,owner+symbol+' '+label + (o.usable && !['fox','lantern'].includes(o.part) ? useHint : ''),'deliver')
     } else if (o.type === 'npc') {
-      const done = isTurnIn(o)
-      tag(
-        o.id,
-        o.x,
-        o.z,
-        2.77,
-        npcBadge(state,o,done) + o.name + (done ? ' · '+t('Abgeben') : '') + useHint,
-        done ? 'deliver turn-in' : 'patron',
-      )
+      const label = npcTag(state,o,isTurnIn(o),requiredJobIds,useHint)
+      tag(o.id,o.x,o.z,2.77,label.text,label.style)
     } else if (['cellGate', 'captive', 'reliquary', 'rescueOrder'].includes(o.type)) {
       if (dist(o, player) < 10 && sight(player, o))
         tag(o.id, o.x, o.z, o.type === 'cellGate' ? 3.65 : o.type === 'reliquary' ? 1.5 : 2.7,
