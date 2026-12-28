@@ -2,7 +2,7 @@
 
 **Version 1.3.111 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Weltereignisse · 1.3.111 · 28. Dezember 2026 · lokal
+## Weltereignisse · 1.3.111 · 28. Dezember 2026 · live
 
 - [x] [Zehn neue Einsätze](docs/WELTEREIGNISSE.md) mit fünf Schwierigkeitsgraden, wechselnden Zielen und lokalen 3D-Objekten. Von der Wolfsnacht über Belagerung und Unterweltriss bis zu Blutmond und drei Drachen.
 - [x] Alle sieben bisherigen Ereignisse haben eine Elitevariante. Gemeinsame Gegenwehr, begrenzte Verfolgung, kurze Sprints und zusätzliche Lebenspunkte ausgewählter Gegner. KI kann etwa Geschütze bedienen oder ein Ritual halten.

@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Weltereignisse · 1.3.111 · 28. Dezember 2026 · lokal
+## Weltereignisse · 1.3.111 · 28. Dezember 2026 · live
 
 [Konzept und Testwege](WELTEREIGNISSE.md). client/events.js und eventWords.js enthalten Auswahl, Werte und vier Sprachen. server/events.js verwaltet Beginn, Wellen, Verfolgung und Wiederanlauf. eventSites.js prüft Standorte, eventMissions.js verwaltet Ziele und Angriffe, eventRewards.js zahlt einmal pro beteiligter Figur. Aktive ältere Wellen behalten ihre Gegner. Neue Felder für Verlauf, Übung und KI-Erinnerung werden bei Bedarf angelegt. Im Spiel weiterhin echte Eingaben mit E oder Antippen verwenden. KI nutzt dieselben Aktionen. Tests in worldMissions, raids, agents, events und regionalRecovery.
 
@@ -627,6 +627,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.111** aus [3826bc4](https://github.com/lweberru/eichenwacht/commit/3826bc4a22e0c7af71d4e82777bf418fa812eaa0) mit Build 705e0ed2603e live. Alle 1.744 Tests bestanden. Zehn neue Ereignisse und sieben Elitevarianten gemeinsam aktiviert. Alle Konten und Figuren erhalten. Menschliche Spielfiguren, Häuser, Karten und 684 Spawnpunkte im Vergleich unverändert. Bei KI-Figuren gab es Fortschritt während des Betriebs. Keine Testereignisse in der Live-Welt ausgelöst. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.110
 
 Am **28. Dezember 2026** ging **1.3.110** aus [575c9fd](https://github.com/lweberru/eichenwacht/commit/575c9fd4045fa168b91aca0512db6eb1be016189) mit Build 3a643f5c667b live. Alle 1.714 Tests bestanden. In der lokalen Testwelt funktionierten F2, Namenssuche, kombinierte Filter, Seitenwahl und der Sprung zur eigenen Figur mit 207 Figuren. Layout in vier Sprachen und Serverantworten mit 10.000 Testfiguren separat geprüft. Beim Neustart blieben alle Konten und Figuren erhalten. Zwischen den Sicherungen gab es Spielaktivität und Fortschritt. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
