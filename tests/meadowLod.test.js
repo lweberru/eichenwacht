@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from '../client/vendor/three.module.min.js'
 import { meadow } from '../client/models.js'
 import { meadowLod } from '../client/meadowLod.js'
-import { meadowDetail } from '../client/undergrowth.js'
+import { meadowDetail, plantGeometry } from '../client/undergrowth.js'
 
 function terrain() {
   const scene = new T.Scene()
@@ -118,21 +118,76 @@ test('Große Zierpflanzen stehen vereinzelt in passenden Regionen und lassen Kr�
   assert.equal(objects.length,objectsBefore)
 })
 
-test('Südkap, Steppe und Wiesen teilen pro Pflanzenart einen Zeichenaufruf ohne Standortwechsel bei niedriger Qualität',()=>{
+test('Alle Wuchsformen haben Tiefe und behalten ihre Größe beim Detailwechsel',()=>{
+  for(const kind of ['palm','column','hazel','pear']) {
+    const forms=new Set()
+    for(let i=0;i<3;i++) {
+      const high=plantGeometry(kind,false,i), low=plantGeometry(kind,true,i)
+      forms.add(high)
+      assert.equal(high,plantGeometry(kind,false,i))
+      assert.ok(low.index.count < high.index.count)
+      for(const geo of [high,low]) {
+        geo.computeBoundingBox()
+        const size=geo.boundingBox.getSize(new T.Vector3())
+        assert.ok(size.x>0.42 && size.z>0.42 && size.y>0.9,kind+i)
+        assert.ok(geo.attributes.position.array.every(Number.isFinite))
+        assert.ok(geo.index.array.every(v=>v<geo.attributes.position.count))
+        if(kind==='column') {
+          // A flat pair of arms would vanish from the side.
+          assert.ok(Math.min(size.x,size.z)>0.88)
+          assert.ok(geo.index.count/3 <= (geo===low?725:2500))
+        }
+      }
+      assert.ok(Math.abs(high.boundingBox.max.y-low.boundingBox.max.y)<0.25)
+    }
+    assert.equal(forms.size,3)
+  }
+})
+
+test('Südkap, Steppe und Wiesen bündeln Wuchsformen und behalten Standorte bei niedriger Qualität',()=>{
   const scene=new T.Scene(), update=wildPlants(scene)
+  const visible=()=>scene.children.filter(m=>m.visible)
+  const instances=()=>visible().flatMap(m=>Array.from({length:m.count},(_,i)=>
+    [m.name,m.userData.variant,...m.instanceMatrix.array.slice(16*i,16*i+16)].join(','))).sort()
   for(const [x,z,id] of [[285,248,'palm'],[188,20,'column'],[-19,159,'hazel']]) {
     const p={x,z}
     update(p,true,false,[])
-    const mesh=scene.getObjectByName(id)
-    assert.ok(mesh.visible && mesh.count>0 && mesh.isInstancedMesh)
-    const matrix=mesh.instanceMatrix.array.slice()
-    const size = mesh.geometry.index.count
-    update(p,true,true,[])
-    assert.deepEqual(matrix,mesh.instanceMatrix.array)
-    assert.ok(mesh.geometry.index.count<size)
-    assert.ok(!mesh.castShadow)
-    update(p,false,true,[])
-    assert.ok(scene.children.every(m=>!m.visible))
+    const mesh=visible().find(m=>m.name===id)
+    assert.ok(mesh?.isInstancedMesh)
+    const matrix=new T.Matrix4()
+    mesh.getMatrixAt(0,matrix)
+    const pos=new T.Vector3().setFromMatrixPosition(matrix)
+    update(pos,true,false,[])
+    const near=visible().find(m=>m.name===id && m.castShadow && m.userData.variant===mesh.userData.variant)
+    assert.ok(near)
+    const original=instances()
+    assert.equal(new Set(original).size,original.length)
+    update(pos,true,true,[])
+    assert.deepEqual(instances(),original)
+    assert.ok(visible().every(m=>!m.castShadow))
+    assert.ok(visible().length<=9)
+    update(pos,true,false,[pos])
+    assert.equal(instances().length,original.length-1)
+    update(pos,false,true,[])
+    assert.equal(visible().length,0)
   }
-  assert.equal(scene.children.length,3)
+  assert.ok(scene.children.length<=18)
+})
+
+test('Detailwechsel einer Pflanze bleibt zwischen 20 und 23 Metern stabil, auch über Zellgrenzen',()=>{
+  const scene=new T.Scene(), update=wildPlants(scene)
+  update({x:188,z:20},true,false,[])
+  const batch=scene.children.find(m=>m.name==='column' && m.castShadow)
+  const matrix=new T.Matrix4()
+  batch.getMatrixAt(0,matrix)
+  const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
+  for(const [distance,detailed] of [[19,true],[22,true],[24,false],[21,false],[19,true]]) {
+    update({x:x+distance,z},true,false,[])
+    const matches=[]
+    for(const mesh of scene.children) for(let i=0;i<mesh.count;i++) {
+      mesh.getMatrixAt(i,matrix)
+      if(matrix.elements[12]===x && matrix.elements[14]===z) matches.push(mesh.castShadow)
+    }
+    assert.deepEqual(matches,[detailed])
+  }
 })

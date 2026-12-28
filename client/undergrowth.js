@@ -1,3 +1,4 @@
+import { plantForm } from './plantForms.js'
 import * as T from './vendor/three.module.min.js'
 import { random, localObjects } from './world.js'
 import { ground } from './relief.js'
@@ -37,8 +38,8 @@ export function meadowWind(t, weather) {
 
 // Build folded, tapered leaves and curved stems just once per species.
 export { plant as plantGeometry, leaves as plantMaterial }
-function plant(kind, lite) {
-  const key = kind + '-' + lite
+function plant(kind, lite, variant = 0) {
+  const key = kind + '-' + lite + '-' + variant
   if (templates.has(key)) return templates.get(key)
   const r = random(61835 + kind.charCodeAt(0) * 35 + kind.length)
   const xyz = [],
@@ -79,7 +80,7 @@ function plant(kind, lite) {
     vertex(base.clone().add(polar(a, length, height)), end, Math.max(0, height + base.y) * 1.5)
     indices.push(n - 3, n, n - 2, n - 2, n, n - 1)
   }
-  // Ellipsoids for petals, berries and cactus pads, cylinders for stems.
+  // Ellipsoids for petals and berries, cylinders for stems.
   function solid(center, scale, tint, axis, stem = false, angle = 0) {
     const shape = stem
       ? new T.CylinderGeometry(0.56, 1, 1, 5, 1, true)
@@ -97,7 +98,7 @@ function plant(kind, lite) {
       vertex(
         v,
         col.clone().multiplyScalar(0.66 + 0.47 * shape.attributes.uv.getY(i)),
-        kind === 'pear' ? 0 : Math.max(0, v.y),
+        Math.max(0, v.y),
       )
     }
     if (shape.index) for (const i of shape.index.array) indices.push(offset + i)
@@ -152,112 +153,8 @@ function plant(kind, lite) {
           )
       }
     }
-  } else if (kind === 'palm') {
-    // Stacked collars follow the curved trunk. The fronds bend beyond the crown.
-    const trunk = t => point(0.94*t*t,5.6*t-0.18,0.18*sin(t*PI))
-    const rings = lite ? 9 : 19
-    for (let j=0;j<rings;j++) {
-      const t=j/rings, next=(j+1)/rings
-      const from=trunk(t), to=trunk(next+0.026)
-      const w=0.32-0.12*sin(t*2.7)
-      stem(to,from,w,j%3?0x94613c:0x75442d)
-      stem(from,to,w*0.79,0x684129)
-    }
-    const crown=trunk(1)
-    for (let i=0;i<(lite?10:15);i++) {
-      const a=i*2.4, rise=1.2-0.56*(i%5), reach=2.1+r()*0.76
-      const mid=t=>crown.clone().add(polar(a,reach*t,rise*t+0.9*sin(PI*t)))
-      const steps=lite?5:9
-      for (let j=1;j<=steps;j++) {
-        const t=j/steps
-        stem(mid((j-1)/steps),mid(t),0.065-0.046*t,0x81933c)
-        leaf(mid(t-1/steps),a,reach/steps+0.08,mid(t).y-mid(t-1/steps).y,0.11,0.02,0x497331,0x90a339,2)
-        for(const sign of [-1,1]) {
-          const w=sin(PI*t*0.87)
-          leaf(mid(t-0.5/steps),a+sign*(1.17-0.55*t),0.39+0.55*w,
-            -0.22-0.46*t, lite?0.26:0.155,0.07,i%2?0x295a36:0x44622b,i%3?0xa9bb41:0x7db346,2)
-        }
-      }
-    }
-    for(let i=0;i<5;i++) solid(crown.clone().add(polar(i*2.4,0.25,-0.16-r()*0.28)),
-      [0.145,0.2,0.145],i%2?0xae7030:0x894327)
-  } else if (kind === 'column') {
-    // Ribbed desert columns with independent elbows and blossom tips.
-    function arm(path,width) {
-      const n=lite?12:24
-      for(let j=0;j<path.length;j++) {
-        const [x,y,w,turn]=path[j]
-        const base=xyz.length/3
-        for(let i=0;i<n;i++) {
-          const a=i*2*PI/n, d=width*w*(i%2?0.84:1)
-          vertex(point(x+cos(a)*d*cos(turn),y-sin(turn)*cos(a)*d,sin(a)*d),
-            new T.Color(i%2?0x296044:0x80ae58).multiplyScalar(0.75+y*0.1),0)
-          if (j) {
-            const b=base+i, c=base+(i+1)%n
-            indices.push(b-n,b,c,c,c-n,b-n)
-          }
-        }
-      }
-      const [x,y]=path.at(-1)
-      solid(point(x,y,0),[0.07,0.11,0.073],0xf07836)
-    }
-    arm([[0,-0.18,0.84,0],[0,2.92,1,0],[0,3.09,0.77,0],[0,3.16,0.14,0]],0.235)
-    for (const sign of [-1,1]) {
-      const h=sign===1?1.43:0.93
-      arm([[0,h,0.82,sign*1.57],[sign*0.41,h,1,sign*1.43],
-        [sign*0.62,h+0.13,1,sign*0.7],[sign*0.69,h+0.34,1,0],
-        [sign*0.69,h+1.12,1,0],[sign*0.69,h+1.24,0.7,0],[sign*0.69,h+1.28,0.16,0]],0.174)
-    }
-  } else if (kind === 'hazel') {
-    for(let j=0;j<(lite?6:9);j++) {
-      const a=j*2.4, top=polar(a,0.34+r()*0.52,0.8+r()*0.72)
-      const fork=top.clone().multiplyScalar(0.48)
-      stem(point(0,-0.14,0),fork,0.05,0x56372a)
-      stem(fork,top,0.031,0x765136)
-      for(let k=0;k<4;k++) {
-        const b=a+k*2.4
-        const base=fork.clone().lerp(top,k/4)
-        const tip=base.clone().add(polar(b,0.31,0.22))
-        stem(base,tip,0.016,0x836238)
-        for(let l=0;l<(lite?4:8);l++) {
-          leaf(base.clone().lerp(tip,r()),b+l*2.4,0.16+0.19*r(),0.17*r()-0.05,
-            0.095,0.09,0x1d4528,k<2?0x65923f:l%2?0xb1bd4d:0x84a93c,2)
-        }
-      }
-    }
-  } else if (kind === 'pear') {
-    // Flat oval pads alternate their growth direction. Buds sit on the rim.
-    function pad(base, a, tilt, h, depth) {
-      const axis = polar(a, sin(tilt), cos(tilt))
-      const at = (t) => base.clone().addScaledVector(axis, h * t)
-      solid(at(0.46), [h * 0.315, h * 0.56, h * 0.136], depth ? 0x4b8669 : 0x78a855, axis, false, a)
-      const lateral = polar(a + PI / 2, 1, 0)
-      for (let j = 0; j < (lite ? 4 : 10); j++) {
-        const f = 0.17 + (j % 5) * 0.148
-        const v = at(f).addScaledVector(
-          lateral,
-          (j < 5 ? 1 : -1) * h * 0.125 * (1 - 0.18 * Math.abs(f - 0.5)),
-        )
-        v.addScaledVector(polar(a, cos(tilt), -sin(tilt)), (j % 2 ? 1 : -1) * h * 0.129)
-        solid(v, [0.009, 0.013, 0.008], 0xe9cf78, axis)
-      }
-      if (depth) {
-        for (const side of [-1, 1])
-          pad(
-            at(0.84),
-            a + side * (0.4 + r() * 0.6),
-            tilt * 0.52 + side * (0.29 + r() * 0.6),
-            h * 0.79,
-            depth - 1,
-          )
-      } else {
-        const c = r() > 0.5 ? 0xd72e54 : 0xff9f28
-        solid(at(1.05), [0.041, 0.067, 0.041], c, axis)
-        solid(at(1.2), [0.028, 0.018, 0.028], 0xffda49, axis)
-      }
-    }
-    pad(point(0, -0.08, 0), 0.9, 0.26, 0.48, 2)
-    pad(point(0.08, -0.06, 0.07), -1.6, 0.68, 0.43, 1)
+  } else if (['palm','column','hazel','pear'].includes(kind)) {
+    plantForm(kind, variant, lite, vertex, indices)
   } else if (kind === 'flowers') {
     for (let i = 0; i < (lite ? 2 : 4); i++) {
       const a = i * 2.4,
@@ -321,7 +218,7 @@ function plant(kind, lite) {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(indices)
   geo.computeVertexNormals()
-  // UV seams can leave unused pole vertices in the rounded pads.
+  // UV seams can leave unused pole vertices in the rounded shapes.
   const normals = geo.attributes.normal
   for (let i = 0; i < normals.count; i++) {
     const n = point().fromBufferAttribute(normals, i)
@@ -375,7 +272,9 @@ export function plantBed(X, Z, lite) {
     const m = new T.Matrix4(),
       tint = new T.Color()
     for (const [kind, list] of groups) {
-      const mesh = new T.InstancedMesh(plant(kind, lite), leaves, list.length)
+      const variant = kind === 'pear' ? Math.abs(Math.floor((7*X+11*Z)/12)) % 3 : 0
+      const mesh = new T.InstancedMesh(plant(kind, lite, variant), leaves, list.length)
+      mesh.userData.variant = variant
       mesh.name = kind
       mesh.receiveShadow = true
       mesh.castShadow = !lite && castsShadow.has(kind)
@@ -406,7 +305,7 @@ export function meadowDetail(root, lite, distance) {
   const density = Math.max(0.35, 1 - Math.max(0, distance - 11.5) * 0.065)
   for (const mesh of root.children) {
     if (change && !lite) {
-      mesh.geometry = plant(mesh.name, far)
+      mesh.geometry = plant(mesh.name, far, mesh.userData.variant)
       mesh.castShadow = !far && castsShadow.has(mesh.name)
       mesh.boundingSphere = null
     }

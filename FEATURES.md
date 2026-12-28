@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.112 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.113 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · lokal
+
+Säulenkakteen wachsen mit zwei bis vier seitlich versetzten Armen, gerippten Stämmen, Dornen und Blüten. Feigenkakteen, Küstenpalmen und Haselsträucher haben ebenfalls je drei Wuchsformen. In der Ferne bleibt die Wuchsform beim Wechsel zum einfacheren Modell erhalten. [Standorte, Darstellung und Messung](docs/KRAEUTERATLAS.md#dekoration).
 
 ## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · live
 

@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · lokal
+
+client/plantForms.js baut die Geometrie für zwei Kakteenarten, Palmen und Hasel. client/undergrowth.js teilt die Modelle und wählt die Feigenkaktusform je Wiesenzelle. client/wildPlants.js bündelt die großen Pflanzen nach Art, Wuchsform und Detailstufe. Die dekorativen Pflanzen ändern keine Kollisionen, Ressourcen oder Spielstände. Tests in tests/meadowLod.test.js. [Messwerte und Prüforte](KRAEUTERATLAS.md#dekoration). Die Bildrate am iPad ist noch offen.
+
 ## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · live
 
 [Konzept, Grenzen und Testwege](KRAEUTERATLAS.md). server/herbSearch.js prüft die Suche, speichert je Figur p.botany bei Bedarf und liefert zusammengefasste Gebiete nur auf Anfrage. Ein erfolgreicher Abschluss in gathering.js zählt. Alte deeds.plants belegen nur die Art. server/agentHerbs.js ersetzt den direkten 105-m-Zugriff auf Pflanzen bei der KI. client/herbBook.js, herbLore.js, herbWords.js, skillMenu.js, ui.js und view.js verbinden Buch, Karten, Animation und Effekte. Tests in herbSearch, agents und meadowLod.
