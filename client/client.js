@@ -559,7 +559,8 @@ function connect() {
       ready &&
       !['dialogue', 'quests', 'chronicle', 'voyage', 'cups', 'venue', 'settings'].includes(ui.page)
     ) {
-      log(m.name + ' · ' + m.words, 'gold')
+      // Translate the line before adding the speaker, so full-sentence matches survive.
+      log(m.name + ' · ' + t(m.words), 'gold')
       view.speak(m.greet, m.words.length)
       speech.speak('npc', m.words, m.greet)
       effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })

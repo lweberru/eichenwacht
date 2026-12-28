@@ -1039,7 +1039,7 @@ export const french = {
   "Bessere Güte ab Rang 10, 30 und 60; Meisterstücke ab Rang 25. Wächterkerne & legendäre Stücke bei Kronenwächtern und Weltbossen. Holz an Bäumen, Erz an Felsen, Fisch am Ufer, Kräuter auf Wiesen": "La qualité s’améliore aux grades 10, 30 et 60. Les pièces maîtresses déverrouillent au rang 25. Crown Guardians et les patrons du monde laissent tomber les cœurs de gardien et les objets légendaires. Trouver du bois dans les arbres, du minerai dans les rochers, du poisson près des berges et des herbes dans les prairies",
   "Bestand auf eine Menge setzen. Null entfernt den Gegenstand": "Définissez la quantité exacte. Zéro supprime l’article",
   "Bestehend": "Existence",
-  "Bestiarium": "Meilleur",
+  "Bestiarium": "Bestiaire",
   "Bestiarium unter Heim & Tiere": "Bestiaire sous Maison et animaux",
   "Bestände haben sich geändert. Bitte überprüft das Angebot": "Les inventaires ont changé. Vérifiez à nouveau l’offre",
   "Bestätigt ✓ (zurücknehmen)": "Confirmé ✓ (défait)",
