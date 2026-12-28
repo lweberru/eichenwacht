@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · lokal
+
+Brann als Empfänger des ersten Kapitels von Das gebrochene Siegel war im Tracker abgabebereit, das Namensschild prüfte nur Einzelaufträge. client/markers.js ermittelt die Abgaben je Servermeldung und für beide Karten. client/recoveryPanel.js zeigt die Aufgabe aus client/events.js, Weg, verbleibende Zeit und Festvorteil. server/agentRegionPlans.js unterscheidet den Wunsch nach Aufnahme vom Aufruf zum Mitkommen. Regulärer Einladungsweg mit erneuter Prüfung der Berechtigung und Reichweite. KI-Antworten im Test mit vorgegebenen Modellausgaben geprüft.
+
 ## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · live
 
 Das private Werkzeug tools/deed-history.mjs liest Sicherungen derselben Welt bis unmittelbar vor 1.3.96. Es schreibt ausschließlich Figurenkennungen und erlaubte Nachweise in eine geschützte Datei neben dem Spielstand (Endung .deeds-v1.json). server/main.js übernimmt diese einmal vor der ersten Anmeldung. Erst nach atomarer Speicherung mit deedHistoryVersion 1 wird die Datei entfernt. Keine Sicherungen ins Repository übernehmen. Nachweise, Grenzen und Prüfungen in ABENTEUER.md.

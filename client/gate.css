@@ -751,6 +751,13 @@ main input[type='range'] {
   color: #93ebca;
   border-color: #67b9a2;
 }
+.tag.deliver.turn-in {
+  color: #efffdf;
+  border: 2px solid #afff82;
+  background: #103c28;
+  box-shadow: 0 0 9px #8aff7e90;
+  font-weight: 700;
+}
 .quests .eyebrow {
   text-transform: uppercase;
   letter-spacing: 1.4px;

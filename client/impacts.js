@@ -1,4 +1,6 @@
 // The same goods and phase rules drive quotes at the counter and on the server.
+export const festivalGold = 12
+export const festivalMinutes = 5
 export const recoveryPlans = {
   orcs:    ['Überfall auf den Handelsweg', 'bread', 'wood', 4],
   dragons: ['Drachenbrand', 'potion', 'ore', 3],

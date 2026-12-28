@@ -2421,3 +2421,65 @@ test('Teamrollen · Absage, fehlende Mittel, Modellfehler und verspätete Zusage
   assert.ok(!r.s.teamRole && !r.speaking)
   assert.ok(!caller.messages.some(m=>m.chat?.includes('hold the line')))
 })
+
+import { asksForInvite } from '../server/agentRegionPlans.js'
+import { normalize as normalizeInvite } from '../server/teamAddress.js'
+
+test('Regionschat · eigene Aufnahmebitte von Reisevorschlägen und Absagen trennen',()=>{
+  for (const text of ['nehmt mich ins team auf, bitte','Kann ich in euer Team?', 'Lad mich bitte ein!',
+    'Könnt ihr mich bitte ins Team aufnehmen?', 'Kann mich jemand einladen?', 'Can I join your team?',
+    'Please invite me', 'Invitez-moi dans le groupe', '¿Puedo unirme al equipo?'])
+    assert.ok(asksForInvite(normalizeInvite(text)),text)
+  for(const text of ['Nehmt mich bitte nicht auf','Wer mag mit zum Orklager?', 'Kannst du Ivo einladen?',
+    'Sie wollen mich aufnehmen','Do not invite me','Can you invite him?', 'Nimm mich mit zum Orklager'])
+    assert.equal(asksForInvite(normalizeInvite(text)),false,text)
+})
+
+test('Regionschat · Teamleitung entscheidet und lädt genau einmal ein, Beitritt erst nach Annahme',async()=>{
+  const {g,s,p,join}=setup()
+  const user=join('Stina')
+  Object.assign(user.p,{x:p.x,z:p.z+3})
+  g.handle(s,{op:'team',action:'create'})
+  let calls=0
+  g.agents.regionDecision=async messages=>{
+    const context=JSON.parse(messages[1].content)
+    calls++
+    assert.ok(context.persönlichkeit && context.erlaubt.includes('team'))
+    assert.equal(context.kanal,'region')
+    return '{"action":"team","say":"Komm dazu, ich lade dich ein."}'
+  }
+  g.handle(user,{op:'chat',channel:'region',text:'nehmt mich ins team auf, bitte'})
+  await settle()
+  assert.equal(calls,1)
+  assert.equal(user.invite?.owner,p.id)
+  assert.ok(!user.p.team)
+  assert.equal(user.messages.filter(m=>m.voiceId && m.channel==='region').length,1)
+  g.handle(user,{op:'team',action:'accept',id:user.invite.id})
+  assert.equal(user.p.team,p.team)
+})
+
+test('Regionschat · Absage, ausgefallenes Modell, Ortswechsel und volle Teams ohne falsche Zusage',async()=>{
+  for(const mode of ['no','offline','moved','full','leader']) {
+    const {g,s,p,join}=setup()
+    const user=join('Stina')
+    Object.assign(user.p,{x:p.x,z:p.z+2})
+    let calls=0
+    if(mode==='full'||mode==='leader') {
+      p.team='group'
+      g.teams.groups.group=mode==='full'?[p.id,'2','3','4','5']:['human',p.id]
+    }
+    g.agents.regionDecision=async()=>{
+      calls++
+      if(mode==='moved') user.p.x+=100
+      if(mode==='offline') throw Error('offline')
+      return mode==='no'?'{"action":"none","say":"Heute ziehe ich allein los."}':'{"action":"team","say":"Gerne, ich lade dich ein."}'
+    }
+    g.handle(user,{op:'chat',channel:'region',text:'Merle, nimm mich ins Team auf!'})
+    await settle()
+    assert.equal(calls,mode==='full'||mode==='leader'?0:1,mode)
+    assert.ok(!user.invite && !user.p.team,mode)
+    if(mode==='no') assert.ok(user.messages.some(m=>m.voiceId&&m.chat.includes('allein')))
+    else assert.ok(user.messages.some(m=>m.log && /Keine Einladung|Teams sind voll/.test(m.log)),mode)
+    assert.ok(!user.messages.some(m=>m.voiceId && m.chat.includes('Gerne')))
+  }
+})

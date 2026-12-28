@@ -277,13 +277,20 @@ export function journal(s, dialog, art, stories, read, advanced) {
   if (dialog) {
     const n = patrons.find((n) => n.id === dialog.conversation)
     const q = quests.find((q) => q.npc === n.id)
-    const chain = journeys.map((series) => seriesCard(series, n.id)).join('')
+    let handIns = '', chain = ''
+    for (const series of journeys) {
+      const card = seriesCard(series,n.id)
+      if (!card) continue
+      const j = p.journeys?.[series.id]
+      if (j && delivered(chapter(series,j),j,p.bag)) handIns += card
+      else chain += card
+    }
     return (
       talkButton(n) +
       (n.id === 'alrik'
         ? '<button class="meet" data-go="magic">Zauber lernen · Schriftrollen lesen</button>'
         : '') +
-      reputationPanel(s,n,dialog.quest,read) +
+      handIns + reputationPanel(s,n,dialog.quest,read) +
       chain +
       (q || !s.adventures ? detail(n,q||dialog.quest,!!q) : '') +
       '<button data-op="journal">Alle Aufträge</button>'

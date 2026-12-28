@@ -145,7 +145,9 @@ function participant(g, caller, r, type, en, address) {
 
 export async function askCompanion(model, situation) {
   try {
-    const choices = situation.rollenfrage
+    const choices = situation.erlaubt.includes('team')
+      ? 'Öffentliche Bitte um eine Teameinladung. Entscheide nach Charakter, Beziehung und Lage. Bei Zusage {"action":"team","say":"…"}, bei Absage {"action":"none","say":"…"}. Antworte kurz und ohne private Angaben. Eine Einladung muss noch angenommen werden.'
+      : situation.rollenfrage
       ? 'Rollenabsprache im Team. Entscheide selbst, ob du eine passende Rolle übernehmen willst. Berücksichtige bereits vergebene Aufgaben und deine Stärken. Nur eine der erlaubten Aktionen wählen. tank hält Gegner und schützt die Gruppe, heal priorisiert Heilung, damage verursacht Schaden. Zusage mit {"action":"heal","say":"…"} oder entsprechender anderer Aktion. Bei Ablehnung {"action":"none","say":"…"}. Sprich nur für dich.'
       : situation.erlaubt.includes('join')
       ? 'Öffentlicher Regionsruf. Entscheide eigenständig. Bei Zusage {"action":"join","say":"…"}, bei Absage {"action":"none","say":"…"}, bei Schweigen {"action":"silent"}. Nenne möglichst das Ziel. Keine privaten Informationen.'

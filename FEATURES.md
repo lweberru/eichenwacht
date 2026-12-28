@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.105 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.106 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Abgaben, Ortsziele und Teameinladungen · 1.3.106 · 28. Dezember 2026 · lokal
+
+- [x] Über Brann und anderen Abgabepersonen hat ein grüner Haken Vorrang vor Angeboten. Abgabebereite Kapitel stehen im Gespräch vor neuen Aufträgen. Auch bei Ratsaufträgen sind Rathaus und Ratstisch gekennzeichnet. Die Kartenlegende ordnet alle sieben Zeichen zu.
+- [x] Für alle sieben Ortsziele stehen die Aufgabe im zugehörigen Weltereignis, Richtung, erlaubte Beiträge und Festbelohnung im Buch und auf der Karte. Nach einer Lieferung werden die verbleibenden Möglichkeiten angezeigt. Französische und spanische Begriffe für Ziele und Abgaben überarbeitet.
+- [x] KI-Teamleitungen oder freie KI-Figuren in der Nähe können auf eine Bitte im Regionschat eine reguläre Einladung aussprechen. Die Annahme bleibt beim Spieler. Bei ausbleibender Antwort gibt es eine persönliche Rückmeldung.
 
 ## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · live
 
@@ -1488,6 +1494,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.106** vom 28. Dezember 2026 kennzeichnet Abgaben bei Auftragsreihen, nennt zu jedem Ortsziel das Weltereignis und ermöglicht Bitten um Teameinladung im Regionschat.
 - **1.3.105** vom 28. Dezember 2026 ergänzt nachweisbare frühere Erfolge, trennt erledigte Geschichten von offenen Aufgaben und erklärt den Einkaufsrabatt beim Stadtfest.
 - **1.3.104** vom 28. Dezember 2026 erhält die Rückkehrzählung über Neustarts und schließt automatische Wiederverbindungen aus.
 - **1.3.103** vom 28. Dezember 2026 bringt Kaufgesuche, Handwerksaufträge und eine anonyme Spielauswertung.

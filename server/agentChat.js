@@ -1,7 +1,7 @@
 import { t } from './language.js'
 import { intentBody } from './intentLanguage.js'
 import { modelLanguages, languageOrDefault } from '../client/languages.js'
-import { campCall, regionPlan, discussRegion } from './agentRegionPlans.js'
+import { campCall, regionPlan, discussRegion, asksForInvite, discussInvite } from './agentRegionPlans.js'
 import { teamRole } from './teamRoles.js'
 import { discussRoles } from './roleChat.js'
 import { normalize, teamAddress } from './teamAddress.js'
@@ -185,7 +185,11 @@ export async function hearChannel(g, sender, channel, text) {
   const eligible = (r) => g.agents.active.get(r.s.p.id) === r && g.online.get(r.s.p.id) === r.s &&
     !r.s.away && !r.s.match && !r.s.p.jail && allowed(r.s) && !concealed(g, r.s.p)
   const agents = [...g.agents.active.values()].filter(eligible)
-  if (!agents.length) return
+  if (!agents.length) {
+    if (channel==='region' && asksForInvite(normalize(text)))
+      g.note(sender.p,'Keine KI in Rufweite kann gerade einladen.','sys')
+    return
+  }
   const input = normalize(text)
   const address = input.replace(/^(hallo|hey|hi|hello|bonjour|hola|salut|liebe|lieber) /, '') + ' '
   const findName = line => agents.find(({ s }) => line.startsWith(normalize(s.p.name) + ' ')) ||
@@ -250,6 +254,8 @@ export async function hearChannel(g, sender, channel, text) {
   const warned = second && second !== named ? [named,second] : candidates
   if (!mentioned && warnOfBoss(g,sender,addressed,warned,en,reply)) return
   if (region && !mentioned) {
+    if (asksForInvite(target?.body || input))
+      return discussInvite(g,sender,candidates,current,reply)
     const plan = regionPlan(g,sender,addressed,namedGoals,occasion)
     if (plan) {
       if (plan.skip || !outside(sender) || concealed(g,sender.p)) return

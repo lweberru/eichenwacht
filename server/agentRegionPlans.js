@@ -8,6 +8,7 @@ import { relationship } from './agentBonds.js'
 import { danger } from './agentDefeat.js'
 import { huntReady, sameDefeat } from './agentHunts.js'
 import { askCompanion } from './agentTeamPlans.js'
+import { teamLimit } from './teams.js'
 import { concealed } from './karma.js'
 
 const invitation = [
@@ -128,4 +129,73 @@ export async function discussRegion(g,sender,candidates,plan,direct,current,repl
     }
   }))
   if (!answered && g.online.get(sender.p.id) === sender && !sender.away && group.some(current)) note()
+}
+
+// A request to be invited is the reverse of asking companions to follow.
+// Match the normalized, addressed body before generic destination planning.
+export function asksForInvite(body) {
+  const line = body.replace(/^(?:(?:hallo|hey|hi|leute|bitte|hello|please|bonjour|salut|hola|por favor) )+/,'')
+  if (/\b(nicht|kein\w*|nie|spater|morgen|wenn|not|don t|dont|never|later|if|no|pas|jamais|nunca|sin)\b/.test(line)) return false
+  if (/\b(?:aufnehmen|einladen)\b/.test(line) && !/\bmich\b/.test(line)) return false
+  return [
+    /^(?:(?:konnt|konntet|wollt|wurdet) ihr|(?:kannst|konntest|willst|wurdest) du|kann (?:mich )?(?:jemand|wer)) (?:bitte )?(?:mich )?(?:bitte )?(?:ins? |in (?:euer|dein|das|die) )?(?:(?:team|gruppe) )?(?:aufnehmen|einladen)\b/,
+    /^(?:nehmt|nimm|lad(?:e|et|t)?|ladst|nimmst) (?:ihr |du )?(?:bitte )?mich (?:bitte )?(?:(?:in |ins |in die |in das |in euer |in dein |in eure |in deine )?(?:team|gruppe) )?(?:bitte )?(?:auf|ein)\b/,
+    /^(?:kann|darf|konnte|durfte) ich (?:bitte )?(?:bei euch (?:mitmachen|mitspielen|mit ins team)|(?:mit )?(?:ins|in (?:euer|dein|das|die|eure|deine)|eurem|deinem|der) (?:team|gruppe))\b/,
+    /^(?:nehmt|nimm|holt|hol) mich (?:bitte )?(?:mit )?(?:ins|in (?:euer|dein|das|die|eure|deine)) (?:team|gruppe)(?: bitte)?$/,
+    /^(?:wer (?:nimmt|ladt) mich |ich mochte (?:gerne )?)(?:bitte )?(?:ins|in (?:euer|das|die|eure)) (?:team|gruppe)\b/,
+    /^(?:(?:can|could|would) (?:you|someone|anyone) )?(?:please )?(?:invite me|add me to (?:the |your )?(?:party|team|group))\b|^(?:can|may|could) i (?:please )?join (?:you|your (?:party|team|group)|the (?:party|team|group))\b/,
+    /^(?:invite[sz]? moi|(?:peux tu|pouvez vous) m inviter|(?:puis je|je peux) rejoindre (?:votre|ton|le|l) (?:groupe|equipe))\b/,
+    /^(?:invita(?:d)?me|(?:puedes|podeis) invitarme|puedo (?:unirme|entrar) (?:al|en el|a vuestro|a tu) (?:equipo|grupo))\b/,
+  ].some(re=>re.test(line))
+}
+
+export async function discussInvite(g,sender,candidates,current,reply) {
+  const caller=sender.p
+  const note=text=>{
+    if (g.online.get(caller.id)===sender && !sender.away) g.note(caller,text,'sys')
+  }
+  const fallback=()=>note('Keine Einladung erhalten. Unter Team kannst du Gruppen in der Nähe anfragen.')
+  if (caller.team) return note('Du bist bereits in einem Team.')
+  if (sender.invite?.until>g.now) return note('Unter Team wartet bereits eine Einladung.')
+  if (sender.nextRegionPlan>g.now) return note('Bitte warte kurz vor dem nächsten Regionsruf.')
+  sender.nextRegionPlan=g.now+6000
+  const canInvite=r=>{
+    const {s}=r
+    return current(r) && !concealed(g,caller) && g.teams.canInvite(s,sender) &&
+      !(s.invitedAt>g.now) && !(s.invite?.until>g.now) && !g.teams.applications.has(s.p.id) &&
+      (!s.p.team || g.teams.contact(sender,s.p.team)?.leader===s)
+  }
+  const nearby=candidates.filter(r=>current(r) && g.teams.canInvite(r.s,sender))
+  const teams=nearby.filter(r=>r.s.p.team)
+  const r=(teams.length?teams:nearby).find(r=>!r.speaking && canInvite(r))
+  if (!r) {
+    if (teams.length && teams.every(r=>g.teams.groups[r.s.p.team]?.length>=teamLimit))
+      return note('Die angesprochenen Teams sind voll.')
+    return fallback()
+  }
+  const model=g.agents.regionDecision || g.agents.converse
+  if (!model) return fallback()
+  const {s,profile:a,revision}=r
+  const party=s.p.team
+  r.speaking=true
+  try {
+    const result=await askCompanion(model,{
+      kanal:'region',sprache:modelLanguages[languageOrDefault(sender.lang)],name:s.p.name,
+      geschichte:a.story,persönlichkeit:a.traits,rolle:a.profile,haltung:a.ethic,aufgabe:r.intent,
+      beziehung:relationship(a,caller.id,g.now)?.status,teamgröße:party?g.teams.groups[party].length:1,
+      imKampf:!!combatTime(s.p,g.now),erlaubt:['none','team'],
+      frage:'Eine Person in der Nähe bittet dich um Aufnahme. Möchtest du sie einladen?',
+    })
+    if (caller.team || sender.invite?.until>g.now) return
+    if (!result || result.silent || !canInvite(r) || party!==s.p.team || revision!==r.revision) return fallback()
+    if (result.vote==='team') {
+      g.handle(s,{op:'team',action:'invite',id:caller.id})
+      if (sender.invite?.owner!==s.p.id) return fallback()
+      r.invitedAt=g.now
+      g.agents.invited.set(caller.id,g.now+900000)
+      reply(r,result.say)
+    } else if (!reply(r,result.say)) fallback()
+  } finally {
+    r.speaking=false
+  }
 }

@@ -58,6 +58,12 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - **Probe** Ein Spieler mit schwacher Verteidigung wird von einem Monster angegriffen. Eine gesunde KI an der Front kann mit Verspotten eingreifen. Ein bedrängter Schütze oder Magier sucht auf freiem Weg kurz Deckung hinter einem gesunden Nahkämpfer. Der erste verfügbare KI-Heiler versorgt Verletzte, ein weiterer übernimmt bei fehlenden Kräutern oder Mana. Der Kampf gegen den Torbrecher behält die bewährte eigene Wahl des Bossheilers, Banner und Gruppenschutz.
 - **Grenzen** Keine zusätzlichen Werte, keine Kenntnis unbemerkter Gegner. Sichtbare Angreifer von verwundeten Teammitgliedern und der hinteren Reihe haben Vorrang. Der Rückzug ist kurz, respektiert Fesseln und startet nur bei freier Strecke. Die ersten Tests simulieren Monster und eine Vierergruppe. Beobachtung mit echten Spielern am Torbrecher bleibt Teil von K11.
 
+### K05 · Bitte um Aufnahme im Regionschat · 1.3.106
+
+- [x] „Nehmt mich ins Team auf, bitte“, „Kann ich in euer Team?“ und vergleichbare Sätze in den vier Spielsprachen gelten als Bitte um eine Einladung. Die Anrede per Name ist optional. Negierte Bitten lösen keine Einladung aus.
+- [x] Unter den angesprochenen Figuren hat eine erreichbare KI-Teamleitung Vorrang. Sind nur freie Figuren angesprochen, kann eine davon einladen. Eine Figur entscheidet nach Persönlichkeit, Beziehung und Lage. Die Auswertung erhält eine Zusammenfassung ohne den ursprünglichen Chattext. Vor der Einladung prüft der Server Sitzung, Sichtbarkeit, Nähe, Gruppenzugehörigkeit, Platz und Einladungsrecht erneut.
+- [x] Es gilt die normale Einladung mit Annahme oder Ablehnung unter Team. Bei einer vollen Gruppe, einer offenen Einladung oder ausbleibender Antwort gibt es einen persönlichen Hinweis. Die vorgegebene Modellausgabe im Test prüft den Ablauf. Welche Figur im Spiel zusagt, bleibt ihre Entscheidung.
+
 ### K05 · Freiwillige Regionsrufe · 1.3.61
 
 - **Probe** Im Regionschat „Wer mag mit zum Orc Lager?“ schreiben oder mit „Region“ voran diktieren. Für ein konkretes Ziel Dornenwacht, Aschenzähne oder Frostbrecher nennen. Nach einer Absage „Ich heile euch!“ versuchen.

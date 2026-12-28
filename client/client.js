@@ -5,7 +5,9 @@ import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
-import { contact as questGiver } from './reputation.js'
+import { festivalMinutes } from './impacts.js'
+import { turnInCheck, npcBadge } from './markers.js'
+let isTurnIn = () => false
 import { wordsFor, symbols } from './encounters.js'
 import { initLanguages, receivePreferences, t, language } from './i18n.js'
 import { mayors } from './council.js'
@@ -41,7 +43,7 @@ import { interactionRange, touchControls, worldAction } from './touch.js'
 import { depthAt, species, sight } from './depths.js'
 import { weapons, strokes, strokeCost, rank, herbChance } from './progression.js'
 import { interactionIcon, primaryButton } from './strikepad.js'
-import { traders, readyForReward, nearbyAction } from './quests.js'
+import { traders, nearbyAction } from './quests.js'
 import { shoreHeight } from './shorePose.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
@@ -512,6 +514,7 @@ function connect() {
       if (m.me.death || m.me.jail) document.getElementById('gear-viewer')?.close()
       if (state?.me.team && state.me.team !== m.me.team) speech.leaveTeam()
       state = m
+      isTurnIn = turnInCheck(m)
       if (!trial) {
         trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim, cast, !!m.artActions)
         ui.setTrial(trial)
@@ -547,7 +550,7 @@ function connect() {
       finds.discovery(m.discovery)
     } else if (m.festival) {
       if(state && !state.guided) log(t('Stadtfest')+' · '+t(m.festival)+
-        (names[m.good]?' · '+t(names[m.good])+' · '+t('Bis zu 10 % günstiger beim Einkauf')+' · 5 min':''),'gold')
+        (names[m.good]?' · '+t(names[m.good])+' · '+t('Bis zu 10 % günstiger beim Einkauf')+' · '+festivalMinutes+' min':''),'gold')
     } else if (m.worldMessage) {
       if (state?.guided) return
       announce(m.worldMessage)
@@ -1478,9 +1481,9 @@ function overlays(arr, now) {
                 : o.type === 'palace'
                   ? 5.15
                   : 4.15,
-        (o.type === 'counter' && state.me.room?.kind === 'council'
+        (isTurnIn(o) ? '✓ ' : '') + (o.type === 'counter' && state.me.room?.kind === 'council'
           ? mayors[state.me.room.station].name + ' · Ratstisch' : o.title) + useHint,
-        'deliver',
+        isTurnIn(o) ? 'deliver turn-in' : 'deliver',
       )
     else if (o.type === 'patron' || o.type === 'stool' || o.type === 'seat') {
       const active = interactable?.id === o.id || hover?.id === o.id
@@ -1515,16 +1518,14 @@ function overlays(arr, now) {
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)
         tag(o.id,o.x,o.z,person?2.8:o.part==='garland'?4.04:1.26,owner+symbol+' '+label + (o.usable && !['fox','lantern'].includes(o.part) ? useHint : ''),'deliver')
     } else if (o.type === 'npc') {
-      const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id || questGiver(q)?.id===o.id)
-      const done = q && readyForReward(q, state.me.bag)
-      const available = !state.adventures || o.offer
+      const done = isTurnIn(o)
       tag(
         o.id,
         o.x,
         o.z,
         2.77,
-        (state.guided ? '' : o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : available ? '! ' : '') + o.name + useHint,
-        done ? 'deliver' : 'patron',
+        npcBadge(state,o,done) + o.name + (done ? ' · '+t('Abgeben') : '') + useHint,
+        done ? 'deliver turn-in' : 'patron',
       )
     } else if (['cellGate', 'captive', 'reliquary', 'rescueOrder'].includes(o.type)) {
       if (dist(o, player) < 10 && sight(player, o))
@@ -1704,7 +1705,7 @@ function updateAction(arr) {
   interactable =
     state.me.trip || state.saddle
       ? undefined
-      : nearbyAction(nearby, player, handBack?.id || focus, water, work)
+      : nearbyAction(nearby, player, handBack?.id || focus, water, work, isTurnIn)
   const o = interactable
   let msg = o ? o.title || verbs[o.type] : ''
   let caption = ''
@@ -1735,7 +1736,10 @@ function updateAction(arr) {
       caption=o.part==='stone'?symbols[o.index]:'✦'
       msg=(o.help || wordsFor(o.down?'help':o.part)) + (o.part==='stone' ? ' · '+symbols[o.index] : '')
     }
-    if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
+    if (o.type === 'npc') {
+      msg = isTurnIn(o) ? '✓ '+t('Abgeben bei')+' '+o.name : 'Mit ' + o.name + ' sprechen'
+      if (isTurnIn(o)) caption = 'Abgeben'
+    }
     if (o.runeSmith) {
       msg = o.runeDummy ? 'Runen ausprobieren' : o.name + ' · Runenwerkstatt'
       caption = 'Runen'

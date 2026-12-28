@@ -1109,3 +1109,11 @@
 .town-bonus small { display: block; color: #c6ded8; }
 #panel .quest-history { background: transparent; border-color: #92867666; }
 #panel .quest-history summary, #panel .quest-history div { color: #c0bab1; }
+.town-help p { margin: 6px 0 12px; }
+.town-help > strong, .town-help b { color: #ffe2a3; }
+.town-help .aid-done, .town-bonus .aid-done { color: #92ffd5; }
+.festival-reward {
+  border-top: 1px solid #e6bc7959;
+  padding-top: 8px;
+  color: #d7ffe9;
+}

@@ -129,3 +129,29 @@ test('Frostwacht · Ortsziel, Wartezeit und laufender Einkaufsrabatt sind eindeu
   assert.match(recoveryPanel(s),/Ortsziel 2\/4/)
   assert.match(recoveryPanel(s),/data-supply/)
 })
+
+import { events } from '../client/events.js'
+import { names } from '../client/world.js'
+test('Alle Ortsziele nennen Weltereignis, konkretes Ziel, Weg, Beitrag und Festbelohnung',()=>{
+  for(const [kind,[title,good,material,n]] of Object.entries(recoveryPlans)) {
+    const r={id:'event',city:'Lichtfurt',kind,stage:'raid',done:2,helped:true,until:19*60000}
+    const s={me:{x:0,z:0,bag:{}},impacts:[r],worldEvent:{id:r.id,points:[{x:0,z:123}]},now:0}
+    const html=recoveryPanel(s)
+    for(const text of [title,events[kind].title,events[kind].goal,'123 m','12 Gold',names[good],
+      '19 min','5 min',n+' × '+names[material],'Du hast bereits geliefert.','bei Sieg','Eine andere Figur'])
+      assert.ok(html.includes(text),text)
+    assert.doesNotMatch(html,/data-supply|±0|Versorgungswagen/)
+    r.stage='build'
+    r.cart={x:22,z:20}
+    const after=recoveryPanel(s)
+    assert.ok(after.includes(events[kind].title))
+    assert.ok(!after.includes(events[kind].goal))
+    assert.match(after,/Versorgungswagen/)
+    delete r.cart
+    assert.doesNotMatch(recoveryPanel(s),/Versorgungswagen|bei Sieg/)
+    r.helped=false
+    assert.match(recoveryPanel(s),/data-supply/)
+    r.stage='fest'
+    assert.ok(recoveryPanel(s).includes(events[kind].title))
+  }
+})

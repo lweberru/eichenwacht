@@ -1,10 +1,10 @@
-import { hasOffer, jobFor } from './adventures.js'
+import { hasOffer, jobFor, ownerOf } from './adventures.js'
 import { objectivePoint, wordsFor } from './encounters.js'
-import { contact } from './reputation.js'
+import { t } from './i18n.js'
 import { dist, objects, recipes, names } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, readyForReward } from './quests.js'
-import { journeys, chapter, waypoints } from './journeys.js'
+import { journeys, chapter, waypoints, delivered } from './journeys.js'
 import { localOrders } from './council.js'
 import { piers } from './land.js'
 
@@ -56,6 +56,34 @@ export function goodsTarget(item, s) {
   }
   return { point: source(item, s), title: names[item] || 'Wasser' }
 }
+// Build once per snapshot, outside the render loop. A hand-in outranks
+// another offer even when the recipient did not start the quest.
+export function turnInCheck({me:p,guided,duel}) {
+  if (guided || duel || depthAt(p)) return () => false
+  const ids = new Set()
+  for (const q of p.quests || []) {
+    const id = ownerOf(q)
+    if (id && readyForReward(q,p.bag)) ids.add(id)
+  }
+  for (const series of journeys) {
+    const j = p.journeys?.[series.id]
+    if (!j?.counts?.length) continue
+    const ch = chapter(series,j)
+    if (ch && delivered(ch,j,p.bag)) ids.add(ch.npc)
+  }
+  for (const {ready,mayor} of localOrders(p)) if (ready) ids.add(mayor.venue)
+  const desk = p.room?.kind === 'council' && ids.has(p.room.venue)
+  return o => o.type === 'counter' ? desk : ids.has(o.id)
+}
+
+export function npcBadge(s,o,ready) {
+  if (s.guided) return ''
+  if (ready) return '✓ '
+  if (o.court) return '♛ '
+  if (jobFor(s.me,o.id)) return '? '
+  return !s.adventures || o.offer ? '! ' : ''
+}
+
 export function questPins(s) {
   const p = s.me,
     points = []
@@ -66,7 +94,7 @@ export function questPins(s) {
       points.push({ x: point.x, z: point.z, key, title, r: key === 'hunt' ? point.r : 0 })
   }
   if (s.trail) add(s.trail, 'trail', s.trail.name)
-  for (const point of waypoints(p)) add(point, 'series', point.title || point.name || 'Nebenreihe')
+  for (const point of waypoints(p,false)) add(point, 'series', point.title || point.name || 'Nebenreihe')
   const floor = depthAt(p)
   if (floor) {
     if (p.rescues?.[floor.x] === 'active') add(floor.rescue, 'order', floor.rescue.person)
@@ -76,18 +104,18 @@ export function questPins(s) {
     const target = goodsTarget(item, s)
     if (target) add(target.point, key, target.title)
   }
-  if(s.adventures && !s.guided) for(const n of patrons) {
-    const q=jobFor(p,n.id)
-    if(q && readyForReward(q,p.bag)) continue
-    if(q || hasOffer(p,n,s.now)) add(s.entities?.find(o=>o.id===n.id)||n,q?'active':'available',n.name)
+  const handIn = turnInCheck(s)
+  for (const n of patrons) {
+    const ready = handIn(n)
+    if (!ready && !s.adventures) continue
+    const q = jobFor(p,n.id)
+    if (ready || q || hasOffer(p,n,s.now))
+      add(s.entities?.find(o=>o.id===n.id)||n,ready?'return':q?'active':'available',n.name)
   }
   for (const point of s.sharedEncounters || []) add(point,'order',point.name+' · '+wordsFor(point.kind))
   for (const q of p.quests || []) {
-    const n = contact(q, s.entities) || getNpc(q.npc)
-    if (readyForReward(q, p.bag)) {
-      add(n, 'return', n.name)
-      continue
-    }
+    if (readyForReward(q, p.bag)) continue
+    const n = getNpc(ownerOf(q))
     if (q.scene) {
       add(objectivePoint(q.scene,p),'order',wordsFor(q.scene.kind))
       continue
@@ -105,7 +133,7 @@ export function questPins(s) {
     if (!j) continue
     chapter(series, j)?.goals.forEach((v, i) => {
       if (j.counts[i] >= v.count && (v.type !== 'goods' || p.bag[v.item] >= v.count)) return
-      if (v.type === 'order') add(getNpc(v.npc), 'series', getNpc(v.npc).name)
+      if (v.type === 'order' && !handIn(getNpc(v.npc))) add(getNpc(v.npc), 'series', getNpc(v.npc).name)
       if (v.type === 'goods' || v.type === 'swim') goods(v.item || 'swim', 'series')
     })
   }
@@ -117,13 +145,13 @@ export function legend(s) {
     '<p class="map-key"><b style="color:#96fffc">◉ Du</b> · <b style="color:#ffcf54">◆ Hauptgeschichte</b><br>' +
     Object.keys(colors)
       .map(
-        (k, i) =>
+        (k) =>
           '<b style="color:' +
           colors[k] +
           '">' +
           mark[k] +
           ' ' +
-          ['Auftrag', 'Nebenreihe', 'Jagd', 'Abgabe', 'Spur'][i] +
+          t({available:'Angebot',active:'Aktiv',order:'Auftrag',series:'Nebenreihe',hunt:'Jagd',return:'Abgabe',trail:'Spur'}[k]) +
           '</b>',
       )
       .join(' · ') +

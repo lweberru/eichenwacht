@@ -71,12 +71,13 @@ export const residents = [...patrons, ...traders, ...court, ...mayors]
 // Compare the distance to the edge of a trunk or vein, not its centre.
 // A stray animal or a distant combat target must not cover an available tool.
 const shore = { type: 'fish', id: 'fish' }
-export function nearbyAction(inReach, player, focus, atWater = false, work) {
+export function nearbyAction(inReach, player, focus, atWater = false, work, isTurnIn) {
   if (atWater && work?.kind === 'fish') return shore
   const unfinished = work && inReach.find((o) => o.id === work.id && !o.burning)
   if (unfinished) return unfinished
   const priority = (o) => {
     if (o.id === focus && !species[o.type]?.dmg) return 0
+    if (isTurnIn?.(o)) return 0.5
     if (
       o.burning ||
       [

@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Rückkehr über Neustarts hinweg seit 1.3.104 live. Nachgetragene Abenteuer und Auftragsverlauf seit 1.3.105 live. Die Bewertung mit echten Spielzeiten steht aus.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Rückkehr über Neustarts hinweg seit 1.3.104 live. Nachgetragene Abenteuer und Auftragsverlauf seit 1.3.105 live. Abgaben, Ortsziele und Teameinladungen in 1.3.106 lokal. Die Bewertung mit echten Spielzeiten steht aus.
 
 ## Arbeitsweise
 
@@ -84,6 +84,9 @@ Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerh
 In der Wildnis bleibt die Figur nach jeder Trennung bis zum Ablauf der Frist angreifbar. Eine verfolgte Figur kann sich auch im Ort nicht sofort abmelden. Ein Neustart beginnt die Frist vorsichtshalber erneut. Wiederanmelden übernimmt genau diese Figur. Im Auftragsbuch zeigt „Deine Rückkehr“ ab dem zweiten Besuch die bis zu drei größten Ranggewinne, neue Orte, Kapitel und Buchfortschritte der letzten Sitzung. Dazu kommen aktuelle Ziele, beim Eintritt zugestellte Briefe von Bekannten und ein Vergleich der aktiven Ereignisse und Weltbosse. Frühere Sitzungen werden überschrieben. Während der Einführung bleibt die Ansicht verborgen.
 
 ### A08 · Folgen für die Welt
+
+- [x] Die Folgen eines laufenden Ereignisses nennen das Ereignis selbst, sein konkretes Ziel und die nächste Zielrichtung. Der Wintereinbruch in Lichtfurt gehört beispielsweise zu „Der eisige Marsch“. Nach einer Lieferung bleibt die Aufgabe anderer Figuren sichtbar. Begleitschutz erscheint nur mit einem vorhandenen Wagen. Die Anzeige trennt die Zeit des Ereignisses und des Wiederaufbaus von den fünf Festminuten. Für Lieferung oder ausreichenden Begleitschutz gibt es bei Festbeginn einmal 12 Gold. Den örtlichen Einkaufsrabatt können alle nutzen.
+- [x] Abgabereife von Einzelaufträgen, regionalen Aufgaben und allen Zweigen der Nebenreihen ist am grünen Haken über dem Empfänger und auf den Karten erkennbar. Prüfung mit dem aktuellen Inhalt des Rucksacks. Der Ratstisch zeigt den Haken nur im richtigen Rathaus. Bei der Interaktion haben eine explizite Auswahl und laufende Arbeiten weiterhin Vorrang.
 
 - [x] Pilot Orkbande mit Warnung, Lager, Überfällen, regionaler Knappheit, Eskorte, Gegenwehr, Wiederaufbau und Fest. Kämpfer und Handwerker tragen bei. Zeitgrenzen, Abklingen bei wenig Betrieb, Neustart und sichere Ausweichwege prüfen.
 - [x] Varianten für Brücke, Drachen, Mine, Krankheit, Winter und Handelsweg. Auswirkungen auf Wege und Preise begrenzen. Keine dauerhafte Blockade.

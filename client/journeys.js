@@ -295,7 +295,7 @@ export function goalName(goal) {
   if (goal.type === 'visit') return goal.point.title + ' erkunden'
   return names[goal.item] + (recipes[goal.item] ? ' herstellen' : ' sammeln')
 }
-export function waypoints(p) {
+export function waypoints(p, includeReturns = true) {
   const points = []
   for (const series of journeys) {
     const progress = p.journeys?.[series.id]
@@ -308,7 +308,7 @@ export function waypoints(p) {
       if (depthAt(p) === d) points.push(g.point)
       else if (d && !depthAt(p)) points.push(d.gate)
     })
-    if (!depthAt(p) && delivered(ch, progress, p.bag)) points.push(patrons.find((n) => n.id === ch.npc))
+    if (includeReturns && !depthAt(p) && delivered(ch, progress, p.bag)) points.push(patrons.find((n) => n.id === ch.npc))
   }
   return points
 }

@@ -233,3 +233,67 @@ test('Aufgabe und Zähler sind in allen vier Sprachen direkt lesbar', () => {
     }
   } finally {setLanguage('de')}
 })
+
+import { legend, npcBadge, questPins, turnInCheck } from '../client/markers.js'
+import { nearbyAction } from '../client/quests.js'
+import { mayors } from '../client/council.js'
+import { journal } from '../client/journal.js'
+
+test('Brann · ✓ vor neuen Angeboten, mit aktueller Position und erst bei zwei Dietrichen',()=>{
+  const npc={...patrons.find(n=>n.id==='brann'),offer:true,type:'npc'}
+  npc.x+=1
+  const p={x:npc.x,z:npc.z+1,bag:{lockpick:2},journeys:{seal:{step:0,counts:[1,2]}},skills:{}}
+  const s={me:p,entities:[npc],adventures:true,now:1}
+  const ready=turnInCheck(s)
+  assert.equal(collectTrackedQuests(s).readyList[0].npcName,'Brann')
+  assert.equal(npcBadge(s,npc,ready(npc)),'✓ ')
+  const pins=questPins(s).filter(q=>q.title==='Brann')
+  assert.deepEqual(pins.map(q=>[q.x,q.z,q.key]),[[npc.x,npc.z,'return']])
+  assert.match(legend(s),/✓ Abgabe/)
+  assert.doesNotMatch(legend(s),/undefined/)
+  const bakery={x:p.x,z:p.z,type:'venue',id:'bakery'}
+  assert.equal(nearbyAction([bakery,npc],p,null,false,null,ready),npc)
+  assert.equal(nearbyAction([bakery,npc],p,bakery.id,false,null,ready),bakery)
+  assert.equal(nearbyAction([bakery,npc],p,null,false,{id:bakery.id},ready),bakery)
+  const html=journal(s,{conversation:'brann'},()=>'',false,()=>'')
+  assert.match(html,/Das Schloss am Frosttor/)
+  assert.ok(html.indexOf('Das Schloss am Frosttor')<html.lastIndexOf('data-op="journal"'))
+  p.bag.lockpick=1
+  assert.equal(npcBadge(s,npc,turnInCheck(s)(npc)),'! ')
+  assert.ok(!questPins(s).some(q=>q.key==='return'))
+  p.bag.lockpick=2
+  p.journeys.seal={step:4,counts:[]}
+  assert.equal(turnInCheck(s)(npc),false)
+})
+
+test('All quest chains and branches use the same return NPC on the map, in the scene and in the tracker',()=>{
+  for (const series of journeys) for(const [step,row] of series.chapters.entries())
+    for(const [route,ch] of (row.paths||[row]).entries()) {
+      const npc=patrons.find(o=>o.id===ch.npc)
+      const bag=Object.fromEntries(ch.goals.filter(g=>g.type==='goods').map(g=>[g.item,g.count]))
+      const j={step,route,counts:ch.goals.map(g=>g.count)}
+      const s={me:{x:1,z:1,journeys:{[series.id]:j},bag},entities:[npc]}
+      const ready=turnInCheck(s)
+      assert.deepEqual(patrons.filter(ready).map(n=>n.id),[npc.id])
+      assert.equal(collectTrackedQuests(s).readyList[0].npcName,npc.name)
+      assert.deepEqual(questPins(s).filter(q=>q.key==='return').map(q=>q.title),[npc.name])
+      assert.equal(turnInCheck({...s,guided:true})(npc),false)
+      assert.equal(turnInCheck({...s,duel:true})(npc),false)
+    }
+})
+
+test('Abgabe · regionaler Auftrag vor offenem Auftrag und Ratstisch nur im passenden Rathaus',()=>{
+  const npc=patrons.find(n=>n.id==='brann')
+  const s={me:{x:0,z:0,bag:{},quests:[{npc:npc.id,count:1,done:0,item:'ore'},
+    {giver:npc.id,region:npc.city,scene:{done:true}}]}}
+  assert.equal(turnInCheck(s)(npc),true)
+  const mayor=mayors[0], task=mayor.tasks[0]
+  s.me.quests=[]
+  s.me.council={0:{index:0,step:task.stops.length}}
+  if(task.item) s.me.bag[task.item]=task.count
+  assert.equal(turnInCheck(s)(mayor.hall),true)
+  s.me.room={kind:'council',venue:mayor.venue}
+  assert.equal(turnInCheck(s)({type:'counter'}),true)
+  s.me.room.venue=mayors[1].venue
+  assert.equal(turnInCheck(s)({type:'counter'}),false)
+})

@@ -1,6 +1,6 @@
 import { dist, town } from '../client/world.js'
 import { venues, settlements as regions } from '../client/provinces.js'
-import { recoveryPlans } from '../client/impacts.js'
+import { festivalGold, festivalMinutes, recoveryPlans } from '../client/impacts.js'
 import { combatTime } from '../client/survival.js'
 import { grant } from './rewards.js'
 
@@ -20,10 +20,10 @@ export function beginRecovery(g,data,e){
 
 function celebrate(g,r) {
   r.stage='fest'
-  r.until=g.now+5*minute
+  r.until=g.now+festivalMinutes*minute
   delete r.cart
   for(const p of Object.values(g.db.players))
-    if (r.helped.includes(p.id)) grant(g,p,{gold:12},r.city+' · '+recoveryPlans[r.kind][0])
+    if (r.helped.includes(p.id)) grant(g,p,{gold:festivalGold},r.city+' · '+recoveryPlans[r.kind][0])
   r.helped=[]
   g.broadcast({festival:r.city,good:recoveryPlans[r.kind][1]})
 }

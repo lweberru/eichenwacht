@@ -313,6 +313,8 @@ function updateEvent(state) {
   setText(card.querySelector('time'), time)
   setText($('#event-progress'), count)
   setText($('#event-route'), where)
+  const destination = $('#recovery-target')
+  if (destination && destination.dataset.event === e.id) setText(destination,where)
   const target = $('#event-target')
   if (target)
     setText(
