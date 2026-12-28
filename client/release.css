@@ -1096,3 +1096,16 @@
 }
 #labels .tag.chat-bubble.final-boss {color:#cef2ff;font-size:16px}
 @keyframes farewell-in {from {opacity:0} to {opacity:1}}
+
+.town-bonus {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #71dfb4;
+  background: #103930;
+  color: #e6fff6;
+  line-height: 1.45;
+}
+.town-bonus strong { color: #95f2cd; }
+.town-bonus small { display: block; color: #c6ded8; }
+#panel .quest-history { background: transparent; border-color: #92867666; }
+#panel .quest-history summary, #panel .quest-history div { color: #c0bab1; }

@@ -5,6 +5,7 @@ import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
 import { chapter, delivered, goalName, journeys, journeySpeaker } from './journeys.js'
+import { innStories } from './tavern.js'
 import { depthAt, floors } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -12,6 +13,21 @@ const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').r
 export function journeyRequest({ item, step, branch }) {
   return { op: 'journey', series: item, step: Number(step), route: Number(branch) }
 }
+// Paid stories are still available to reread. Unclaimed gifts stay in the active book.
+export function questHistory({me:p,voyage}) {
+  const rows = []
+  if (p.crown?.gift) rows.push('<button data-go="chronicle">Hauptgeschichte · Die achte Glocke</button>')
+  if (voyage?.ending && voyage.gift) rows.push('<button data-go="voyage">Hauptgeschichte II · Der leere Stuhl</button>')
+  for (const [i,story] of innStories.entries())
+    if (p.innTales?.[i] >= story.steps.length) rows.push(story.title)
+  for (const series of journeys)
+    if (p.journeys?.[series.id]?.step >= series.chapters.length) rows.push(series.name)
+  for (const d of floors)
+    if (p.rescues?.[d.x] === 'done') rows.push('Rettungsauftrag · '+d.rescue.person)
+  return rows.length ? '<details class="ui-fold quest-history" data-fame="history"><summary>Abgeschlossene Aufträge · '+
+    rows.length+'</summary>'+rows.map(r=>'<div>✓ '+r+'</div>').join('')+'</details>' : ''
+}
+
 export function journal(s, dialog, art, stories, read, advanced) {
   const p = s.me
   if (s.guided) {
@@ -135,10 +151,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
     const progress = p.journeys?.[series.id]
     const ch = chapter(series, progress)
     const step = progress?.step ?? -1
-    if (!ch)
-      return speaker
-        ? ''
-        : '<div class="row"><strong>✓ ' + series.name + '</strong> · Abgeschlossen</div>'
+    if (!ch) return ''
     const contact = patrons.find((n) => n.id === (progress ? ch.npc : series.start))
     if (speaker && contact.id !== speaker) return ''
     const available = close(contact)
@@ -294,10 +307,10 @@ export function journal(s, dialog, art, stories, read, advanced) {
     )
   for (const d of floors) {
     const status = p.rescues?.[d.x]
-    if (!status) continue
+    if (!status || status === 'done') continue
     const en = uiLanguage() === 'en'
     const { person, x, z } = d.rescue
-    html += '<h3>' + (status === 'done' ? '✓ ' : '') + (en ? 'Rescue' : 'Rettungsauftrag') +
+    html += '<h3>' + (en ? 'Rescue' : 'Rettungsauftrag') +
       ' · ' + person + '</h3><p>' + d.hall + ' · X ' + x + ' / Z ' + z + '</p>'
     if (status === 'active')
       html += '<p>' + (en ? 'Use a lockpick on the gate, then speak to the prisoner.' :

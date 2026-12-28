@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 import { directoryCache } from './agentDirectory.js'
 import { Game } from './game.js'
+import { importDeeds } from './deedHistory.js'
 import { stepMeter } from './diagnostics.js'
 
 const port = Number(process.env.PORT || 8080),
@@ -354,6 +355,13 @@ const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
+const deedFile = file + '.deeds-v1.json'
+let imported = false
+if (!game.db.deedHistoryVersion && fs.existsSync(deedFile)) {
+  const count = importDeeds(game.db, JSON.parse(fs.readFileSync(deedFile,'utf8')))
+  imported = game.db.deedHistoryVersion === 1
+  console.log('Abenteuerbuch · ergänzte Figuren',count)
+}
 game.db.accounts ??= {}
 const rewards = community(game, feedback)
 const feed = process.env.MCP_EXPORT ? infoFeed({ rewards, feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
@@ -419,6 +427,10 @@ function save() {
   stats.flush()
   fs.writeFileSync(file + '.tmp', JSON.stringify(game.db), { mode: 0o600 })
   fs.renameSync(file + '.tmp', file)
+  if (imported) {
+    imported = false
+    try { fs.unlinkSync(deedFile) } catch { console.warn('Nachweisdatei noch vorhanden.') }
+  }
   pulse?.saved()
 }
 let last = Date.now()

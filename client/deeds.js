@@ -28,8 +28,9 @@ export function collections(p,d,martial,lang = language()) {
   const { names, recipes } = catalog(martial)
   const list = (key,title,entries) => ({
     key, title, rows:entries.map(([id,label,proof]) => {
-      const stamp = d[key]?.[id]
-      return { label, stamp, done:!!proof || Number.isFinite(stamp) }
+      const entry = d[key]?.[id]
+      const stamp = Number.isFinite(entry) ? entry : undefined
+      return { label, stamp, done:!!proof || entry === true || Number.isFinite(stamp) }
     }),
   })
   return [
@@ -74,7 +75,7 @@ export function deedsPanel(p,d,martial) {
       rows.map(row=>'<div class="'+(row.done?'earned':'missing')+'">'+(row.done?'✓':'○')+
         ' <span>'+t(row.label)+'</span>'+day(row.stamp)+'</div>').join('')+'</details>'
   }).join('')
-  return summary+'<p>Ein Haken ohne Datum bedeutet, dass dein Spielstand den Erfolg bereits belegt. Neue Funde zählen ab jetzt.</p>'+
+  return summary+'<p>Haken ohne Datum stammen aus älteren Spielständen. Wo frühere Nachweise fehlen, zählt der Fortschritt seit Einführung des Abenteuerbuchs.</p>'+
     '<button data-go="map">Karte</button> <button data-go="guidebook">Bestiarium</button>'+
     '<details data-fame="keepsakes"><summary>Erinnerungsstücke</summary>'+
     '<p>Je ein Umhang, ein Rückenschmuck und ein Geschirr beim Reiten. Antippen zum Anlegen oder Ablegen. Nur Aussehen, keine Boni.</p>'+

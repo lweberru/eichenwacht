@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Rückkehr über Neustarts hinweg seit 1.3.104 live. Die Bewertung mit echten Spielzeiten steht aus.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 seit 1.3.102 live. A11 und Zähler für die begleitende Auswertung seit 1.3.103 live. Rückkehr über Neustarts hinweg seit 1.3.104 live. Nachgetragene Abenteuer und Auftragsverlauf in 1.3.105 lokal. Die Bewertung mit echten Spielzeiten steht aus.
 
 ## Arbeitsweise
 
@@ -52,6 +52,14 @@ Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerh
 | Geschirr | Sonnengeschirr | Zwei selbst gezähmte Tierarten |
 | Rücken | Grubenlaterne, Festlaute oder Wappen der Wege | Zwei Verliesebenen, vier Lieder oder fünf Orte |
 | Rücken | Trophäe der Tiefe oder der Jagd | Ein Kronenschatz oder eine volle Weltboss-Beutechance |
+
+#### Frühere Abenteuer und Auftragsverlauf
+
+- [x] Für alle beim Start von A03 vorhandenen menschlichen Figuren die gesicherten Stände derselben Welt bis direkt vor 1.3.96 vergleichen. Zuordnung nur nach Figurenkennung. Erste echte Funddaten behalten. Ein Haken ohne Datum bedeutet, dass ein älterer Stand den Erfolg belegt.
+- [x] Auswertbar sind erkundete Verlieskarten, persönliche Kronentruhen mit beiden Siegeln und Beleg für die Öffnung, Tierart mit passendem Begleiterfortschritt oder gerittenem Bestand, eigene Herstellerzeichen, belegte Alchemie und ausgewählte Pflanzen, Einführungsaufgaben, die Gabe der zweiten Geschichte, verdiente hochstufige Beute und positive Fehlzähler für volle Weltbossbeiträge. Teststände und KI auslassen. Bekannte direkte Admin-Zuweisungen für Tiere oder Angeln schließen den entsprechenden Nachtrag aus.
+- [x] Für das alte Angeltraining vor der Umstellung nur nachweisbare Mindestwerte aus der alten Welt mit Verliesversion 2 ohne Beta-Schub ansetzen. Größter belegter Stand über alle Sicherungen plus spätere echte Fänge, maximal 50. Keine Hochrechnung aus aktuellen Fertigkeiten, Rucksack, Spielzeit oder bloßer Gruppenzugehörigkeit. Ohne Einzelbelege bleiben etwa Champion-Siege, Heilung anderer und gehörte Lieder auf dem seit Einführung protokollierten Stand.
+- [x] Alte Einträge schalten die zugehörigen Titel und Erinnerungsstücke frei. Keine erneute Auszahlung. Die einmalige Übernahme und die Versionsmarkierung werden zusammen gespeichert. Das Offline-Werkzeug benötigt Sicherungsverzeichnis, Namen des letzten Stands unmittelbar vor 1.3.96 und einen neuen privaten Ausgabepfad. Nur die gefilterten Nachweise zur passenden Spielwelt übertragen. Beim nächsten Start liest der Server die Datei neben dem Spielstand mit der Endung `.deeds-v1.json`.
+- [x] Im Auftragsbuch stehen abgeschlossene Hauptgeschichten, Wirtshausgeschichten, Reihen und Rettungen im eingeklappten Verlauf. Noch wählbare Gaben bleiben sichtbar. Die gemeinsame Aufgabe des Orts endet bei vier Punkten. Ein laufendes Stadtfest zeigt Einkaufsrabatt und Restzeit auf Karte und im Buch.
 
 ### A04 · Ausrüstung verstehen und wechseln
 

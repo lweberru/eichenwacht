@@ -2,6 +2,11 @@ import { trials, rescue, masterHint } from './floorTrials.js'
 import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
 export const adventureWords = [
+  ["Abgeschlossene Aufträge", "Completed quests", "Quêtes terminées", "Misiones completadas"],
+  ["Ortsziel", "Town goal", "Objectif commun", "Objetivo local"],
+  ["Ortsziel erreicht. Keine Abgabe mehr nötig.", "Town goal reached. No more donations needed.", "Objectif atteint. Plus besoin de dons.", "Objetivo alcanzado. Ya no hacen falta donaciones."],
+  ["Ortsziel erreicht. Das Fest beginnt nach dem Ereignis.", "Town goal reached. The festival starts after the event.", "Objectif atteint. La fête commence après l’événement.", "Objetivo alcanzado. La fiesta comienza tras el evento."],
+  ["Bis zu 10 % günstiger beim Einkauf", "Up to 10% off purchases", "Jusqu’à 10 % de réduction à l’achat", "Hasta un 10 % de descuento al comprar"],
   ["Spielverlauf", "Gameplay", "Déroulement du jeu", "Actividad de juego"],
   ["Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Ab 1.3.104 zählt die Rückkehr neuer Figuren am Folge- und siebten Tag auch über Neustarts hinweg. Automatische Wiederverbindungen nach Updates zählen nicht. Kleine Stichproben sind nicht repräsentativ.", "Time and skill progress sampled every five seconds. From 1.3.104, returns of new characters one and seven days later count across restarts. Automatic reconnections after updates do not count. Small samples are not representative.", "Temps et progrès relevés toutes les cinq secondes. Depuis la version 1.3.104, les retours des nouveaux personnages après un et sept jours sont comptés même après un redémarrage. Les reconnexions automatiques après mise à jour sont exclues. Les petits échantillons ne sont pas représentatifs.", "Tiempo y progreso cada cinco segundos. Desde la versión 1.3.104 se cuentan los regresos de personajes nuevos al cabo de uno y siete días incluso tras reinicios. Las reconexiones automáticas tras una actualización no cuentan. Las muestras pequeñas no son representativas."],
   ["Neue Figuren", "New characters", "Nouveaux personnages", "Personajes nuevos"],
@@ -207,7 +212,7 @@ adventureWords.push(
 )
 adventureWords.push(
   ['Meine Abenteuer','My adventures','Mes aventures','Mis aventuras'],
-  ['Ein Haken ohne Datum bedeutet, dass dein Spielstand den Erfolg bereits belegt. Neue Funde zählen ab jetzt.','An undated check mark comes from your saved progress. New finds count from now on.','Une coche sans date vient de ta sauvegarde. Les nouvelles découvertes comptent dès maintenant.','Una marca sin fecha procede de tu partida guardada. Los nuevos hallazgos cuentan desde ahora.'],
+  ['Haken ohne Datum stammen aus älteren Spielständen. Wo frühere Nachweise fehlen, zählt der Fortschritt seit Einführung des Abenteuerbuchs.','Undated check marks come from older saves. Where older records are missing, progress counts from the launch of the adventure book.','Les coches sans date proviennent des anciennes sauvegardes. Sans trace antérieure, la progression compte depuis la création du livre d’aventures.','Las marcas sin fecha proceden de partidas anteriores. Sin registros previos, el progreso cuenta desde la llegada del libro de aventuras.'],
   ['Ehrentitel','Titles','Titres','Títulos'],
   ['Tippe auf einen verdienten Titel, um ihn zu tragen oder abzulegen.','Tap an earned title to wear or remove it.','Touche un titre obtenu pour le porter ou le retirer.','Toca un título conseguido para mostrarlo u ocultarlo.'],
   ['Champions mit voller Beutechance','Champions with full loot chance','Champions avec pleine chance de butin','Campeones con probabilidad de botín completa'],

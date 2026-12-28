@@ -112,3 +112,20 @@ test('The actual bakery debits exactly the displayed regional price. Starter cha
   buy()
   assert.equal(p.bag.gold,311)
 })
+
+import { recoveryPanel, localKey } from '../client/recoveryPanel.js'
+test('Frostwacht · Ortsziel, Wartezeit und laufender Einkaufsrabatt sind eindeutig',()=>{
+  const r={city:'Frostwacht',kind:'ghosts',stage:'fest',done:4,until:300000}
+  const s={me:{x:0,z:0,bag:{}},impacts:[r],now:0}
+  const html=recoveryPanel(s)
+  assert.match(html,/Stadtfest · Frostwacht · 5 min/)
+  assert.match(html,/Sternkraut · Bis zu 10 % günstiger beim Einkauf/)
+  assert.match(html,/Keine Abgabe mehr nötig/)
+  assert.doesNotMatch(html,/button|4\/4/)
+  assert.notDeepEqual(localKey(s),localKey({...s,now:60000}))
+  r.stage='supplied'
+  assert.match(recoveryPanel(s),/Das Fest beginnt nach dem Ereignis/)
+  r.done=2
+  assert.match(recoveryPanel(s),/Ortsziel 2\/4/)
+  assert.match(recoveryPanel(s),/data-supply/)
+})

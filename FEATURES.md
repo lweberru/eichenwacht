@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.104 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.105 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · lokal
+
+- [x] Nachweise aus älteren Spielständen werden einmal je Figur berücksichtigt. Neue Funde behalten ihr Datum.\n- [x] Bezahlte Geschichten im eingeklappten Verlauf, offene Gaben bei den Aufgaben. Beim Fest sind Ware, Rabatt, Ort und Restzeit direkt zu sehen.
 
 ## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · live
 
@@ -1484,6 +1488,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.105** vom 28. Dezember 2026 ergänzt nachweisbare frühere Erfolge, trennt erledigte Geschichten von offenen Aufgaben und erklärt den Einkaufsrabatt beim Stadtfest.
 - **1.3.104** vom 28. Dezember 2026 erhält die Rückkehrzählung über Neustarts und schließt automatische Wiederverbindungen aus.
 - **1.3.103** vom 28. Dezember 2026 bringt Kaufgesuche, Handwerksaufträge und eine anonyme Spielauswertung.
 - **1.3.102** vom 28. Dezember 2026 ergänzt Hausgalerie, Besuch auf Zeit, Garten und Stall.

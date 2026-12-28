@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · lokal
+
+Das private Werkzeug tools/deed-history.mjs liest Sicherungen derselben Welt bis unmittelbar vor 1.3.96. Es schreibt ausschließlich Figurenkennungen und erlaubte Nachweise in eine geschützte Datei neben dem Spielstand (Endung .deeds-v1.json). server/main.js übernimmt diese einmal vor der ersten Anmeldung. Erst nach atomarer Speicherung mit deedHistoryVersion 1 wird die Datei entfernt. Keine Sicherungen ins Repository übernehmen. Nachweise, Grenzen und Prüfungen in ABENTEUER.md.
+
 ## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · live
 
 server/adventureStats.js hält db.returnWindows für neu erstellte menschliche Figuren. Bis zum ersten Eintritt nur ein leerer Vermerk, danach Kalenderdatum und gegebenenfalls das Merkmal für Tag 1. Rückkehr an Tag 7, Ablauf, Löschung sowie Eintritt mit DNT oder GPC entfernen die Zuordnung. server/accounts.js unterscheidet Auswahl, Übernahme und automatische Wiederverbindung. Rückkehr- und Startsummen in db.returnTotals werden mit dem Spielstand atomar gespeichert. server/traffic.js addiert diese Summen nur beim Lesen zu den bisherigen Tageswerten. Keine individuellen Daten im Bericht.

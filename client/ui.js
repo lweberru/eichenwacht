@@ -104,7 +104,7 @@ import { burning, hour, darkness, inDarkness } from './exploration.js'
 import { displayGuide } from './guideModels.js'
 import { guide, tamingHint } from './fieldguide.js'
 import { iceAt, swimming } from './land.js'
-import { journal, journeyRequest } from './journal.js'
+import { journal, journeyRequest, questHistory } from './journal.js'
 import { events, recommendedParty } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
@@ -1496,7 +1496,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   p.council,
                   story,
                   p.crown,
-                  p.journeys,
+                  p.journeys, p.rescues,
                   localKey(state), !!state.combat, town(p)?.name,
                   p.ordersDone, p.localFame, Math.floor(state.now/60000),
                   p.bag,
@@ -1650,9 +1650,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (state.adventures && !state.duel ? '<button data-go="deeds">Meine Abenteuer</button><button data-go="recap">Deine Rückkehr</button>' : '') +
           recoveryPanel(state) +
           reputationPanel(state,undefined,undefined,reading.line) +
-          crownLink(p, stories ? undefined : reading.line) +
-          municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
+          (p.crown?.gift ? '' : crownLink(p, stories ? undefined : reading.line)) +
+          municipalJournal(p) + innJournal(p, button, true) + '<h3>Nebenaufträge</h3>'
       html += journal(state, dialog, art, stories, reading.line, advanced)
+      if (!state.guided && !dialog) html += questHistory(state)
     }
     if (!inBand() && !state.guided && ['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
@@ -2249,7 +2250,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '<article class="chapter"><small>Weltboss</small><h3>' +
             state.boss.title +
             '</h3><span id="boss-target"></span><button data-go="team">Team</button></article>'
-        if (!state.guided) html += crownLink(p)
+        if (!state.guided && !p.crown?.gift) html += crownLink(p)
         html += recoveryPanel(state)
         if (!state.guided && state.worldEvent) {
           const info = events[state.worldEvent.kind]

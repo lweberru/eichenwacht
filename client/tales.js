@@ -28,6 +28,7 @@ export function storyKey(v, page) {
     const { point, stage, ...chapter } = v
     return chapter
   }
+  if (page === 'quests' && v.ending && v.gift) return ''
   if (page === 'venue' && !v.ready && !v.intro) return ''
   return storyLink(v)
 }

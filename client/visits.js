@@ -324,13 +324,11 @@ export function guideInn(p, index) {
   const task = innLead(p, index)
   if (task) route = { inn: index, name: task.story.title, points: [{ ...task.venue, m: 0 }], distance: 0 }
 }
-export function innJournal(p, button) {
-  return (
-    '<h3>Wirtshausgeschichten</h3>' +
-    innStories
+export function innJournal(p, button, activeOnly = false) {
+  const cards = innStories
       .map((story, i) => {
         const step = innLead(p, i)
-        if (!step) return '<p>✓ ' + story.title + ' · abgeschlossen</p>'
+        if (!step) return activeOnly ? '' : '<p>✓ ' + story.title + ' · abgeschlossen</p>'
         const last = story.steps[step.step - 1]
         return (
           '<article class="chapter"><small>' +
@@ -359,7 +357,7 @@ export function innJournal(p, button) {
         )
       })
       .join('')
-  )
+  return cards ? '<h3>Wirtshausgeschichten</h3>' + cards : ''
 }
 function visitGuest(state, guest, index, venue, button, read) {
   const p = state.me,

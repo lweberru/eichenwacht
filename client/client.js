@@ -546,7 +546,8 @@ function connect() {
     } else if (m.discovery) {
       finds.discovery(m.discovery)
     } else if (m.festival) {
-      if(state && !state.guided) log(t('Stadtfest')+' · '+t(m.festival),'gold')
+      if(state && !state.guided) log(t('Stadtfest')+' · '+t(m.festival)+
+        (names[m.good]?' · '+t(names[m.good])+' · '+t('Bis zu 10 % günstiger beim Einkauf')+' · 5 min':''),'gold')
     } else if (m.worldMessage) {
       if (state?.guided) return
       announce(m.worldMessage)

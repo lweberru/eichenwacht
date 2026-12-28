@@ -25,7 +25,7 @@ function celebrate(g,r) {
   for(const p of Object.values(g.db.players))
     if (r.helped.includes(p.id)) grant(g,p,{gold:12},r.city+' · '+recoveryPlans[r.kind][0])
   r.helped=[]
-  g.broadcast({festival:r.city})
+  g.broadcast({festival:r.city,good:recoveryPlans[r.kind][1]})
 }
 
 export function settleRecovery(g,data,e,phase){
