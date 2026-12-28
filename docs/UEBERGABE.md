@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · lokal
+## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · live
 
 Das private Werkzeug tools/deed-history.mjs liest Sicherungen derselben Welt bis unmittelbar vor 1.3.96. Es schreibt ausschließlich Figurenkennungen und erlaubte Nachweise in eine geschützte Datei neben dem Spielstand (Endung .deeds-v1.json). server/main.js übernimmt diese einmal vor der ersten Anmeldung. Erst nach atomarer Speicherung mit deedHistoryVersion 1 wird die Datei entfernt. Keine Sicherungen ins Repository übernehmen. Nachweise, Grenzen und Prüfungen in ABENTEUER.md.
 
@@ -587,6 +587,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.105** aus [dccf304](https://github.com/lweberru/eichenwacht/commit/dccf304970ca2ee8e04f73a9dd8675d6853f0a22) mit Build c4886458856b live. Alle 1.672 Tests bestanden. 248 Sicherungen bis unmittelbar vor 1.3.96 ausgewertet, alle 20 damaligen menschlichen Figuren geprüft. Bei fünf Figuren zusammen 26 zusätzliche Sammlungseinträge sowie zwei Titel nachgetragen. Der erste Abzug lag vor dem ersten Speichertakt. Alle Nachweise und Revisionen anschließend gegen die erneut geladene Sicherung geprüft, temporäre Importdatei entfernt. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.104
 
 Am **28. Dezember 2026** ging **1.3.104** aus [76dfe79](https://github.com/lweberru/eichenwacht/commit/76dfe798dd99f1f7076b73235eebc5b0ed2fa5c0) mit Build e5c913d87b63 live. Alle 1.668 Tests bestanden. Rückkehr nach mehreren Neustarts, Tageswechsel, Sommerzeit, automatische Wiederverbindung, Datenschutzsignale und Löschung getestet. Menschliche Spielstände unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 

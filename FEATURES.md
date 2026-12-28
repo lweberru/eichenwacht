@@ -2,7 +2,7 @@
 
 **Version 1.3.105 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · lokal
+## Abenteuer nachtragen und Aufträge sortieren · 1.3.105 · 28. Dezember 2026 · live
 
 - [x] Nachweise aus älteren Spielständen werden einmal je Figur berücksichtigt. Neue Funde behalten ihr Datum.\n- [x] Bezahlte Geschichten im eingeklappten Verlauf, offene Gaben bei den Aufgaben. Beim Fest sind Ware, Rabatt, Ort und Restzeit direkt zu sehen.
 
