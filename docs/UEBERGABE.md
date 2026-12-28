@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · lokal
+
+client/gate.js öffnet aus der Figurenwahl und im Spiel dasselbe Dialogfenster. client/admin.js und admin.css liefern Übersicht und Navigation. gm.js wird für Figurenwerte darin eingebunden, auch bei /admin und /hilfe. Im Chat bleiben die privaten Befehle. In client/agents.js wird genau ein Profil gerendert. client/wardrobe.js hält Würfelergebnisse bis zum nächsten Wurf. server/autonomy.js prüft die Werte vor der Änderung. Fehlen sie im Paket, behalten bestehende Figuren ihr Aussehen.
+
+server/regionalRecovery.js bindet das Geleit an die Sitzung. Bereits begleitete Strecke, Fahrerleben und Angreifer gehören zum gespeicherten Wagen. Keine Fahrt bei Abwesenheit und kein Nachholen ausgefallener Zeit. Ein Hinterhalt bei etwa 40 Prozent stoppt die Fahrt bis zum Sieg oder Verlust des Fuhrmanns. Bei Ablauf und Stadtfest verschwinden die zugehörigen Gegner. Bei einer Niederlage bleiben Lieferungen möglich. Die persönliche Begleitquest aus questEncounters bleibt ein eigener Ablauf.
+
+server/navigation.js setzt geprüfte kurze Wegabschnitte zwischen den Entscheidungen fort. Keine neue Wegsuche pro Bewegungsschritt. Die normale Geschwindigkeitsberechnung bleibt die Obergrenze. Einzeltests in agents, gm und regionalRecovery. Der lokale Browsertest lief mit einem isolierten Konto in der Figurenwahl und im Spiel. Beim Test der Menüaktionen war das Zeichnen der Spielwelt ausgesetzt. Die 3D-Vorschau wurde separat mit WebGL geprüft.
+
 ## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · live
 
 Beim Laden übernimmt unifyBar aus client/bindings.js für jede Figur und jede Ausrüstungsvorlage die Belegung der zuletzt aktiven Waffe. Ein leerer Eintrag für die Schule bedeutet Standardbelegung. Es bleibt nur quick. Die frühere Aufteilung unter artQuick entfällt. Belegte Kampfkünste einer anderen Schule bleiben sichtbar und verschiebbar. Nur mit passender Waffe kann man sie ausführen. Tests in martialRack und kits.

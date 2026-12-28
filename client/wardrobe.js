@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
 import { equipmentView } from './gear.js'
@@ -5,7 +6,12 @@ import { hero } from './models.js'
 import { realisticHero, isRealisticReady, onAvatarReady } from './realisticHero.js'
 import * as T from './vendor/three.module.min.js'
 
-export function atelier(p = {}) {
+function randomOption(list) {
+  const index = Math.floor(Math.random() * list.length)
+  return `<option value="auto" data-roll="${index}">${t('Zufällig')} · ${t(list[index])}</option>`
+}
+
+export function atelier(p = {}, random = false) {
   const chosen = appearance(p.look)
   return (
     '<div class="atelier"><div class="mannequin"></div><div class="cuts">' +
@@ -17,13 +23,14 @@ export function atelier(p = {}) {
           '<select name="' +
           field +
           '">' +
+          (random ? randomOption(list) : '') +
           list
             .map(
               (v, i) =>
                 '<option value="' +
                 i +
                 '" ' +
-                (chosen[field] === i ? 'selected' : '') +
+                ((!random || p.look) && chosen[field] === i ? 'selected' : '') +
                 '>' +
                 v +
                 '</option>',
@@ -50,9 +57,24 @@ export function atelier(p = {}) {
     '</div>'
   )
 }
+// Preserve each roll across model loads, preview updates and saving.
+export function rollLook(form, changed) {
+  for (const select of form.querySelectorAll('.cuts select')) {
+    if (changed && changed !== select) continue
+    const option = select.querySelector('[value=auto]')
+    if (option && select.value === 'auto') {
+      const list = options[select.name]
+      option.dataset.roll = Math.floor(Math.random() * list.length)
+      option.textContent = t('Zufällig') + ' · ' + t(list[option.dataset.roll])
+    }
+  }
+}
 export function readLook(root) {
   const look = Object.fromEntries(
-    Object.keys(options).map((field) => [field, +root.querySelector('[name="' + field + '"]').value]),
+    Object.keys(options).map(field => {
+      const select = root.querySelector('[name="' + field + '"]')
+      return [field, +(select.value === 'auto' ? select.selectedOptions[0].dataset.roll : select.value)]
+    }),
   )
   return { look, color: +root.querySelector('[name=color]:checked').value }
 }

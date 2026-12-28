@@ -4,6 +4,16 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## Wege und Tempo · 1.3.109
+
+- [x] Die KI plant weiterhin alle 300 Millisekunden. Bei einem erreichten Wegpunkt kann sie im nächsten Spieltakt das nächste bereits geprüfte Wegstück ansteuern. Ein abgebrochener Lauf wird dabei nicht neu gestartet.
+- [x] In Ortschaften gehen allein reisende Figuren je nach Ehrgeiz und Geduld mit 48 bis 76 Prozent ihres normalen Gehtempos. Außerhalb variieren Gehen, Sprintdistanz und Ausdauerreserve. Aufträge mit Eile, Flucht und Teamwege haben Vorrang. Im Kampf gelten die normalen Bewegungsgrenzen.
+
+## Figurenverwaltung · 1.3.109
+
+- [x] Über **Admin → KI-Abenteurer** eine Figur wählen oder neu anlegen. Die 3D-Vorschau verwendet dieselben Merkmale wie die Figurenwahl. Beim Würfeln bleiben fest gewählte Felder und die Akzentfarbe erhalten. Beim Speichern werden die sichtbaren Werte übernommen.
+- [x] Über **Figurenwerte** zur Ausrüstung und zu den Fertigkeiten derselben Figur wechseln. **KI-Profil** führt zurück. Ungespeicherte Eingaben vor dem Wechsel bestätigen. Die Verwaltung öffnet sich auch direkt aus der Figurenwahl.
+
 ## K13 bis K19 · Freie Gespräche und gemeinsame Pläne
 
 Umgesetzt seit 1.3.107 live. Das frühere K13 zu Runenwörtern bleibt unter 1.3.52 dokumentiert.

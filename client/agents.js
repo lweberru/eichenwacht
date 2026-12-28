@@ -1,3 +1,4 @@
+import { options as appearanceFields } from './appearance.js'
 import { catalog, groups } from './progression.js'
 
 export const storyLimit = 1800
@@ -30,7 +31,9 @@ function dialogueStatus(d) {
     d.count+' Entscheidungen',d.actions+' Zusagen',d.errors+' Ausfälle'].filter(Boolean).join(' · ')
 }
 
-export function agentPanel(state, esc, button) {
+export function agentPanel(state, esc, button, selected, atelier = () => '') {
+  const agent = state.agents.find(a => a.id === selected) || (selected !== 'new' && state.agents[0])
+  const active = state.agents.filter(a => a.enabled).length
   const options = (set, v) =>
     Object.entries(set)
       .map(
@@ -39,7 +42,8 @@ export function agentPanel(state, esc, button) {
       )
       .join('')
   const form = (a) => `
- <form class="traveller" data-agent="${esc(a.id || '')}">
+ <form id="agent-profile" class="traveller" data-agent="${esc(a.id || '')}">
+ <div class="agent-basics"><div>
  <label>Figurenname<input name="name" required minlength="3" maxlength="18" value="${esc(a.name || '')}" placeholder="z. B. Enno"></label>
  <div class="agent-grid">
  <label>Gesinnung<select name="ethic">${options(ethics, a.ethic)}</select></label>
@@ -47,6 +51,10 @@ export function agentPanel(state, esc, button) {
  <label>Spielen (Min.)<input type="number" required min="1" max="1440" name="play" value="${a.play}"></label>
  <label>Schlafen (Min.)<input type="number" required min="1" max="1440" name="sleep" value="${a.sleep}"></label>
  </div>
+ </div><div class="agent-appearance">
+ ${atelier(a, true)}
+ <button type="button" data-do="rollLook">Zufallsfelder neu würfeln</button>
+ </div></div>
  <section class="biographer" data-character="${esc(a.name || '')}">
  ${
    state.canDraft
@@ -95,15 +103,13 @@ export function agentPanel(state, esc, button) {
    )
    .join('')}
  </details>
- <button type="submit" class="primary">${a.id ? 'Änderungen speichern' : 'Schlafende Figur erstellen'}</button>
+ <button type="submit" form="agent-profile" class="primary">${a.id ? 'Änderungen speichern' : 'Schlafende Figur erstellen'}</button>
  </form>`
-  return `<section class="adventurers">
- <div class="topline"><b>KI-Abenteurer · ${state.agents.length}</b>${button('Aktualisieren', 'admin')}</div>
- <p>${state.planner ? 'Modellsteuerung eingerichtet' : 'Lokale Steuerung'} · Bis zu zwölf Zeitpläne können aktiv sein. Deaktivierte Figuren bleiben abgemeldet. Zeiten gelten ab Phasenbeginn.</p>
- ${state.agents
-   .map(
-     (a) => `<article>
- <div class="topline"><b>${esc(a.name)}</b>${button(a.enabled ? 'Deaktivieren' : 'Aktivieren', a.enabled ? 'agentOff' : 'agentOn', a.id)}</div>
+  const list = [...state.agents].sort((a,b) => a.name.localeCompare(b.name))
+  const profile = agent || { profile: 'explorer', weights: biases('explorer'), play: 45, sleep: 90, color: Math.floor(Math.random()*5) }
+  const status = a => `<article>
+ <div class="topline"><b translate="no">${esc(a.name)}</b><div>${button('Figurenwerte','editHero',a.id)}
+ ${button(a.enabled ? 'Deaktivieren' : 'Aktivieren', a.enabled ? 'agentOff' : 'agentOn', a.id)}</div></div>
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
  ${a.behavior ? '<p>' + esc(a.behavior) + '</p>' : ''}
@@ -114,18 +120,28 @@ export function agentPanel(state, esc, button) {
     '<br>Dankbarkeit ' + b.thanks + ' · Rivalität ' + b.rivalry + ' · Feindschaft ' + b.hostility + '</p>').join('') +
     '</details>' : ''}
  ${a.lastDefeat ? '<p><b>Letzte Niederlage</b> · ' + esc(a.lastDefeat) + '</p>' : ''}
- <details><summary>Profil und Zeiten bearbeiten</summary>${form(a)}</details>
- </article>`,
-   )
-   .join('')}
- <details><summary>+ KI-Figur anlegen</summary>${form({ profile: 'explorer', weights: biases('explorer'), play: 45, sleep: 90 })}</details>
+ </article>`
+  return `<section class="adventurers">
+ <div class="admin-tools">
+ <select aria-label="KI-Abenteurer" id="agent-choice">
+ <option value="new" ${agent ? '' : 'selected'}>Neue KI-Figur</option>
+ ${list.map(a => '<option value="' + esc(a.id) + '"' + (agent === a ? ' selected' : '') + '>' +
+    esc(a.name) + ' · ' + (appearanceFields.race[a.look?.race] || '') + ' · ' +
+    (a.enabled ? a.awake ? 'Spielt' : 'Schläft' : 'Deaktiviert') + '</option>').join('')}
+ </select>
+ ${button('+ KI-Figur anlegen','newAgent')}
+ <small>${active} / 12 · Aktive Zeitpläne</small></div>
+ ${agent ? status(agent) : '<p>Neue KI-Figuren starten deaktiviert.</p>'}
+ ${form(profile)}
+ <small>${state.planner ? 'Modellsteuerung eingerichtet' : 'Lokale Steuerung'} · Bis zu zwölf Zeitpläne können aktiv sein. Deaktivierte Figuren bleiben abgemeldet. Zeiten gelten ab Phasenbeginn.</small>
  </section>`
 }
-export function agentInput(form, values) {
+export function agentInput(form, values, appearance) {
   const weights = Object.fromEntries(Object.keys(catalog).map((k) => [k, Number(values['pref-' + k])]))
   return {
     op: 'admin',
     action: 'agentSave',
+    ...appearance,
     id: form.dataset.agent,
     name: values.name,
     story: values.story,

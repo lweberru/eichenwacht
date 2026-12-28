@@ -1,0 +1,105 @@
+import { precipitationRates, weatherMinutes } from './climate.js'
+import { events } from './events.js'
+import { weatherNames } from './world.js'
+import { agentPanel } from './agents.js'
+
+const pages = {
+  overview: ['Übersicht', 'home'],
+  figures: ['Figuren bearbeiten', 'bag'],
+  agents: ['KI-Abenteurer', 'magic'],
+  users: ['Konten', 'safe'],
+  events: ['Weltereignisse', 'bad'],
+  spawns: ['Spawnpunkte', 'map'],
+  rules: ['Weltregeln', 'settings'],
+}
+
+export function adminShell(icon, crest) {
+  return `<header class="admin-title">${crest}<h2>Weltverwaltung</h2>
+    <button type="button" data-do="back" aria-label="Schließen">×</button></header>
+    <nav class="admin-nav" aria-label="Weltverwaltung">${Object.entries(pages).map(([id,[label,key]]) =>
+      `<button data-do="section" data-id="${id}">${icon(key)}<span>${label}</span></button>`).join('')}</nav>
+    <select id="admin-page" aria-label="Weltverwaltung">${Object.entries(pages).map(([id,[label]]) =>
+      `<option value="${id}">${label}</option>`).join('')}</select>
+    <div class="admin-main">
+      <div class="admin-heading"><h2></h2><button data-do="refresh">Aktualisieren</button></div>
+      <div id="account-error" role="status"></div>
+      <div id="admin-content" data-scroll></div>
+    </div>`
+}
+
+export function markPage(root, page) {
+  root.querySelector('#admin-page').value = page
+  root.querySelector('.admin-heading h2').textContent = pages[page][0]
+  root.querySelector('[data-do=refresh]').hidden = page === 'figures'
+  for (const b of root.querySelectorAll('.admin-nav button'))
+    b.setAttribute('aria-current', b.dataset.id === page ? 'page' : 'false')
+}
+
+export function adminContent(page, m, {esc,button,icon,atelier,selected,filter}) {
+  if (page === 'agents') return agentPanel(m,esc,button,selected,atelier)
+  if (page === 'users') return `<label class="admin-search">Konten · ${m.users.length}
+    <input id="account-filter" type="search" placeholder="Konto oder Figur suchen" value="${esc(filter)}"></label>
+ ${m.users
+   .map((u) => {
+     const muted = u.mutedUntil === -1 || u.mutedUntil > Date.now()
+     const muteTag =
+       u.mutedUntil === -1
+         ? ' · Stumm'
+         : muted
+           ? ' · Stumm (' + Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 60000)) + ' Min.)'
+           : ''
+     return `<div class="character" data-search="${esc([u.name,...u.names].join(' ').toLowerCase())}"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}${muteTag}<small>${u.names.map((name,i) => u.heroIds?.[i] ? button(esc(name),'editHero',u.heroIds[i]) : esc(name)).join(' ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(muted ? 'Ton frei' : 'Stumm (1 Std.)', muted ? 'unmute' : 'mute', u.id) + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`
+   })
+   .join('')}`
+  const active = m.worldEvent
+  if (page === 'events') return ` <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
+ <div class="options admin-events">${
+   active
+     ? '<strong>' +
+       esc(events[active.kind].title) +
+       ' · ' +
+       (active.waves > 1
+         ? 'Welle ' + active.wave + ' / ' + active.waves
+         : active.total - active.points.length + ' / ' + active.total) +
+       '</strong>' +
+       button('Ereignis beenden', 'stopEvent', active.id)
+     : Object.entries(events)
+         .map(([k, e]) => button(e.title + ' starten', 'startEvent', k))
+         .join('')
+ }</div>
+`
+  const r = m.rules
+  if (page === 'rules') {
+    const choices = (values,current,unit) => values.map(v =>
+      '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
+    const check = (v) => v ? 'checked' : ''
+    return ` <form id="rules"><div class="options admin-rules">
+ <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
+ <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>
+ <label>Ertrag <select name="harvest">${[1, 2, 3, 4, 5].map((i) => '<option value="' + i + '" ' + (r.harvest === i ? 'selected' : '') + '>×' + i + '</option>').join('')}</select></label>
+ </div><h3>Wetter</h3><div class="options admin-rules"><label>Wetter <select name="weather">${Object.entries(weatherNames)
+   .map(
+     ([k, v]) =>
+       '<option value="' + k + '" ' + (k === r.weather ? 'selected' : '') + '>' + v + '</option>',
+   )
+   .join('')}</select></label>
+ <label>Niederschlagsanteil <select name="precipitation">${choices(precipitationRates, r.precipitation ?? 20, '%')}</select></label>
+ <label>Wetterintervall <select name="weatherInterval">${choices(weatherMinutes, r.weatherInterval ?? 2, 'min')}</select></label></div>
+ <p>Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.</p>
+ <button type="submit">Regeln speichern</button></form><hr>${button('Sicherung erstellen', 'backup')}
+`
+  }
+  const stat = (id, value, label) => `<button data-do="section" data-id="${id}">
+    ${icon(pages[id][1])}<strong>${value}</strong><span>${label}</span></button>`
+  return `<div class="admin-stats">
+    ${stat('users',m.users.filter(u => u.online.length).length,'Konten online')}
+    ${stat('figures',m.users.reduce((n,u)=>n+u.names.length,0),'Spielfiguren')}
+    ${stat('agents',m.agents.filter(a=>a.awake).length+' / '+m.agents.length,'KI im Spiel')}
+    </div>
+    <div class="admin-links">
+      <button data-do="section" data-id="events">${icon('bad')}<span>Weltereignisse<strong>${active ? esc(events[active.kind].title) : 'Kein aktives Ereignis'}</strong></span>›</button>
+      <button data-do="section" data-id="rules">${icon('sun')}<span>Wetter<strong>${weatherNames[m.weather] || weatherNames[r.weather]} · Ertrag ×${r.harvest}</strong></span>›</button>
+    </div>
+    <h3>Weltmeldung</h3> <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
+`
+}

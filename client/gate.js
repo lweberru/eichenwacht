@@ -1,13 +1,12 @@
-import { precipitationRates, weatherMinutes } from './climate.js'
 import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
-import { agentPanel, agentInput, biases, draftControls } from './agents.js'
+import { adminShell, markPage, adminContent } from './admin.js'
+import { agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
-import { atelier, readLook, preview, portrait } from './wardrobe.js'
-import { events } from './events.js'
+import { atelier, rollLook, readLook, preview, portrait } from './wardrobe.js'
 import { editor } from './editor.js'
-import { colors, weatherNames } from './world.js'
+import { colors } from './world.js'
 const root = document.querySelector('#load')
 const q = (s) => root.querySelector(s)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -31,32 +30,84 @@ function saveRememberToken(token) {
     else localStorage.removeItem(REMEMBER_STORAGE_KEY)
   } catch {}
 }
-export function gate(transmit, leave, audio) {
+export function gate(transmit, leave, audio, gm, icon) {
   const updates = watchRelease()
   const drafts = draftControls(transmit)
   const world = document.querySelector('#world-admin')
   let playing = false
   // Use the same forms, confirmations and draft handlers in both contexts.
-  function openWorld() {
-    if (!playing || !account?.admin || world.open) return
+  let page, data, selected, filter, creating, saved, submitting
+  const dirty = () => q('form[data-edited]')
+  const discard = () => !dirty() || confirm('Ungespeicherte Eingaben verwerfen?')
+  function openWorld(section = 'overview', fromChat = false) {
+    if (!account?.admin || world.open) return
     world.append(root)
-    layout('<p>Weltverwaltung</p>' + button('Schließen', 'back'), true)
+    mode = root.dataset.stage = 'admin'
+    root.style.display = 'grid'
+    root.innerHTML = adminShell(icon, crest)
+    filter = ''
     world.showModal()
-    transmit({ op: 'admin', action: 'list' })
+    switchPage(section, undefined, fromChat)
   }
   function closeWorld(notify = true) {
     if (!world.open) return
+    gm.close()
     world.close()
     root.style.display = 'none'
     root.replaceChildren()
     world.before(root)
     drafts.reset()
-    mode = 'play'
-    if (notify) transmit({ op: 'admin', action: 'close' })
+    data = page = selected = creating = saved = submitting = undefined
+    mode = playing ? 'play' : 'roster'
+    if (notify) {
+      transmit({ op: 'admin', action: 'close' })
+      if (!playing) transmit({op:'roster'})
+    }
   }
   world.oncancel = (e) => {
     e.preventDefault()
-    closeWorld()
+    if (discard()) closeWorld()
+  }
+  function filterUsers() {
+    for (const row of root.querySelectorAll('[data-search]'))
+      row.hidden = !row.dataset.search.includes(filter.toLowerCase().trim())
+  }
+  function drawAgent(form) {
+    form.querySelector('[data-do=rollLook]').disabled = !form.querySelector('.cuts option[value=auto]:checked')
+    preview(form, data.agents.find(a => a.id === form.dataset.agent)?.outfit || 0)
+  }
+  function paintAdmin() {
+    const holder = q('#admin-content')
+    drafts.reset()
+    q('[form=agent-profile]')?.remove()
+    holder.innerHTML = adminContent(page,data,{esc,button,icon,atelier,selected,filter})
+    if (page === 'users') filterUsers()
+    if (page === 'agents') {
+      q('.admin-heading').append(q('[form=agent-profile]'))
+      selected = q('#agent-choice').value
+      drawAgent(q('.traveller'))
+    }
+  }
+  function switchPage(next, target, fromChat = false) {
+    if (!discard()) {
+      q('#admin-page').value = page
+      return
+    }
+    const refresh = !data || page === 'spawns' || page === 'figures' || page === next
+    page = next
+    if (page === 'agents' && target) selected = target
+    gm.close()
+    drafts.reset()
+    q('[form=agent-profile]')?.remove()
+    markPage(root,page)
+    const holder = q('#admin-content')
+    holder.scrollTop = 0
+    holder.textContent = '…'
+    q('#account-error').textContent = ''
+    if (page === 'figures') return gm.mount(holder, target, fromChat)
+    if (page === 'spawns') return transmit({op:'admin',action:'spawns'})
+    if (refresh) return transmit({op:'admin',action:'list'})
+    paintAdmin()
   }
   audio.rememberMute()
   function soundButton() {
@@ -152,12 +203,6 @@ export function gate(transmit, leave, audio) {
   function layout(inner, wide = false) {
     drafts.reset()
     root.dataset.stage = mode
-    if (world.open) {
-      root.style.display = 'block'
-      root.innerHTML = '<div class="pane">' + inner + '<div id="account-error" role="alert"></div></div>'
-      root.scrollTop = 0
-      return
-    }
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${languagePicker()}${inner}<div id="account-error" role="alert"></div></div>
@@ -334,64 +379,6 @@ export function gate(transmit, leave, audio) {
     preview(root)
     q('#character').focus()
   }
-  function admin(m) {
-    mode = 'admin'
-    const active = m.worldEvent
-    const choices = (values,current,unit) => values.map(v =>
-      '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
-    const r = m.rules,
-      check = (v) => (v ? 'checked' : '')
-    layout(
-      `<div class="topline"><h2>Weltverwaltung</h2>${button(world.open ? 'Schließen' : 'Zurück', 'back')}</div>
- <button type="button" data-gm-open>Figuren bearbeiten</button>
- ${button('Spawnpunkte bearbeiten', 'spawns')}
- <form id="rules"><div class="options">
- <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
- <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>
- <label>Ertrag <select name="harvest">${[1, 2, 3, 4, 5].map((i) => '<option value="' + i + '" ' + (r.harvest === i ? 'selected' : '') + '>×' + i + '</option>').join('')}</select></label>
- <label>Wetter <select name="weather">${Object.entries(weatherNames)
-   .map(
-     ([k, v]) =>
-       '<option value="' + k + '" ' + (k === r.weather ? 'selected' : '') + '>' + v + '</option>',
-   )
-   .join('')}</select></label>
- <label>Niederschlagsanteil <select name="precipitation">${choices(precipitationRates, r.precipitation ?? 20, '%')}</select></label>
- <label>Wetterintervall <select name="weatherInterval">${choices(weatherMinutes, r.weatherInterval ?? 2, 'min')}</select></label></div>
- <p>Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.</p>
- <button type="submit">Regeln speichern</button>${button('Sicherung erstellen', 'backup')}</form>
- <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
- <div class="options">${
-   active
-     ? '<strong>' +
-       esc(events[active.kind].title) +
-       ' · ' +
-       (active.waves > 1
-         ? 'Welle ' + active.wave + ' / ' + active.waves
-         : active.total - active.points.length + ' / ' + active.total) +
-       '</strong>' +
-       button('Ereignis beenden', 'stopEvent', active.id)
-     : Object.entries(events)
-         .map(([k, e]) => button(e.title + ' starten', 'startEvent', k))
-         .join('')
- }</div>
- ${agentPanel(m, esc, button)}
- <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
- <div class="topline"><b>Konten · ${m.users.length}</b>${button('Aktualisieren', 'admin')}</div>
- ${m.users
-   .map((u) => {
-     const muted = u.mutedUntil === -1 || u.mutedUntil > Date.now()
-     const muteTag =
-       u.mutedUntil === -1
-         ? ' · Stumm'
-         : muted
-           ? ' · Stumm (' + Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 60000)) + ' Min.)'
-           : ''
-     return `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}${muteTag}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(muted ? 'Ton frei' : 'Stumm (1 Std.)', muted ? 'unmute' : 'mute', u.id) + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`
-   })
-   .join('')}`,
-      true,
-    )
-  }
   let directory = document.querySelector('meta[name="game-directory"]')?.content
   function secret(payload) {
     if (busy || !key) return
@@ -400,7 +387,29 @@ export function gate(transmit, leave, audio) {
     if (btn) btn.disabled = true
     transmit(sealAccountRequest({ ...payload, ...loginLanguage(), directory }, key))
   }
+  function selectAgent(id) {
+    if (!discard()) {
+      q('#agent-choice').value = selected
+      return
+    }
+    selected = id
+    q('#account-error').textContent = ''
+    paintAdmin()
+  }
   root.oninput = (e) => {
+    if (e.target.closest('#gm')) return
+    if (e.target.form === submitting) submitting = null
+    if (e.target.id === 'admin-page') return switchPage(e.target.value)
+    if (e.target.id === 'agent-choice') return selectAgent(e.target.value)
+    if (e.target.id === 'account-filter') {
+      filter = e.target.value
+      return filterUsers()
+    }
+    if (['rules','announce'].includes(e.target.form?.id)) e.target.form.dataset.edited = 'true'
+    if (e.target.matches('.agent-appearance select, .agent-appearance input')) {
+      rollLook(e.target.form,e.target)
+      drawAgent(e.target.form)
+    }
     if (e.target.id === 'gate-enabled') return audio.mute(!e.target.checked)
     if (e.target.form?.classList.contains('traveller')) e.target.form.dataset.edited = 'true'
     if (e.target.name === 'profile' && e.target.form?.classList.contains('traveller'))
@@ -412,7 +421,11 @@ export function gate(transmit, leave, audio) {
   root.onsubmit = (e) => {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.target))
-    if (e.target.classList.contains('traveller')) return transmit(agentInput(e.target, values))
+    if (world.open) submitting = e.target
+    if (e.target.classList.contains('traveller')) {
+      creating = e.target.dataset.agent ? null : values.name.trim().replace(/ +/g,' ').normalize('NFC')
+      return transmit(agentInput(e.target, values, readLook(e.target)))
+    }
     if (e.target.id === 'deletion' && mode === 'deletion' && deletion) {
       if (busy) return
       const { name, whole, id } = deletion
@@ -481,9 +494,22 @@ export function gate(transmit, leave, audio) {
       q('#account-error').textContent = ''
       return drafts.click(b)
     }
-    if (op === 'admin' && mode === 'admin' && q('.traveller[data-edited]')) {
-      if (!confirm('Ungespeicherte Eingaben zu KI-Figuren verwerfen und neu laden?')) return
-      for (const form of root.querySelectorAll('.traveller')) delete form.dataset.edited
+    if (op === 'admin') return openWorld()
+    if (op === 'section') return switchPage(id)
+    if (op === 'refresh') return switchPage(page)
+    if (op === 'editHero') return switchPage('figures',id)
+    if (op === 'editAgent') return switchPage('agents',id)
+    if (op === 'newAgent') return selectAgent('new')
+    if (op === 'rollLook') {
+      submitting = null
+      q('#account-error').textContent = ''
+      rollLook(b.form)
+      b.form.dataset.edited = 'true'
+      return drawAgent(b.form)
+    }
+    if (world.open && op === 'back') {
+      if (discard()) closeWorld()
+      return
     }
     if (op === 'nextMusic') {
       if (!audio.levels.music) audio.volume('music', 0.43)
@@ -518,7 +544,7 @@ export function gate(transmit, leave, audio) {
     if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
       return deletionForm(op === 'removeAccount', id)
     if (op === 'new') return create()
-    if (op === 'back') return world.open ? closeWorld() : transmit({ op: 'roster' })
+    if (op === 'back') return transmit({ op: 'roster' })
     if (op === 'takeover') {
       const current = account?.chars.find((c) => c.id === id && c.online)
       if (!current || !confirm(current.name + ' hier weiterspielen? Das andere Gerät wird abgemeldet.')) return
@@ -540,7 +566,7 @@ export function gate(transmit, leave, audio) {
       )
     )
       return
-    transmit({ op: 'admin', action: op === 'admin' ? 'list' : op, id, ...(op === 'mute' ? { minutes: 60 } : {}) })
+    transmit({ op: 'admin', action: op, id, ...(op === 'mute' ? { minutes: 60 } : {}) })
   }
   return {
     openWorld, closeWorld,
@@ -562,7 +588,7 @@ export function gate(transmit, leave, audio) {
         closeWorld(false)
         playing = false
       }
-      if (playing && !world.open && (m.adminState || m.adminOK || m.spawnState || m.agentDraft)) return true
+      if (!world.open && (m.adminState || m.adminOK || m.spawnState || m.agentDraft)) return true
       if (m.knowledgeAccess) {
         const field = q('#knowledge-code')
         if (field) {
@@ -620,6 +646,7 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.accountError) {
+        submitting = creating = null
         error(m.accountError)
         return true
       }
@@ -659,17 +686,23 @@ export function gate(transmit, leave, audio) {
       if (Object.hasOwn(m, 'role')) {
         if (account) {
           account.admin = m.role
-          if (!m.role) closeWorld(false)
+          if (!m.role && world.open) {
+            closeWorld(false)
+            if (!playing) {
+              roster()
+              return true
+            }
+          }
           account.bootstrap = false
           if (root.style.display === 'none') return true
-          if (mode === 'roster' || (!m.role && ['admin', 'spawns'].includes(mode))) roster()
+          if (mode === 'roster') roster()
         }
         return true
       }
       if (m.spawnState) {
+        if (page !== 'spawns') return true
         const area = q('#spawn-area')?.selectedIndex || 0
-        mode = 'spawns'
-        layout('<div id="editor"></div>', true)
+        q('#admin-content').innerHTML = '<div id="editor"></div>'
         editor(root, m.spawnState, transmit, m.changed, area)
         if (m.changed) q('#account-error').textContent = 'Gespeichert.'
         return true
@@ -679,6 +712,9 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.adminOK) {
+        if (submitting) delete submitting.dataset.edited
+        submitting = null
+        saved = page
         q('#account-error').textContent = 'Gespeichert.'
         return true
       }
@@ -691,15 +727,14 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.adminState) {
-        if (
-          mode === 'admin' &&
-          (q('form:focus-within') || q('.traveller[data-edited]')) &&
-          q('#account-error')?.textContent !== 'Gespeichert.'
-        )
-          return true
-        const ok = q('#account-error')?.textContent === t('Gespeichert.')
-        admin(m)
-        if (ok) q('#account-error').textContent = 'Gespeichert.'
+        data = m
+        if (creating && saved === 'agents') selected = m.agents.find(a => a.name === creating)?.id
+        if (saved) creating = null
+        const update = saved === page && !dirty()
+        saved = null
+        if (!['figures','spawns'].includes(page) &&
+            (update || (!dirty() && !q('form:focus-within, #account-filter:focus, .traveller'))))
+          paintAdmin()
         return true
       }
       return false

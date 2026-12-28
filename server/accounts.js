@@ -87,6 +87,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         blocked: u.blocked,
         mutedUntil: u.mutedUntil === -1 ? -1 : u.mutedUntil > now ? u.mutedUntil : 0,
         names: u.chars.map((k) => db.players[k].name),
+        heroIds: u.chars.map((k) => db.players[k].id),
         online: u.chars.filter((k) => game.connected(db.players[k].id)).map((k) => db.players[k].name),
       })),
     }

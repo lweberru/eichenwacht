@@ -5,7 +5,7 @@ import { depths, depthAt } from '../client/depths.js'
 import { Game } from '../server/game.js'
 import { biases, storyLimit, agentPanel, agentInput, traits } from '../client/agents.js'
 import { catalog, skillValue } from '../client/progression.js'
-import { approach } from '../server/navigation.js'
+import { approach, followRoute, travelPlan } from '../server/navigation.js'
 import { river, markets, price, recipes, dist } from '../client/world.js'
 import { lakeEdge, swimming, bank } from '../client/land.js'
 import { biographer, parseBiography } from '../server/biography.js'
@@ -2789,4 +2789,62 @@ test('K19 · nach Ortswechsel keine Einladung, bei Ausfall Feedback ohne Befehl'
     assert.equal(g.agents.report()[0].dialogue.result,leave?'changed':'error')
     if(!leave) assert.match(JSON.stringify(user.messages.at(-1)),/antworten/)
   }
+})
+
+test('KI-Aussehen bleibt beim Speichern, bei Teiländerungen und nach dem Laden erhalten', () => {
+  const g = new Game({spawns:[]})
+  const look = {gender:1, race:3, skin:4, hair:0, cut:2}
+  assert.equal(g.agents.manage({...profile,look,color:0}), undefined)
+  const [a] = g.agents.report()
+  assert.deepEqual(a.look,look)
+  assert.equal(a.color,0)
+  const change = {...profile,id:a.id}
+  assert.equal(g.agents.manage({action:'agentOn',id:a.id}),undefined)
+  assert.equal(g.agents.manage({...change,look:{race:2},color:4}),undefined)
+  const expected = {...look,race:2}
+  assert.deepEqual(g.agents.active.get(a.id).s.p.look,expected)
+  for (const bad of [{race:4},{hair:-1},{gender:1.5},{race:'auto'},{id:1},[],null]) {
+    assert.ok(g.agents.manage({...change,look:bad,name:'Keine Änderung'}))
+  }
+  assert.ok(g.agents.manage({...change,color:5,look:{race:0}}))
+  assert.equal(g.agents.manage(change),undefined)
+  const [copy] = new Game(JSON.parse(JSON.stringify(g.db))).agents.report()
+  assert.equal(copy.id,a.id)
+  assert.equal(copy.name,a.name)
+  assert.deepEqual(copy.look,expected)
+  assert.equal(copy.color,4)
+})
+
+test('KI-Verwaltung zeigt nur die gewählte Figur und lässt neue Figuren getrennt anlegen', () => {
+  const g = new Game({spawns:[]})
+  for(const name of ['Anna','Enno']) g.agents.manage({...profile,name})
+  const agents = g.agents.report()
+  const render = id => agentPanel({agents},String,(label,op,id)=>op+'-'+id,id)
+  const second = render(agents[1].id)
+  assert.equal(second.match(/class="traveller"/g).length,1)
+  assert.ok(second.includes('editHero-'+agents[1].id))
+  assert.match(second,/value="Enno" placeholder=/)
+  assert.match(render('new'),/data-agent=""/)
+})
+
+test('Zwischen Entscheidungen folgt die KI dem geprüften Weg und respektiert einen Stopp',()=>{
+  const g=new Game({spawns:[]})
+  const p=g.create('probe','Test')
+  p.automated=true
+  const s=g.login('probe',()=>{})
+  const path=[1,2,3].map(i=>({x:p.x+i,z:p.z}))
+  const r={s,path,profile:{traits:{patience:5,ambition:1}}}
+  const target={x:p.x+24,z:p.z}
+  const calm=travelPlan(g,r,target)
+  r.profile.traits={patience:1,ambition:5}
+  assert.ok(travelPlan(g,r,target).pace>calm.pace)
+  r.onMission=true
+  assert.deepEqual(travelPlan(g,r,target),{sprint:true,pace:1})
+  g.handle(s,{op:'move',dx:1,dz:0,...path[0],stop:.01})
+  p.x=s.goal.x-.1
+  followRoute(g,r)
+  assert.equal(s.goal.x,target.x-22)
+  g.handle(s,{op:'move',dx:0,dz:0})
+  followRoute(g,r)
+  assert.ok(!s.goal)
 })

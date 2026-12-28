@@ -178,15 +178,16 @@ function contents(data, page) {
     )
 }
 
-export function gmPanel(send, release, feedback) {
-  const dialog = document.querySelector('#gm'),
-    shortcut = document.querySelector('#admin-chat')
+export function gmPanel(send, feedback) {
+  const dialog = document.createElement('div'),
+    shortcut = document.querySelector('#admin-menu')
+  dialog.id = 'gm'
   let current,
     page = 'stats',
     filter = '',
     allowed = false
   const reset = () => {
-    dialog.close()
+    dialog.remove()
     dialog.replaceChildren()
     current = null
     page = 'stats'
@@ -219,9 +220,8 @@ export function gmPanel(send, release, feedback) {
     const scroll = keep ? dialog.querySelector('section')?.scrollTop : 0
     if (!keep) filter = ''
     const { hero: p, rows, self, message } = current
-    dialog.innerHTML = `<header><div><small>Weltverwaltung</small><h2 id="gm-title">Figuren bearbeiten</h2></div><button data-done aria-label="Schließen">×</button></header>
-   <div class="gm-select"><select aria-label="Figur auswählen" id="gm-target">${rows.map((o) => `<option value="${esc(o.id)}" ${o.id === p.id ? 'selected' : ''}>${esc(o.name)}${o.id === self ? ' · Ich' : o.active ? ' · Online' : ' · Offline'}</option>`).join('')}</select>
-   <span>${esc(p.zone)}${p.testing ? ' · Test aktiv' : ''}</span><button data-refresh>Aktualisieren</button></div>
+    dialog.innerHTML = `<div class="gm-select"><select aria-label="Figur auswählen" id="gm-target">${rows.map((o) => `<option value="${esc(o.id)}" ${o.id === p.id ? 'selected' : ''}>${esc(o.name)}${o.id === self ? ' · Ich' : o.active ? ' · Online' : ' · Offline'}</option>`).join('')}</select>
+   <span>${esc(p.zone)}${p.testing ? ' · Test aktiv' : ''}</span>${p.automated ? `<button data-do="editAgent" data-id="${esc(p.id)}">KI-Profil</button>` : ''}<button data-refresh>Aktualisieren</button></div>
    <nav>${Object.entries(pages)
      .map(([k, v]) => `<button data-tab="${k}" aria-pressed="${k === page}">${v}</button>`)
      .join('')}</nav>
@@ -243,6 +243,7 @@ export function gmPanel(send, release, feedback) {
   }
   dialog.onsubmit = (e) => {
     e.preventDefault()
+    e.stopPropagation()
     const field = e.target.elements[0]
     if (e.target.dataset.action === '/tp' && !teleportPoint(field.value)) {
       dialog.querySelector('output').textContent = t('Koordinaten') + ' · X Z · -255 13'
@@ -254,7 +255,6 @@ export function gmPanel(send, release, feedback) {
   dialog.onclick = (e) => {
     const b = e.target.closest('button')
     if (!b) return
-    if (b.hasAttribute('data-done')) return dialog.close()
     if (b.hasAttribute('data-refresh')) return request('/admin', current.hero.id)
     if (b.dataset.tab) {
       page = b.dataset.tab
@@ -263,10 +263,12 @@ export function gmPanel(send, release, feedback) {
     }
     if (b.dataset.command) run(b.dataset.command)
   }
-  document.addEventListener('click', (e) => {
-    if (allowed && e.target.closest('[data-gm-open]')) request('/admin')
-  })
   return {
+    mount(holder, target, fromChat) {
+      holder.replaceChildren(dialog)
+      dialog.textContent = '…'
+      if (!fromChat) request('/admin',target)
+    },
     role(value) {
       allowed = !!value
       shortcut.hidden = !allowed
@@ -279,31 +281,26 @@ export function gmPanel(send, release, feedback) {
       return allowed
     },
     get open() {
-      return dialog.open
+      return dialog.isConnected
     },
-    close() {
-      dialog.close()
-    },
+    close: reset,
     receive(data) {
       if (data.error) {
-        if (dialog.open) {
+        if (dialog.isConnected && current) {
           dialog.querySelector('output').textContent = data.error
           dialog.querySelector('#gm-target').value = current.hero.id
-        } else feedback(data.error, 'bad')
+        } else if (dialog.isConnected) dialog.textContent = data.error
+        else feedback(data.error, 'bad')
         return
       }
       if (!allowed) return
       if (!data.hero) {
-        if (data.teleported) dialog.close()
+        if (data.teleported) dialog.remove()
         if (data.message) feedback(data.message, 'gold')
         return
       }
-      const keep = dialog.open && current?.hero.id === data.hero.id
-      if (!dialog.open) {
-        page = 'stats'
-        release()
-        dialog.showModal()
-      }
+      const keep = dialog.isConnected && current?.hero.id === data.hero.id
+      if (!dialog.isConnected) return
       if (data.help) page = 'help'
       current = data
       paint(keep)

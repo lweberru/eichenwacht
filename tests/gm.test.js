@@ -447,3 +447,17 @@ test('Tab completes commands and arguments in place, including nested commands a
   assert.equal(complete('Text /it'), undefined)
   assert.equal(complete('/item Holz', 8), undefined)
 })
+
+test('Admin öffnet dieselbe KI-Figur aus der Figurenwahl, im Spiel oder per Chat', () => {
+  const {g,q,account,s,apply}=setup()
+  q.automated = true
+  const inspect={op:'gm',text:'/admin',target:q.id}
+  for (const session of [null,s]) {
+    const {gm}=gameMaster(g,account,session,inspect)
+    assert.equal(gm.hero.id,q.id)
+    assert.equal(gm.hero.automated,true)
+    assert.equal(gm.fromChat,false)
+  }
+  assert.equal(apply('/admin Ada von See').fromChat,true)
+  assert.equal(apply('/admin').hero.automated,false)
+})

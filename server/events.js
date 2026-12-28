@@ -67,6 +67,11 @@ export class WorldEvents {
   constructor(game) {
     this.game = game
     this.data = game.db.events ??= { nextAt: 0, enabled: true }
+    for (const r of this.data.recovery || []) {
+      if (!r.cart) continue
+      delete r.cart.lastAt
+      if (r.cart.attackers && r.until > game.now) game.mobs.push(...r.cart.attackers)
+    }
     const e = this.data.active
     if (e) {
       if (e.expires <= game.now) this.finish('expired')

@@ -52,15 +52,18 @@ function build(part, index) {
       for (const y of [0.218, 0.302]) ring(gold, -0.15, y, 0.025, 0.12, 0.009, true)
       box(gold, -0.15, 0.26, 0.147, 0.082, 0.094, 0.035)
       break
+    case 'supplyWheels':
+      wheel(0, 0, -0.62)
+      wheel(0, 0, 0.62)
+      break
     case 'rim':
       wheel(0, 0.5, 0)
       break
     case 'supplyCart':
     case 'cart':
       // The cart rests on its handles until the second wheel is recovered.
-      wheel(0, 0.5, -0.62)
+      if (part === 'cart') wheel(0, 0.5, -0.62)
       if (part === 'supplyCart') {
-        wheel(0, 0.5, 0.62)
         box(edge,0,0.98,0,1.3,0.55,0.86)
         for(const x of [-0.38,0.38]) box(iron,x,1.27,0,0.08,0.05,0.86)
       }

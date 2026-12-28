@@ -1,5 +1,6 @@
 import { airTime, mountAirTime, slope } from '../client/relief.js'
-import { clear, dist, localObjects, nearby, travelSpeed } from '../client/world.js'
+import { combatTime } from '../client/survival.js'
+import { clear, dist, localObjects, nearby, travelSpeed, town } from '../client/world.js'
 import { road, swimming, fishing, lakeEdge, bank, faceWater } from '../client/land.js'
 
 // A short search handles trees, rocks and houses. Only if a lake cuts
@@ -90,6 +91,33 @@ function jumpStream(g, r, goal) {
   return true
 }
 
+// A plan lasts several ticks. Continue along its checked segments without asking
+// the decision engine for a new plan every time a short waypoint is reached.
+export function followRoute(g,r) {
+  const {s,path} = r, {p,goal} = s
+  if (!goal || !path || path.length < 2 || goal.x !== path[0].x || goal.z !== path[0].z ||
+      p.death || p.jail || p.trip || p.room || s.art || s.saddle || s.match || s.away ||
+      p.stunnedUntil > g.now || p.rootUntil > g.now || dist(p,goal) > 0.24) return
+  path.shift()
+  const next = path[0]
+  if (jumpStream(g,r,next)) return
+  const pace = s.cruise
+  g.handle(s,{op:'move',dx:next.x-p.x,dz:next.z-p.z,...next,stop:0.01,
+    run:s.run && !(p.hidden > g.now || p.cloakUntil > g.now)})
+  s.cruise = pace
+}
+
+export function travelPlan(g,r,target) {
+  const p = r.s.p, traits = r.profile?.traits
+  const drive = (traits?.ambition ?? 3) - (traits?.patience ?? 3)
+  const urgent = !!(r.escape || r.onMission || p.team || combatTime(p,g.now))
+  const stroll = !urgent && !p.mount && !!town(p)
+  const sprint = !stroll && dist(target,p) > (urgent ? 12 : 16-drive) &&
+    p.sp > (urgent ? 58 : 66-drive*3) && !(p.hidden > g.now || p.cloakUntil > g.now)
+  return {sprint,pace:urgent || sprint || p.mount ? 1 :
+    stroll ? 0.62+drive*0.035 : 0.91+drive*0.02}
+}
+
 export function approach(g, r, target, stop = 1.84) {
   const s = r.s,
     p = s.p,
@@ -154,6 +182,7 @@ export function approach(g, r, target, stop = 1.84) {
   // Don't fall back to a straight swim if the local search had no dry step.
   if (!allowLake && !r.path.length && acrossLake(p, goal, g.elements.ice)) return false
   if (jumpStream(g, r, goal)) return false
+  const {sprint,pace}=travelPlan(g,r,target)
   g.handle(s, {
     op: 'move',
     dx: goal.x - p.x,
@@ -161,8 +190,9 @@ export function approach(g, r, target, stop = 1.84) {
     x: goal.x,
     z: goal.z,
     stop: goal === target ? stop * 0.8 : 0.01,
-    run: dist(target, p) > 12 && p.sp > 58 && !(p.hidden > now || p.cloakUntil > now),
+    run: sprint,
   })
+  s.cruise = pace
   return false
 }
 export function halt(g, r) {

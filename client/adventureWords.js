@@ -2,6 +2,15 @@ import { trials, rescue, masterHint } from './floorTrials.js'
 import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
 export const adventureWords = [
+  ['Fuhrmann','Carter','Charretier','Carretero'],
+  ['Geleitschutz übernehmen','Escort cart','Escorter la charrette','Escoltar el carro'],
+  ['Geleitschutz beenden','Leave escort','Quitter l’escorte','Dejar la escolta'],
+  ['Geleitschutz beendet.','Escort ended.','Escorte terminée.','Escolta finalizada.'],
+  ['Gehe zum Versorgungswagen.','Go to the supply cart.','Rejoins la charrette.','Ve al carro de suministros.'],
+  ['Geleitschutz übernommen. Bleibe im Umkreis von 6 m.','You joined the escort. Stay within 6 m.','Tu rejoins l’escorte. Reste à moins de 6 m.','Te unes a la escolta. Mantente a 6 m o menos.'],
+  ['Hinterhalt! Geh vor den Wagen und verteidige den Fuhrmann.','Ambush! Move ahead of the cart and defend the carter.','Embuscade ! Passe devant la charrette et protège le charretier.','¡Emboscada! Ponte delante del carro y protege al carretero.'],
+  ['Der Weg ist frei. Kehre zum Wagen zurück.','The road is clear. Return to the cart.','La voie est libre. Retourne à la charrette.','El camino está libre. Vuelve al carro.'],
+  ['Der Fuhrmann ist gefallen. Ihr könnt noch Material spenden.','The carter has fallen. You can still donate materials.','Le charretier est mort. Tu peux encore donner des matériaux.','El carretero ha caído. Aún puedes donar materiales.'],
   ["Zuerst den persönlichen Auftrag annehmen, erledigen und abgeben.","First accept, complete and turn in the personal quest.","Accepte, termine et rends d’abord la quête personnelle.","Primero acepta, completa y entrega el encargo personal."],
   ["Für dieses Kapitel fehlt noch die Abgabe des persönlichen Auftrags.","To complete this chapter, you still need to turn in the personal quest.","Pour finir ce chapitre, il te reste à rendre la quête personnelle.","Para completar este capítulo aún tienes que entregar el encargo personal."],
   ["Persönlichen Auftrag anzeigen","View personal quest","Voir la quête personnelle","Ver encargo personal"],

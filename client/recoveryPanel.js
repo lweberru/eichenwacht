@@ -11,7 +11,7 @@ const phase = {
   build:'Wiederaufbau',repair:'Reparaturen'
 }
 export function localKey(state){
-  return state.impacts?.map(r=>[r.id,r.stage,r.done,r.helped,Math.ceil((r.until-state.now)/60000),r.cart && [Math.round(r.cart.x/5),Math.round(r.cart.z/5)]])
+  return state.impacts?.map(r=>[r.id,r.stage,r.done,r.helped,r.escorting,r.ambush,r.driverHp,r.failed,Math.floor((r.escorted||0)/10),r.cart && dist(state.me,r.cart)<=6,Math.ceil((r.until-state.now)/60000),r.cart && [Math.round(r.cart.x/5),Math.round(r.cart.z/5)]])
 }
 export function recoveryPanel(state){
   const p=state.me
@@ -53,8 +53,14 @@ export function recoveryPanel(state){
         '<br>'+t(info.goal)+'</p>'
     } else if (r.cart) {
       action='<p><b>'+t('Versorgungswagen')+' · +2 · '+bearing(r.cart)+'</b><br>'+
-        t('Bleibe zum Begleiten im Umkreis von 6 m. Für die Belohnung zählt ein Viertel des Weges.')+'</p>'
-    }
+        (r.ambush ? '<b>'+t('Hinterhalt! Geh vor den Wagen und verteidige den Fuhrmann.')+'</b><br>' : '')+
+        t('Fuhrmann')+' · ♥ '+(r.driverHp ?? 100)+'/100<br>'+
+        t('Bleibe zum Begleiten im Umkreis von 6 m. Für die Belohnung zählt ein Viertel des Weges.')+
+        (r.escorting ? '<br>'+t('Geleitschutz')+' · '+Math.floor((r.escorted||0)/10)*10+' %' : '')+
+        '</p><button data-escort="'+r.id+'" data-join="'+!r.escorting+'"'+
+        (!r.escorting && (state.testing || p.room || depthAt(p) || dist(p,r.cart)>6) ? ' disabled' : '')+'>'+
+        t(r.escorting?'Geleitschutz beenden':'Geleitschutz übernehmen')+'</button>'
+    } else if (r.failed) action='<p>'+t('Der Fuhrmann ist gefallen. Ihr könnt noch Material spenden.')+'</p>'
     const other=r.helped?'<p>'+t('Eine andere Figur kann noch liefern.')+' '+n+' × '+t(names[material])+' · +2</p>':''
     const price=['shortage','build'].includes(r.stage)?'<p>'+t(names[good])+' · '+t('bis zu')+' +10 %</p>':''
     return '<article class="chapter town-help"><small>'+(active?t(title):source)+' · '+t(phase[r.stage])+'</small>'+

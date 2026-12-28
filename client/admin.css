@@ -1,0 +1,175 @@
+#hud #menu #admin-menu {
+  grid-column:1/-1;
+  background:var(--panel);
+  border:1px solid #ba985f;
+  border-radius:8px;
+  min-height:34px;
+  color:#ffe09f;
+  font-weight:bold;
+}
+#world-admin {
+  width:min(1130px,96vw);
+  height:min(850px,94dvh);
+  max-width:98vw;
+  max-height:98dvh;
+  background:linear-gradient(125deg,#142830,#101a21 72%);
+  box-shadow:0 18px 70px #000a;
+  overflow:hidden;
+}
+#world-admin #load {
+  grid-template: auto minmax(0,1fr) / 212px minmax(0,1fr);
+  place-items:stretch;
+  overflow:hidden;
+  font:15px/1.45 Inter,sans-serif;
+}
+#world-admin #load #admin-page {display:none}
+#world-admin #load [hidden] {display:none!important}
+#world-admin #load button {margin:0}
+#world-admin #load button:focus-visible {outline:2px solid #fcdc96;outline-offset:-3px}
+#world-admin :is(.admin-title,.admin-heading,.admin-tools,#announce,.admin-search) {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+#world-admin .admin-title {
+  grid-column:1/-1;
+  padding:10px 20px;
+  background:linear-gradient(90deg,#25373a,#142229);
+  border-bottom:1px solid #9a805280;
+}
+#world-admin .admin-title img {width:44px}
+#world-admin #load h2 {
+  font:clamp(17px,2vw,24px) Title,serif;
+  color:#ffe3a7;
+  margin:0 auto 0 0;
+}
+#world-admin #load .admin-title button {font-size:23px;padding:2px 12px}
+#world-admin .admin-nav {
+  border-right:1px solid #bba06a38;
+  background:#0b141a88;
+  padding:18px 10px;
+  overflow:auto;
+}
+#world-admin #load .admin-nav button {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:48px;
+  border:1px solid transparent;
+  background:none;
+  text-align:left;
+  color:#d5dedc;
+  margin-bottom:4px;
+}
+#world-admin .admin-nav svg,#world-admin .admin-stats svg,#world-admin .admin-links svg {
+  color:#ebc27c;
+  width:22px;
+  flex:none;
+}
+#world-admin #load .admin-nav button:hover {background:#294147}
+#world-admin #load .admin-nav [aria-current=page] {
+  background:linear-gradient(100deg,#225248,#19383a);
+  border-color:#598877;
+  color:#fff1cd;
+  box-shadow:inset 3px 0 #f1c47b;
+}
+#world-admin .admin-main {
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
+  padding:0 clamp(12px,2vw,26px);
+}
+#world-admin .admin-heading {padding:18px 0}
+#world-admin #load #account-error {min-height:0;margin:0;color:#ffbc91}
+#world-admin #account-error:not(:empty) {padding:0 0 12px}
+#admin-content {overflow:auto;overscroll-behavior:contain;scrollbar-color:#887959 #102026;padding:1px 5px 22px 1px}
+#world-admin #load .admin-heading h2 {font-size:21px}
+#world-admin #load .admin-main h3 {font:600 14px Inter;color:#9fdac7;margin:24px 0 12px}
+#world-admin :is(.admin-stats,.admin-links,.admin-events,.admin-rules) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:0 0 18px;
+}
+#world-admin .admin-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+#world-admin #load :is(.admin-stats,.admin-links) button {
+  border-color:#69817a80;
+  padding:18px;
+  background:linear-gradient(120deg,#223d40,#172c34);
+  color:#bad1cb;
+  text-align:left;
+  font-size:14px;
+}
+#world-admin #load :is(.admin-stats,.admin-links) button:hover {border-color:#e3c18a}
+#world-admin .admin-stats svg {float:right}
+#world-admin .admin-stats strong {display:block;font:28px Title;color:#ffe1a0;margin-bottom:8px}
+#world-admin #load .admin-links button {display:flex;align-items:center;gap:14px;background:#0f1c23}
+#world-admin .admin-links span {flex:1}
+#world-admin .admin-links strong {display:block;color:#ffdfa8;margin-top:6px}
+#world-admin #load :is(.admin-tools,#announce,.admin-search,#gm) :is(input,select) {margin:0;padding:9px}
+#world-admin #load :is(#announce,#rules,.traveller) button[type=submit],
+#world-admin #load [data-do=newAgent] {background:#205447;color:#fff4d8}
+#world-admin #load .admin-search {justify-content:space-between;margin:0 0 15px}
+#world-admin #load #account-filter {width:65%}
+#world-admin #load .character {flex-wrap:wrap;gap:6px}
+#world-admin .admin-tools {flex-wrap:wrap}
+#world-admin #load #agent-choice {flex:1 1 200px}
+#world-admin .agent-basics {display:grid;grid-template-columns:4fr 5fr;gap:20px;margin-top:8px}
+#world-admin .agent-basics > div {min-width:0}
+#world-admin .agent-basics .agent-grid {margin-top:12px;grid-template-columns:1fr 1fr}
+#world-admin #load .traveller :is(input,select) {margin:0;font-size:14px}
+#world-admin #load .agent-appearance .atelier {display:grid;grid-template-columns:42% 1fr;gap:10px;margin:0}
+#world-admin #load .cuts {display:grid;gap:5px}
+#world-admin #load .cuts label {margin:0;gap:2px}
+#world-admin .agent-appearance .mannequin canvas {width:100%;height:auto}
+#world-admin #load .swatches {margin:10px 0}
+#world-admin #load .swatches input {width:1px;padding:0}
+#world-admin #load [form=agent-profile] {background:#205447;color:#fff4d8;width:auto}
+#world-admin #load .character [data-do=editHero] {padding:4px 8px;margin:3px 0}
+#world-admin .admin-heading {flex-wrap:wrap}
+#world-admin #load .traveller .cuts label {grid-template-columns: 82px minmax(0,1fr)}
+#world-admin #load .traveller .cuts select {padding-right:7px}
+#world-admin #load .traveller .cuts {grid-template-columns:minmax(0,1fr)}
+#world-admin #load .admin-heading [form=agent-profile] {padding:10px 12px;min-height:40px}
+@media (max-width:480px) {
+  #world-admin #load .traveller .cuts label {grid-template-columns:1fr}
+  #world-admin #load .admin-heading button {font-size:12px;padding:8px}
+}
+#world-admin #load .admin-rules label {margin:0}
+#world-admin #load #rules button {margin-right:10px}
+#world-admin hr {border:none;border-top:1px solid #746848;margin:24px 0}
+#world-admin #gm {height:100%}
+#world-admin #gm .gm-select select {max-width:45%}
+#world-admin #load #gm :is(input,select) {width:auto;max-width:100%}
+#world-admin #load #gm [aria-pressed=true] {background:#f4d18c;color:#142229}
+#world-admin #gm form {min-width:0}
+@media (max-width:930px) {
+  #world-admin #load {grid-template-columns:176px minmax(0,1fr)}
+  #world-admin #load .admin-nav button {padding:7px;gap:6px}
+  #world-admin .agent-basics {grid-template-columns:minmax(0,1fr)}
+  #world-admin #load .agent-appearance .atelier {grid-template-columns:minmax(95px,175px) 1fr}
+  #world-admin #load :is(.admin-links,.admin-stats) button {padding:12px}
+}
+@media (max-width:720px),(max-height:540px) {
+  #world-admin #load {grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+  #world-admin .admin-title {padding:4px 12px}
+  #world-admin .admin-title img {width:32px}
+  #world-admin .admin-heading {padding:8px 0}
+  #world-admin .admin-nav {display:none}
+  #world-admin #load #admin-page {display:block;width:calc(100% - 24px);margin:7px 12px 0;padding:9px}
+  #world-admin #load .admin-heading h2 {display:none}
+  #world-admin .admin-heading {justify-content:end}
+  #world-admin .admin-heading:has([hidden]) {padding:5px}
+  #world-admin #load .admin-nav button {width:auto;flex:none;margin:0;min-height:38px}
+  #world-admin .admin-nav svg {width:16px}
+  #world-admin #gm {height:auto}
+  #world-admin #gm section {flex:auto;overflow:visible}
+  #world-admin #load #gm .gm-select select {max-width:100%;flex-basis:100%}
+  #world-admin #load .agent-appearance .atelier {grid-template-columns:35% minmax(0,1fr)}
+  #world-admin .admin-links {grid-template-columns:1fr}
+  #world-admin .admin-stats {gap:5px}
+  #world-admin #load .admin-stats button {font-size:12px;overflow-wrap:anywhere;padding:8px}
+  #world-admin .admin-stats strong {font-size:20px}
+  #world-admin .admin-stats svg {display:none}
+}

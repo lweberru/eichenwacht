@@ -2,7 +2,7 @@ import { contract, expireContracts } from './contracts.js'
 import { houseLife, showStable } from './houseLife.js'
 import { changeTrial, trialStatus } from './floorTrials.js'
 import { trials } from '../client/floorTrials.js'
-import { supplyRegion, recoveryView } from './regionalRecovery.js'
+import { supplyRegion, recoveryView, escortCart, intercept, attackDriver } from './regionalRecovery.js'
 import { quietLeave, exposed as needsWatch, arrive, depart, recap } from './pause.js'
 import { record as battleNote, observeProtection, endFight, extra as battleExtra, readBattle } from './battleNotes.js'
 import { manageContacts, blocked } from './contacts.js'
@@ -998,7 +998,7 @@ export class Game {
       this.quests.victory(p, m)
       this.cry(m, 'death')
       if (m.elite) this.hunts.remove(m, 'victory')
-      else if (!m.eventId) m.returnAt = m.cellGuard ? Infinity : this.now + m.seconds * 1000
+      else if (!m.eventId) m.returnAt = m.cellGuard || m.ambush ? Infinity : this.now + m.seconds * 1000
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
       if (m.type === 'wyrm') bag.ruby = 1
       if (m.elite || !species[m.type].tame)
@@ -1078,6 +1078,7 @@ export class Game {
     }
     if(m.op==='houseLife') return houseLife(this,s,m)
     if(m.op==='masterFloor') return changeTrial(this,s,m)
+    if(m.op==='escortCart') return escortCart(this,s,m)
     if(m.op==='supplyRegion') return supplyRegion(this,s,m,pay)
     if(m.op==='recap') return recap(this,s)
     if(m.op==='battleBook') return readBattle(this,s,m)
@@ -1154,6 +1155,7 @@ export class Game {
       s.dz = m.dz / len
       if (!Number.isFinite(m.facing) && (s.dx || s.dz) && !p.boat) p.a = Math.atan2(s.dx, s.dz)
       s.run = m.run === true
+      s.cruise = 1
       if (s.dx || s.dz || s.goal) {
         if (s.art?.art.stationary) interruptArt(this, s, 'Bewegung.')
         if (s.innSeat) standInInn(s)
@@ -1828,6 +1830,8 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      if (typeof m.id === 'string' && m.id.startsWith('supply/'))
+        return escortCart(this,s,{id:m.id.replace(/^supply\/(guide\/)?/,''),join:true})
       if (typeof m.id === 'string' && m.id.startsWith('delivery/')) return deliveryInteraction(this, p, m.id)
       if (typeof m.id==='string' && m.id.startsWith('scene/')) return interactEncounter(this,p,m.id,hiddenAttack)
       if (this.martial && !this.arena && !p.room && !p.instance) {
@@ -2625,7 +2629,9 @@ export class Game {
           }
         }
         const grade = slope(p, vx, vz)
-        let step = dt * travelSpeed(p, inWater, sprint, now, grade, stride)
+        const pace = p.automated && !fighting && !inWater && !airborne && !p.mount && !sprint
+          ? s.cruise ?? 1 : 1
+        let step = dt * travelSpeed(p, inWater, sprint, now, grade, stride) * pace
         if (s.goal) step = Math.min(step, Math.max(0, dist(p, s.goal) - s.goal.stop))
         if (step > 0) {
           const before = { x: p.x, z: p.z }
@@ -2792,7 +2798,7 @@ export class Game {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
         this.teams.contributions.reset(m)
-        if (!m.elite && !m.eventId && now >= m.returnAt)
+        if (!m.elite && !m.eventId && !m.ambush && now >= m.returnAt)
           Object.assign(m, {
             ...m.base,
             hp: m.max,
@@ -2862,7 +2868,7 @@ export class Game {
           m.target = null
         }
       }
-      if (!m.eventId && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) {
+      if (!m.eventId && !m.ambush && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) {
         // Field damage never grants the pursuit sprint. Give a straggler
         // bounded time to finish its normal walk home when the area sleeps.
         m.retaliation = m.target = null
@@ -2901,6 +2907,7 @@ export class Game {
       }
       const valid = (q) => {
         if (safe(q) || (this.martial && m.elite && !this.hunts.canHit(q, m))) return false
+        if (m.ambush && !intercept(this,m,q)) return false
         if (m.chase?.id === q.id)
           return m.chase.until > now || dist(m, q) < 9
         const answering = retaliating(m, q, now)
@@ -2936,6 +2943,10 @@ export class Game {
       }
       focusOn(m, q, now)
       if (m.retaliation && (!q || !retaliating(m, q, now))) delete m.retaliation
+      if (!q && m.ambush) {
+        attackDriver(this,m,dt)
+        continue
+      }
       if (!q && m.eventId) {
         this.events.march(m, dt)
         continue

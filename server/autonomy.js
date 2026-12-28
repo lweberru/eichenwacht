@@ -13,6 +13,7 @@ import { expireDialogue } from './freeConversation.js'
 import { address, overhear, situation } from './agentSocial.js'
 import { lastLesson } from './agentDefeat.js'
 import { personality, validTraits, disposition } from './personality.js'
+import { followRoute } from './navigation.js'
 import { decide } from './decisions.js'
 
 const minutes = 60000
@@ -58,6 +59,7 @@ export class Autonomy {
         lastDefeat: lastLesson(a, g.now),
         id: p.id,
         name: p.name,
+        look: { ...p.look }, color: p.color, outfit: p.outfit,
         orders: p.ordersDone || 0,
         task: r?.task || 'Orientiert sich',
         guided: !!r?.guided,
@@ -106,6 +108,13 @@ export class Autonomy {
       weights,
     }
     const owner = a && g.db.players[key]
+    // Older clients omit appearance. Editing a biography must not roll a new face.
+    if (m.look !== undefined && (!m.look || typeof m.look !== 'object' || Array.isArray(m.look) ||
+        Object.entries(m.look).some(([field, value]) => !Object.hasOwn(options, field) ||
+          !Number.isInteger(value) || value < 0 || value >= options[field].length)))
+      return 'Ungültiges Aussehen.'
+    if (m.color !== undefined && (!Number.isInteger(m.color) || m.color < 0 || m.color >= 5))
+      return 'Ungültige Akzentfarbe.'
     const input = m.name === undefined && owner ? owner.name : m.name
     const name = typeof input === 'string' ? input.trim().replace(/ +/g, ' ').normalize('NFC') : ''
     if (!/^[\p{L}][\p{L}0-9 -]{2,17}$/u.test(name)) return 'Figurenname mit 3–18 Zeichen wählen.'
@@ -114,15 +123,17 @@ export class Autonomy {
     if (!a) {
       const token = randomUUID()
       const look = Object.fromEntries(
-        Object.entries(options).map(([k, arr]) => [k, randomInt(arr.length)]),
+        Object.entries(options).map(([k, arr]) => [k, m.look?.[k] ?? randomInt(arr.length)]),
       )
-      const p = g.create(token, name, randomInt(5), look)
+      const p = g.create(token, name, m.color ?? randomInt(5), look)
       delete p.onboarding
       p.automated = true
       data.traits = personality(p.id, data, m.traits)
       this.profiles[token] = { ...data, enabled: false, awake: false, until: 0 }
       return
     }
+    if (m.look) Object.assign(owner.look, m.look)
+    if (m.color !== undefined) owner.color = m.color
     if (owner.name !== name) {
       owner.name = name
       for (const offer of g.db.offers) if (offer.owner === owner.id) offer.name = name
@@ -249,7 +260,11 @@ export class Autonomy {
       if (!a.awake) continue
       if (!this.active.has(p.id)) this.phase(key, true, a.since)
       const r = this.active.get(p.id)
-      if (!r || g.now < r.next) continue
+      if (!r) continue
+      if (g.now < r.next) {
+        followRoute(g,r)
+        continue
+      }
       r.next = g.now + 300
       if (r.discussion && (r.discussion.until <= g.now || r.discussion.team !== p.team || p.death))
         delete r.discussion

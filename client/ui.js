@@ -604,6 +604,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           v +
           '</kbd></button>',
       )
+  menu.insertAdjacentHTML('beforeend','<button id="admin-menu" data-world-admin title="Welt verwalten" hidden>Admin</button>')
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   const taming = $('#taming')
   const tamingBar = taming.querySelector('progress')
@@ -849,6 +850,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if(b.dataset.houseLife) return send({op:'houseLife',house:b.dataset.house,action:b.dataset.houseLife,
       item:b.dataset.houseLife==='invite'?$('#visitor')?.value:b.dataset.item})
     if(b.dataset.master) return send({op:'masterFloor',floor:Number(b.dataset.master),enable:!state.masterTrial?.active})
+    if(b.dataset.escort) return send({op:'escortCart',id:b.dataset.escort,join:b.dataset.join==='true'})
     if(b.dataset.supply) return send({op:'supplyRegion',id:b.dataset.supply})
     if (op === 'bandTalk' && state?.me.room?.kind === 'inn') return talkToBand(Number(item))
     if (inBand() && b.dataset.band) return band.choose(b.dataset.band,state)

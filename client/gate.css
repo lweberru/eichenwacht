@@ -1498,15 +1498,6 @@ main .meet {
   touch-action: pan-y;
   overscroll-behavior: contain;
 }
-#world-admin .pane { min-height: 100%; padding-top: 0; border: 0; border-radius: 0; }
-#world-admin .pane > .topline:first-child, #world-admin #editor > .topline:first-child {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: #10191efa;
-  padding-block: 8px;
-  margin-top: 0;
-}
 
 #panel.map .map-modes, #panel.map .map-angle {
   display:flex;

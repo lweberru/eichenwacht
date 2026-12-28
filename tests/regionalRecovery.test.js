@@ -56,11 +56,20 @@ test('Orcs muster at the camp before raiding. Prices, aid and celebration are lo
   assert.ok(!g.events.data.recovery.length)
 })
 test('Escorts resume after a restart. No progress from an absent or disconnected character.',()=>{
-  const {g,p}=setup('dragons')
+  const {g,p,s:initial}=setup('dragons')
   g.events.finish('victory')
   const r=g.events.data.recovery[0]
   Object.assign(p,r.cart.path[0])
-  g.events.tick()
+  for (let i=0;i<5;i++) { g.now+=100; g.events.tick() }
+  assert.equal(r.cart.index,0)
+  assert.deepEqual(r.cart.steps,{})
+  g.handle(initial,{op:'act',key:0,id:'supply/guide/'+r.id})
+  assert.equal(initial.escort,r.id)
+  for (let i=1;i<=4;i++) {
+    g.now+=50
+    g.events.tick()
+    assert.equal(r.cart.index+r.cart.fraction,i/4)
+  }
   assert.equal(r.cart.index,1)
   const copy=new Game(structuredClone(g.db),{adventures:true})
   const state=copy.events.data.recovery[0]
@@ -71,12 +80,20 @@ test('Escorts resume after a restart. No progress from an absent or disconnected
   const view=copy.snapshot(s)
   assert.ok(view.entities.some(o=>o.part==='supplyCart'))
   assert.ok(!JSON.stringify(view.impacts).includes('path'))
-  const gold=s.p.bag.gold
-  for(let n=0;n<321 && state.cart;n++){
+  let gold=s.p.bag.gold
+  copy.handle(s,{op:'escortCart',id:state.id,join:true})
+  let defended=false
+  for(let n=0;n<330 && state.cart;n++){
+    if(state.cart.attackers){
+      defended=true
+      for(const m of state.cart.attackers) copy.hit(s.p,m,500)
+      gold=s.p.bag.gold // ordinary combat loot is separate from festival gold
+    }
     Object.assign(s.p,state.cart.path[state.cart.index])
     copy.now+=200
     copy.events.tick()
   }
+  assert.ok(defended)
   assert.equal(state.stage,'fest')
   assert.equal(s.p.bag.gold,gold+12)
   assert.ok(!state.cart)
@@ -154,4 +171,60 @@ test('Alle Ortsziele nennen Weltereignis, konkretes Ziel, Weg, Beitrag und Festb
     r.stage='fest'
     assert.ok(recoveryPanel(s).includes(events[kind].title))
   }
+})
+
+test('Abgelehntes Geleit bleibt stehen. Ein unbewachter Hinterhalt gefährdet den Fahrer auch nach Neustart',()=>{
+  const {g,s,p,r}=setup('orcs')
+  g.events.finish('victory')
+  const c=r.cart
+  c.index=Math.ceil(c.path.length*.4)
+  const order=join=>g.handle(s,{op:'escortCart',join,id:r.id})
+  Object.assign(p,c.path[c.index],{x:c.path[c.index].x+7})
+  order(true)
+  assert.ok(!s.escort)
+  Object.assign(p,c.path[c.index])
+  order(true)
+  order(false)
+  g.events.tick()
+  g.now+=200
+  g.events.tick()
+  assert.ok(!c.attackers)
+  order(true)
+  g.now+=50
+  g.events.tick()
+  assert.equal(c.attackers.length,2)
+  assert.equal(c.hp,100)
+  const copy=new Game(JSON.parse(JSON.stringify(g.db)),{adventures:true})
+  const restored=copy.events.data.recovery[0]
+  assert.equal(copy.mobs.filter(m=>m.ambush===r.id).length,2)
+  for(let i=0;i<60;i++) copy.tick(.05,copy.now+50)
+  assert.equal(restored.cart.hp,100)
+  assert.equal(restored.cart.index,c.index)
+  for(let i=0;i<600 && restored.cart;i++) copy.tick(.05,copy.now+50)
+  assert.equal(restored.failed,true)
+  assert.equal(restored.done,2)
+  assert.ok(!restored.cart)
+  assert.ok(!copy.mobs.some(m=>m.ambush))
+})
+
+test('Wer vor den Wagen tritt, zieht die Angreifer auf sich. Bei Zeitablauf bleibt kein Gegner zurück.',()=>{
+  const {g,s,p,r}=setup('dragons')
+  g.events.finish('victory')
+  const c=r.cart
+  c.index=Math.ceil(c.path.length*.4)
+  Object.assign(p,c.path[c.index])
+  g.handle(s,{op:'escortCart',join:true,id:r.id})
+  g.events.tick()
+  g.now+=50
+  g.events.tick()
+  const index=c.index
+  Object.assign(p,c.path[index+16])
+  for (let i=0;i<20;i++) g.tick(.05,g.now+50)
+  assert.ok(c.attackers.some(m=>m.target===p.id))
+  assert.equal(c.hp,100)
+  assert.equal(c.index,index)
+  g.now=r.until
+  g.events.tick()
+  assert.ok(!g.mobs.some(m=>m.ambush))
+  assert.ok(!s.escort)
 })

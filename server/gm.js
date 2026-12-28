@@ -315,11 +315,13 @@ function singleCommand(g, account, s, m, save) {
   return {
     gm: {
       message,
+      fromChat: !panel,
       help: op === 'hilfe',
       self: s?.p.id,
       rows,
       hero: {
         ...data,
+        automated: !!p.automated,
         zone: zone(p),
         betaLevel: g.martial ? (p.betaLevel || 0) : undefined,
         testing: testing(),

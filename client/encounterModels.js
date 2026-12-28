@@ -45,6 +45,11 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   }
   if (figure) root.add(figure)
   if (!figure || o.part === 'captive') root.add(encounterProp(o.part === 'ledger' ? 'chest' : o.part, o.index))
+  const wheels = o.part === 'supplyCart' && encounterProp('supplyWheels')
+  if (wheels) {
+    wheels.position.y = 0.5
+    root.add(wheels)
+  }
   const lantern = o.part === 'lantern'
   if (lantern || o.part === 'flame' || o.part === 'camp') {
     fire = new T.Mesh(flame, firelight)
@@ -56,16 +61,20 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   const spark = new T.Mesh(marker, jade)
   spark.scale.set(0.066, 0.13, 0.066)
   root.add(spark)
-  let phase = 0, placed = false
+  let phase = 0, placed = false, weight = 0
   root.update = (v, t, dt, altitude) => {
-    const walk =
-      placed && !v.down && Math.hypot(v.x - root.position.x, v.z - root.position.z) > 0.002
+    const distance = placed && !v.down ? Math.hypot(v.x-root.position.x,v.z-root.position.z) : 0
+    const walk = distance > 0.0001 && distance < 3
     placed = true
-    if (walk) phase += dt * 12
+    if (walk) {
+      if (wheels) wheels.rotation.z -= distance / 0.5
+      phase += v.part === 'guide' ? distance * 2 * Math.PI / 1.65 : dt * 12
+    }
+    weight += ((walk ? 1 : 0) - weight) * (1-Math.exp(-dt*22))
     root.position.set(v.x, altitude, v.z)
     root.rotation.y = (v.a || 0) - (v.part==='supplyCart'?Math.PI/2:0)
     if (figure) {
-      figure.animate(t, walk ? Math.sin(phase) : 0, 0, 0, 0, walk ? 1 : 0, phase, 0, 0, 0, 0, 0)
+      figure.animate(t, Math.sin(phase)*weight, 0, 0, 0, weight, phase, 0, 0, 0, 0, 0)
       if (v.part === 'guide') {
         figure.rotation.z = v.down ? 1.32 : 0
         figure.position.y = v.down ? 0.25 : 0

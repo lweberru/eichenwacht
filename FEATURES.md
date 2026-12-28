@@ -1,6 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.108 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.109 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · lokal
+
+- [x] Dieselbe Weltverwaltung über die Figurenwahl und **Admin** im Spielmenü. Die Übersicht zeigt Konten, Figuren, aktive KI, Wetter und Ereignisse. Kontensuche mit Sprung zur Figur, Figurendaten und KI-Profil im selben Fenster. Private Befehle bleiben im Chat.
+- [x] 3D-Vorschau, freie Wahl oder Zufall je Merkmal und Akzentfarbe bei neuen und bestehenden KI-Figuren. Die Vorschau bestimmt die gespeicherten Werte. Vorschau und Verwaltung mit Touch in einem lokalen Browser geprüft. Ein echter iPad-Test steht aus.
+- [x] Versorgungswagen fahren erst nach ausdrücklicher Zusage. Bei einem Hinterhalt halten sie an. Zwei Gegner greifen den Fuhrmann an, wenn sie niemand abfängt. Bei Niederlage bleibt die Materialhilfe offen. Anteile am Weg bleiben beim Wiederanmelden erhalten, das Geleit muss neu übernommen werden.
+- [x] Kleine Bewegungsschritte und drehende Räder. KI-Figuren gehen auf geplanten Wegen zwischen Entscheidungen weiter. Ehrgeiz, Geduld, Ort, Ziel, Team und Ausdauer beeinflussen das Tempo ohne Kampfbonus.
+- [x] 1.713 Tests bestanden. In 60 simulierten Überfällen konnten Verteidiger abfangen und unbewachte Angreifer den Fuhrmann erreichen. Menüaktionen im lokalen Testspiel und 3D-Modelle separat geprüft.
+- [ ] In der Spielwelt auf dem iPad nachprüfen, insbesondere bei vielen Figuren und Richtungswechseln.
 
 ## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · live
 

@@ -9,7 +9,6 @@ export function editor(root, points, transmit, selected, area) {
   const q = (s) => root.querySelector(s)
   const container = q('#editor')
   container.innerHTML = `
- <div class="topline"><h2>Spawnpunkte</h2><button type="button" data-do="admin">Zurück</button></div>
  <div class="editgrid">
  <div><select id="spawn-area" aria-label="Karte"><option>Oberfläche</option>${depths.map((d) => '<option>' + d.name + '</option>').join('')}</select>
  <canvas id="spawnmap" width="650" height="650"></canvas>

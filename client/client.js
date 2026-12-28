@@ -401,12 +401,12 @@ const group = cooperation(send, selectMate, (choice, id) => {
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
 })
 const jail = prison(send)
-const gm = gmPanel(transmit, release, (text, tone) => {
+const gm = gmPanel(transmit, (text, tone) => {
   log(text, tone)
   notice(text, tone)
 })
 initLanguages(transmit)
-const lobby = gate(transmit, leave, audio)
+const lobby = gate(transmit, leave, audio, gm, icon)
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-world-admin]') || !ready || !gm.allowed) return
   release()
@@ -449,6 +449,13 @@ function connect() {
         return
       }
       if (m.gm.remaining && gm.allowed) ui.restoreCommands(m.gm)
+      if (m.gm.fromChat && gm.allowed) {
+        release()
+        ui.open('')
+        ui.closeChat()
+        lobby.openWorld('figures',true)
+      }
+      if (m.gm.teleported) lobby.closeWorld()
       return gm.receive(m.gm)
     }
     if (m.guildBook || m.guildChanged || m.guildChat || m.guildSuggestions) return ui.guildUpdate(m)
@@ -505,7 +512,7 @@ function connect() {
         player.instance = m.me.instance
       }
       if (!!m.testing !== !!state?.testing || !!m.me.freeCombat !== !!state?.me.freeCombat) {
-        const admin = $('#admin-chat')
+        const admin = $('#admin-menu')
         admin.textContent = m.testing ? (m.me.freeCombat ? 'Test ∞' : 'Test aktiv') : 'Admin'
         admin.title = m.testing
           ? 'Test · Karte ohne Nebel · ' +
@@ -1509,7 +1516,9 @@ function overlays(arr, now) {
       if(o.part==='shade'||o.part==='stable') continue
       const person = ['guide','captive','sender','recipient','lookout'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
-      const label = o.phase ? wordsFor(o.phase) : (o.id.startsWith('delivery/') || o.id.startsWith('supply/')) ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
+      const label = o.id.startsWith('supply/guide/') ? t('Fuhrmann')+' · ♥ '+o.hp+'/100' +
+        (o.usable?' · '+t('Geleitschutz übernehmen'):'') :
+        o.phase ? wordsFor(o.phase) : (o.id.startsWith('delivery/') || o.id.startsWith('supply/')) ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
         wordsFor(o.usable?o.part:({captive:'prisoner',cart:'broken',hurt:'patient'})[o.part])
       const owner=o.owner===state.me.name?'':o.owner+' · '
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)
@@ -1724,7 +1733,10 @@ function updateAction(arr) {
     }
     if (o.type === 'encounter') {
       caption=o.part==='stone'?symbols[o.index]:'✦'
-      msg=(o.help || wordsFor(o.down?'help':o.part)) + (o.part==='stone' ? ' · '+symbols[o.index] : '')
+      if (o.id.startsWith('supply/')) {
+        caption=t('Geleitschutz')
+        msg=t('Geleitschutz übernehmen')
+      } else msg=(o.help || wordsFor(o.down?'help':o.part)) + (o.part==='stone' ? ' · '+symbols[o.index] : '')
     }
     if (o.type === 'npc') {
       msg = isTurnIn(o) ? '✓ '+t('Abgeben bei')+' '+o.name : 'Mit ' + o.name + ' sprechen'
