@@ -134,7 +134,7 @@ export function interiorShell(room, tools) {
         box(walnut, x, height / 2, 0.12, 0.21, height, 0.26)
         for (const s of sides) if (x * s < span - 0.3)
           beam(walnut, x, height - 1.27, 0.11, x + 1.1 * s, height - 0.17, 0.11, 0.18)
-        if (i && i < bays && !(rear && council)) lamp(x, 2.37, 0.41)
+        if (i && i < bays && !(rear && (council || (exhibits && Math.abs(x) < 3.75)))) lamp(x, 2.37, 0.41)
       }
     }
     for (let i = 0; i < bays; i++) {
@@ -153,7 +153,25 @@ export function interiorShell(room, tools) {
     }
   }
   const fire = layout(room).find(o => o.type === 'stove')
-  const back = batch('north', () => wall(w, false, true), 0, -d)
+  const gallery=Object.entries(room.gallery||{})
+  const exhibits=gallery.length && !room.venue && !room.royal
+  const back = batch(exhibits?'north-display':'north', () => wall(w, false, true), 0, -d)
+  if(exhibits){
+    const panels=batch('gallery-'+gallery.length,()=>{
+      for(let i=0;i<gallery.length;i++){
+        const x=(i-(gallery.length-1)/2)*1.76
+        box(walnut,x,2.38,0.29,1.66,1.92,0.14)
+        box(0x22343a,x,2.38,0.37,1.5,1.74,0.034)
+        for(const s of sides) {
+          box(honey,x,2.38+s*0.92,0.389,1.7,0.058,0.09)
+          box(brass,x+s*0.785,2.38,0.389,0.034,1.84,0.062)
+        }
+      }
+    })
+    back.add(panels)
+    import('./gallery3d.js').then(({fillGallery})=>fillGallery(root,back,gallery))
+      .catch(error=>console.warn('Galerie',error))
+  }
   const front = batch('door', () => wall(w, true), 0, d, PI)
   const left = batch('sides', () => wall(d, false), -w, 0, PI / 2)
   const right = batch('sides', () => wall(d, false), w, 0, -PI / 2)

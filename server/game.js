@@ -1,3 +1,4 @@
+import { houseLife, showStable } from './houseLife.js'
 import { changeTrial, trialStatus } from './floorTrials.js'
 import { trials } from '../client/floorTrials.js'
 import { supplyRegion, recoveryView } from './regionalRecovery.js'
@@ -1067,6 +1068,7 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if(m.op==='houseLife') return houseLife(this,s,m)
     if(m.op==='masterFloor') return changeTrial(this,s,m)
     if(m.op==='supplyRegion') return supplyRegion(this,s,m,pay)
     if(m.op==='recap') return recap(this,s)
@@ -1706,6 +1708,7 @@ export class Game {
     if (m.op === 'decor' || m.op === 'stash' || m.op === 'style' || m.op === 'breed') {
       if (!reach(p, home) && !(home && p.room?.id === home.id)) return err('Geh zu deinem Heim.')
       if (m.op === 'decor') {
+        if(home.garden) return err('Ernte zuerst deinen Hausgarten.')
         perform(this, p, 'move')
         home.decor = ((home.decor || 0) + 1) % 3
         return
@@ -1740,6 +1743,11 @@ export class Game {
           transferDetails(m.out ? storage : p, m.out ? p : storage, k, n)
           delete storage.bag
           home.stockDetails = storage
+        }
+        if (m.out && home.gallery && !home.bag[k]){
+          for(const [slot,id] of Object.entries(home.gallery))
+            if(id===k) delete home.gallery[slot]
+          this.housing.refresh(home)
         }
         if (gear[k] && a === p) updateLoadout(p)
         perform(this, p, m.out ? 'loot' : 'handover')
@@ -3047,6 +3055,7 @@ export class Game {
         if(z.shade!==undefined && near(z)) entities.push({x:z.x,z:z.z,a:z.a||0,
           id:'echo/'+z.until+'/'+z.x+'/'+z.z,part:'shade',index:z.shade,weapon:z.echoWeapon,type:'encounter'})
     }
+    if(this.adventures) showStable(this,p,entities,near)
     if (guided && p.onboarding?.delivery) showDelivery(this, p, entities, near)
     if (this.martial && !this.arena && !p.room && !p.instance) {
       if (this.runecraft) for (const station of runeStations) if (near(station)) {

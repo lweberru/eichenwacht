@@ -76,6 +76,7 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
+import { displaySlot } from './gallery.js'
 import { trials, masterHint } from './floorTrials.js'
 import { recoveryPanel, localKey } from './recoveryPanel.js'
 import { returnPanel } from './returnPanel.js'
@@ -837,6 +838,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(b.dataset.houseLife) return send({op:'houseLife',house:b.dataset.house,action:b.dataset.houseLife,
+      item:b.dataset.houseLife==='invite'?$('#visitor')?.value:b.dataset.item})
     if(b.dataset.master) return send({op:'masterFloor',floor:Number(b.dataset.master),enable:!state.masterTrial?.active})
     if(b.dataset.supply) return send({op:'supplyRegion',id:b.dataset.supply})
     if (op === 'bandTalk' && state?.me.room?.kind === 'inn') return talkToBand(Number(item))
@@ -1533,6 +1536,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                         Math.ceil(recoveryLeft(p) / 60000), Math.floor(p.activeMs / 60000), p.warmups],
                       page === 'craft' && [craftTab, craftFilter, p.artSupplies, state.supplyJob, state.supplyHistory, !!state.combat],
                       home,
+                      page==='home' && [Math.floor(state.now/60000),p.stabled,p.pets],
                       p.room,
                       p.crown,
                       p.seals,
@@ -1922,7 +1926,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 home.id +
                 '"' +
                 (!home.bag[k] ? ' disabled' : '') +
-                '>Nehmen</button>',
+                '>Nehmen</button>'+
+                (state.adventures && home.bag[k]>0 && displaySlot(k)?
+                  '<button data-house-life="display" data-house="'+home.id+'" data-item="'+k+'">'+
+                  (home.gallery?.[displaySlot(k)]===k?'Abnehmen':'Ausstellen')+'</button>':''),
+
             )
         if (!p.room)
           html +=

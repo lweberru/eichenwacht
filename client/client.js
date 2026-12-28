@@ -1505,7 +1505,7 @@ function overlays(arr, now) {
     } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'encounter') {
-      if(o.part==='shade') continue
+      if(o.part==='shade'||o.part==='stable') continue
       const person = ['guide','captive','sender','recipient','lookout'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
       const label = o.phase ? wordsFor(o.phase) : (o.id.startsWith('delivery/') || o.id.startsWith('supply/')) ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :

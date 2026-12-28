@@ -104,6 +104,7 @@ export function deleteOwned(game, account, input, save) {
     for (const home of db.homes) {
       exclude(home, 'sleepers', gone)
       exclude(home, 'guests', gone)
+      exclude(home, 'visits', v=>gone(v.id))
     }
     for (const boat of db.boats) {
       exclude(boat, 'crew', gone)

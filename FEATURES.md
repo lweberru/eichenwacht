@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.101 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.102 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · lokal
+
+- [x] [A10](docs/ABENTEUER.md) mit vier Ausstellungsplätzen, Anzeige des eingestallten Begleiters, Hausgarten und bis zu drei Besuchern auf Zeit. Der Hausladen bleibt separat verfügbar.
 
 ## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · live
 
@@ -1470,6 +1474,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.102** vom 28. Dezember 2026 ergänzt Hausgalerie, Besuch auf Zeit, Garten und Stall.
 - **1.3.101** vom 28. Dezember 2026 gibt allen neun Verliesebenen eigene Gefahren und eine freiwillige Meisterprobe.
 - **1.3.100** vom 28. Dezember 2026 verbindet Weltereignisse mit regionaler Hilfe, Versorgungswagen und Stadtfesten.
 - **1.3.99** vom 28. Dezember 2026 ergänzt die Abmeldefrist und den freiwilligen Rückblick.

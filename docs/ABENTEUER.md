@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10, A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 seit 1.3.100 live. A09 seit 1.3.101 live. A10 in 1.3.102 lokal. A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -115,8 +115,10 @@ Alle Platten laden nach sieben Sekunden wieder auf. Die Karte erklärt Gegenmitt
 
 ### A10 · Das Haus erzählt eine Geschichte
 
-- [ ] Freigeschaltete Trophäen, Waffen, Rüstungen und Bücher ausstellen. Eigentumsprüfung beim Wechsel und Abbau. Modelle teilen und nur in der Nähe laden.
-- [ ] Garten, Stall, Einladungen, Besuche von Bekannten und eigener Laden. Zugriffsrechte, Besuchergrenzen und Rückgabe prüfen.
+- [x] Freigeschaltete Trophäen, Waffen, Rüstungen und Bücher ausstellen. Eigentumsprüfung beim Wechsel und Abbau. Modelle teilen und nur in der Nähe laden.
+- [x] Garten, Stall, Einladungen, Besuche von Bekannten und eigener Laden. Zugriffsrechte, Besuchergrenzen und Rückgabe prüfen.
+
+Je ein Rahmen für Waffe, Rüstung, Buch und Trophäe. Drei befristete Besuche aus den persönlichen Kontakten, je 30 Minuten ohne Übernachtung und ohne Truhenzugriff. Der vorhandene Hausladen bleibt unabhängig davon. Die erste eingestallte Tierart erscheint auf Wunsch an einem Haus. Nach 20 Minuten liefert ein Gartenzyklus eine Rose und ein Heilkraut.
 
 ### A11 · Aufträge für Handwerker und regionale Wirtschaft
 

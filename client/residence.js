@@ -1,3 +1,4 @@
+import { keepsakes } from './keepsakes.js'
 import { language as uiLanguage } from './i18n.js'
 import { blueprints, furniture, condition, extension, repairCost, maxHomes, houseCondition } from './estate.js'
 import {
@@ -22,7 +23,7 @@ const bar = (pct) => {
   return '<div class="condition-bar' + cls + '"><i style="width:' + pct + '%"></i></div>'
 }
 
-const entry = (p, h, button) => {
+const entry = (p, h, button, now) => {
   const own = p.id === h.owner,
     inside = p.room?.id === h.id
   const here = near(p, h)
@@ -31,7 +32,7 @@ const entry = (p, h, button) => {
   let html =
     '<article class="chapter"><small>' +
     (h.stone ? 'Gildenhaus · ' + h.stone.name + ' · ' : '') +
-    (own ? 'Eigener Schlüssel' : h.stone ? 'Gildenschlüssel' : 'Gastschlüssel · ' + h.holder) +
+    (own ? 'Eigener Schlüssel' : h.visiting ? 'Hausbesuch · '+h.holder+' · '+Math.ceil((h.visiting-now)/60000)+' min' : h.stone ? 'Gildenschlüssel' : 'Gastschlüssel · ' + h.holder) +
     '</small><h3>' +
     blueprints[h.size].name +
     ' · ' +
@@ -53,7 +54,7 @@ const entry = (p, h, button) => {
     html +=
       button('Verlassen', 'exit') +
       ' ' +
-      button('Schlafen & Figur wechseln', 'sleep', '', !h.items.stove || h.free <= 0) +
+      (h.visiting ? '' : button('Schlafen & Figur wechseln', 'sleep', '', !h.items.stove || h.free <= 0)) +
       ' ' +
       (h.items.stove ? button('2 Fischbrote · 1 Forelle, 1 Holz', 'cook') : '')
   else if (here)
@@ -96,13 +97,28 @@ export function residence(state, activeHome, button, row) {
     )
   const ownHomes = state.homes.filter((h) => h.owner === p.id)
   const guests = state.homes.filter((h) => h.key && h.owner !== p.id)
-  let html = guests.map((h) => entry(p, h, button)).join('')
+  let html = guests.map((h) => entry(p, h, button, state.now)).join('')
   if (p.room && !ownHomes.some((h) => h.id === p.room.id)) return html
 
   for (const h of ownHomes) {
     if (p.room && p.room.id !== h.id) continue
-    html += entry(p, h, button)
+    html += entry(p, h, button, state.now)
     if (!near(p, h)) continue
+    if(state.adventures) {
+      const action=(act,label,item='',disabled=false)=>
+        '<button data-house-life="'+act+'" data-house="'+h.id+'" data-item="'+item+'"'+(disabled?' disabled':'')+'>'+label+'</button>'
+      html+='<h3>Hausgalerie</h3><p>Lagere Waffen, Rüstung und Bücher unten in der Truhe und wähle „Ausstellen“. Pro Art ist ein Platz frei.</p>'
+      for(const id of h.trophies||[])
+        html+=action('display',(h.gallery?.trophy===id?'✓ ':'')+keepsakes[id][1],id)
+      if(!p.room){
+        const left=Math.max(0,Math.ceil((h.garden-state.now)/60000))
+        html+='<h3>Garten und Stall</h3>'+action('garden',!h.garden?'Hausgarten anlegen':left?'Ernte · '+left+' min':'Garten ernten','',!!left)
+        if(p.stabled && p.pets?.length) html+=action('stable',h.stable?'Stall ausblenden':'Begleiter am Haus zeigen')
+      }
+      html+='<h3>Hausbesuch</h3><small>Bis zu drei Kontakte für je 30 Minuten einladen. Kein Schlafplatz und kein Zugriff auf die Truhe.</small><div class="options"><input id="visitor" placeholder="Figurenname" maxlength="18">'+action('invite','Einladen')+'</div>'
+      for(const v of h.visits||[]) if(v.name)
+        html+=row('',v.name+' · '+Math.max(0,Math.ceil((v.until-state.now)/60000))+' min',action('cancel','Zurückziehen',v.id))
+    }
     if (p.room) {
       html +=
         '<h3>Einrichtung</h3><p>Zum Übernachten braucht jede Figur ein freies Bett. Ein Ofen genügt für alle Gäste.</p>'

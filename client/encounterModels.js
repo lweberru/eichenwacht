@@ -9,7 +9,8 @@ const wildlife = { hurt: 'fox', fox: 'fox' }
 
 // The quest keeps its own ID, scope and interactions. Only the appearance is
 // shared with wild animals and residents, including late arrivals of GLB files.
-export function encounterRevision({ part, id }) {
+export function encounterRevision({ part, id, animal }) {
+  if(part==='stable') return animal
   if (id === 'delivery/rescue') return residentRevision('brann')
   const beast = wildlife[part]
   if (beast) return beastReady(beast) ? beast : ''
@@ -29,7 +30,10 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   const person = o.id === 'delivery/rescue' ? 'brann' : people[o.part]
   const beast = wildlife[o.part]
   let figure, fire
-  if(o.part==='shade'){
+  if(o.part==='stable'){
+    figure=animal(o.animal)
+    root.disposeAvatar=()=>figure.disposeAvatar?.()
+  } else if(o.part==='shade'){
     figure=hero('hero',o.index,o.weapon||'blade')
     figure.traverse(c=>{if(c.isMesh){c.material=shadow;c.castShadow=false}})
   } else if (person) {

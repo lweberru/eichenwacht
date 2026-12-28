@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · lokal
+
+A10 über H am Haus oder im Raum. Hausbesitzer legen ein Stück in die Truhe und wählen Ausstellen. Abzeichen prüfen den eigenen Fortschritt. Der Raum lädt die Modelle bei Bedarf. Garten und Stall werden außen bedient. Gastbesuche enden nach 30 Minuten, Kontaktende oder Widerruf. Schlüssel behalten ihre Rechte. Tests in tests/houseLife.test.js.
+
 ## Verliesregeln und Meisterprobe · 1.3.101 · 28. Dezember 2026 · live
 
 - [x] [A09](docs/ABENTEUER.md) mit neun Ebenenregeln, Hinweisen auf der Karte, Gefahren auf Rampen, Rettungsring, Schatten und neuen Phasen für zwei Kronenwächter. Jede Mechanik erlaubt eine Reaktion ohne Gruppe.

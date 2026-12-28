@@ -13,7 +13,7 @@ export function canSleep({ me: p, now, homes, duel, combat }) {
   if (p.room?.royal || p.room?.venue) return true
   if (p.room) {
     const home = homes?.find(h => h.id === p.room.id)
-    return !!(home?.key && home.wear !== 4 && home.items?.stove && home.free > 0)
+    return !!(home?.key && !home.visiting && home.wear !== 4 && home.items?.stove && home.free > 0)
   }
   return !!town(p) || (atFire(p, now) && !combat && !restProblem(p, now))
 }

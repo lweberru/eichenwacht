@@ -1,3 +1,5 @@
+import { visiting, pruneVisits } from './houseLife.js'
+import { trophies } from '../client/gallery.js'
 import { earned } from './practice.js'
 import { perform } from './performance.js'
 import { throne } from '../client/crown.js'
@@ -27,6 +29,7 @@ const roomData = (h) => ({
   items: { ...h.items },
   positions: h.positions,
   starTable: h.starTable,
+  ...(h.gallery && {gallery:{...h.gallery}}),
   name: h.stone ? 'Gildenhaus · ' + h.stone.name : blueprints[h.size].name,
   stone: h.stone,
 })
@@ -60,10 +63,10 @@ export class Housing {
     for (const p of Object.values(game.db.players)) if (p.room) this.restore(p)
   }
   access(p, h) {
-    return !!access(p, h)
+    return !!access(p, h) || visiting(p,h,this.g.now)
   }
   checkAccess(p, h) {
-    if (access(p, h)) return
+    if (this.access(p, h)) return
     if (p.room?.id === h.id) this.leave(p, h, true)
     else h.sleepers = h.sleepers.filter((id) => id !== p.id)
   }
@@ -82,6 +85,7 @@ export class Housing {
   }
   tick() {
     for (const h of this.g.db.homes) {
+      pruneVisits(this,h)
       if ([...this.g.online.values()].some((s) => !s.away && s.p.room?.id === h.id))
         h.visited = this.g.now
       this.age(h)
@@ -90,7 +94,7 @@ export class Housing {
   restore(p) {
     if (p.room.royal || p.room.venue) return
     const h = this.find(p.room.id)
-    if (!access(p, h) || h.wear >= 4) return this.leave(p, h, true)
+    if (!this.access(p, h) || h.wear >= 4) return this.leave(p, h, true)
     p.room = roomData(h)
     const { w, d } = blueprints[h.size]
     if (Math.abs(p.x - h.center) > w || Math.abs(p.z) > d) Object.assign(p, { x: h.center, z: 1 })
@@ -123,6 +127,10 @@ export class Housing {
   }
   sleep(p) {
     const h = this.find(p.room.id)
+    if (visiting(p,h,this.g.now) && !access(p,h)){
+      this.g.note(p,'Ein Hausbesuch erlaubt keine Übernachtung.','bad')
+      return false
+    }
     if (!access(p, h) || h.wear === 4) return false
     if (!h.items.stove || capacity(h) <= h.sleepers.length) {
       this.g.note(p, 'Ein Ofen und ein freies Bett sind nötig.', 'bad')
@@ -146,7 +154,8 @@ export class Housing {
       size,
       wear,
       condition: houseCondition(h),
-      key: !!access(p, h),
+      key: this.access(p, h),
+      visiting: !access(p,h) && visiting(p,h,this.g.now) ? h.visits.find(v=>v.id===p.id).until : undefined,
     }
     if (!info.key) return info
     Object.assign(info, {
@@ -157,6 +166,15 @@ export class Housing {
     })
     if (owner === p.id) {
       info.bag = h.bag
+      if(this.g.adventures){
+        info.gallery=h.gallery
+        info.garden=h.garden
+        info.stable=h.stable
+        if(near(p,h)){
+          info.trophies=trophies(p)
+          info.visits=h.visits?.filter(v=>v.until>this.g.now).map(v=>({id:v.id,name:this.g.teams.characters.get(v.id)?.name,until:v.until}))
+        }
+      }
       info.guests = h.guests.map((id) => ({
         id,
         name: this.g.teams.characters.get(id)?.name,
@@ -186,7 +204,7 @@ export class Housing {
     if (m.op === 'exit' && inside) return this.leave(p, inside)
     if (m.op === 'enter' && !inside) {
       const h = this.find(m.item)
-      if (!near(p, h) || !access(p, h)) return fail('Gültiger Hausschlüssel und Nähe zur Tür nötig.')
+      if (!near(p, h) || !this.access(p, h)) return fail('Gültiger Hausschlüssel und Nähe zur Tür nötig.')
       if (combatTime(p, g.now)) return fail('Erst nach dem Kampf eintreten.')
       if (h.wear >= 4) return fail('Lass das Haus vor dem Betreten reparieren.')
       if (p.boat) g.boats.leave(p, false, null)
