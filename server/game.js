@@ -1,3 +1,5 @@
+import { found, advanceDeed, trackPerformance } from './deeds.js'
+import { distinctions, earnedTitle } from '../client/distinctions.js'
 import { paths } from '../client/paths.js'
 import { recoverFame } from './regionalOrders.js'
 import { shopPrice } from '../client/reputation.js'
@@ -815,6 +817,7 @@ export class Game {
   }
   support(p, q, n, healing = false) {
     if (n > 0 && p !== q && (this.arena ? allied(p,q) : friends(p,q))) assistWord(this,p,q,healing)
+    if (healing && n > 0 && p !== q && friends(p,q)) advanceDeed(this,p,'healing',n)
     if (healing && n > 0) this.teams.contributions.heal(q, p, n)
     if (q === p || n <= 0 || !combatTime(q, this.now)) return
     this.engage(p)
@@ -1065,6 +1068,11 @@ export class Game {
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'trade') return this.trading.handle(s, m)
     if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
+    if (this.adventures && !this.arena && !s.match && m.op === 'deeds') {
+      if (m.title === '') delete p.distinction
+      else if (earnedTitle(p.deeds,m.title)) p.distinction = m.title
+      return s.send({ deeds:p.deeds || {}, owner:p.id, revision:p.deedRevision || 0 })
+    }
     if (m.op === 'trainingPath') {
       if (m.id === '') delete p.trainingPath
       else if (typeof m.id === 'string' && Object.hasOwn(paths, m.id)) p.trainingPath = m.id
@@ -1883,6 +1891,7 @@ export class Game {
           if (destFloor) {
             if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor, p)
             else if (!wasUnderground) this.instances.enter(p, destFloor)
+            found(this,p,'floors',destFloor.x)
             this.completeOnboarding(p, 'dungeon')
           } else {
             this.instances.leave(p)
@@ -1916,7 +1925,11 @@ export class Game {
           const gold = (o.vault ? depthAt(p).grade * 50 : 14) + Math.floor(rank(p, 'locks') * 0.6)
           const underground = depthAt(p)
           const items = { gold, rune: 1 }
-          if (o.vault) items.core = 1
+          if (o.vault) {
+            items.core = 1
+            found(this,p,'vaults',underground.x)
+            if (p.instance === 'solo:' + p.id) advanceDeed(this,p,'solo')
+          }
           if (o.vault && this.runecraft) {
             const stone = runeDrop('vault', null, 1, null, this.runeRoll)
             if (stone) items[stone] = 1
@@ -1989,6 +2002,7 @@ export class Game {
       const level = rank(p, item)
       if (key === 6) {
         if (!fish(this, s)) return
+        advanceDeed(this,p,'fish')
       } else {
         const energy = strokeCost[item]
         if (p.sp < energy) return err('Du brauchst ' + energy + ' Ausdauer je Hieb.')
@@ -2460,6 +2474,8 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      if (this.adventures && !p.automated && this.tickCount % 20 === 0 && (p.room?.kind === 'inn' || s.performance))
+        trackPerformance(this,s)
       if (s.supplyJob) advanceSupplies(this, s, pay)
       const traveling = !!s.art?.end
       if (s.art) advanceArt(this, s, pay)
@@ -2612,6 +2628,7 @@ export class Game {
         p.visitedTowns ??= ['Lichtfurt']
         if (!p.visitedTowns.includes(currentTown.name)) {
           p.visitedTowns.push(currentTown.name)
+          found(this,p,'towns',currentTown.name)
           this.note(p, 'Stadt entdeckt: ' + currentTown.name + ' (ab sofort per Reiserune erreichbar).', 'gold')
         }
       }
@@ -3028,7 +3045,7 @@ export class Game {
         activity: visibleAction(session, this.now),
         sneaking: q.hidden > this.now ? q.hidden : undefined,
         name: q.name,
-        honor: q.honor,
+        honor: earnedTitle(q.deeds,q.distinction) ? distinctions[q.distinction][0] : q.honor,
         color: q.color || 0,
         look: q.look,
         outfit: q.outfit,
@@ -3148,8 +3165,8 @@ export class Game {
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: bench || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       sharedEncounters: encounterView(this,p,entities,near),

@@ -1,3 +1,4 @@
+import { deedsPanel } from './deeds.js'
 import { shopPrice } from './reputation.js'
 import { reputationPanel } from './regionalJournal.js'
 import { localWeather } from './climate.js'
@@ -173,6 +174,7 @@ const titles = {
   material: 'Verwendung',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
+  deeds: 'Meine Abenteuer',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
   runeForge: 'Runenwerkstatt',
@@ -451,6 +453,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.innerHTML = html
   }
   let page = '',
+    personalDeeds,
     tab = 'shop',
     state,
     dialog,
@@ -750,6 +753,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       folio=null
       send({op:'voyage',action:'read'})
     }
+    if (page === 'deeds') {
+      personalDeeds = undefined
+      send({ op:'deeds' })
+    }
     if (page === 'ranking') send({ op: 'ranking' })
     if (page === 'guilds') {
       guildPane = ''
@@ -766,7 +773,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : page === 'trade' || page === 'bossShop' || page === 'runeForge'
           ? 'market'
           : page === 'cups' ? 'market'
-          : ['chronicle','voyage'].includes(page)
+          : ['chronicle','voyage','deeds'].includes(page)
           ? 'quests'
           : page === 'wardrobe'
             ? 'bag'
@@ -836,6 +843,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
     }
+    if (page === 'deeds' && b.dataset.distinction !== undefined)
+      return send({ op:'deeds', title:b.dataset.distinction })
     if (page === 'skills' && b.dataset.path !== undefined) return send({ op: 'trainingPath', id: b.dataset.path })
     if (['course','resume'].includes(b.dataset.guide) && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
@@ -1390,6 +1399,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sig = JSON.stringify(
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
+      page==='deeds'?[personalDeeds?.revision,p.distinction,p.localFame,p.visitedTowns,p.seals,p.knownWords,p.innTales]:
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
@@ -1538,6 +1548,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     else if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'cups') html=cupPage(state,pick)
+    if (page === 'deeds') html=deedsPanel(p,personalDeeds?.deeds,!!state.artActions)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
@@ -1555,6 +1566,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (!state.guided && !dialog)
         html =
           (trail ? '' : startJournal(p, null)) +
+          (state.adventures && !state.duel ? '<button data-go="deeds">Meine Abenteuer</button>' : '') +
           reputationPanel(state,undefined,undefined,reading.line) +
           crownLink(p, stories ? undefined : reading.line) +
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
@@ -2397,8 +2409,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     const draft = inBand() && main.querySelector('.band-chat input')
     const typing = draft && draft===document.activeElement
-    const journalScroll = page === "quests" ? main.scrollTop : 0
-    const openFame = page === 'quests' && new Set([...main.querySelectorAll('details[data-fame][open]')].map(e=>e.dataset.fame))
+    const bookOpen = page === 'quests' || page === 'deeds'
+    const journalScroll = bookOpen ? main.scrollTop : 0
+    const openFame = bookOpen && new Set([...main.querySelectorAll('details[data-fame][open]')].map(e=>e.dataset.fame))
     main.innerHTML = html
     if(openFame?.size) for(const entry of main.querySelectorAll('details[data-fame]')) entry.open = openFame.has(entry.dataset.fame)
     if (journalScroll) main.scrollTop = journalScroll
@@ -2562,6 +2575,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       else route.points = [{ x: b.x, z: b.z, m: 0 }]
     }
     const previousVenue = state?.me.room?.venue
+    if (page === 'deeds' && state?.me.deedRevision !== data.me.deedRevision)
+      send({ op:'deeds' })
     if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
     const c=data.cup
     if(c?.id!==state?.cup?.id||c?.phase!==state?.cup?.phase){
@@ -2885,6 +2900,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     whisperUpdate(m) {
       const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
       log(prefix + ' · ' + m.whisper, 'whisper',m)
+    },
+    deeds(m) {
+      if (page !== 'deeds' || m.owner !== state?.me.id) return
+      personalDeeds = m
+      render()
     },
     leaders(rows) {
       board = rows

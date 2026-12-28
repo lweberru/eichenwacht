@@ -1,3 +1,4 @@
+import { found } from './deeds.js'
 import { clearShot } from '../client/cover.js'
 import { wordClue } from '../client/runeLore.js'
 import { hinder } from './runeCombat.js'
@@ -39,6 +40,7 @@ export function awaken(game, p, o) {
   if (group.every((q) => activated(q, d.x, o.index)))
     return game.note(p, 'Dieses Siegel leuchtet bereits.')
   for (const q of group) {
+    found(game,q,'floors',d.x)
     q.seals ??= {}
     q.seals[d.x] = (q.seals[d.x] || 0) | (1 << o.index)
     const remaining = d.seals.filter((_, i) => !activated(q, d.x, i)).length

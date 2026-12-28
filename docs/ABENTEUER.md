@@ -20,7 +20,8 @@ Seit 1.3.95 live. Sieben Schritte für neue menschliche Figuren. Die Sonderaktio
 - [x] Verschlossene Kiste mit Dietrich oder alternativer Lösung öffnen. Händler befreien und im Stillen Hirsch die Rückkehr feiern. Einmalig besondere Ausrüstung verdienen. Gesamtdauer als Ziel 10–15 Minuten.
 - [x] Die 18 bisherigen Übungen erhalten. Vertiefungen zu Handwerk, Magie, Tieren, Runen, Verlies, Team, Reisen und Wohnen selbst wählen. Schlafen bewusst beim Beenden anbieten. Nach Abschluss oder Abbruch reguläre Quests freigeben.
 - [x] Alte Reihenfolge und Guthaben laufender Einführungen respektieren. Persönliche Ziele unabhängig von anderen Spielern halten. Die Kiste öffnet sich auch ohne Dietrich mit dem kostenlosen Wagenschlüssel. Der Ablauf benötigt keinen KI-Dienst.
-- [ ] Vollständige Spielrunden mit allen Startwaffen und ohne mitgebrachte Hilfsmittel prüfen. Dauer mit Einsteigern auf dem iPad messen.
+- [x] In der isolierten Testwelt mit allen acht Waffenarten per regulärem Standardangriff am Waldwolf, ohne weitere Gegenstände im Rucksack und mit Schlüssel bis zum Umhang geprüft. Für die Wege wurde die Figur an die Stationen gesetzt.
+- [ ] Dauer und Wegführung mit Einsteigern auf dem iPad prüfen.
 
 ### A02 · Persönliche Entwicklungsziele
 
@@ -31,9 +32,13 @@ Seit 1.3.95 live. Alle neun Wege automatisiert geprüft. Elementarmagier in eine
 
 ### A03 · Meine Abenteuer
 
-- [ ] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
-- [ ] Weitere Sammlungen für Lieder, Pflanzen, Fische, Rezepte und Geschichten sowie Erfolge für Heilung, unentdeckte Diebesaufträge und Alleingänge. Nur belegte Leistungen zählen. Keine vergangenen Ereignisse erfinden.
-- [ ] Titel, Umhänge, Geschirr, Laterne, Laute, Wappen und Trophäen einmalig freischalten. Keine Pflicht für Kampfstärke. Wiederholung und Konto-/Figurenlöschung testen.
+1.3.96 vorbereitet. J → Meine Abenteuer öffnet die Sammlung außerhalb der geführten Einführung. Sie gehört der Figur. Nur beim Öffnen, Ändern des Titels und bei neuen Einträgen mit geöffnetem Buch wird das persönliche Verzeichnis abgerufen. Pro Fundart oder Objekt zählt der erste Nachweis. Übernommene Ortsbesuche, Siegel, Geschichten und bekannte Runenwörter bleiben ohne erfundenes Datum. Ortsruf zeigt den aktuellen Stand. Die Daten verschwinden mit der Figur.
+
+- [x] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
+- [x] Zwölf Sammlungen und vier Ehrentitel. Für Bosse und Champions zählt die volle Beutechance einschließlich Verteidigung und Heilung. Für Tiere zählt erfolgreiches Zähmen, für Ausrüstung der tatsächliche Fund ab legendär. Zehn Sekunden einer Darbietung im Wirtshaus zählen auch bei Stummschaltung oder Gastlied. Gepflückte Pflanzen, tatsächlich hergestellte Rezepte und abgeschlossene Wirtshausgeschichten ergänzen die Sammlung.
+- [x] Titel für zehn Champions, 1.000 wirksam geheilte Lebenspunkte bei Verbündeten, 50 erfolgreiche Angelvorgänge und einen in der eigenen Soloinstanz geöffneten Kronenschatz. Es gibt aktuell eine gemeinsame Fischressource. Titel überdecken nur die Anzeige eines Geschichtstitels. Abwählen stellt ihn wieder her. Kein Wertebonus. Wiederholung, Testprofil, Neuanmeldung und Löschung geprüft.
+- [ ] Unentdeckte Diebesaufträge brauchen einen belegten Auftragsabschluss mit Erkennung. Gewöhnlichen Diebstahl und das Öffnen fremder Kisten dafür nicht als Auftrag zählen.
+- [ ] Umhänge, Geschirr, Laterne, Laute, Wappen und Trophäen einmalig freischalten. Reine Optik. Wiederholung und Konto-/Figurenlöschung auch mit ausgestellten Stücken testen.
 
 ### A04 · Ausrüstung verstehen und wechseln
 

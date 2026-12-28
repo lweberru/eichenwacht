@@ -1708,3 +1708,26 @@ main .tabs {
 .path-levels { display: flex; flex-wrap: wrap; gap: 4px 16px }
 .path-levels b { color: #9af4dc }
 .training-path button[aria-pressed=true] { background: #226558 }
+
+.deed-book details {
+  border-top: 1px solid #d6b66a44;
+  padding: .3rem 0;
+}
+.deed-book summary {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: #ffe4a3;
+}
+.deed-book summary::before { content: '▸' }
+.deed-book details[open] summary::before { content: '▾' }
+.deed-book summary b { margin-left: auto; font-variant-numeric: tabular-nums }
+.deed-book details div { line-height: 1.65; font-size: .92em }
+.deed-book .earned { color: #9de7be }
+.deed-book .missing { color: #c1c6cd }
+.deed-titles { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: .85rem; margin-bottom: 1rem }
+.deed-titles > div { font-size: .95em; color: #dbd3bc; overflow-wrap: anywhere }
+.deed-titles b { color: #fbdb98 }
+.deed-titles button[aria-pressed=true] { background: #254f45; color: #fff3ce }

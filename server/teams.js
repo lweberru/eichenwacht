@@ -1,3 +1,4 @@
+import { found, advanceDeed } from './deeds.js'
 import { recordAdventure } from './agentChronicle.js'
 import { sameRegion } from './region.js'
 import { rememberWin } from './agentGoals.js'
@@ -451,6 +452,8 @@ export class Teams {
     share(bag, recipients, g.shareRoll)
     if (source === 'champion' && g.martial) championSupplies(g, recipients)
     for (const { p, weight, items, training } of recipients) {
+      if (weight === 1 && source === 'champion') advanceDeed(g,p,'champions')
+      if (weight === 1 && source === 'boss') found(g,p,'bosses',monster.type)
       if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)
       let dust = 0
       if (source && g.runecraft && !g.arena) {

@@ -1,3 +1,4 @@
+import { found } from './deeds.js'
 import { earned } from './practice.js'
 import { skillValue, rank, train, weapons } from '../client/progression.js'
 import { craftingQuantity } from '../client/equipment.js'
@@ -102,6 +103,7 @@ export function craftBatch(g, p, id, alternative, pay) {
   if (!r || rank(p, r.skill) < (r.level || 0) || !pay(p, ingredientCost(r, supplies.has(id) ? alternative : undefined))) return 0
   const qty = craftingQuantity(p, r)
   p.bag[id] = (p.bag[id] || 0) + qty
+  found(g,p,'recipes',id)
   earned(p,id,qty)
   g.quests.collect(p, id, qty)
   train(p, r.skill)

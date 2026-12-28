@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.95 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.96 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Meine Abenteuer · 1.3.96 · 28. Dezember 2026 · vorbereitet
+
+- [x] [A03](docs/ABENTEUER.md) im Auftragsbuch mit zwölf persönlichen Sammlungen und vier frei an- und ablegbaren Ehrentiteln. Die bisherigen Titel der Hauptgeschichte bleiben erhalten. Neue Nachweise mit Datum, ältere nur aus vorhandenen Spielständen. Der Server bestätigt Funde und Fortschritt. Die Sammlung wird getrennt von den laufenden Positionsmeldungen geladen.
+- [x] Alle 1.621 Tests bestanden. Automatische Prüfungen für frühere Spielstände, Beuteanteile, Titelwahl, Sammeln, Herstellung, Gastlieder, erneute Anmeldung, Privatsphäre und Löschung. Touchprobe in einer isolierten Spielwelt.
+- [ ] Weitere kosmetische Belohnungen und Erfolge für unentdeckte Diebesaufträge. Praxistest auf dem iPad.
 
 ## Die verschwundene Lieferung und Entwicklungswege · 1.3.95 · 28. Dezember 2026 · live
 
@@ -1439,6 +1445,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.96** vom 28. Dezember 2026 bringt zwölf Sammlungen und vier Ehrentitel ins Auftragsbuch.
 - **1.3.95** vom 28. Dezember 2026 bringt die verschwundene Lieferung, freiwillige Übungen und neun persönliche Entwicklungswege.
 - **1.3.94** vom 28. Dezember 2026 bringt animierte Füchse und Bewohner für Nebenquests, detaillierte Auftragsobjekte und die passende Waffenwahl beim persönlichen KI-Training.
 - **1.3.78** vom 27. Dezember 2026 passt die Quellbäche an Gefälle und Steine im Bachbett an.

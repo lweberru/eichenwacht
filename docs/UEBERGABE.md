@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Meine Abenteuer · 1.3.96 · 28. Dezember 2026 · vorbereitet
+
+[A03](ABENTEUER.md) erster Teil. server/deeds.js führt p.deeds mit Zeitpunkten und gedeckelten Zählern. Die persönliche Ansicht client/deeds.js fragt die Nachweise separat ab und nimmt für ältere Figuren nur belegte Entdeckungen hinzu. client/distinctions.js definiert die vier Titel und ihre Grenzen. Das Auftragsbuch verlinkt auf die Sammlung, bisherige Geschichtstitel bleiben gespeichert. Prüfungen in tests/deeds.test.js. Weiter mit den übrigen Freischaltungen in A03, danach A04 auf Basis des vorhandenen Vergleichs in client/character.js.
+
 ## Persönlicher Einstieg · 1.3.95 · 28. Dezember 2026 · live
 
 [ABENTEUER.md](ABENTEUER.md) führt A01–A11 in der vereinbarten Reihenfolge. Neue menschliche Figuren im Abenteuerbetrieb starten mit der Lieferung. Das Kennzeichen onboarding.delivery trennt den Ablauf von den alten 18 Schritten. Die individuellen Szenen liegen in client/delivery.js und server/delivery.js. Der Sieg zählt auch beim ersten Treffer. Beim vollständigen Abschluss erhält die Figur einmal cloak1. Die freiwilligen Übungen blockieren keine Aufträge. Unter K speichert trainingPath die Wahl ohne Werteänderung. Tests in tests/onboarding_memory.test.js. Nächster Schritt ist A03 im Auftragsbuch. Die Dauer und den Einstieg mit verschiedenen Waffen auf echten Geräten noch prüfen.

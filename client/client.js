@@ -526,6 +526,8 @@ function connect() {
       group.update(m, focus)
       jail(m)
       diagnostics?.hitches.packetWork(performance.now() - received)
+    } else if (m.deeds) {
+      ui.deeds(m)
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
@@ -1387,7 +1389,7 @@ function overlays(arr, now) {
             ? ' · ✚ ' + Math.ceil((o.lifeflowUntil - state.now) / 1000) + ' s'
             : '') +
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
-          (o.honor ? ' · ' + o.honor : '') +
+          (o.honor ? ' · ' + t(o.honor) : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : '') +
           (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
         state.duel

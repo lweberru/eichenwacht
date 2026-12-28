@@ -1,3 +1,4 @@
+import { found } from './deeds.js'
 import { available } from './practice.js'
 import { perform } from './performance.js'
 import { randomUUID } from 'node:crypto'
@@ -146,6 +147,7 @@ export function tendAnimal(g, s) {
   p.tamingAt = now + 2500
   const roll = (g.tameRoll?.() ?? Math.random()) * 100
   if (roll < chance) {
+    found(g,p,'tamed',m.type)
     m.trust = { owner: p.id, token: randomUUID(), until: now + 20000 }
     m.peace = m.trust.until
     s.bond = m

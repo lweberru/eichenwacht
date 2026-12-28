@@ -1,4 +1,6 @@
+import { distinctions } from './distinctions.js'
 export const adventureWords = [
+  ...Object.values(distinctions),
   ['Die verschwundene Lieferung','The missing shipment','La cargaison disparue','El cargamento perdido'],
   ['Wölfe vor dem Nordtor! Bitte finde die Wache und hilf unserem Händler.','Wolves outside the north gate! Find the guard and help our merchant.','Des loups devant la porte nord ! Trouve la sentinelle et aide notre marchand.','¡Lobos ante la puerta norte! Busca al guardia y ayuda a nuestro mercader.'],
   ['Verwundete Wache','Wounded guard','Sentinelle blessée','Guardia herido'],
@@ -42,4 +44,26 @@ adventureWords.push(
   ['Tiermeister','Beastmaster','Maître des bêtes','Maestro de bestias'],
   ['Meisterschmied','Master smith','Maître forgeron','Maestro herrero'],
   ['Abenteurer','Adventurer','Aventurier','Aventurero'],
+)
+adventureWords.push(
+  ['Meine Abenteuer','My adventures','Mes aventures','Mis aventuras'],
+  ['Ein Haken ohne Datum bedeutet, dass dein Spielstand den Erfolg bereits belegt. Neue Funde zählen ab jetzt.','An undated check mark comes from your saved progress. New finds count from now on.','Une coche sans date vient de ta sauvegarde. Les nouvelles découvertes comptent dès maintenant.','Una marca sin fecha procede de tu partida guardada. Los nuevos hallazgos cuentan desde ahora.'],
+  ['Ehrentitel','Titles','Titres','Títulos'],
+  ['Tippe auf einen verdienten Titel, um ihn zu tragen oder abzulegen.','Tap an earned title to wear or remove it.','Touche un titre obtenu pour le porter ou le retirer.','Toca un título conseguido para mostrarlo u ocultarlo.'],
+  ['Champions mit voller Beutechance','Champions with full loot chance','Champions avec pleine chance de butin','Campeones con probabilidad de botín completa'],
+  ['Andere geheilt · Lebenspunkte','Others healed · HP','Soins aux autres · PV','Curación a otros · PV'],
+  ['Erfolgreich eingeholt','Fish reeled in','Poissons remontés','Capturas de pesca'],
+  ['Kronenschatz im Soloverlies','Crown treasure in a solo dungeon','Trésor royal en donjon solo','Tesoro real en mazmorra individual'],
+  ['Besuchte Orte','Towns visited','Villes visitées','Localidades visitadas'],
+  ['Orte mit mindestens 300 Ruf','Towns with at least 300 reputation','Villes avec au moins 300 de réputation','Localidades con 300 de reputación o más'],
+  ['Entdeckte Verliesebenen','Dungeon floors discovered','Étages de donjon découverts','Plantas de mazmorra descubiertas'],
+  ['Geöffnete Kronenschätze','Crown treasures opened','Trésors royaux ouverts','Tesoros reales abiertos'],
+  ['Selbst gezähmte Tierarten','Species you tamed','Espèces apprivoisées','Especies que has domado'],
+  ['Weltbosse mit voller Beutechance','World bosses with full loot chance','Boss mondiaux avec pleine chance de butin','Jefes mundiales con probabilidad de botín completa'],
+  ['Legendäre und mythische Funde','Legendary and mythic finds','Trouvailles légendaires et mythiques','Hallazgos legendarios y míticos'],
+  ['Entdeckte Runenwörter','Rune words discovered','Mots runiques découverts','Palabras rúnicas descubiertas'],
+  ['Gepflückte Pflanzen','Plants gathered','Plantes cueillies','Plantas recolectadas'],
+  ['Ausprobierte Rezepte','Recipes made','Recettes réalisées','Recetas preparadas'],
+  ['Abgeschlossene Wirtshausgeschichten','Tavern tales completed','Histoires de taverne terminées','Historias de taberna completadas'],
+  ['Bei der Band dabei · je 10 Sekunden','At the show · 10 seconds per song','Au concert · 10 secondes par chanson','En la actuación · 10 segundos por canción'],
 )

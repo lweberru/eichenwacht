@@ -1,3 +1,4 @@
+import { found } from './deeds.js'
 import { settlements } from '../client/provinces.js'
 import { addFame } from './regionalOrders.js'
 import { languageOrDefault } from '../client/languages.js'
@@ -55,6 +56,7 @@ export function innAction(g, s, m, venue) {
     p.innTales[index] = step + 1
     s.innChat = { id: clue.id, index, step }
     if (done) {
+      found(g,p,'stories',index)
       addFame(p, settlements[venue.station].name, 50)
       p.bag.gold = (p.bag.gold || 0) + clue.story.gold
       g.note(p, clue.story.title + ' abgeschlossen · +' + clue.story.gold + ' Gold', 'gold')
