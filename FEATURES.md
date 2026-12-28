@@ -2,7 +2,7 @@
 
 **Version 1.3.103 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · lokal
+## Marktgesuche und Spielverlauf · 1.3.103 · 28. Dezember 2026 · live
 
 - [x] [A11](docs/ABENTEUER.md) am Marktstand unter **Gesuche**. Material und Lohn liegen beim Markt. Handwerker liefern die gewählte Güte. Vorräte wirken sich auf sechs Rohstoffpreise aus.
 - [x] Admin-Statistik für Einführung, Aktivität und Fertigkeiten. Rückkehr nur für neue Figuren innerhalb derselben Serverlaufzeit. Langzeitbalance und echte Geräte bleiben offen.
