@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · lokal
+## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · live
 
 - [x] [A08](docs/ABENTEUER.md) mit 45 Sekunden Vorwarnung bei der Orkbande, Lager und Folgen für die Versorgung der sieben Marktorte. Aufträge und Karte zeigen die Aufgabe. Ein Sieg, eine Lieferung und die Eskorte eines Versorgungswagens zählen je zwei Punkte.
 - [x] Vier Punkte führen nach dem Ereignis zu einem Stadtfest mit Geschenk für Helfer und fünf Minuten Rabatt auf die betroffene Ware. Ein Warenpreis ändert sich um höchstens zehn Prozent. Ohne Hilfe klingen die Folgen nach sechs Minuten ab. Der Startpfad bleibt ausgenommen.
@@ -562,6 +562,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.100** aus [0ded8b1](https://github.com/lweberru/eichenwacht/commit/0ded8b161edfc150293fd2e4191999bd00624b90) mit Build 4072b7a0dde3 live. Alle 1.641 Tests bestanden. Lokale Touchprobe vom Materialbeitrag bis zum Stadtfest, Prüfung des tatsächlichen Bäckereipreises und einer Eskorte mit Neustart. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.99
 
 Am **28. Dezember 2026** ging **1.3.99** aus [f4a3c41](https://github.com/lweberru/eichenwacht/commit/f4a3c414e543a0c029a9799041b6efa2f3d5c7d5) mit Build 7c8b9e0d0ef3 live. Alle 1.637 Tests bestanden. Lokale Touchprobe für Rückblick und Schlafen am Feuer. Zwischen den Sicherungen änderten sich nur drei KI-Rucksäcke. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
