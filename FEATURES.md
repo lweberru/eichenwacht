@@ -1,5 +1,10 @@
 # Eichenwacht · Funktionsstand
 
+## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
+
+- [x] KI-Figuren wählen bei ihrer persönlichen Trainingsjagd die passende Waffenart auch aus dem Rucksack. Der gemeinsame Platz für Bogen und Armbrust blockiert den Lernfortschritt damit nicht mehr. Die Kampfregeln für die Spielenden bleiben unverändert.
+- [x] [K06](docs/KI-SPIELER.md) mit Gegenprobe für Waffenwahl, Treffer, Übung, Ausrüstung, Kampfsperre und Teamrolle. Alle 1.611 Tests bestanden.
+
 ## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · live
 
 - [x] Nach dem Startpfad vergeben die 16 Bewohner persönliche Abenteuer. Das Buch führt direkt zur richtigen Person. „Etwas anderes?“ wechselt den Vorschlag. Die KI kann das Gespräch und die Alternative gestalten.

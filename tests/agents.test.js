@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { depths, depthAt } from '../client/depths.js'
 import { Game } from '../server/game.js'
 import { biases, storyLimit, agentPanel, agentInput, traits } from '../client/agents.js'
-import { catalog } from '../client/progression.js'
+import { catalog, skillValue } from '../client/progression.js'
 import { approach } from '../server/navigation.js'
 import { river, markets, price, recipes, dist } from '../client/world.js'
 import { lakeEdge, swimming, bank } from '../client/land.js'
@@ -301,6 +301,56 @@ test('Ausrüstung respektiert Fertigkeiten, wechselt nach Entfernung und schont 
   assert.equal(p.weapon, 'magic')
   p.mp = 0
   assert.equal(chooseWeapon(g, s, profile, 'magic', 5), false)
+})
+test('Bogentraining holt den Bogen aus dem Rucksack und übt durch einen echten Treffer', () => {
+  const { g, r, p, step } = setup([], { martial: true })
+  Object.assign(p, { x: 70, z: -100, weapon: 'crossbow' })
+  Object.assign(p.skills, { archery: 0, crossbow: 42 })
+  Object.assign(p.bag, { bow: 1, bow2: 1, crossbow1: 1, arrow: 20 })
+  p.equipment.ranged = 'crossbow1'
+  r.profile.goal = { skill: 'archery', start: 0, best: 0, target: 4, stalls: 0 }
+  Object.assign(r, { intent: 'archery', attempt: 'archery', rethink: g.now + 60000,
+    equipAt: g.now + 6000, supplyAt: Infinity })
+  const wolf = { id: 'target', type: 'wolf', x: p.x, z: p.z + 9, hp: 40, max: 40,
+    base: { x: p.x, z: p.z + 9 }, a: 0, rootUntil: g.now + 3000 }
+  g.mobs = [wolf]
+  step()
+  assert.equal(p.weapon, 'archery', r.task)
+  assert.equal(p.equipment.ranged, 'bow')
+  r.next = g.now + 3000
+  for (let i = 0; i < 40 && wolf.hp === 40; i++) g.tick(0.05, g.now + 50)
+  assert.ok(wolf.hp < 40, r.task)
+  assert.ok(p.practice.archery > 0)
+  assert.equal(skillValue(p, 'crossbow'), 42)
+  assert.equal(p.practice.crossbow || 0, 0)
+  assert.equal(p.bag.crossbow1, 1)
+})
+test('Persönliches Waffentraining respektiert Kampfsperre, Team und Ausrüstungswechsel', () => {
+  const { g, p, s, r } = setup()
+  Object.assign(p, { x: 79, z: -17, weapon: 'crossbow', lastAttack: g.now })
+  Object.assign(p.bag, { bow: 1, crossbow1: 1 })
+  p.skills.crossbow = 42
+  p.equipment.ranged = 'crossbow1'
+  const train = () => chooseWeapon(g, s, r.profile, 'archery', 10, true)
+  assert.equal(train(), false)
+  assert.equal(p.weapon, 'crossbow')
+  g.now += 13000
+  assert.ok(train())
+  outfit(g, s, r.profile, 'archery')
+  assert.equal(p.equipment.ranged, 'bow')
+  outfit(g, s, r.profile)
+  assert.equal(p.equipment.ranged, 'crossbow1')
+  p.skills.archery = 45
+  p.bag.bow2 = 1
+  assert.ok(train())
+  assert.equal(p.equipment.ranged, 'bow2')
+  assert.ok(chooseWeapon(g, s, r.profile, 'crossbow', 10, true))
+  assert.equal(p.equipment.ranged, 'crossbow1')
+  p.team = 'party'
+  s.teamRole = { team: p.team, key: 'heal' }
+  p.weapon = 'magic'
+  assert.ok(train())
+  assert.equal(p.weapon, 'magic')
 })
 test('Fehlende Materialien werden am Markt bezahlt und zu Ausrüstung verarbeitet', () => {
   const { g, r, p, step } = setup()

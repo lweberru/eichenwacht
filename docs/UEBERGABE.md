@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
+
+server/decisions.js unterscheidet die persönliche Trainingsjagd von Aufträgen und Gefahren. server/agentGear.js verwendet den regulären Waffenwechsel, der bei Bedarf eine passende Waffe aus der Tasche bereitmacht. Bei der Ausrüstungsprüfung nach sechs Sekunden hat die laufende Übung Vorrang. Keine Umbuchung, Migration oder Änderung am KI-Verzeichnis. Die Fortschrittsanzeige in Zehnteln entspricht client/progression.js.
+
+tests/agents.test.js prüft die Wahl bei besserer Armbrust und noch unbenutzbarem höherem Bogen, den ersten Treffer, Kampfsperre, Gegenrichtung und Teamrolle. Kontrollierte Vergleichsprobe mit kopierter KI-Ausrüstung, garantierten Treffern und wiederhergestellter Ausdauer. Vorher 120 Treffer mit Armbrust und Bogenschießen 0/4. Danach 90 Treffer mit Bogen und Ziel erreicht. Bei der Schwertprobe stieg der Wert mit der Korrektur von 0,8 auf 4. Die Trefferproben erlauben keine Aussage zur tatsächlichen Spieldauer.
+
+Alle 1.611 Tests bestanden. Lokal für das nächste Update vorbereitet. Auf GitHub und in der Spielwelt gilt weiterhin 1.3.93. Vor dem Einspielen den Freigabestand prüfen und die reguläre Sicherung durchführen.
+
 ## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · live
 
 Der Spielserver aktiviert adventures in server/main.js. Einzelangebote und Aufträge mit Ortsruf laufen gemeinsam über server/quests.js und server/regionalOrders.js. Frühere Einzelaufträge bleiben abgebbar. Aktuelle Zuständigkeit über giver oder ownerOf ermitteln, da q.npc für Ortsaufträge weiterhin local/Ort enthält. client/adventures.js stellt das Angebot zusammen. Die KI darf nur eine der erlaubten Kennungen vorschlagen. Bei einem abweichenden Wunsch landet der Vorschlag hinter „Etwas anderes?“.

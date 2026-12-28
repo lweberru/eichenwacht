@@ -204,7 +204,7 @@ export function decide(controller, r, a) {
     (!avoidBoss || dist(o,boss) > 26) &&
     !(r.blocked.get(o.id) > now) && (r.escorted || (!species[o.type] && safe(o)) || !danger(a, o, now))
   if (!(r.equipAt > now)) {
-    outfit(g, s, a)
+    outfit(g, s, a, !p.team && r.intent === a.goal?.skill ? r.intent : undefined)
     r.equipAt = now + 6000
   }
   const reachable = (m) => !swimming(m, g.elements.ice) || dist(p, m) <= weapons[p.weapon].range
@@ -276,7 +276,7 @@ export function decide(controller, r, a) {
     if (s.bond) send('letGo', { item: token })
     return finish()
   }
-  function fight(m) {
+  function fight(m, practice = false) {
     const d = dist(p, m)
     // Face the chosen threat before taking aim. Navigation still turns away to flee.
     if (d > 0 && !p.boat) p.a = Math.atan2(m.x - p.x, m.z - p.z)
@@ -292,7 +292,7 @@ export function decide(controller, r, a) {
     }
     // Keep the roles that qualified the party, even on a long approach.
     if (!(m.elite === 'boss' && !order && !skipBoss) &&
-        !chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
+        !chooseWeapon(g, s, a, r.intent, d, practice)) return halt(g, r)
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
     // When a known foe ducks behind cover, close the distance by the
@@ -676,7 +676,7 @@ export function decide(controller, r, a) {
       r.restUntil = now + 8000
       return finish()
     }
-    fight(monster)
+    fight(monster, !h && intent === a.goal?.skill)
   }
   if (intent === 'prepare') {
     const project = (r.project ??= nextProject(p, a))

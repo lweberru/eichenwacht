@@ -77,6 +77,12 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - **Probe** Im Teamchat „Warte hier 2 Minuten“, „Treffpunkt hier“, „Folge mir“, „Heile mich bitte“ und „Abbrechen“ testen. Auch „Wait here 2 minutes“, „Meet here“, „Follow me“, „Heal me“ und „Cancel“ funktionieren. Der Name vor der Bitte begrenzt sie auf eine Figur. Ein Treffpunkt bleibt für drei Minuten am Ort des Rufes. Ein Warteauftrag ohne Zeitangabe dauert eine Minute, sonst fünf Sekunden bis zehn Minuten. „Bereit?“ fragt die Restzeit oder den Zustand ab.
 - **Sicherheit** Zusagen für Treffpunkte und Wartezeiten gelten auf der Oberfläche im eigenen Team. Kampf, Flucht und Bergung gehen vor. Austritt, Instanzwechsel, Abmeldung und Ablauf verwerfen die Zusage. Eine Heilung wird nur nach tatsächlichem Lebensgewinn bestätigt. Eine schwer verletzte KI kann im Team um Heilung bitten. Bei überlappendem Publikum höchstens ein Hilferuf in 60 Sekunden. Keine Modellaufrufe für diese Absprachen.
 
+### K06 · Waffentraining ab 1.3.94
+
+Eine Figur kann sich im Alltag für die stärkere Armbrust entscheiden, obwohl sie langfristig Bogenschießen lernen will. Bogen und Armbrust teilen sich einen Ausrüstungsplatz und trainieren getrennte Fertigkeiten. Wenn sich eine Figur allein der Jagd für ihr persönliches Waffenziel widmet, holt sie eine benutzbare Waffe des passenden Typs aus dem Rucksack. Die automatische Ausrüstungswahl darf innerhalb dieses Typs bessere Stücke wählen. Vor der nächsten freiwilligen Jagd wartet die Figur eine laufende Wechselsperre ab. Bei Bedrohungen, Gruppenaufgaben und Bossen greift weiter die taktische Entscheidung. Übung entsteht nach den normalen Spielregeln. Das öffentliche Profil zeigt volle Zehntel an.
+
+**Probe** Einer allein jagenden Figur einen gewöhnlichen Bogen und eine benutzbare stärkere Armbrust geben. Mit Armbrust starten, Bogenschießen als Vorhaben und aktuelle Übung wählen. Waffe, Zielwert und beide Fertigkeiten nach mehreren Treffern vergleichen. Anschließend die Gegenrichtung, die Wechselsperre und eine zugesagte Teamrolle prüfen.
+
 ### K06 · 1.3.43
 
 - **Probe** Verwaltung aktualisieren und das Vorhaben mit dem tatsächlichen Fortschritt vergleichen. Aus den Neigungen der Vorlage entstehen Trainingsziele, der Wunsch nach einem ersten Reittier oder Begleiter und Auftragsziele. Der Zielwert berücksichtigt den Ehrgeiz. Die Anzeige nennt auch das zuletzt erreichte Ziel. Die Wahl der Vorlage kann ein Vorhaben ablösen.

@@ -13,23 +13,34 @@ function score(p, a, v) {
   const set = v.set ? setCount(p,v.set) : 0
   return v.tier * 4 + v.value + set * 0.6 + (v.stone ? 1 : 0)
 }
-export function outfit(g, s, a) {
+export function outfit(g, s, a, practice) {
   const { p } = s,
     best = {}
   for (const id of Object.keys(p.bag)) {
     const v = gear[id]
     if (!v || !p.bag[id] || !usable(p, v)) continue
+    // During a solo lesson, compare upgrades within the requested weapon type.
+    if (v.damage && p.weapon === practice && weapons[practice]?.group === v.place && v.slot !== practice) continue
     if (!best[v.place] || score(p, a, v) > score(p, a, best[v.place])) best[v.place] = v
   }
   for (const v of Object.values(best))
     if (worn(p, v.place)?.id !== v.id && !(v.damage && combatTime(p, g.now)))
       g.handle(s, { op: 'equip', item: v.id })
 }
-export function chooseWeapon(g, s, a, intent, distance) {
+export function chooseWeapon(g, s, a, intent, distance, practice = false) {
   const { p } = s
   const role = teamRole(g,p)
   if ((role === 'tank' && weapons[p.weapon].group === 'melee') ||
       (role === 'heal' && p.weapon === 'magic')) return true
+  // An unengaged hunter may draw a usable weapon from the bag even if a
+  // stronger one occupies the same slot. Never refresh combat with the wrong
+  // weapon while waiting for the normal swap lock to expire.
+  if (practice && weapons[intent] && !p.team) {
+    if (p.weapon !== intent && combatTime(p, g.now)) return false
+    if ((intent === 'magic' ? p.mp : p.sp) < attackCost(p, intent)) return false
+    if (p.weapon !== intent) g.handle(s, { op: 'weapon', item: intent })
+    return p.weapon === intent
+  }
   let choice = p.weapon,
     high = -Infinity
   for (const [mode, w] of Object.entries(weapons)) {
