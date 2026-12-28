@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · lokal
+## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · live
 
 client/gate.js öffnet aus der Figurenwahl und im Spiel dasselbe Dialogfenster. client/admin.js und admin.css liefern Übersicht und Navigation. gm.js wird für Figurenwerte darin eingebunden, auch bei /admin und /hilfe. Im Chat bleiben die privaten Befehle. In client/agents.js wird genau ein Profil gerendert. client/wardrobe.js hält Würfelergebnisse bis zum nächsten Wurf. server/autonomy.js prüft die Werte vor der Änderung. Fehlen sie im Paket, behalten bestehende Figuren ihr Aussehen.
 
@@ -617,6 +617,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.109** aus [a9b1e93](https://github.com/lweberru/eichenwacht/commit/a9b1e935091d1d3ab657a80ab777e0cc2b90fcb7) mit Build e3d4626f72f0 live. Alle 1.713 Tests bestanden. Die lokale Testwelt bestätigte die gemeinsame Verwaltung aus Figurenwahl und Spiel, inklusive KI-Profil und Ereignissteuerung. 60 simulierte Überfälle mit und ohne Schutz und die Bewegungen von KI, Wagen und Fuhrmann separat geprüft. Beim Neustart blieben alle Konten und Figuren erhalten. Nur bei einer KI-Figur änderte sich der Spielfortschritt. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.108
 
 Am **28. Dezember 2026** ging **1.3.108** aus [eb156e2](https://github.com/lweberru/eichenwacht/commit/eb156e2e8c0a8153d57b36e8482ab34e793eddfa) mit Build 0fbd88c49607 live. Alle 1.707 Tests bestanden. 27 aktive Leisten einschließlich Vorlagen stimmten nach dem Neustart mit der vorherigen Auswahl überein. Alle Konten und Häuser blieben erhalten. Browserproben für die vier Sprachen beim Kampfvorrat, für Waffenwechsel und Angreiferfarbe, Chat und den Tonschalter mit Neuladen bestanden. Sitzpose mit 24 Körpervorlagen geprüft. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 

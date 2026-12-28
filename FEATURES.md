@@ -2,7 +2,7 @@
 
 **Version 1.3.109 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · lokal
+## Weltverwaltung, KI-Figuren und Geleitschutz · 1.3.109 · 28. Dezember 2026 · live
 
 - [x] Dieselbe Weltverwaltung über die Figurenwahl und **Admin** im Spielmenü. Die Übersicht zeigt Konten, Figuren, aktive KI, Wetter und Ereignisse. Kontensuche mit Sprung zur Figur, Figurendaten und KI-Profil im selben Fenster. Private Befehle bleiben im Chat.
 - [x] 3D-Vorschau, freie Wahl oder Zufall je Merkmal und Akzentfarbe bei neuen und bestehenden KI-Figuren. Die Vorschau bestimmt die gespeicherten Werte. Vorschau und Verwaltung mit Touch in einem lokalen Browser geprüft. Ein echter iPad-Test steht aus.
