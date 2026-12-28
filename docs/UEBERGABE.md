@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · lokal
+
+- [x] A07 bietet beim Wechseln und Abmelden am Feuer oder im geeigneten Haus Schlafen an. Sichere Orte erlauben sofortiges Verlassen. Draußen verschwindet die Figur nach 60 gefahrlosen Sekunden. Kampf und Verfolgung setzen die Frist zurück, die Rückkehr übernimmt dieselbe Figur.
+- [x] Aufträge → Deine Rückkehr zeigt auf Wunsch Ranggewinne, Entdeckungen, Fortschritte, offene Ziele, neue Briefe von Bekannten und Änderungen bei Ereignis und Weltboss. Der Rückblick bleibt privat und ist auf die letzte Sitzung begrenzt.
+
 ## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · live
 
 [A05 und A06](ABENTEUER.md). server/contacts.js verwaltet Kontakte, bestehende KI-Beziehungen sowie Briefwünsche und Geschenke. Freigabe und Sichtbarkeit sind unabhängig von der Kampfallianz. server/battleNotes.js führt die Rückblicke pro Sitzung. Die Teamübersicht liest bestehende Beiträge nach der Belohnung aus. Ein geteiltes Ergebnis gilt nur für dieselbe Begegnung. Als Nächstes A07 mit den Abmeldewegen in server/accounts.js, server/game.js und server/survival.js.

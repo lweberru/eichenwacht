@@ -526,6 +526,8 @@ function connect() {
       group.update(m, focus)
       jail(m)
       diagnostics?.hitches.packetWork(performance.now() - received)
+    } else if (m.recap) {
+      ui.recap(m)
     } else if (m.battleBook) {
       ui.battle(m)
     } else if (m.contactBook || m.contactChanged) {

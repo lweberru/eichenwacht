@@ -1,3 +1,4 @@
+import { quietLeave, exposed as needsWatch, arrive, depart, recap } from './pause.js'
 import { record as battleNote, observeProtection, endFight, extra as battleExtra, readBattle } from './battleNotes.js'
 import { manageContacts, blocked } from './contacts.js'
 import { manageKits } from './kits.js'
@@ -326,12 +327,7 @@ export class Game {
     for (const p of Object.values(this.db.players)) {
       if (
         !p.automated &&
-        p.exposed &&
-        !p.death &&
-        !town(p) &&
-        !p.room?.royal &&
-        !p.room?.venue &&
-        !p.trip
+        p.exposed && needsWatch(p,this.now)
       )
         this.unattended(p)
       else delete p.exposed
@@ -592,7 +588,8 @@ export class Game {
     if (p.trip) advanceTrip(s, this.now)
     if (prior) s.next = prior.next
     if (this.martial && p.artLock > this.now) s.next = Math.max(s.next, p.artLock)
-    if (!town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) p.exposed = true
+    if (needsWatch(p,this.now)) p.exposed = true
+    else delete p.exposed
     this.presence++
     this.teams.reconnect(p)
     this.rankedAt = 0
@@ -600,7 +597,8 @@ export class Game {
     if (p.boat) this.boats.rejoin(p)
     this.watch.release(s)
     this.guilds.remind(p)
-    deliverLetters(this,p)
+    arrive(this,s)
+    s.letters=deliverLetters(this,p)
     if (!this.guiding(p)) {
       if (this.events.data.active) this.events.announce('join', send)
       if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
@@ -610,7 +608,7 @@ export class Game {
   }
   unattended(p, next = 0) {
     p.exposed = true
-    this.online.set(p.id, { p, send: () => {}, away: true, next, dx: 0, dz: 0, run: false })
+    this.online.set(p.id, { p, send: () => {}, away: true, quietSince:Math.max(this.now+combatTime(p,this.now),p.duelUntil||0), next, dx: 0, dz: 0, run: false })
   }
   connected(id) {
     const s = this.online.get(id)
@@ -633,12 +631,13 @@ export class Game {
     if (this.martial) reveal(this, p)
     this.duels.disconnect(s)
     this.trading.cancel(p.id, 'Handel abgebrochen.')
+    depart(this,s)
     this.teams.depart(s, disconnected)
     if (!p.death) explore(this, s)
     if (p.boat) this.boats.leave(p, true, null)
     endTest(this, p)
     release(s)
-    if (!rest && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) {
+    if (!rest && needsWatch(p,this.now)) {
       this.unattended(p, s.next)
       return
     }
@@ -1064,6 +1063,7 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if(m.op==='recap') return recap(this,s)
     if(m.op==='battleBook') return readBattle(this,s,m)
     if(m.op==='contacts') return manageContacts(this,s,m)
     if (this.martial) {
@@ -2654,7 +2654,8 @@ export class Game {
         delete s.autoPace
       }
       const currentTown = town(p)
-      if (currentTown || p.room?.royal || p.room?.venue) delete p.exposed
+      if (s.away || needsWatch(p,now,currentTown)) p.exposed=true
+      else delete p.exposed
       if (currentTown) {
         p.visitedTowns ??= ['Lichtfurt']
         if (!p.visitedTowns.includes(currentTown.name)) {
@@ -2663,7 +2664,6 @@ export class Game {
           this.note(p, 'Stadt entdeckt: ' + currentTown.name + ' (ab sofort per Reiserune erreichbar).', 'gold')
         }
       }
-      else p.exposed = true
       if (p.litUntil) {
         if (p.litUntil <= now) {
           p.litUntil = 0
@@ -2963,6 +2963,7 @@ export class Game {
     }
     this.hunterFields?.tick()
     for (const s of this.online.values()) {
+      if (s.away && this.tickCount % 10 === 0) quietLeave(this,s)
       if (s.taming) tendAnimal(this, s)
       if (s.work?.kind === 'fish') tendLine(this, s)
     }
@@ -3196,8 +3197,8 @@ export class Game {
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: bench || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       sharedEncounters: encounterView(this,p,entities,near),

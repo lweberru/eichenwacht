@@ -1,7 +1,7 @@
 import { available } from './practice.js'
 import { perform } from './performance.js'
 import { shownKarma } from './karma.js'
-import { atFire, restProblem, campChance } from '../client/survival.js'
+import { atFire, restProblem, campChance, combatTime } from '../client/survival.js'
 import { equipped, places } from '../client/equipment.js'
 import { town, spells, clear, nearby, dist } from '../client/world.js'
 import { train, catalog, skillValue } from '../client/progression.js'
@@ -60,6 +60,10 @@ export function sleep(g, s) {
   if (p.death || p.jail) return false
   if (p.trip) return false
   if (p.room?.royal || p.room?.venue) return true
+  if(combatTime(p,g.now)>0 || p.duelUntil>g.now){
+    g.note(p,'Im Kampf sind Lager und Schlaf gesperrt. Warte zwölf Sekunden ohne Gefahr.','bad')
+    return false
+  }
   if (p.room) return g.housing.sleep(p)
   if (town(p)) return true
   const issue = restProblem(p, g.now)

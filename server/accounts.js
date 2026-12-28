@@ -91,6 +91,9 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       })),
     }
   }
+  game.onRest = p => {
+    for(const c of connections) if(c.acc?.chars.some(k=>db.players[k]===p)) c.send({rested:p.id})
+  }
   function refresh() {
     for (const c of connections) if (c.adminView && c.acc?.admin) c.send(status(c.acc))
   }
@@ -826,11 +829,14 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         }
         if (session?.match && ['sleep', 'gm', 'read'].includes(m.op))
           return fail('Beende zuerst das Duell.')
-        if (m.op === 'sleep' && session) {
+        if ((m.op === 'sleep' || (m.op === 'logout' && m.sleep===true && !session?.match)) && session) {
           if (sleep(game, session)) {
             game.completeOnboarding(session.p, 'sleep')
             leave(true)
-            roster(true)
+            if(m.op==='logout'){
+              revokeRemember(a,m.token)
+              logout('Abgemeldet.')
+            }else roster(true)
           }
           return
         }

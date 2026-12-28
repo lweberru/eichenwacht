@@ -76,7 +76,8 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
-import { skillMenu } from './skillMenu.js'
+import { returnPanel } from './returnPanel.js'
+import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList } from './companions.js'
 import { duels } from './duels.js'
@@ -178,6 +179,7 @@ const titles = {
   material: 'Verwendung',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
+  recap: 'Deine Rückkehr',
   battle: 'Kampfbericht',
   contacts: 'Kontakte',
   kits: 'Ausrüstungsvorlagen',
@@ -460,7 +462,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.innerHTML = html
   }
   let page = '',
-    personalDeeds, kitBook, contactsBook, battleBook,
+    personalDeeds, kitBook, contactsBook, battleBook, recapBook,
     tab = 'shop',
     state,
     dialog,
@@ -485,12 +487,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main = $('main')
   const windows = gameWindows(panel, $('#radar'), $('#camera-tools'), $('#menu'))
   const restMessage = $('#rest-message')
-  const [stay, disconnect] = restMessage.querySelectorAll('button')
+  const [stay, restSleep, disconnect] = restMessage.querySelectorAll('button')
   restMessage.onkeydown = (e) => e.stopPropagation()
   stay.onclick = () => restMessage.close()
   function showRestMessage(title, text, op) {
     setText($('#rest-title'), title)
     setText($('#rest-text'), text)
+    restSleep.hidden = !op || !canSleep(state) || !!state.combat
+    restSleep.onclick = () => {
+      restMessage.close()
+      send(op === 'logout' ? {op, sleep:true} : {op:'sleep'})
+    }
     disconnect.hidden = !op
     disconnect.onclick = op ? () => {
       restMessage.close()
@@ -760,6 +767,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       folio=null
       send({op:'voyage',action:'read'})
     }
+    if (page === 'recap') {
+      recapBook=undefined
+      send({op:'recap'})
+    }
     if (page === 'battle') {
       battleBook=undefined
       send({op:'battleBook'})
@@ -792,7 +803,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : page === 'trade' || page === 'bossShop' || page === 'runeForge'
           ? 'market'
           : page === 'cups' ? 'market'
-          : ['chronicle','voyage','deeds'].includes(page)
+          : ['chronicle','voyage','deeds','recap'].includes(page)
           ? 'quests'
           : (page === 'wardrobe' || page === 'kits')
             ? 'bag'
@@ -1219,14 +1230,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return send({ op })
     }
     if (
-      (op === 'logout' || op === 'roster') && state && !town(state.me) &&
+      (op === 'logout' || op === 'roster') && state && (!town(state.me) || state.combat) && !state.duel && !state.me.death && !state.me.jail &&
       !state.me.room?.royal && !state.me.room?.venue && !state.me.trip
     )
       return showRestMessage(
         op === 'logout' ? 'Abmelden' : 'Figur wechseln',
         state.me.room
-          ? 'Ohne Schlaf bleibt deine Figur im Haus. Trotzdem trennen?'
-          : 'Ohne Schlaf bleibt deine Figur angreifbar. Trotzdem trennen?',
+          ? 'Beim Trennen ohne Schlaf bleibst du im Haus, bis 60 Sekunden ohne Gefahr vergangen sind.'
+          : 'Beim Trennen ohne Schlaf bleibst du angreifbar. Nach 60 Sekunden ohne Gefahr verlässt du die Welt. Nach einem Kampf beginnt die Frist von vorn.',
         op,
       )
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
@@ -1436,6 +1447,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sig = JSON.stringify(
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
+      page==='recap'?[!!recapBook,state.worldEvent?.id,state.boss?.title]:
       page==='battle'?[!!battleBook]:
       page==='contacts'?[!!contactsBook]:
       page==='kits'?[kitBook?.revision,p.bag,p.equipment,p.skills,p.weapon,!!state.combat,state.testing,state.duel?.id]:
@@ -1588,6 +1600,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     else if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'cups') html=cupPage(state,pick)
+    if (page === 'recap') html=returnPanel(state,recapBook)
     if (page === 'battle') html=battlePanel(battleBook)
     if (page === 'contacts') html=contactPanel(contactsBook)
     if (page === 'kits') html=kitPanel(p,kitBook,state)
@@ -1609,7 +1622,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (!state.guided && !dialog)
         html =
           (trail ? '' : startJournal(p, null)) +
-          (state.adventures && !state.duel ? '<button data-go="deeds">Meine Abenteuer</button>' : '') +
+          (state.adventures && !state.duel ? '<button data-go="deeds">Meine Abenteuer</button><button data-go="recap">Deine Rückkehr</button>' : '') +
           reputationPanel(state,undefined,undefined,reading.line) +
           crownLink(p, stories ? undefined : reading.line) +
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
@@ -2943,6 +2956,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     whisperUpdate(m) {
       const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
       log(prefix + ' · ' + m.whisper, 'whisper',m)
+    },
+    recap(m) {
+      if(page!=='recap'||m.owner!==state?.me.id) return
+      recapBook=m
+      signature=''
+      render()
     },
     battle(m) {
       if(page!=='battle'||m.owner!==state?.me.id) return

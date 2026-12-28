@@ -606,6 +606,14 @@ export function gate(transmit, leave, audio) {
         error(word(m.inviteError?'bad':'error'))
         return true
       }
+      if (m.rested) {
+        const c = account?.chars.find(c => c.id === m.rested)
+        if (c?.away) {
+          c.away = false
+          if (mode === 'roster') roster()
+        }
+        return true
+      }
       if (m.accountError) {
         error(m.accountError)
         return true

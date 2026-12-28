@@ -24,6 +24,7 @@ export function letter(g, r, sender, text, en) {
 
 export function deliverLetters(g,p) {
   if (p.automated || g.arena) return
+  let delivered=0
   for (const [key,a] of Object.entries(g.agents.profiles)) {
     const b=a.bonds?.find(o=>o.id===p.id)
     if (!b?.letter) continue
@@ -41,7 +42,9 @@ export function deliverLetters(g,p) {
         : (en?'Letter from ':'Brief von ')+author.name+(en?' (AI) · ':' (KI) · ')+line
     g.note(p,localized,'sys')
     b.letterAt=g.now
+    delivered++
   }
+  return delivered
 }
 
 // Invite just one familiar free agent, without changing another party's goals.

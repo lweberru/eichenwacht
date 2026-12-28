@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.98 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.99 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · lokal
+
+- [x] A07 bietet beim Wechseln und Abmelden am Feuer oder im geeigneten Haus Schlafen an. Sichere Orte erlauben sofortiges Verlassen. Draußen verschwindet die Figur nach 60 gefahrlosen Sekunden. Kampf und Verfolgung setzen die Frist zurück, die Rückkehr übernimmt dieselbe Figur.
+- [x] Aufträge → Deine Rückkehr zeigt auf Wunsch Ranggewinne, Entdeckungen, Fortschritte, offene Ziele, neue Briefe von Bekannten und Änderungen bei Ereignis und Weltboss. Der Rückblick bleibt privat und ist auf die letzte Sitzung begrenzt.
 
 ## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · live
 
@@ -1455,6 +1460,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.99** vom 28. Dezember 2026 ergänzt die Abmeldefrist und den freiwilligen Rückblick.
 - **1.3.98** vom 28. Dezember 2026 bringt Kontakte, KI-Beziehungen, Rückblick bei Niederlagen und freiwillige Kampfberichte.
 - **1.3.97** vom 28. Dezember 2026 ergänzt den Diebesauftrag, acht Erinnerungsstücke und drei Ausrüstungsvorlagen.
 - **1.3.96** vom 28. Dezember 2026 bringt zwölf Sammlungen und vier Ehrentitel ins Auftragsbuch.

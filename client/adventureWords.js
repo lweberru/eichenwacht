@@ -2,6 +2,16 @@ import { keepsakes } from './keepsakes.js'
 import { distinctions } from './distinctions.js'
 export const adventureWords = [
   ...Object.values(distinctions),
+  ['Deine Rückkehr','Your return','Ton retour','Tu regreso'],
+  ['Letzter Besuch','Last visit','Dernière visite','Última visita'],
+  ['Neue Orte','New places','Nouveaux lieux','Lugares nuevos'],
+  ['Fortschritte im Abenteuerbuch','Adventure log updates','Progrès dans le journal','Avances en el diario'],
+  ['Briefe von Bekannten','Letters from friends','Lettres de connaissances','Cartas de conocidos'],
+  ['Offene Ziele','Current objectives','Objectifs en cours','Objetivos pendientes'],
+  ['Noch kein Rückblick vorhanden.','No recap yet.','Pas encore de résumé.','Aún no hay resumen.'],
+  ['Die Lage in der Welt hat sich seit deinem letzten Besuch verändert.','The world has changed since your last visit.','Le monde a changé depuis ta dernière visite.','El mundo ha cambiado desde tu última visita.'],
+  ['Beim Trennen ohne Schlaf bleibst du im Haus, bis 60 Sekunden ohne Gefahr vergangen sind.','Disconnect without sleeping and you stay in the house until 60 safe seconds have passed.','Si tu te déconnectes sans dormir, tu restes dans la maison pendant 60 secondes sans danger.','Si te desconectas sin dormir, permanecerás en la casa hasta que pasen 60 segundos sin peligro.'],
+  ['Beim Trennen ohne Schlaf bleibst du angreifbar. Nach 60 Sekunden ohne Gefahr verlässt du die Welt. Nach einem Kampf beginnt die Frist von vorn.','Disconnect without sleeping and you remain vulnerable until 60 safe seconds have passed. The timer restarts after combat.','Si tu te déconnectes sans dormir, tu restes vulnérable pendant 60 secondes sans danger. Le délai recommence après chaque combat.','Si te desconectas sin dormir, seguirás vulnerable hasta que pasen 60 segundos sin peligro. El plazo se reinicia tras cada combate.'],
   ['Letzte private Nachricht','Last private message','Dernier message privé','Último mensaje privado'],
   ['Kampfbericht','Battle report','Rapport de combat','Informe de combate'],
   ['Letzte 12 Sekunden','Last 12 seconds','12 dernières secondes','Últimos 12 segundos'],

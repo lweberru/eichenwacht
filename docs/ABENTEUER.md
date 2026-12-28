@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. Danach A07 Pause und Rückkehr. A08 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 in 1.3.99 lokal. A08 bis A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -70,8 +70,10 @@ Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerh
 
 ### A07 · Pause und Rückkehr
 
-- [ ] Beim Beenden bewusst Schlafen anbieten. Sicher im Ort abmelden, Vorteile von Bett und Feuer erhalten. In der Wildnis 60 Sekunden ohne Gefahr abwarten. Bei Kampf beginnt die Frist nach Kampfende neu. Kein Entkommen durch Tabwechsel, keine doppelte Figur. Verbindungsabbruch, PvP, Haft, Reisen und Neustart prüfen.
-- [ ] Bei Rückkehr auf Wunsch belegte letzte Erlebnisse, Fortschritt, offene Ziele, Post und Veränderungen der Welt zusammenfassen. Direkt weiterspielen können.
+- [x] Beim Beenden bewusst Schlafen anbieten. Sicher im Ort abmelden, Vorteile von Bett und Feuer erhalten. In der Wildnis 60 Sekunden ohne Gefahr abwarten. Bei Kampf beginnt die Frist nach Kampfende neu. Kein Entkommen durch Tabwechsel, keine doppelte Figur. Verbindungsabbruch, PvP, Haft, Reisen und Neustart prüfen.
+- [x] Bei Rückkehr auf Wunsch belegte letzte Erlebnisse, Fortschritt, offene Ziele, Post und Veränderungen der Welt zusammenfassen. Direkt weiterspielen können.
+
+In der Wildnis bleibt die Figur nach jeder Trennung bis zum Ablauf der Frist angreifbar. Eine verfolgte Figur kann sich auch im Ort nicht sofort abmelden. Ein Neustart beginnt die Frist vorsichtshalber erneut. Wiederanmelden übernimmt genau diese Figur. Im Auftragsbuch zeigt „Deine Rückkehr“ ab dem zweiten Besuch die bis zu drei größten Ranggewinne, neue Orte, Kapitel und Buchfortschritte der letzten Sitzung. Dazu kommen aktuelle Ziele, beim Eintritt zugestellte Briefe von Bekannten und ein Vergleich der aktiven Ereignisse und Weltbosse. Frühere Sitzungen werden überschrieben. Während der Einführung bleibt die Ansicht verborgen.
 
 ### A08 · Folgen für die Welt
 
