@@ -6,19 +6,19 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · lokal
+## Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · live
 
 Das vorbereitete Update enthält zusätzlich die [3D-Modelle der Auftragsziele](NEBENQUESTS.md). client/encounterModels.js meldet das verfügbare Modell über encounterRevision. client/view.js prüft es bei vorhandenen Figuren weiter, damit ein spät geladener Rotfuchs oder Bewohner auch im laufenden Auftrag erscheint. Beim Entfernen werden die individuellen Skelett- und Kleidungsmaterialien freigegeben. client/beastMotion.js nutzt die Ruhepose nur für den verletzten Fuchs. Die Figuren der Verliesrettungen folgen dem Modellwechsel über client/realisticWorld.js. client/encounterProps.js teilt sich den Modellbau mit der Gegenstandsvorschau und speichert nur feste Vorlagen. Es gibt keine Änderung an Spielstand oder Questregeln.
 
-Alle 1.613 Tests bestanden. In der isolierten Spielwelt mit Chromium wechselten beide Füchse nach einer künstlichen Verzögerung der Modelldatei bei laufenden Aufträgen auf das detaillierte Modell. Keine JavaScript-Fehler. Die Vorschau der vier Personenrollen und der Gegenstände wurde separat geprüft. Der Test auf einem echten iPad steht aus. Gemeinsam mit dem Waffentraining für 1.3.94 vorbereitet. Live bleibt 1.3.93.
+Alle 1.613 Tests bestanden. In der isolierten Spielwelt mit Chromium wechselten beide Füchse nach einer künstlichen Verzögerung der Modelldatei bei laufenden Aufträgen auf das detaillierte Modell. Keine JavaScript-Fehler. Die Vorschau der vier Personenrollen und der Gegenstände wurde separat geprüft. Der Test auf einem echten iPad steht aus.
 
-## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
+## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · live
 
 server/decisions.js unterscheidet die persönliche Trainingsjagd von Aufträgen und Gefahren. server/agentGear.js verwendet den regulären Waffenwechsel, der bei Bedarf eine passende Waffe aus der Tasche bereitmacht. Bei der Ausrüstungsprüfung nach sechs Sekunden hat die laufende Übung Vorrang. Keine Umbuchung, Migration oder Änderung am KI-Verzeichnis. Die Fortschrittsanzeige in Zehnteln entspricht client/progression.js.
 
 tests/agents.test.js prüft die Wahl bei besserer Armbrust und noch unbenutzbarem höherem Bogen, den ersten Treffer, Kampfsperre, Gegenrichtung und Teamrolle. Kontrollierte Vergleichsprobe mit kopierter KI-Ausrüstung, garantierten Treffern und wiederhergestellter Ausdauer. Vorher 120 Treffer mit Armbrust und Bogenschießen 0/4. Danach 90 Treffer mit Bogen und Ziel erreicht. Bei der Schwertprobe stieg der Wert mit der Korrektur von 0,8 auf 4. Die Trefferproben erlauben keine Aussage zur tatsächlichen Spieldauer.
 
-Alle 1.611 Tests bestanden. Lokal für das nächste Update vorbereitet. Auf GitHub und in der Spielwelt gilt weiterhin 1.3.93. Vor dem Einspielen den Freigabestand prüfen und die reguläre Sicherung durchführen.
+Alle 1.611 Tests der ersten Teilprüfung bestanden. Gemeinsam mit den Questmodellen als 1.3.94 veröffentlicht.
 
 ## Persönliche Abenteuer · 1.3.93 · 27. Dezember 2026 · live
 
@@ -536,6 +536,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.94** aus [1c11723](https://github.com/lweberru/eichenwacht/commit/1c117239d67ec8338f383b2e24ec19d3d68b932d) mit Build de639c3cca92… live. Die Paketkennung stimmte mit den 1.195 versionierten Spieldateien überein. Alle 1.613 Tests bestanden. Beide Sicherungen mit Prüfsumme und Ladeprobe bestätigt. Konten, Figuren, Karten, Häuser und Spawnpunkte waren vor und nach dem Neustart identisch. Datenträger eingebunden, Spiel, Webserver und Sicherungstimer aktiv. HTTPS und Spielverbindung melden denselben Build. Die öffentlichen Clientdateien einschließlich des Fuchsmodells stimmen mit dem Release überein. Homepage, Handbuch und Spielzugang in vier Sprachen sowie Spielstart und Neuladen in Chromium geprüft. OpenTofu meldet keine weiteren Änderungen.
+
+## Frühere Veröffentlichung 1.3.93
 
 Am **27. Dezember 2026** ging **1.3.93** aus [508e6f7](https://github.com/lweberru/eichenwacht/commit/508e6f7e4059dd7176666d335a5e21b0550402fa) mit Build f15b6e992185… live. Die Paketkennung stimmte mit den 1.194 versionierten Spieldateien überein. Alle 1.609 Tests und die lokale Touchprobe mit Chromium bestanden. Beide Sicherungen mit Prüfsumme und Ladeprobe geprüft. Konten, Figuren, Ausrüstung, Ortsruf und bestehende Aufträge menschlicher Figuren erhalten. Eine Karte gewann 22 Felder hinzu, keine verlor erkundete Felder. Im laufenden Spiel änderten sich vier KI-Inventare, bei einer KI Fertigkeiten und bei zweien Aufträge. Mount, Dienste und Sicherungstimer aktiv. HTTPS und WebSocket melden denselben Build. Neue Clientdateien, vier Sprachfassungen der Homepage und des Handbuchs, Spielstart und Neuladen geprüft. OpenTofu meldet keine weiteren Änderungen. Für N04 stehen eine echte iPad-Runde und der Vergleich des Fortschritts je Spielminute aus.
 

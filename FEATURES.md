@@ -1,10 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-## 3D-Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · lokal
+**Version 1.3.94 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-- [x] Beide Fuchsaufträge mit animiertem Rotfuchs und eigener Haltung für das verletzte Tier. Detaillierte Bewohner für vier Questrollen und die neun Verliesrettungen. Überarbeitete Gegenstände für alle zwölf Begegnungsarten. [Details und Testfälle](docs/NEBENQUESTS.md). Alle 1.613 Tests bestanden. Beide Füchse in der lokalen Spielwelt mit verzögertem Laden der Modelldatei geprüft.
+## 3D-Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · live
 
-## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
+- [x] Beide Fuchsaufträge mit animiertem Rotfuchs und eigener Haltung für das verletzte Tier. Detaillierte Bewohner für vier Questrollen und die neun Verliesrettungen. Überarbeitete Gegenstände für alle zwölf Begegnungsarten. [Details und Testfälle](docs/NEBENQUESTS.md). Alle 1.613 Tests bestanden. Beide Füchse in der lokalen Spielwelt mit verzögertem Laden der Modelldatei geprüft. Live wurden die Auslieferung des Fuchsmodells, die Spielverbindung, der Spielstart und das Neuladen geprüft.
+
+## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · live
 
 - [x] KI-Figuren wählen bei ihrer persönlichen Trainingsjagd die passende Waffenart auch aus dem Rucksack. Der gemeinsame Platz für Bogen und Armbrust blockiert den Lernfortschritt damit nicht mehr. Die Kampfregeln für die Spielenden bleiben unverändert.
 - [x] [K06](docs/KI-SPIELER.md) mit Gegenprobe für Waffenwahl, Treffer, Übung, Ausrüstung, Kampfsperre und Teamrolle. Alle 1.611 Tests bestanden.
@@ -146,8 +148,6 @@ Der Footer verlinkt die Abstimmung in DE, EN, FR und ES. Reiner HTML-Link ohne T
 - [x] Runenfunde ab Selten und Ausrüstung ab Episch erscheinen weltweit. Die Chancen auf Beute bleiben gleich. Monsternamen zeigen bekannte Schwächen und Widerstände unter der Lebensleiste.
 - [x] Hochland bei Falkenfels, Hochquell, Weidenbrück und Goldhain. Zehn animierte, flache Quellbäche mit kleinen Wasserfällen und Geräuschen in der Nähe. Die Schwimmgrenzen bleiben gleich.
 - [x] 56 zusätzliche Gesangsfassungen. 1.536 Spieltests bestanden. Beide Sicherungen, Spielverbindung und Browseransichten auf Französisch und Spanisch geprüft.
-
-**Version 1.3.78 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Spielerfeedback · 1.3.73 und MCP 1.7.0 live
 
@@ -1433,6 +1433,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.94** vom 28. Dezember 2026 bringt animierte Füchse und Bewohner für Nebenquests, detaillierte Auftragsobjekte und die passende Waffenwahl beim persönlichen KI-Training.
 - **1.3.78** vom 27. Dezember 2026 passt die Quellbäche an Gefälle und Steine im Bachbett an.
 - **1.3.77** vom 27. Dezember 2026 behebt den Startfehler und trennt Fehler der 3D-Ansicht von WebGL-Problemen.
 - **1.3.76** vom 27. Dezember 2026 ergänzt Kartenhinweise und einen Neigungsregler mit Gradangabe. Figuren waten ins Wasser.
