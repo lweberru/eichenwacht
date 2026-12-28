@@ -1,3 +1,4 @@
+import { comparison } from './comparison.js'
 import { wordClue, runeItems, runeNames, sockets } from './runeLore.js'
 import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
@@ -206,7 +207,8 @@ function description(p, now, k, { button, tags }) {
     (p.bag[k] || 0) +
     '</strong><small>' +
     detail +
-    '</small></div><div class="pack-ops">' +
+    '</small>' + (v && p.equipment?.[v.place]!==k ? comparison(p,v,now) : '') +
+    '</div><div class="pack-ops">' +
     use +
     '<button data-look="' + k + '">3D</button>' +
     (v ? '<button data-inspect="' + k + '">Details</button>' : '') +

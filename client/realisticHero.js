@@ -1,3 +1,5 @@
+import { keepsakeModel, dressMount } from './keepsakeModels.js'
+import { mantleColors } from './keepsakes.js'
 import { avatarFit } from './avatarFit.js'
 import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
@@ -75,7 +77,7 @@ export function avatarRevision(kit) {
     kit.workTool || '',
     templates.has(heldModel(kit)),
     kit.shieldTier !== undefined && templates.has('shield-knight'),
-    !!kit.accessories?.includes('cloak') && templates.has('cloak'),
+    !!(kit.mantle || kit.accessories?.includes('cloak')) && templates.has('cloak'),
   ].join('/')
 }
 
@@ -177,7 +179,7 @@ export function preloadAvatar(kind, kit = {}, weapon = '') {
     loadTemplate(modelKey, './art/avatars/' + HERO_FILES[modelKey]),
     held && loadTemplate(held, './art/weapons/' + held + '.glb'),
     kit.shieldTier !== undefined && loadTemplate('shield-knight', './art/weapons/shield-knight.glb'),
-    kit.accessories?.includes('cloak') && loadTemplate('cloak', './art/weapons/cloak.glb'),
+    (kit.mantle || kit.accessories?.includes('cloak')) && loadTemplate('cloak', './art/weapons/cloak.glb'),
   ])
 }
 
@@ -188,7 +190,7 @@ export function isRealisticReady(kind, kit = {}, weapon = '') {
   const missing = (key) => !templates.has(key) && !loading.has(key) && !(retryAt.get(key) > Date.now())
   if ((!ready && missing(modelKey)) || (held && missing(held)) ||
     (kit.shieldTier !== undefined && missing('shield-knight')) ||
-    (kit.accessories?.includes('cloak') && missing('cloak'))) preloadAvatar(modelKey, kit, weapon)
+    ((kit.mantle || kit.accessories?.includes('cloak')) && missing('cloak'))) preloadAvatar(modelKey, kit, weapon)
   return ready
 }
 
@@ -869,6 +871,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     ? (kit.realisticMount && realisticBeast(kit.mount, true)) || animal(kit.mount, true)
     : null
   if (rider) root.add(rider)
+  if (rider && kit.harness) dressMount(rider)
 
   const pieceTiers = {}
   let relicGlow = 0
@@ -1059,14 +1062,14 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     grip.quaternion.slerp(parentRotation.invert().multiply(aimRotation), weight)
   }
 
-  // Removable 3D medieval pleated Cloak — STRICTLY ONLY visible when a Cloak is equipped!
+  // A cosmetic mantle may supply the mesh without equipping a stat-bearing cloak.
   let cloakPivot = null
   const drape = rider ? { value: 0 } : null
-  if (bSpine3 && Object.hasOwn(pieceTiers, 'cloak')) {
+  if (bSpine3 && (kit.mantle || Object.hasOwn(pieceTiers, 'cloak'))) {
     const cloakTpl = templates.get('cloak')
     if (cloakTpl) {
       const ct = pieceTiers.cloak || 0
-      const cloakTint = [0x4c6044, 0x457d5e, 0x3b6fa3, 0x5c3e84, 0x9c2832, 0xb83854][ct] || accentHex
+      const cloakTint = mantleColors[kit.mantle] || [0x4c6044, 0x457d5e, 0x3b6fa3, 0x5c3e84, 0x9c2832, 0xb83854][ct] || accentHex
       cloakPivot = new T.Group()
       const cm = cloakTpl.clone(true)
       cm.traverse((c) => {
@@ -1090,6 +1093,19 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       cm.scale.set(fit.across * 2.38, (shoulder - fit.height * .215) / 1.433, .72)
       cloakPivot.add(cm)
       attachWorld(bSpine3, cloakPivot, ...anchor.toArray())
+    }
+  }
+
+  if (kit.souvenir && bSpine3) {
+    const pin=keepsakeModel(kit.souvenir)
+    const tilt=kit.souvenir==='lute'?-.62:0
+    if (cloakPivot) {
+      pin.position.set(0,-.39,-.22)
+      pin.rotation.z=tilt
+      cloakPivot.add(pin)
+    } else {
+      const anchor=new T.Vector3(0,fit.shoulder-.38,fit.back-.052).sub(joint('spine_03'))
+      attachWorld(bSpine3,pin,...anchor.toArray(),0,0,tilt)
     }
   }
 

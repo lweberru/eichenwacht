@@ -256,3 +256,35 @@ test('Andere Vorschläge und neue Gespräche behalten die Schwierigkeit bei glei
     assert.equal(s.offers.get(n.id).challenge, first.challenge)
   }
 })
+
+test('Schmugglerbuch · nur selbst unentdeckt geborgen und abgegeben zählt',()=>{
+  for (const mode of ['watched','turned','hidden','approach','helper']) {
+    const {g,p,s,send,join}=setup()
+    const n=patrons.find(n=>n.id==='tilda')
+    move(p,n)
+    g.quests.offer(s,n)
+    for(let i=0;i<20&&!s.offers.get(n.id).id.includes('/heist/');i++) send('another',s.offers.get(n.id).id,n.id)
+    send('accept',s.offers.get(n.id).id,n.id)
+    const q=p.quests.at(-1), e=q.scene
+    assert.equal(e.kind,'heist')
+    move(p,e.points[0])
+    let actor=s
+    if(mode==='helper'){
+      actor=join('two')
+      move(actor.p,p)
+      g.teams.handle(s,{action:'invite',id:actor.p.id})
+      g.teams.handle(actor,{action:'accept',id:actor.invite.id})
+    }
+    if(mode==='approach') advanceEncounter(g,p,.1)
+    if(mode==='hidden') p.hidden=g.now+5000
+    if(mode!=='watched' && mode!=='hidden') g.now=e.start+7000
+    act(g,actor,q,0)
+    assert.ok(e.done,mode)
+    assert.equal(!!p.deeds?.heists,false)
+    move(p,n)
+    send('turnIn',q.id,n.id)
+    send('turnIn',q.id,n.id)
+    assert.ok(!p.quests.includes(q))
+    assert.equal(p.deeds?.heists||0,['turned','hidden'].includes(mode)?1:0,mode)
+  }
+})

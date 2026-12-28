@@ -4,6 +4,13 @@ import { patrons } from './quests.js'
 
 // The same descriptions drive the offer, the journal and the group's next step.
 const text = {
+  heist: ['Diebesauftrag · Das Schmugglerbuch','Heist · The smugglers’ ledger','Cambriolage · Le registre des contrebandiers','Robo · El libro de los contrabandistas'],
+  ledger: ['Stiehl das Buch aus der Truhe, wenn die Wache wegschaut','Steal the ledger from the chest when the guard looks away','Vole le registre dans le coffre quand la garde tourne le dos','Roba el libro del cofre cuando el guardia aparte la vista'],
+  watching: ['Wache · Halte Abstand','Guard · Stay back','Garde · Reste à distance','Guardia · Mantén la distancia'],
+  distracted: ['Wache schaut weg','Guard looking away','Garde de dos','Guardia de espaldas'],
+  caught: ['Entdeckt · Auftrag bleibt gültig','Spotted · You can still finish','Repéré · La mission reste valide','Te han visto · Puedes terminar la misión'],
+  unseen: ['Unentdeckt · Persönlich abgeben','Unseen · Hand in the ledger','Sans être vu · Rapporte le registre','Sin ser visto · Entrega el libro'],
+
   lost: ['Das verlorene Siegel', 'The lost seal', 'Le sceau perdu', 'El sello perdido'],
   rescue: ['In Ketten', 'In chains', 'Enchaîné', 'Entre cadenas'],
   escort: ['Der letzte Heimweg', 'The road home', 'Le chemin du retour', 'El camino a casa'],
@@ -174,6 +181,7 @@ export const objectives = {
   wheel: ['rim', 'axle', 'cart'],
   letter: ['sender', 'recipient'],
   ward: ['lantern'],
+  heist: ['ledger'],
 }
 export const symbols = ['☀', '☾', '✦']
 export function encounterOffers(p, n, now) {
@@ -216,9 +224,12 @@ export function encounterOffers(p, n, now) {
   })
 }
 
+export const watchPhase = (e,now) => (now - e.start) % 12000 < 6000 ? 'watching' : 'distracted'
+
 export function objectiveText(e, lang = language(), now = 0) {
   const word = (id) => wordsFor(id, lang)
-  if (e.done) return word('done')
+  if (e.done) return word(e.unseen ? 'unseen' : 'done')
+  if (e.kind === 'heist') return word('ledger') + ' · ' + word(e.spotted ? 'caught' : watchPhase(e,now))
   if (e.kind === 'puzzle')
     return (
       word('stone') + ' · ' + e.code.map((i) => symbols[i]).join(' ') + ' · ' + e.step + '/' + e.code.length

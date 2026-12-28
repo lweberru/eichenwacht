@@ -91,3 +91,41 @@ export function pressedAbility(p,event) {
   const key = event.key === 'ß' ? 'ß' : event.key.toUpperCase()
   return assignedAbility(p,key,event.shiftKey)
 }
+
+// Per-device keyboard overrides never travel with a character to another
+// keyboard. A server-acknowledged slot revision links the two halves.
+const kitKey = (p,slot) => 'eichenwacht.kitKeys.'+p.id+'.'+slot
+export function rememberKeys(p,slot,revision) {
+  const data={}
+  for(const [school,ids] of Object.entries(schoolIds)){
+    const {labels}=bindings(p,school)
+    data[school]=Object.fromEntries(ids.map(id=>[id,labels.get(id)||'']))
+  }
+  try { localStorage.setItem(kitKey(p,slot),JSON.stringify({revision,data})); return true } catch { return false }
+}
+export function restoreKeys(p,slot,revision) {
+  try {
+    const saved=JSON.parse(localStorage.getItem(kitKey(p,slot)))
+    if(saved?.revision!==revision) return false
+    const changes=[]
+    for(const [school,ids] of Object.entries(schoolIds)){
+      const layout=bindings(p,school), values={}, used=new Set()
+      for(const id of ids){
+        const key=saved.data[school][id]??''
+        if(key!=='' && (!keys.includes(key)||used.has(key))) return false
+        used.add(key)
+        values[id]=key
+      }
+      changes.push([layout.name,JSON.stringify(values),localStorage.getItem(layout.name)])
+    }
+    const written=[]
+    try {
+      for(const row of changes){ localStorage.setItem(row[0],row[1]);written.push(row) }
+    } catch {
+      for(const [name,,old] of written) old===null?localStorage.removeItem(name):localStorage.setItem(name,old)
+      return false
+    }
+    for(const [name] of changes) cache.delete(name)
+    return true
+  } catch { return false }
+}

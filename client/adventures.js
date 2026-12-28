@@ -7,6 +7,7 @@ export const ownerOf = (q) => q.giver || contact(q)?.id || q.npc
 export const jobFor = (p, id) => p.quests?.find((q) => ownerOf(q) === id)
 export const lesson = {
   lost: 'track',
+  heist: 'stealth',
   rescue: 'locks',
   escort: 'tactics',
   trail: 'track',
@@ -77,6 +78,9 @@ export function adventuresFor(p, n, now) {
     .filter((o) => o.tier >= Math.min(2, scenes[0]?.tier || 0))
     .map((o) => (['hunt', 'scout'].includes(o.role) ? { ...o, count: 0, item: undefined } : o))
   const result = scenes.sort((a, b) => Number(b.kind === favorite) - Number(a.kind === favorite))
+  // The courier can offer a heist as her second suggestion, subject to normal rotation.
+  const heist = result.findIndex(o => o.kind === 'heist')
+  if (n.id === 'tilda' && heist > 1) result.splice(1,0,...result.splice(heist,1))
   if (follow && result[0]?.kind === follow) result[0].follow = true
   if (p.ordersDone >= 3 && jobs.length) result.splice(p.ordersDone % 3 === 0 && !follow ? 0 : 1, 0, ...jobs)
   return result.concat(regional.filter((o) => o.story))

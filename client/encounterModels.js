@@ -4,7 +4,7 @@ import { animal, hero } from './models.js'
 import { beastReady } from './beasts.js'
 import { residentModel, residentRevision } from './residents3d.js'
 
-const people = { guide: 'senn', sender: 'kuno', recipient: 'jorik', captive: 'lene' }
+const people = { lookout: 'kuno', guide: 'senn', sender: 'kuno', recipient: 'jorik', captive: 'lene' }
 const wildlife = { hurt: 'fox', fox: 'fox' }
 
 // The quest keeps its own ID, scope and interactions. Only the appearance is
@@ -36,7 +36,7 @@ export function encounterModel(o, revision = encounterRevision(o)) {
     figure.resting = o.part === 'hurt'
   }
   if (figure) root.add(figure)
-  if (!figure || o.part === 'captive') root.add(encounterProp(o.part, o.index))
+  if (!figure || o.part === 'captive') root.add(encounterProp(o.part === 'ledger' ? 'chest' : o.part, o.index))
   const lantern = o.part === 'lantern'
   if (lantern || o.part === 'flame') {
     fire = new T.Mesh(flame, firelight)

@@ -1,3 +1,4 @@
+import { keepsakes, progress } from './keepsakes.js'
 import { regions } from './reputation.js'
 import { floors, species } from './depths.js'
 import { words } from './runeLore.js'
@@ -11,6 +12,7 @@ import { language, t } from './i18n.js'
 import { distinctions, deedGoals, earnedTitle } from './distinctions.js'
 
 const flags = {
+  heists: 'Diebesauftrag unentdeckt abgegeben',
   champions: 'Champions mit voller Beutechance',
   healing: 'Andere geheilt · Lebenspunkte',
   fish: 'Erfolgreich eingeholt',
@@ -58,7 +60,15 @@ export function deedsPanel(p,d,martial) {
       (selected?'✓ ':'')+name+'</button>' : '<b>'+name+'</b>'
     return '<div>'+choice+'<br><span>'+flags[id]+'</span> · '+Math.floor(d[id]||0)+'/'+goal+day(d.goals?.[id])+'</div>'
   }).join('')
-  const lists = collections(p,d,martial).map(({key,title,rows}) => {
+  const groups = collections(p,d,martial)
+  const rewards = Object.entries(keepsakes).map(([id,[slot,name,,,,kind]])=>{
+    const {count,goal}=progress(p,d,id)
+    const selected=p.keepsakes?.[slot]===id
+    const label=flags[kind] || groups.find(g=>g.key===kind).title
+    return '<div><button data-keepsake="'+id+'" aria-pressed="'+selected+'"'+(count<goal?' disabled':'')+'>'+
+      (selected?'✓ ':'')+name+'</button><br><span>'+label+'</span> · '+count+'/'+goal+'</div>'
+  }).join('')
+  const lists = groups.map(({key,title,rows}) => {
     const count = rows.filter(r=>r.done).length
     return '<details data-fame="deeds-'+key+'"><summary><span>'+title+'</span><b>'+count+'/'+rows.length+'</b></summary>'+
       rows.map(row=>'<div class="'+(row.done?'earned':'missing')+'">'+(row.done?'✓':'○')+
@@ -66,6 +76,9 @@ export function deedsPanel(p,d,martial) {
   }).join('')
   return summary+'<p>Ein Haken ohne Datum bedeutet, dass dein Spielstand den Erfolg bereits belegt. Neue Funde zählen ab jetzt.</p>'+
     '<button data-go="map">Karte</button> <button data-go="guidebook">Bestiarium</button>'+
+    '<details data-fame="keepsakes"><summary>Erinnerungsstücke</summary>'+
+    '<p>Je ein Umhang, ein Rückenschmuck und ein Geschirr beim Reiten. Antippen zum Anlegen oder Ablegen. Nur Aussehen, keine Boni.</p>'+
+    '<div class="deed-titles">'+rewards+'</div><button data-go="armory">Ausrüstung</button></details>'+
     '<h3>Ehrentitel</h3><p>Tippe auf einen verdienten Titel, um ihn zu tragen oder abzulegen.</p>'+
     '<div class="deed-titles">'+titles+'</div>'+lists+'</div>'
 }

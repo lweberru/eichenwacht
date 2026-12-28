@@ -2,6 +2,7 @@ import { makeEncounter } from './questEncounters.js'
 import { adventuresFor, jobFor, trainingFor, bonusRate } from '../client/adventures.js'
 import { finishPractice, exercises, pointsFor } from '../client/progression.js'
 import { practicePreview } from '../client/recovery.js'
+import { advanceDeed } from './deeds.js'
 import { wordsFor } from '../client/encounters.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, readyForReward } from '../client/quests.js'
@@ -263,6 +264,8 @@ export function localOrder(g, s, m, pay) {
     finishPractice(p, q.lesson, Math.min(exercises(rank), points) * practicePreview(p, q.lesson))
     g.note(p, wordsFor('skill', s.lang || 'de') + ' · +' + bonusRate(q, tier) + ' %')
   }
+  if (q.scene?.kind === 'heist' && q.scene.done && q.scene.unseen && !q.scene.spotted)
+    advanceDeed(g,p,'heists')
   recordOrder(g, p, q, 'finished', gold)
   if (q.tier === 4) {
     p.heroCount = heroCount(p, now) + 1

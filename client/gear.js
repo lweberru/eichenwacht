@@ -302,6 +302,7 @@ export function equipmentView(p) {
   const weapon = equipped(p, p.weapon)
   const shield = p.hideMageShield && p.weapon === 'magic' ? undefined : equipped(p, 'shield')
   return {
+    ...(p.keepsakes && {mantle:p.keepsakes.mantle, souvenir:p.keepsakes.souvenir, harness:p.keepsakes.harness}),
     armor: !!armor,
     armorTier: armor?.tier,
     shieldTier: shield?.tier,

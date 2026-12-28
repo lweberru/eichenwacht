@@ -111,10 +111,36 @@ test('Abenteuerbuch · mit der Figur oder dem Konto entfernt',()=>{
     const owner = {id:'own',name:'Probe',chars:['a']}
     g.db.accounts={own:owner}
     found(g,p,'songs','01')
+    p.keepsakes={souvenir:'lute'}
     const req = whole ? {op:'deleteAccount',confirmation:owner.name} :
       {op:'deleteCharacter',id:p.id,confirmation:p.name}
     deleteOwned(g,owner,req,()=>{})
     assert.equal(g.db.players.a,undefined)
     assert.equal(JSON.stringify(g.db).includes('"deeds"'),false)
+    assert.equal(JSON.stringify(g.db).includes('"keepsakes"'),false)
+  }
+})
+
+import { keepsakeModel } from '../client/keepsakeModels.js'
+import { equipmentView } from '../client/gear.js'
+test('Erinnerungsstücke · Nachweise, getrennte Plätze, kein Inventargewinn und Neustart',()=>{
+  const g=new Game(undefined,rules), p=g.create('a','Klara'), s=g.login('a',()=>true)
+  const wear=keepsake=>g.handle(s,{op:'deeds',keepsake,deeds:{heists:1}})
+  for(const key of ['dusk','__proto__',null,{}]) wear(key)
+  assert.equal(p.keepsakes,undefined)
+  const before=structuredClone(p.bag)
+  p.deeds={heists:1,tamed:{wolf:1,bear:2},songs:{a:1,b:2,c:3,d:4},bosses:{bear:1}}
+  for(const k of ['dusk','tack','lute','fang']) wear(k)
+  assert.deepEqual(p.keepsakes,{mantle:'dusk',harness:'tack',souvenir:'fang'})
+  assert.equal(equipmentView(p).souvenir,'fang')
+  assert.deepEqual(p.bag,before)
+  const next=new Game(structuredClone(g.db),rules)
+  assert.deepEqual(next.login('a',()=>true).p.keepsakes,p.keepsakes)
+  wear('fang')
+  assert.equal(p.keepsakes.souvenir,undefined)
+  for(const k of ['tack','lute','lamp','crest','crown','fang']){
+    const geo=keepsakeModel(k).geometry
+    assert.equal(keepsakeModel(k).geometry,geo)
+    assert.ok(geo.attributes.position.array.every(Number.isFinite))
   }
 })

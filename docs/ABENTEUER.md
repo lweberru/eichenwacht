@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-Als Nächstes A03 um die fehlenden kosmetischen Freischaltungen und den Nachweis für Diebesaufträge ergänzen. Anschließend A04 mit dem vorhandenen Ausrüstungsvergleich beginnen. A05 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 in 1.3.97 lokal. Als Nächstes A05 mit Kontakten und Beziehungen. A06 bis A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -43,13 +43,20 @@ Erster Teil seit 1.3.96 live. J → Meine Abenteuer öffnet die Sammlung außerh
 - [x] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Datum und Fortschritt anzeigen. Zehn Orte, vier Verliese mit neun Ebenen, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf erfassen. Bestiarium und Karte verlinken.
 - [x] Zwölf Sammlungen und vier Ehrentitel. Für Bosse und Champions zählt die volle Beutechance einschließlich Verteidigung und Heilung. Für Tiere zählt erfolgreiches Zähmen, für Ausrüstung der tatsächliche Fund ab legendär. Zehn Sekunden einer Darbietung im Wirtshaus zählen auch bei Stummschaltung oder Gastlied. Gepflückte Pflanzen, tatsächlich hergestellte Rezepte und abgeschlossene Wirtshausgeschichten ergänzen die Sammlung.
 - [x] Titel für zehn Champions, 1.000 wirksam geheilte Lebenspunkte bei Verbündeten, 50 erfolgreiche Angelvorgänge und einen in der eigenen Soloinstanz geöffneten Kronenschatz. Es gibt aktuell eine gemeinsame Fischressource. Titel überdecken nur die Anzeige eines Geschichtstitels. Abwählen stellt ihn wieder her. Kein Wertebonus. Wiederholung, Testprofil, Neuanmeldung und Löschung geprüft.
-- [ ] Unentdeckte Diebesaufträge brauchen einen belegten Auftragsabschluss mit Erkennung. Gewöhnlichen Diebstahl und das Öffnen fremder Kisten dafür nicht als Auftrag zählen.
-- [ ] Umhänge, Geschirr, Laterne, Laute, Wappen und Trophäen einmalig freischalten. Reine Optik. Wiederholung und Konto-/Figurenlöschung auch mit ausgestellten Stücken testen.
+- [x] Dreizehnte persönliche Auftragsart bei den bisherigen Auftraggebern. Wache und Truhe wechseln mit dem Zielort. Die Wache schaut sechs Sekunden zur Truhe, sechs Sekunden weg. Wer in Sichtweite entdeckt wird, kann die Aufgabe beenden. Für „Schatten der Gassen“ das Buch selbst unbemerkt holen und abgeben. Hilfe bleibt möglich. Gewöhnlicher Diebstahl bringt keinen Erfolg.
+- [x] Unter Meine Abenteuer → Erinnerungsstücke je ein Stück pro Platz an- und ablegen. Figur und Reittier zeigen die Auswahl. Keine Belegung im Rucksack und kein Wertebonus. An- und Ablegen, Neuanmeldung und Löschung getestet.
+
+| Platz | Stück | Nachweis |
+| --- | --- | --- |
+| Umhang | Nachtseide oder Morgenrot | Ein unentdeckter Diebesauftrag oder fünf Pflanzenarten |
+| Geschirr | Sonnengeschirr | Zwei selbst gezähmte Tierarten |
+| Rücken | Grubenlaterne, Festlaute oder Wappen der Wege | Zwei Verliesebenen, vier Lieder oder fünf Orte |
+| Rücken | Trophäe der Tiefe oder der Jagd | Ein Kronenschatz oder eine volle Weltboss-Beutechance |
 
 ### A04 · Ausrüstung verstehen und wechseln
 
-- [ ] Kurzer Vergleich des aktuellen und neuen Gegenstands mit Wirkung, Tempo, Reichweite, Voraussetzungen und möglichem Verlust von Setboni. Details und 3D-Ansicht beibehalten. Schätzwerte mit ihren Annahmen kennzeichnen.
-- [ ] Drei benennbare Vorlagen für Waffen, Rüstung, Favoriten und Belegung. Vor dem Wechsel fehlende Teile melden. Nur außerhalb des Kampfes, ohne Duplizieren, bestehende Sperren und Tastenbelegungen beachten.
+- [x] Vergleich im Rucksack und am Charakter. Für Waffen derselben Gruppe gelten die aktuellen Werte der Figur. Schaden pro Sekunde ist eine Schätzung bei Dauertreffern ohne Abwehr und kritische Treffer. Bei gesperrten Teilen stehen Grundwerte und Anforderungen. Setverlust und neuer Bonus sind ausdrücklich markiert. Details und 3D bleiben erhalten.
+- [x] Charakter → Vorlagen speichert drei benannte Kombinationen aus Waffen, Rüstung, aktiver Waffe, Favoriten aller Schulen und Schnellplätzen. Auf dem jeweiligen Gerät kommen die frei belegten Tasten hinzu. Veraltete lokale Belegungen werden übersprungen. Gespeichert werden Verweise. Fehlende Teile, Rangverlust, Kampf, Duell, laufende Aktionen und Testprofil verhindern einen Wechsel. Nach jeder erfolgreichen Übernahme werden Runen und Höchstwerte neu geprüft.
 
 ### A05 · Freundschaften und Rivalitäten
 

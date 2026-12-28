@@ -462,3 +462,16 @@
     overflow-wrap: anywhere;
   }
 }
+
+.kit-book section {
+  border-top: 1px solid #b89a5c66;
+  padding: .8rem 0;
+  display: grid;
+  gap: .55rem;
+}
+.kit-book input { max-width: 82%; padding: .45rem; font-size: 16px }
+.kit-book p { margin: .4rem 0; line-height: 1.45 }
+.kit-book strong { color: #ffda92 }
+.kit-book .loss, .diff .loss { color: #ffafa0 }
+.diff .gain { color: #a4eab9 }
+.diff { margin-top: .4em; line-height: 1.5; white-space: normal }

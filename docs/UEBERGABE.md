@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Erinnerungsstücke und Ausrüstung · 1.3.97 · 28. Dezember 2026 · lokal
+
+[A03 und A04](ABENTEUER.md). Die Wache prüft Nähe, Sicht, Richtung und Tarnung beim Annähern sowie an der Truhe. Nur persönlich unentdeckt geborgene Bücher zählen bei Abgabe. client/keepsakes.js leitet die acht Freischaltungen aus vorhandenen Nachweisen ab. Nur die Auswahl wird auf p.keepsakes gespeichert. Server und Client teilen die Vorlagenprüfung aus client/kits.js. p.savedKits bleibt aus den laufenden Weltpaketen heraus. Tastenkürzel speichert der Browser nach Bestätigung für Figur, Platz und Version. Nächster Schritt A05, bestehende Kontakte und KI-Erinnerungen prüfen.
+
 ## Meine Abenteuer · 1.3.96 · 28. Dezember 2026 · live
 
 [A03](ABENTEUER.md) erster Teil. server/deeds.js führt p.deeds mit Zeitpunkten und gedeckelten Zählern. Die persönliche Ansicht client/deeds.js fragt die Nachweise separat ab und nimmt für ältere Figuren nur belegte Entdeckungen hinzu. client/distinctions.js definiert die vier Titel und ihre Grenzen. Das Auftragsbuch verlinkt auf die Sammlung, bisherige Geschichtstitel bleiben gespeichert. Prüfungen in tests/deeds.test.js. Weiter mit den übrigen Freischaltungen in A03, danach A04 auf Basis des vorhandenen Vergleichs in client/character.js.

@@ -1,3 +1,5 @@
+import { manageKits } from './kits.js'
+import { toggleKeepsake } from '../client/keepsakes.js'
 import { found, advanceDeed, trackPerformance } from './deeds.js'
 import { distinctions, earnedTitle } from '../client/distinctions.js'
 import { paths } from '../client/paths.js'
@@ -1069,6 +1071,7 @@ export class Game {
     if (m.op === 'trade') return this.trading.handle(s, m)
     if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
     if (this.adventures && !this.arena && !s.match && m.op === 'deeds') {
+      if (m.keepsake !== undefined && !this.db.testProfiles?.[p.id]) toggleKeepsake(p,m.keepsake)
       if (m.title === '') delete p.distinction
       else if (earnedTitle(p.deeds,m.title)) p.distinction = m.title
       return s.send({ deeds:p.deeds || {}, owner:p.id, revision:p.deedRevision || 0 })
@@ -1254,6 +1257,7 @@ export class Game {
         'unequip',
         'wear',
         'bind',
+        'kits',
         'swapKeys',
         'moveSpell',
         'addRackSpell',
@@ -1296,6 +1300,11 @@ export class Game {
       if (result !== true) return err(result || 'Ungültiger Favorit.')
       return
     }
+    if (m.op === 'kits') return manageKits(this,s,m,()=>{
+      if (this.martial) changedWeapon(this,s)
+      perform(this,p,'dress')
+      this.rankedAt = 0
+    })
     if (m.op === 'swapKeys') {
       if (!swapBindings(p, m.from, m.to)) return err('Ungültiger Schnellplatz.')
       return
@@ -1775,7 +1784,7 @@ export class Game {
     }
     if (key === 0) {
       if (typeof m.id === 'string' && m.id.startsWith('delivery/')) return deliveryInteraction(this, p, m.id)
-      if (typeof m.id==='string' && m.id.startsWith('scene/')) return interactEncounter(this,p,m.id)
+      if (typeof m.id==='string' && m.id.startsWith('scene/')) return interactEncounter(this,p,m.id,hiddenAttack)
       if (this.martial && !this.arena && !p.room && !p.instance) {
         if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
           face(markTrader)
@@ -3165,8 +3174,8 @@ export class Game {
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: bench || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       sharedEncounters: encounterView(this,p,entities,near),

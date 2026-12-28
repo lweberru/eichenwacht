@@ -1,3 +1,5 @@
+import { kitPanel } from './kitPanel.js'
+import { rememberKeys, restoreKeys } from './abilityKeys.js'
 import { deedsPanel } from './deeds.js'
 import { shopPrice } from './reputation.js'
 import { reputationPanel } from './regionalJournal.js'
@@ -174,6 +176,7 @@ const titles = {
   material: 'Verwendung',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
+  kits: 'Ausrüstungsvorlagen',
   deeds: 'Meine Abenteuer',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
@@ -453,7 +456,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.innerHTML = html
   }
   let page = '',
-    personalDeeds,
+    personalDeeds, kitBook,
     tab = 'shop',
     state,
     dialog,
@@ -753,6 +756,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       folio=null
       send({op:'voyage',action:'read'})
     }
+    if (page === 'kits') {
+      kitBook=undefined
+      if(!state.duel && !state.testing) send({op:'kits',action:'read'})
+    }
     if (page === 'deeds') {
       personalDeeds = undefined
       send({ op:'deeds' })
@@ -775,7 +782,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : page === 'cups' ? 'market'
           : ['chronicle','voyage','deeds'].includes(page)
           ? 'quests'
-          : page === 'wardrobe'
+          : (page === 'wardrobe' || page === 'kits')
             ? 'bag'
             : page === 'shortcuts'
               ? 'settings'
@@ -843,6 +850,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
     }
+    if(page==='kits' && b.dataset.preset && kitBook){
+      const slot=Number(b.dataset.presetSlot)
+      const name=main.querySelector('[data-kit-name="'+slot+'"]').value
+      return send({op:'kits',action:b.dataset.preset,slot,name,revision:kitBook.revision})
+    }
+    if (page === 'deeds' && b.dataset.keepsake) return send({ op:'deeds', keepsake:b.dataset.keepsake })
     if (page === 'deeds' && b.dataset.distinction !== undefined)
       return send({ op:'deeds', title:b.dataset.distinction })
     if (page === 'skills' && b.dataset.path !== undefined) return send({ op: 'trainingPath', id: b.dataset.path })
@@ -1399,7 +1412,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sig = JSON.stringify(
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
-      page==='deeds'?[personalDeeds?.revision,p.distinction,p.localFame,p.visitedTowns,p.seals,p.knownWords,p.innTales]:
+      page==='kits'?[kitBook?.revision,p.bag,p.equipment,p.skills,p.weapon,!!state.combat,state.testing,state.duel?.id]:
+      page==='deeds'?[personalDeeds?.revision,p.keepsakes,p.distinction,p.localFame,p.visitedTowns,p.seals,p.knownWords,p.innTales]:
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
@@ -1507,7 +1521,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       tab,
                       p.bounty,
                       p.quick, p.artQuick,
-                      page === 'armory' && [state.combat > 0,p.forgeRevision,p.knownWords],
+                      page === 'armory' && [p.keepsakes,state.combat > 0,p.forgeRevision,p.knownWords],
                       p.book,
                       p.freeCombat,
                       Object.keys(elixirs).map((k) => p[k] > state.now),
@@ -1548,6 +1562,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     else if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'cups') html=cupPage(state,pick)
+    if (page === 'kits') html=kitPanel(p,kitBook,state)
     if (page === 'deeds') html=deedsPanel(p,personalDeeds?.deeds,!!state.artActions)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
@@ -2900,6 +2915,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     whisperUpdate(m) {
       const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
       log(prefix + ' · ' + m.whisper, 'whisper',m)
+    },
+    kits(m) {
+      if(m.owner!==state?.me.id) return
+      if(m.done){
+        const update=m.done==='save'?rememberKeys:restoreKeys
+        const ok=update(state.me,m.slot,m.kits[m.slot].revision)
+        m.notice=m.done==='save'?'Vorlage gespeichert.':'Vorlage angelegt.'
+        if(!ok) m.notice+=' Tastenkürzel auf diesem Gerät unverändert.'
+      }
+      if(page!=='kits') return
+      kitBook=m
+      signature=''
+      render()
     },
     deeds(m) {
       if (page !== 'deeds' || m.owner !== state?.me.id) return

@@ -3,7 +3,8 @@ import { trails } from '../client/land.js'
 import { clear, nearby, safe, dist } from '../client/world.js'
 import { depthAt, species } from '../client/depths.js'
 import { clearShot } from '../client/cover.js'
-import { objectives, objectiveText, objectivePoint, wordsFor } from '../client/encounters.js'
+import { concealed } from './karma.js'
+import { watchPhase, objectives, objectiveText, objectivePoint, wordsFor } from '../client/encounters.js'
 import { route } from './navigation.js'
 
 const outside = (p) => !p.room && !p.instance && !p.trip && !p.boat && !p.death && !p.jail && !depthAt(p)
@@ -64,6 +65,10 @@ export function makeEncounter(g, p, n, kind, tier) {
       e.code = shuffle([0, 1, 2])
       while (e.code.length < 3 + tier) e.code.push((e.code.at(-1) + 1 + randomInt(2)) % 3)
     }
+    if (kind === 'heist') {
+      e.start = g.now
+      e.guard = { ...o, a: Math.atan2(points[0].x-o.x, points[0].z-o.z) }
+    }
     if (kind === 'escort') e.hp = 100
     if (kind === 'watch' || kind === 'ward') e.seconds = (kind === 'watch' ? 5 : 10) + tier * 2
     return e
@@ -104,6 +109,12 @@ export function encounterView(g, p, entities, near) {
           z: point.z,
           detail: objectiveText(e, g.online.get(p.id).lang || 'de', g.now),
         })
+      }
+      if (e.guard && near(e.guard)) {
+        const phase = watchPhase(e,g.now)
+        entities.push({ ...e.guard, id:nodeId(q,'guard'), type:'encounter', kind:e.kind,
+          part:'lookout', index:1, usable:false, owner:owner.name, phase,
+          a:e.guard.a + (phase === 'distracted' ? Math.PI : 0) })
       }
       e.points.forEach((point, i) => {
         if (!visible(e, i) || !near(point)) return
@@ -163,7 +174,17 @@ function expire(g, owner, e) {
   }
 }
 
-export function interactEncounter(g, p, id) {
+// The sentry watches the chest for six seconds, then turns away for six.
+// Check the actual angle, cover and concealment both on approach and on use.
+function detect(g,owner,e,p,hidden) {
+  if (e.spotted || hidden || dist(p,e.guard) > 8 || !clearShot(g,e.guard,p)) return
+  const a = e.guard.a + (watchPhase(e,g.now) === 'distracted' ? Math.PI : 0)
+  if (Math.cos(a - Math.atan2(p.x-e.guard.x,p.z-e.guard.z)) < 0.26) return
+  e.spotted = true
+  announce(g,owner,e,'caught')
+}
+
+export function interactEncounter(g, p, id, hidden = concealed(g,p)) {
   if (!outside(p) || g.arena || g.guiding(p) || !g.connected(p.id)) return
   for (const owner of participants(g, p))
     for (const q of active(owner)) {
@@ -185,6 +206,10 @@ export function interactEncounter(g, p, id) {
         if (e.down) e.hp = 65
         Object.assign(e, { started: true, down: false, waiting: false, leader: p.id })
         return announce(g, owner, e)
+      }
+      if (e.kind === 'heist') {
+        detect(g,owner,e,p,hidden)
+        e.unseen = p === owner && !e.spotted
       }
       if (e.kind === 'beacon' && !e.step) e.until = g.now + 30000 - 3000 * q.tier
       return next(g, owner, e)
@@ -248,6 +273,10 @@ export function advanceEncounter(g, owner, dt) {
 function advanceOne(g, owner, q, dt) {
   const e = q.scene
   expire(g, owner, e)
+  if (e.kind === 'heist') {
+    if (outside(owner)) detect(g,owner,e,owner,concealed(g,owner))
+    return
+  }
   if (!e.seconds && (e.kind !== 'escort' || !e.started)) return
   const team = participants(g, owner).filter(outside)
   if (e.kind === 'escort') return escort(g, owner, e, team, dt)

@@ -1,3 +1,5 @@
+import { keepsakeModel, dressMount } from './keepsakeModels.js'
+import { mantleColors } from './keepsakes.js'
 import { drawInscription } from './avatarRegalia.js'
 import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
@@ -2087,6 +2089,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     body = new T.Group()
   root.add(body)
   if (rider) root.add(rider)
+  if (rider && kit.harness) dressMount(rider)
   const vehicle = kit.vehicle ? transport(root, kit.vehicle) : null
   const boating = !!kit.boat && !vehicle
   const npc = variant === 'npc',
@@ -2321,6 +2324,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }
     })
   }
+  if(kit.mantle) pieces.cloak=mantleColors[kit.mantle]
   const ct = pieceTiers.cloak || 0
   const cloak = part(body, 0, 1.927, 0, key + 'cloak' + pieces.cloak + 't' + ct, () => {
     drape(pieces.cloak || silk, 0, 0.948)
@@ -2343,6 +2347,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         box(linen, 0.249, 0.741 + i * 0.08, i * 0.094, 0.118, 0.181, 0.036, 0, 0, -0.43)
       }
     })
+  if (kit.souvenir) {
+    const pin=keepsakeModel(kit.souvenir)
+    pin.position.set(0,1.58,-.34)
+    if(kit.souvenir==='lute') pin.rotation.z=-.62
+    body.add(pin)
+  }
   if (!npc) cloak.visible = outfit !== 0 || !!pieces.cloak
   const head = part(body, 0, 2.184, 0.039, variant + 'head' + persona + JSON.stringify(look), () => {
     if (!npc && look) {

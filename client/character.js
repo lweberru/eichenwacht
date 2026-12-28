@@ -1,3 +1,4 @@
+import { comparison } from './comparison.js'
 import { wordLink } from './runeBook.js'
 import { runeItems } from './runeLore.js'
 import { language, t as displayName } from './i18n.js'
@@ -13,7 +14,6 @@ import {
   statText,
   bonusText,
   setCount,
-  prepare,
   required,
   numberText,
 } from './equipment.js'
@@ -156,48 +156,6 @@ function setInfo(p, set) {
     '</div></div>'
   )
 }
-function comparison(p, v, now) {
-  const before = { ...p, equipment: { ...p.equipment } }
-  if (v.damage)
-    before.weapon = worn(p, v.place)?.slot || { melee: 'blade', magic: 'magic' }[v.place] || v.slot
-  const after = { ...before, equipment: { ...before.equipment } }
-  if (!prepare(after, v, true)) return ''
-  const a = armament(before, now),
-    b = armament(after, now)
-  const delta = (name, old, n) =>
-    old === n
-      ? ''
-      : '<span class="' +
-        (n > old ? 'gain' : 'loss') +
-        '">' +
-        (n > old ? '+' : '') +
-        (n - old) +
-        ' ' +
-        name +
-        '</span>'
-  const changes = [
-    delta('Schutz', a.guard, b.guard),
-    delta('% Mana-Erholung', a.extra.regen, b.extra.regen),
-    delta('% Waffen', a.extra.attack, b.extra.attack),
-    delta('% Zauber', a.extra.spell, b.extra.spell),
-  ]
-  if (v.damage) {
-    if (v.place === 'ranged' && !worn(p, 'ranged')) return ''
-    changes.push(
-      delta('Schaden', a.damage, b.damage),
-      delta(
-        'Schaden/s',
-        Math.round((a.damage * 1000) / a.delay),
-        Math.round((b.damage * 1000) / b.delay),
-      ),
-    )
-  }
-  return (
-    '<div class="diff">Mit Wechsel · ' +
-    (changes.filter(Boolean).join(' · ') || 'Werte unverändert') +
-    '</div>'
-  )
-}
 function detail(p, k, now) {
   const v = gear[k],
     place = placeOf(k),
@@ -263,8 +221,7 @@ function detail(p, k, now) {
   if (place === 'shield')
     html += '<div>Zusätzlich +' + Math.floor(rank(p, 'parry') / 15) + ' Schutz durch Parieren</div>'
   html += '<div class="' + (locked ? 'loss' : '') + '">' + requirements(v, p) + '</div>'
-  if (!on && old) html += '<div>Getragen · ' + stockName(old) + ' (' + statText(gear[old]) + ')</div>'
-  if (!on && !locked) html += comparison(p, v, now)
+  if (!on) html += comparison(p, v, now)
   if (v.set) html += setInfo(p, v.set)
   const recipe = recipes[k]
   const source = recipe
@@ -393,7 +350,7 @@ export function characterSheet(p, now, view) {
     '<div class="stock-tip">Auf einen Platz ziehen oder antippen und anlegen.</div>' +
     (p.runeVersion ? '<button data-go="runeForge" data-stone="wordBook">'+wordLink(p)+'</button>' : '')+
     (k ? detail(p, k, now) : emptyDetail(p, view.filter, now)) +
-    '<div class="kit-nav"><button data-go="wardrobe">Garderobe</button><button data-go="skills">Fertigkeiten</button><button data-go="settings">Einstellungen</button></div></section></div>'
+    '<div class="kit-nav"><button data-go="kits">Vorlagen</button><button data-go="wardrobe">Garderobe</button><button data-go="skills">Fertigkeiten</button><button data-go="settings">Einstellungen</button></div></section></div>'
   )
 }
 export function showFigure(main, p, view) {

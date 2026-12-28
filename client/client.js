@@ -526,6 +526,8 @@ function connect() {
       group.update(m, focus)
       jail(m)
       diagnostics?.hitches.packetWork(performance.now() - received)
+    } else if (m.kits) {
+      ui.kits(m)
     } else if (m.deeds) {
       ui.deeds(m)
     } else if (m.ranking) {
@@ -1495,9 +1497,9 @@ function overlays(arr, now) {
     } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'encounter') {
-      const person = ['guide','captive','sender','recipient'].includes(o.part)
+      const person = ['guide','captive','sender','recipient','lookout'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
-      const label = o.id.startsWith('delivery/') ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
+      const label = o.phase ? wordsFor(o.phase) : o.id.startsWith('delivery/') ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
         wordsFor(o.usable?o.part:({captive:'prisoner',cart:'broken',hurt:'patient'})[o.part])
       const owner=o.owner===state.me.name?'':o.owner+' · '
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)

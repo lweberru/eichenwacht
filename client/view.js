@@ -1120,7 +1120,7 @@ export function createView(canvas) {
               remote.karma < 0,
               remote.veiled,
               JSON.stringify(remote.look),
-              remote.accessories,
+              remote.accessories, remote.mantle, remote.souvenir, remote.harness,
               remote.armorTier,
               remote.shieldTier,
               remote.weaponTier,
