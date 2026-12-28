@@ -5,7 +5,8 @@ import { fitEntrance, raiseGroundFloor, upperFloorLift } from './facades.js'
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { dwellings, fitHouse } from './homes3d.js'
-import { windmillRotor, doorway, doorstep, model as makeProp } from './models.js'
+import { residentModel, residentRevision } from './residents3d.js'
+import { captiveLook, cellCaptive, windmillRotor, doorway, doorstep, model as makeProp } from './models.js'
 import { lightWindows } from './windowLights.js'
 import { assembledSite, landmarkKey, makeSite, sites } from './landmarkModels.js'
 import { campsite, kindle } from './campsite.js'
@@ -160,6 +161,7 @@ export function preloadBuilding(key) {
 }
 
 export function realisticPropKey(o) {
+  if (o.type === 'captive') return residentRevision(captiveLook(o)) || null
   const key = buildingKeyFor(o)
   if (!key) return null
   if (isRegional(o) || templates.has(key)) return key
@@ -176,6 +178,10 @@ const sharedBulbGeo = new T.SphereGeometry(0.16, 8, 6)
 const sharedBulbMat = new T.MeshBasicMaterial({ color: 0xffc864 })
 
 export function realisticProp(key, o) {
+  if (o.type === 'captive') {
+    const npc = residentModel(captiveLook(o))
+    return npc && cellCaptive(o, npc)
+  }
   if (isRegional(o)) return regionalBuilding(o)
   if (key === 'firepit' || key === 'bivouac') {
     preloadBuilding('firepit')

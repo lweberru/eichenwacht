@@ -125,6 +125,7 @@ export function bindBeast(root, rig, type, saddled = false) {
       smoothStep(sin(t * (pig ? 1.54 : 0.82) - 0.8), 0.2, 0.91) * idle : 0
     const graze = Math.max(chew, forage) * (1 - attack)
     const stalk = wolf && !root.pet ? walk * (1 - bound) : 0
+    const resting = fox && root.resting
     const breathing = sin(t * (hare ? 4.1 : bear ? 1.8 : 2.6))
     eyes.scale.y = 1 - 0.9 * smoothStep(sin(t * 1.51 + root.id), 0.986, 1)
     const pulse = walk * cos(phase * 2 - 0.2)
@@ -139,6 +140,9 @@ export function bindBeast(root, rig, type, saddled = false) {
     const advance = stature * attack * (boar || wolf || fox ? 0.21 : 0.08)
     let height = stature * (0.008 * breathing - walk * 0.041 - 0.125 * stalk - graze * 0.051 +
       0.028 * pulse + spring * (hare ? 0.56 : 0.24) + 0.069 * beat)
+    // Lower the injured fox by bending all four legs. The existing foot
+    // solver keeps the pads on the ground while the ribcage breathes.
+    if (resting) height = stature * (-0.53 + 0.014 * breathing)
     if (mounted) height = stature * (0.006 * breathing - 0.068 * walk - 0.02 * bound +
       0.018 * pulse * (1 - bound) + 0.038 * beat)
     const travel = root.travel ?? stature * (horse ? reach : 0.36)
@@ -146,6 +150,7 @@ export function bindBeast(root, rig, type, saddled = false) {
       (hare ? 0.43 : stag ? 0.29 : 0.2) + 0.16 * bound
     for (const leg of legs) {
       step(leg, phase, bound, walk, travel, reach * (0.7 + 0.3 * bound), clearance, hare, horse)
+      if (resting) leg.forward = leg.length * (leg.front ? 0.60 : -0.22)
       if (horse && leg.front) leg.forward += (leg.left ? 0.19 : -0.12) * graze
       if (cow && leg.front) leg.forward -= (leg.left ? 0.15 : 0.075) * graze
       leg.hip.copy(leg.origin).applyQuaternion(spine.quaternion).add(center)
@@ -211,6 +216,15 @@ export function bindBeast(root, rig, type, saddled = false) {
     mane.rotation.x = (type === 'frostmare' ? 0.32 : 0.19) * (0.74 + 0.26 * cos(phase)) * walk -
       (boar ? 0.32 * attack : 0)
     mane.rotation.z = 0.07 * sin(t * 3.1) + 0.15 * walk * sin(phase + 0.61)
+    if (resting) {
+      neck.rotation.x += 0.48 + 0.035 * breathing
+      head.rotation.x -= 0.19
+      earL.rotation.x -= 0.55
+      earR.rotation.x -= 0.67
+      tail.rotation.x += 0.72
+      tail.rotation.y += 0.83
+      tailTip.rotation.y += 0.69
+    }
     tack?.()
     return 1.22 + height
   }

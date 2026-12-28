@@ -55,6 +55,34 @@ test('Animal models in the game and gallery', async (t) => {
     assert.equal(beastKeyFor({ type: 'wolf' }), 'wolf')
   })
 
+  await t.test('Both personal fox quests upgrade after loading, share the fur and keep separate poses', async () => {
+    const { encounterModel, encounterRevision } = await import('../client/encounterModels.js')
+    const watch = { part: 'fox', index: 0, x: 0, z: 0, usable: true }
+    const hurt = { ...watch, part: 'hurt', index: 2 }
+    const loading = encounterModel(watch)
+    assert.equal(loading.revision, '')
+    assert.equal(await preloadBeast('fox'), true)
+    assert.equal(encounterRevision(watch), 'fox')
+    assert.equal(requests.filter(path => path.endsWith('/fox.glb')).length, 1)
+    const awake = encounterModel(watch), patient = encounterModel(hurt)
+    const [a] = awake.children, [b] = patient.children
+    assert.ok(a.isRealisticBeast && b.isRealisticBeast)
+    const skin = o => o.getObjectByProperty('isSkinnedMesh', true)
+    assert.equal(skin(a).geometry, skin(b).geometry)
+    assert.notEqual(skin(a).skeleton, skin(b).skeleton)
+    const head = o => o.getObjectByName('head').getWorldPosition(new T.Vector3())
+    const rest = head(b)
+    for (let i = 0; i < 12; i++) {
+      awake.update(watch, i * 0.4, 0.05, 0)
+      patient.update(hurt, i * 0.4, 0.05, 0)
+      patient.updateMatrixWorld(true)
+      assert.ok(head(b).y < head(a).y - 0.25)
+      assert.ok(Math.abs(new T.Box3().setFromObject(b, true).min.y) < 0.024)
+      if (i === 0) rest.copy(head(b))
+    }
+    assert.ok(rest.distanceTo(head(b)) > 0.001)
+  })
+
   await t.test('Every beast stands on the ground, faces forward and has independent animation bones', async () => {
     for (const type of beastTypes) {
       assert.equal(await preloadBeast(type), true, type)
@@ -222,6 +250,41 @@ test('Animal models in the game and gallery', async (t) => {
       model.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite), id))
       model.animate(7, 0, 0)
       assert.equal(model.speech, null)
+    }
+  })
+
+  await t.test('Personal encounters use the world models and all nine prisoners get animated costumes', async () => {
+    const { encounterModel } = await import('../client/encounterModels.js')
+    const { objectives } = await import('../client/encounters.js')
+    const { realisticProp, realisticPropKey } = await import('../client/realisticWorld.js')
+    for (const parts of Object.values(objectives)) for (const [index, part] of parts.entries()) {
+      const o = { part, index, x: 1, z: 1, usable: true }
+      const m = encounterModel(o)
+      m.update(o, 0, 0.05, 0)
+      m.update({ ...o, x: 1.1 }, 0.1, 0.05, 0)
+      m.updateMatrixWorld(true)
+      m.traverse(node => assert.ok(node.matrixWorld.elements.every(Number.isFinite), part))
+      if (['guide', 'sender', 'recipient', 'captive'].includes(part)) {
+        assert.match(m.children[0].name, /^resident-/)
+        assert.ok(m.getObjectByProperty('isSkinnedMesh', true))
+        m.disposeAvatar()
+      } else if (!['fox', 'hurt'].includes(part)) {
+        let meshes = 0
+        m.children[0].traverse(node => { if (node.isMesh) meshes++ })
+        assert.ok(meshes > 0 && meshes <= 2, part)
+        const geometry = actor => actor.children[0].getObjectByProperty('isMesh', true).geometry
+        assert.equal(geometry(m), geometry(encounterModel(o)), part)
+      }
+    }
+    for (let level = 500; level <= 2100; level += 200) {
+      const cell = { type: 'captive', level, x: level, z: 5, a: 2 }
+      const key = realisticPropKey(cell)
+      assert.ok(key)
+      const npc = realisticProp(key, cell)
+      npc.updateCell(0.5)
+      assert.equal(npc.position.x, level)
+      assert.ok(npc.getObjectByProperty('isSkinnedMesh', true))
+      npc.disposeAvatar()
     }
   })
 

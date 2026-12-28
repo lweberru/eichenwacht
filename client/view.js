@@ -1,4 +1,4 @@
-import { encounterModel } from './encounterModels.js'
+import { encounterModel, encounterRevision } from './encounterModels.js'
 import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
@@ -318,6 +318,12 @@ export function createView(canvas) {
       m.telegraph.material.dispose()
     }
   }
+  function removeProp(m) {
+    if (m.disposeAvatar) return removeActor(m)
+    scene.remove(m)
+    m.flame?.material.dispose()
+    m.grain?.dispose()
+  }
   // Keep the merchant in place as their body, clothing and props arrive.
   function refreshStaff(previous, id) {
     const revision = residentRevision(id)
@@ -617,11 +623,7 @@ export function createView(canvas) {
         (o.type === 'brazier' && m.campUntil !== o.until) ||
         (m.r3dTag || '') !== r3dTag
       ) {
-        if (m) {
-          scene.remove(m)
-          m.flame?.material.dispose()
-          m.grain?.dispose()
-        }
+        if (m) removeProp(m)
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
           m.position.set(o.x, 1, o.z)
@@ -737,9 +739,7 @@ export function createView(canvas) {
     contact.instanceMatrix.needsUpdate = true
     for (const [k, m] of props)
       if (!keep.has(k)) {
-        scene.remove(m)
-        m.flame?.material.dispose()
-        m.grain?.dispose()
+        removeProp(m)
         props.delete(k)
       }
     const keepVessels = new Set()
@@ -1029,13 +1029,16 @@ export function createView(canvas) {
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
       if (entity.type === 'encounter') {
-        let model=actors.get(entity.id)
-        if (!model) {
-          model=encounterModel(entity)
-          actors.set(entity.id,model)
-          scene.add(model)
+        let actor = actors.get(entity.id)
+        const revision = encounterRevision(entity)
+        if (!actor || (revision && actor.revision !== revision && !modelUploads)) {
+          if (actor) removeActor(actor)
+          actor = encounterModel(entity, revision)
+          if (revision) modelUploads++
+          actors.set(entity.id, actor)
+          scene.add(actor)
         }
-        model.update(entity,t,dt,altitude(entity))
+        actor.update(entity, t, dt, altitude(entity))
         continue
       }
       if (entity.type === 'dummy' || entity.runeDummy) {

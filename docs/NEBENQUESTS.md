@@ -1,5 +1,14 @@
 # Nebenaufträge und regionaler Ruf
 
+## Modelle für Auftragsziele · 1.3.94
+
+- [x] „Auf leisen Pfoten“ und „Ein verwundetes Tier“ verwenden denselben Rotfuchs wie die Wildnis. Das verletzte Tier duckt sich mit gebeugten Läufen, gesenktem Kopf und angelegten Ohren. Jedes Tier hat seine eigene Skelettanimation.
+- [x] Reisender, Gefangene, Absender und Empfänger tragen die animierten Modelle der Bewohner. Auch die Gefangenen aller neun Verliese nutzen diese Darstellung.
+- [x] Für das Heilkraut, die Truhe und die versiegelte Schriftrolle stehen die Modelle der Spielwelt und der Gegenstandsvorschau bereit. Pfotenspuren, Schlüssel, Fußfessel, Fallen, Symbolsteine, Wagen und Zubehör, Signalfeuer und Laterne haben eigene 3D-Modelle.
+- [x] Die Anzeige wechselt bei eintreffenden Modelldateien auch mitten im Auftrag. Bei einem Ladefehler bleibt die vereinfachte Darstellung bedienbar. Geometrie und Texturen werden geteilt. Das Ende eines Auftrags gibt die Ressourcen der einzelnen Figur frei. Die Sichtbarkeit für Teams, die Entfernungen und der Fortschritt bleiben unverändert.
+
+**Weitere Aufträge** Für Figuren zuerst die vorhandenen Tier- und Bewohnermodelle in [encounterModels.js](../client/encounterModels.js) einbinden. Für feste Objekte in [encounterProps.js](../client/encounterProps.js) ein vorhandenes Weltmodell verwenden oder die Teile zu einer wiederverwendbaren Vorlage zusammenfassen. [Modelltests](../tests/beasts.test.js) durchlaufen alle Einträge in der Aufgabenliste.
+
 ## Persönliche Abenteuer · 1.3.93
 
 **Ziel** Jede Nebenquest soll ein eigenes kleines Erlebnis bieten und den Fortschritt beschleunigen. Handgriffe wie das erste Brot gehören in den Startpfad. Danach gibt es pro Person ein Gespräch und einen aktuellen Vorschlag. Das frühere Angebot mit mehreren Stufen und der zusätzliche Einzelauftrag entfallen im Spiel. Die älteren Abschnitte ab „Spielidee“ dokumentieren die Entwicklung bis 1.3.92.

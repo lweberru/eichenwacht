@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · lokal
+
+Das vorbereitete Update enthält zusätzlich die [3D-Modelle der Auftragsziele](NEBENQUESTS.md). client/encounterModels.js meldet das verfügbare Modell über encounterRevision. client/view.js prüft es bei vorhandenen Figuren weiter, damit ein spät geladener Rotfuchs oder Bewohner auch im laufenden Auftrag erscheint. Beim Entfernen werden die individuellen Skelett- und Kleidungsmaterialien freigegeben. client/beastMotion.js nutzt die Ruhepose nur für den verletzten Fuchs. Die Figuren der Verliesrettungen folgen dem Modellwechsel über client/realisticWorld.js. client/encounterProps.js teilt sich den Modellbau mit der Gegenstandsvorschau und speichert nur feste Vorlagen. Es gibt keine Änderung an Spielstand oder Questregeln.
+
+Alle 1.613 Tests bestanden. In der isolierten Spielwelt mit Chromium wechselten beide Füchse nach einer künstlichen Verzögerung der Modelldatei bei laufenden Aufträgen auf das detaillierte Modell. Keine JavaScript-Fehler. Die Vorschau der vier Personenrollen und der Gegenstände wurde separat geprüft. Der Test auf einem echten iPad steht aus. Gemeinsam mit dem Waffentraining für 1.3.94 vorbereitet. Live bleibt 1.3.93.
+
 ## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
 
 server/decisions.js unterscheidet die persönliche Trainingsjagd von Aufträgen und Gefahren. server/agentGear.js verwendet den regulären Waffenwechsel, der bei Bedarf eine passende Waffe aus der Tasche bereitmacht. Bei der Ausrüstungsprüfung nach sechs Sekunden hat die laufende Übung Vorrang. Keine Umbuchung, Migration oder Änderung am KI-Verzeichnis. Die Fortschrittsanzeige in Zehnteln entspricht client/progression.js.

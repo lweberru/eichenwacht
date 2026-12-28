@@ -116,8 +116,7 @@ function crust(round) {
   return dough
 }
 
-export function treasure(id) {
-  if (typeof id !== 'string') return
+export function propBuilder(id) {
   const group = new T.Group()
   group.name = id
   const materials = new Map()
@@ -163,6 +162,12 @@ export function treasure(id) {
     jewel.rotation.z = angle
     return jewel
   }
+  return { group, part, box, oval, rod, ring, gem, finish: () => bake(group) }
+}
+
+export function treasure(id) {
+  if (typeof id !== 'string') return
+  const { group, part, box, oval, rod, ring, gem, finish } = propBuilder(id)
   function badge(color, z, n) {
     ring(brass, 0, 0, z, 0.22, 0.016)
     for (let i = 0; i < n; i++) {
@@ -482,5 +487,5 @@ export function treasure(id) {
         return
     }
   }
-  return bake(group)
+  return finish()
 }

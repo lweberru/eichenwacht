@@ -1,5 +1,9 @@
 # Eichenwacht · Funktionsstand
 
+## 3D-Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · lokal
+
+- [x] Beide Fuchsaufträge mit animiertem Rotfuchs und eigener Haltung für das verletzte Tier. Detaillierte Bewohner für vier Questrollen und die neun Verliesrettungen. Überarbeitete Gegenstände für alle zwölf Begegnungsarten. [Details und Testfälle](docs/NEBENQUESTS.md). Alle 1.613 Tests bestanden. Beide Füchse in der lokalen Spielwelt mit verzögertem Laden der Modelldatei geprüft.
+
 ## Persönliches Waffentraining der KI · 1.3.94 · 28. Dezember 2026 · lokal geprüft
 
 - [x] KI-Figuren wählen bei ihrer persönlichen Trainingsjagd die passende Waffenart auch aus dem Rucksack. Der gemeinsame Platz für Bogen und Armbrust blockiert den Lernfortschritt damit nicht mehr. Die Kampfregeln für die Spielenden bleiben unverändert.

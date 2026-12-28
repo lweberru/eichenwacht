@@ -1006,15 +1006,17 @@ function waypost() {
   cyl(gold, 0, 3.07, 0, 0.189, 0.23, 0.24)
 }
 
+const captiveFaces = ['mira', 'levin', 'nele', 'brann', 'yrsa', 'lene', 'kuno', 'ida', 'arvo']
+export const captiveLook = (o) => captiveFaces[(o.level - 500) / 200]
+export function cellCaptive(o, npc) {
+  npc.position.set(o.x, 0, o.z)
+  npc.rotation.y = o.a || 0
+  npc.updateCell = (t) => npc.animate(t, 0, 0)
+  return npc
+}
+
 export function model(o) {
-  if (o.type === 'captive') {
-    const faces = ['mira', 'jorik', 'nele', 'brann', 'tilda', 'lene', 'kuno', 'ida', 'arvo']
-    const npc = hero('npc', 0, undefined, faces[(o.level - 500) / 200])
-    npc.position.set(o.x, 0, o.z)
-    npc.rotation.y = o.a
-    npc.updateCell = (t) => npc.animate(t, 0, 0)
-    return npc
-  }
+  if (o.type === 'captive') return cellCaptive(o, hero('npc', 0, 'wrestle', captiveLook(o)))
   if (o.type === 'fountain') {
     const fountain = royalFountain()
     fountain.position.set(o.x, 0, o.z)
