@@ -3,6 +3,7 @@ import { tameMs } from './taming.js'
 // Durations are visual only. Combat, gathering and movement have their own timelines.
 export const duration = Object.freeze({
   track: 2180,
+  forage: 3000,
   map: 2360,
   hide: 1060,
   meditation: 2400,

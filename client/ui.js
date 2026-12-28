@@ -2,6 +2,7 @@ import { battlePanel } from './battleReview.js'
 import { contactPanel } from './contactPanel.js'
 import { kitPanel } from './kitPanel.js'
 import { rememberKeys, restoreKeys } from './abilityKeys.js'
+import { herbBook, waitForSearch, atlasPanel, paintHerbs } from './herbBook.js'
 import { deedsPanel } from './deeds.js'
 import { requests } from './contracts.js'
 import { shopPrice } from './reputation.js'
@@ -188,6 +189,7 @@ const titles = {
   battle: 'Kampfbericht',
   contacts: 'Kontakte',
   kits: 'Ausrüstungsvorlagen',
+  herbal: 'Kräuterbuch',
   deeds: 'Meine Abenteuer',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
@@ -385,7 +387,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   let settingsTab = 'game'
   let craftTab = 'all'
   let craftFilter = 'all'
-  let mapTab = 'overview'
+  let mapTab = 'overview', atlasFilter = 'all', herbData, herbOwner
+  function loadHerbs(owner=state.me.id) {
+    if (herbOwner !== owner) {
+      herbOwner = owner
+      herbData = undefined
+      atlasFilter = 'all'
+    }
+    send({op:'herbBook'})
+  }
   let mapTown = ''
   const mapView = { ...mapPreferences(), zoom: 1, cx: ORIGIN, cz: ORIGIN, depth: null }
   const statDetails = {
@@ -803,6 +813,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       kitBook=undefined
       if(!state.duel && !state.testing) send({op:'kits',action:'read'})
     }
+    if (page === 'herbal' || (page === 'map' && mapTab === 'herbal')) loadHerbs()
     if (page === 'deeds') {
       personalDeeds = undefined
       send({ op:'deeds' })
@@ -828,7 +839,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ? 'bag'
             : page === 'shortcuts'
               ? 'settings'
-              : page === 'guidebook'
+              : page === 'guidebook' || page === 'herbal'
                 ? 'skills'
                 : page === 'dialogue'
                   ? 'chat'
@@ -976,7 +987,23 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.scrollTop = 0
       return render()
     }
+    if (page === 'herbal' && b.dataset.forage) {
+      open('')
+      return send({op:'skill',skill:'forage',item:b.dataset.forage})
+    }
+    if (b.dataset.atlas && (page==='map' || page==='herbal')) {
+      mapTab = 'herbal'
+      atlasFilter = b.dataset.atlas
+      const area = herbData?.areas.filter(a=>a.id===atlasFilter).sort((a,b)=>dist(state.me,a)-dist(state.me,b))[0]
+      clampMapView(null)
+      if (area) Object.assign(mapView,{cx:area.x,cz:area.z,zoom:6})
+      else Object.assign(mapView,{cx:ORIGIN,cz:ORIGIN,zoom:1})
+      if (page==='herbal') return open('map')
+      signature = ''
+      return render()
+    }
     if (b.dataset.mapTab) {
+      if (b.dataset.mapTab==='herbal') loadHerbs()
       mapTab = b.dataset.mapTab
       signature = ''
       return render()
@@ -1495,6 +1522,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       page==='battle'?[!!battleBook]:
       page==='contacts'?[!!contactsBook]:
       page==='kits'?[kitBook?.revision,p.bag,p.equipment,p.skills,p.weapon,!!state.combat,state.testing,state.duel?.id]:
+      page==='herbal'?[!!herbData,p.skills.herb,p.botanyRevision,waitForSearch(state),p.sp<5,!!p.mount,!!p.boat,!!p.room,!!depthAt(p)]:
       page==='deeds'?[personalDeeds?.revision,p.keepsakes,p.distinction,p.localFame,p.visitedTowns,p.seals,p.knownWords,p.innTales]:
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
@@ -1533,7 +1561,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   ]
                 : page === 'map'
                   ? [
-                      mapTab,
+                      mapTab, atlasFilter, mapTab==='herbal' && !!herbData,
                       mapTown,
                       !!p.room,
                       state.testing,
@@ -1651,6 +1679,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'battle') html=battlePanel(battleBook)
     if (page === 'contacts') html=contactPanel(contactsBook)
     if (page === 'kits') html=kitPanel(p,kitBook,state)
+    if (page === 'herbal') html=herbBook(state,herbData,art)
     if (page === 'deeds') html=deedsPanel(p,personalDeeds?.deeds,!!state.artActions)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
@@ -1780,7 +1809,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         for (const [k, [name, stat, desc, action]] of visible) {
           const isOpen = openSkills.has(k)
           const warm = warmup(p, k)
-          const quickBtn = action
+          const quickBtn = k==='herb' && !state.duel ? '<button data-go="herbal">Kräuterbuch</button>' : action
             ? '<span class="key-options">' + button(action, 'skill', k) + pin(p, 'skill.' + k) + '</span>'
             : k === 'inscription'
               ? rank(p, 'inscription') < 25
@@ -2209,6 +2238,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ['overview', 'Übersicht'],
             ['places', 'Orte'],
             ['travel', 'Reisen'],
+            ...(!state.duel ? [['herbal','Kräutervorkommen']] : []),
           ]
             .map(
               ([id, label]) =>
@@ -2229,6 +2259,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (state.masterTrial?'<p>'+masterHint[0]+'</p><button data-master="'+dungeon.x+'"'+
             (state.masterTrial.change?'':' disabled')+'>'+(state.masterTrial.active?'Meisterprobe beenden':'Meisterprobe starten')+'</button>':'')+
           dungeonGuide(p, dungeon, state.guided)
+      } else if (mapTab === 'herbal') {
+        html += atlasPanel(p,herbData,atlasFilter)
       } else if (mapTab === 'overview') {
         html +=
           '<div class="map-meta"><strong id="survey"></strong><small>Reiserunen: ' +
@@ -2579,6 +2611,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'map') {
       const chart = $('#big')
       chart.view = mapView
+      if (mapTab==='herbal' && herbOwner===p.id)
+        chart.patches = herbData?.areas.filter(a=>atlasFilter==='all' || a.id===atlasFilter)
       const redraw = (moving = false) => {
         if (!state || page !== 'map' || !chart.isConnected) return
         chart.moving = moving
@@ -2688,6 +2722,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       else route.points = [{ x: b.x, z: b.z, m: 0 }]
     }
     const previousVenue = state?.me.room?.venue
+    if ((page==='herbal' || (page==='map' && mapTab==='herbal')) && (state?.me.botanyRevision !== data.me.botanyRevision || herbOwner!==data.me.id))
+      loadHerbs(data.me.id)
     if (page === 'deeds' && state?.me.deedRevision !== data.me.deedRevision)
       send({ op:'deeds' })
     if (state?.presence !== data.presence) board?.presence()
@@ -3046,6 +3082,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       kitBook=m
       signature=''
       render()
+    },
+    herbs(m) {
+      if (m.owner!==state?.me.id || m.owner!==herbOwner) return
+      herbData = m.herbBook
+      if (page==='herbal' || (page==='map' && mapTab==='herbal')) {
+        signature = ''
+        render()
+      }
     },
     deeds(m) {
       if (page !== 'deeds' || m.owner !== state?.me.id) return
@@ -3537,6 +3581,24 @@ function map(c, s, full, survey) {
       if (painted) {
         pin ??= painted
         if (full && !depth) c.boatPins.push({ ...painted, boatId: b.id })
+      }
+    }
+  }
+  if (!depth && !p.room) {
+    if (full) paintHerbs(g,X,Z,k,c.patches)
+    else if (s.herbClue?.area) {
+      const area=s.herbClue.area, d=dist(p,area)
+      if (d<=23) paintHerbs(g,X,Z,k,[area])
+      else {
+        // The small map shows only 26.5 m to each side. Point along its rim.
+        const angle=Math.atan2(area.z-p.z,area.x-p.x)
+        g.save()
+        g.beginPath()
+        g.arc(h,h,21*k,angle-0.24,angle+0.24)
+        g.strokeStyle='#afffd6'
+        g.lineWidth=5
+        g.stroke()
+        g.restore()
       }
     }
   }

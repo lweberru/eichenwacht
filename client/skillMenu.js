@@ -68,6 +68,7 @@ export function opportunities(s) {
     }
     if (canHide(p, now))
       add('Verbergen & schleichen', 'invisible', 'skill', 'hide')
+    add('Kräuter aufspüren', 'herb', 'herbal')
     if (s.canTrack) add('Spuren suchen', 'tame', 'skill', 'track')
     add('Vermessen', 'rune', 'skill', 'map')
     if (!town(p) && !restProblem(p, now) && !atFire(p, now) && p.bag.wood >= 2)
@@ -206,6 +207,7 @@ export function skillMenu(send, act, open, art, icon) {
       return paint()
     }
     close()
+    if (op === 'herbal') return open('herbal')
     if (op === 'sleep') return send({ op })
     if (op === 'act') return act(item, id)
     if (op === 'skill') return send({ op, skill: item })

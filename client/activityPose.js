@@ -46,6 +46,7 @@ export function activityPose(action, now) {
     }
   }
   switch (kind) {
+    case 'forage':
     case 'track': {
       // Settle on one knee, brush a print, then look down the trail.
       const follow = ramp(u, 0.47, 0.77)

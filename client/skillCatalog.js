@@ -102,7 +102,7 @@ export const groups = {
     herb: [
       'Kräuterkunde',
       'int',
-      'Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge.',
+      'Kräuterbuch öffnen und auf 20–120 m suchen. Prüfen und pflücken mit 60–100 % Erfolg. 7–9 Kräuter und Chance auf 2 weitere.',
     ],
     tame: [
       'Tierzähmung',

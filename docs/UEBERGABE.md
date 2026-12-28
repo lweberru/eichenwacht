@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · lokal
+
+[Konzept, Grenzen und Testwege](KRAEUTERATLAS.md). server/herbSearch.js prüft die Suche, speichert je Figur p.botany bei Bedarf und liefert zusammengefasste Gebiete nur auf Anfrage. Ein erfolgreicher Abschluss in gathering.js zählt. Alte deeds.plants belegen nur die Art. server/agentHerbs.js ersetzt den direkten 105-m-Zugriff auf Pflanzen bei der KI. client/herbBook.js, herbLore.js, herbWords.js, skillMenu.js, ui.js und view.js verbinden Buch, Karten, Animation und Effekte. Tests in herbSearch, agents und meadowLod.
+
+client/wildPlants.js setzt dekorative Arten aus undergrowth.js im Umkreis ein. Keine Änderungen an der Weltgenerierung, am Kollisionsmodell oder an den gespeicherten Ressourcen. Zum Testen am Rosenstrand eine Salzrose suchen und bei Südkap den Küstenstreifen erkunden. Geräteleistung auf einem echten iPad bleibt zu prüfen.
+
 ## Weltereignisse · 1.3.111 · 28. Dezember 2026 · live
 
 [Konzept und Testwege](WELTEREIGNISSE.md). client/events.js und eventWords.js enthalten Auswahl, Werte und vier Sprachen. server/events.js verwaltet Beginn, Wellen, Verfolgung und Wiederanlauf. eventSites.js prüft Standorte, eventMissions.js verwaltet Ziele und Angriffe, eventRewards.js zahlt einmal pro beteiligter Figur. Aktive ältere Wellen behalten ihre Gegner. Neue Felder für Verlauf, Übung und KI-Erinnerung werden bei Bedarf angelegt. Im Spiel weiterhin echte Eingaben mit E oder Antippen verwenden. KI nutzt dieselben Aktionen. Tests in worldMissions, raids, agents, events und regionalRecovery.

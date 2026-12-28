@@ -2867,3 +2867,20 @@ test('KI am Riss bleibt am Stein stehen und schließt das Ritual wie ein Spieler
   g.events.finish('defeat')
   assert.ok(p.eventSetbacks.rift>g.now)
 })
+
+test('Eine KI folgt dem Hinweis am Rosenstrand und prüft und pflückt selbst', () => {
+  const {g,s,p,r} = setup()
+  Object.assign(p,{x:-216,z:309})
+  p.skills.herb=85
+  Object.assign(r,{intent:'prepare',project:{resource:'rose'},guided:true,supplyAt:g.now+90000,rethink:g.now+90000})
+  let searched=false,inspected=false
+  for(let i=0;i<220 && !p.botany?.counts.rose;i++){
+    g.tick(0.1,g.now+100)
+    searched ||= !!s.search
+    inspected ||= s.work?.kind==='herb'
+  }
+  assert.ok(searched,r.task)
+  assert.ok(inspected,r.task)
+  assert.equal(p.botany?.counts.rose,1,r.task)
+  assert.ok(p.bag.rose>0)
+})

@@ -214,3 +214,30 @@
   color: #fff1af;
 }
 #hud #strikepad:not(.indoors) kbd { left: 13px; top: 12px; font-size: 9px; }
+
+#panel .herb-pages article {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #d8c89240;
+  border-left: 3px solid var(--bloom);
+  border-radius: 8px;
+  background: linear-gradient(110deg,#29433c66,#12202a55);
+}
+#panel .herb-pages article header {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:static;
+  background:none;
+  padding:0;
+  border:0;
+}
+.herb-pages .art { width:42px; height:42px; flex:none }
+.herb-pages strong {color:#ffe0a6}
+.herb-pages small {display:block; color:#bcd3ca}
+#panel .herb-pages p { margin:7px 0; font-size:14px }
+.herb-ops {display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+#panel .herb-ops button { min-height:40px; padding:6px 10px; font-size:13px }
+#panel .herb-ops button[data-forage]:enabled, #panel .herb-ops button[aria-pressed=true] {
+  background:#235343; border-color:#c49c58;
+}

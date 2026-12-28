@@ -548,6 +548,8 @@ function connect() {
       ui.contacts(m)
     } else if (m.kits) {
       ui.kits(m)
+    } else if (m.herbBook) {
+      ui.herbs(m)
     } else if (m.deeds) {
       ui.deeds(m)
     } else if (m.ranking) {

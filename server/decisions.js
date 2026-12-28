@@ -1,3 +1,4 @@
+import { visibleHerb, seekHerb } from './agentHerbs.js'
 import { hasOffer } from '../client/adventures.js'
 import { homeRegion, localChoices, contact } from '../client/reputation.js'
 import { teamRole, canHeal } from './teamRoles.js'
@@ -624,16 +625,21 @@ export function decide(controller, r, a) {
       return
     }
     const kind = Object.hasOwn(herbs, item) ? 'herb' : scraps[item] || item
-    const node = distance(
+    const wanted = intent === 'herb' && !ingredient ? 'all' : item
+    const node = kind === 'herb' ? visibleHerb(g,p,wanted,unblocked) : distance(
       p,
       localObjects(p, 105),
       (o) =>
         o.type === kind &&
         unblocked(o) &&
         !(g.spent[o.id] > now) &&
-        (kind !== 'herb' || o.plant === item) &&
         !g.events.protects(o),
     )
+    if (kind === 'herb') {
+      if (!node) return seekHerb(g,r,wanted,unblocked,finish)
+      delete r.herbWalk
+      r.task = 'Sammelt ' + names[node.plant]
+    }
     if (!node) return finish()
     if (!approach(g, r, node, 1.9 + (node.r || 0))) return
     act(0, node)

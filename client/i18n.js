@@ -1,6 +1,7 @@
 import { validLanguage as supported, languages, gameTitles } from './languages.js'
 import { french, spanish } from './romance.js'
 import { runeEnglish } from './runeLore.js'
+import { herbWords } from './herbWords.js'
 import { adventureWords } from './adventureWords.js'
 import { startEnglish } from './startLanguage.js'
 import { english as catalog } from './english.js'
@@ -116,7 +117,7 @@ addPhrases(startEnglish)
 addPhrases(french, 'fr')
 addPhrases(spanish, 'es')
 for (const [i, lang] of ['en', 'fr', 'es'].entries())
-  addPhrases(Object.fromEntries(adventureWords.map(row => [row[0], row[i + 1]])), lang)
+  addPhrases(Object.fromEntries([...adventureWords,...herbWords].map(row => [row[0], row[i + 1]])), lang)
 addPhrases({
   "Brückenbauerin": "Bridge builder",
   "Prüf den Steg!": "Mind the footbridge!",

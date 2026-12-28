@@ -131,6 +131,7 @@ import { patrons as questPatrons } from '../client/quests.js'
 import { interactEncounter, encounterView, advanceEncounter } from './questEncounters.js'
 import { Quests } from './quests.js'
 import { upgradeLandscape, settle } from './terrain-upgrade.js'
+import { readHerbs, startSearch, tendSearch } from './herbSearch.js'
 import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
 import { fishing, swimming } from '../client/land.js'
 import { cellAction, availableCell } from './cells.js'
@@ -1099,6 +1100,7 @@ export class Game {
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'trade') return this.trading.handle(s, m)
     if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
+    if (m.op === 'herbBook' && !this.arena && !s.match) return readHerbs(this,s)
     if (this.adventures && !this.arena && !s.match && m.op === 'deeds') {
       if (m.keepsake !== undefined && !this.db.testProfiles?.[p.id]) toggleKeepsake(p,m.keepsake)
       if (m.title === '') delete p.distinction
@@ -1544,6 +1546,7 @@ export class Game {
       delete s.pet
       return
     }
+    if (m.op === 'skill' && m.skill === 'forage') return startSearch(this,s,m.item)
     if (m.op === 'skill' && m.skill === 'locks') {
       if (!market || p.mount) return err('Übungsschlösser findest du zu Fuß am Marktstand.')
       if (p.lockLesson > now) return err('Das Schloss wird noch zurückgesetzt.')
@@ -3021,6 +3024,7 @@ export class Game {
     this.hunterFields?.tick()
     for (const s of this.online.values()) {
       if (s.away && this.tickCount % 10 === 0) quietLeave(this,s)
+      if (s.search) tendSearch(this,s)
       if (s.taming) tendAnimal(this, s)
       if (s.work?.kind === 'fish') tendLine(this, s)
     }
@@ -3236,6 +3240,7 @@ export class Game {
       ),
       boss: this.hunts.snapshot(p),
       trail: this.trail(s),
+      herbClue: s.herbClue?.until > this.now && !p.room && !depthAt(p) ? s.herbClue : undefined,
       canTrack: this.hasTrack(s) || undefined,
       shopStock: (() => {
         if (p.room?.venue) {
@@ -3261,8 +3266,8 @@ export class Game {
       runecraft: this.runecraft || undefined,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: bench || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.botany || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, botany: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       masterTrial: trialStatus(this,s),

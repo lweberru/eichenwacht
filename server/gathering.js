@@ -1,3 +1,4 @@
+import { rememberHerb } from './herbSearch.js'
 import { found } from './deeds.js'
 import { earned } from './practice.js'
 import { dist, names } from '../client/world.js'
@@ -36,6 +37,7 @@ export function gatherHerb(game, s, node) {
     return game.note(p, 'Verwechselt! Nur unbrauchbares Kraut. Kräuterkunde geübt.', 'bad')
   const qty = 7 + Math.floor(level / 40) + (harvestBonus(level, game.gatherRoll()) ? 2 : 0)
   found(game,p,'plants',node.plant)
+  rememberHerb(game,p,node)
   p.bag[node.plant] = (p.bag[node.plant] || 0) + qty
   earned(p,node.plant,qty)
   game.completeOnboarding(p, 'gather')

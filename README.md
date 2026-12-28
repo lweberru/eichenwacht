@@ -454,9 +454,11 @@ Frühes Tippen kostet keine weitere Ausdauer. Entfernst du dich mehr als 1,5 m v
 
 ![Biss am Steg in Dornhafen mit goldener Taste zum Einholen](docs/Angeln.jpg)
 
+**[Kräuterbuch und persönlicher Atlas](docs/KRAEUTERATLAS.md).** Über Skills → Kräuter aufspüren öffnest du das Kräuterbuch. Wähle alle Arten oder zum Beispiel die Salzrose an der Küste. Bleib zu Fuß drei Sekunden stehen. Die Suche kostet fünf Ausdauer und ist nach 30 Sekunden wieder bereit. Prüfe und pflücke mit E oder Antippen. Auf der Weltkarte zeigt Kräutervorkommen deine früheren Fundgebiete.
+
 **Kräuter.** Tippe bei der Pflanze auf **Prüfen** und innerhalb von 20 Sekunden auf **Pflücken**. Am Rechner geht beides mit **E**. Jeder Schritt kostet eine Einheit Ausdauer. Die Anzeige nennt die erwartete Pflanze und deine Erfolgschance. Sie beginnt bei 60 %, steigt alle zwei Ränge Kräuterkunde um einen Prozentpunkt und erreicht bei Rang 80 volle 100 %.
 
-Bei Erfolg erhältst du zwei Kräuter und ein weiteres je 15 Ränge. Verwechselst du die Pflanze, bleibt nur unbrauchbares Kraut ohne Wert für Rucksack und Aufträge. Auch dann trainierst du Kräuterkunde. Das gepflückte Vorkommen wächst in sechs Minuten nach.
+Bei Erfolg erhältst du sieben Kräuter und ein weiteres je 40 Ränge, mit etwas Glück zwei weitere. Verwechselst du die Pflanze, bleibt nur unbrauchbares Kraut ohne Wert für Rucksack und Aufträge. Auch dann trainierst du Kräuterkunde. Das gepflückte Vorkommen wächst in sechs Minuten nach.
 
 Unten rechts liegt die große Taste für Standardangriff und Interaktion. Auf Tablets stehen die drei Spezialangriffe in der oberen Reihe. Darunter liegen links **Sprung** und rechts der Hauptangriff. In der Viertelkreisansicht folgen die Spezialangriffe von **Sprung** aus nach oben. Das ganze Feld reagiert auf Berührung. Die acht Schnellplätze unten sind anfangs mit drei Waffenwechseln und fünf Gegenständen belegt. Mit dem Zauberstab klappt rechts die Spruchleiste auf. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 

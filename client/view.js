@@ -11,6 +11,7 @@ import { fellTree, obscuresPlayer } from './treeGrowth.js'
 import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
 import { diagnostics, performanceMeter } from './performanceMeter.js'
+import { wildPlants } from './wildPlants.js'
 import { meadowLod } from './meadowLod.js'
 import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
 import { lowQuality, updateRunes } from './quality.js'
@@ -233,6 +234,7 @@ export function createView(canvas) {
     scene.add(dock)
   }
   const glowTex = auraTexture()
+  const pollen = []
   let martial
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
   const actors = new Map()
@@ -472,6 +474,7 @@ export function createView(canvas) {
   }
   const showStreets = streetscape(scene)
   const showTowns = townScenery(scene)
+  const vegetation = wildPlants(scene)
   const fields = meadowLod(scene, chunks, meadow, showStreets)
   const creatures = creatureView()
   const resources = resourceInstances(scene)
@@ -539,6 +542,7 @@ export function createView(canvas) {
   }
   function sync(state, p, t, target, outside, base) {
     const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
+    for (const mote of pollen) mote.visible = false
     syncBridges()
     storyStage(state.voyage?.stage,p,t)
     const room=state.me.room
@@ -570,6 +574,8 @@ export function createView(canvas) {
       hearth.position.set(closest.x, altitude(closest) + 1.35, closest.z)
       hearth.intensity = 8 + Math.sin(9 * t) + Math.cos(17 * t)
     }
+    let motes = 0
+    const clue = state.herbClue
     const keep = new Set()
     structures.length = 0
     contact.count = 0
@@ -650,6 +656,22 @@ export function createView(canvas) {
         m.position.y += altitude(o)
         props.set(o.id, m)
         if (o.type !== 'tree' && o.type !== 'rock') scene.add(m)
+      }
+      if (o.type === 'herb') {
+        m.rotation.z = 0
+        if (clue?.level >= 60 && clue.until > state.now && (clue.id==='all' || clue.id===o.plant) &&
+            (o.x-p.x)**2 + (o.z-p.z)**2 <= 64 && clearShot(state,p,o)) {
+          const phase = t*2.7 + o.x*4 + o.z
+          m.rotation.z = 0.095*Math.sin(phase)
+          // Small shared pool, depth tested even when a roof is hidden.
+          const u = (t*0.52 + Math.abs(o.x+o.z))%1
+          if (u < 0.7 && motes < (low ? 3 : 7)) {
+            const mote = pollen[motes++] ??= glow(0xffedac,0.2,0,0,0)
+            mote.visible = true
+            mote.material.opacity = 0.86*Math.sin(u*Math.PI/0.7)
+            mote.position.set(o.x+0.12*Math.cos(phase),altitude(o)+0.4+u,o.z+0.11*Math.sin(phase))
+          }
+        }
       }
       if (o.type === 'loot' && o.eventId) {
         m.rotation.y = t * 1.45
@@ -911,6 +933,7 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
     shower(p, nearbyRaid==='winter'?'storm':state.weather, outside, base, t, night, low, nearbyRaid==='winter')
+    vegetation(p,outside,low,state.homes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)

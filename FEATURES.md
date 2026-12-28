@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.111 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.112 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Kräuteratlas und Vegetation · 1.3.112 · 28. Dezember 2026 · lokal
+
+[Konzept und Spielprobe](docs/KRAEUTERATLAS.md). Unter Skills → Kräuter aufspüren oder K → Kräuterkunde → Kräuterbuch findest du die zehn Arten samt Blüte, Lebensraum und Tränken. Gezielte und allgemeine Suche für Menschen und KI. Die Weltkarte zeigt auf Wunsch eigene historische Fundgebiete. In Wiesen, Steppe und an warmen Küsten stehen vereinzelte Sträucher, Säulenkakteen und Palmen als reine Dekoration.
 
 ## Weltereignisse · 1.3.111 · 28. Dezember 2026 · live
 
@@ -1067,7 +1071,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Reviere | Weniger Oberflächengegner, nach Lebensraum gruppiert. Gewöhnliche Wildnisgruppen kehren nach 180 bis 360 Sekunden zurück und meiden die Straße. Angekündigte Überfälle bleiben möglich | Wald, Küste, Moor, Steppe, Obstwiesen, Schneefelder |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, Auswerfen oder E |
 | Angeln | Angelrute in beiden Perspektiven, Pose, Wartezeit, Biss mit Ton und goldenem Zeitring. Rang verkürzt die Wartezeit, verlängert das Zeitfenster und erhöht den Ertrag. Abbruch bei Kampf und Ortswechsel. | Auswerfen und Einholen, E |
-| Kräuterkunde | Alle zehn Kräuter in zwei Schritten prüfen und pflücken. Kräuterkunde erhöht die Erfolgschance von 60 auf 100 % und die Menge. Verwechslungen trainieren ebenfalls, bringen aber keine Ware oder Auftragsfortschritte. | Blumentaste, E |
+| Kräuterkunde | Alle zehn Kräuter aufspüren, prüfen und pflücken. Eigene Fundgebiete unter M → Kräutervorkommen. Kräuterkunde erhöht die Erfolgschance von 60 auf 100 % und die Menge. Verwechslungen trainieren ebenfalls, bringen aber keine Ware oder Auftragsfortschritte. | Skills, K, Blumentaste, E |
 | Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
 | Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, Städte mit PvP-Schutz. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |

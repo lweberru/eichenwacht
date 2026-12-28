@@ -95,3 +95,44 @@ test('Distant meadows thin out and restore all original models, colours and shad
     original.disposeMeadow()
   }
 })
+
+import { wildPlant, wildPlants } from '../client/wildPlants.js'
+import { bank, coast, road, woodAt } from '../client/land.js'
+import { objects, localObjects, dist } from '../client/world.js'
+
+test('Große Zierpflanzen stehen vereinzelt in passenden Regionen und lassen Kräuter und Wege frei',()=>{
+  const counts={palm:0,column:0,hazel:0}
+  const objectsBefore=objects.length
+  for(let i=-49;i<=26;i++) for(let j=-49;j<=26;j++) {
+    const o=wildPlant(i,j)
+    if (!o) continue
+    const {x,z,kind}=o
+    counts[kind]++
+    assert.deepEqual(o,wildPlant(i,j))
+    assert.ok(road(x,z)>=1.7 && bank(x,z)>=1.9)
+    assert.ok(localObjects(o,3).every(n=>n.type!=='herb' || dist(o,n)>=2.4))
+    if (kind==='palm') assert.ok(z>154 && coast(x,z)<25)
+    if (kind==='hazel') assert.ok(!woodAt(o,3))
+  }
+  for(const n of Object.values(counts)) assert.ok(n>10 && n<200)
+  assert.equal(objects.length,objectsBefore)
+})
+
+test('Südkap, Steppe und Wiesen teilen pro Pflanzenart einen Zeichenaufruf ohne Standortwechsel bei niedriger Qualität',()=>{
+  const scene=new T.Scene(), update=wildPlants(scene)
+  for(const [x,z,id] of [[285,248,'palm'],[188,20,'column'],[-19,159,'hazel']]) {
+    const p={x,z}
+    update(p,true,false,[])
+    const mesh=scene.getObjectByName(id)
+    assert.ok(mesh.visible && mesh.count>0 && mesh.isInstancedMesh)
+    const matrix=mesh.instanceMatrix.array.slice()
+    const size = mesh.geometry.index.count
+    update(p,true,true,[])
+    assert.deepEqual(matrix,mesh.instanceMatrix.array)
+    assert.ok(mesh.geometry.index.count<size)
+    assert.ok(!mesh.castShadow)
+    update(p,false,true,[])
+    assert.ok(scene.children.every(m=>!m.visible))
+  }
+  assert.equal(scene.children.length,3)
+})

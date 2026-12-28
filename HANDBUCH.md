@@ -110,7 +110,13 @@ Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4,
 
 Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt mindestens vier Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
 
-Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.
+Über Skills → Kräuter aufspüren öffnest du das Kräuterbuch. Wähle alle Arten oder zum Beispiel die Salzrose an der Küste. Bleib zu Fuß drei Sekunden stehen. Die Suche kostet fünf Ausdauer und ist nach 30 Sekunden wieder bereit. Prüfe und pflücke mit E oder Antippen. Auf der Weltkarte zeigt Kräutervorkommen deine früheren Fundgebiete.
+
+Kräuterkunde erweitert den Radius auf Rang 0, 20, 40, 60, 80 und 100 auf 20, 35, 50, 75, 100 und 120 Meter. Ab 20 erfährst du die Richtung, ab 40 die Art, ab 60 die ungefähre Entfernung. Dann bewegen sich passende sichtbare Pflanzen bis acht Meter Entfernung 15 Sekunden lang und schimmern. Ab 80 zeigt die Minikarte ein Suchgebiet. Auf Rang 100 erkennst du besonders dichte Bestände. Nur erfolgreiche Suchen in neuen Gebieten trainieren die Fertigkeit.
+
+Kartografie verkleinert die Fundgebiete ab 25 von 48 auf 12 Meter. Ab 50 siehst du die Zahl der erfolgreichen Ernten und ab 75 einen Goldrand ab drei Ernten. Nach 14 bis 56 Tagen verblassen alte Fundgebiete. Auf Rang 100 bleiben alle erhalten. Frühere belegte Arten zählen im Buch, Gebiete und Erntezahlen erst ab Version 1.3.112.
+
+Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst sieben Kräuter und eines je 40 Ränge, mit etwas Glück zwei weitere. Nur brauchbare Funde zählen für Aufträge.
 
 Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.
 
@@ -154,7 +160,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Holzfällen | Aktiv | Stärke | 6 | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
 | Bergbau | Aktiv | Stärke | 6 | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
 | Angeln | Aktiv | Geschick | 3 | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
-| Kräuterkunde | Aktiv | Intelligenz | 5 | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Am Ziel oder im Handwerk |
+| Kräuterkunde | Aktiv | Intelligenz | 5 | Kräuterbuch öffnen und auf 20–120 m suchen. Prüfen und pflücken mit 60–100 % Erfolg. 7–9 Kräuter und Chance auf 2 weitere. | Am Ziel oder im Handwerk |
 | Tierzähmung | Aktiv | Geschick | 20 | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. Dasselbe Tier innerhalb einer Minute gibt 2. | Am Ziel oder im Handwerk |
 | Tierkunde | Begleitend | Intelligenz | 2 | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
 | Tierpflege | Aktiv | Intelligenz | 3 | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. Füttern gibt 12. | Tier füttern |
