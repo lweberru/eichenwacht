@@ -1,3 +1,4 @@
+import { supplyRegion, recoveryView } from './regionalRecovery.js'
 import { quietLeave, exposed as needsWatch, arrive, depart, recap } from './pause.js'
 import { record as battleNote, observeProtection, endFight, extra as battleExtra, readBattle } from './battleNotes.js'
 import { manageContacts, blocked } from './contacts.js'
@@ -1063,6 +1064,7 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if(m.op==='supplyRegion') return supplyRegion(this,s,m,pay)
     if(m.op==='recap') return recap(this,s)
     if(m.op==='battleBook') return readBattle(this,s,m)
     if(m.op==='contacts') return manageContacts(this,s,m)
@@ -1663,7 +1665,7 @@ export class Game {
         const have = shopId ? this.shops.available(shopId, shopKind, k, now) : Infinity
         if (have <= 0) return err('Aktuell ausverkauft – neue Lieferung folgt.')
         if (have < qty) return err('Nur noch ' + have + ' Stück auf Lager.')
-        const totalCost = shopPrice(p, venue || market, price[k] * qty)
+        const totalCost = shopPrice(p, venue || market, price[k] * qty, k, this.guiding(p) ? undefined : this.events.data.recovery?.filter(r=>r.until>this.now))
         if (!pay(p, { gold: totalCost })) return err('Zu wenig Gold.')
         if (shopId) this.shops.take(shopId, shopKind, k, qty, now)
         add(p, k, qty)
@@ -3201,6 +3203,7 @@ export class Game {
         ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
+      impacts: recoveryView(this,p,entities,near),
       sharedEncounters: encounterView(this,p,entities,near),
       entities,
       spent: this.instances.visibleSpent(p, this.now),

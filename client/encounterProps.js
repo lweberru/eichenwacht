@@ -55,9 +55,15 @@ function build(part, index) {
     case 'rim':
       wheel(0, 0.5, 0)
       break
+    case 'supplyCart':
     case 'cart':
       // The cart rests on its handles until the second wheel is recovered.
       wheel(0, 0.5, -0.62)
+      if (part === 'supplyCart') {
+        wheel(0, 0.5, 0.62)
+        box(edge,0,0.98,0,1.3,0.55,0.86)
+        for(const x of [-0.38,0.38]) box(iron,x,1.27,0,0.08,0.05,0.86)
+      }
       for (let i = -2; i <= 2; i++) box(i % 2 ? edge : oak, 0, 0.65, 0.2 * i, 1.55, 0.1, 0.193)
       for (const s of [-1, 1]) {
         for (let i = 0; i < 3; i++) box(i === 1 ? edge : oak, 0, 0.76 + 0.145 * i, s * 0.48, 1.6, 0.13, 0.07)
@@ -65,7 +71,7 @@ function build(part, index) {
           box(iron, x, 0.87, s * 0.52, 0.084, 0.63, 0.035)
           for (const y of [0.78, 1.03]) oval(gold, x, y, s * 0.54, 0.023, 0.023, 0.012)
         }
-        box(oak, 1.08, 0.34, s * 0.35, 1.66, 0.08, 0.09, -0.36)
+        box(oak, 1.08, part==='supplyCart'?0.79:0.34, s * 0.35, 1.66, 0.08, 0.09, part==='supplyCart'?0.12:-0.36)
       }
       break
     case 'axle':
@@ -129,6 +135,31 @@ function build(part, index) {
       rod(iron, 0, 1.44, 0, 0.29, 0.18, 0, 0.08)
       ring(gold, 0, 1.58, 0, 0.067, 0.016)
       break
+    case 'garland':
+      for(const x of [-2.4,2.4]){
+        rod(oak,x,1.9,0,0.062,3.8,0,0.044)
+        oval(gold,x,3.81,0,0.12,0.18,0.12)
+        for(const y of [0.35,3.42]) rod(iron,x,y,0,0.09,0.12)
+      }
+      for(let i=-6;i<=6;i++){
+        const x=i*0.37,y=3.14+0.07*x*x
+        box(edge,x,y,0,0.405,0.042,0.042,0.14*x)
+        const cloth=[0x147876,0xd78c32,0xad3743][(i+6)%3]
+        box(cloth,x,y-0.18,0,0.28,0.36,0.025)
+        box(cloth,x,y-0.36,0,0.20,0.20,0.018,PI/4)
+        box(gold,x,y-0.22,0.022,0.1,0.1,0.02,PI/4)
+      }
+      break
+    case 'camp':
+      for(const x of [-1,1]){
+        const post=rod(oak,x,0.94,-0.73,0.074,1.98,0,0.04)
+        post.rotation.z=x*0.14
+        box(0x923521,x*0.87,1.42,-0.72,0.48,0.78,0.04)
+        box(gold,x*0.87,1.43,-0.68,0.23,0.23,0.04,PI/4)
+        box(oak,x*0.92,0.24,-0.13,0.54,0.48,0.48)
+        box(iron,x*0.92,0.26,-0.13,0.56,0.06,0.50)
+      }
+      // A fire burns between the supply crates.
     case 'flame':
       for (let i = 0; i < 3; i++) {
         const a = i * 2 * PI / 3

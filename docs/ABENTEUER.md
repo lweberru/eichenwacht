@@ -8,7 +8,7 @@ Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sin
 
 Die Versionen 1.3.95 und 1.3.96 sind eingespielt. [Prüfstand und Übergabe](UEBERGABE.md#letzter-bestätigter-stand). Zum Ausprobieren mit einer neuen Figur Mira ansprechen. Bestehende Figuren finden die Entwicklungswege unter K und nach der Einführung die Sammlungen unter J. Der reale Gerätetest und die Dauer der Einführung bleiben offen.
 
-A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 bis A11 und die begleitende Auswertung sind geplant.
+A03 und A04 seit 1.3.97 live. A05 und A06 seit 1.3.98 live. A07 seit 1.3.99 live. A08 in 1.3.100 lokal. A09 bis A11 und die begleitende Auswertung sind geplant.
 
 ## Arbeitsweise
 
@@ -77,8 +77,22 @@ In der Wildnis bleibt die Figur nach jeder Trennung bis zum Ablauf der Frist ang
 
 ### A08 · Folgen für die Welt
 
-- [ ] Pilot Orkbande mit Warnung, Lager, Überfällen, regionaler Knappheit, Eskorte, Gegenwehr, Wiederaufbau und Fest. Kämpfer und Handwerker tragen bei. Zeitgrenzen, Abklingen bei wenig Betrieb, Neustart und sichere Ausweichwege prüfen.
-- [ ] Varianten für Brücke, Drachen, Mine, Krankheit, Winter und Handelsweg. Auswirkungen auf Wege und Preise begrenzen. Keine dauerhafte Blockade.
+- [x] Pilot Orkbande mit Warnung, Lager, Überfällen, regionaler Knappheit, Eskorte, Gegenwehr, Wiederaufbau und Fest. Kämpfer und Handwerker tragen bei. Zeitgrenzen, Abklingen bei wenig Betrieb, Neustart und sichere Ausweichwege prüfen.
+- [x] Varianten für Brücke, Drachen, Mine, Krankheit, Winter und Handelsweg. Auswirkungen auf Wege und Preise begrenzen. Keine dauerhafte Blockade.
+
+Die sieben bestehenden Ereignisse versorgen jeweils den nächsten der sieben vollständigen Marktorte mit einer eigenen Aufgabe. Hafenstationen ohne Markt bleiben außen vor. Keine neuen Wegsperren. Bei der Orkbande erscheinen Feldlager und Vorwarnung 45 Sekunden vor der ersten Welle. Nach zwei Minuten ohne Unterstützung wird eine Ware knapp. Ein Sieg, eine persönliche Materiallieferung unter freiem Himmel oder eine gemeinsam abgeschlossene Eskorte zählen je zwei von vier Punkten. Ein Versorgungswagen folgt der geprüften Strecke einer Straßenpatrouille mit Spielern in 6 m Entfernung. Im Auftragsbuch und auf der Karte stehen Ziel, Abgabe, Preis und Verlauf.
+
+| Ausgangspunkt | Betroffene Ware | Beitrag |
+|---|---|---|
+| Orkbande am Handelsweg | Brot | 4 Holz |
+| Drachenbrand | Heiltrank | 3 Eisenerz |
+| Wintereinbruch | Holz | 3 Glutharz |
+| Geisterzug und Fieber | Sternkraut | 1 Heiltrank |
+| Brückenschaden nach Hofangriff | Forelle | 5 Holz |
+| Rauch in der Mine nach Brand | Eisenerz | 3 Flusstau |
+| Sternensplitter auf dem Handelsweg | Mondsplitter | 3 Sternkraut |
+
+Die Varianten ändern Versorgung und Preise. Brücke und Mine werden nicht physisch zerstört, das Fieber belegt keine Figuren mit einem Malus. Der Aufschlag oder Rabatt betrifft den gerundeten Gesamtpreis, höchstens zehn Prozent. Das Fest dauert fünf Minuten, schmückt das Wirtshaus und zahlt Gebern sowie Helfern mit mindestens einem Viertel der Wegstrecke je einmal zwölf Gold. Ohne Abschluss endet der Wiederaufbau spätestens nach sechs Minuten. Ein Abbruch durch die Weltverwaltung räumt den laufenden Fall weg. Wiederanlauf mit einer alten Welt erzeugt laufende Ereignisse nicht neu.
 
 ### A09 · Eigenständige Verliese und Bosse
 

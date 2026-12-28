@@ -1,3 +1,4 @@
+import { localPrice } from './impacts.js'
 import { localStories } from './localStories.js'
 import { settlements, ports, sights, signs } from './provinces.js'
 import { town, recipes, price, dist, landmarks } from './world.js'
@@ -11,13 +12,13 @@ export const thresholds = [0, 25, 50, 75, 90]
 export const reputation = (p, city) => p.localFame?.[city] || 0
 export const homeRegion = (p) => (!p.room && !p.trip && !p.boat && !depthAt(p) ? town(p)?.name : undefined)
 export const discount = (p, city) => (reputation(p, city) >= 300 ? 5 : 0)
-export function shopPrice(p, shop, price) {
-  if (!p.localFame || !shop) return price
+export function shopPrice(p, shop, price, item, impacts) {
+  if ((!p.localFame && !impacts?.length) || !shop) return price
   const city =
     shop.type === 'stall'
       ? town(shop)?.name
       : (shop.harbor !== undefined || shop.kind === 'port' ? ports : settlements)[shop.station]?.name
-  return price - Math.floor((price * discount(p, city)) / 100)
+  return localPrice(item, city, impacts, price - Math.floor((price * discount(p, city)) / 100))
 }
 // Keep the regional slot separate from each resident's personal order.
 // Persist the giver on new jobs. Older saves resolve by city and role.

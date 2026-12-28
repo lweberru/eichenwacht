@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.99 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.100 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · lokal
+
+- [x] [A08](docs/ABENTEUER.md) mit 45 Sekunden Vorwarnung bei der Orkbande, Lager und Folgen für die Versorgung der sieben Marktorte. Aufträge und Karte zeigen die Aufgabe. Ein Sieg, eine Lieferung und die Eskorte eines Versorgungswagens zählen je zwei Punkte.
+- [x] Vier Punkte führen nach dem Ereignis zu einem Stadtfest mit Geschenk für Helfer und fünf Minuten Rabatt auf die betroffene Ware. Ein Warenpreis ändert sich um höchstens zehn Prozent. Ohne Hilfe klingen die Folgen nach sechs Minuten ab. Der Startpfad bleibt ausgenommen.
 
 ## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · live
 
@@ -1460,6 +1465,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.100** vom 28. Dezember 2026 verbindet Weltereignisse mit regionaler Hilfe, Versorgungswagen und Stadtfesten.
 - **1.3.99** vom 28. Dezember 2026 ergänzt die Abmeldefrist und den freiwilligen Rückblick.
 - **1.3.98** vom 28. Dezember 2026 bringt Kontakte, KI-Beziehungen, Rückblick bei Niederlagen und freiwillige Kampfberichte.
 - **1.3.97** vom 28. Dezember 2026 ergänzt den Diebesauftrag, acht Erinnerungsstücke und drei Ausrüstungsvorlagen.

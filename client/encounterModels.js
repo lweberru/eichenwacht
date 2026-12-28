@@ -38,7 +38,7 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   if (figure) root.add(figure)
   if (!figure || o.part === 'captive') root.add(encounterProp(o.part === 'ledger' ? 'chest' : o.part, o.index))
   const lantern = o.part === 'lantern'
-  if (lantern || o.part === 'flame') {
+  if (lantern || o.part === 'flame' || o.part === 'camp') {
     fire = new T.Mesh(flame, firelight)
     fire.scale.setScalar(lantern ? 0.106 : 0.2)
     fire.position.y = lantern ? 1.13 : 1.24
@@ -55,7 +55,7 @@ export function encounterModel(o, revision = encounterRevision(o)) {
     placed = true
     if (walk) phase += dt * 12
     root.position.set(v.x, altitude, v.z)
-    root.rotation.y = v.a || 0
+    root.rotation.y = (v.a || 0) - (v.part==='supplyCart'?Math.PI/2:0)
     if (figure) {
       figure.animate(t, walk ? Math.sin(phase) : 0, 0, 0, 0, walk ? 1 : 0, phase, 0, 0, 0, 0, 0)
       if (v.part === 'guide') {

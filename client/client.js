@@ -545,6 +545,8 @@ function connect() {
       finds.pickup(m.pickup, m.log)
     } else if (m.discovery) {
       finds.discovery(m.discovery)
+    } else if (m.festival) {
+      if(state && !state.guided) log(t('Stadtfest')+' · '+t(m.festival),'gold')
     } else if (m.worldMessage) {
       if (state?.guided) return
       announce(m.worldMessage)
@@ -1505,11 +1507,11 @@ function overlays(arr, now) {
     } else if (o.type === 'encounter') {
       const person = ['guide','captive','sender','recipient','lookout'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
-      const label = o.phase ? wordsFor(o.phase) : o.id.startsWith('delivery/') ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
+      const label = o.phase ? wordsFor(o.phase) : (o.id.startsWith('delivery/') || o.id.startsWith('supply/')) ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
         wordsFor(o.usable?o.part:({captive:'prisoner',cart:'broken',hurt:'patient'})[o.part])
       const owner=o.owner===state.me.name?'':o.owner+' · '
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)
-        tag(o.id,o.x,o.z,person?2.8:1.26,owner+symbol+' '+label + (o.usable && !['fox','lantern'].includes(o.part) ? useHint : ''),'deliver')
+        tag(o.id,o.x,o.z,person?2.8:o.part==='garland'?4.04:1.26,owner+symbol+' '+label + (o.usable && !['fox','lantern'].includes(o.part) ? useHint : ''),'deliver')
     } else if (o.type === 'npc') {
       const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id || questGiver(q)?.id===o.id)
       const done = q && readyForReward(q, state.me.bag)

@@ -1,3 +1,4 @@
+import { beginRecovery, tickRecovery, settleRecovery } from './regionalRecovery.js'
 import { grant } from './rewards.js'
 import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
@@ -156,12 +157,14 @@ export class WorldEvents {
       members: [],
       ...(site || route[0]),
     })
+    beginRecovery(game,this.data,e)
     if (site) {
       e.arrival = game.now + 60000
       orders(game, e)
     } else if (info.pack) {
       Object.assign(e, { route, index: 0, step: 1 })
-      this.deploy(e)
+      if (game.adventures && kind==='orcs') e.arrival = game.now + 45000
+      else this.deploy(e)
     } else {
       for (let i = 0; i < info.count; i++)
         game.db.loot.push({
@@ -179,7 +182,7 @@ export class WorldEvents {
   deploy(e) {
     const { game } = this
     const { pack } = events[e.kind]
-    if (e.route && e.wave > 1) {
+    if (e.route && (e.wave > 1 || (e.arrival && game.players.some(p=>dist(p,e)<24)))) {
       // Start reinforcements on the side of the road furthest from the defenders.
       const last = e.route.length - 1 - (pack.length - 1) * spacing
       const space = (i) =>
@@ -286,6 +289,7 @@ export class WorldEvents {
       e = data.active
     if (!e) return
     this.announce(phase)
+    settleRecovery(game,data,e,phase)
     if (phase === 'victory') {
       const { gold } = events[e.kind]
       for (const p of Object.values(game.db.players)) {
@@ -309,6 +313,8 @@ export class WorldEvents {
   tick() {
     const { data, game } = this,
       e = data.active
+    if (e && game.now >= e.expires) return this.finish('expired')
+    tickRecovery(game,data)
     if (!e) {
       if (!data.enabled || !game.onlineCount) return
       if (!data.nextAt) data.nextAt = game.now + seconds(90, 150)
@@ -318,7 +324,6 @@ export class WorldEvents {
       }
       return
     }
-    if (game.now >= e.expires) return this.finish('expired')
     if (!e.warned && e.expires - game.now <= 60000) {
       e.warned = true
       this.announce('warning')
@@ -363,6 +368,7 @@ export class WorldEvents {
   blocks(h) {
     const e = this.data.active
     const touches = (p) => dist(h, p) < h.r + 0.7
+    if (this.data.recovery?.some(r=>r.cart?.path.some(touches))) return true
     return (
       e &&
       (e.route?.some(touches) ||

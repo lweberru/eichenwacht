@@ -76,6 +76,7 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
+import { recoveryPanel, localKey } from './recoveryPanel.js'
 import { returnPanel } from './returnPanel.js'
 import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
@@ -835,6 +836,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(b.dataset.supply) return send({op:'supplyRegion',id:b.dataset.supply})
     if (op === 'bandTalk' && state?.me.room?.kind === 'inn') return talkToBand(Number(item))
     if (inBand() && b.dataset.band) return band.choose(b.dataset.band,state)
     if (page === 'runeForge' && runeItems[b.dataset.loan]) {
@@ -1477,6 +1479,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   story,
                   p.crown,
                   p.journeys,
+                  localKey(state), !!state.combat, town(p)?.name,
                   p.ordersDone, p.localFame, Math.floor(state.now/60000),
                   p.bag,
                   Math.round(p.x),
@@ -1506,6 +1509,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.visitedTowns,
                       Math.ceil(remaining(p, 'travel', state.now) / 60),
                       p.discoveries,
+                      localKey(state), !!state.combat, state.impacts && [p.bag, Math.floor(state.now/60000)],
                       state.worldEvent?.id,
                       state.boss?.title,
                       camps.map((c) => survey?.known(c.x, c.z)),
@@ -1522,7 +1526,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       story,
                       page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council, state.innShow,
                         inBand() && band.position(state)],
-                      (page === 'venue' || page === 'market') && state.shopStock,
+                      (page === 'venue' || page === 'market') && [state.shopStock,localKey(state)],
                       page === 'skills' && [p.trainingPath, p.arts, p.book, skillGroup, activeStatTip, trainingFilter, [...openSkills],
                         Math.ceil(recoveryLeft(p) / 60000), Math.floor(p.activeMs / 60000), p.warmups],
                       page === 'craft' && [craftTab, craftFilter, p.artSupplies, state.supplyJob, state.supplyHistory, !!state.combat],
@@ -1623,6 +1627,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html =
           (trail ? '' : startJournal(p, null)) +
           (state.adventures && !state.duel ? '<button data-go="deeds">Meine Abenteuer</button><button data-go="recap">Deine Rückkehr</button>' : '') +
+          recoveryPanel(state) +
           reputationPanel(state,undefined,undefined,reading.line) +
           crownLink(p, stories ? undefined : reading.line) +
           municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
@@ -2021,9 +2026,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         for (const [k, basePrice] of Object.entries(price))
           if (!specialty.includes(k) && k !== 'ruby') {
             const seller = shop ? null : markets.find(m=>dist(p,m)<6)
-            const n = shopPrice(p,seller,basePrice)
-            const five = shopPrice(p,seller,basePrice*5)
-            const ten = shopPrice(p,seller,basePrice*10)
+            const n = shopPrice(p,seller,basePrice,k,state.impacts)
+            const five = shopPrice(p,seller,basePrice*5,k,state.impacts)
+            const ten = shopPrice(p,seller,basePrice*10,k,state.impacts)
             const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
             const stockText =
               avail > 0
@@ -2215,6 +2220,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             state.boss.title +
             '</h3><span id="boss-target"></span><button data-go="team">Team</button></article>'
         if (!state.guided) html += crownLink(p)
+        html += recoveryPanel(state)
         if (!state.guided && state.worldEvent) {
           const info = events[state.worldEvent.kind]
           html +=

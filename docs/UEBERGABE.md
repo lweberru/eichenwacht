@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Hilfe für die Region · 1.3.100 · 28. Dezember 2026 · lokal
+
+- [x] [A08](docs/ABENTEUER.md) mit 45 Sekunden Vorwarnung bei der Orkbande, Lager und Folgen für die Versorgung der sieben Marktorte. Aufträge und Karte zeigen die Aufgabe. Ein Sieg, eine Lieferung und die Eskorte eines Versorgungswagens zählen je zwei Punkte.
+- [x] Vier Punkte führen nach dem Ereignis zu einem Stadtfest mit Geschenk für Helfer und fünf Minuten Rabatt auf die betroffene Ware. Ein Warenpreis ändert sich um höchstens zehn Prozent. Ohne Hilfe klingen die Folgen nach sechs Minuten ab. Der Startpfad bleibt ausgenommen.
+
 ## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · live
 
 - [x] A07 bietet beim Wechseln und Abmelden am Feuer oder im geeigneten Haus Schlafen an. Sichere Orte erlauben sofortiges Verlassen. Draußen verschwindet die Figur nach 60 gefahrlosen Sekunden. Kampf und Verfolgung setzen die Frist zurück, die Rückkehr übernimmt dieselbe Figur.
