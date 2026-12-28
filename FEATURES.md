@@ -2,7 +2,7 @@
 
 **Version 1.3.104 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · lokal
+## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · live
 
 - [x] Für neue Figuren ab 1.3.104 zählt der erste eigene Eintritt nach einem und sieben Berliner Kalendertagen je einmal. Automatische Wiederverbindungen nach Updates und Geräteübernahmen zählen als Fortsetzung. Vorhandene Summen bleiben erhalten.
 - [x] Kurzlebige Zuordnung im Spielstand, automatische Bereinigung auch ohne erneutes Anmelden. Tagessummen bleiben 60 Kalendertage abrufbar. Hinweise in der Statistik und im Datenschutz in vier Sprachen.

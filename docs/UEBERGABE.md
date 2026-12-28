@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · lokal
+## Rückkehr nach Serverneustarts · 1.3.104 · 28. Dezember 2026 · live
 
 server/adventureStats.js hält db.returnWindows für neu erstellte menschliche Figuren. Bis zum ersten Eintritt nur ein leerer Vermerk, danach Kalenderdatum und gegebenenfalls das Merkmal für Tag 1. Rückkehr an Tag 7, Ablauf, Löschung sowie Eintritt mit DNT oder GPC entfernen die Zuordnung. server/accounts.js unterscheidet Auswahl, Übernahme und automatische Wiederverbindung. Rückkehr- und Startsummen in db.returnTotals werden mit dem Spielstand atomar gespeichert. server/traffic.js addiert diese Summen nur beim Lesen zu den bisherigen Tageswerten. Keine individuellen Daten im Bericht.
 
@@ -583,6 +583,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.104** aus [76dfe79](https://github.com/lweberru/eichenwacht/commit/76dfe798dd99f1f7076b73235eebc5b0ed2fa5c0) mit Build e5c913d87b63 live. Alle 1.668 Tests bestanden. Rückkehr nach mehreren Neustarts, Tageswechsel, Sommerzeit, automatische Wiederverbindung, Datenschutzsignale und Löschung getestet. Menschliche Spielstände unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.103
 
 Am **28. Dezember 2026** ging **1.3.103** aus [d0b1bd7](https://github.com/lweberru/eichenwacht/commit/d0b1bd7b77f2cf64adfd6fcb6f72fa42adb06ca2) mit Build c908d5ec5cb2 live. Alle 1.665 Tests bestanden. Markt per Touch im lokalen Browser geprüft. Alle 72 Ausrüstungsrezepte zwischen zwei Städten geliefert. Die gemeinsame Goldsumme blieb gleich. Datenschutzseite in vier Sprachen geprüft. Menschliche Spielstände, Häuser, Konten, Karten und 684 Startpunkte unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
