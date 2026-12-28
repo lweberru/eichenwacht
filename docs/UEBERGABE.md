@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · lokal
+## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · live
 
 client/plantForms.js baut die Geometrie für zwei Kakteenarten, Palmen und Hasel. client/undergrowth.js teilt die Modelle und wählt die Feigenkaktusform je Wiesenzelle. client/wildPlants.js bündelt die großen Pflanzen nach Art, Wuchsform und Detailstufe. Die dekorativen Pflanzen ändern keine Kollisionen, Ressourcen oder Spielstände. Tests in tests/meadowLod.test.js. [Messwerte und Prüforte](KRAEUTERATLAS.md#dekoration). Die Bildrate am iPad ist noch offen.
 
@@ -637,6 +637,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.113** aus [bf5dd3a](https://github.com/lweberru/eichenwacht/commit/bf5dd3aa99a30470d24647bdfa24c171306dedde) mit Build bcaf604cf651 live. Alle 1.755 Tests bestanden. Lokale WebGL-Proben aus drei Richtungen, beide Detailstufen und Steppe bei X 189, Z 20 geprüft. Alle 207 Standorte mit 1.3.112 verglichen. Kein Gerätetest am iPad. Alle Konten und Figuren erhalten, geprüfte Inventare, Ausrüstung, Fertigkeiten, Aufträge und Karten unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.112
 
 Am **28. Dezember 2026** ging **1.3.112** aus [5043ede](https://github.com/lweberru/eichenwacht/commit/5043edef1538c47c62c844c1062fc93cce729460) mit Build 052862599c8c live. Alle 1.753 Tests bestanden. Salzrose mit Rang 52, gezielte KI-Suche, Ernte aller zehn Arten, Touchbedienung und Kartenfilter in isolierten Proben geprüft. Neue 3D-Pflanzen im WebGL-Modellvergleich geprüft. Kein realer iPad-Test. Alle Konten und Figuren erhalten. Im Vergleich beider Sicherungen änderten sich bei einer KI Inventar und Fertigkeiten. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
