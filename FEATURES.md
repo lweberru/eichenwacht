@@ -2,7 +2,7 @@
 
 **Version 1.3.102 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · lokal
+## Hausgalerie und Besuch · 1.3.102 · 28. Dezember 2026 · live
 
 - [x] [A10](docs/ABENTEUER.md) mit vier Ausstellungsplätzen, Anzeige des eingestallten Begleiters, Hausgarten und bis zu drei Besuchern auf Zeit. Der Hausladen bleibt separat verfügbar.
 
