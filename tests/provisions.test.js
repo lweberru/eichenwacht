@@ -8,6 +8,7 @@ import { catalog } from '../client/martialEconomy.js'
 import { byproduct, exercises } from '../client/progression.js'
 import { craftingQuantity } from '../client/equipment.js'
 import { spells } from '../client/world.js'
+import { supplyPanel } from '../client/supplyPanel.js'
 import { shortcut } from '../client/bindings.js'
 
 function setup() {
@@ -177,4 +178,48 @@ test('Existing pouches receive starting salts once, including after all doses ar
   assert.deepEqual(loaded.db.players.a.artSupplies,{arrow:2,...starterSalts})
   loaded.db.players.a.artSupplies={}
   assert.deepEqual(reboot(loaded).db.players.a.artSupplies,{})
+})
+
+test('Kampfvorrat unterscheidet Kampfzeit, eigene Ziele und Kräuter je Schule', () => {
+  const { p } = setup()
+  const state = { me: p, artActions: true }
+  const panel = supplyPanel(() => {})
+  panel.reset(state, 'emberSalt')
+  panel.click(state, 'minutes.20')
+  assert.match(panel.view(state), /minutes.20" aria-pressed="true"/)
+  assert.match(panel.view(state), /Kraut für Glutsalz · Mondtrank/)
+  panel.click(state, 'herb.sunleaf')
+  assert.match(panel.view(state), /Pro Ansatz 1 × Sonnenblatt · gleicher Ertrag/)
+  panel.click(state, 'less.emberSalt')
+  const custom = panel.view(state)
+  assert.match(custom, /custom" aria-pressed="true"/)
+  assert.doesNotMatch(custom, /minutes.\d+" aria-pressed/)
+  panel.click(state, 'minutes.20')
+  assert.doesNotMatch(panel.view(state), /custom" aria-pressed/)
+  assert.match(panel.view(state), /Die Mengen gelten für etwa 20 Minuten Kampf/)
+  assert.match(panel.view(state), /herb.sunleaf" aria-pressed="true"/)
+  for (const action of ['custom', 'more.emberSalt', 'skip.emberSalt']) {
+    panel.click(state, action)
+    assert.match(panel.view(state), /custom" aria-pressed="true"/)
+    panel.click(state, 'minutes.30')
+    assert.match(panel.view(state), /minutes.30" aria-pressed="true"/)
+  }
+  for (const [group, recipes] of [['melee','Kraftsalbe · Kampfpulver'], ['ranged','Giftessenz · Jagdschnur']]) {
+    panel.click(state, 'group.' + group)
+    panel.click(state, 'herb.lily')
+    assert.ok(panel.view(state).includes('Kraut für ' + recipes))
+  }
+})
+
+test('Sonnenblatt wird pro Ansatz Glutsalz verbraucht und schont die Silbernessel', () => {
+  const { p, start, tick } = setup()
+  p.bag.sunleaf = 1
+  const qty = craftingQuantity(p, catalog(true).recipes.emberSalt)
+  start({emberSalt: 2 * qty}, 'magic', 'sunleaf')
+  tick()
+  tick()
+  assert.equal(p.bag.sunleaf || 0, 0)
+  assert.equal(p.bag.nettle, 10)
+  assert.equal(p.bag.resin, 14)
+  assert.equal(p.bag.emberSalt, qty)
 })

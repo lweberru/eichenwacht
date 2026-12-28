@@ -6,6 +6,7 @@ import { spells, dist } from '../client/world.js'
 import { insideField } from '../client/elements.js'
 import { evade } from '../server/agentEvasion.js'
 import { lands } from '../server/combat.js'
+import { playerTag, redPlayer } from '../client/cooperation.js'
 import { interactionIcon } from '../client/strikepad.js'
 
 function encounter() {
@@ -88,6 +89,33 @@ test('Only an active automated attacker can be targeted in self-defense without 
   Object.assign(h, { x: 0, z: -30, karma: -400 })
   g.hurt(p, 1, h)
   assert.equal(target(), undefined)
+})
+test('Nur der tatsächliche KI-Angreifer eines fremden Teams wird trotz blauer Tarnung vorübergehend rot',()=>{
+  const {g,s,p,q}=encounter()
+  g.create('second','Gerda')
+  const other=g.login('second',()=>{})
+  Object.assign(other.p,{x:1,z:-30,automated:true,karma:15})
+  other.p.team=q.team='foreign'
+  q.disguiseUntil=g.now+60000
+  function colour(id,viewer=s) {
+    const view=g.snapshot(viewer), player=view.entities.find(o=>o.id===id)
+    assert.ok(player.karma>=0 && player.grouped)
+    assert.equal(redPlayer(view,player),playerTag(view,player)==='outlaw')
+    return playerTag(view,player)
+  }
+  assert.equal(colour(q.id),'other')
+  g.hurt(p,1,q)
+  assert.equal(colour(q.id),'outlaw')
+  assert.equal(colour(other.p.id),'other')
+  g.create('observer','Lisa')
+  const observer=g.login('observer',()=>{})
+  Object.assign(observer.p,{x:1,z:-30})
+  assert.equal(colour(q.id,observer),'other')
+  g.now+=12000
+  assert.equal(colour(q.id),'other')
+  assert.equal(playerTag({duel:{}},{karma:-10}),'deliver')
+  assert.equal(playerTag({duel:{}},{karma:10,hostile:true}),'outlaw')
+  assert.equal(playerTag({},{karma:-10}),'outlaw')
 })
 for (const key of ['firewall', 'frostfield', 'hail', 'meteors', 'vortex'])
   test('AI moves clear of ' + key + ' even while recovering from an attack', () => {

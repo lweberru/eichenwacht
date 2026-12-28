@@ -107,6 +107,9 @@ export function clockTower(city, { box, beam, cyl, lump, profile }) {
     )
 }
 
+const seatBoardY = 0.53, seatBoardThickness = 0.114
+export const parkSeatTop = seatBoardY + seatBoardThickness / 2
+
 export function gardenSeat({ box, cyl }) {
   for (const s of [-1, 1]) {
     for (const q of [-1, 1]) cyl(slate, 0.74 * s, 0.3, 0.22 * q, 0.059, 0.59)
@@ -114,7 +117,7 @@ export function gardenSeat({ box, cyl }) {
     box(slate, 0.82 * s, 0.72, 0, 0.1, 0.08, 0.69)
   }
   for (let j = -1; j <= 1; j++) {
-    box(0xa95e31, 0, 0.53, j * 0.21, 2, 0.114, 0.19)
+    box(0xa95e31, 0, seatBoardY, j * 0.21, 2, seatBoardThickness, 0.19)
     box(oak, 0, 0.92 + j * 0.177, -0.32 - j * 0.03, 1.99, 0.147, 0.079, -0.17)
   }
 }

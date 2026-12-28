@@ -83,27 +83,67 @@ for (const [group, weapon, start, other] of [['melee','blade','N01','F01'], ['ra
   })
 }
 
-test('Legacy hotbar survives first edit on staff, weapon swap, relog and local reset', () => {
+test('Die acht Schnellplätze bleiben beim Waffenwechsel gleich, auch bei vorübergehend gesperrten Künsten', () => {
   const p = player()
   p.weapon = 'magic'
   assert.equal(assign(p, 1, 'N01'), false)
-  assert.equal(assign(p, 1, 'ice'), true)
+  assert.ok(assign(p, 1, 'ice'))
   p.weapon = 'blade'
-  assert.equal(binding(p, 1), 'fire')
-  assert.ok(assign(p, 1, 'N01'))
-  assert.ok(swapBindings(p, 1, 3))
-  p.weapon = 'archery'
-  assert.equal(binding(p, 1), 'fire')
-  assert.ok(assign(p, 1, 'F02'))
-  p.weapon = 'magic'
   assert.equal(binding(p, 1), 'ice')
-  p.weapon = 'blade'
-  assert.equal(shortcut(p, binding(structuredClone(p), 3)).art, 'N01')
-  resetBar(p)
-  assert.equal(binding(p, 3), 'magic')
+  assert.ok(assign(p, 1, 'N01'))
   p.weapon = 'archery'
-  assert.equal(binding(p, 1), 'F02')
-  assert.ok(!assign(p, 1, 'N03'))
+  assert.equal(binding(p, 1), 'N01')
+  assert.equal(shortcut(p, binding(p, 1), 100).reason, 'Nahkampfwaffe wählen')
+  assert.ok(swapBindings(p, 1, 3))
+  assert.ok(assign(p, 2, 'F02'))
+  p.weapon = 'magic'
+  assert.equal(shortcut(p, binding(p, 2), 100).reason, 'Fernwaffe wählen')
+  assert.equal(shortcut(p, binding(structuredClone(p), 3)).art, 'N01')
+  assert.equal(p.artQuick, undefined)
+  resetBar(p)
+  for(const mode of ['blade','archery','magic']) {
+    p.weapon=mode
+    assert.deepEqual([1,2,3].map(i=>binding(p,i)),['blade','ranged','magic'])
+  }
+})
+
+test('Alte Leisten übernehmen genau die sichtbare Auswahl und bleiben nach einem weiteren Neustart stabil',()=>{
+  const rules={martial:true}
+  for (const [mode,expected] of [['magic','wand'],['blade','sword'],['archery','blade']]) {
+    const g=new Game({spawns:[]},rules)
+    const p=g.create('test','Klara')
+    p.bag.bow=1
+    p.equipment.ranged='bow'
+    Object.assign(p,{weapon:mode,quick:{1:'wand'},artQuick:{melee:{1:'sword'},ranged:{}}})
+    const next=new Game(structuredClone(g.db),rules)
+    const saved=next.db.players.test
+    assert.equal(binding(saved,1),expected,mode)
+    assert.equal(saved.artQuick,undefined)
+    saved.weapon='magic'
+    assert.equal(binding(new Game(structuredClone(next.db),rules).db.players.test,1),expected)
+  }
+})
+
+test('Waffe direkt ziehen, erneut tippen, zurückwechseln und mit derselben Leiste anmelden',()=>{
+  const rules={martial:true}
+  const g=new Game({spawns:[]},rules)
+  const p=g.create('test','Klara'), s=g.login('test',()=>{})
+  const items=['wand','sword','bow','sword2']
+  p.skills.blade=50
+  for(const [index,item] of items.entries()){
+    p.bag[item]=1
+    g.handle(s,{op:'bind',slot:3+index,item})
+  }
+  const slots=q=>items.map((_,i)=>binding(q,i+3))
+  for(const i of [4,3,3,5,4,6,6,3,4]){
+    const v=shortcut(p,binding(p,i),g.now)
+    assert.ok(!v.locked,v.reason)
+    g.handle(s,{op:'equip',item:v.item,activate:true})
+    assert.equal(shortcut(p,items[i-3]).active,true)
+    assert.deepEqual(slots(p),items)
+  }
+  const restored=new Game(structuredClone(g.db),rules).login('test',()=>{})
+  assert.deepEqual(slots(restored.p),items)
 })
 
 test('Bound supply, rank, stun, shared recovery and stamina govern the rack and hotbar', () => {

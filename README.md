@@ -50,7 +50,7 @@ Die Stufen addieren sich. Ein Tag zählt ab fünf aktiven Minuten nach Berliner 
 
 **Neu in 1.3.65** · [Fortschritt in allen 47 Fertigkeiten](docs/FERTIGKEITEN.md) mit Übungspunkten und dauerhaft sicheren Rängen. Im Buch kannst du H von „Heim & Tiere“ auf „Heilung“ übertragen und später wieder freigeben. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) findest du [22 neu arrangierte Wirtshauslieder](docs/AUDIO.md) auf Deutsch und Englisch.
 
-**Neu in 1.3.64** · [Kampfvorrat und Alchemie](docs/KAMPFVORRAT.md) · Öffne **C → Kampfvorrat auffüllen** und wähle Schule und Dauer. Aus deinem bisherigen Verbrauch schätzt das Spiel die Mengen für 10, 20 oder 30 Minuten. Ohne Verlauf gibt es ein Startrezept. Passe einzelne Mengen an oder wähle eine Ersatzpflanze. Prüfe fehlende Zutaten und starte bei Bedarf nur die mögliche Teilmenge.
+**Neu in 1.3.64** · [Kampfvorrat und Alchemie](docs/KAMPFVORRAT.md) · Öffne **C → Kampfvorrat auffüllen** und wähle Schule und Dauer. Aus deinem bisherigen Verbrauch schätzt das Spiel die Mengen für 10, 20 oder 30 Minuten. Ohne Verlauf gibt es ein Startrezept. Bei eigenen Mengen hebt die Leiste die Zeitwahl auf. Eine neue Kampfzeit berechnet die Ziele neu. Die Kräuterwahl bestimmt die Zutat für die genannten Rezepte. Prüfe fehlende Zutaten und starte bei Bedarf nur die mögliche Teilmenge.
 
 Bleib zu Fuß stehen. Pro Ansatz vergehen 0,6 Sekunden. Du siehst Bestand und Ziel, die verbleibende Zeit und deine Übung im jeweiligen Beruf. Nur abgeschlossene Ansätze kosten Zutaten und geben Übung. Du kannst abbrechen oder weggehen. Auch Kampf unterbricht die Serie. Die Anzeige an Zaubern und Kampfkünsten zählt ganze Anwendungen aus Beutel und Rucksack. Mana, Ausdauer und Abklingzeiten gelten zusätzlich. Fehlt Material, tippe außerhalb des Kampfes auf das Symbol.
 
@@ -354,7 +354,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | Leertaste | Mit der gewählten Waffe angreifen |
-| 1, 2, 3 oder Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
+| 1, 2, 3 (nur bei klassischer Belegung Komma, Punkt, Minus) | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
 | F, Q, R, G, Z | Vorbelegt mit Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
 | X, Y, N, U, P | Vorbelegt mit Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
 | Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
@@ -667,13 +667,15 @@ Abmeldung, eine zurückgelassene Figur, Schlaf, automatische Fahrt, Haft, ausste
 
 ## Schnelltasten und Ausrüstung
 
-**Waffen und Vorräte.** Die ersten drei Plätze der unteren Leiste folgen der vorbereiteten Nahkampfwaffe, Fernwaffe und dem Zauberstab. Tauschst du im Charakterfenster den Bogen gegen die Armbrust, ziehst du über denselben Platz die Armbrust. Danach folgen Heiltrank, Mondtrank, Verband, Brot und Fackel. Alle acht Plätze bleiben frei belegbar. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
+**Eine Leiste für alle Waffen.** Beim Wechsel bleiben die acht Schnellplätze unten gleich. Die zuletzt sichtbare Belegung wird beim Umstieg auf 1.3.108 übernommen. Für einen festen Platz ziehst du etwa dein Schwert aus dem Rucksack auf Platz 4 und deinen Stab auf Platz 3. Tippen zieht das gewählte Stück außerhalb des Kampfes. Ein erneuter Tipp auf die aktive Waffe hat keine Wirkung. Nur die Favoriten rechts und die drei Spezialangriffe folgen der gezogenen Waffe. Eine gespeicherte Ausrüstungsvorlage kann die gemeinsame Leiste weiterhin ersetzen.
+
+**Waffen und Vorräte.** Die ersten drei Plätze der Standardbelegung folgen der vorbereiteten Nahkampfwaffe, Fernwaffe und dem Zauberstab. Tauschst du im Charakterfenster den Bogen gegen die Armbrust, ziehst du über denselben Platz die Armbrust. Danach folgen Heiltrank, Mondtrank, Verband, Brot und Fackel. Alle acht Plätze bleiben frei belegbar. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
 
 **Rucksack (I).** Oben gelangst du zu **Charakter & Ausrüstung**. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
 
 ![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
 
-**Direkttasten auf PC und Mac.** Öffne das Buch über den Stern oder die Standardtaste **B** und wähle einen erlernten Zauber oder eine Kampfkunst. Unter **Taste wählen** erscheinen freie Tasten zuerst grün, darunter belegte Tasten mit ihrer Funktion. Wähle zum Beispiel **H · Heim & Tiere** und bestätige mit **Taste übernehmen**, um damit Heilung zu wirken. Über **Taste entfernen** oder beim Wechsel auf eine andere Taste bekommt Heim & Tiere sein H zurück. Verdrängte Fähigkeiten kannst du im jeweiligen Buch wieder belegen. WASD und Leertaste bleiben fest. **⇧** bedeutet Umschalt. Die Taste steht im Buch und auf dem Favoritensymbol rechts. Sie funktioniert auch ohne Favoritenplatz. Beim Waffenwechsel gilt die Belegung der jeweiligen Schule. Die Einstellungen liegen pro Figur in diesem Browser. Die acht Schnellplätze unten bleiben getrennt. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
+**Direkttasten auf PC und Mac.** Öffne das Buch über den Stern oder die Standardtaste **B** und wähle einen erlernten Zauber oder eine Kampfkunst. Unter **Taste wählen** erscheinen freie Tasten zuerst grün, darunter belegte Tasten mit ihrer Funktion. Wähle zum Beispiel **H · Heim & Tiere** und bestätige mit **Taste übernehmen**, um damit Heilung zu wirken. Über **Taste entfernen** oder beim Wechsel auf eine andere Taste bekommt Heim & Tiere sein H zurück. Verdrängte Fähigkeiten kannst du im jeweiligen Buch wieder belegen. WASD und Leertaste bleiben fest. **⇧** bedeutet Umschalt. Die Taste steht im Buch und auf dem Favoritensymbol rechts. Sie funktioniert auch ohne Favoritenplatz. Beim Waffenwechsel gilt die Belegung der jeweiligen Schule. Die Einstellungen liegen pro Figur in diesem Browser. Die acht Schnellplätze unten gelten für alle Waffen. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
@@ -685,7 +687,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 ![Geöffnete Zauberleiste und die sechs Menüsymbole links neben der Minimap](docs/Zauberleiste.jpg)
 
-Öffne **Alle Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
+Öffne **Rucksack → Belegung** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
 - **Zauber** zeigt alle 25 Sprüche. Frühere Geländeplätze wirken den jeweiligen Spruch direkt. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
 - **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.

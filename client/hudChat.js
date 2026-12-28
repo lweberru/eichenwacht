@@ -331,7 +331,8 @@ export function setupChat($, send, notice, icon, history) {
     input.setSelectionRange(0, remaining.split('\n')[0].length)
     input.scrollTop = 0
   }
-  toggle.innerHTML = icon('chat') + '<span>Chat</span>'
+  toggle.innerHTML = icon('chat') + '<span>Chat</span><kbd translate="no">Enter</kbd>'
+  toggle.setAttribute('aria-keyshortcuts', 'Enter')
   toggle.onclick = () => {
     if (!panel.hidden) return close()
     // WebKit can report a synthesized mouse click after a tap. Enter still focuses directly.

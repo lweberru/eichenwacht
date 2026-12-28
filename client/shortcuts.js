@@ -145,7 +145,7 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
     '</button>'
   return (
     header +
-    '<p>Ziehe Symbole auf einen Platz oder wähle Platz und Eintrag nacheinander. Gesperrte Einträge werden nutzbar, sobald die Voraussetzungen erfüllt sind.</p>' +
+    '<p>Die acht Plätze bleiben beim Waffenwechsel gleich. Ziehe ein Symbol auf einen Platz oder wähle Platz und Eintrag nacheinander.</p>' +
     options
       .map(({ key }) => {
         const v = shortcut(p, key)

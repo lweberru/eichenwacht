@@ -1,6 +1,10 @@
 # Architektur und Ortschaften
 
-Stand vom 27. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+Stand vom 28. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+
+## Parkbänke mit 1.3.108
+
+Die Sitzpose orientiert sich an der Oberkante der drei Bretter und der Körpergröße. Die realistische Darstellung und die einfache Figur nutzen dieselbe Sitzfläche. Belegung, Aufstehen und Wege bleiben gleich.
 
 ## Mühlbach und Schutzzonen mit 1.3.87
 

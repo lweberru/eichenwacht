@@ -155,6 +155,27 @@ test('Background interruptions recover on visibility, mute survives and closed a
   assert.ok(audio.running)
 })
 
+test('Der Hauptschalter in der Figurenwahl behält alle Regler und bleibt nach einem Neustart aus', () => {
+  const saved = { 'ew-level-music': '0.21', 'ew-level-effect': '0.49', 'ew-level-steps': '0' }
+  const first = player(saved)
+  first.audio.rememberMute()
+  first.audio.mute(true)
+  const second = player(saved)
+  second.audio.rememberMute()
+  second.touch('click')
+  assert.equal(second.contexts.length, 0)
+  assert.equal(second.audio.enabled, false)
+  assert.equal(player(saved).audio.enabled, true, 'Ortsvorschau bleibt unabhängig')
+  second.audio.mute(false)
+  assert.ok(second.audio.running)
+  assert.equal(second.audio.levels.music, 0.21)
+  assert.equal(second.audio.levels.effect, 0.49)
+  assert.equal(second.audio.stepLevel, 0)
+  const third = player(saved)
+  third.audio.rememberMute()
+  assert.equal(third.audio.enabled, true)
+})
+
 test('Missing preferences, invalid values and deliberately silent channels stay distinct', () => {
   const prefs = { 'ew-level-music': 'invalid', 'ew-level-world': '0' }
   const { audio } = player(prefs)

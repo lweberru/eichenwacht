@@ -721,6 +721,7 @@ body.kit-moving {
 .stock-line b { color:#fed795; white-space:nowrap }
 .provisions button { min-width:38px; min-height:38px; padding:6px 9px }
 .provisions button[aria-pressed=true],.stock-live button[data-stock=start] { background:#225448; border-color:#caa35d }
+.stock-time button { flex:auto; padding-inline:6px; min-height:40px }
 .stock-live { padding:9px 12px; margin:9px 0; border-radius:7px; background:#172a32; border:1px solid #bd9d606e }
 .stock-live button:not([data-stock=start]) { margin-left:auto }
 .provisions progress { display:block; width:100%; height:14px; margin-top:5px; accent-color:#66d8ac }

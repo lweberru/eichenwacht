@@ -1,6 +1,16 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.107 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.108 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · lokal
+
+- [x] Die acht Schnellplätze bleiben für Schwert, Bogen und Stab gleich. Wechsel und erneute Anmeldung bewahren die Belegung. Ein erneuter Tipp auf die aktive Waffe hat keine Wirkung. Die rechte Leiste und die drei Spezialangriffe wechseln weiter.
+- [x] Bei einem KI-Angriff werden Name und Lebensbalken für den Angegriffenen zwölf Sekunden rot. Auch bei Verkleidung. Für andere Spieler gelten weiterhin ihre eigenen Beziehungen und das sichtbare Karma.
+- [x] Beim Kampfvorrat sind Kampfzeit, eigene Zielmengen und Herstellungsdauer unterscheidbar. „Eigene Mengen“ wird bei manuellen Änderungen automatisch aktiv. Die Kräuterwahl nennt die betroffenen Rezepte jeder Schule.
+- [x] Enter steht an der Chattaste bei Tastatursteuerung. Komma, Punkt und Minus lösen nur mit klassischer Belegung Spezialangriffe aus.
+- [x] Die Sitzhöhe auf Parkbänken folgt den Brettern und den Oberschenkeln der Figur. Für die Wirtshausstühle und Boote gilt weiter die bisherige Sitzhöhe.
+- [x] „Ton an“ bei Anmeldung und Figurenwahl steuert den gesamten Spielton und merkt sich die Einstellung in diesem Browser. Die einzelnen Lautstärken bleiben erhalten.
+- [ ] Waffenwechsel und Lesbarkeit im echten Teamkampf auf dem iPad beobachten.
 
 ## Freie KI-Gespräche und persönliche Kapitelaufträge · 1.3.107 · 28. Dezember 2026 · live
 

@@ -13,7 +13,6 @@ export function captureKit(p,name,revision) {
   }
   if(p.arts){
     kit.artRacks={melee:artLayout(p,'melee'),ranged:artLayout(p,'ranged')}
-    kit.artQuick={melee:{...p.artQuick?.melee??p.quick},ranged:{...p.artQuick?.ranged??p.quick}}
   }
   return kit
 }

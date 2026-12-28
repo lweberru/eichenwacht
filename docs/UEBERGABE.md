@@ -6,6 +6,16 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Gemeinsame Schnellleiste und rote KI-Angreifer · 1.3.108 · 28. Dezember 2026 · lokal
+
+Beim Laden übernimmt unifyBar aus client/bindings.js für jede Figur und jede Ausrüstungsvorlage die Belegung der zuletzt aktiven Waffe. Ein leerer Eintrag für die Schule bedeutet Standardbelegung. Es bleibt nur quick. Die frühere Aufteilung unter artQuick entfällt. Belegte Kampfkünste einer anderen Schule bleiben sichtbar und verschiebbar. Nur mit passender Waffe kann man sie ausführen. Tests in martialRack und kits.
+
+client/cooperation.js bestimmt die rote Kennzeichnung über das persönliche hostile aus dem Serverzustand oder das sichtbare negative Karma. Das gilt für Namensschild, Karte und einfache Darstellung. Im Duell entscheidet die Seite. Unveränderte Kampfregeln. Tests in defense.
+
+client/supplyPanel.js zeigt die Rezepte mit austauschbarem Kraut aus dem Katalog. Der vierte Schalter „Eigene Mengen“ übernimmt die aktuellen Zielwerte und wird auch bei jeder manuellen Mengenänderung automatisch aktiv. Eine erneute Zeitwahl rechnet die Ziele neu. Verbrauch, Erträge und Herstellungszeit bleiben unverändert. Tests in provisions.
+
+Die Chattaste zeigt Enter. Nur die klassische Belegung nutzt die drei Satzzeichen über classicAttack. Die Parkbank nutzt parkSeatTop aus client/civic.js und in der realistischen Ansicht die Oberschenkelposition im jeweiligen Skelett. Tests in controls und beasts. Der Hauptschalter im Anmeldebereich ruft audio.mute auf. rememberMute speichert die Wahl lokal nur für das Spiel, unabhängig von der Ortsvorschau. Test in audio.
+
 ## Freie KI-Gespräche und persönliche Kapitelaufträge · 1.3.107 · 28. Dezember 2026 · live
 
 [K13–K19](KI-SPIELER.md) als ein Update. server/agentChat.js behält die direkten Wege und ruft server/freeConversation.js bei freien Beiträgen auf. server/agentAgreements.js bestimmt zulässige Schritte aus Spielobjekten. Entscheidung und Folgeprüfung gehen über agentTeamPlans und autonomy. Gebundene Kontexte nur im Arbeitsspeicher. Adminbericht enthält aggregierte Angaben zur letzten freien Entscheidung. Externe Modellzugriffe sind separat begrenzt. teamObjective in server/agentTeamPlans.js liefert den aktuellen Einsatz für direkte und freie Teamfragen. Eine aktive Absprache hat Vorrang vor einer Gelegenheit aus der eigenen Gruppensuche. Tests in tests/agents.test.js.

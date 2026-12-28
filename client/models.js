@@ -8,7 +8,7 @@ import { doorHeight } from './facades.js'
 import { plantBed } from './undergrowth.js'
 import { mayors } from './council.js'
 import { royalFountain } from './royalFountain.js'
-import { clockTower, gardenSeat, roses, hallRise } from './civic.js'
+import { clockTower, gardenSeat, parkSeatTop, roses, hallRise } from './civic.js'
 import { pavingAt } from './streets.js'
 import { crestParts, shield as shieldOutline } from './heraldry.js'
 import { plantFoot, hipDrop, jumpGesture, seatFlex } from './locomotion.js'
@@ -2092,6 +2092,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   if (rider && kit.harness) dressMount(rider)
   const vehicle = kit.vehicle ? transport(root, kit.vehicle) : null
   const boating = !!kit.boat && !vehicle
+  const seated = vehicle || boating || kit.parkSeat
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
   const look = kit.look,
@@ -3188,7 +3189,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       ...cuffs.map(c => socketEffect(c, kit.bracersRune, 2, .25, [0,-.22,.13])),
       ...boots.map(b => socketEffect(b, kit.bootsRune, 3, .26, [0,.09,.13])),
     ])
-  const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || vehicle || boating))
+  const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || seated))
   const pose = attackRig(body, torso, head, cloak, parts, knees, hand, bow, !!rider)
   // A local conversation uses a short nod and one open-handed gesture.
   let start = 0,
@@ -3276,7 +3277,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       flame.rotation.z = 0.1 * cos(t * 13)
     }
     const bench = vehicle?.(t, k, effort, phase)
-    if (vehicle || boating) {
+    if (seated) {
       water = 0
       k = 0
       effort = 0
@@ -3295,11 +3296,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     // The supporting boot sweeps backwards under the hip. The other knee
     // folds on the return stroke. Shoulders lead the hands by a small angle.
     const footRun =
-      vehicle || boating || rider || climb
+      seated || rider || climb
         ? 0
         : Math.max(0, Math.min(1, run)) * effort * (1 - water) * (1 - Math.min(1, jump * 2))
     const gait =
-      vehicle || boating || rider || (robe && !root.strolling) || climb
+      seated || rider || (robe && !root.strolling) || climb
         ? 0
         : effort * (1 - water) * (1 - Math.min(1, jump * 2)) * (1 - 0.65 * footRun)
     const travel = Math.min(0.6, (root.travel ?? 0.53) / (body.scale.z * (root.strolling ? root.scale.z : 1)))
@@ -3330,6 +3331,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     if (vehicle) {
       body.position.y = bench
       body.position.z = 0
+    }
+    if (kit.parkSeat) {
+      body.position.y = parkSeatTop - (1.16 - 0.15) * body.scale.y
+      body.position.z = 0.045
     }
     if (boating) {
       body.position.y = -0.34
@@ -3375,7 +3380,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       const heelKick = arm ? 0 : Math.max(0, side * cos(phase - 0.35)) ** 1.6 * footRun
       if (!arm) {
         knees[i / 2].rotation.x =
-          vehicle || boating
+          seated
             ? 1.39
             : rider
               ? 0.86
@@ -3413,7 +3418,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         parts[i].rotation.x = arm ? -0.49 : -1.43
         parts[i].rotation.z = side * 0.09
       }
-      if (boating && !arm) {
+      if ((boating || kit.parkSeat) && !arm) {
         parts[i].rotation.x = -1.43
         parts[i].rotation.z = side * 0.12
       }

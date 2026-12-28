@@ -153,9 +153,7 @@ export function forge(g, s, m) {
       transferDetails(p, p, from, 1, to, true)
       const place = gear[from].place
       if (p.equipment[place] === from) p.equipment[place] = to
-      for (const bar of [p.quick, ...Object.values(p.artQuick || {})]) {
-        for (const [slot, id] of Object.entries(bar || {})) if (id === from) bar[slot] = to
-      }
+      for (const [slot, id] of Object.entries(p.quick || {})) if (id === from) p.quick[slot] = to
       updateLoadout(p)
       g.rankedAt = 0
     }

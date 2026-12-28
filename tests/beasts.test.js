@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
+import { parkSeatTop } from '../client/civic.js'
 import { animal, classicAnimal, hero } from '../client/models.js'
 import { beastTypes, beastKeyFor, preloadBeast, realisticBeast } from '../client/beasts.js'
 import { preloadAvatar, realisticHero } from '../client/realisticHero.js'
@@ -286,6 +287,24 @@ test('Animal models in the game and gallery', async (t) => {
       assert.ok(npc.getObjectByProperty('isSkinnedMesh', true))
       npc.disposeAvatar()
     }
+  })
+
+  await t.test('Parkbänke tragen alle 24 Körpervorlagen oberhalb der Sitzbretter', async () => {
+    for (const race of [0, 1, 2, 3]) for (const gender of [0, 1])
+      for (const outfit of [{}, { outfit: 3 }, { armorTier: 2 }]) {
+        const kit = { ...outfit, look: { race, gender }, innSeat: 'park', parkSeat: true }
+        await preloadAvatar('', kit, 'wrestle')
+        const actor = realisticHero('hero', 0, 'wrestle', '', kit)
+        actor.animate(1, 0, 0, 0, 0, 0)
+        const joint = name => actor.getObjectByName(name).getWorldPosition(new T.Vector3())
+        for (const side of ['l', 'r']) {
+          const thigh = joint('thigh_' + side), knee = joint('calf_' + side), ankle = joint('foot_' + side)
+          assert.ok(thigh.y > parkSeatTop + 0.1 && thigh.y < parkSeatTop + 0.23)
+          assert.ok(knee.y > parkSeatTop && knee.z > 0.31 && ankle.z > 0.31)
+          assert.ok(ankle.y > 0 && ankle.y < knee.y)
+        }
+        actor.disposeAvatar()
+      }
   })
 
   await t.test('The animated rider sits on the passenger bench of both lines and private craft', async () => {

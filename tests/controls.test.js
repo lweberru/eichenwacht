@@ -1,5 +1,5 @@
 import { fitStick } from '../client/stickPosition.js'
-import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
+import { shiftControl, numberKey, classicAttack, useClassic, specialKey, slotKey } from '../client/keyboard.js'
 import { animalDock, fitWindow, clearRadar, menuHome, feedLane, questColumn } from '../client/windows.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -441,6 +441,23 @@ test('PC strike shortcuts leave every saved action reachable and the picker sele
   } finally {
     useClassic(false)
   }
+})
+
+test('Nur die klassische Belegung nutzt die aufgedruckten Satzzeichen für Spezialangriffe', () => {
+  const events = [{ key: ',', code: 'Comma' }, { key: '.', code: 'Period' }, { key: '-', code: 'Slash' }]
+  try {
+    useClassic(false)
+    for (const e of events) assert.equal(classicAttack(e), undefined)
+    useClassic(true)
+    for (const [i,e] of events.entries()) {
+      assert.equal(classicAttack(e), i)
+      assert.equal(specialKey(i), e.key)
+      assert.equal(classicAttack({ ...e, ctrlKey: true }), undefined)
+    }
+    assert.equal(classicAttack({ code: 'Minus', key: '-' }), 2)
+    assert.equal(classicAttack({ code: 'Minus', key: 'ß' }), undefined)
+    assert.equal(classicAttack({ code: 'Slash', key: '/' }), undefined)
+  } finally { useClassic(false) }
 })
 
 test('Dragged panels stay within the visible window after screen size changes', () => {

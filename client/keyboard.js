@@ -12,7 +12,14 @@ export function useClassic(value) {
   } catch {}
 }
 export const slotKey = (i) => (!classic && i <= 3 ? 'Alt+' + i : String(i))
-export const specialKey = (i) => (classic ? [',', '.', '-'][i] : keys[i])
+const classicKeys = [',', '.', '-']
+export const specialKey = (i) => (classic ? classicKeys[i] : keys[i])
+export function classicAttack(e) {
+  // Match the printed key. On QWERTZ the physical Minus key produces ß.
+  if (!classic || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+  const i = classicKeys.indexOf(e.key)
+  if (i >= 0) return i
+}
 export function numberKey(e, editing = false) {
   if (e.ctrlKey || e.metaKey) return
   const n = /^(Digit|Numpad)[1-8]$/.test(e.code)

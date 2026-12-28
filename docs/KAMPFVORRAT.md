@@ -6,6 +6,9 @@ Ziel sind im normalen Einsatz der Bücher 2½ bis 3½ Minuten Beschaffung pro ze
 
 ## 1 · Umsetzung und Bedienung
 
+- [x] Seit 1.3.108 unterscheidet der Planer die geschätzte Kampfzeit in Minuten von der Herstellungsdauer in Sekunden. Der vierte Schalter „Eigene Mengen“ übernimmt die aktuellen Zielwerte und wird auch bei jeder manuellen Mengenänderung automatisch aktiv. Erneute Zeitwahl berechnet alle Ziele neu.
+- [x] Die Kräuterwahl nennt die betroffenen Rezepte. Pro Ansatz verbrauchen Glutsalz und Mondtrank, Kraftsalbe und Kampfpulver sowie Giftessenz und Jagdschnur jeweils eine Silbernessel, ein Sonnenblatt oder eine Frostlilie. Übrige Zutaten und Ertrag bleiben gleich. Die Serie wechselt bei knappem Vorrat nicht selbstständig das Kraut.
+
 - [x] In der Leiste und in den Schnellplätzen zeigen die Symbole die verbleibenden ganzen Anwendungen. Ein Beispiel sind sieben Glutsalze für drei Sternenfälle oder sieben Feuerkugeln. Die Rechnung nutzt gebundene Vorräte zuerst, dann den Rucksack. Jeder Spruch betrachtet den gesamten gemeinsamen Bestand separat. Mana, Ausdauer und Wartezeiten gelten zusätzlich.
 - [x] Unter **C → Kampfvorrat auffüllen** Schule, 10 / 20 / 30 Minuten, Ersatzpflanze und einzelne Ziele wählen. Ein Klick auf eine fehlende Zutat markiert eine Fundstelle auf der Karte. Leder kommt von Wildtieren. Bereits verbrauchte Stellen werden ausgelassen. Bei Engpässen werden ganze Ansätze in Rezeptreihenfolge geplant. Die Vorschau kennzeichnet die Teilmenge ausdrücklich.
 - [x] Pro Schule zählen die tatsächlich bezahlten herstellbaren Materialien in bis zu zehn Minutenblöcken im Arbeitsspeicher. Der Abstand zwischen zwei Zahlungen zählt höchstens 2,5 Sekunden. In der ersten Minute wird der Startvorschlag anteilig ersetzt. Nach einem Neustart beginnt die Schätzung neu. Die gewählte Dauer ist eine Verbrauchsschätzung.

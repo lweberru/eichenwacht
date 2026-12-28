@@ -11,6 +11,11 @@ export const teammate = (state, id) => !!id && mates(state).some((q) => q.id ===
 export const friendly = (state, id) =>
   !!id &&
   (mates(state).some((q) => q.id === id) || !!state.entities?.some((q) => q.id === id && q.guildmate))
+// Hostility is personal and temporary. Karma may be hidden by a disguise.
+// In a duel, sides alone decide the colour.
+export const redPlayer = (state, player) => !!player.hostile || (!state.duel && player.karma < 0)
+export const playerTag = (state, player) => redPlayer(state, player) ? 'outlaw' :
+  state.duel || friendly(state, player.id) ? 'deliver' : 'other'
 const teamButton = (text, action, id = '') =>
   '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
 const nearby = state => state.nearbyPlayers || []

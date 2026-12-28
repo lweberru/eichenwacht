@@ -1,5 +1,6 @@
 import { keepsakeModel, dressMount } from './keepsakeModels.js'
 import { mantleColors } from './keepsakes.js'
+import { parkSeatTop } from './civic.js'
 import { avatarFit } from './avatarFit.js'
 import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
@@ -937,6 +938,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   )
   const neck = joint('head').multiply(bodyWrap.scale)
   const hip = (rider || sitting) && joint('pelvis').multiply(bodyWrap.scale)
+  // The park planks sit higher than tavern stools. Align the thigh joints
+  // with the board once per model, accounting for the scaled leg thickness.
+  const parkHeight = kit.parkSeat && hip
+    ? parkSeatTop + hip.y - joint('thigh_l').y * bodyWrap.scale.y + 0.17 * bodyWrap.scale.y
+    : 0
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
@@ -1261,7 +1267,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
     if (sitting) {
       // The private deck already follows the water at +0.36 in the world view.
-      bodyWrap.position.set(0, (vehicle ? bench + 1.17 : 0.552) - hip.y, -hip.z)
+      const seatY = vehicle ? bench + 1.17 : parkHeight || 0.552
+      bodyWrap.position.set(0, seatY - hip.y, (parkHeight ? 0.045 : 0) - hip.z)
       bodyWrap.rotation.set(0, 0, kit.vehicle === 'port' ? 0.038 * sin(t * 1.7) : 0)
     } else if (rider) {
       rider.position.set(1.05 * (1 - sit), 0, -1.65 * approach)
@@ -1549,7 +1556,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (sitting) {
       for (const side of ['l', 'r']) {
         poseWorld('thigh_' + side, -1.43, 0, side === 'l' ? 0.14 : -0.14)
-        poseWorld('calf_' + side, 1.46)
+        poseWorld('calf_' + side, parkHeight ? 1.31 : 1.46)
       }
     } else if (rider) {
       const step = sin(PI * smoothStep(seat, 0.12, 0.62))

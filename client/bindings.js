@@ -35,8 +35,9 @@ export const moveSpell = (p, from, to) => from !== to && orderedSpells(p).includ
 export function swapBindings(p, from, to) {
   if (![from, to].every((i) => Number.isInteger(i) && i >= 1 && i <= 8) || from === to) return false
   const item = binding(p, from)
-  assign(p, from, binding(p, to))
-  return assign(p, to, item)
+  writeSlot(p, from, binding(p, to))
+  writeSlot(p, to, item)
+  return true
 }
 const spellHint = (s, mana) => 'Magie ' + s.level + ' · ' + mana + ' Mana' + (s.range ? ' · ' + s.range + ' m' : '')
 for (const spell of spellOrder) {
@@ -175,42 +176,44 @@ export const categories = [
   'Fenster',
 ]
 export const entries = (group) => [...choices.values()].filter((v) => v.group === group)
-// First edit snapshots the legacy bar for both weapon groups. Staff and
-// non-trial characters keep using the original keys.
-function editableBar(p) {
-  if (p.arts) p.artQuick ??= { melee: { ...p.quick }, ranged: { ...p.quick } }
-  const group = activeSchool(p)
-  if (group) return p.artQuick[group] ??= { ...p.quick }
-  return p.quick ??= {}
+// When loading a pre-1.3.108 character or preset, keep the last visible
+// layout, including an explicit reset (an empty object). Never merge slots.
+export function unifyBar(p) {
+  if (!p?.artQuick) return
+  const active = p.artQuick[weapons[p.weapon]?.group]
+  if (active) p.quick = active
+  delete p.artQuick
 }
 export function resetBar(p) {
-  const group = activeSchool(p)
-  if (p.arts) editableBar(p)
-  if (group) p.artQuick[group] = {}
-  else delete p.quick
+  delete p.quick
 }
 const socketed = k => typeof k === 'string' && gear[k]?.stone
-const canBind = (p, k) => choices.has(k) || socketed(k) ||
-  (typeof k === 'string' && p.arts?.includes(k) && arts[k]?.group === activeSchool(p))
+const known = (p, k) => choices.has(k) || socketed(k) ||
+  (typeof k === 'string' && Object.hasOwn(arts,k) && p.arts?.includes(k))
 export function binding(p, i) {
-  const saved = (p.artQuick?.[activeSchool(p)] || p.quick)?.[i]
-  // Legacy terrain slots now cast the same spell directly, including on inactive weapon bars.
+  const saved = p.quick?.[i]
+  // Legacy terrain slots now cast the same spell directly.
   if (typeof saved === 'string' && saved.startsWith('field.') && Object.hasOwn(fieldMagic, saved.slice(6)))
     return saved.slice(6)
-  return canBind(p, saved) ? saved : defaults[i - 1]
+  return known(p, saved) ? saved : defaults[i - 1]
 }
 export function assign(p, i, k) {
-  if (!Number.isInteger(i) || i < 1 || i > 8 || !canBind(p, k)) return false
-  const bar = editableBar(p)
+  if (!Number.isInteger(i) || i < 1 || i > 8 || !known(p, k)) return false
+  if (Object.hasOwn(arts,k) && arts[k].group !== activeSchool(p)) return false
+  writeSlot(p, i, k)
+  return true
+}
+// Swapping existing slots must also work for a temporarily inactive art.
+function writeSlot(p, i, k) {
+  const bar = p.quick ??= {}
   if (k === defaults[i - 1]) delete bar[i]
   else bar[i] = k
-  return true
 }
 
 export function shortcut(p, k, now = 0, technique) {
-  if (Object.hasOwn(arts, k) && canBind(p, k)) {
+  if (Object.hasOwn(arts, k) && known(p, k)) {
     const a = arts[k]
-    const reason = now ? artStatus(p, k, now, technique).reason : ''
+    const reason = now || activeSchool(p) !== a.group ? artStatus(p, k, now, technique).reason : ''
     return { key: k, art: k, count: usesLeft(p, a.cost), title: a.name, image: k, hint: a.description, reason, locked: !!reason }
   }
   // Derive only requested combinations. Keep thousands of unused variants out of the catalogue.

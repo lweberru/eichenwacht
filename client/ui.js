@@ -85,7 +85,7 @@ import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList } from './companions.js'
 import { duels } from './duels.js'
-import { partyKey, partyPanel } from './cooperation.js'
+import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
@@ -1592,7 +1592,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page==='market' && [state.contracts,tab==='requests' && Math.floor(state.now/60000)],
                       tab,
                       p.bounty,
-                      p.quick, p.artQuick,
+                      p.quick,
                       page === 'armory' && [p.keepsakes,state.combat > 0,p.forgeRevision,p.knownWords],
                       p.book,
                       p.freeCombat,
@@ -3160,7 +3160,7 @@ function map(c, s, full, survey) {
             : o.type === 'npc' || o.type === 'patron'
               ? '#ffd15e'
               : o.type === 'player'
-                ? o.hostile || o.karma < 0
+                ? redPlayer(s, o)
                   ? '#ff3030'
                   : '#96caff'
                 : '#bd9461'
@@ -3262,7 +3262,7 @@ function map(c, s, full, survey) {
             : species[o.type]?.dmg === 0
               ? '#ffba46'
               : o.type === 'player'
-                ? o.hostile || o.karma < 0
+                ? redPlayer(s, o)
                   ? '#ff2929'
                   : '#4ed5fa'
                 : o.elite === 'boss' ? '#b9edff' : '#ff5646',
@@ -3457,7 +3457,7 @@ function map(c, s, full, survey) {
     g.stroke()
     for (const o of s.entities)
       if (o.type === 'player' && o.id !== p.id)
-        disk(o.x, o.z, 9, o.hostile ? '#fa5755' : '#58e4fd', true)
+        disk(o.x, o.z, 9, redPlayer(s, o) ? '#fa5755' : '#58e4fd', true)
     g.restore()
   }
   if (!depth) {

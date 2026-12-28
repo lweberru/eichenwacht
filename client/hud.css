@@ -209,6 +209,8 @@
   background: radial-gradient(ellipse at top, #3e506a, #111b26);
   font-size: 11px;
 }
+#chat-toggle kbd { top: -6px; right: -3px; pointer-events: none; }
+.touch #chat-toggle kbd { display: none; }
 #chat-toggle svg { width: 26px; height: 26px; }
 #chat-toggle[aria-expanded=true] { border-color: #97fff1; color: #97fff1; }
 #hud #chat {

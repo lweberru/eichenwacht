@@ -15,7 +15,7 @@ import { initLanguages, receivePreferences, t, language } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
-import { numberKey, shiftControl } from './keyboard.js'
+import { numberKey, shiftControl, classicAttack } from './keyboard.js'
 import { gmPanel } from './gm.js'
 import { playback } from './locomotion.js'
 import { slope, leap, ground } from './relief.js'
@@ -28,7 +28,7 @@ import { roomEditor } from './arrange.js'
 import { chapters } from './crown.js'
 import { guardNotice, prison } from './justice.js'
 import { pageKeys } from './actions.js'
-import { friendly, teammate, cooperation, actionsForPlayer } from './cooperation.js'
+import { friendly, playerTag, teammate, cooperation, actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire } from './survival.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
@@ -250,6 +250,7 @@ function quick(i) {
   if (!state) return
   const p = state.me,
     v = shortcut(p, binding(p, i), state.now)
+  if (v.active && (v.switchTo || (v.item && p.equipment?.[weapons[p.weapon].group] === v.item))) return
   if (v.locked && !v.art) return notice(v.title + ' · ' + v.reason, 'bad')
   if (v.art) trial?.activate(v.art)
   else if (v.spell) cast(v.spell)
@@ -813,10 +814,11 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
-  // On German keyboards the physical Minus key prints ß.
-  if (['Comma', 'Period', 'Minus', 'Slash'].includes(e.code) &&
-      !(e.key === 'ß' && assignedAbility(state?.me,'ß')))
-    return act(1, undefined, Math.min(2, ['Comma', 'Period', 'Minus', 'Slash'].indexOf(e.code)))
+  const classicMove = classicAttack(e)
+  if (classicMove !== undefined) {
+    e.preventDefault()
+    return act(1, undefined, classicMove)
+  }
   if (k === 'f4') {
     e.preventDefault()
     return camera.toggleEyes()
@@ -1410,15 +1412,7 @@ function overlays(arr, now) {
           (o.honor ? ' · ' + t(o.honor) : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : '') +
           (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
-        state.duel
-          ? o.hostile
-            ? 'outlaw'
-            : 'deliver'
-          : o.karma < 0
-            ? 'outlaw'
-            : friendly(state, o.id)
-              ? 'deliver'
-              : 'other',
+        playerTag(state, o),
         '',
         o.max ? { hp: o.hp, max: o.max } : null,
       )

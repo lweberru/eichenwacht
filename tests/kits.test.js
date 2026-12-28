@@ -24,7 +24,6 @@ function setup(){
 test('Vorlagen · drei Plätze, serverseitige Kopie, Favoriten, Schnellplätze und Neustart',()=>{
   const {p,g,op,rules}=setup()
   p.quick={2:'torch'}
-  p.artQuick={melee:{2:'torch'}}
   p.spellRack=[p.book[0]]
   const bag=structuredClone(p.bag)
   for(const name of ['','<script>','x'.repeat(25)]) assert.ok(op('save',0,name).error)
@@ -33,7 +32,6 @@ test('Vorlagen · drei Plätze, serverseitige Kopie, Favoriten, Schnellplätze u
   assert.equal(p.savedKits,undefined)
   assert.equal(op('save').done,'save')
   p.quick[2]='bread'
-  p.artQuick.melee[2]='bread'
   p.weapon='magic'
   p.spellRack=[]
   delete p.equipment.armor
@@ -44,7 +42,8 @@ test('Vorlagen · drei Plätze, serverseitige Kopie, Favoriten, Schnellplätze u
   assert.equal(p.weapon,'axe')
   assert.equal(p.equipment.armor,'armor')
   assert.equal(p.quick[2],'torch')
-  assert.equal(p.artQuick.melee[2],'torch')
+  assert.equal(p.artQuick,undefined)
+  assert.equal(p.savedKits[0].artQuick,undefined)
   assert.deepEqual(p.spellRack,[p.book[0]])
   assert.deepEqual(p.bag,bag)
   assert.equal(op('apply',1).done,'apply')
@@ -56,6 +55,20 @@ test('Vorlagen · drei Plätze, serverseitige Kopie, Favoriten, Schnellplätze u
   assert.deepEqual(session.p.savedKits,p.savedKits)
   assert.equal(next.snapshot(session).me.savedKits,undefined)
 })
+test('Vorlagen · alte Schnellplätze richten sich beim Umstieg nach der Waffe der Vorlage',()=>{
+  const {p,g,op,rules}=setup()
+  op('save')
+  p.savedKits[0].artQuick={melee:{4:'sword'},ranged:{4:'bow'}}
+  p.savedKits[0].quick={4:'wand'}
+  p.weapon='magic'
+  const next=new Game(structuredClone(g.db),rules)
+  const s=next.login('test',()=>{})
+  next.handle(s,{op:'kits',action:'apply',slot:0,revision:p.kitRevision})
+  assert.equal(s.p.weapon,'axe')
+  assert.deepEqual(s.p.quick,{4:'sword'})
+  assert.equal(s.p.savedKits[0].artQuick,undefined)
+})
+
 test('Vorlagen · keine Teilwechsel bei fehlenden Teilen, Rangverlust, Kampf oder Testprofil',()=>{
   const {p,g,op,s}=setup()
   p.bag.armor3=1

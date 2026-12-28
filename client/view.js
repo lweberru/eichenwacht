@@ -35,7 +35,7 @@ import { weatherMagic } from './weatherMagic.js'
 import { counterColors, maneuver } from './counterFX.js'
 import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
-import { friendly } from './cooperation.js'
+import { friendly, redPlayer } from './cooperation.js'
 import { inFront } from './facing.js'
 import { depthAt, species } from './depths.js'
 import { millRace } from './millRace.js'
@@ -1057,7 +1057,7 @@ export function createView(canvas) {
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
       if (moving) tool = current.work ? current.weapon : null
       const remote = entity.innSeat
-        ? { ...entity, weapon: 'wrestle', shieldTier: undefined, weaponTier: 0, weaponRune: undefined }
+        ? { ...entity, parkSeat: !state.me.room, weapon: 'wrestle', shieldTier: undefined, weaponTier: 0, weaponRune: undefined }
         : entity.saddle
         ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, time) }
         : tool
@@ -1117,7 +1117,7 @@ export function createView(canvas) {
               remote.innSeat,
               remote.lit,
               remote.outfit,
-              remote.karma < 0,
+              !useRealistic && redPlayer(state, remote),
               remote.veiled,
               JSON.stringify(remote.look),
               remote.accessories, remote.mantle, remote.souvenir, remote.harness,
@@ -1167,7 +1167,7 @@ export function createView(canvas) {
           m.traverse(piece => {
             if (piece.isMesh && !piece.material.transparent) piece.material = silhouette
           })
-        } else if (!useRealistic && remote.type === 'player' && (remote.veiled || remote.id === p.id || remote.karma < 0)) {
+        } else if (!useRealistic && remote.type === 'player' && (remote.veiled || remote.id === p.id || redPlayer(state, remote))) {
           const surface = remote.veiled ? veiled : remote.id === p.id ? foreground : outlaw
           // Keep the rider's outline or karma tint off horses and vehicles.
           m.children[0].traverse((piece) => {

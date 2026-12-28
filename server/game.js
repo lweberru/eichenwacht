@@ -42,7 +42,6 @@ import { catalog } from '../client/martialEconomy.js'
 import { markTrader, markPrices, tradeRange } from '../client/bossShop.js'
 import { instructors, practiceTargets } from '../client/martialGrounds.js'
 import { editFavorites } from '../client/martialRack.js'
-import { resetBar } from '../client/bindings.js'
 import { martialLoot } from './martialLoot.js'
 import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
@@ -91,7 +90,7 @@ import { ageSkills, camp, ranking } from './survival.js'
 import { inFront, shotHeading, combatStride } from '../client/facing.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js'
-import { assign, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
+import { assign, resetBar, unifyBar, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
 import { Instances, samePlane } from './instances.js'
 import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
@@ -272,6 +271,8 @@ export class Game {
       delete p.trialWord
       migrateVitals(p)
       migrateGear(p)
+      unifyBar(p)
+      for (const kit of Object.values(p.savedKits || {})) unifyBar(kit)
       if (this.runecraft) {
         convertEngravings(p)
         syncWords(p)
@@ -1355,6 +1356,7 @@ export class Game {
       if (typeof id !== 'string' || !Object.hasOwn(gear, id) || !(p.bag[id] > 0))
         return err('Gegenstand fehlt.')
       const v = gear[id]
+      if (v.damage && m.activate === true && p.weapon === v.slot && p.equipment?.[v.place] === id) return
       if (v.damage && combatTime(p, now)) return weaponLocked()
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
@@ -1384,6 +1386,7 @@ export class Game {
         if (m.group !== weapons[k].group) return
         const current = worn(p, m.group)?.slot || { melee: 'blade', magic: 'magic' }[m.group]
         if (current !== k) return err('Waffe im Charakterfenster ausrüsten.')
+        if (p.weapon === k) return
       } else if (!equipped(p, k)) {
         const v = matching(p, k)
         if (v) prepare(p, v)

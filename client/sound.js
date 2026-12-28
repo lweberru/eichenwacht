@@ -336,7 +336,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     if (Context && levels.music) instruments.preload()
     function activate(e) {
       if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return
-      if (e.target.closest?.('[data-do="playSound"],[data-op="testSound"]')) return
+      if (e.target.closest?.('[data-do="playSound"],[data-op="testSound"],.gate-volume')) return
       start()
     }
     for (const event of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
@@ -915,6 +915,19 @@ export function soundscape(host = window, worldTime = Date.now) {
     reset,
     subscribe(fn) {
       subscribers.add(fn)
+    },
+    // Opt in only for the game. A muted town preview has its own controls.
+    rememberMute() {
+      const key = 'ew-game-muted'
+      try {
+        if (host.localStorage.getItem(key) === '1') this.mute(true)
+      } catch {}
+      let previous = enabled
+      subscribers.add(() => {
+        if (previous === enabled) return
+        previous = enabled
+        try { host.localStorage.setItem(key, enabled ? '0' : '1') } catch {}
+      })
     },
     get enabled() {
       return enabled

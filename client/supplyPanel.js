@@ -7,7 +7,7 @@ import { fishing } from './land.js'
 import { language, t } from './i18n.js'
 import { stockItems, batchMs, supplyLimits, supplyTargets, supplyPlan } from './provisions.js'
 
-const l = (de, en) => language() === 'en' ? en : de
+const l = (de, en) => language() === 'en' ? en : t(de)
 const item = id => t(catalog(true).names[id])
 const button = (action, text, disabled = false, active = false) =>
   '<button data-stock="' + action + '"' + (disabled ? ' disabled' : '') +
@@ -67,6 +67,7 @@ export function supplyPanel(send, navigate) {
     lastJob = null
     if (action === 'group') { group = key; focus = null; targets = null }
     if (action === 'minutes') { minutes = +key; targets = null }
+    if (action === 'custom') targets = plan(state).goals
     if (action === 'herb') alternative = key
     if (action === 'start') {
       send({ op: 'supplies', group, alternative, targets: plan(state).goals })
@@ -107,14 +108,20 @@ export function supplyPanel(send, navigate) {
     const partial = rows.some(r => r.required > r.batches)
     html += '<div class="stock-controls">' + (state.artActions ?
       ['melee','ranged','magic'].map((g,i) => button('group.' + g, [l('Krieger','Warrior'),l('Jäger','Hunter'),l('Magier','Mage')][i],false,g===group)).join('') : '') +
-      '</div><div class="stock-controls">' + [10,20,30].map(m => button('minutes.'+m, m + ' min',false,m===minutes)).join('') +
-      '</div><small>' + (targets ? l('Eigene Mengen','Custom amounts') : history ?
-        l('Nach deinem letzten Verbrauch geschätzt','Estimated from recent use') : l('Startvorschlag','Starter estimate')) +
-      ' · ' + l('Vorrat / Ziel · ± ein Ansatz','Stock / goal · ± one batch') + '</small>'
-    html += '<div class="stock-controls">' + ['nettle','sunleaf','lily'].map(k => button('herb.'+k,item(k),false,k===alternative)).join('') + '</div>'
+      '</div><strong>' + l('Für wie viel Kampfzeit soll der Vorrat reichen?', 'How long should your supplies last in combat?') +
+      '</strong><div class="stock-controls stock-time">' +
+      [10,20,30].map(m => button('minutes.'+m, m + ' min',false,!targets && m===minutes)).join('') +
+      button('custom', l('Eigene Mengen','Custom amounts'), false, !!targets) +
+      '</div><small>' + (targets ? l('Mit − und + anpassen. Eine Zeitwahl berechnet alle Mengen neu.', 'Adjust with − and +. Choosing a time recalculates all amounts.') :
+        l('Die Mengen gelten für etwa', 'Estimated supplies for') + ' ' + minutes + ' ' + l('Minuten Kampf','minutes of combat') +
+        ' · ' + (history ? l('Nach deinem letzten Verbrauch geschätzt','Estimated from recent use') : l('Startvorschlag','Starter estimate'))) + '</small>'
+    const affected = rows.filter(r => catalog(true).recipes[r.id].cost.nettle).map(r => item(r.id))
+    html += '<strong>' + l('Kraut für', 'Herb for') + ' ' + affected.join(' · ') + '</strong>' +
+      '<div class="stock-controls">' + ['nettle','sunleaf','lily'].map(k => button('herb.'+k,item(k),false,k===alternative)).join('') +
+      '</div><small>' + l('Pro Ansatz', 'Per batch') + ' 1 × ' + item(alternative) + ' · ' + l('gleicher Ertrag', 'same yield') + '</small>'
     const oversized = total > supplyLimits.batches
     html += '<div class="stock-live">' + button('start', (partial ? l('Teilmenge starten','Make available') :
-      l('Herstellen','Craft')) + ' · ' + total + ' · ~' + Math.ceil(total * batchMs / 1000) + ' s',
+      l('Herstellen','Craft')) + ' · ' + l('Ansätze','Batches') + ' ' + total + ' · ~' + Math.ceil(total * batchMs / 1000) + ' s',
       !total || oversized || !!state.combat || !!p.mount) +
       '<small>' + (oversized ? l('Höchstens 1.200 Ansätze','Up to 1,200 batches') :
         l('Zu Fuß stehen bleiben. Bewegung und Kampf stoppen die Serie.','Stand still on foot. Movement and combat stop the queue.')) + '</small></div>'
@@ -123,6 +130,7 @@ export function supplyPanel(send, navigate) {
       for (const [k,n] of Object.entries(missing)) html += button('route.'+k, n + ' × ' + item(k) + (k === 'leather' ? l(' · Wildtiere',' · Wildlife') : ' ↗'), k === 'leather')
       html += '</div>'
     }
+    html += '<small>' + l('Vorrat / Ziel · ± ein Ansatz','Stock / goal · ± one batch') + '</small>'
     for (const r of rows.sort((a,b) => Number(b.id===focus)-Number(a.id===focus))) {
       const label = r.locked ? t(skills[r.skill]) + ' ' + r.level : r.batches + ' × ' + r.qty
       html += '<div class="stock-line">' + art(r.id) + '<div><strong>' + item(r.id) + '</strong> ' + count(r.have,goals[r.id]) +
