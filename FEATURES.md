@@ -2,7 +2,7 @@
 
 **Version 1.3.110 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Rangliste · 1.3.110 · 28. Dezember 2026 · lokal
+## Rangliste · 1.3.110 · 28. Dezember 2026 · live
 
 - [x] Über F2 oder Team die Rangliste öffnen. Mein Platz zeigt den persönlichen Weltrang und die Gesamtpunkte und springt zur eigenen Zeile. Namenssuche, Alle, Ohne KI, Nur KI und Nur online lassen sich kombinieren. Die Weltwertung und geteilte Plätze bleiben erhalten.
 - [x] Bis zu 20 Figuren pro Seite, direkte Seitenwahl, feste Spaltenüberschriften, kompakte Aufschlüsselung auf schmalen Geräten und ausklappbare Punkteberechnung. An- und Abmeldungen lösen gebündelte Aktualisierungen aus.
