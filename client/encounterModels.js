@@ -9,7 +9,8 @@ const wildlife = { hurt: 'fox', fox: 'fox' }
 
 // The quest keeps its own ID, scope and interactions. Only the appearance is
 // shared with wild animals and residents, including late arrivals of GLB files.
-export function encounterRevision({ part }) {
+export function encounterRevision({ part, id }) {
+  if (id === 'delivery/rescue') return residentRevision('brann')
   const beast = wildlife[part]
   if (beast) return beastReady(beast) ? beast : ''
   return people[part] ? residentRevision(people[part]) : ''
@@ -24,7 +25,7 @@ const markers = { fox: 1.41, hurt: 0.99, stone: 1.51, lantern: 1.93, flame: 1.84
 export function encounterModel(o, revision = encounterRevision(o)) {
   const root = new T.Group()
   root.revision = revision
-  const person = people[o.part]
+  const person = o.id === 'delivery/rescue' ? 'brann' : people[o.part]
   const beast = wildlife[o.part]
   let figure, fire
   if (person) {

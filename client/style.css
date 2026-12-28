@@ -1694,3 +1694,17 @@ main .tabs {
   #martial-book .art { width: 27px; height: 27px; }
   #martial-book button[data-pick] { font-size: 11px; }
 }
+
+.training-path {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 2px solid #65cdb2;
+  background: #19383270;
+}
+.training-path > strong { color: #ffe2a0 }
+.training-path p { margin: 6px 0 }
+.training-path small { color: #b7e5df }
+.training-path summary { cursor: pointer; padding: 8px 0 }
+.path-levels { display: flex; flex-wrap: wrap; gap: 4px 16px }
+.path-levels b { color: #9af4dc }
+.training-path button[aria-pressed=true] { background: #226558 }

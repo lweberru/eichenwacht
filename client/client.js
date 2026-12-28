@@ -1494,7 +1494,7 @@ function overlays(arr, now) {
     } else if (o.type === 'encounter') {
       const person = ['guide','captive','sender','recipient'].includes(o.part)
       const symbol = o.part==='stone' ? symbols[o.index] : o.usable ? '✦' : '◇'
-      const label = o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
+      const label = o.id.startsWith('delivery/') ? t(o.name) : o.part==='stone' ? '' : o.hp!==undefined ? '♥ '+o.hp :
         wordsFor(o.usable?o.part:({captive:'prisoner',cart:'broken',hurt:'patient'})[o.part])
       const owner=o.owner===state.me.name?'':o.owner+' · '
       if (dist(player,o) < (person?24:['seal','key','chest','rim'].includes(o.part)?3.8:8) && !o.lit)

@@ -80,7 +80,10 @@ export function visit(g, s, o) {
   if (kind === 'council' || kind === 'inn') p.room.station = o.station
   Object.assign(p, { x, z: kind === 'inn' ? 5.85 : 0.45, mount: null, a: Math.PI, hidden: 0 })
   if (kind === 'post') g.completeOnboarding(p, 'post')
-  if (kind === 'inn' && o.station === 0) g.completeOnboarding(p, 'inn')
+  if (kind === 'inn' && o.station === 0) {
+    g.completeOnboarding(p, 'inn')
+    g.completeOnboarding(p, 'welcome')
+  }
   delete p.exposed
   perform(g, p, 'door')
   reset(s, name + (kind === 'inn' ? ' · Freie Plätze und Gäste antippen oder in der Nähe E drücken.' : ' · Willkommen!'))

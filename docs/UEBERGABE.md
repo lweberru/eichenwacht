@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Persönlicher Einstieg · 1.3.95 · 28. Dezember 2026 · vorbereitet
+
+[ABENTEUER.md](ABENTEUER.md) führt A01–A11 in der vereinbarten Reihenfolge. Neue menschliche Figuren im Abenteuerbetrieb starten mit der Lieferung. Das Kennzeichen onboarding.delivery trennt den Ablauf von den alten 18 Schritten. Die individuellen Szenen liegen in client/delivery.js und server/delivery.js. Der Sieg zählt auch beim ersten Treffer. Beim vollständigen Abschluss erhält die Figur einmal cloak1. Die freiwilligen Übungen blockieren keine Aufträge. Unter K speichert trainingPath die Wahl ohne Werteänderung. Tests in tests/onboarding_memory.test.js. Nächster Schritt ist A03 im Auftragsbuch. Die Dauer und den Einstieg mit verschiedenen Waffen auf echten Geräten noch prüfen.
+
 ## Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · live
 
 Das vorbereitete Update enthält zusätzlich die [3D-Modelle der Auftragsziele](NEBENQUESTS.md). client/encounterModels.js meldet das verfügbare Modell über encounterRevision. client/view.js prüft es bei vorhandenen Figuren weiter, damit ein spät geladener Rotfuchs oder Bewohner auch im laufenden Auftrag erscheint. Beim Entfernen werden die individuellen Skelett- und Kleidungsmaterialien freigegeben. client/beastMotion.js nutzt die Ruhepose nur für den verletzten Fuchs. Die Figuren der Verliesrettungen folgen dem Modellwechsel über client/realisticWorld.js. client/encounterProps.js teilt sich den Modellbau mit der Gegenstandsvorschau und speichert nur feste Vorlagen. Es gibt keine Änderung an Spielstand oder Questregeln.

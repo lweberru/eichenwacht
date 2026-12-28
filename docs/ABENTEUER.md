@@ -1,0 +1,84 @@
+# Eichenwacht · Ein Leben in der Spielwelt
+
+Ausgangspunkt ist [1.3.94](https://github.com/lweberru/eichenwacht/commit/1c117239d67ec8338f383b2e24ec19d3d68b932d). Wir verbinden vorhandene Spielmöglichkeiten. Die Figur entscheidet frei, welche Berufe, Kampfstile und Beziehungen sie entwickelt. Eine kurze Runde auf dem Tablet soll ebenso sinnvoll sein wie eine Expedition über mehrere Abende.
+
+Die bisherige Rückmeldung zum Einstieg ist ein Einzelfall. Alle Zeitangaben sind Entwurfsziele. Mit Einsteigern prüfen, ob sie den ersten Kampf finden, warum sie aufhören und ob sie ohne Handbuch weiterspielen können.
+
+## Arbeitsweise
+
+Die Nummern geben die vereinbarte Reihenfolge an. Pro Schritt kleine spielbare Änderungen bündeln. Erledigt erst nach Abnahme der jeweiligen Kriterien. Teilstände mit Versionsnummer vermerken. Server entscheidet über Fortschritt, Kosten, Sichtbarkeit und Belohnungen. Neue Ziele bleiben freiwillig. Bestehende Spielstände, Rechte, Sprachen (DE/EN/FR/ES), Touch, Maus und Tastatur berücksichtigen. Keine weiteren dauerhaften HUD-Flächen. Wegweiser, Auftragsbuch, Karte und vorhandene 3D-Modelle wiederverwenden.
+
+Vor Freigabe mit neuen und alten Figuren, nach Abbruch, Doppelklick und Neuanmeldung prüfen. Automatisierte Tests, isolierte Browserprobe, GitHub-Abgleich, geprüfte Sicherung und reguläres Update. Danach Weltvergleich, Spielstart und Build prüfen. Echte Gerätetests getrennt führen.
+
+## Phasen
+
+### A01 · Die verschwundene Lieferung
+
+In 1.3.95 vorbereitet. Sieben Schritte für neue menschliche Figuren. Die Sonderaktion bleibt freiwillig. Im Wirtshaus begrüßen die Gäste den Spieler per Meldung. Das Geschenk setzt alle sieben erledigten Schritte voraus. Sieben Übungsgruppen und zusätzliche Hinweise im Auftragsbuch. Das sichere Beenden wird in A07 vertieft.
+
+- [x] Mira berichtet vom Überfall. Eine verwundete Wache weist zum Kampf. Standardangriff und erste Sonderaktion am Anfang lernen. Eine leichte Begegnung gewinnen.
+- [x] Verschlossene Kiste mit Dietrich oder alternativer Lösung öffnen. Händler befreien und im Stillen Hirsch die Rückkehr feiern. Einmalig besondere Ausrüstung verdienen. Gesamtdauer als Ziel 10–15 Minuten.
+- [x] Die 18 bisherigen Übungen erhalten. Vertiefungen zu Handwerk, Magie, Tieren, Runen, Verlies, Team, Reisen und Wohnen selbst wählen. Schlafen bewusst beim Beenden anbieten. Nach Abschluss oder Abbruch reguläre Quests freigeben.
+- [x] Alte Reihenfolge und Guthaben laufender Einführungen respektieren. Persönliche Ziele unabhängig von anderen Spielern halten. Die Kiste öffnet sich auch ohne Dietrich mit dem kostenlosen Wagenschlüssel. Der Ablauf benötigt keinen KI-Dienst.
+- [ ] Vollständige Spielrunden mit allen Startwaffen und ohne mitgebrachte Hilfsmittel prüfen. Dauer mit Einsteigern auf dem iPad messen.
+
+### A02 · Persönliche Entwicklungsziele
+
+- [x] Freie Wahl und Wechsel zwischen Ritter, Berserker, Waldläufer, Assassine, Elementarmagier, Heiler, Tiermeister, Meisterschmied und Abenteurer. Keine Klassensperren oder Werteboni.
+- [x] Unter Figur die wirklichen Ränge der wichtigsten Fertigkeiten, ein erreichbares nächstes Ziel, einen Übungsweg und die nächste Freischaltung zeigen. Bereits erfüllte Ziele überspringen, Wahl speichern und auch entfernen können. Dieselben Regeln wie im [Fertigkeitsmodell](FERTIGKEITEN.md) verwenden.
+
+### A03 · Meine Abenteuer
+
+- [ ] Im Auftragsbuch persönliche Meilensteine, Entdeckungen, Zeitpunkte und Fortschritt anzeigen. Bestehende Nachweise für zehn Orte, neun Verliese, gezähmte Tiere, Champions, Weltbosse, legendäre Ausrüstung, Runenwörter und Ortsruf auswerten. Bestiarium und Karte verlinken.
+- [ ] Weitere Sammlungen für Lieder, Pflanzen, Fische, Rezepte und Geschichten sowie Erfolge für Heilung, unentdeckte Diebesaufträge und Alleingänge. Nur belegte Leistungen zählen. Keine vergangenen Ereignisse erfinden.
+- [ ] Titel, Umhänge, Geschirr, Laterne, Laute, Wappen und Trophäen einmalig freischalten. Keine Pflicht für Kampfstärke. Wiederholung und Konto-/Figurenlöschung testen.
+
+### A04 · Ausrüstung verstehen und wechseln
+
+- [ ] Kurzer Vergleich des aktuellen und neuen Gegenstands mit Wirkung, Tempo, Reichweite, Voraussetzungen und möglichem Verlust von Setboni. Details und 3D-Ansicht beibehalten. Schätzwerte mit ihren Annahmen kennzeichnen.
+- [ ] Drei benennbare Vorlagen für Waffen, Rüstung, Favoriten und Belegung. Vor dem Wechsel fehlende Teile melden. Nur außerhalb des Kampfes, ohne Duplizieren, bestehende Sperren und Tastenbelegungen beachten.
+
+### A05 · Freundschaften und Rivalitäten
+
+- [ ] Kontakte zu Menschen mit Zustimmung, Blockieren und Entfernen. Bei KI-Figuren bekannte Gesichter, Vertrauen, Freundschaft, Rivalität und Feindschaft anhand belegter gemeinsamer Erlebnisse zeigen. Keine privaten Chats speichern.
+- [ ] Einladungen, Hilfe, Konkurrenz, persönliche Briefe und freiwillige Geschenke aus dem eigenen Besitz nach Charakter, Lage und tatsächlicher Begegnung. Abwesenheit und Löschung berücksichtigen. [KI-Grundlagen](KI-SPIELER.md) weiterverwenden.
+
+### A06 · Aus Niederlagen lernen
+
+- [ ] Letzte Sekunden und Ursachen aus echten Kampfdaten. Erlittener und verursachter Schaden, Heilung, ausgelaufene Schilde, Bewegungshemmung und ein passender Hinweis. Todesentscheidung sofort zugänglich halten.
+- [ ] Freiwillige Teamübersicht für Bosse und Verliese mit wirksamer Heilung, Abwehr, Unterbrechungen und Beute. Begrenzter Speicher, keine öffentliche Rangliste daraus.
+
+### A07 · Pause und Rückkehr
+
+- [ ] Sicher im Ort abmelden, Vorteile von Bett und Feuer erhalten. In der Wildnis 60 Sekunden ohne Gefahr abwarten. Bei Kampf beginnt die Frist nach Kampfende neu. Kein Entkommen durch Tabwechsel, keine doppelte Figur. Verbindungsabbruch, PvP, Haft, Reisen und Neustart prüfen.
+- [ ] Bei Rückkehr auf Wunsch belegte letzte Erlebnisse, Fortschritt, offene Ziele, Post und Veränderungen der Welt zusammenfassen. Direkt weiterspielen können.
+
+### A08 · Folgen für die Welt
+
+- [ ] Pilot Orkbande mit Warnung, Lager, Überfällen, regionaler Knappheit, Eskorte, Gegenwehr, Wiederaufbau und Fest. Kämpfer und Handwerker tragen bei. Zeitgrenzen, Abklingen bei wenig Betrieb, Neustart und sichere Ausweichwege prüfen.
+- [ ] Varianten für Brücke, Drachen, Mine, Krankheit, Winter und Handelsweg. Auswirkungen auf Wege und Preise begrenzen. Keine dauerhafte Blockade.
+
+### A09 · Eigenständige Verliese und Bosse
+
+- [ ] Pro Verlies eine erkennbare Regel mit Vorschau, Gegenmittel und Rücksetzweg. Eis und Feuer, Deckung vor Drachenatem, Geräusche in Gräbern, Loren und Stollen, Lichtspiegel, Alarm, sichere Luftbereiche. Alle neun Orte einzeln prüfen.
+- [ ] Bossphasen mit veränderlicher Arena, Rettung, Doppelgängern, Umwelt und Flucht. Solo-Alternative für Gruppenmechaniken normaler Verliese. Freiwillige Meistervariante nach Abschluss. Weltbosse bleiben auf Gruppen ausgelegt.
+
+### A10 · Das Haus erzählt eine Geschichte
+
+- [ ] Freigeschaltete Trophäen, Waffen, Rüstungen und Bücher ausstellen. Eigentumsprüfung beim Wechsel und Abbau. Modelle teilen und nur in der Nähe laden.
+- [ ] Garten, Stall, Einladungen, Besuche von Bekannten und eigener Laden. Zugriffsrechte, Besuchergrenzen und Rückgabe prüfen.
+
+### A11 · Aufträge für Handwerker und regionale Wirtschaft
+
+- [ ] Verbundene Märkte um Kaufgesuche und Auftragsarbeiten mit Frist, Güte, Lohn und gestelltem Material ergänzen. Gold und Ware hinterlegen, atomar übergeben oder zurückgeben. Gleiche Regeln für Mensch und KI.
+- [ ] Begrenzte regionale Preisunterschiede aus Vorräten, Transport und Ereignissen. Tests bei leerem Markt, Abbruch, paralleler Annahme, Löschung und Neustart. Keine endlosen Handelsgewinne.
+
+## Begleitende Auswertung
+
+- [ ] Aggregierte Zähler für erste Begegnung, Sieg, übersprungene Schritte, Ende und Abbruch der Einführung. Abbruch nicht aus einer einzelnen Trennung ableiten. Menschliche Figuren, KI und Testwelt getrennt auswerten.
+- [ ] Rückkehr nach einem und sieben Tagen, Teamspiel mit KI, Fertigkeitsverwendung und aktive Zeit für Kampf, Beschaffung, Wege und Menüs prüfen. Bestehende Statistik und Datenschutzoptionen verwenden. Keine Gesprächsinhalte oder Bewegungsprofile. Für kleine Stichproben keine allgemeinen Schlüsse ziehen.
+- [ ] Spielbalance anhand echter Spielzeit prüfen. Ziel rund drei Minuten Beschaffung je zehn Minuten Kampf. Hauptfertigkeit 75 nach etwa 60–72, 90 nach 130–145 und 100 nach etwa 230 Stunden gemischten Spiels als Modellannahme. Keine Zugangssperren nach Spielzeit.
+
+## Grenzen
+
+Keine täglichen Pflichten, verfallenden Serien, Saisonpässe, festen Klassen, zusätzlichen Währungen, Fortschrittsresets oder automatischen Questreisen. Keine neue Stufenspirale oder Pflichtschlachtzüge. Die 47 Fertigkeiten, der freie Waffenwechsel nach Spielregeln und die Bedeutung des Sammelns bleiben erhalten.

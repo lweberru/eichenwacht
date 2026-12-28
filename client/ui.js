@@ -6,6 +6,7 @@ import { streams, reliefLayer, landscape3D } from './mapTerrain.js'
 import { toolbar as mapToolbar, mapButtons } from './mapToolbar.js'
 import { springs } from './springs.js'
 import { autoAttack, setAutoAttack } from './autoAttack.js'
+import { pathPanel } from './paths.js'
 import { practiceInfo } from './practiceGuide.js'
 import { recoveryLeft, warmup } from './recovery.js'
 import { bandDialogue, bandIntent } from './band.js'
@@ -813,6 +814,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }).catch(() => notice('3D · Fehler'))
       return
     }
+    if (page === 'quests' && b.dataset.trailSmith) {
+      guideSmith(smiths.find(s => s.id === 'sivra'))
+      return open('')
+    }
     if (page === 'runeForge' && b.dataset.smith) {
       const target = smiths.find(s => s.id === b.dataset.smith)
       if (target) {
@@ -831,7 +836,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
     }
-    if (b.dataset.guide === 'resume' && page === 'quests') main.scrollTop = 0
+    if (page === 'skills' && b.dataset.path !== undefined) return send({ op: 'trainingPath', id: b.dataset.path })
+    if (['course','resume'].includes(b.dataset.guide) && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
       if (b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
       return
@@ -1455,7 +1461,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council, state.innShow,
                         inBand() && band.position(state)],
                       (page === 'venue' || page === 'market') && state.shopStock,
-                      page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills],
+                      page === 'skills' && [p.trainingPath, p.arts, p.book, skillGroup, activeStatTip, trainingFilter, [...openSkills],
                         Math.ceil(recoveryLeft(p) / 60000), Math.floor(p.activeMs / 60000), p.warmups],
                       page === 'craft' && [craftTab, craftFilter, p.artSupplies, state.supplyJob, state.supplyHistory, !!state.combat],
                       home,
@@ -1603,6 +1609,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : '<small class="muted-hint">Tippe einen Grundwert oder ⓘ bei einer Fertigkeit für Details · Kopfgeld: ' +
             p.bounty +
             ' Gold</small>') +
+        pathPanel(p) +
         '<div class="compact-strip"><div class="tunes"><span>Instrument:</span>' +
         ['voice', 'flute', 'lute']
           .map((i) =>

@@ -114,6 +114,7 @@ export class Autonomy {
         Object.entries(options).map(([k, arr]) => [k, randomInt(arr.length)]),
       )
       const p = g.create(token, name, randomInt(5), look)
+      delete p.onboarding
       p.automated = true
       data.traits = personality(p.id, data, m.traits)
       this.profiles[token] = { ...data, enabled: false, awake: false, until: 0 }

@@ -1,3 +1,5 @@
+import { courses, deliveryOrder, deliverySteps, deliveryHints } from './delivery.js'
+
 export const ONBOARDING_STEPS = [
   {
     id: 'talk',
@@ -103,6 +105,19 @@ export const ONBOARDING_STEPS = [
   },
 ]
 
+const byId = new Map([...ONBOARDING_STEPS, ...deliverySteps].map(step => [step.id, step]))
+const story = deliveryOrder.map(id => ({ ...byId.get(id), hint: deliveryHints[id] || byId.get(id).hint }))
+const lessons = Object.fromEntries(Object.entries(courses).map(([id, [, ...ids]]) => [id, ids.map(k => byId.get(k))]))
+
+export function trailSteps(ob) {
+  if (Object.hasOwn(lessons, ob?.course)) return lessons[ob.course]
+  return ob?.delivery ? story : ONBOARDING_STEPS
+}
+
+export function nextLesson(ob) {
+  return trailSteps(ob).find(s => !ob?.steps?.[s.id] && !ob?.skipped?.[s.id])
+}
+
 export function isVeteran(p, homes = [], boats = []) {
   if (!p) return true
   if (p.automated) return true
@@ -120,7 +135,7 @@ export function onboardingView(p, homes = [], boats = []) {
   if (!p || p.automated) return null
   const ob = p.onboarding
   if (ob?.dismissed || ob?.done || (!ob?.active && isVeteran(p, homes, boats))) return null
-  const steps = ONBOARDING_STEPS.map((s) => ({
+  const steps = trailSteps(ob).map((s) => ({
     ...s,
     done: Boolean(ob?.steps?.[s.id]),
     skipped: Boolean(ob?.skipped?.[s.id]),
@@ -129,5 +144,5 @@ export function onboardingView(p, homes = [], boats = []) {
   const current = steps.find((s) => !s.done && !s.skipped)
   const unclaimed = steps.filter((s) => s.done && !s.claimed).length
   if (!current && !unclaimed) return null
-  return { current, doneCount: steps.filter((s) => s.done).length, unclaimed, total: steps.length, steps }
+  return { course: ob?.course, delivery: ob?.delivery && !ob.course, current, doneCount: steps.filter((s) => s.done).length, unclaimed, total: steps.length, steps }
 }

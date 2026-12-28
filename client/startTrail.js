@@ -5,7 +5,8 @@ import { direction, patrons } from './quests.js'
 import { venues } from './provinces.js'
 import { binding } from './bindings.js'
 import { atFire, restProblem } from './survival.js'
-import { onboardingView, ONBOARDING_STEPS } from './onboarding.js'
+import { courses, deliveryTitle, scenes, keyHint } from './delivery.js'
+import { onboardingView, ONBOARDING_STEPS, trailSteps } from './onboarding.js'
 
 const origin = towns.find((t) => t.name === 'Lichtfurt')
 const nearest = (p, list) => list.reduce((best, o) => (!best || dist(p, o) < dist(p, best) ? o : best), undefined)
@@ -52,6 +53,13 @@ export function lessonGuide(state, step) {
         3
       ),
     }
+  if (Object.hasOwn(scenes, id)) {
+    const key = id === 'cargo' && !p.onboarding?.key && !p.bag.lockpick ? 'wagon' : id
+    const site = scenes[key]
+    return { id: key, hint: id === 'cargo' && p.onboarding?.key ? keyHint : hint,
+      point: marker({ ...site, id: 'delivery/' + key }, site.name, site.part === 'chest' ? 1.3 : 2.5) }
+  }
+  if (id === 'welcome') id = 'inn'
   if (id === 'light' && !p.bag.torch && !p.torchLeft) {
     id = 'makeTorch'
     hint = ONBOARDING_STEPS.find((s) => s.id === id).hint
@@ -163,6 +171,7 @@ function focusFor({ id, point }, page, p) {
   }
   if (id === 'special') return find('#strikepad [data-op=strike][data-item="0"]')
   const primary = find('#strikepad [data-act]')
+  if (Object.hasOwn(scenes, id)) return primary?.dataset.nearby === point?.id ? primary : undefined
   if (point?.id && ['talk', 'inn', 'post', 'dungeon'].includes(id) && primary?.dataset.nearby !== point.id) return
   if (primary && (symbols[id] ? primary.dataset.symbol === symbols[id] : fight.includes(id) && !primary.dataset.symbol))
     return primary
@@ -170,7 +179,7 @@ function focusFor({ id, point }, page, p) {
 
 function lessonTitle(view) {
   const number = view.current ? view.steps.indexOf(view.current) + 1 : view.total
-  return 'Startpfad · ' + number + ' / ' + view.total
+  return (view.delivery ? deliveryTitle : view.course ? courses[view.course][0] : 'Startpfad') + ' · ' + number + ' / ' + view.total
 }
 
 function lessonActions(view) {
@@ -182,28 +191,45 @@ function lessonActions(view) {
 
 export function startJournal(p, view) {
   const ob = p.onboarding
-  const lines = ONBOARDING_STEPS.map((s) => {
+  const list = trailSteps(view ? ob : { delivery: ob?.delivery })
+  const lines = list.map((s) => {
     const status = ob?.steps?.[s.id] ? '✓' : ob?.skipped?.[s.id] ? '↷' : s.id === view?.current?.id ? '◆' : '○'
     return '<li>' + status + ' ' + s.title + '<small>' + s.hint + '</small></li>'
   })
   const info = 'Einzelne Schritte kannst du ohne Belohnung überspringen und später nachholen.'
-  const more = ONBOARDING_STEPS.some(({ id, reward }) =>
+  const more = list.some(({ id, reward }) =>
     view ? ob?.skipped?.[id] : !ob?.steps?.[id] || (reward && !ob?.claimed?.[id])
   )
+  const options = view?.current ? '' : Object.entries(courses).map(([id, [title, ...ids]]) => {
+    const done = ids.filter(k => ob?.steps?.[k]).length
+    const pending = ids.some(k => ob?.steps?.[k] && !ob.claimed?.[k] && ONBOARDING_STEPS.find(s => s.id === k)?.reward)
+    if (done === ids.length && !pending) return ''
+    return '<button data-guide="course" data-lesson="' + id + '">' + title + ' · ' + done + '/' + ids.length + (pending ? ' ★' : '') + '</button>'
+  }).join('')
+  const lessons = '<details class="ui-fold start-list"><summary>Freiwillige Übungen</summary><div class="start-actions">' +
+    options + '</div>' +
+    '<p>Finde im Bestiarium das Futter eines Pferdes. Suche es dann mit Fährtenlesen und nähere dich zu Fuß.</p>' +
+    '<button data-go="guidebook">Bestiarium</button>' +
+    '<p>Suche ein Team in der Nähe. Bitte um Aufnahme oder lade eine Figur aus der Region ein.</p>' +
+    '<button data-go="team">Team</button>' +
+    '<p>Besuche Sivra vor dem Nordtor und probiere Leihsteine an der magischen Übungspuppe.</p>' +
+    '<button data-trail-smith="sivra">Sivra · Lichtfurt</button>' +
+    '<p>Sieh dir den Materialbedarf der Waldhütte an. Prüfe draußen die Vorschau, bevor du baust.</p>' +
+    '<button data-go="home">Heim & Tiere</button></details>'
   const overview =
     '<details class="ui-fold start-list"><summary>' +
-    (view ? 'Alle Übungen' : 'Startpfad · ' + ONBOARDING_STEPS.length + ' Übungen') +
+    (view ? 'Alle Übungen' : ob?.delivery ? deliveryTitle : 'Startpfad · ' + list.length + ' Übungen') +
     '</summary><p>' +
     info +
     '</p>' +
-    (more
+    (more && !view?.course
       ? '<button data-guide="resume">' + (view ? 'Übersprungene nachholen' : 'Startpfad fortsetzen') + '</button>'
       : '') +
     (view && !view.current ? '<button data-guide="dismiss">Startpfad ausblenden</button>' : '') +
     '<ul>' +
     lines.join('') +
     '</ul></details>'
-  if (!view) return overview
+  if (!view) return overview + lessons
   const step = view.current
   return (
     '<section class="start-current"><div class="start-heading"><strong>' + lessonTitle(view) +
@@ -212,9 +238,10 @@ export function startJournal(p, view) {
     '</p><div class="start-route"></div><div class="start-actions">' +
     (step ? '<button data-go="quests">Weiter im Spiel</button>' : '') +
     lessonActions(view) + '</div>' +
-    (step ? '<div class="start-release"><p>Nach der Einführung erscheinen alle Aufträge. Du kannst den Startpfad später fortsetzen.</p>' +
+    (view.course ? '<button data-guide="dismiss">Startpfad ausblenden</button>' :
+    step ? '<div class="start-release"><p>Nach der Einführung erscheinen alle Aufträge. Du kannst den Startpfad später fortsetzen.</p>' +
       '<button data-guide="dismiss">Startpfad beenden</button></div>' : '') +
-    overview + '</section>'
+    overview + '</section>' + (step ? '' : lessons)
   )
 }
 
@@ -234,7 +261,7 @@ export function startTrail(send, setText) {
     const step = view?.current
     const guide = step ? lessonGuide(s, step) : {}
     s.startPoint = guide.point
-    const key = view ? [s.me.id, step?.id, view.unclaimed].join('/') : 'off'
+    const key = view ? [s.me.id, view.course, step?.id, view.unclaimed].join('/') : 'off'
     if (key !== previous) {
       previous = key
       card.hidden = !view
@@ -256,6 +283,7 @@ export function startTrail(send, setText) {
       setText(card.querySelector('.start-route'), [bearing, guide.progress].filter(Boolean).join(' · '))
       const goal = guide.id === 'dismount' ? 'Steige zuerst ab'
         : guide.id === 'wood' && step?.id === 'camp' ? '2 Holz fürs Feuer sammeln'
+        : step?.id === 'welcome' ? step.title
         : guide.id !== step?.id && guide.point ? guide.point.name : step?.title
       setText(card.querySelector('.qt-task'), goal || step?.title || 'Belohnung abholen')
       const row = card.querySelector('button')

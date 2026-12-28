@@ -1,3 +1,5 @@
+import { nextLesson } from '../client/onboarding.js'
+import { miraCall } from '../client/delivery.js'
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
 import { jobFor } from '../client/adventures.js'
 import { objectiveText } from '../client/encounters.js'
@@ -25,6 +27,13 @@ function samePlace(p, n) {
   return n.venue ? p.room?.venue === n.venue : n.court ? !!p.room?.royal : !p.room
 }
 const talkRange = n => n.venue ? 4.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6
+
+function deliveryLine(p, id) {
+  const ob = p.onboarding
+  if (id !== 'mira' || !ob?.delivery || ob.dismissed || ob.done || ob.course) return
+  const step = nextLesson(ob)
+  if (step) return ['talk','watchman'].includes(step.id) ? miraCall : step.hint
+}
 
 function prompt(game, n, p, turns, text, lang) {
   const role = lore[n.id]
@@ -109,6 +118,7 @@ function prompt(game, n, p, turns, text, lang) {
     }),
   }
   const system = [
+    deliveryLine(p,n.id) || '',
     guided ? 'Der Startpfad läuft. Biete keine Aufträge oder Geschichten an. Hilf bei den ersten Übungen.' : '',
     'Du bist ' +
       n.name +
@@ -142,7 +152,7 @@ function prompt(game, n, p, turns, text, lang) {
   return [
     { role: 'system', content: languageOrDefault(lang) !== 'de' ? system.replace('idiomatischem Deutsch', 'idiomatischem ' + ({en:'Englisch',fr:'Französisch',es:'Spanisch'})[lang]) +
       '\nAlways reply in natural ' + modelLanguages[lang] + ', even if the context or previous turns are in German. Keep character names and place names unchanged. Preserve any requested JSON keys and action IDs.' : system },
-    { role: 'assistant', content: role.greeting },
+    { role: 'assistant', content: deliveryLine(p,n.id) || role.greeting },
     ...turns.flatMap((t) => [
       { role: 'user', content: t.text },
       { role: 'assistant', content: t.answer },
@@ -415,7 +425,7 @@ export class Dialogue {
           ? 'Hallo ' + p.name + '! Du hast alles für meinen Auftrag beisammen. Willst du abgeben?'
           : offer
             ? lore[n.id].greeting + ' ' + offer.speech
-            : lore[n.id].greeting
+            : deliveryLine(p,n.id) || lore[n.id].greeting
       s.send({ greet: n.id, name: n.name, words })
       return true
     }
@@ -579,7 +589,7 @@ export class Dialogue {
             : known
               ? 'Schön, dich wiederzusehen, ' + p.name + '! Wie ist es dir ergangen?'
               : lore[id].call
-    s.send({ greet: id, name, words })
+    s.send({ greet: id, name, words: deliveryLine(p,id) || words })
   }
   async handle(s, m) {
     const { game } = this,
@@ -608,7 +618,7 @@ export class Dialogue {
       const { greeting, question } = lore[n.id]
       return post({
         opened: true,
-        greeting,
+        greeting: deliveryLine(p,n.id) || greeting,
         question,
         turns,
         pending: s.pendingTalk?.npc === n.id ? s.pendingTalk.text : null,

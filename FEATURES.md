@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.94 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.95 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Die verschwundene Lieferung und Entwicklungswege · 1.3.95 · 28. Dezember 2026 · vorbereitet
+
+- [x] [A01 und A02](docs/ABENTEUER.md) für neue Figuren in sieben Schritten ab Mira. Persönliche Begegnungen, erster Kampf, Schlüssel oder Dietrich, Händlerrettung und einmaliger Nebelumhang im Stillen Hirsch bei vollständigem Abschluss. Laufende ältere Einführungen behalten die bisherige Reihenfolge.
+- [x] Vertiefungen im Auftragsbuch und neun frei wechselbare Entwicklungswege unter Fertigkeiten mit eigenem Fortschritt und Übungstipps in vier Sprachen. Alle 1.616 Tests bestanden, darunter Prüfungen für beide Kistenwege, Wiedereinstieg, Überspringen und Profilwechsel.
+- [ ] Zeit und Verständlichkeit mit echten Einsteigern auf dem iPad prüfen. A03 beginnt mit belegten persönlichen Meilensteinen.
 
 ## 3D-Modelle für Nebenquests · 1.3.94 · 28. Dezember 2026 · live
 
@@ -1433,6 +1439,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.95** vom 28. Dezember 2026 bringt die verschwundene Lieferung, freiwillige Übungen und neun persönliche Entwicklungswege.
 - **1.3.94** vom 28. Dezember 2026 bringt animierte Füchse und Bewohner für Nebenquests, detaillierte Auftragsobjekte und die passende Waffenwahl beim persönlichen KI-Training.
 - **1.3.78** vom 27. Dezember 2026 passt die Quellbäche an Gefälle und Steine im Bachbett an.
 - **1.3.77** vom 27. Dezember 2026 behebt den Startfehler und trennt Fehler der 3D-Ansicht von WebGL-Problemen.

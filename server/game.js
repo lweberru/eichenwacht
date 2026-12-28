@@ -1,3 +1,4 @@
+import { paths } from '../client/paths.js'
 import { recoverFame } from './regionalOrders.js'
 import { shopPrice } from '../client/reputation.js'
 import { forecast } from '../client/climate.js'
@@ -86,7 +87,9 @@ import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
 import { ShopInventory } from './shops.js'
-import { ONBOARDING_STEPS, isVeteran, onboardingView } from '../client/onboarding.js'
+import { courses, deliveryOrder, party } from '../client/delivery.js'
+import { deliveryInteraction, showDelivery } from './delivery.js'
+import { nextLesson, trailSteps, isVeteran, onboardingView } from '../client/onboarding.js'
 import { ENCHANT_SKILL, runes, runeFits, activeEnchants, spellMana } from '../client/enchanting.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
@@ -374,22 +377,33 @@ export class Game {
     const ob = p.onboarding
     if (p.automated || ob?.dismissed || ob?.done) return false
     if (!ob?.active && isVeteran(p, this.db.homes, this.db.boats)) return false
-    return ONBOARDING_STEPS.some(({ id }) => !ob?.steps?.[id] && !ob?.skipped?.[id])
+    return !ob?.course && !!nextLesson(ob)
   }
   completeOnboarding(p, stepId) {
     if (!p || p.automated) return false
-    const step = ONBOARDING_STEPS.find((s) => s.id === stepId)
+    const ob = p.onboarding
+    if (ob?.dismissed || ob?.done) return false
+    const step = trailSteps(ob).find((s) => s.id === stepId)
     if (!step) return false
-    if (p.onboarding?.dismissed || p.onboarding?.done) return false
+    if (ob?.delivery && !ob.course) {
+      const current = nextLesson(ob)?.id
+      // A spell or a powerful first hit can end the fight before a regular swing.
+      if (stepId === 'combat' && current === 'basic') this.completeOnboarding(p, 'basic')
+      else if (stepId !== current) return false
+    }
     if (!p.onboarding?.active && isVeteran(p, this.db.homes, this.db.boats)) return false
     p.onboarding ??= { active: true, steps: {}, claimed: {} }
     p.onboarding.active = true
     p.onboarding.steps ??= {}
     p.onboarding.claimed ??= {}
-    const ob = p.onboarding
-    if (ob.steps[stepId] || ob.skipped?.[stepId]) return false
-    ob.steps[stepId] = true
-    if (step.reward && !ob.claimed[stepId])
+    const ledger = p.onboarding
+    if (ledger.steps[stepId] || ledger.skipped?.[stepId]) return false
+    ledger.steps[stepId] = true
+    if (stepId === 'welcome' && !ledger.gift && deliveryOrder.every(id => ledger.steps[id])) {
+      ledger.gift = true
+      p.bag.cloak1 = (p.bag.cloak1 || 0) + 1
+      this.note(p, party, 'gold')
+    } else if (step.reward && !ledger.claimed[stepId])
       this.note(p, 'Startpfad · ' + step.title + ' erledigt (' + step.rewardText + ' abholbereit)!', 'gold')
     else this.note(p, 'Startpfad · ✓ ' + step.title, 'gold')
     this.finishOnboarding(p)
@@ -398,15 +412,25 @@ export class Game {
   finishOnboarding(p) {
     const ob = p.onboarding
     const settled = ({ id, reward }) => ob.skipped?.[id] || (ob.steps?.[id] && (!reward || ob.claimed?.[id]))
-    if (!ONBOARDING_STEPS.every(settled)) return
+    if (!trailSteps(ob).every(settled)) return
     ob.done = true
     this.note(p, 'Startpfad beendet. Im Auftragsbuch kannst du Übungen nachholen.', 'gold')
   }
   handleOnboarding({ p }, m) {
     if (!p || p.automated) return
+    if (m.action === 'course') {
+      if (this.guiding(p) || typeof m.id !== 'string' || !Object.hasOwn(courses, m.id)) return
+      const ob = (p.onboarding ??= { steps: {}, claimed: {} })
+      Object.assign(ob, { active: true, dismissed: false, done: false, course: m.id })
+      for (const step of trailSteps(ob)) if (ob.skipped) delete ob.skipped[step.id]
+      this.finishOnboarding(p)
+      return
+    }
     if (m.action === 'resume') {
       // Keep old achievements and the claim ledger when reopening the guide.
       const ob = (p.onboarding ??= { steps: {}, claimed: {} })
+      delete ob.course
+      if (ob.delivery && !ob.gift && ob.steps?.welcome) delete ob.steps.welcome
       Object.assign(ob, { active: true, dismissed: false, done: false, skipped: {} })
       this.finishOnboarding(p)
       return
@@ -515,6 +539,7 @@ export class Game {
       karma: startingKarma,
     })
     initialize(p)
+    if (this.adventures && !this.arena) p.onboarding = { delivery: true, active: true, steps: {}, claimed: {} }
     if (this.martial) startBook(p)
     if (this.runecraft) convertEngravings(p)
     if (this.trialKit) {
@@ -1040,6 +1065,11 @@ export class Game {
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'trade') return this.trading.handle(s, m)
     if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
+    if (m.op === 'trainingPath') {
+      if (m.id === '') delete p.trainingPath
+      else if (typeof m.id === 'string' && Object.hasOwn(paths, m.id)) p.trainingPath = m.id
+      return
+    }
     if (m.op === 'onboarding') return this.handleOnboarding(s, m)
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
@@ -1736,6 +1766,7 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      if (typeof m.id === 'string' && m.id.startsWith('delivery/')) return deliveryInteraction(this, p, m.id)
       if (typeof m.id==='string' && m.id.startsWith('scene/')) return interactEncounter(this,p,m.id)
       if (this.martial && !this.arena && !p.room && !p.instance) {
         if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
@@ -2954,6 +2985,7 @@ export class Game {
         if(this.adventures && !guided && !n.court) n.offer=hasOffer(p,questPatrons.find(o=>o.id===n.id),this.now)
         return n
       })
+    if (guided && p.onboarding?.delivery) showDelivery(this, p, entities, near)
     if (this.martial && !this.arena && !p.room && !p.instance) {
       if (this.runecraft) for (const station of runeStations) if (near(station)) {
         const lastHit = s.runeHit?.id === station.id && this.now - s.runeHit.at < 1000 ? s.runeHit.at : undefined

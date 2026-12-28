@@ -436,3 +436,122 @@ test('Lagerfeuer erklärt fehlendes Holz, Fehlversuche und den eigenen Schlafpla
   g.now = p.fire.until
   assert.match(panel(), /2 Holz.*\[camp\]/)
 })
+
+import { scenes, deliveryTitle, deliverySteps, deliveryHints, courses } from '../client/delivery.js'
+import { venues } from '../client/provinces.js'
+
+test('Lieferung · private Modelle, zwei Lösungswege, Reihenfolge, Wiederanmeldung und einmaliger Umhang', () => {
+  const rules = { adventures: true, martial: true }
+  for (const usePick of [false, true]) {
+    let g = new Game(undefined, rules)
+    const open = () => g.login('a', () => true)
+    let p = g.create('a', 'Alva'), s = open()
+    const current = () => onboardingView(p)?.current?.id
+    const move = o => Object.assign(p, { x: o.x, z: o.z + 0.6 })
+    const act = id => { g.now += 1500; g.handle(s, { op:'act', key:0, id }) }
+    const scene = id => { move(scenes[id]); act('delivery/' + id) }
+    assert.equal(current(), 'talk')
+    assert.match(startJournal(p, onboardingView(p)), /Die verschwundene Lieferung/)
+    for (const site of Object.values(scenes)) assert.ok(clear(site, nearby(site), .6), site.name)
+    const mira = g.quests.people.find(o => o.id === 'mira')
+    move(mira)
+    act('mira')
+    assert.equal(current(), 'watchman')
+    act('delivery/watchman')
+    assert.equal(current(), 'watchman')
+    move(scenes.watchman)
+    assert.ok(g.snapshot(s).entities.some(o=>o.id==='delivery/watchman'))
+    const other = g.create('b','Bela')
+    const second = g.login('b', () => true)
+    Object.assign(other, { x:p.x, z:p.z })
+    assert.ok(!g.snapshot(second).entities.some(o=>o.id.startsWith('delivery/')))
+    scene('watchman')
+    assert.equal(current(), 'basic')
+    scene('rescue')
+    assert.equal(current(), 'basic')
+    if (usePick) g.completeOnboarding(p,'basic')
+    g.quests.victory(p,{type:'wolf',x:p.x,z:p.z})
+    assert.equal(current(), 'cargo')
+    scene('cargo')
+    assert.equal(current(),'cargo')
+    if (usePick) p.bag.lockpick=2
+    else scene('wagon')
+    g = new Game(structuredClone(g.db), rules)
+    s = open()
+    p = s.p
+    assert.equal(lessonGuide(g.snapshot(s), onboardingView(p).current).point.id, 'delivery/cargo')
+    scene('cargo')
+    scene('cargo')
+    assert.equal(p.bag.lockpick || 0,usePick?1:0)
+    assert.equal(current(),'rescue')
+    scene('rescue')
+    assert.equal(current(),'welcome')
+    const inn = venues.find(v=>v.station===0 && v.kind==='inn')
+    move(inn)
+    act(inn.id)
+    assert.equal(p.bag.cloak1, 1)
+    assert.ok(!g.guiding(p))
+    const send = (action,id) => g.handleOnboarding(s,{action,id})
+    send('claim')
+    send('resume')
+    g.completeOnboarding(p,'welcome')
+    assert.equal(p.bag.cloak1,1)
+    const gold = p.bag.gold
+    send('course','craft')
+    assert.equal(current(),'wood')
+    assert.ok(!g.guiding(p))
+    send('course','fight')
+    send('claim')
+    assert.equal(p.bag.gold,gold)
+  }
+})
+test('Lieferung · bestehende Figuren, optionale Übungen, Sprachfassungen und Auslassen ohne Geschenk', () => {
+  const g = new Game(undefined,{adventures:true})
+  const p = g.create('p','Emil'), s=g.login('p',()=>true)
+  g.handleOnboarding(s,{action:'course',id:'magic'})
+  assert.equal(onboardingView(p).current.id,'talk')
+  for(const step of onboardingView(p).steps) g.handleOnboarding(s,{action:'skip',id:step.id})
+  assert.equal(p.bag.cloak1,undefined)
+  assert.ok(!g.guiding(p))
+  g.handleOnboarding(s,{action:'resume'})
+  assert.equal(onboardingView(p).current.id,'talk')
+  p.onboarding={active:true,steps:{talk:true},claimed:{talk:true}}
+  assert.equal(onboardingView(p).current.id,'inn')
+  assert.equal(onboardingView(p).total,18)
+  for(const s of ONBOARDING_STEPS) if(s.id!=='talk') assert.ok(Object.values(courses).some(row=>row.includes(s.id)))
+  for(const lang of ['en','fr','es']) for(const text of [deliveryTitle,...deliverySteps.flatMap(s=>[s.title,s.hint]),...Object.values(deliveryHints)])
+    assert.notEqual(t(text,lang),text,lang+' '+text)
+})
+
+import { paths, pathPanel, pathProgress } from '../client/paths.js'
+import { catalog } from '../client/skillCatalog.js'
+test('Entwicklungswege sind frei, persistent, prüfen echte Ränge und überspringen abgeschlossene Etappen', () => {
+  const g = new Game(undefined,{adventures:true,martial:true})
+  const p = g.create('t','Thilo'), s=g.login('t',()=>true)
+  const before=structuredClone(p.skills)
+  const set = id => g.handle(s,{op:'trainingPath',id})
+  assert.equal(Object.keys(paths).length,9)
+  for(const key of Object.keys(paths)){
+    set(key)
+    const profile=pathProgress(g.snapshot(s).me)
+    assert.equal(profile.title,paths[key][0])
+    assert.equal(profile.target,5)
+    assert.ok(profile.unlock,key)
+    assert.ok(profile.keys.every(k=>catalog[k]))
+    assert.ok(pathPanel(p).includes(profile.title))
+  }
+  set('mage')
+  for(const key of ['constructor','__proto__',null,{},'evil']) set(key)
+  assert.equal(p.trainingPath,'mage')
+  assert.deepEqual(p.skills,before)
+  p.skills.magic=9
+  assert.equal(pathProgress(p).next,'meditation')
+  p.skills.alchemy=p.skills.meditation=5
+  assert.equal(pathProgress(p).target,10)
+  const copy=new Game(structuredClone(g.db),{adventures:true})
+  assert.equal(copy.login('t',()=>true).p.trainingPath,'mage')
+  p.skills.alchemy=p.skills.meditation=p.skills.magic=100
+  assert.equal(pathProgress(p).next,undefined)
+  set('')
+  assert.equal(pathProgress(p),undefined)
+})
