@@ -2,7 +2,7 @@
 
 **Version 1.3.99 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · lokal
+## Pause und Rückkehr · 1.3.99 · 28. Dezember 2026 · live
 
 - [x] A07 bietet beim Wechseln und Abmelden am Feuer oder im geeigneten Haus Schlafen an. Sichere Orte erlauben sofortiges Verlassen. Draußen verschwindet die Figur nach 60 gefahrlosen Sekunden. Kampf und Verfolgung setzen die Frist zurück, die Rückkehr übernimmt dieselbe Figur.
 - [x] Aufträge → Deine Rückkehr zeigt auf Wunsch Ranggewinne, Entdeckungen, Fortschritte, offene Ziele, neue Briefe von Bekannten und Änderungen bei Ereignis und Weltboss. Der Rückblick bleibt privat und ist auf die letzte Sitzung begrenzt.
