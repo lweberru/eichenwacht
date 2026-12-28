@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · lokal
+## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · live
 
 [A05 und A06](ABENTEUER.md). server/contacts.js verwaltet Kontakte, bestehende KI-Beziehungen sowie Briefwünsche und Geschenke. Freigabe und Sichtbarkeit sind unabhängig von der Kampfallianz. server/battleNotes.js führt die Rückblicke pro Sitzung. Die Teamübersicht liest bestehende Beiträge nach der Belohnung aus. Ein geteiltes Ergebnis gilt nur für dieselbe Begegnung. Als Nächstes A07 mit den Abmeldewegen in server/accounts.js, server/game.js und server/survival.js.
 
@@ -552,6 +552,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **28. Dezember 2026** ging **1.3.98** aus [efbb9dc](https://github.com/lweberru/eichenwacht/commit/efbb9dc26873d7d3e65645a4962dc717bd873f1b) mit Build 4211060a3831 live. Alle 1.632 Tests bestanden. Lokale Touchprobe mit Kontaktanfrage, Kampfbericht, Rückblick und Wiederbelebung. Beim Wechsel blieben menschliche Spielstände, Konten, Häuser, Karten und 684 Spawnpunkte unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.97
 
 Am **28. Dezember 2026** ging **1.3.97** aus [caaa5b1](https://github.com/lweberru/eichenwacht/commit/caaa5b13c2b82f4e03201f76a4211f004292159c) mit Build f16f692b1794 live. Alle 1.627 Tests bestanden. Lokale Touchprobe mit Nachtseide, Festlaute und Vorlagen. Beim Wechsel blieben menschliche Spielstände, Konten, Häuser, Karten und 684 Spawnpunkte unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 

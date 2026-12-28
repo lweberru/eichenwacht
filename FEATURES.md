@@ -2,7 +2,7 @@
 
 **Version 1.3.98 vom 28. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · lokal
+## Kontakte und Kampfberichte · 1.3.98 · 28. Dezember 2026 · live
 
 - [x] [A05](docs/ABENTEUER.md) unter Team → Kontakte mit gegenseitiger Bestätigung, Blockieren und Entfernen. KI-Beziehungen aus gemeinsamen Erlebnissen, Briefwunsch und freiwilliger Hilfe aus dem eigenen Vorrat.
 - [x] A06 mit aufklappbarem Rückblick auf die letzten zwölf Sekunden bei einer Niederlage. Unter Team → Kampfbericht den letzten Sieg im Verlies oder über einen Weltboss ansehen und bei Bedarf mit den beteiligten Teammitgliedern teilen.
