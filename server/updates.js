@@ -18,7 +18,8 @@ export function releaseInfo(project) {
       .map((e) => path.join(e.parentPath, e.name))
       .sort()) {
       if (dir === 'client' && path.dirname(entry) === path.join(base, 'presse')) continue
-      if (!/\.(js|mjs|cjs|html|css|webmanifest|png|webp|mp3|mp4|webm|woff2|jpg|svg|glb|bin)$/.test(entry)) continue
+      if (!/\.(js|mjs|cjs|html|css|webmanifest|png|webp|mp3|mp4|webm|woff2|jpg|svg|glb|bin)$/.test(entry) &&
+          !(dir === 'server' && path.dirname(entry) === path.join(base, 'models', 'default') && entry.endsWith('.json'))) continue
       hash.update(path.relative(project, entry)).update('\0').update(fs.readFileSync(entry))
     }
   }

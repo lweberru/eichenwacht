@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { createHash } from 'node:crypto'
-import { join } from 'node:path'
 import { dist, clear, safe, nearby } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { insideField, zonesOfMagic } from '../client/elements.js'
@@ -15,8 +12,9 @@ import { memory } from './combatModels.js'
 import { familyOf, temperament, observation, moves } from './monsterTraits.js'
 
 export function monsterNet(weights) {
-  const vector = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite)
+  const vector = (v, n) => Array.isArray(v) && v.length === n && v.every((n) => Number.isFinite(n) && Math.abs(n) < 100)
   const matrix = (a, n, k) => Array.isArray(a) && a.length === n && a.every((row) => vector(row, k))
+  if (!Array.isArray(weights) || weights.length !== 4) throw Error('Monsterprofil inkompatibel')
   const [a, b, c, d] = weights
   if (!matrix(a, 32, 24) || !vector(b, 32) || !matrix(c, moves.length, 32) || !vector(d, moves.length))
     throw Error('Monsterprofil inkompatibel')
@@ -25,7 +23,7 @@ export function monsterNet(weights) {
     return bias
   }
   return ({ x, mask, bias }) => {
-    if (!vector(x, 24) || mask.length !== moves.length) throw Error('Beobachtung ungültig')
+    if (!Array.isArray(x) || x.length !== 24 || !x.every(Number.isFinite) || mask.length !== moves.length) throw Error('Beobachtung ungültig')
     const h = a.map((w, i) => Math.tanh(dot(w, x, b[i])))
     let best = -Infinity,
       index
@@ -39,22 +37,6 @@ export function monsterNet(weights) {
       }
     if (!Number.isFinite(best)) throw Error('Keine gültige Aktion')
     return moves[index]
-  }
-}
-
-export function installMonsters(g, dir, gru) {
-  const file = join(dir, 'monster-2.json')
-  try {
-    const data = readFileSync(file)
-    if (
-      createHash('sha256').update(data).digest('hex') !==
-      '49f66388ed3637740c563127ffe8b8b77253548cdeb149c000dc303091fc3b1e'
-    )
-      throw Error('Monsterprofil nicht freigegeben')
-    g.monsterAI = monsterController(g, monsterNet(JSON.parse(data)), gru)
-    console.error('Monster-KI · M2+ geprüft · ' + (g.monsterAI.enabled ? 'aktiv' : 'aus'))
-  } catch (e) {
-    if (e.code !== 'ENOENT') console.warn('Monster-KI nicht geladen')
   }
 }
 

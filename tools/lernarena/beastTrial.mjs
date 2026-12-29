@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { encounter } from './party.mjs'
 import { rewards } from './beasts.mjs'
-import { approvedModels, controller } from '../../server/combatModels.js'
+import { approvedModels, controller, defaultDir } from '../../server/combatModels.js'
 import { monsterNet, monsterController } from '../../server/monsterAI.js'
 import { combatController } from '../../server/combatAI.js'
 import { boatPlans } from '../../client/boats.js'
@@ -12,7 +12,7 @@ import { familyOf } from '../../server/monsterTraits.js'
 
 const [mode, folder, part, workers, total] = process.argv.slice(2)
 const read = (file) => JSON.parse(readFileSync(file))
-const live = approvedModels('combat-s7-s13')
+const live = approvedModels(defaultDir)
 const training = mode === 'train',
   review = mode === 'review'
 const net = monsterNet(read(training ? 'm1.json' : 'm2.json'))

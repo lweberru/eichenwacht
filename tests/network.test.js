@@ -39,6 +39,7 @@ test(
         env: {
           ...process.env,
           OPENAI_API_KEY: '',
+          LEARNING: 'on',
           TLS_CERT: '',
           PORT: '0',
           HOST: '127.0.0.1',

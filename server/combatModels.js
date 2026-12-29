@@ -1,5 +1,6 @@
-// Frozen, synthetic training results. Never load new weights from the training feed.
+// The bundled baseline is frozen. Only the local operator can select a different package.
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { fieldInputs, fieldOutputs } from './fieldObservation.js'
@@ -10,12 +11,38 @@ function approved(dir, name, digest) {
   return JSON.parse(data)
 }
 
+export const defaultDir = fileURLToPath(new URL('./models/default/', import.meta.url))
+
+function approvedPair(dir) {
+  const players = approved(dir, '7.json', '4a1bde2b0f8ee1ff4af1c03b620791e905dd78eac7753360b89129bca7c690ad')
+  const prediction = approved(
+    dir,
+    'memory.json',
+    '5928251f35577c178280a0665a08afb7f2f7bada6a206d621b6e4effb95b9d05',
+  )
+  return { players, prediction }
+}
+
+export function approvedMonster(dir) {
+  return approved(dir, 'monster-2.json', '49f66388ed3637740c563127ffe8b8b77253548cdeb149c000dc303091fc3b1e')
+}
+
+export function baseline() {
+  return { ...approvedPair(defaultDir), monsters: approvedMonster(defaultDir) }
+}
+
 export function approvedModels(dir) {
-  const weights = approved(dir, '7.json', '4a1bde2b0f8ee1ff4af1c03b620791e905dd78eac7753360b89129bca7c690ad')
-  const gru = approved(dir, 'memory.json', '5928251f35577c178280a0665a08afb7f2f7bada6a206d621b6e4effb95b9d05')
-  const vector = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite)
+  const { players, prediction } = approvedPair(dir)
+  return playerModels(players, prediction)
+}
+
+export function playerModels(weights, gru) {
+  const vector = (v, n) =>
+    Array.isArray(v) && v.length === n && v.every((n) => Number.isFinite(n) && Math.abs(n) < 100)
   const matrix = (v, n, k) => Array.isArray(v) && v.length === n && v.every((row) => vector(row, k))
   if (
+    !Array.isArray(gru) ||
+    gru.length !== 6 ||
     !matrix(gru[0], 36, 4) ||
     !matrix(gru[1], 36, 12) ||
     !vector(gru[2], 36) ||

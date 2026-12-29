@@ -559,3 +559,20 @@ test('Freigegebene CPU-Auswertung folgt der Lernarena einschließlich Aktionsmas
   }
   assert.equal(live({ x: [], mask: [] }), null)
 })
+
+test('Eigener Server ohne Lernbeispiele fragt niemanden und erlaubt weiter den Widerruf',t=>{
+  const {store,file,a,g} = setup(t)
+  const off=learningStore(file,g,false)
+  assert.equal(off.view(a,false),undefined)
+  assert.equal(off.observer(a),undefined)
+  const first=store.view(a,false)
+  assert.ok(store.choose(a,{...first,enabled:true,adult:true},false))
+  const paused=learningStore(file,g,false)
+  const state=paused.view(a,false)
+  assert.ok(state.paused && state.serverPaused && state.enabled && !state.ask)
+  assert.match(learningPanel(state,'de'), /Der Server erfasst derzeit/)
+  assert.equal(paused.observer(a),undefined)
+  assert.ok(paused.choose(a,{...state,enabled:false},false))
+  assert.equal(paused.view(a,false),undefined)
+  assert.equal(learningStore(file,g).view(a,false).enabled,false)
+})

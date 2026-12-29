@@ -2,6 +2,8 @@
 
 ## Eigene Installation
 
+Für einen einzelnen Server ohne Infrastrukturautomatisierung siehe [Serverbetrieb und optionale Dienste](../docs/SERVERBETRIEB.md).
+
 Für einen lokalen Test genügt Node.js 22 mit `npm start` im Projektstamm. Die [Anleitung](../README.md) beschreibt den Server, die Konten und die Umgebungsvariablen. Nutze eine eigene Welt und ein separates Datenverzeichnis. Für einen öffentlichen Server sind HTTPS, Weiterleitung der WebSocket-Verbindung unter `/welt`, eine feste öffentliche URL und die eigenen Betreiberangaben erforderlich.
 
 Die Dateien in diesem Ordner zeigen allgemeine Dienst- und Webserverkonfiguration. Sie setzen eine eingerichtete Umgebung voraus. Die Konfiguration des produktiven Servers, Zugangsdaten, Bereitstellungsskripte, Pläne und Infrastrukturzustand bleiben beim Betreiber. Ein öffentlicher Klon reicht zum Entwickeln und Testen des Spiels aus.

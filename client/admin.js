@@ -40,11 +40,11 @@ export function combatMode(ai, button, monsters) {
   const tactics = !monsters || !ai.enabled ? '' : `
     <div class="topline"><b>${monsters.enabled ? 'Artverhalten aktiv' : 'Standardverfolgung aktiv'}</b>
     ${button(monsters.enabled ? 'Standardverfolgung nutzen' : 'Artverhalten nutzen', 'monsterMode', monsters.enabled ? 'off' : 'on')}</div>
-    <small>M2+ · ${monsters.calls}</small>
+    <small>${ai.model ? '' : 'M2+ · '}${monsters.calls}</small>
     ${monsters.errors ? '<p>Modellfehler erkannt</p>' : ''}`
   return `<div class="topline"><b>${ai.enabled ? 'Lernmodell aktiv' : 'Bisherige KI aktiv'}</b>
          ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>
-         <small>S7 · ${ai.calls} / S13 · ${ai.leads}</small>${tactics}
+         <small>${ai.model || 'S7 / S13'} · ${ai.calls} / ${ai.leads}</small>${tactics}
          ${ai.errors ? '<p>Modellfehler erkannt</p>' : ''}
          <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>`
 }

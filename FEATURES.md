@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.121 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.121 · Eigenständiger Server und Kampfmodelle · 29. Dezember 2026 · im Repository
+
+[Betreiberanleitung](docs/SERVERBETRIEB.md) und [Konzept mit Datenwegen](docs/KAMPFMODELLE.md) erklären den CPU-Betrieb mit S7, S13 und M2, die Verwaltung eigener Pakete, lokale und getrennte Trainingsrechner sowie optionale Dienste. Mit `npm run models -- status` die Auswahl für das jeweilige `SAVE_FILE` prüfen. Ein Betreiber kann eine vollständige Kombination ohne Neustart laden und zurückwechseln. Neue Welten starten ohne Erfassung menschlicher Beispiele. Bestehende Lernverzeichnisse bleiben berücksichtigt.
+
+1.808 Tests bestanden. In einer frischen Installation blieben die Spielverbindung beim Paketwechsel und bei der Rücknahme erhalten. Die Prüfung wies eine falsche Prüfsumme ab. Ein isolierter GPU-Zyklus ohne private Beispiele und Berichtsschlüssel ergab in je 3.072 Kämpfen 2.973 Siege und 85 Todesfälle beim Kandidaten gegenüber 2.971 und 83 bei der Referenz. S7 blieb Trainingsbasis. Die bestehende GPU-Serie und die beiden Spielwelten blieben unverändert auf ihrem bisherigen Stand.
+
+Als Nächstes P05 für signierte, getrennt beziehbare Pakete vorbereiten. Menschliche Aktionen sind nur im separaten Vergleich enthalten. Die Integration in gemeinsame Kandidaten bleibt ein eigener Schritt. Zuletzt bestätigter Live-Stand ist 1.3.120.
 
 ## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026 · live
 
@@ -1276,6 +1284,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] [Kampfmodelle P05–P08](docs/KAMPFMODELLE.md) mit signierten Quellen, Bedienung im Spiel, Freigabe und Aufbewahrung.
 - [ ] M2+ im Spiel beobachten, besonders Fluchtchancen, Todesfälle bei Wassergegnern und Weltbossen sowie die Lesbarkeit der Manöver. Auf dem iPad den Teleport nach Lichtfurt und das Lagerfeuer nach dem Absteigen erneut prüfen.
 
 - [ ] [Praxisprüfung der Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · Vierergruppe gegen Nachtzahn, Rangunterschiede im PvP, Jagddauer, Materialverbrauch und T08 auf dem iPad Air.
@@ -1636,6 +1645,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.121** vom 29. Dezember 2026 liefert eine feste Modellbasis, lokalen Paketwechsel und ein eigenständiges Trainingslabor im Repository.
 - **1.3.120** vom 29. Dezember 2026 aktiviert M2+ in beiden Welten. 39 Kampfarten reagieren auf wiederholte Taktiken. Der öffentliche Stand enthält auch die Lagerfeuer- und Grafikkorrekturen.
 - **1.3.119** vom 29. Dezember 2026 brachte den ersten privaten Vergleich der neun Verhaltensprofile mit der Standardverfolgung.
 - **1.3.118** vom 29. Dezember 2026 aktivierte S7 und S13 und ergänzte Teamschutz und Passwortwechsel.

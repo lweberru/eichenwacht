@@ -1,4 +1,4 @@
-import { installMonsters } from './monsterAI.js'
+import { monsterNet, monsterController } from './monsterAI.js'
 import { dist, safe } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { weapons } from '../client/progression.js'
@@ -8,7 +8,7 @@ import { halt } from './navigation.js'
 import { books, observeBattle } from './battleObservation.js'
 import { withField } from './fieldObservation.js'
 import { clearShot } from '../client/cover.js'
-import { approvedModels, memory } from './combatModels.js'
+import { approvedModels, approvedMonster, memory } from './combatModels.js'
 
 function tactical(row, group) {
   const { x } = row
@@ -66,16 +66,20 @@ function pursuit(world, model, onLead) {
 
 // Neither training nor a remote service runs on the simulation tick.
 export function installCombat(g, dir) {
-  let models
+  const models = approvedModels(dir)
   try {
-    models = approvedModels(dir)
-  } catch {
-    console.warn('Kampf-KI · Modelle fehlen oder ungültig, bisherige Steuerung aktiv')
-    return
+    models.monster = monsterNet(approvedMonster(dir))
+  } catch (e) {
+    if (e.code !== 'ENOENT') console.warn('Monster-KI nicht geladen')
   }
-  g.combatAI = combatController(g, models)
-  installMonsters(g, dir, models.gru)
-  console.error('Kampf-KI · S7/S13 geprüft · ' + (g.combatAI.status().enabled ? 'aktiv' : 'aus'))
+  useModels(g, models)
+}
+
+export function useModels(g, models) {
+  const combat = combatController(g, models)
+  const monsters = models.monster && monsterController(g, models.monster, models.gru)
+  g.combatAI = combat
+  g.monsterAI = monsters
 }
 
 export function combatController(g, models) {
@@ -91,7 +95,7 @@ export function combatController(g, models) {
     console.error('Kampf-KI · Modellfehler, bisherige Steuerung aktiv')
   }
   return {
-    status: () => ({ enabled, calls, leads, errors }),
+    status: () => ({ enabled, calls, leads, errors, model: models.label }),
     switch(on) {
       if (!on && g.monsterAI?.enabled) g.monsterAI.switch(false)
       enabled = on

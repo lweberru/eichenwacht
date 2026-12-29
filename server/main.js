@@ -28,7 +28,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 import { directoryCache } from './agentDirectory.js'
-import { installCombat } from './combatAI.js'
+import { startModels } from './modelStore.js'
 import { Game } from './game.js'
 import { importDeeds } from './deedHistory.js'
 import { stepMeter } from './diagnostics.js'
@@ -91,7 +91,7 @@ game.bandConverse = completion(process.env, fetch, {
 })
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
-installCombat(game, path.join(path.dirname(file), 'combat-s7-s13'))
+startModels(game, file)
 game.darknessPenalty = true
 game.damageRoll = Math.random
 game.critRoll = Math.random
@@ -389,7 +389,9 @@ const rewards = community(game, feedback)
 const feed = process.env.MCP_EXPORT ? infoFeed({ rewards, feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
 const pulse = opsPulse(process.env.OPS_PULSE, release.version)
 setInterval(() => attach.sampleRewards(), 1000).unref()
-const learning = learningStore(file, game)
+// Existing worlds retain their voluntary programme. New installations opt in explicitly.
+const collect = process.env.LEARNING === undefined ? fs.existsSync(file + '.learning') : process.env.LEARNING === 'on'
+const learning = learningStore(file, game, collect)
 const attach = accounts({ learning, rewards, feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,

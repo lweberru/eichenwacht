@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Eigener Server](docs/SERVERBETRIEB.md)** · [Kampfmodelle und Training](docs/KAMPFMODELLE.md) · Ab 1.3.121 enthält die Serverversion drei geprüfte Kampfmodelle für die CPU. Eine getrennte GPU ist nur eine Option für eigenes Training.
+
 **[Fortschritt der Lernarena](https://eichenwacht.klue.de/#lernarena)** · Die drei Linien zeigen die Ergebnisse verschiedener Modelle auf denselben 768 Prüfkämpfen. Tippe auf die Grafik oder nutze die Pfeiltasten, um eine ältere Serie anzusehen. Weitere Linien und die einzelnen Versuche lassen sich darunter aufklappen. Die Monster werden auf eigenen Fluchtwegen geprüft. Alle Werte stammen aus dem Labor.
 
 **Monster ab 1.3.120** · Ein Wolf kann nach längerem Rückzug weiter vorauslaufen und nach Finten wieder vorsichtiger werden. Das Gedächtnis reicht bis zu 20 Sekunden zurück. Unter **Weltverwaltung → Weltregeln → Standardverfolgung nutzen** schaltest du nur das Artverhalten ab. **Artverhalten nutzen** aktiviert es wieder.
@@ -1295,6 +1297,8 @@ Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten v
 
 ## Eigener Server
 
+Die [Betreiberanleitung](docs/SERVERBETRIEB.md) führt durch Einrichtung, Sicherung, optionale Sprachdienste, Modellwechsel und eigenes Training. Die [Modellübersicht](docs/KAMPFMODELLE.md) erklärt, wie Spiel und Labor zusammenhängen.
+
 Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist keine Paketinstallation nötig. Unter Windows startet `Start.cmd` den Server und öffnet den Browser. Unter macOS oder Linux geht das mit `sh Start.command`. Alternativ im Projektordner ausführen und [die lokale Welt](http://127.0.0.1:8080/) öffnen.
 
 ```sh
@@ -1308,6 +1312,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
 | PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
 | SAVE_FILE | data/world.json | Eine private Datei pro Welt |
+| LEARNING | aus für neue Welten | Mit on freiwillige Beispiele ermöglichen, mit off pausieren. Fehlt die Variable, bleibt die Erfassung bei vorhandenem Lernverzeichnis verfügbar. |
 | PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
 | HARVEST | 1 | Anfangsertrag von 1 bis 5 |
 | OPENAI_BASE_URL | leer | OpenAI-kompatible Basis-URL einschließlich /v1. Der Server ergänzt /chat/completions. |
@@ -1319,7 +1324,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | DIRECTORY_URL, DIRECTORY_TOKEN | leer | Optional: Ziel-Heartbeat-URL einer zentralen Eichenwacht-Homepage (z. B. `https://eichenwacht.klue.de/api/servers/heartbeat`), damit dieser Community-Server dort live gelistet wird |
 | IMPRESSUM_NAME, IMPRESSUM_ADDRESS, IMPRESSUM_EMAIL, IMPRESSUM_PHONE | leer | Optionale Betreiberdaten für `/impressum` und `/datenschutz` (privat auf dem Server in `/etc/eichenwacht/site.env`, niemals in Git) |
 
-Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Betriebsanleitung](infra/README.md) beschreibt Konfiguration und Sicherungen. Halte die Schlüssel außerhalb des Browsers und von Git.
+Die lokalen Kampfmodelle laufen unabhängig von den Sprachdiensten. Für KI-Aufträge, freie Gespräche und die zusätzliche Taktikwahl bei Hof- und Hainangriffen müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Betriebsanleitung](infra/README.md) beschreibt Konfiguration und Sicherungen. Halte die Schlüssel außerhalb des Browsers und von Git.
 
 Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
 

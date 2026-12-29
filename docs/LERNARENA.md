@@ -1,5 +1,7 @@
 # Lernarena für die Kampf-KI
 
+Ab 1.3.121 enthält der Server eine geprüfte synthetische Basis aus S7, S13 und M2. Die früheren Versuchsaufbauten und privaten Speicherorte unten beschreiben die Entwicklung. Für eigene Welten gelten [Modellarchitektur und Datenwege](KAMPFMODELLE.md) und die [Betreiberanleitung](SERVERBETRIEB.md). Die laufende Welt speichert auf Wunsch Beispiele. Der regelmäßige GPU-Lauf arbeitet mit Simulationen und veröffentlicht keine neuen Gewichte in die Welt.
+
 [Monster-KI · Verhaltensgruppen, Training und Freigabe M01 bis M16](MONSTER-KI.md)
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.

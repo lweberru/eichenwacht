@@ -46,6 +46,12 @@ export function learningPrivacy(lang) {
 export function learningPanel(state,lang,dialog=false) {
   if (!state) return ''
   const w = words[lang]
+  const pause = state.serverPaused ? {
+    de:'Der Server erfasst derzeit keine neuen Beispiele. Du kannst deine Zustimmung weiterhin widerrufen.',
+    en:'The server is collecting no new examples. You can still withdraw consent.',
+    fr:'Le serveur ne recueille aucun nouvel exemple. Tu peux toujours retirer ton accord.',
+    es:'El servidor no recoge nuevos ejemplos. Puedes retirar tu consentimiento en cualquier momento.',
+  }[lang] : w.paused
   const button = (action,text) => '<button type="button" data-do="learning" data-id="'+action+'">'+text+'</button>'
   const upgrade = state.legacy ? {
     de:'Die alte Stabprobe pausiert. Deine neue Wahl löscht die alten Beispiele. Nur mit erneuter Zustimmung beginnt die erweiterte Probe.',
@@ -75,5 +81,5 @@ export function learningPanel(state,lang,dialog=false) {
   return '<details class="learning-panel" translate="no"><summary>'+
     w.title+' · '+status+breakdown+'</summary><p>'+w.info+' '+w.keep+
     ' <a href="/datenschutz?lang='+lang+'#lernarena" target="_blank" rel="noopener">'+w.privacy+'</a></p>'+
-    (upgrade?'<p>'+upgrade+'</p>':'')+(state.paused?'<p>'+w.paused+'</p>':'')+'<div>'+actions+'</div></details>'
+    (upgrade?'<p>'+upgrade+'</p>':'')+(state.paused?'<p>'+pause+'</p>':'')+'<div>'+actions+'</div></details>'
 }

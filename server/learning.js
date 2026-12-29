@@ -49,7 +49,7 @@ function example(g, s, action, target, point) {
 
 // Separate from the world save and its backups. One bounded file per account.
 // A choice and its examples are replaced atomically, including on withdrawal.
-export function learningStore(file, game) {
+export function learningStore(file, game, collect = true) {
   const dir = file + '.learning/'
   const records = new Map(), dirty = new Set()
   let lastDay = day()
@@ -101,6 +101,8 @@ export function learningStore(file, game) {
   }
   function view(a, paused) {
     let r = records.get(a.id)
+    if (!collect && !r?.enabled) return
+    paused ||= !collect
     // Earlier grants do not cover the field observations. Pause until a fresh affirmative choice.
     const upgrade = r?.version < version && r.enabled !== false && r.prompted !== version
     const ask = (!r || upgrade) && !paused
@@ -109,14 +111,14 @@ export function learningStore(file, game) {
       try { write(a.id,r) } catch { warn(); return }
     }
     const rows=r?.rows.filter(fresh) ?? []
-    return {version, revision:r?.revision, enabled:r?.version === version && r.enabled === true, legacy:r?.version < version && !!r.enabled, ask, paused,
+    return {version, revision:r?.revision, enabled:r?.version === version && r.enabled === true, legacy:r?.version < version && !!r.enabled, ask, paused, serverPaused: !collect || undefined,
       count:rows.length, team:r?.version===version ? rows.filter(row=>row.x[91]===1).length : undefined}
   }
   function choose(a,m,paused) {
     const old = records.get(a.id)
     if (!old || m.version !== version || typeof m.enabled !== 'boolean' ||
         m.revision !== old.revision || game.db.accounts[a.id] !== a || a.blocked ||
-        (m.enabled && ((old.enabled && old.version===version) || paused || m.adult !== true))) return false
+        (m.enabled && (!collect || (old.enabled && old.version===version) || paused || m.adult !== true))) return false
     const next = {version,revision:randomUUID(),enabled:m.enabled,changedAt:Date.now(),rows:[]}
     try { write(a.id,next); return true } catch { warn(); return false }
   }
@@ -134,6 +136,7 @@ export function learningStore(file, game) {
     } catch { warn() }
   }
   function observer(a) {
+    if (!collect) return
     return (s,action,target,point) => {
       const r = records.get(a.id)
       if (r?.version !== version || r.enabled !== true || a.blocked || game.db.accounts[a.id] !== a) return

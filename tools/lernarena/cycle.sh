@@ -5,21 +5,29 @@ umask 077
 cd "$(dirname "$0")/../.."
 root=.private/lernarena/continuous
 lab=tools/lernarena
+mkdir -p "$root"
 exec 9>.private/lernarena/training.lock
 flock -n 9 || exit 0
 [[ -f "$root/PAUSE" ]] && exit 0
 export PATH="$PWD/bin:$PATH"
-export PYTHON="${PYTHON:-$HOME/studio/venv/bin/python}"
+if [[ -z ${PYTHON:-} && -z ${VIRTUAL_ENV:-} && -x "$HOME/studio/venv/bin/python" ]]; then PYTHON="$HOME/studio/venv/bin/python"; fi
+export PYTHON="${PYTHON:-python3}"
+# A fresh installation is local-only. Keep existing explicitly provisioned publishers working.
+[[ -f .private/lernarena/report-key.pem ]] || export LAB_PREVIEW=1
 export BATTLE_PLAN=field ARENA_CYCLE=1
 publish() {
-  if [[ ${LAB_PREVIEW:-0} == 1 ]]; then node "$lab/publish.mjs" "$1" --preview > "$1/preview.json"; return; fi
+  if [[ ${LAB_PREVIEW:-0} == 1 ]]; then
+    node "$lab/publish.mjs" "$1" --preview > "$1/preview.tmp"
+    mv "$1/preview.tmp" "$1/preview.json"
+    return
+  fi
   [[ -f .private/lernarena/report-key.pem ]] || return 1
   node "$lab/publish.mjs" "$1" && touch "$1/published"
 }
 # A failed report is idempotent and can be retried without re-training.
 for review in "$root"/*/review.json; do
   dir=${review%/*}
-  if [[ -f "$review" && ! -f "$dir/published" ]]; then publish "$dir" || exit 1; fi
+  if [[ -f "$review" && ! -f "$dir/published" && ! -f "$dir/preview.json" ]]; then publish "$dir" || exit 1; fi
 done
 [[ $(df -Pk . | awk 'END{print $4}') -gt 5242880 ]] || exit 1
 "$PYTHON" -c 'import torch; assert torch.cuda.is_available()'

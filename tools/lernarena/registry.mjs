@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { join } from 'node:path'
 import { checkRaids, review } from './review.mjs'
+import { baseline } from '../../server/combatModels.js'
 import { fieldNet } from './mana.mjs'
 
 const root = '.private/lernarena/continuous'
@@ -21,11 +22,10 @@ fs.mkdirSync(root, { recursive: true, mode: 0o700 })
 if (cmd === 'init') {
   if (
     fs.existsSync(index) ||
-    !source ||
-    !/^series=7$/m.test(fs.readFileSync(join(source, 'run.info'), 'utf8'))
+    (source && !/^series=7$/m.test(fs.readFileSync(join(source, 'run.info'), 'utf8')))
   )
     throw Error('Anfangsmodell prüfen')
-  save(join(root, '7.json'), weights(join(source, 'weights.json')))
+  save(join(root, '7.json'), source ? weights(join(source, 'weights.json')) : baseline().players)
   save(index, { next: 10, best: 7, focus: 'solo' })
   process.exit(0)
 }
