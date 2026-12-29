@@ -1,5 +1,7 @@
 # Lernarena für die Kampf-KI
 
+[Monster-KI · Verhaltensgruppen, Training und Freigabe M01 bis M12](MONSTER-KI.md)
+
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
 
 ## Freigegebener Kampfmodus ab 1.3.118

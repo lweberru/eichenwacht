@@ -53,7 +53,7 @@ export function setup(
     g[key] = random(seed ^ Math.imul(i + 1, 0x73eddef))
   const sessions = roster.map((mode, i) => {
     const id = 'seat' + i
-    g.create(id, ['Bruno', 'Freya', 'Leona', 'Mira'][i])
+    g.create(id, ['Bruno', 'Freya', 'Leona', 'Mira','Arne','Greta','Kuno','Tala'][i])
     const s = g.login(id, () => {}),
       { p } = s
     const profile = profiles?.[i]
@@ -99,20 +99,21 @@ export function setup(
     } else p.weapon = mode
     const full = maxima(p)
     Object.assign(p, {
-      x: 60 + [0, 2, -2, 0][i],
-      z: 60 - [0, 6, 6, 7][i],
+      x: 60 + [0, 2, -2, 0][i%4] + (i>=4 ? 6 : 0),
+      z: 60 - [0, 6, 6, 7][i%4],
       a: 0,
       hp: Math.floor(full.hp * (profile?.health ?? (i === 0 ? 0.68 : 1))),
       mp: Math.floor(full.mp * (profile?.mana ?? 1)),
       sp: full.sp - 10,
     })
     if (roster.length > 1) {
-      p.team = 'party'
-      s.teamRole = { team: p.team, key: ['tank', 'damage', 'damage', 'heal'][i] }
+      p.team = i < 4 ? 'party' : 'second'
+      s.teamRole = { team: p.team, key: ['tank', 'damage', 'damage', 'heal'][i%4] }
     }
     return s
   })
-  if (roster.length > 1) g.teams.groups.party = sessions.map((s) => s.p.id)
+  if (roster.length > 1) g.teams.groups.party = sessions.slice(0,4).map((s) => s.p.id)
+  if (roster.length > 4) g.teams.groups.second = sessions.slice(4).map((s) => s.p.id)
   const add = (x, z, type = 'bear') => {
     const base = { x, z },
       stats = strength({ ...base, type })
@@ -315,7 +316,14 @@ export function encounter(seed, team, policy, collect, options = {}) {
   const rng = random(Math.imul(seed, 0x9e3779b1)),
     choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
   return seeded(rng, () => {
-    const { roster, profiles, level, family, night, stock, champion } = scenario(seed, team)
+    const { roster, profiles, level, family: originalFamily, night, stock, champion: randomChampion } = scenario(seed, team)
+    const champion = options.champion ?? randomChampion
+    const family = originalFamily.slice()
+    if (options.family) family.splice(0, family.length, ...options.family)
+    if (options.secondTeam && options.boss) {
+      roster.push(...roster)
+      profiles.push(...profiles.map(p => ({...p})))
+    }
     if (options.boss) {
       if (!team || !Object.hasOwn(bosses, options.boss)) throw Error('Weltboss')
       for (const p of profiles)
@@ -361,7 +369,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
       used: new Set(),
     }
     const rescue = team && options.rescue
-    const tank = rescue && sessions.find((s) => s.teamRole?.key === 'tank')?.p
+    const tanks = rescue && new Map(sessions.filter(s=>s.teamRole?.key === 'tank').map(s=>[s.p.team,s.p]))
     const mana = options.mana
     if (options.ranks) {
       for (const [i, { p }] of sessions.entries())
@@ -430,7 +438,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
           if (options.field && !policy) decision.move = lateral(allowed, group, decision.move)
           const direction =
             rescue && s.teamRole?.key === 'heal'
-              ? formationMove(p, tank, facing, decision.move)
+              ? formationMove(p, tanks.get(p.team), facing, decision.move)
               : decision.move
           const move = cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel) ? 0 : direction
           if (move === 2 || move === 3) report.sideSteps = (report.sideSteps || 0) + 1

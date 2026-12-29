@@ -171,6 +171,7 @@ export function chooseTarget(g, m, visible, valid) {
       (current ? 2.6 : 0) +
       (warned ? 1.5 : 0) +
       wound * (hunter ? 9 : 3) +
+      (g.monsterAI?.enabled ? g.monsterAI.preference(m,q,wound) : 0) +
       healing * (hunter ? 10 : 4) -
       d
     if (value > best) {

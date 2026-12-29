@@ -70,7 +70,14 @@ export function install(g, file, host, port) {
     g.mobs = g.mobs.filter((m) => !foes.includes(m))
     trial = null
   }
-  const mode = () => (ai.status().enabled ? 'Lernmodell' : 'Bisherige KI')
+  const drills = new Map([
+    ['pack', ['wolf', 'wolf', 'wolf']],
+    ['drow', ['drowScout', 'drowBlade', 'drowMage']],
+    ['swarm', ['bat', 'bat', 'bat']],
+    ['ambush', ['spider', 'golem', 'harpy']],
+  ])
+  const mode = () =>
+    g.monsterAI?.enabled ? 'Artverhalten' : ai.status().enabled ? 'Lernmodell' : 'Bisherige KI'
   function place(s, pt) {
     g.handle(s, { op: 'move', dx: 0, dz: 0, facing: 0 })
     Object.assign(s.p, pt)
@@ -97,7 +104,7 @@ export function install(g, file, host, port) {
         }),
     )
   }
-  function drill(s, facing, endurance) {
+  function drill(s, facing, endurance, action) {
     const { p } = s
     const base = trial?.base || clearing()
     if (!base) return g.note(p, 'Keine freie Lichtung gefunden.')
@@ -113,7 +120,7 @@ export function install(g, file, host, port) {
     halt(g, r)
     const full = maxima(q)
     place(r.s, { ...at(-3), a: facing, hp: full.hp, mp: full.mp, sp: full.sp })
-    const foes = ['bear', 'wolf', 'orc'].map((type, i) => {
+    const foes = (drills.get(action) || ['bear', 'wolf', 'orc']).map((type, i) => {
       const point = at(7, (i - 1) * 3)
       const stats = strength({ ...point, type })
       if (endurance) stats.max *= 4
@@ -123,6 +130,7 @@ export function install(g, file, host, port) {
         type,
         base: point,
         id: randomUUID(),
+        rangeId: 'private-drill',
         hp: stats.max,
         seconds: 3600,
         target: q.id,
@@ -142,6 +150,11 @@ export function install(g, file, host, port) {
     command(s, action, facing) {
       if (g.now - last < 400) return
       last = g.now
+      if (action === 'monsters' && g.monsterAI && ai.status().enabled) {
+        g.monsterAI.switch(!g.monsterAI.enabled)
+        if (trial) trial.mode = trial.started ? 'Gemischt' : mode()
+        return
+      }
       if (action === 'switch') {
         ai.switch(!ai.status().enabled)
         if (trial) trial.mode = trial.started ? 'Gemischt' : mode()
@@ -150,8 +163,8 @@ export function install(g, file, host, port) {
       const p = s.p
       if (p.death || p.trip || p.jail || p.room || p.boat || depthAt(p))
         return g.note(p, 'Nur lebend an der Oberfläche möglich.')
-      if (action === 'trial' || action === 'long')
-        drill(s, Number.isFinite(facing) ? facing : Math.PI, action === 'long')
+      if (action === 'trial' || action === 'long' || drills.has(action))
+        drill(s, Number.isFinite(facing) ? facing : Math.PI, action === 'long', action)
       if (action === 'return' && home) {
         stop()
         place(s, home)
@@ -178,6 +191,7 @@ export function install(g, file, host, port) {
       const countdown = trial && Math.max(0, Math.ceil((trial.start - g.now) / 1000))
       return {
         ...ai.status(),
+        monsters: g.monsterAI?.status(),
         countdown,
         result,
         endurance: trial?.endurance,

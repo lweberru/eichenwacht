@@ -2976,11 +2976,13 @@ export class Game {
       if (m.windupUntil > now) continue
       const d = dist(m, q || m.goal)
       let chase = m.chase && chaseMove(m, q, d, now)
-      if (chase && this.combatAI) chase = this.combatAI.chase(m, q, d, now, chase)
+      if (chase && this.combatAI && !this.monsterAI?.enabled) chase = this.combatAI.chase(m, q, d, now, chase)
       if (chase && this.martial && counter(this, m, q, d)) continue
+      const tactic = q && this.monsterAI?.enabled && this.monsterAI.order(m, q, d, visible, valid)
+      if (tactic?.hold) continue
       const covered = q && m.eventId && retaliating(m, q, now) && !clearShot(this, m, q)
-      const retreat = q && !covered && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
-      if (covered || (retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
+      const retreat = !tactic && q && !covered && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
+      if (tactic?.force || covered || (retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
         const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
         const pace = 1 - (m.slow > now ? 0.55 : m.caltropsUntil > now ? 0.50 : 0) * slowScale
         if (q && m.eventId && !kind.range && !retreat && d>5 && !(m.surgeReady>now) &&
@@ -2989,7 +2991,9 @@ export class Game {
           m.surgeReady=now+6500
         }
         const step = dt * (q ? m.surgeUntil>now ? 6.6 : chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
-        pursue(this, m, chase?.dest || q || m.goal, q, step, retreat)
+        const destination = tactic?.dest || chase?.dest || q || m.goal
+        const stride = tactic?.force ? Math.min(step, dt * (kind.speed || 3.5) * pace) : step
+        pursue(this, m, destination, q, tactic?.dest ? Math.min(stride, dist(m, destination)) : stride, retreat)
       } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         if (now < m.attackAt) continue

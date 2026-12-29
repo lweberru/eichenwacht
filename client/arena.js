@@ -1,3 +1,4 @@
+import { monsterReport } from './monsterReport.js'
 import { renderTrend } from './arenaTrend.js'
 const root = document.getElementById('lernarena')
 const lang = document.documentElement.lang
@@ -133,6 +134,7 @@ function draw() {
  <h2>${t('Aus der Lernarena', 'Training arena', 'Arène d’entraînement', 'Arena de entrenamiento')}</h2>
  <p>${t('Hier kämpfen Testfiguren mit gleichen Startbedingungen. Die Spielwelt nutzt nur freigegebene Modelle.', 'Test characters fight from identical starts. Only approved models are used in the game world.', 'Les personnages de test partent à égalité. Seuls les modèles approuvés sont utilisés en jeu.', 'Los personajes de prueba parten en igualdad de condiciones. El juego solo utiliza modelos aprobados.')}</p>
  <div class="la-trend"></div>
+ ${monsterReport(t, lang, root.querySelector('.la-monsters')?.open)}
  <details class="la-archive" ${expanded ? 'open' : ''}><summary>${t('Einzelne Versuche und Messwerte', 'Experiments and metrics', 'Expériences et mesures', 'Experimentos y métricas')}</summary>
  <p>${t('Hier wechseln Startlagen und Gegner je Versuch. Der feste Vergleich oben nutzt eigene Kämpfe.', 'Starting conditions and opponents vary here. The chart above uses a separate fixed test.', 'Les situations et adversaires changent ici. Le graphique utilise un test fixe distinct.', 'Las situaciones y los rivales varían aquí. La gráfica usa una prueba fija independiente.')}</p>
  <div class="la-select"><label>${series}<select id="la-series">${history.map((v) => `<option value="${v.series}" ${v === r ? 'selected' : ''}>${v.series} · ${labels[v.plan]}${v.low ? ' · ' + low : ''}</option>`).join('')}</select></label>

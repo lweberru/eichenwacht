@@ -14,8 +14,15 @@ export function previewPanel(lab, send, forward) {
     panel.innerHTML = `<summary></summary><div role="status"></div>
       <div class="verdict"></div>
       <button data-lab="switch"></button>
+      <button data-lab="monsters" hidden></button>
       <button data-lab="trial">Übung starten</button>
       <button data-lab="long">Längere Übung · 4× Monster-LP</button>
+      <div class="families">
+      <button data-lab="pack">Wolfsrudel</button>
+      <button data-lab="drow">Dunkelelfen</button>
+      <button data-lab="swarm">Frostschwarm</button>
+      <button data-lab="ambush">Spinne, Golem &amp; Harpyie</button>
+      </div>
       <button data-lab="return">Zum Ausgangsort</button>
       <small>Private Kopie · Keine Übernahme ins Spiel. Die Zähler gelten für die gesamte Testwelt seit dem Umschalten.</small>`
     const style = document.createElement('style')
@@ -35,7 +42,7 @@ export function previewPanel(lab, send, forward) {
       const action = e.target.dataset.lab
       if (!action) return
       send({ op: 'lab', action, facing: forward() })
-      if (action !== 'switch') panel.open = false
+      if (!['switch', 'monsters'].includes(action)) panel.open = false
     }
   }
   panel.hidden = false
@@ -44,7 +51,7 @@ export function previewPanel(lab, send, forward) {
   last = key
   panel.querySelector('summary').textContent =
     'Testwelt · ' +
-    (lab.enabled ? 'Lernmodell' : 'Bisherige KI') +
+    (lab.monsters?.enabled ? 'Artverhalten' : lab.enabled ? 'Lernmodell' : 'Bisherige KI') +
     (lab.endurance ? ' · 4× LP' : '') +
     (lab.countdown
       ? ' · Start in ' + lab.countdown + ' s'
@@ -53,12 +60,20 @@ export function previewPanel(lab, send, forward) {
         : '')
   panel.querySelector('.verdict').textContent = lab.result ? 'Letzte Übung · ' + lab.result : ''
   panel.querySelector('[role=status]').textContent =
-    (lab.errors ? 'Modellfehler · ' : '') +
+    (lab.errors || lab.monsters?.errors ? 'Modellfehler · ' : '') +
     (lab.enabled
-      ? 'Figuren S7 · ' + lab.calls + ' Entscheidungen\n · Monster S13 · ' + lab.leads + ' Kurskorrekturen'
+      ? 'Figuren S7 · ' +
+        lab.calls +
+        ' Entscheidungen · ' +
+        (lab.monsters?.enabled
+          ? 'M2 · ' + lab.monsters.calls + ' Entscheidungen'
+          : 'S13 · ' + lab.leads + ' Kurskorrekturen')
       : 'Bisherige Kampfsteuerung aktiv')
   panel.querySelector('[data-lab=switch]').textContent = lab.enabled
     ? 'Bisherige KI nutzen'
     : 'Lernmodell nutzen'
+  const button = panel.querySelector('[data-lab=monsters]')
+  button.hidden = !lab.monsters || !lab.enabled
+  button.textContent = lab.monsters?.enabled ? 'Standardverfolgung nutzen' : 'Artverhalten nutzen'
   panel.querySelector('[data-lab=return]').hidden = !lab.back
 }

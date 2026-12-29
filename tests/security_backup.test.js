@@ -563,6 +563,7 @@ test('Löschung bewahrt andere Figuren, fremdes Gepäck und Gildentruhen und üb
   assert.ok(!JSON.stringify(db).includes(p.id))
 })
 
+import { monsterController } from '../server/monsterAI.js'
 import { combatController } from '../server/combatAI.js'
 test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen. Nur Admins wechseln den Kampfmodus.', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'ew-password-'))
@@ -589,12 +590,21 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.ok((await peer.sendSecret({ op: 'login', name, password: currentPassword })).some(m => m.accountError))
   assert.ok((await peer.sendSecret({ op: 'login', name, password })).some(m => m.roster))
   const toggle = id => c.send({ op: 'admin', action: 'combatMode', id })
+  game.monsterAI = monsterController(game, () => 'close', [])
+  const tactics = id => c.send({ op: 'admin', action: 'monsterMode', id })
+  assert.ok(tactics('on').some(m => m.accountError))
+  assert.ok(!game.monsterAI.enabled)
   assert.ok(toggle('off').some(m => m.accountError))
   account.admin = true
+  assert.ok(tactics('bad').some(m => m.accountError))
+  assert.ok(tactics('on').find(m => m.adminState).monsterAI.enabled)
+  assert.ok(monsterController(new Game(structuredClone(game.db)), null, []).enabled)
   assert.ok(toggle('bad').some(m => m.accountError))
   assert.ok(game.combatAI.status().enabled)
   for (const id of ['off', 'on']) {
     assert.equal(toggle(id).find(m => m.adminState).combatAI.enabled, id === 'on')
+    assert.ok(!game.monsterAI.enabled)
+    if (id === 'off') assert.ok(tactics('on').some(m => m.accountError))
     const copy = new Game(structuredClone(game.db))
     assert.equal(combatController(copy, {}).status().enabled, id === 'on')
   }

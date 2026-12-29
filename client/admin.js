@@ -35,11 +35,16 @@ export function markPage(root, page) {
     b.setAttribute('aria-current', b.dataset.id === page ? 'page' : 'false')
 }
 
-export function combatMode(ai, button) {
+export function combatMode(ai, button, monsters) {
   if (!ai) return '<p>Lernmodell nicht verfügbar</p>'
+  const tactics = !monsters || !ai.enabled ? '' : `
+    <div class="topline"><b>${monsters.enabled ? 'Artverhalten aktiv' : 'Standardverfolgung aktiv'}</b>
+    ${button(monsters.enabled ? 'Standardverfolgung nutzen' : 'Artverhalten nutzen', 'monsterMode', monsters.enabled ? 'off' : 'on')}</div>
+    <small>M2 · ${monsters.calls}</small>
+    ${monsters.errors ? '<p>Modellfehler erkannt</p>' : ''}`
   return `<div class="topline"><b>${ai.enabled ? 'Lernmodell aktiv' : 'Bisherige KI aktiv'}</b>
          ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>
-         <small>S7 · ${ai.calls} / S13 · ${ai.leads}</small>
+         <small>S7 · ${ai.calls} / S13 · ${ai.leads}</small>${tactics}
          ${ai.errors ? '<p>Modellfehler erkannt</p>' : ''}
          <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>`
 }
@@ -84,7 +89,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     const choices = (values,current,unit) => values.map(v =>
       '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const check = (v) => v ? 'checked' : ''
-    return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button)}</div>
+    return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI)}</div>
     <form id="rules"><div class="options admin-rules">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>

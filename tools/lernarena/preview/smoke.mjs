@@ -68,4 +68,24 @@ assert.match(status().result, /Alle drei besiegt/)
 g.lab.command(s, 'return')
 assert(!g.db.agents['preview-actor'])
 assert.deepEqual(pos(), origin)
+if (fs.existsSync(new URL('combat-s7-s13/monster-2.json', dir))) {
+  assert.ok(g.monsterAI)
+  tick(12)
+  g.lab.command(s, 'monsters')
+  assert.ok(status().monsters.enabled)
+  for (const name of ['pack', 'swarm', 'drow', 'ambush']) {
+    const before = status().monsters.calls
+    tick(12)
+    g.lab.command(s, name)
+    assert.equal(status().enemies, 3)
+    tick(164)
+    assert.ok(status().monsters.calls > before, name)
+    assert.equal(status().monsters.errors, 0)
+    g.lab.command(s, 'return')
+    assert.deepEqual(pos(), origin)
+  }
+  tick(12)
+  g.lab.command(s, 'monsters')
+  assert.ok(!status().monsters.enabled && status().enabled)
+}
 console.log('Spielprobe bestanden')

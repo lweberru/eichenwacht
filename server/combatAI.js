@@ -1,3 +1,4 @@
+import { installMonsters } from './monsterAI.js'
 import { dist, safe } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { weapons } from '../client/progression.js'
@@ -73,6 +74,7 @@ export function installCombat(g, dir) {
     return
   }
   g.combatAI = combatController(g, models)
+  installMonsters(g, dir, models.gru)
   console.error('Kampf-KI · S7/S13 geprüft · ' + (g.combatAI.status().enabled ? 'aktiv' : 'aus'))
 }
 
@@ -83,6 +85,7 @@ export function combatController(g, models) {
     errors = 0
   let predict = pursuit(g, models.gru, () => leads++)
   function fallback() {
+    if (g.monsterAI?.enabled) g.monsterAI.switch(false)
     enabled = false
     errors++
     console.error('Kampf-KI · Modellfehler, bisherige Steuerung aktiv')
@@ -90,6 +93,7 @@ export function combatController(g, models) {
   return {
     status: () => ({ enabled, calls, leads, errors }),
     switch(on) {
+      if (!on && g.monsterAI?.enabled) g.monsterAI.switch(false)
       enabled = on
       predict = pursuit(g, models.gru, () => leads++)
       calls = leads = 0

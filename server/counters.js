@@ -129,8 +129,10 @@ export function counter(g, m, q, d) {
     if (boss) {
       // The ground breaks, burns, freezes or sprouts roots in a second wave.
       const spread = type === 'roots' || phase >= 2
+      // Keep the advertised number, reach and warning time of the second wave.
+      const axis = spread && g.monsterAI?.enabled ? g.monsterAI.waveAxis(m,q,point,a) : a + Math.PI / 2
       for (const sign of spread ? [-1, 1] : [0]) {
-        const spot = offset(point, a + Math.PI / 2, sign * 2.35)
+        const spot = offset(point, axis, sign * 2.35)
         if (visible(spot)) zone(spot, 2.65, 'circle', {}, 1250)
       }
     }

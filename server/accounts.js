@@ -80,6 +80,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       canPromote: db.founder === a.id,
       rules: game.rules,
       combatAI: game.combatAI?.status(),
+      monsterAI: game.monsterAI?.status(),
       weather: game.weather,
       users: list().map((u) => ({
         id: u.id,
@@ -700,6 +701,10 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         if (!game.events.data.active || m.id !== game.events.data.active.id)
           return fail('Dieses Ereignis ist bereits beendet. Bitte aktualisieren.')
         game.events.finish('stopped')
+      } else if (m.action === 'monsterMode') {
+        if (!game.monsterAI || !game.combatAI?.status().enabled || !['on', 'off'].includes(m.id))
+          return fail('Ungültige Einstellung.')
+        game.monsterAI.switch(m.id === 'on')
       } else if (m.action === 'combatMode') {
         if (!game.combatAI || !['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
         game.combatAI.switch(m.id === 'on')
@@ -785,7 +790,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode'].includes(
               m.action,
             )
               ? m.id
