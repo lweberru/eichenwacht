@@ -7,6 +7,7 @@ import { arts } from '../../client/martial.js'
 import { gear, prepare, usable } from '../../client/gear.js'
 import { drinks, books, inputs, outputs, modes, observeBattle } from '../../server/battleObservation.js'
 import { network } from './net.mjs'
+import { withField } from '../../server/fieldObservation.js'
 import { withMeditation, meditate } from './mana.mjs'
 import { triage } from './triage.mjs'
 import { seeded } from './arena.mjs'
@@ -241,6 +242,28 @@ export function scenario(seed, team) {
   }
 }
 
+// Secondary maps are real open patches. A small synthetic house uses the
+// normal collision and cover code. Starts and obstacles are common to all arms.
+function battlefield(g, sessions, mobs, site) {
+  if (!site) return
+  const [x, z] = site === 1 ? [-67, 162] : [87, -77]
+  for (const p of new Set([...sessions.map((s) => s.p), ...mobs, ...mobs.map((m) => m.base)])) {
+    p.x += x - 60
+    p.z += z - 60
+  }
+  g.db.homes.push({ x: x + (site === 1 ? 0.4 : -0.4), z: z + 2.15, r: 0.9 })
+}
+
+export function lateral(row, group, move) {
+  const x = row.x
+  const side = x[95] ? 2 : x[96] ? 3 : x[93] ? 2 : x[94] ? 3 : 0
+  if (!x[92]) return side || move
+  // Only strafe during recovery at mid range. Keep a firing lane.
+  if (group !== 'melee' && x[84] && x[7] > 0 && x[4] * 34 >= 5 && x[4] * 34 <= 10 && (x[95] || x[96]))
+    return side
+  return move
+}
+
 export function encounter(seed, team, policy, collect, options = {}) {
   const rng = random(Math.imul(seed, 0x9e3779b1)),
     choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
@@ -256,6 +279,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
         family[Math.floor(rng() * family.length)],
       )
     const mobs = g.mobs.slice()
+    battlefield(g, sessions, mobs, options.site)
     const report = {
       mage: roster[0] === 'magic',
       champion,
@@ -311,7 +335,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
           const facing = Math.atan2(foe.x - p.x, foe.z - p.z)
           g.handle(s, { op: 'move', dx: 0, dz: 0, facing })
           const raw = observeBattle(g, s, foes, foe)
-          const row = mana ? withMeditation(raw, g, s) : raw
+          const row = options.field ? withField(raw, g, s, foe) : mana ? withMeditation(raw, g, s) : raw
           if (group === 'magic' && !(s.next > g.now) && row.x[1] < 0.15)
             report.lowManaChecks = (report.lowManaChecks || 0) + 1
           monitor?.decision(s, row)
@@ -321,11 +345,16 @@ export function encounter(seed, team, policy, collect, options = {}) {
             : teacher(allowed, group, s.teamRole?.key, choose, !!collect, rescue)
           const { action } = decision,
             cmd = row.commands[action]
+          if (options.field && !policy) decision.move = lateral(allowed, group, decision.move)
           const direction =
             rescue && s.teamRole?.key === 'heal'
               ? formationMove(p, tank, facing, decision.move)
               : decision.move
           const move = cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel) ? 0 : direction
+          if (move === 2 || move === 3) report.sideSteps = (report.sideSteps || 0) + 1
+          if (options.site && !row.mask[1] && group !== 'melee' && !raw.x[7]) {
+            report.noBasic = (report.noBasic || 0) + 1
+          }
           const angle = facing + [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0][move]
           if (move) g.handle(s, { op: 'move', dx: Math.sin(angle), dz: Math.cos(angle), facing })
           const sample = { x: row.x, mask: row.mask, move, action }
@@ -341,9 +370,6 @@ export function encounter(seed, team, policy, collect, options = {}) {
           if (action === meditate && p.mp > mp) {
             report.meditations = (report.meditations || 0) + 1
             report.recovered = (report.recovered || 0) + p.mp - mp
-            report.casts++
-            report.used.add('magic:meditation')
-            collect?.(sample)
           }
           if (report.casts === before && !s.art) report.rejected++
           pending.delete(s)
@@ -359,7 +385,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
 
 // Short orders from the tactical layer. Only the goal is given to the model.
 // Success is measured in world state and all legal alternatives stay available.
-export function assignment(seed, policy, mana = false) {
+export function assignment(seed, policy, mana = false, field = false) {
   const rng = random(Math.imul(seed, 0x9e3779b1))
   return seeded(rng, () => {
     const order = seed % 3
@@ -375,7 +401,7 @@ export function assignment(seed, policy, mana = false) {
     p.hp = Math.floor(maxima(p).hp * (0.2 + 0.8 * rng()))
     const foe = add(60, 64 + 9 * rng(), ['orc', 'drake', 'skeleton'][Math.floor(rng() * 3)])
     const raw = observeBattle(g, s, [foe])
-    const row = mana ? withMeditation(raw, g, s) : raw
+    const row = field ? withField(raw, g, s, foe) : mana ? withMeditation(raw, g, s) : raw
     row.x[87 + order] = 1
     const selected = policy ? policy(row).action : 5 + books.magic.indexOf(spell)
     const cmd = row.commands[selected]

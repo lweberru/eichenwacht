@@ -3,11 +3,11 @@ import fs from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
 import { species } from '../client/depths.js'
-import { clearShot } from '../client/cover.js'
+import { withField, meditate } from './fieldObservation.js'
 import { samePlane } from './instances.js'
 import { allies, observeBattle, slot, support } from './battleObservation.js'
 
-const version = 2
+const version = 3
 const day = () => Math.floor(Date.now() / 86400000)
 const fileKey = id => createHash('sha256').update(id).digest('hex') + '.json'
 const limit = 512
@@ -32,13 +32,13 @@ function example(g, s, action, target, point) {
   const aimed = !friend && target
   const ids = new Set([p.id,...party.map(q=>q.id)])
   const foes = g.mobs.filter(m => (m === aimed || ids.has(m.target)) && m.hp > 0 &&
-    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 34 && clearShot(g,p,m))
+    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 34)
   if (!foes.length || (aimed && !foes.includes(aimed))) return
   const foe = aimed || foes.reduce((a,b) => dist(point||p,a) < dist(point||p,b) ? a : b)
-  const index = slot(p,action,target)
+  const index = action === 'meditation' ? meditate : slot(p,action,target)
   // Normal casts/attacks set the admission lock before reaching this hook.
   const snapshot = action === null || action === 'will' || action === 'leap' ? s : {...s,next:g.now}
-  const {x,mask} = observeBattle(g,snapshot,foes,foe,party,point)
+  const {x,mask} = withField(observeBattle(g,snapshot,foes,foe,party,point),g,snapshot,foe)
   if (!x.every(Number.isFinite) || (index !== null && !mask[index])) return
   const dx = foe.x-p.x, dz = foe.z-p.z
   const along = s.dx*dx + s.dz*dz, across = s.dx*dz - s.dz*dx
@@ -91,7 +91,7 @@ export function learningStore(file, game) {
         const id = owners.get(name)
         if (!id) { fs.unlinkSync(dir+name); continue }
         const r = JSON.parse(fs.readFileSync(dir+name,'utf8'))
-        if (![1,version].includes(r.version)) continue
+        if (![1,2,version].includes(r.version)) continue
         const rows = r.enabled === true ? r.rows.filter(fresh).slice(-limit) : []
         if (rows.length !== r.rows.length) dirty.add(id)
         records.set(id,{...r,rows})
@@ -101,15 +101,16 @@ export function learningStore(file, game) {
   }
   function view(a, paused) {
     let r = records.get(a.id)
-    // A v1 grant covered staff combat only. Pause until a fresh affirmative choice.
-    const upgrade = r?.version === 1 && r.enabled && !r.prompted
+    // Earlier grants do not cover the field observations. Pause until a fresh affirmative choice.
+    const upgrade = r?.version < version && r.enabled !== false && r.prompted !== version
     const ask = (!r || upgrade) && !paused
     if (ask) {
-      r = upgrade ? {...r,prompted:true} : {version, revision:randomUUID(), enabled:null, rows:[]}
+      r = upgrade ? {...r,prompted:version} : {version, revision:randomUUID(), enabled:null, rows:[]}
       try { write(a.id,r) } catch { warn(); return }
     }
-    return {version, revision:r?.revision, enabled:r?.version === version && r.enabled === true, legacy:r?.version===1 && !!r.enabled, ask, paused,
-      count:r?.rows.filter(fresh).length ?? 0}
+    const rows=r?.rows.filter(fresh) ?? []
+    return {version, revision:r?.revision, enabled:r?.version === version && r.enabled === true, legacy:r?.version < version && !!r.enabled, ask, paused,
+      count:rows.length, team:r?.version===version ? rows.filter(row=>row.x[91]===1).length : undefined}
   }
   function choose(a,m,paused) {
     const old = records.get(a.id)

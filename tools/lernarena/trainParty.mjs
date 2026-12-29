@@ -1,12 +1,13 @@
 // No saves or model output. Use --human only with the private consent-filtered pipe.
 import { readFileSync } from 'node:fs'
-import { battleNet, encounter, assignment } from './party.mjs'
+import { fieldNet as battleNet } from './mana.mjs'
+import { encounter, assignment } from './party.mjs'
 import { books } from '../../server/battleObservation.js'
 
 const human = process.argv.includes('--human')
 const data = human ? JSON.parse(readFileSync(0, 'utf8')) : null
 if (human && data?.rows?.length === 0) {
-  console.log('Noch keine freigegebenen v2-Beispiele.')
+  console.log('Noch keine freigegebenen v3-Beispiele.')
   process.exit(0)
 }
 const extra = human ? battleNet.demonstrations(data) : []
@@ -16,15 +17,16 @@ if (human && extra.filter((r) => r.action !== null).length < 20) {
 }
 const rounds = Number(process.env.ROUNDS || 256)
 if (!Number.isSafeInteger(rounds) || rounds < 64 || rounds > 10000) throw Error('64 bis 10000 Trainingspaare')
+const options = { field: true, mana: true, ranks: true, rescue: true }
 const samples = [],
   seen = new Set()
 for (let i = 0; i < rounds; i++)
   for (const team of [false, true]) {
-    const result = encounter(210048 + i, team, null, (row) => samples.push(row))
+    const result = encounter(210048 + i, team, null, (row) => samples.push(row), options)
     for (const key of result.used) seen.add(key.split(':')[1])
   }
 for (let i = 0; i < rounds; i++) {
-  const result = assignment(310000 + i)
+  const result = assignment(310000 + i, null, true, true)
   if (!result.success) throw Error('Aufgabe nicht ausgeführt')
   samples.push(result.sample)
   seen.add(result.spell)
@@ -52,7 +54,7 @@ for (const [label, policy] of Object.entries(candidates)) {
   const result = {}
   for (let i = 0; i < 96; i++)
     for (const team of [false, true]) {
-      const r = encounter(960000 + i, team, policy)
+      const r = encounter(960000 + i, team, policy, null, options)
       const name = team ? (r.champion ? 'Champion' : 'Gruppe') : 'Solo'
       const stats = (result[name] ??= { n: 0, won: 0, deaths: 0, care: 0, casts: 0, rejected: 0, ticks: 0 })
       stats.n++

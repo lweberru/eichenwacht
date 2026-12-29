@@ -253,6 +253,22 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (!registration && create) q('button[type=submit]').disabled = true
     if (msg) error(msg)
   }
+  function learningQuestion() {
+    const state=account?.learning
+    const content=state && learningPanel(state,language(),true)
+    if(!content) return
+    const dialog=document.createElement('dialog')
+    dialog.className='learning-question'
+    dialog.setAttribute('aria-labelledby','learning-question')
+    dialog.setAttribute('translate','no')
+    dialog.innerHTML=languagePicker()+content
+    root.append(dialog)
+    dialog.onclose=()=>{
+      dialog.remove()
+      q('.learning-panel summary')?.focus({preventScroll:true})
+    }
+    dialog.showModal()
+  }
   function roster() {
     deletion = null
     mode = 'roster'
@@ -329,6 +345,8 @@ export function gate(transmit, leave, audio, gm, icon) {
         input('code', 'Einrichtungscode', 'type="password" autocomplete="off"') +
         '<button type="submit">Admin aktivieren</button></form></details>'
     layout(html)
+    learningQuestion()
+    if(a.learning) a.learning.ask=false
     if (reopen && q('#community')) {
       q('#community').open = true
       q('#community').scrollIntoView({block:'nearest'})
@@ -483,13 +501,21 @@ export function gate(transmit, leave, audio, gm, icon) {
   }
   document.addEventListener('ew-language', () => {
     const panel = root.querySelector('.learning-panel')
-    if (panel && account?.learning) panel.outerHTML = learningPanel({...account.learning,ask:panel.open && account.learning.ask},language())
+    if (panel && account?.learning) {
+      const open=panel.open
+      panel.outerHTML=learningPanel(account.learning,language())
+      q('.learning-panel').open=open
+      const dialog=q('.learning-question[open]')
+      if(dialog)dialog.innerHTML=languagePicker()+learningPanel({...account.learning,ask:true},language(),true)
+    }
   })
   root.onclick = (e) => {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
     if (op === 'learning' && account?.learning) {
+      q('.learning-question[open]')?.close()
+      if(id==='later') return
       const {version,revision} = account.learning
       const enabled = id === 'accept'
       busy = true

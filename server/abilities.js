@@ -92,7 +92,9 @@ export function ability(game, s, k, pay) {
   if (k === 'meditation') {
     if (p.mp >= max.mp) return err('Mana ist bereits voll.')
     if (max.mp - p.mp < 10 || !available(p,k,now,10000)) lesson = { key:k, points:1 }
+    const record = s.demonstrate?.(s,'meditation')
     p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3) + Math.round((max.mp - 100) * 0.15))
+    record?.()
   } else if (k === 'vet') {
     if (!p.pets.length || p.stabled) return err('Rufe zuerst ein Tier unter Heim & Tiere.')
     const data = roster(p)[0]

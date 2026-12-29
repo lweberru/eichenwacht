@@ -6,9 +6,19 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Lernarena · 1.3.115 · 29. Dezember 2026
+
+[Serien 7 bis 9](LERNARENA.md#serien-7-bis-9) · [Technik und Berichte](LERNARENA-TECHNIK.md#9--gemeinsame-beobachtung-für-spiel-und-geländeversuch)
+
+Die [Homepage](https://eichenwacht.klue.de/#lernarena) zeigt signierte, zusammengefasste Laborergebnisse von Testfiguren mit Vergleich und Teilgruppen in vier Sprachen. Die ersten acht Serien sind mitgeliefert. Weitere abgeschlossene Läufe auf dem GPU-System veröffentlichen ihre Messwerte automatisch. Keine Spielerbeispiele oder Modelle auf der Homepage. Die Kampfsteuerung im Spiel bleibt unverändert.
+
+Einmalige Frage in der Figurenauswahl und dauerhafte Einstellung unter „Lernarena“. Für das erweiterte Format ist nach der früheren Stabprobe eine neue Zustimmung nötig. Eine Ablehnung bleibt bestehen. Alle drei Schulen, Solo- und Teamaktionen, aktive Meditation, Deckung und Seitenschritte sind abgedeckt. Keine Übertragung echter Beispiele zum GPU-System.
+
+1.772 Tests bestanden. Lokale Browserproben für die Auswahl und für die vier Sprachen auf der Homepage bestanden. Als Nächstes Solo-Risiken im offenen Gelände überprüfen und bei ausreichend freiwilligen v3-Beispielen den getrennten lokalen Vergleich durchführen.
+
 ## Dauerhaftes GPU-Training · 29. Dezember 2026
 
-Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](LERNARENA.md#wiederholung). Ab Serie 7 neue Startlagen verwenden. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](LERNARENA.md#wiederholung). Ab Serie 10 neue Startlagen verwenden. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
 
 [Serien 2 bis 6](LERNARENA.md#serien-2-bis-6--heilung-und-meditation) · Drei weitere Trainingsläufe mit je 10.000 Kämpfen und 5.000 Aufträgen. Der Plan `mana` erweitert die Formation und Nothilfe um aktive Meditation. In 1.200 neuen Championkämpfen sanken die Todesfälle von 135 bei gesperrter Aktion auf 71 mit Meditation. Das Netz aus Serie 4 bleibt der Kandidat für weitere Laborvergleiche. Erster rein statistischer Abgleich freiwilliger Stabbeispiele mit dem frühen Stabmodell im Arbeitsspeicher. Auffällig wenige Seitenschritte beim Modell. Keine Übernahme echter Daten ins GPU-Training. Nächster Vergleich mit Seitenschritten und Deckung auf weiteren Karten.
 
@@ -16,11 +26,11 @@ Elf Lernarena-Tests bestanden. Im Gesamtlauf bestanden 1.768 von 1.769 Tests, de
 
 Serie 1 mit 10.000 Kämpfen und 5.000 Aufgaben abgeschlossen. 518.920 Entscheidungen, 24 Epochen, 11,841 Sekunden CUDA-Training. Alle 75 Buchfähigkeiten vertreten. Bei den normalen Viererteams gab es drei Todesfälle gegenüber einem beim Lehrer. Bei Champions lagen beide bei 25. Die neun Lernarena-Tests bestanden. Der Live-Stand bleibt 1.3.114.
 
-## Lernarena · 1.3.115 · 29. Dezember 2026 · Entwicklung
+## Vorversuch zur Lernarena · 29. Dezember 2026
 
 [Messwerte](LERNARENA.md#dritte-versuchsreihe) · [Technik](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) · [Infrastruktur](lernarena-infrastruktur.svg)
 
-Drei vollständige Kampfbücher, acht Waffenarten, Teamunterstützung, Tränke, Sprung und Willenskraft. Der neue freiwillige Beobachter prüft bekannte und aktuell mögliche Aktionen. Die alte Zustimmung für die Stabprobe reicht dafür nicht aus. Eine Ablehnung bleibt bestehen. Bisheriger Live-Stand bleibt 1.3.114. Weder der neue Beobachter noch die trainierte Steuerung sind eingespielt.
+Drei vollständige Kampfbücher, acht Waffenarten, Teamunterstützung, Tränke, Sprung und Willenskraft. Der neue freiwillige Beobachter prüft bekannte und aktuell mögliche Aktionen. Die alte Zustimmung für die Stabprobe reicht dafür nicht aus. Eine Ablehnung bleibt bestehen. Zum Zeitpunkt des Vorversuchs lief noch 1.3.114.
 
 Der GPU-Versuch mit 10.000 künstlichen Kämpfen und 5.000 taktischen Aufgaben erreichte alle 75 Buchfähigkeiten. Bei 240 Championprüfungen starben 28 Figuren gegenüber 21 beim Lehrer. Nächster Schritt ist die Auswertung nach Rolle und Zeitpunkt der Heilung. 1.767 Tests bestanden. Ablehnen, Zustimmen und Widerrufen im lokalen Touch-Browser geprüft, Sprachwechsel in vier Sprachen. Kein echter Lernbestand im GPU-Lauf. Die Gewichte und Messergebnisse liegen privat im Entwicklungslabor. Die für diesen Versuch freigegebene temporäre Kopie auf dem GPU-System wurde entfernt.
 

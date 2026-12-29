@@ -7,7 +7,9 @@ import { join } from 'node:path'
 import { Game } from '../server/game.js'
 import { learningStore } from '../server/learning.js'
 import { battleNet } from '../tools/lernarena/party.mjs'
-const { demonstrations } = battleNet
+import { fieldNet } from '../tools/lernarena/mana.mjs'
+import { withField } from '../server/fieldObservation.js'
+const { demonstrations } = fieldNet
 import { learningPanel, learningPrivacy } from '../client/learningPanel.js'
 
 function setup(t) {
@@ -89,7 +91,7 @@ test('Lernarena · echte Aktionen vor Verbrauch, keine abgelehnten, automatische
   for(const value of [s.p.name,a.id,wolf.id,s.p.id]) assert.ok(!raw.includes(value))
   const data = JSON.parse(raw)
   for(const row of data.rows) assert.deepEqual(Object.keys(row).sort(),['action','day','mask','move','x'])
-  const rows = demonstrations({format:'lernarena-2',consent:true,rows:data.rows})
+  const rows = demonstrations({format:'lernarena-3',consent:true,rows:data.rows})
   assert.deepEqual(rows.map(r=>r.action),[null,5,2,6])
   assert.equal(rows[0].move,1)
   data.rows[0].day-=14
@@ -103,8 +105,11 @@ test('Lernarena · echte Aktionen vor Verbrauch, keine abgelehnten, automatische
 
 test('Lernarena · verständliche Auswahl in vier Sprachen',()=>{
   for(const lang of ['de','en','fr','es']) {
-    const off = learningPanel({ask:true},lang)
-    assert.match(off,/ open>/)
+    const off = learningPanel({ask:true},lang,true)
+    assert.match(off,/learning-question/)
+    assert.match(off,/data-id="later"/)
+    assert.equal(learningPanel({ask:false},lang,true),'')
+    assert.equal(learningPanel({ask:true,paused:true},lang,true),'')
     assert.match(off,/data-id="accept"/)
     assert.match(off,/data-id="decline"/)
     assert.match(learningPanel({enabled:true,count:11},lang),/data-id="withdraw"/)
@@ -143,7 +148,7 @@ test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele v
   const failures=[]
   for(const mode of modes) {
     assert.equal(techniques[mode].length,3)
-    const end=mode==='magic'?42:mode==='blade'||mode==='archery'?29:4
+    const end=mode==='magic'?43:mode==='blade'||mode==='archery'?29:4
     for(let i=1;i<=end;i++){
       const {g,sessions:[s,q],add}=battle(4,[mode,'magic'])
       const a={id:'private'}
@@ -156,11 +161,12 @@ test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele v
       m.hp=m.max=1000
       m.attackAt=g.now+60000
       q.p.hp=40
-      if(i>=35){s.p.bag[drinks[i-35]]=1;s.p.mp-=10}
+      if(i>=35){if(i<43)s.p.bag[drinks[i-35]]=1;s.p.mp-=10}
       if (mode==='blade' && i===8) s.p.sp=35
-      const {mask,commands,x}=observeBattle(g,s,[m])
-      assert.equal(x.length,inputs)
-      assert.equal(mask.length,outputs)
+      const {mask,commands,x}=withField(observeBattle(g,s,[m]),g,s,m)
+      assert.equal(x.length,140)
+      assert.equal(x[91],1)
+      assert.equal(mask.length,44)
       const cmd=commands[i]
       assert.ok(mask[i] && cmd,mode+i)
       g.handle(s,cmd)
@@ -171,14 +177,14 @@ test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele v
       if(rows.length!==1 || rows[0].action!==i) failures.push([mode,i,cmd])
       else {
         assert.deepEqual(rows[0].mask,mask,mode+i)
-        battleNet.demonstrations({format:'lernarena-2',consent:true,rows})
+        fieldNet.demonstrations({format:'lernarena-3',consent:true,rows})
       }
     }
   }
   assert.deepEqual(failures,[])
 })
 
-test('Lernarena · v1 bleibt pausiert, Ablehnung bleibt bestehen, v2 braucht neue Zustimmung', t=>{
+test('Lernarena · v1 bleibt pausiert, Ablehnung bleibt bestehen, v3 braucht neue Zustimmung', t=>{
   const {store,a,file,g,path,go,s}=setup(t)
   store.view(a,false)
   const old=JSON.parse(readFileSync(path()))
@@ -193,6 +199,10 @@ test('Lernarena · v1 bleibt pausiert, Ablehnung bleibt bestehen, v2 braucht neu
   assert.equal(next.choose(a,{...upgrade,enabled:true,adult:true},false),true)
   go()
   assert.equal(next.view(a,false).count,1)
+  writeFileSync(path(),JSON.stringify({...old,version:1,enabled:null}))
+  const undecided=learningStore(file,g)
+  assert.equal(undecided.view(a,false).ask,true)
+  assert.equal(learningStore(file,g).view(a,false).ask,false)
   writeFileSync(path(),JSON.stringify({...old,version:1,enabled:false}))
   assert.equal(learningStore(file,g).view(a,false).ask,false)
 })
@@ -355,4 +365,93 @@ test('Lernarena · Meditation gibt echtes Mana, kostet 2,4 Sekunden und bleibt v
   assert.ok(rows.every((r) => r.mask[r.action] && r.mask.length === 44))
   assert.notEqual(manaNet.size, battleNet.size)
   assert.throws(() => battleNet.demonstrations({ format: 'lernarena-2', consent: true, rows }))
+})
+
+test('Lernarena · Team unabhängig von der Reichweite, Deckung und Meditation im privaten Export',t=>{
+  const {store,a,file,g,s,wolf,go,path}=setup(t)
+  writeFileSync(file,JSON.stringify({accounts:g.db.accounts}))
+  const choice=store.view(a,false)
+  assert.equal(choice.version,3)
+  store.choose(a,{...choice,enabled:true,adult:true},false)
+  go()
+  s.p.team='party'
+  g.teams.groups.party=[s.p.id]
+  g.db.homes=[{x:-87,z:185,r:.55}]
+  go()
+  s.p.mp=1
+  s.p.skills.meditation=50
+  g.handle(s,{op:'skill',skill:'meditation'})
+  g.handle(s,{op:'skill',skill:'meditation'})
+  store.flush()
+  const state=store.view(a,false)
+  assert.deepEqual([state.count,state.team],[3,2])
+  assert.match(learningPanel(state,'de'),/Solo 1 · Team 2/)
+  const read=()=>JSON.parse(execFileSync(process.execPath,['tools/lernarena/samples.mjs',file]))
+  const data=read()
+  const rows=fieldNet.demonstrations(data)
+  assert.deepEqual(rows.map(r=>r.x[91]),[0,1,1])
+  assert.deepEqual(rows.map(r=>r.x[92]),[1,0,0])
+  assert.equal(rows[1].mask[1],false)
+  assert.equal(rows[2].x[90],.5)
+  assert.equal(rows[2].action,43)
+  assert.equal(rows[2].x[1],.01)
+  assert.ok(!JSON.stringify(data).includes(wolf.id))
+  const damaged=JSON.parse(readFileSync(path()))
+  damaged.rows[0].action=100
+  damaged.rows[1].mask[1]=true
+  damaged.rows[2].x[90]=1.01
+  writeFileSync(path(),JSON.stringify(damaged))
+  assert.equal(read().rows.length,0)
+})
+
+import { lateral } from '../tools/lernarena/party.mjs'
+
+test('Lernarena · dieselben Felddaten im Training und im Spiel, seitlich zur freien Schussbahn',()=>{
+  const rows=[]
+  const result=encounter(960055,true,null,r=>rows.push(r),{field:true,site:1,mana:true,rescue:true,ranks:true})
+  assert.ok(result.casts && result.sideSteps && !result.rejected)
+  assert.ok(rows.some(r=>r.x[92]===0))
+  assert.ok(rows.every(r=>r.x[91]===1 && r.x.length===140 && r.mask.length===44))
+  assert.equal(fieldNet.demonstrations({format:'lernarena-3',consent:true,rows}).length,rows.length)
+  const x=Array(140).fill(0)
+  x[93]=x[94]=x[96]=1
+  assert.equal(lateral({x},'magic',0),3)
+  x[93]=x[94]=x[96]=0
+  assert.equal(lateral({x},'magic',1),1)
+  for(let i=0;i<3;i++){
+    const order=assignment(i,null,true,true)
+    assert.ok(order.success && order.sample.x.length===140)
+  }
+})
+
+import { generateKeyPairSync, sign } from 'node:crypto'
+import { arenaReports, validReport } from '../server/arenaReports.js'
+
+test('Lernarena · nur signierte, vollständige Versuchsreihen ohne private Felder erscheinen öffentlich',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ew-report-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file=join(dir,'world.json')
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519')
+  const signature=r=>sign(null,Buffer.from(JSON.stringify(r)),privateKey).toString('base64')
+  const initial=arenaReports(file)
+  const data=JSON.parse(initial.read())
+  assert.equal(data.length,8)
+  const control=data.find(r=>r.series===6)
+  assert.equal(control.rows.find(v=>v.name==='passive'&&v.group==='champion').deaths,71)
+  const report={...data[0],series:97}
+  assert.equal(initial.submit(report,signature(report)),403)
+  writeFileSync(file+'.arena.pub',publicKey.export({format:'pem',type:'spki'}))
+  const live=arenaReports(file)
+  assert.equal(live.submit(report,signature(data[0])),403)
+  assert.equal(live.submit(report,signature(report)),201)
+  assert.equal(live.submit(report,signature(report)),200)
+  const changed={...report,training:9000}
+  assert.equal(live.submit(changed,signature(changed)),409)
+  for(const bad of [{...report,rows:[]},{...report,raw:'never'},{...report,series:1.5},
+    {...report,rows:report.rows.map(r=>({...r,account:'never'}))}]){
+    assert.equal(validReport(bad),false)
+    assert.equal(live.submit(bad,signature(bad)),400)
+  }
+  assert.deepEqual(JSON.parse(arenaReports(file).read())[0],report)
+  assert.equal(JSON.parse(live.read()).length,data.length+1)
 })

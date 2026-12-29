@@ -26,6 +26,8 @@ torch.set_num_threads(4)
 inputs, hidden, moves, actions = 132, 24, 5, 43
 if os.getenv('BATTLE_PLAN') == 'mana':
     inputs, actions = 134, 44
+elif os.getenv('BATTLE_PLAN') == 'field':
+    inputs, actions = 140, 44
 width = inputs + actions + 2
 data = torch.cat([torch.from_file(str(f), size=f.stat().st_size // 4).view(-1, width)
                   for f in (args.folder / f"batch-{i}" for i in range(args.parts))])

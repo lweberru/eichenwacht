@@ -1611,3 +1611,29 @@ main .meet {
 #load .learning-panel summary, #load .learning-panel a { color: #f0d496 }
 #load .learning-panel div { display: flex; flex-wrap: wrap; gap: 8px }
 #load .learning-panel button { flex: 1 1 10rem; min-height: 44px; white-space: normal }
+
+#load dialog.learning-question {
+  box-sizing: border-box;
+  width: min(34rem, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #bd965b;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #193635, #111b22 65%);
+  color: #ede6d7;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 16px 70px #000b;
+}
+.learning-question::backdrop { background: #030b11ba }
+#load .learning-question .language-picker { position: static; text-align: right }
+#load .learning-question h2 { margin: 10px 0; font-size: clamp(20px, 4vw, 26px); color: #ffdf9a }
+.learning-question .learning-intro { color: #b7ecdb; font-size: 16px }
+.learning-question a { color: #ffdf9a }
+.learning-choices { display: flex; flex-wrap: wrap; gap: 8px }
+#load .learning-question button { flex: 1 1 10rem; white-space: normal; min-height: 44px; margin: 0 }
+#load .learning-question [data-id=later] { width: 100%; margin-top: 6px; border: 0; background: transparent; box-shadow: none }

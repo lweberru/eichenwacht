@@ -1,0 +1,134 @@
+#lernarena {
+  margin: 3rem 0;
+  scroll-margin-top: 6rem;
+  color: var(--ink-muted);
+}
+#lernarena h2 {
+  margin: 0.5rem 0;
+  color: var(--ink);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+#lernarena p {
+  margin: 0 0 1.25rem;
+}
+#lernarena small {
+  color: var(--ink-dim);
+  font-size: 0.875rem;
+}
+.la-select,
+.la-lead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.la-select label {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: 0.88rem;
+  color: var(--gold);
+}
+.la-select select {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  min-height: 44px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--gold-deep);
+  border-radius: 8px;
+}
+.la-select option {
+  background: #162425;
+}
+.la-lead {
+  margin: 1.45rem 0 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.la-lead strong {
+  color: var(--ink);
+}
+.la-lead span {
+  font-size: 0.9rem;
+}
+.la-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+  gap: 0.9rem;
+  margin: 0.75rem 0;
+}
+.la-grid article {
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #1d3436, #0e191e);
+}
+.la-grid h4 {
+  font:
+    1.25rem Title,
+    serif;
+  color: var(--gold-bright);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.la-score,
+.la-metrics > div {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.36rem 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.la-score > :first-child,
+.la-metrics span {
+  text-align: left;
+}
+.la-score b {
+  font-size: 1.15rem;
+}
+.la-labels {
+  font-size: 0.8rem;
+  margin-top: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.la-labels + .la-score {
+  color: #97e2cb;
+}
+.la-meter {
+  position: relative;
+  height: 6px;
+  border-radius: 4px;
+  background: #060f14;
+  margin: 0.8rem 0 0.3rem;
+}
+.la-meter i {
+  display: block;
+  height: 100%;
+  background: #76c2a8;
+  border-radius: 4px;
+}
+.la-meter em {
+  position: absolute;
+  width: 3px;
+  height: 14px;
+  top: -4px;
+  background: var(--gold-bright);
+  transform: translateX(-2px);
+}
+#lernarena summary {
+  color: var(--gold);
+  cursor: pointer;
+  padding: 1rem 0;
+}
+.la-metrics > div {
+  border-bottom: 1px solid var(--line);
+}
+.la-metrics > div:first-child {
+  color: var(--gold);
+}

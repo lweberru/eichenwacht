@@ -1,3 +1,4 @@
+import { arenaReports } from './arenaReports.js'
 import { gameTitles } from '../client/languages.js'
 import { community } from './community.js'
 import { feedbackStore } from './feedback.js'
@@ -82,6 +83,7 @@ const game = new Game(
   commandModel(process.env),
 )
 game.adventureStats=adventureStats(game,stats)
+const arena = arenaReports(file)
 const publicAgents = directoryCache(game)
 game.bandConverse = completion(process.env, fetch, {
   budget: 180, timeout: 11500, limit: 170, temperature: 0.67, parallel: 3, json: true,
@@ -221,6 +223,20 @@ app.on('request', async (req, res) => {
     return sendBuffer(req, res, 200, 'application/xml; charset=utf-8', pages.sitemap(req), {
       'Cache-Control': 'public, max-age=3600',
     })
+  }
+  if (name === '/api/lernarena') {
+    if (['GET','HEAD'].includes(req.method)) {
+      return sendBuffer(req,res,200,'application/json; charset=utf-8',arena.read(),{'Cache-Control':'no-cache'})
+    }
+    if (req.method !== 'POST') {
+      res.writeHead(405,{Allow:'GET, HEAD, POST'})
+      return res.end()
+    }
+    try {
+      const report=await readJsonBody(req,16384)
+      res.writeHead(arena.submit(report,req.headers['x-arena-signature']))
+    } catch (e) { res.writeHead(e.status || 400) }
+    return res.end()
   }
   if (name === '/api/adventurers') {
     if (!['GET','HEAD'].includes(req.method)) {

@@ -16,7 +16,7 @@ if [[ " $* " != *" --cpu-only "* ]]; then
 fi
 out=$(mktemp -d .private/lernarena/batch.XXXXXXXX)
 echo "Laborordner $out"
-printf 'series=%s\nplan=%s\nworkers=%s\nnode=%s\n' "$BATTLE_SERIES" "$BATTLE_PLAN" "$parts" "$(node -v)" > "$out/run.info"
+printf 'outputOnly=1\nlowMana=%s\nseries=%s\nplan=%s\nworkers=%s\nnode=%s\n' "${LOW_MANA:-0}" "$BATTLE_SERIES" "$BATTLE_PLAN" "$parts" "$(node -v)" > "$out/run.info"
 run_workers() {
   local start=$SECONDS
   seq 0 "$((parts-1))" | xargs -P "$parts" -I% node tools/lernarena/batch.mjs "$1" % "$parts" "$2" "$out"
@@ -28,3 +28,4 @@ run_workers evaluate 480
 node tools/lernarena/report.mjs "$out" "$parts" | tee "$out/results.json"
 printf '%s\n' "$out" > .private/lernarena/latest.tmp
 mv .private/lernarena/latest.tmp .private/lernarena/latest
+node tools/lernarena/publish.mjs "$out" || { echo "Bericht ausstehend: $out" >&2; exit 1; }
