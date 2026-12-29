@@ -92,7 +92,7 @@ game.bandConverse = completion(process.env, fetch, {
 })
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
-game.experience = worldExperience(game)
+game.experience = worldExperience(game, process.env.WORLD_LEARNING_INIT)
 startModels(game, file)
 game.darknessPenalty = true
 game.damageRoll = Math.random

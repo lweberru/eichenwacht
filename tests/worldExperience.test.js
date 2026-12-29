@@ -198,3 +198,15 @@ test('M2 zeigt den Unterschied auch bei freier Manöverwahl mit denselben 1000 A
   assert.ok(Math.abs(ordinary - 1.5) < 1e-8)
   assert.ok(mean('active') > ordinary + 0.1)
 })
+
+test('Erstaktivierung lässt gespeicherte Weltregeln und spätere Adminwahl unangetastet', () => {
+  const g = new Game({ spawns: [], settings: { harvest: 3 } })
+  assert.equal(worldExperience(g, 'unknown').status().mode, 'observe')
+  assert.equal(worldExperience(g, 'active').status().mode, 'active')
+  assert.deepEqual(g.db.settings, { harvest: 3, worldLearning: 'active' })
+  const copy = new Game(structuredClone(g.db))
+  const e = worldExperience(copy)
+  assert.equal(e.status().mode, 'active')
+  e.switch('off')
+  assert.equal(worldExperience(new Game(structuredClone(copy.db)), 'active').status().mode, 'off')
+})

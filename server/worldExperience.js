@@ -55,7 +55,7 @@ function values(record, now) {
   }
 }
 
-export function worldExperience(g) {
+export function worldExperience(g, initialMode) {
   let encounters = new WeakMap(),
     wounded = new WeakMap()
   const records = new Map()
@@ -88,6 +88,11 @@ export function worldExperience(g) {
       )
         index(row)
     }
+  }
+  // A deployment may seed the mode once. A later admin choice always takes precedence.
+  if (g.rules.worldLearning == null && modes.includes(initialMode)) {
+    g.rules.worldLearning = initialMode
+    g.db.settings = { ...g.db.settings, worldLearning: initialMode }
   }
   let mode = modes.includes(g.rules.worldLearning) ? g.rules.worldLearning : 'observe'
   const running = () =>

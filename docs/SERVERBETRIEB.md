@@ -54,6 +54,8 @@ Verwende für jede weitere Welt einen eigenen Datenordner und Port. Zwei Prozess
 
 ## 5. Kampfmodelle auswählen
 
+[Dateibaum und Architekturdiagramm](KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen) zeigen, wie die Programmdateien, die Welt und das getrennte Trainingslabor zusammenhängen.
+
 Unter **Admin → Weltregeln → Kampf-KI → Erfahrung der Welt** steuerst du ab 1.3.122 die [regionalen Gewohnheiten](KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt). Das funktioniert mit der eingebauten Modellbasis auf der CPU. Die Auswahl gilt sofort für diese Welt und wird im Spielstand gespeichert.
 
 | Auswahl | Wirkung |
@@ -61,6 +63,8 @@ Unter **Admin → Weltregeln → Kampf-KI → Erfahrung der Welt** steuerst du a
 | Beobachten | Voreinstellung auch für bestehende Welten. Die Welt sammelt Erfahrungen und zeigt Tendenzen in der Verwaltung. Das bisherige Verhalten bleibt erhalten. |
 | Anwenden | Die KI berücksichtigt die bisherigen Erfahrungen und sammelt weitere. Das Artverhalten muss für die geänderten Manöver der Monster aktiv sein. |
 | Aus | Pausiert Sammeln und Wirkung. Vorhandene Erkenntnisse altern weiter. |
+
+Für eine gezielte Erstaktivierung beim Start setzt du optional `WORLD_LEARNING_INIT=active`. Der Server übernimmt diese Vorgabe nur bei fehlender Wahl in der Welt und sichert sie mit dem nächsten Spielstand. Ein späterer Start überschreibt die Wahl der Verwaltung nicht.
 
 Öffne „Regionale Tendenzen“ für die sechs zuletzt aktualisierten Einträge. Die Anzahl zählt berücksichtigte Begegnungen. Auch bei einer hohen Anzahl kann die Tendenz nach längerer Ruhe verschwinden. Der Hauptschalter für die bisherige Kampf-KI pausiert das System ebenfalls. Ein Wechsel zu „Beobachten“ nimmt den Einfluss sofort für neue Entscheidungen zurück. Beim Sichern und Kopieren der Welt gehören die Einträge in `worldExperience` zur jeweiligen `world.json`.
 

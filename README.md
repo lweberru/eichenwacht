@@ -1316,6 +1316,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
 | PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
 | SAVE_FILE | data/world.json | Eine private Datei pro Welt |
+| WORLD_LEARNING_INIT | observe | Einmalige Vorgabe für Welten ohne gespeicherte Wahl. Möglich sind off, observe und active. Eine Auswahl im Adminbereich hat Vorrang. |
 | LEARNING | aus für neue Welten | Mit on freiwillige Beispiele ermöglichen, mit off pausieren. Fehlt die Variable, bleibt die Erfassung bei vorhandenem Lernverzeichnis verfügbar. |
 | PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
 | HARVEST | 1 | Anfangsertrag von 1 bis 5 |

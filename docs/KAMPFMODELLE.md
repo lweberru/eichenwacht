@@ -43,6 +43,72 @@ Der Entwicklungsrechner dient dem Erstellen und Testen von Versionen. Auf unsere
 
 Die Modellauswahl legt die Gewichte fest. Die Schalter für Kampf-KI und Artverhalten in den Weltregeln bleiben davon unabhängig. Die Trainingsart ist eine dritte Entscheidung. Niemand muss Trainingsdaten bereitstellen, um Modelle zu beziehen.
 
+## Wo liegen Modelle und Erfahrungen?
+
+Der Spielserver lädt die drei neuronalen Netze in den Arbeitsspeicher. Beim Entscheiden verbindet er deren Vorschläge mit den Regeln, der Persönlichkeit, der kurzen Erinnerung an den Gegner und den örtlichen Gewohnheiten. Der Rückweg vom laufenden Spiel führt direkt in den Spielstand. Die GPU ist für diesen Kreislauf entbehrlich.
+
+```mermaid
+flowchart TB
+  subgraph Labor["Optionales Trainingssystem"]
+    SIM["Simulation und Selbstspiel"] --> GPU["Training und Vergleich"]
+    GPU --> TEST["Kandidat prüfen und freigeben"]
+  end
+  subgraph Disk["Dateien auf dem Spielserver"]
+    B["server/models/default/"] --> PICK["Eine Quelle auswählen"]
+    L["combat-s7-s13/"] --> PICK
+    TEST -. "Paket installieren" .-> PACK["world.json.models/"]
+    PACK --> PICK
+    SAVE[("world.json")]
+    PRIVATE["world.json.learning/"]
+  end
+  subgraph Run["Laufende Welt auf der CPU"]
+    PICK --> AI["S7, S13, M2 im Speicher"]
+    AI --> ACT["Entscheidung und Spielregeln"]
+    SHORT["Kurze Erinnerung pro Gegner"] <--> ACT
+    ACT --> OUT["Begegnung und ihre Folgen"]
+    OUT --> HISTORY["Gewichtete lokale Erfahrungen"]
+    HISTORY -->|Anwenden| ACT
+    HISTORY -->|Sichern| SAVE
+    SAVE -->|Start| HISTORY
+  end
+  OUT -. "Freiwillige Beispiele separat" .-> PRIVATE
+  PRIVATE -. "Privater Paarvergleich" .-> REPORT["Auswertung im Labor"]
+```
+
+Beispiel mit `SAVE_FILE=/var/lib/eichenwacht/world.json`. Bei einem lokalen Start ist die Vorgabe `data/world.json`. Der Pfad zum Programm kann sich bei jedem Release ändern, der Datenpfad bleibt erhalten.
+
+```text
+/opt/eichenwacht/current/                 aktive Programmversion
+└── server/
+    ├── models/default/                    mitgelieferte Basis
+    │   ├── 7.json                         S7 für KI-Figuren
+    │   ├── memory.json                    S13 für Bewegungsvorhersage
+    │   └── monster-2.json                 M2 für Monster
+    ├── modelStore.js                      Auswahl und Wechsel
+    ├── monsterMemory.js                   kurzfristige Reaktionen
+    └── worldExperience.js                 örtliche Erfahrungen
+
+/var/lib/eichenwacht/                     private Daten dieser Welt
+├── world.json
+│   ├── settings.worldLearning             off, observe oder active
+│   └── worldExperience.rows               regionale Erfahrungswerte
+├── combat-s7-s13/                         bisherige Installation, falls vorhanden
+├── world.json.models/                     optionaler Paketspeicher
+│   ├── active.json                        ausgewähltes und vorheriges Paket
+│   └── <Prüfsumme>.json                   geprüfte Kombination aller drei Netze
+└── world.json.learning/                   freiwillige Beispiele, falls aktiviert
+
+.private/lernarena/continuous/             nur in der separaten Laborkopie
+├── state.json                             aktueller Versuchsstand
+└── <Serie>/                               Kandidat, Messwerte und Bewertung
+```
+
+Die eingerückten Einträge unter `world.json` sind JSON-Felder. Die Datei enthält auch Konten und Spielfortschritt und bleibt privat. Der Server sichert sie alle fünf Sekunden und beim geregelten Herunterfahren über eine temporäre Datei und anschließendes Umbenennen. Bei einem abrupten Ausfall kann die jüngste Änderung seit dem letzten Speichern fehlen. Laufende Gegnerkontakte werden beim nächsten Start neu aufgebaut. `memory.json` enthält die trainierten Gewichte zur Vorhersage, keine Erinnerungen an einzelne Spieler.
+
+**Welche Quelle gewinnt?** Eine ausdrückliche Auswahl in `active.json` hat Vorrang. Fehlt sie, prüft der Server das bisherige Verzeichnis `combat-s7-s13/` neben der Weltdatei. Ohne dieses Verzeichnis greift die mitgelieferte Basis. In der bestehenden Produktionsinstallation ist beim Wechsel auf 1.3.122 das bisherige Verzeichnis mit allen drei Netzen vorhanden. Ein eigener frischer Server kommt mit der mitgelieferten Basis aus. Der Server prüft die Auswahldatei alle drei Sekunden. Eine neue Trainingsserie im Labor schaltet keine Spielwelt um.
+
+**Was muss mit umziehen?** Für dieselbe Geschichte braucht man den Spielstand. Für dasselbe Kampfverhalten gehören die passende Spielversion und gegebenenfalls das bisherige Modellverzeichnis oder der ausgewählte Paketspeicher dazu. Wer nur das Modell weitergibt, gibt keine lokalen Erfahrungen weiter. Die privaten Aktionsbeispiele sind für den Spielbetrieb entbehrlich und unterliegen eigener Einwilligung und Aufbewahrung. Weitere Betriebsdaten und Sicherungen beschreibt die [Betreiberanleitung](SERVERBETRIEB.md#4-sicherung-wiederherstellung-und-updates).
+
 ## Was ein Paket enthält
 
 Das Basismodell liegt unter [server/models/default](../server/models/default) und wird mit dem vorhandenen Serverpaket ausgeliefert. Die drei freigegebenen Dateien enthalten ausschließlich Zahlenfelder. Die Entwicklerinstallation mit bisherigen Modellen neben dem Spielstand bleibt kompatibel.
