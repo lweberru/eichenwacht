@@ -172,7 +172,7 @@ export function legend(s) {
     '</small>'
   )
 }
-export function markOrders(g, s, X, Z, k, full, points) {
+export function markOrders(g, s, X, Z, k, full, points, record) {
   const h = g.canvas.width / 2
   g.save()
   const size = full ? 17 : 11
@@ -220,6 +220,7 @@ export function markOrders(g, s, X, Z, k, full, points) {
       g.stroke()
     }
     g.beginPath()
+    record?.(o,o.key,o.title,size,u,v)
     g.arc(u, v, size, 0, Math.PI * 2)
     g.fillStyle = colors[o.key]
     g.strokeStyle = '#120d20'

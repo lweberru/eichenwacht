@@ -17,6 +17,7 @@ import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
 import { friends, teamLimit } from './teams.js'
 import { remember, recall } from './memories.js'
+import { memoryPrompt, personalNotes, proposeNote } from './personalMemory.js'
 import { localDialogue, unavailable, voice } from './agentDialogue.js'
 import { lookupHandbook } from './handbookKnowledge.js'
 
@@ -273,6 +274,9 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     { p } = r.s
   const revision = r.revision
   const listener = reader.p
+  const personal = !!question && !overheard
+  const noteRevision = reader.noteRevision
+  let proposal
   const withinReach = (s) => nearbyPlayer(g, p, s.p) && calm(g, s.p)
   const audienceKey = () => overheard
     ? JSON.stringify([...g.online.values()].filter(s=>!s.p.automated && withinReach(s)).map(s=>s.p.id).sort())
@@ -293,8 +297,8 @@ async function talk(controller, r, a, reader, question, overheard = false) {
           role: 'system',
           content: voice(a.traits) + ' Sprich ' + ({de:'Deutsch',en:'Englisch',fr:'Französisch',es:'Spanisch'})[lang] +
             '. Deine Figur steht in situation. Reagiere auf anrede. Ohne Anrede beginne selbst eine Unterhaltung. ' +
-            'Antworte als JSON {"say":"direkte Rede in ein bis drei Sätzen, insgesamt höchstens 220 Zeichen","action":"none"}. ' +
-            'Bei einem Gespräch, einer Frage oder Ablehnung ist action immer none. Nur bei einer konkreten Bitte um eine Handlung, die du selbst ausführen willst, wähle stattdessen follow (begleiten), team (einladen oder beitreten), heal (heilen), wood, ore, herb, fish, quest, hunt, prepare, craft, cook, music oder rest.',
+            'Antworte als JSON {"say":"direkte Rede in ein bis drei Sätzen, insgesamt höchstens 220 Zeichen","action":"none"' + (personal ? ',"memory":null' : '') + '}. ' +
+            'Bei einem Gespräch, einer Frage oder Ablehnung ist action immer none. Nur bei einer konkreten Bitte um eine Handlung, die du selbst ausführen willst, wähle stattdessen follow (begleiten), team (einladen oder beitreten), heal (heilen), wood, ore, herb, fish, quest, hunt, prepare, craft, cook, music oder rest.' + (personal ? memoryPrompt : ''),
         },
         {
           role: 'user',
@@ -305,12 +309,14 @@ async function talk(controller, r, a, reader, question, overheard = false) {
               .filter(fact=>!fact.startsWith('Sprach über:')) : undefined,
             handbuchWissen: lookupHandbook(question, 3, p.id),
             bisher: thread?.history,
+            persönlicheNotizen: personal ? personalNotes(g, reader, p.id) : undefined,
             anrede: question,
             mitgehoert: overheard || undefined,
           }),
         },
       ])
       const parsed = parseReply(response)
+      if (personal && parsed.say) proposal = response
       line = parsed.say
       action = parsed.action
     }
@@ -329,7 +335,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     !(r.restUntil > g.now)
   )
     return
-  if (scope !== audienceKey()) return
+  if (scope !== audienceKey() || (personal && reader.noteRevision !== noteRevision)) return
   if (!line && question && controller.converse) {
     if (!overheard) g.note(listener,unavailable,'sys')
     return
@@ -353,6 +359,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     }
   }
   sendChat(g, {p,lang:spoken}, audience, packet, withinReach)
+  if (proposal) proposeNote(g, reader, p, proposal)
   if (question) {
     if (action && action !== 'none') {
       const acted = applyAction(controller, r, a, reader, action)

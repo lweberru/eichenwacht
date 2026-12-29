@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.126 · K21, Wildnis und Orientierung · 29. Dezember 2026
+
+[Persönliches Gedächtnis](KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126). Nur bestätigte Kurznotizen pro Figurenpaar. Keine Übernahme aus alten Gesprächen. Direkte Ansprache erzeugt Vorschläge ohne zweiten Modellaufruf. Die bestehende Datensicherung umfasst die Notizen. Die Ergänzung der Wildnis in `server/wilderness.js` läuft einmal je Standardwelt und prüft auch vorhandene Lichtungen. Karteninfos nutzen die tatsächlich gezeichneten Positionen, einschließlich versetzter Auftrags- und Teamsymbole. Kampfstärken und Ausrüstung bleiben unverändert.
+
+1.836 Tests bestanden. Modellprobe mit erfundenem Dialog, Touch-Probe für die Erinnerungen und Kartenprobe mit allen Ansichten bestanden. Zur Veröffentlichung gemeinsam mit 1.3.123 bis 1.3.125.
+
 ## 1.3.125 · K20 · 29. Dezember 2026 · im Repository
 
 [Gesprächsführung und Prüfung](KI-SPIELER.md#k20--freie-gespräche-in-der-rolle--13125). Produktion unverändert 1.3.122. `server/agentDialogue.js` gibt der Figur eine eigene Sprechweise. `server/freeConversation.js` trennt Gespräch und Handlungsfreigabe. Die tatsächlichen Zuhörer bestimmen den Gesprächsverlauf. Die direkte Anrede bleibt eine zusätzliche Bedingung für die Bestätigung eines Plans. `server/agentSocial.js` hält private und mitgehörte Nachrichten getrennt. Alte Gesprächsausschnitte werden weder gelöscht noch für neue Antworten verwendet.

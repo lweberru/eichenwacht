@@ -3,6 +3,7 @@ import {offRoad, organize } from './habitats.js'
 import { strength, addOrcs, addBastions } from './frontier.js'
 import { mounts } from '../client/mounts.js'
 import { addHerds, addFauna, addWaterFauna } from './fauna.js'
+import { fillWilderness } from './wilderness.js'
 import { addEncounters } from './encounters.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
@@ -93,6 +94,7 @@ export function populate(game) {
       break
     }
   }
+  fillWilderness(game.db)
   markWolfGround(game)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
 }

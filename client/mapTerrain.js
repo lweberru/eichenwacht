@@ -192,7 +192,8 @@ export function landscape3D(c, g, cam, view, survey) {
     const ctx = cache.frame.getContext('2d')
     ctx.save()
     ctx.scale(n / c.width, n / c.width)
-    miniatures(ctx, cam, view, survey)
+    cache.bounds=[]
+    miniatures(ctx, cam, view, survey, cache.bounds)
     ctx.restore()
   }
   g.drawImage(cache.frame, 0, 0, c.width, c.height)

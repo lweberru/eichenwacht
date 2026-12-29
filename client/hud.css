@@ -345,3 +345,47 @@
 .band-talk .band-songs button:disabled { opacity: .8; background: #193c3d; }
 .band-talk > button { margin: .25rem .25rem .25rem 0; min-height: 44px; }
 .band-talk button[data-band="confirm"] { background: #22504f; color: #fff1cb; }
+
+#hud #channels #memory-book.waiting {background: #285851; color: #ffdf97; border-color: #dbb26e;}
+#personal-notes {
+  width: min(440px, 94vw);
+  max-height: 82dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 18px;
+  color: #efe7d4;
+  background: linear-gradient(150deg,#1d3137,#10161e);
+  border: 1px solid #bf985d;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+#personal-notes::backdrop {background: #060c1499;}
+#personal-notes header, #personal-notes strong {display:flex; align-items:center; justify-content:space-between; color:#ffdf9c;}
+#personal-notes h2 {margin:0; font-size:1.2rem;}
+#personal-notes article {padding: 14px 0 0; margin-top: 12px; border-top: 1px solid #d6aa6844; overflow-wrap:anywhere;}
+#personal-notes small, #personal-notes del {color:#b4c9c7;}
+#personal-notes p {margin: 8px 0 12px;}
+#personal-notes button {min-width:44px; min-height:44px; padding: 6px 12px;}
+#personal-notes .accept {background:#23544a; margin-right:8px;}
+
+#labels .tag.wayfinding {
+  white-space: pre;
+  text-align: left;
+  background: linear-gradient(100deg,#331f12f5,#201610ec);
+  border: 1px solid #d6ad68;
+  color: #fff1ca;
+  font: 600 13px/1.65 system-ui;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 11px;
+  max-width: none;
+}
+#labels .wayfinding span { white-space: pre; max-width: none; }
+#panel.map .map-popover.place-info { max-height: 48%; overflow-y:auto; touch-action:pan-y; }
+#panel.map .place-info.top {bottom:auto; top:54px;}
+#panel.map .place-info p {white-space:pre-line;}
+#panel.map .place-info header {display:flex; align-items:center; justify-content:space-between; gap:5px;}
+#panel.map .place-info header button { min-width:40px; min-height:40px; padding:4px 8px; }
+#panel.map .place-info small {color:#b7d9d4;}
+#panel.map .place-info footer {display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+#panel.map .place-info footer button {min-height:40px; margin-left:auto;}

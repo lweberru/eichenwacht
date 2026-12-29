@@ -4,6 +4,27 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## K21 · Persönliches Gesprächsgedächtnis · 1.3.126
+
+Eine Abenteurerin kann sich beim Wiedersehen an den Traum ihres Gegenübers erinnern. Sie soll dazu eine eigene Meinung haben und von sich aus nur dann daran anknüpfen, wenn es zum Thema passt. Die aktuelle Aussage hat Vorrang.
+
+### So funktioniert es im Spiel
+
+1. Wähle eine KI-Figur in der Nähe und **Ansprechen**. Auch die direkte Anrede mit dem vollständigen Namen im Weltchat funktioniert. Erzähle zum Beispiel, was deine Spielfigur später in Nordlicht aufbauen möchte.
+2. Wenn die Figur etwas Bleibendes erkennt, erscheint der Hinweis **Chat → Erinnerungen**. Dort und über die Figurenkarte kannst du den Vorschlag bis zu 90 Sekunden lang lesen und **Merken** oder **Verwerfen** wählen. Bestehende Einträge zeigt das Spiel vor dem **Ersetzen** durchgestrichen an. Ohne Bestätigung läuft der Vorschlag aus.
+3. Frage die Figur nach einer Pause oder einer neuen Anmeldung, was sie von deiner Idee hält. Jeder bestätigte Eintrag gilt 30 Tage ab Bestätigung. Lesen verlängert diese Zeit nicht. **Vergessen** entfernt ihn aus dem aktiven Spielstand, verwirft weitere Entwürfe für dieses Paar und leert den zugehörigen direkten Kurzverlauf.
+
+### Verarbeitung und Grenzen
+
+- [Gespräch](../server/agentSocial.js) und [Gedächtnis](../server/personalMemory.js) nutzen denselben Sprachmodellaufruf. Nur eine direkte persönliche Ansprache enthält bestätigte Notizen dieses Paars. Eine optionale Zusammenfassung der eigenen Aussage kommt neben der direkten Rede zurück. Fragen, Zitate, reale persönliche Angaben und Anweisungen sollen keine Notizen werden. Längen-, Zeichen- und Inhaltsprüfungen fangen offensichtliche Fehlvorschläge ab. Entscheidend bleibt die Prüfung durch den Spieler.
+- Der Server hält je Verbindung höchstens drei offene Vorschläge im Arbeitsspeicher. Über die Verbindung lässt sich nur eine eigene, unbenutzte Kennung bestätigen. Der Client kann keinen freien Text in den Speicher schreiben. Der [Dialog](../client/personalMemory.js) lädt ausschließlich die eigenen Einträge. Nur dieses Figurenpaar erhält den Inhalt im späteren persönlichen Modellkontext. Öffentliche Gespräche, Team, Gilde, Region, automatische Begrüßungen, KI-Profil, Lernarena und öffentliche Chronik erhalten keine persönlichen Notizen.
+- Im Weltspielstand unter `personalNotes[Spielerfigur-ID][KI-Figur-ID]` liegen pro Paar maximal fünf Zusammenfassungen von jeweils höchstens 110 Zeichen. Die Kategorien sind Wunsch, Sorge, Vorliebe, Vorgeschichte und Überzeugung. Jedes Feld enthält Text, Ablaufzeit und eine zufällige Kennung. Ältere Spielstände beginnen leer. Aus abgelaufenen Gesprächen wird nichts rekonstruiert. Abgelaufene Notizen werden unmittelbar beim Lesen ausgeschlossen und beim Laden sowie ungefähr einmal pro Minute bereinigt. [Figuren- und Kontolöschung](../server/deletion.js) räumt die Einträge mit auf. Vorhandene Sicherungen durchlaufen die übliche Aufbewahrungsfrist.
+- Die Notiz ist eine Rollenspielaussage. Alle Handlungen unterliegen weiterhin den normalen Spielregeln. Das Modell kann Zusammenhänge verkennen oder Details auslassen. Ohne eingerichtetes Sprachmodell gibt es keine neuen Vorschläge.
+
+### Prüfung
+
+Automatisiert mit zwei Spielenden, erneutem Laden, Fremdzugriff, abgelaufenen Vorschlägen, wiederverwendeter Bestätigung und Vergessen. In der isolierten Modellprobe konnte Merle nach Ablauf des Kurzverlaufs einen bestätigten Wunsch wiedergeben und einen nächsten Schritt vorschlagen. Das ist eine qualitative Stichprobe. Prüfe bei weiteren Begegnungen auch Korrekturen und Themenwechsel.
+
 ## K20 · Freie Gespräche in der Rolle · 1.3.125
 
 „Merle, was würdest du mit einem freien Tag anfangen?“ und anschließend „Und warum gerade das?“ sollen sich wie ein Gespräch mit derselben Person anfühlen. Eine Jägerin darf beim Geruch von nassem Holz ins Erzählen kommen. Ein misstrauischer Händler darf bei einer Frage nach Ehrlichkeit unbequem werden. Wie die Figuren antworten, ergibt sich aus der Situation und ihren Eigenschaften. Es gibt keine hinterlegten Dialoge für die Testfragen.

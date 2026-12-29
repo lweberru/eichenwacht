@@ -135,6 +135,7 @@ import { readHerbs, startSearch, tendSearch } from './herbSearch.js'
 import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
 import { fishing, swimming } from '../client/land.js'
 import { cellAction, availableCell } from './cells.js'
+import { manageNotes, pruneNotes } from './personalMemory.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { migrateTraining, migrateVitals } from './training.js'
@@ -312,6 +313,7 @@ export class Game {
     this.spent = this.db.spent ??= {}
     this.timber = this.db.timber ??= {}
     this.now = Date.now()
+    pruneNotes(this)
     this.createdAt = this.now
     this.teams.resume()
     this.cups = new Cups(this)
@@ -1075,6 +1077,7 @@ export class Game {
       this.guiding(p)
     ) return
     if (m.op === 'guild') return this.guilds.handle(s, m, pay)
+    if (m.op === 'personalNotes') return manageNotes(this,s,m)
     if (m.op === 'ranking') return s.send(rankingPage(this, p, m))
     if (p.death) {
       if (m.op === 'revive') return revive(this, s, m)
@@ -2530,6 +2533,7 @@ export class Game {
     this.now = now
     this.trading.tick()
     this.tickCount++
+    if (this.tickCount % 1200 === 0) pruneNotes(this)
     if (this.tickCount % 10 === 0) this.cups.tick()
     this.teams.expire()
     if (!this.arena) {

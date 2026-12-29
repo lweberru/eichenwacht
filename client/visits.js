@@ -35,24 +35,28 @@ export function guideBoat(p, b) {
 export function guideMate(id) {
   route = { mate: id }
 }
-export function paintRoute(g, X, Z, scale) {
+export function paintRoute(g, X, Z, scale, record) {
   if (!route || route.hall || route.home || route.boat || route.mate) return
   if (route.inn != null || route.smith || route.resource) {
     const inn=route.points[0]
+    record?.(inn,'route',route.name,14,X(inn.x,inn.z),Z(inn.z,inn.x))
     g.save()
     g.font='bold 24px serif'
     g.textAlign='center'
     g.fillStyle='#ffda65'
     g.strokeStyle='#23170e'
     g.lineWidth=4
-    g.strokeText('✦',X(inn.x),Z(inn.z))
-    g.fillText('✦',X(inn.x),Z(inn.z))
+    g.strokeText('✦',X(inn.x,inn.z),Z(inn.z,inn.x))
+    g.fillText('✦',X(inn.x,inn.z),Z(inn.z,inn.x))
     g.restore()
     return
   }
   g.save()
   g.beginPath()
-  for (const p of route.points) g.lineTo(X(p.x), Z(p.z))
+  for (const p of route.points) {
+    g.lineTo(X(p.x,p.z), Z(p.z,p.x))
+    record?.(p,'route',route.name,7)
+  }
   g.lineJoin = 'round'
   g.strokeStyle = '#4b2b15'
   g.lineWidth = Math.max(5, scale * 0.98)

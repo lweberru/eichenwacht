@@ -33,7 +33,7 @@ function collect() {
           o.type === 'hall' ||
           footprint(o)),
     ),
-    ...depths.map((d) => ({ ...d.gate, type: 'gate' })),
+    ...depths.map((d) => ({ ...d.gate, type: 'gate', title:d.name })),
     ...BRIDGES.map((z) => ({ x: river(z), z, type: 'bridge', a: Math.PI / 2, halfLen: 6 })),
     ...streamBridges.map((b) => ({ ...b, type: 'bridge', a: b.a })),
   ]
@@ -41,7 +41,7 @@ function collect() {
 
 // Small solid models at the actual building, tree and gate positions. Sort
 // along the current viewing direction, not the north axis of the paper chart.
-export function miniatures(g, cam, view, survey) {
+export function miniatures(g, cam, view, survey, bounds) {
   const { X, Z, scale, cos, sin } = cam
   models ??= collect()
   const visible = []
@@ -68,9 +68,16 @@ export function miniatures(g, cam, view, survey) {
         b = z - sa * u + ca * v
       return [X(a, b), Z(b, a, h) + y * (-scale * Math.sqrt(1 - cam.depth * cam.depth))]
     }
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
     const face = (color, ...points) => {
       g.beginPath()
-      for (const p of points) g.lineTo(...p)
+      for (const [u,v] of points) {
+        g.lineTo(u,v)
+        left=Math.min(left,u)
+        right=Math.max(right,u)
+        top=Math.min(top,v)
+        bottom=Math.max(bottom,v)
+      }
       g.closePath()
       g.fillStyle = color
       g.fill()
@@ -141,5 +148,6 @@ export function miniatures(g, cam, view, survey) {
       const r = tall || ['relic', 'lodge', 'drowHouse'].includes(type) ? o.r : 3
       block(0, 0, r, r, tall ? 10 : 4, tall ? 4 : 2.5, '#ecd19a', '#946e4a')
     }
+    if(bounds && right>=0 && left<=900 && top<=900 && bottom>=0)bounds.push({o,left,top,right,bottom})
   }
 }

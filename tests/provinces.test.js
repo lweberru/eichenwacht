@@ -733,3 +733,63 @@ test('Abbruch, Verlassen, falsche Titel und Modellausfälle erzeugen keinen beza
   assert.equal(g.db.innShows,undefined)
   assert.equal(p.bag.gold,100)
 })
+
+test('Neue Waldlichtungen verteilen rund 20 % mehr Gegner auf freies Land und bleiben einmalig', async()=>{
+  const {landEnemy,fillWilderness}=await import('../server/wilderness.js')
+  const g=new Game()
+  const added=p=>p.id.startsWith('glade-')
+  const before=g.db.spawns.filter(p=>!added(p))
+  const extra=g.db.spawns.filter(added)
+  const count=points=>points.reduce((n,p)=>n+p.count,0)
+  assert.equal(count(extra),Math.round(count(before.filter(landEnemy))*.2))
+  assert.ok(g.mobs.length<=1200)
+  assert.equal(new Set(extra.map(p=>biome(p.x,p.z))).size,6)
+  for(const p of extra){
+    assert.ok(landEnemy(p)&&offRoad(p,18)&&!safe(p)&&bank(p.x,p.z)>=4)
+    assert.ok(g.db.spawns.every(q=>q===p||!landEnemy(q)||dist(p,q)>=24))
+  }
+  const db={spawns:structuredClone(before),homes:[]}
+  fillWilderness(db)
+  assert.deepEqual(db.spawns,g.db.spawns)
+  db.spawns.pop()
+  const changed=structuredClone(db)
+  fillWilderness(db)
+  assert.deepEqual(db,changed)
+})
+
+test('Wegweiser zeigen für jede Abzweigung das nächste Ziel entlang der Straße', async()=>{
+  const {exits,signText}=await import('../client/wayfinding.js')
+  for(const sign of signs) {
+    const all=directions(sign)
+    const rows=exits(sign.id)
+    assert.equal(rows.length,new Set(all.map(d=>d.dir)).size)
+    assert.ok(rows.length)
+    for(const row of rows){
+      const closest=all.find(d=>d.dir===row.dir)
+      assert.equal(row.name,closest.name)
+      assert.equal(row.distance,closest.distance)
+      assert.ok(signText(sign.id,row.bearing).includes('↑ '+row.name))
+      assert.ok(signText(sign.id,row.bearing+Math.PI).includes('↓ '+row.name))
+    }
+  }
+})
+
+test('Kartendetails treffen versetzte Symbole, Namen und 3D-Bauten getrennt und verlieren alte Ziele beim Neuzeichnen',async()=>{
+  const {beginDetails,placesAt,describe}=await import('../client/mapDetails.js')
+  const c={width:900,height:900}
+  const record=beginDetails(c,x=>x+100,z=>z+200,false,()=>undefined)
+  const p={x:22,z:31}
+  record(p,'town','Lichtfurt',15,122,203,{type:'town',id:'Lichtfurt'},65)
+  record(p,'return','Brann',17,125,203)
+  record({x:-210,z:0},'npc','Unsichtbar')
+  assert.equal(placesAt(c,175,203,10)[0].title,'Lichtfurt')
+  const hits=placesAt(c,125,203,12)
+  assert.equal(hits.length,2)
+  assert.match(describe(hits[0],{x:0,z:0}).text,/abgeben/)
+  assert.equal(hits[1].action.type,'town')
+  c.land={bounds:[{o:{type:'tree',x:20,z:0},left:20,top:50,right:54,bottom:85}]}
+  assert.equal(placesAt(c,36,81,10)[0].kind,'tree')
+  c.land=null
+  beginDetails(c,x=>x,z=>z,false,()=>undefined)
+  assert.deepEqual(placesAt(c,125,203,12),[])
+})

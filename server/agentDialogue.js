@@ -130,6 +130,12 @@ export function expireLocalTurns(reader, now) {
   if (!conversations.size) localTurns.delete(reader)
 }
 
+export function forgetPrivateTurns(reader, id) {
+  const conversations = localTurns.get(reader)
+  if (conversations?.get('private')?.figure.s.p.id === id) conversations.delete('private')
+  reader.noteRevision = (reader.noteRevision || 0) + 1
+}
+
 export function localDialogue(reader, figure, channel, audience, now) {
   expireLocalTurns(reader, now)
   const memory = localTurns.get(reader) || new Map()

@@ -1,3 +1,4 @@
+import { beginDetails, inspectMap } from './mapDetails.js'
 import { battlePanel } from './battleReview.js'
 import { contactPanel } from './contactPanel.js'
 import { kitPanel } from './kitPanel.js'
@@ -2230,7 +2231,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         Math.round(mapView.zoom * 100) +
         ' %</span></div>' +
         popover +
-        '</div><p class="gold" id="coords"></p></div><div class="map-side">'
+        '</div><p class="gold" id="coords"></p><small>Tippe auf ein Symbol oder einen Ort auf der Karte, um mehr zu erfahren.</small></div><div class="map-side">'
       if (!dungeon) {
         html +=
           '<div class="panel-tabs">' +
@@ -2616,6 +2617,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         chart.patches = herbData?.areas.filter(a=>atlasFilter==='all' || a.id===atlasFilter)
       const redraw = (moving = false) => {
         if (!state || page !== 'map' || !chart.isConnected) return
+        chart.parentElement.querySelector('.place-info')?.remove()
         chart.moving = moving
         chart.syncMapControls?.()
         const d = depthAt(state.me)
@@ -2630,42 +2632,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? { size: dungeonSize, max: 4 }
         : { size: mapSpan, max: 10 }
       mapGestures(chart, mapView, limits, redraw, (e) => {
-        const r = chart.getBoundingClientRect()
-        const scale = r.width / chart.width
-        const px = e.clientX - r.left
-        const py = e.clientY - r.top
-        const nearby = [...(chart.homePins || []), ...(chart.boatPins || []), ...(chart.partyPins || [])]
-          .filter(Boolean)
-          .map((pin) => ({
-            pin,
-            distance: Math.hypot(px - pin.x * scale, py - pin.y * scale),
-          }))
-          .sort((a, b) => a.distance - b.distance)[0]
-        if (
-          nearby &&
-          nearby.distance <= Math.max(22, scale * (nearby.pin.id && !nearby.pin.homeId && !nearby.pin.boatId ? 25 : 37))
-        ) {
-          if (nearby.pin.homeId) return startHome(nearby.pin.homeId)
-          if (nearby.pin.boatId) return startBoat(nearby.pin.boatId)
-          if (nearby.pin.id) return startMate(nearby.pin.id)
-        }
-        const townHit = (chart.townPins || [])
-          .map((pin) => ({
-            pin,
-            distance: Math.hypot(px - pin.x * scale, py - pin.y * scale),
-          }))
-          .sort((a, b) => a.distance - b.distance)[0]
-        if (townHit && townHit.distance <= Math.max(26, scale * 32)) {
-          mapTown = townHit.pin.name
-          signature = ''
-          render()
-          return
-        }
         if (mapTown) {
           mapTown = ''
           signature = ''
           render()
+          return
         }
+        inspectMap(chart, e, state.me, ({type,id}) => {
+          if (type === 'home') return startHome(id)
+          if (type === 'boat') return startBoat(id)
+          if (type === 'mate') return startMate(id)
+          if (type === 'town') {
+            mapTown = id
+            signature = ''
+            render()
+          }
+        })
       }, () => survey)
       redraw()
     }
@@ -3137,8 +3119,15 @@ function map(c, s, full, survey) {
   const X = cam ? cam.X : (x) => h + k * (x - cx),
     Z = cam ? cam.Z : (z) => h + k * (z - cz)
   const shaded = !depth && (!full || view?.mode === 'relief')
-  function disk(x, z, r, color, outline = false) {
+  const record = full ? beginDetails(c,X,Z,!!(depth||p.room),(u,v)=>{
+    if (p.room) return
+    const [x,z] = cam ? cam.world(u,v,c.land?.pick?.(u,v)||0) : [cx+(u-h)/k,cz+(v-h)/k]
+    if (!survey?.known(x,z)) return
+    return { point:{x,z}, kind:depth?'room':'terrain', title:depth?.name||zone({x,z}),indoor:!!depth }
+  }) : null
+  function disk(x, z, r, color, outline = false, kind, o, title) {
     if (!survey?.known(x, z)) return
+    if (record && kind) record(o||{x,z},kind,title,r)
     g.beginPath()
     g.arc(X(x, z), Z(z, x), r, 0, Math.PI * 2)
     g.fillStyle = color
@@ -3192,6 +3181,12 @@ function map(c, s, full, survey) {
     }
     g.restore()
   }
+  function recordParty(){
+    if (record) for (const q of c.partyPins||[]) {
+      const mate=s.party?.members.find(m=>m.id===q.id)
+      if (mate?.position) record(mate.position,'team',mate.name,q.r,q.x,q.y,{type:'mate',id:q.id})
+    }
+  }
   if (p.room) {
     const room = p.room,
       plan = floorPlan(room),
@@ -3203,6 +3198,7 @@ function map(c, s, full, survey) {
     g.fillStyle = room.royal ? '#41485f' : '#835842'
     g.fillRect(px(room.x - plan.w), pz(-plan.d), 2 * plan.w * scale, 2 * plan.d * scale)
     for (const o of [...layout(room), ...s.entities, p]) {
+      record?.(o,o===p?'self':o.type||'seat',o===p?'Dein Standort':undefined,Math.max(9,(o.w||0.4)*scale/2),px(o.x),pz(o.z))
       if (room.kind === 'inn' && o.w) {
         g.fillStyle = o.type === 'roundtable' ? '#523121' : '#382422'
         if (o.type === 'roundtable') {
@@ -3228,9 +3224,13 @@ function map(c, s, full, survey) {
       g.arc(px(o.x), pz(o.z), (o.type === 'stool' ? 0.24 : 0.395) * scale, 0, Math.PI * 2)
       g.fill()
     }
-    if (target) marker(px(target.x), pz(target.z), 9)
+    if (target) {
+      marker(px(target.x), pz(target.z), 9)
+      record?.(target,'goal',null,10,px(target.x),pz(target.z))
+    }
     scoutMarks(px, pz)
     paintParty(c, s, px, pz, full, route?.mate)
+    recordParty()
     return
   }
   if (depth) {
@@ -3250,17 +3250,17 @@ function map(c, s, full, survey) {
       g.fillRect(X(depth.x + x - r), Z(z - t), 2 * k * r, 2 * k * t)
     }
     for (const o of localObjects(depth, dungeonSize / 2)) {
-      if (o.type === 'cellGate') disk(o.x, o.z, full ? 7 : 4, s.spent.includes(o.id) ? '#71ffbc' : '#f0a35f', true)
-      if (!s.guided && o.type === 'rescueOrder' && !p.rescues?.[depth.x]) disk(o.x, o.z, full ? 10 : 6, '#fff3aa', true)
-      if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
-      if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true)
-      if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true)
+      if (o.type === 'cellGate') disk(o.x, o.z, full ? 7 : 4, s.spent.includes(o.id) ? '#71ffbc' : '#f0a35f', true, o.type,o)
+      if (!s.guided && o.type === 'rescueOrder' && !p.rescues?.[depth.x]) disk(o.x, o.z, full ? 10 : 6, '#fff3aa', true, o.type,o)
+      if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true, o.type,o)
+      if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true, o.type,o)
+      if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true, o.type,o)
     }
-    disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true)
+    disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true, 'exit')
     depth.seals.forEach(([x, z], i) =>
-      disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true),
+      disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true, 'seal',null,typeof depth.seals[i][2]==='string'?depth.seals[i][2]:'Siegel'),
     )
-    if (depth.stair) disk(depth.x + depth.stair[0], depth.stair[1], full ? 15 : 9, '#b68dff', true)
+    if (depth.stair) disk(depth.x + depth.stair[0], depth.stair[1], full ? 15 : 9, '#b68dff', true, 'stair')
   } else if (tilted) {
     landscape3D(c, g, cam, view, survey)
   } else if (full && !shaded && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN && c.background)
@@ -3291,24 +3291,24 @@ function map(c, s, full, survey) {
     }
   }
   if (!depth) {
-    paintRoute(g, X, Z, k)
-    for (const f of farms) disk(f.x, f.z, full ? 8 : 6, '#edb746', true)
+    paintRoute(g, X, Z, k, record)
+    for (const f of farms) disk(f.x, f.z, full ? 8 : 6, '#edb746', true, 'farm',f)
     for (const o of venues) {
       const port = o.kind === 'port',
         station = port || o.kind === 'post'
       if (!station && full && !detail) continue
-      disk(o.x, o.z, station ? 7 : 4, port ? '#5ef2f9' : station ? '#ffbf57' : '#fff4cd', true)
+      disk(o.x, o.z, station ? 7 : 4, port ? '#5ef2f9' : station ? '#ffbf57' : '#fff4cd', true, 'venue',o)
     }
     for (const o of sights)
-      disk(o.x, o.z, 6, p.discoveries?.includes(o.title) ? '#8fffca' : '#ceb1ff', true)
-    if (!full || detail) for (const o of signs) disk(o.x, o.z, 5, '#c79c64', true)
+      disk(o.x, o.z, 6, p.discoveries?.includes(o.title) ? '#8fffca' : '#ceb1ff', true, 'relic',o)
+    if (!full || detail) for (const o of signs) disk(o.x, o.z, 5, '#c79c64', true, 'sign',o)
   }
-  if (!depth) for (const d of depths) disk(d.gate.x, d.gate.z, full ? 9 : 10, '#b27bff', true)
+  if (!depth) for (const d of depths) disk(d.gate.x, d.gate.z, full ? 9 : 10, '#b27bff', true, 'portal',null,d.name)
   if (!depth)
     for (const o of [castle, ...tailors])
-      disk(o.x, o.z, full ? 10 : 7, o === castle ? '#ffd95e' : '#f599e3', true)
-  for (const o of s.homes) disk(o.x, o.z, 11, '#4ef7ce', true)
-  for (const o of s.loot) disk(o.x, o.z, 7, 'white', true)
+      disk(o.x, o.z, full ? 10 : 7, o === castle ? '#ffd95e' : '#f599e3', true, o.type,o)
+  for (const o of s.homes) disk(o.x, o.z, 11, '#4ef7ce', true, 'house',o)
+  for (const o of s.loot) disk(o.x, o.z, 7, 'white', true, 'loot',o)
   for (const o of s.entities)
     if (o.id !== p.id && o.type !== 'npc' && !o.pet)
       disk(
@@ -3326,10 +3326,10 @@ function map(c, s, full, survey) {
                   ? '#ff2929'
                   : '#4ed5fa'
                 : o.elite === 'boss' ? '#b9edff' : '#ff5646',
-        !full,
+        !full, 'entity', o,
       )
   if (!s.guided && !depth && s.boss && survey?.known(s.boss.x, s.boss.z)) {
-    disk(s.boss.x, s.boss.z, full ? 13 : 10, '#b9edff', true)
+    disk(s.boss.x, s.boss.z, full ? 13 : 10, '#b9edff', true, 'boss',s.boss)
     g.save()
     g.fillStyle = '#122a41'
     g.textAlign = 'center'
@@ -3346,7 +3346,7 @@ function map(c, s, full, survey) {
       taken.push({u:X(o.x,o.z),v:Z(o.z,o.x)-26,r:100})
       taken.push({u:X(o.x,o.z),v:Z(o.z,o.x),r:26})
     }
-    function title(x, z, text, font, color, shift = 0, priority = false) {
+    function title(x, z, text, font, color, shift = 0, priority = false, obj, kind='area') {
       if (!survey?.known(x, z)) return
       g.font = font
       const u = X(x,z), v = Z(z,x) + shift
@@ -3354,6 +3354,7 @@ function map(c, s, full, survey) {
       const label = t(text), r = g.measureText(label).width / 2 + 5
       if (!priority && taken.some(a => Math.abs(a.u-u)<a.r+r && Math.abs(a.v-v)<21)) return
       taken.push({u,v,r})
+      record(obj||{x,z},kind,obj?.name||text,13,u,v,kind==='town'?{type:'town',id:obj.name}:undefined,r)
       g.strokeStyle = '#191e1fd6'
       g.lineWidth = 5
       g.strokeText(label, u, v)
@@ -3362,22 +3363,22 @@ function map(c, s, full, survey) {
     }
     if (detail) for (const spring of springs) {
       const {x,z} = spring.point(spring.fall)
-      disk(x,z,6,'#82f5ff',true)
-      title(x,z,'Wasserfall','bold 17px Inter','#adf6ff',-12)
+      disk(x,z,6,'#82f5ff',true, 'fall')
+      title(x,z,'Wasserfall','bold 17px Inter','#adf6ff',-12,false,undefined,'fall')
     }
     for (const o of venues)
       if (zoom >= 4.5 || (o.kind === 'port' && o.station !== 0))
-        title(o.x, o.z, o.title, 'bold 18px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad', -14)
+        title(o.x, o.z, o.title, 'bold 18px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad', -14,false,o,'venue')
     if (zoom >= 5) {
       for (const s of plazas)
         title(s.x, s.kind === 'market' ? s.z + 34 / k : s.z, s.kind === 'council' ? 'Rathausplatz' : 'Marktplatz', 'bold 16px Georgia,serif', '#ffdf91')
       title(park.x, park.z, 'Schlosspark', 'bold 16px Georgia,serif', '#deffca')
     }
     if (zoom >= 4.5)
-      for (const o of [castle, ...tailors]) title(o.x, o.z - 4, o.title, 'bold 17px Inter', '#ffdfa0')
+      for (const o of [castle, ...tailors]) title(o.x, o.z - 4, o.title, 'bold 17px Inter', '#ffdfa0',0,false,o,o.type)
     for (const [x, z, name] of [...ruins, [-2, -48, 'Kronenruine']]) {
-      disk(x, z, 6, '#ed9162', true)
-      title(x, z - 10, name, 'bold 18px Inter', '#ffebbd')
+      disk(x, z, 6, '#ed9162', true, 'ruin',null,name)
+      title(x, z - 10, name, 'bold 18px Inter', '#ffebbd',0,false,{x,z},'ruin')
     }
     for (const [x, z, name] of [
       [-525, -194, 'Nachtspiegel'],
@@ -3403,20 +3404,19 @@ function map(c, s, full, survey) {
     }
     if (detail) {
       for (const m of meadows) title(m.x, m.z, m.name, 'italic 14px Georgia,serif', '#ffeaa8')
-      for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499')
+      for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499',0,false,camp,'camp')
       for (const b of bastions)
-        title(b.x, b.z - 5, b.name + ' · ' + b.kind, 'bold 18px Title,serif', '#e3c0ff')
+        title(b.x, b.z - 5, b.name + ' · ' + b.kind, 'bold 18px Title,serif', '#e3c0ff',0,false,b,'camp')
     }
     const visitedTowns = p.visitedTowns || ['Lichtfurt']
     const canRuneHere = !!town(p) && (p.bag.rune || 0) > 0 && remaining(p, 'travel', s.now) <= 0
-    c.townPins = []
     for (const t of settlements) {
       const visited = visitedTowns.includes(t.name)
       const known = survey?.known(t.x, t.z)
       if (!known && !visited) continue
       const x = X(t.x, t.z),
         y = Z(t.z, t.x)
-      c.townPins.push({ name: t.name, role: t.role, x, y, visited })
+      record(t,'town',t.name,22,x,y,{type:'town',id:t.name})
       if (visited) {
         g.save()
         g.beginPath()
@@ -3454,28 +3454,28 @@ function map(c, s, full, survey) {
         (visited ? '' : '🔒 ') + t.name +
           (view?.mode !== 'flat' && detail ? ' · ' + Math.round(altitude(t)) + ' m' : ''),
         'bold 24px Title,serif',
-        visited ? '#ffebaa' : '#cfd7e0', -26, true,
+        visited ? '#ffebaa' : '#cfd7e0', -26, true,t,'town',
       )
     }
   }
   if (!depth) {
     for (const camp of camps)
       if (survey?.known(camp.x, camp.z)) {
-        disk(camp.x, camp.z, 10, '#ed774c', true)
+        disk(camp.x, camp.z, 10, '#ed774c', true, 'camp',camp)
       }
     for (const b of bastions)
       if (survey?.known(b.x, b.z)) {
-        disk(b.x, b.z, 11, '#' + b.color.toString(16).padStart(6, '0'), true)
+        disk(b.x, b.z, 11, '#' + b.color.toString(16).padStart(6, '0'), true, 'camp',b)
       }
   }
   if (!s.guided && !depth)
     for (const n of patrons) {
       const o = s.entities.find((o) => o.id === n.id) || n
-      disk(o.x, o.z, full ? 8 : 11, '#ffd267', true)
+      disk(o.x, o.z, full ? 8 : 11, '#ffd267', true, 'npc',o,n.name)
     }
   if (!depth) {
-    for (const o of s.blazes) disk(o.x, o.z, full ? 10 : 6, '#ff912a', true)
-    for (const o of s.ice) disk(o.x, o.z, Math.max(4, k * o.r), '#b2f3ff88')
+    for (const o of s.blazes) disk(o.x, o.z, full ? 10 : 6, '#ff912a', true, 'fire',o)
+    for (const o of s.ice) disk(o.x, o.z, Math.max(4, k * o.r), '#b2f3ff88',false,'ice',o)
   }
   if (!s.guided && !depth && s.worldEvent) {
     const e = s.worldEvent,
@@ -3485,7 +3485,7 @@ function map(c, s, full, survey) {
     g.save()
     for (const o of points) {
       if (!survey?.known(o.x, o.z)) continue
-      disk(o.x, o.z, size, o.task ? '#126459' : star ? '#194570' : '#892d27', true)
+      disk(o.x, o.z, size, o.task ? '#126459' : star ? '#194570' : '#892d27', true, 'event',o,events[e.kind]?.title)
       g.strokeStyle = star ? '#81fffc' : '#ffb074'
       g.lineWidth = 4
       g.beginPath()
@@ -3506,9 +3506,10 @@ function map(c, s, full, survey) {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
   }
-  markOrders(g, s, X, Z, k, full, questPins(s))
+  markOrders(g, s, X, Z, k, full, questPins(s),record)
   if (s.duel) {
     const c = s.duel.center
+    record?.(c,'arena','Duell',c.r*k)
     g.save()
     g.beginPath()
     g.arc(X(c.x, c.z), Z(c.z, c.x), c.r * k, 0, Math.PI * 2)
@@ -3517,7 +3518,7 @@ function map(c, s, full, survey) {
     g.stroke()
     for (const o of s.entities)
       if (o.type === 'player' && o.id !== p.id)
-        disk(o.x, o.z, 9, redPlayer(s, o) ? '#fa5755' : '#58e4fd', true)
+        disk(o.x, o.z, 9, redPlayer(s, o) ? '#fa5755' : '#58e4fd', true, 'entity',o)
     g.restore()
   }
   if (!depth) {
@@ -3526,6 +3527,7 @@ function map(c, s, full, survey) {
       const x = X(hall.x, hall.z),
         z = Z(hall.z, hall.x)
       const ratio = full ? 1 : Math.min(1, (h * 0.8) / Math.max(1, Math.hypot(x - h, z - h)))
+      record?.(hall,'guild','Gildenhaus',22,x+(hall.owner===p.id?(x>h?-42:42):0),z)
       paintGuild(
         g,
         h + (x - h) * ratio + (full && hall.owner === p.id ? (x > h ? -42 : 42) : 0),
@@ -3536,6 +3538,7 @@ function map(c, s, full, survey) {
     }
   }
   if (target) {
+    record?.(target,'goal',route?.name,15)
     const x = X(target.x, target.z),
       z = Z(target.z, target.x)
     if (route?.inn == null && current?.hunt) {
@@ -3567,6 +3570,7 @@ function map(c, s, full, survey) {
       )
       if (painted) {
         pin ??= painted
+        record?.(goal,'house','Mein Haus',32,painted.x,painted.y,{type:'home',id:home.id})
         if (full && !depth) c.homePins.push({ ...painted, homeId: home.id })
       }
     }
@@ -3587,12 +3591,16 @@ function map(c, s, full, survey) {
       )
       if (painted) {
         pin ??= painted
+        record?.(goal,'boat','Mein Boot',32,painted.x,painted.y,{type:'boat',id:b.id})
         if (full && !depth) c.boatPins.push({ ...painted, boatId: b.id })
       }
     }
   }
   if (!depth && !p.room) {
-    if (full) paintHerbs(g,X,Z,k,c.patches)
+    if (full) {
+      paintHerbs(g,X,Z,k,c.patches)
+      for (const a of c.patches||[]) record(a,'herb',null,Math.max(8,k*a.size*.71))
+    }
     else if (s.herbClue?.area) {
       const area=s.herbClue.area, d=dist(p,area)
       if (d<=23) paintHerbs(g,X,Z,k,[area])
@@ -3611,6 +3619,9 @@ function map(c, s, full, survey) {
   }
   scoutMarks(X, Z)
   paintParty(c, s, X, Z, full, route?.mate, pin)
+  recordParty()
+  if (s.startPoint) record?.(s.startPoint,'start',null,17)
+  record?.(p,'self','Dein Standort',26)
   paintStart(g, s.startPoint, X, Z, h, full)
   if (full) {
     g.save()

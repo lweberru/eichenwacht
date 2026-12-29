@@ -1,3 +1,5 @@
+import { signText } from './wayfinding.js'
+import { memoryBook } from './personalMemory.js'
 import { clearShot } from './cover.js'
 import { assignedAbility, pressedAbility, reserveSpeechKey } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
@@ -95,9 +97,11 @@ function transmit(m) {
   if (aiming?.art && ['weapon', 'equip', 'unequip', 'act', 'art', 'will'].includes(m.op)) cancelAim()
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
+const memories = memoryBook(send, log)
 const finds = lootFeed(log)
 const motion = playback()
 function leave() {
+  memories.reset()
   stalls.reset()
   diagnostics?.reset()
   editor.close()
@@ -393,6 +397,7 @@ const group = cooperation(send, selectMate, (choice, id) => {
   const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
   if (!q) return
   const { canFight, canSteal, canTalk, canTrade, canWhisper } = actionsForPlayer(state, q)
+  if (choice === 'memory' && canTalk) return memories.open()
   if (choice === 'talk' && canTalk) return ui.chat('world', q.name)
   if (choice === 'trade' && canTrade) return send({ op: 'trade', action: 'invite', id })
   if (choice === 'whisper' && canWhisper) return ui.whisper(q.name)
@@ -417,6 +422,7 @@ document.addEventListener('click', e => {
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
+    memories.reset()
     document.getElementById('gear-viewer')?.close()
     lobby.disconnect()
     setTimeout(connect, 1800)
@@ -425,6 +431,8 @@ function connect() {
     const received = performance.now()
     const m = JSON.parse(e.data)
     if (m.probe !== undefined) return diagnostics?.echo(performance.now(), m)
+    if (m.noteAvailable) return memories.offer()
+    if (m.personalNotes && m.owner === state?.me.id) return memories.show(m.personalNotes)
     if (m.preferences) {
       receivePreferences(m.preferences)
       if (!m.roster) return
@@ -1381,6 +1389,7 @@ function overlays(arr, now) {
       text = '◆ ' + text
     }
     const textNode = el.querySelector('span')
+    if (style === 'wayfinding') textNode.translate = false
     if ((String(id).startsWith('chat') && style !== 'greeting') || ['outlaw','other','deliver'].includes(style) && bar)
       textNode.translate = false
     setText(textNode, text)
@@ -1405,6 +1414,13 @@ function overlays(arr, now) {
   for (const o of arr) {
     const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
     if (!o.id || dist(o, player) > limit) continue
+    if (o.type === 'sign' && dist(o, player) <= 16) {
+      const board = signText(o.id, camera.forward)
+      if (board) {
+        tag(o.id, o.x, o.z, 3.2, board, 'wayfinding')
+        continue
+      }
+    }
     if (o.type === 'player')
       tag(
         o.id,

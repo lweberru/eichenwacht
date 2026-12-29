@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.125 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.126 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.126 · Erinnerungen und Orientierung · 29. Dezember 2026
+
+[Persönliche Erinnerungen K21](docs/KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126) mit Zustimmung je Notiz, Ersetzen und Vergessen. Vorschläge bleiben 90 Sekunden verfügbar. Fünf Themen je Figurenpaar, 30 Tage ab Bestätigung. Auf der Weltkarte erklären Infokarten sichtbare Symbole, Namen, erkundetes Gelände und 3D-Modelle. Wegweiser zeigen im Vorbeigehen die jeweils nächste Station pro Richtung.
+
+Einmalige Ergänzung freier Gebiete in sechs Landschaftstypen mit rund 20 % mehr Landgegnern. In der Standardwelt 475 → 570. Weltlimit, Straßenabstand, Siedlungen, Portale, bestehende Gruppen und manuelle Änderungen bleiben berücksichtigt. Keine zusätzlichen Dungeon-, Wasser- oder Eventgegner.
+
+Prüfung vor dem Einspielen mit 1.836 bestandenen Tests, isolierter Modellprobe und lokalem Browser mit Touch-Bedienung für die Notizen sowie Kartendetails in Flachkarte, Relief, 3D und Dungeon.
 
 ## 1.3.125 · Gespräche mit KI-Abenteurern · 29. Dezember 2026 · im Repository
 
@@ -1328,6 +1336,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Persönliche Erinnerungen bei späteren Begegnungen und Wegweiser bei wechselndem Blickwinkel auf dem iPad im Alltag beurteilen. Rückmeldungen zur Gegnerdichte je Region sammeln.
+
 - [ ] K20 in einer gemischten Gruppe mit diktierten Beiträgen prüfen. Besonders auf Themenwechsel, unpassende Zusagen, Wiederholungen und die Rolle stiller Mitglieder achten.
 
 - [ ] W02 und W03 nach der synthetischen Wegprobe über mehrere echte Abende mit den Beobachtungen aus W01 vergleichen. Wie oft führen Geleite über dieselben Abschnitte? Bleiben Umwege im freien Spiel sinnvoll, Fluchtwege offen und der Schwierigkeitsgrad fair?
@@ -1693,6 +1703,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.126** vom 29. Dezember 2026 ergänzt persönliche Erinnerungen, Wegweiser, interaktive Kartendetails und neue Gegnergruppen in der Oberwelt.
 
 - **1.3.125** vom 29. Dezember 2026 ergänzt persönliche Gesprächsantworten und trennt private und mitgehörte Gesprächsverläufe.
 

@@ -215,7 +215,7 @@ export function playerCard(state, q, risk = false) {
     }
     if (canTrade) options += button('Handeln', 'trade')
     if (canWhisper) options += button('Flüstern', 'whisper')
-    if (canTalk) options += button('Ansprechen', 'talk')
+    if (canTalk) options += button('Ansprechen', 'talk') + button('Erinnerungen', 'memory')
     if (!options) options = '<button data-go="team">Team</button>'
     if (canFight) options += button('PvP', 'risk', 'danger')
   }

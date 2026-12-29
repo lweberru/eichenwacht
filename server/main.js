@@ -116,7 +116,7 @@ game.agents.teamDecision = completion(process.env, fetch, {
 game.agents.converse = completion(process.env, fetch, {
   budget: 120,
   timeout: 11000,
-  limit: 160,
+  limit: 240,
   temperature: 0.72,
 })
 // A shot can arrive between two simulation ticks. Count its full flight

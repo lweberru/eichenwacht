@@ -3064,3 +3064,76 @@ test('Lernarena · Nachahmung lernt zwei verschiedene Entscheidungen eines küns
   assert.ok(correct.length >= 8)
   assert.deepEqual(initial, fresh(81))
 })
+
+test('K21 · Nur bestätigte persönliche Erinnerungen überstehen einen Neustart, für genau dieses Paar', async()=>{
+  const {g,join,p}=setup()
+  const a=join('Stina'), b=join('Janne')
+  let context
+  const respond=async messages=>{
+    context=JSON.parse(messages[1].content)
+    return JSON.stringify({action:'none',say:'Das wäre eine schöne Zuflucht.',memory:{key:'wish',text:'Ein Haus am Kai'}})
+  }
+  g.agents.converse=respond
+  async function ask(world,s,text) {
+    world.now+=3000
+    world.handle(s,{op:'chat',text:'@Merle Bach '+text})
+    await settle()
+  }
+  const manage=(world,s,action='list',token)=>{
+    world.handle(s,{op:'personalNotes',action,token,text:'Fremder Text'})
+    return s.messages.at(-1).personalNotes
+  }
+  await ask(g,a,'Ich würde gerne ein Haus am Wasser bauen.')
+  assert.deepEqual(context.persönlicheNotizen,[])
+  assert.doesNotMatch(JSON.stringify(g.db),/Haus am Kai|Haus am Wasser/)
+  const [offer]=manage(g,a)
+  assert.equal(offer.seconds,90)
+  assert.deepEqual(manage(g,b,'save',offer.token),[])
+  const [saved]=manage(g,a,'save',offer.token)
+  assert.equal(saved.days,30)
+  assert.equal(saved.text,'Ein Haus am Kai')
+  assert.deepEqual(manage(g,a,'save',offer.token),[saved])
+  assert.deepEqual(manage(g,b,'forget',saved.token),[])
+  await ask(g,b,'Was weißt du über mich?')
+  assert.deepEqual(context.persönlicheNotizen,[])
+  assert.doesNotMatch(JSON.stringify(g.agents.report()),/Haus am Kai/)
+  g.leave(a)
+  const copy=new Game(structuredClone(g.db))
+  const messages=[]
+  const s=Object.assign(copy.login('Stina',m=>messages.push(m)),{messages})
+  copy.agents.tick()
+  copy.agents.converse=respond
+  assert.deepEqual(manage(copy,s).map(n=>n.text),['Ein Haus am Kai'])
+  assert.ok(copy.agents.active.has(p.id))
+  await ask(copy,s,'Was wollte ich noch einmal bauen?')
+  assert.deepEqual(context.bisher,[])
+  assert.match(context.persönlicheNotizen[0],/Haus am Kai/)
+  assert.deepEqual(manage(copy,s,'forget',saved.token),[])
+  await ask(copy,s,'Und sonst?')
+  assert.deepEqual(context.persönlicheNotizen,[])
+  assert.deepEqual(context.bisher,[])
+  g.now+=31*86400000
+  assert.deepEqual(manage(g,b),[])
+  const c=g.login('Stina',()=>{})
+  await ask(g,c,'Was weißt du noch?')
+  assert.deepEqual(context.persönlicheNotizen,[])
+})
+
+test('K21 · Veraltete Angebote, fremde Daten und unzulässige Vorschläge werden nicht gespeichert',async()=>{
+  const {g,join}=setup(),s=join('Matti')
+  async function propose(text) {
+    g.agents.converse=async()=>JSON.stringify({say:'Ich höre dir zu.',action:'none',memory:{key:'story',text}})
+    g.now+=3000
+    g.handle(s,{op:'chat',text:'@Merle Bach Ich bin in der Nähe der Mühle aufgewachsen.'})
+    await settle()
+    g.handle(s,{op:'personalNotes',action:'list'})
+    return s.messages.at(-1).personalNotes
+  }
+  for(const text of ['<script>', 'x'.repeat(111), '/admin attack', 'Passwort 123', 'name@example.com'])
+    assert.deepEqual(await propose(text),[])
+  const [draft]=await propose('Kindheit an der Mühle')
+  g.now+=90000
+  g.handle(s,{op:'personalNotes',action:'save',token:draft.token})
+  assert.deepEqual(s.messages.at(-1).personalNotes,[])
+  assert.ok(!g.db.personalNotes)
+})
