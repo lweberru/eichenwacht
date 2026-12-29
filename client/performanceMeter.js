@@ -118,6 +118,7 @@ export function hitchMeter() {
     work ??= {}
     work.scene = work.gl = work.hud = work.sound = work.packets = work.timer = work.updates = 0
     work.shadows = false
+    work.programs = work.textures = 0
   }
   // The existing 24 ms movement timer runs even between animation frames.
   // Clip its longest silent stretch to the exact frame being reported.
@@ -160,6 +161,7 @@ export function hitchMeter() {
         (en ? '\nScene ' : '\nSzene ') + ms(scene) + ' · GL ' + ms(gl) + ' · HUD ' + ms(hud) + (en ? ' · Sound ' : ' · Ton ') + ms(sound) +
         '\nTimer ' + ms(timer) + (en ? ' ms · Updates ' : ' ms · Pakete ') + updates +
         (shadows ? (en ? ' · Shadows' : ' · Schatten') : '')
+      text += ' · ΔProg ' + frame.details.programs + ' · ΔTex ' + frame.details.textures
       while (slow.length && now - slow[0].at >= 30000) slow.shift()
       text += '\n≥75 ms ' + slow.length + (en ? ' · Shadows ' : ' · Schatten ') +
         slow.filter(v => v.shadows).length + ' · Timer ≥75 ' + slow.filter(v => v.blocked).length
@@ -170,6 +172,11 @@ export function hitchMeter() {
   }
   return {
     begin, phase, packet, timer, correction, summary, reset,
+    uploads(programs, textures) {
+      if (!work) return
+      work.programs = programs
+      work.textures = textures
+    },
     get frameAt() { return start },
     musicWork(ms) { if (work) work.sound += ms },
     packetWork(ms) { if (work) work.packets += ms },

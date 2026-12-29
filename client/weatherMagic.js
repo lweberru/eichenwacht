@@ -5,7 +5,7 @@ import * as T from './vendor/three.module.min.js'
 
 // The ice uses the same bank texture as the water, clipped to the server's circle.
 // One plane per patch keeps the cost local, including on mobile GPUs.
-export function weatherMagic(scene, shores, glowTex) {
+export function weatherMagic(scene, shores, glowTex, pooledLight) {
   const patches = [],
     plane = new T.PlaneGeometry(2, 2)
   function iceSheet() {
@@ -80,8 +80,8 @@ export function weatherMagic(scene, shores, glowTex) {
   const smoke = batch(new T.DodecahedronGeometry(1, 0), 0.28)
   const embers = batch(new T.OctahedronGeometry(1, 0), 0.97)
   const glows = []
-  const light = new T.PointLight(0xff6d1e, 0, 9)
-  scene.add(light)
+  const light = pooledLight ?? new T.PointLight(0xff6d1e, 0, 9)
+  if (!pooledLight) scene.add(light)
   function part(mesh, x, y, z, w, h, angle, tint) {
     dummy.position.set(x, y, z)
     dummy.rotation.set(0, angle, 0.17 * Math.cos(angle))

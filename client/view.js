@@ -1,3 +1,4 @@
+import { outdoorLights } from './outdoorLights.js'
 import { encounterProp } from './encounterProps.js'
 import { encounterModel, encounterRevision } from './encounterModels.js'
 import { precipitation } from './precipitation.js'
@@ -157,8 +158,9 @@ export function createView(canvas) {
   sun.shadow.bias = -0.00039
   sun.shadow.normalBias = 0.036
   const hemisphere = new T.HemisphereLight(0xfff9ff, 0xd4bac8, 1.76)
-  const torch = new T.PointLight(0xffba57, 48, 13, 1.6)
-  scene.add(sun, sun.target, hemisphere, torch)
+  const lighting = outdoorLights(scene)
+  const { torch, lamps: lampLights, hearth } = lighting
+  scene.add(sun, sun.target, hemisphere)
   let chamber, currentFloor
   scene.background = new T.Color(0x466635)
   const land = landscape(scene)
@@ -264,13 +266,6 @@ export function createView(canvas) {
       sprite.visible = false
       return { o, sprite, x: gx, y: gy, z: gz }
     })
-  // Two pooled warm streetlamp lights that automatically illuminate the nearest town lamps at night (OFF by day!)
-  const lampLights = [0, 1].map(() => {
-    const l = new T.PointLight(0xffa942, 0, 16, 1.55)
-    l.visible = false
-    scene.add(l)
-    return l
-  })
   const shopkeepers = new Map()
   for (const { x, z, id, color } of traders) {
     const n = hero('npc', color, undefined, id)
@@ -480,10 +475,8 @@ export function createView(canvas) {
   const creatures = creatureView()
   const resources = resourceInstances(scene)
   const pets = streetLife(scene)
-  const showElements = weatherMagic(scene, shores, glowTex)
+  const showElements = weatherMagic(scene, shores, glowTex, lighting.blaze)
   const showWarnings = warnings(scene)
-  const hearth = new T.PointLight(0xff9334, 0, 7)
-  scene.add(hearth)
   let interior, roomKey, vignette, extra, stageKey, apparition
   function storyStage(stage,p,t){
     const key=stage && stage.actor+'/'+stage.prop+'/'+stage.x
@@ -923,7 +916,6 @@ export function createView(canvas) {
             : 0x75647c
         : 0xc3a3a2,
     )
-    torch.visible = lit || !!underground || night > 0
     torch.color.set(lit ? 0xffac49 : underground ? underground.tint : 0x89bfff)
     torch.distance = lit ? 18 : 7
     torch.intensity = lit
@@ -994,6 +986,7 @@ export function createView(canvas) {
         pl.intensity = 18 * lampPower * hit.flick
       }
     }
+    lighting.update(p)
     selection.material.color.set(
       state.me.ward > state.now || state.me.aegis > state.now || state.me.brace > state.now
         ? 0x79ffff
@@ -1518,7 +1511,10 @@ export function createView(canvas) {
     if (state.artActions?.length) martial ??= martialFX(scene, actors, glowTex, camera)
     martial?.(state.artActions, clock)
     diagnostics?.hitches.phase('scene', performance.now(), !low && renderer.shadowMap.needsUpdate)
+    const programs = diagnostics && renderer.info.programs.length
+    const textures = diagnostics && renderer.info.memory.textures
     renderer.render(scene, camera)
+    diagnostics?.hitches.uploads(renderer.info.programs.length - programs, renderer.info.memory.textures - textures)
     if (axes.eyes && kit && !state.me.death) {
       const actor = actors.get(p.id)
       hands ??= firstPerson(glowTex)

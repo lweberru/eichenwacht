@@ -1216,3 +1216,28 @@ test('Forest birds flap and glide in named woods, shelter at night and in storms
   fly(p, 2, false, 'sun', 0, true)
   assert.equal(jay.visible, false)
 })
+
+import { outdoorLights } from '../client/outdoorLights.js'
+test('Lichtfurt · Fackel, Feuer und Laternen teilen eine feste Anzahl von Punktlichtern', () => {
+  const scene = new T.Scene()
+  const {torch, lamps, hearth, blaze, update} = outdoorLights(scene)
+  const p = {x:0,z:0}
+  const fire = weatherMagic(scene, null, null, blaze)
+  const lights = () => scene.children.filter(o=>o.isPointLight&&o.visible)
+  fire({ice:[],blazes:[]},p,0)
+  update(p)
+  assert.deepEqual(lights().map(o=>o.intensity),[0,0,0])
+  torch.intensity=8
+  lamps[0].position.x=5
+  lamps[1].position.x=12
+  lamps[0].intensity=lamps[1].intensity=18
+  update(p)
+  assert.deepEqual(lights().map(o=>o.intensity),[8,18,18])
+  hearth.intensity=6
+  update(p)
+  assert.deepEqual(lights().map(o=>o.intensity),[8,6,18])
+  assert.equal(lights()[2].position.x,5)
+  lamps[0].visible=lamps[1].visible=hearth.visible=false
+  update(p)
+  assert.deepEqual(lights().map(o=>o.intensity),[8,0,0])
+})

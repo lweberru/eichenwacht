@@ -677,3 +677,26 @@ test('Lagerfeuer bleibt auf der ersten Seite mit Holzstand und Sperrgrund bis zu
   assert.equal(row(),undefined)
   assert.equal(opportunities(g.snapshot(s))[0].op,'sleep')
 })
+
+import { landscapeName } from '../client/land.js'
+test('Nordfrost · nach dem Absteigen mit 717 Holz direkt ein Feuer entzünden', () => {
+  const g = new Game({spawns: []}, {martial: true})
+  const p = g.create('test', 'Saline')
+  const s = g.login('test', () => {})
+  Object.assign(p, {x: 0, z: -246, mount: 'frostmare', steeds: ['frostmare']})
+  p.bag.wood = 717
+  assert.equal(landscapeName(p),'Nordfrost')
+  const first = op => opportunities(JSON.parse(JSON.stringify(g.snapshot(s)))).slice(0,5).find(v=>v.op===op)
+  assert.equal(first('camp').issue, 'Steige zuerst ab.')
+  g.handle(s,{op:'ride'})
+  for(let i=0;i<26;i++)g.tick(.05,g.now+50)
+  assert.equal(p.mount,null)
+  assert.equal(first('camp').disabled,false)
+  g.campRoll = () => 0
+  g.handle(s,{op:first('camp').op})
+  assert.equal(p.bag.wood,715)
+  assert.ok(first('sleep'))
+  Object.assign(p, {x:0,z:0})
+  assert.equal(first('camp'),undefined)
+  assert.equal(first('sleep').hint,'Hier ohne Feuer möglich')
+})

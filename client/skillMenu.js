@@ -24,7 +24,10 @@ export function opportunities(s) {
     items = []
   const add = (name, image, op, item, id) => items.push({ name, image, op, item, id })
   if (p.trip || p.death || p.jail) return items
-  if (canSleep(s)) add('Schlafen & Figur wechseln', 'moon', 'sleep')
+  if (canSleep(s)) {
+    const hint = !p.room && town(p) ? 'Hier ohne Feuer möglich' : ''
+    items.push({ name: 'Schlafen & Figur wechseln', image: 'moon', op: 'sleep', hint })
+  }
   // Keep the action in a stable place even while mounted or short on wood.
   if (!p.room && !s.duel && !town(p) && !atFire(p, now)) {
     const wood = Math.min(2, p.bag.wood || 0)
@@ -170,7 +173,7 @@ export function skillMenu(send, act, open, art, icon) {
             (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + v.name +
             (v.op === 'camp' ? '<small class="camp-hint"><span>Holz</span> ' + v.wood + '/2' +
               (v.issue ? ' · <span>' + v.issue + '</span>' : '') + '</small>' : '') +
-            '</span></button>',
+            (v.hint ? '<small class="camp-hint">' + v.hint + '</small>' : '') + '</span></button>',
         )
         .join('') +
       (rows.length > 5

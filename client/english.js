@@ -1676,6 +1676,7 @@ export const english = {
   "Feuer gelöscht": "Fire extinguished",
   "Feuer löschen": "Extinguish fire",
   "Feuer machen": "Light campfire",
+  "Hier ohne Feuer möglich": "No campfire needed here",
   "Im Kampf": "In combat",
   "Feuer oder Hausofen fehlt": "Requires a campfire or home stove",
   "Feuer von Dornhafen": "Dornhafen Beacon",
