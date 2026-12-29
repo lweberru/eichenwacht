@@ -30,6 +30,7 @@ const plan = process.env.BATTLE_PLAN ?? 'classic'
 if (!['classic', 'rescue', 'mana', 'field'].includes(plan)) throw Error('Unbekannter Trainingsplan')
 const field = plan === 'field'
 const mana = field || plan === 'mana'
+const cycle = field && process.env.ARENA_CYCLE === '1'
 const net = field ? fieldNet : mana ? manaNet : battleNet
 const inputs = baseInputs + (field ? 8 : mana ? 2 : 0),
   outputs = baseOutputs + Number(mana)
@@ -39,10 +40,11 @@ const policies = training ? { training: null } : { net: net.controller(weights),
 if (mana && !field && !training) policies.passive = withoutMeditation(policies.net)
 if (!training && process.env.REFERENCE) {
   const prior = JSON.parse(readFileSync(process.env.REFERENCE))
-  const other = field ? manaNet : battleNet
+  const other = cycle ? fieldNet : field ? manaNet : battleNet
   if (prior.length !== other.size || !prior.every(Number.isFinite)) throw Error('Referenzformat')
   policies.reference = other.controller(prior)
 }
+if (!training && cycle) policies.original = null
 if (!training && process.env.SCREEN === '1') policies.coach = null
 const rows = []
 function flush() {
@@ -68,9 +70,10 @@ for (let i = start; i < count; i += step)
         training ? collect : null,
         {
           measure: !training,
+          baseline: name === 'original',
           rescue: plan !== 'classic' && name !== 'teacher' && (field || name !== 'reference'),
           mana: mana && name !== 'teacher' && (field || name !== 'reference'),
-          field: field && name !== 'teacher' && name !== 'reference',
+          field: field && name !== 'teacher' && (cycle || name !== 'reference'),
           site: field ? i % 3 : 0,
           ranks: mana,
           lowMana: mana && (training ? i % 7 === 0 : process.env.LOW_MANA === '1'),
@@ -87,6 +90,10 @@ for (let i = start; i < count; i += step)
       )
         throw Error('Abweichung ohne Meditation')
       const categories = [team ? (r.champion ? 'champion' : 'group') : 'solo']
+      if (cycle && !training) {
+        categories.push('level' + r.level, 'foe' + r.family)
+        if (!team) categories.push('school' + r.school, 'solo' + (r.level <= 30 ? 'Early' : 'Advanced'))
+      }
       if (field && !training) categories.push(i % 3 ? 'obstacle' : 'open')
       if (!training && !team && r.mage) categories.push('soloMage')
       if (!training && r.champion) categories.push(r.level <= 30 ? 'early' : 'advanced')
@@ -95,7 +102,7 @@ for (let i = start; i < count; i += step)
         const stats = (results[key] ??= { n: 0, won: 0, care: 0, casts: 0, deaths: 0, rejected: 0, ticks: 0 })
         stats.n++
         for (const k of ['won', 'care', 'casts', 'deaths', 'rejected', 'ticks']) stats[k] += Number(r[k])
-        for (const k of ['meditations', 'recovered', 'lowManaChecks', 'sideSteps', 'noBasic'])
+        for (const k of ['meditations', 'recovered', 'lowManaChecks', 'sideSteps', 'noBasic', 'consumed'])
           stats[k] = (stats[k] || 0) + (r[k] || 0)
         for (const [metric, n] of Object.entries(r.triage || {})) stats[metric] = (stats[metric] || 0) + n
         if (candidate && name !== 'net') {

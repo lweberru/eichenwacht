@@ -47,7 +47,29 @@ for (const group of [
     })
   }
 }
+let course
+if (fs.existsSync(join(folder, 'plan.json'))) {
+  const progress = JSON.parse(read('review.json'))
+  const lineage = JSON.parse(read('plan.json'))
+  const fixed = JSON.parse(read('course.json'))
+  const chase = fs.existsSync(join(folder, 'chase.json')) ? { chase: JSON.parse(read('chase.json')).won } : {}
+  course = {
+    ...fixed,
+    ...chase,
+    parent: lineage.parent,
+    focus: lineage.focus,
+    advance: progress.advance,
+    practices: 1536,
+    warnings: progress.cautions.length,
+    reason: progress.advance
+      ? 'improved'
+      : progress.reasons.some((v) => v !== 'insufficient')
+        ? 'balance'
+        : 'uncertain',
+  }
+}
 const data = {
+  ...(course ? { course } : {}),
   series: Number(info.series),
   plan,
   low: info.lowMana === '1',

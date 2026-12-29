@@ -1,4 +1,8 @@
 // Developer-only. Runs real Game instances with synthetic characters and no persistence.
+import { decide } from '../../server/decisions.js'
+import { disposition } from '../../server/personality.js'
+import { followRoute } from '../../server/navigation.js'
+import { biases, traits } from '../../client/agents.js'
 import { Game } from '../../server/game.js'
 import { strength } from '../../server/frontier.js'
 import { random, spells, dist } from '../../client/world.js'
@@ -264,6 +268,46 @@ export function lateral(row, group, move) {
   return move
 }
 
+// Run the game's actual decision function on the same synthetic loadouts.
+// No account, external planner, persistent goal, social chat or respawn.
+function baseline(g, sessions) {
+  const members = sessions.map((s) => {
+    const profile = s.p.weapon === 'magic' ? 'mage' : 'hunter'
+    const a = {
+      profile,
+      ethic: 'good',
+      weights: biases(profile),
+      traits: Object.fromEntries(Object.keys(traits).map((k) => [k, 3])),
+    }
+    return {
+      s,
+      profile: a,
+      style: disposition(a),
+      intent: s.p.weapon,
+      blocked: new Map(),
+      equipAt: Infinity,
+      inviteAt: Infinity,
+      restAt: Infinity,
+      supplyAt: Infinity,
+      innAt: Infinity,
+      next: 0,
+      turn: 0,
+      revision: 0,
+    }
+  })
+  return () => {
+    for (const r of members) {
+      if (r.s.p.death || r.s.p.hp <= 0) continue
+      if (g.now < r.next) {
+        followRoute(g, r)
+        continue
+      }
+      r.next = g.now + 300
+      decide(g.agents, r, r.profile)
+    }
+  }
+}
+
 export function encounter(seed, team, policy, collect, options = {}) {
   const rng = random(Math.imul(seed, 0x9e3779b1)),
     choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
@@ -280,6 +324,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
       )
     const mobs = g.mobs.slice()
     battlefield(g, sessions, mobs, options.site)
+    options.prepare?.(g)
     const report = {
       mage: roster[0] === 'magic',
       champion,
@@ -308,15 +353,20 @@ export function encounter(seed, team, policy, collect, options = {}) {
       report.triage = monitor.counts
       monitor.tick()
     }
+    const original = options.baseline ? baseline(g, sessions) : null
+    const initial = sessions.map(({ p }) => ({ mp: p.mp, bag: { ...p.bag } }))
     const pending = new Map()
     for (const s of sessions)
       s.demonstrate = (_s, key) => {
         const sample = pending.get(s)
-        if (!sample || key === null) return
+        if ((!sample && !original) || key === null) return
         return () => {
           report.casts++
           report.used.add(s.p.weapon + ':' + key)
-          if ((sample.action >= 30 && sample.action <= 32) || ['chorus', 'aegis', 'N08', 'N15'].includes(key))
+          if (
+            (sample?.action >= 30 && sample.action <= 32) ||
+            ['chorus', 'aegis', 'N08', 'N15'].includes(key)
+          )
             report.care++
           collect?.(sample)
         }
@@ -326,7 +376,8 @@ export function encounter(seed, team, policy, collect, options = {}) {
       const foes = mobs.filter((m) => m.hp > 0)
       if (!foes.length || !sessions.some(alive)) break
       report.ticks++
-      if (tick % 6 === 0)
+      if (original) original()
+      else if (tick % 6 === 0)
         for (const s of sessions) {
           if (!alive(s) || s.art) continue
           const { p } = s,
@@ -379,6 +430,14 @@ export function encounter(seed, team, policy, collect, options = {}) {
     }
     report.deaths = sessions.filter((s) => !alive(s)).length
     report.won = mobs.every((m) => m.hp <= 0) && sessions.some(alive)
+    report.school = weapons[roster[0]].group
+    report.health =
+      sessions.reduce((sum, { p }) => sum + Math.max(0, p.hp) / maxima(p).hp, 0) / sessions.length
+    report.consumed = sessions.reduce(
+      (sum, { p }, i) =>
+        sum + Object.entries(initial[i].bag).reduce((n, [k, v]) => n + Math.max(0, v - (p.bag[k] || 0)), 0),
+      0,
+    )
     return report
   })
 }

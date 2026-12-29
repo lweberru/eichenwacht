@@ -132,3 +132,137 @@
 .la-metrics > div:first-child {
   color: var(--gold);
 }
+
+.la-trend {
+  padding: clamp(0.8rem, 2.4vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 30% 0%, #203732, transparent 75%), #0e1c23;
+  font-variant-numeric: tabular-nums;
+}
+.la-top,
+.la-hunt,
+.la-options > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.la-top b,
+.la-hunt strong {
+  color: var(--gold-bright);
+}
+.la-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0.9rem;
+  margin: 1.6rem 0;
+}
+.la-totals > div {
+  border-left: 3px solid var(--c);
+  padding-left: 0.9rem;
+}
+.la-totals span,
+.la-totals strong,
+.la-totals small {
+  display: block;
+}
+.la-totals strong {
+  color: var(--c);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  line-height: 1.4;
+}
+.la-totals span {
+  font-weight: 600;
+  color: var(--ink);
+}
+.la-totals small {
+  font-size: 0.8rem;
+}
+.la-plot {
+  position: relative;
+}
+.la-plot svg {
+  display: block;
+  fill: var(--ink-muted);
+  font:
+    12px Inter,
+    sans-serif;
+  overflow: visible;
+}
+.la-plot input {
+  position: absolute;
+  inset: 0 auto auto 34px;
+  width: calc(100% - 44px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.la-plot:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.la-x {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 0.84rem;
+}
+.la-options > div {
+  justify-content: flex-start;
+  column-gap: 1.3rem;
+  padding-bottom: 1rem;
+}
+.la-options label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.45rem;
+  cursor: pointer;
+  color: var(--c);
+}
+.la-options input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--c);
+}
+.la-hunt {
+  border-top: 1px solid var(--line);
+  padding-top: 0.95rem;
+  font-size: 0.95rem;
+}
+.la-hunt b {
+  color: var(--ink);
+  white-space: nowrap;
+  margin-left: 0.4rem;
+}
+@media (max-width: 680px) {
+  .la-totals {
+    display: flex;
+    flex-direction: column;
+    margin: 1rem 0;
+    gap: 0.55rem;
+  }
+  .la-totals > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-left: 0.6rem;
+    gap: 0.1rem 0.5rem;
+  }
+  .la-totals small {
+    grid-column: 1/-1;
+    font-size: 0.72rem;
+  }
+  .la-totals br {
+    display: none;
+  }
+  .la-totals small {
+    font-size: 0.77rem;
+  }
+  .la-totals span {
+    font-size: 0.88rem;
+  }
+}

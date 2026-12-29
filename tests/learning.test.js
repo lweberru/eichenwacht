@@ -455,3 +455,50 @@ test('Lernarena · nur signierte, vollständige Versuchsreihen ohne private Feld
   assert.deepEqual(JSON.parse(arenaReports(file).read())[0],report)
   assert.equal(JSON.parse(live.read()).length,data.length+1)
 })
+
+import { milestones } from '../client/arenaTrend.js'
+import { sample, reward } from '../tools/lernarena/experience.mjs'
+import { review } from '../tools/lernarena/review.mjs'
+
+test('Lernarena · Kontrollversuche werden nicht als neue Netze verbunden',()=>{
+  const data=JSON.parse(readFileSync('server/arenaHistory.json'))
+  const course={solo:372,group:192,champion:169,intact:731,melee:232,ranged:93,magic:47,
+    parent:7,focus:'solo',advance:false,practices:1536,warnings:5,reason:'uncertain'}
+  const record={...data.find(r=>r.series===7),series:10,course}
+  assert.equal(validReport(record),true)
+  assert.equal(validReport({...record,course:{...course,chase:709}}),true)
+  for(const override of [{chase:901},{melee:999},{parent:10},{name:'private'},{advance:true},{intact:765},{reason:'anything'}])
+    assert.equal(validReport({...record,course:{...course,...override}}),false)
+  assert.deepEqual(milestones([record,...data]).map(row=>row[0]),[0,1,2,3,4,7,10])
+  assert.equal(milestones([record]).at(-1)[1],372)
+})
+
+test('Lernarena · unveränderte Spielsteuerung als eigenständige Gegenprobe, maskierte eigene Versuche',()=>{
+  const options={baseline:true,ranks:true,site:2}
+  const a=encounter(960055,true,null,null,options)
+  assert.deepEqual(a,encounter(960055,true,null,null,options))
+  assert.ok(a.casts>0 && a.ticks>0)
+  assert.deepEqual(sample([-Infinity,3,-Infinity],()=>0),[1,0])
+  assert.ok(reward({...a,won:true},true)>reward({...a,won:false},true))
+})
+
+test('Lernarena · keine Beförderung bei Gleichstand, Ausreißern, fehlenden oder widersprüchlichen Paaren',()=>{
+  const rows={}
+  for(const key of ['solo','group','champion','soloEarly','soloAdvanced','early','advanced','open','obstacle',
+    'schoolmelee','schoolranged','schoolmagic','level10','level30','level50','level75','level90','level100',
+    'foewolf','foebear','foeorc','foeskeleton','foedrowBlade','foegolem','foetroll']){
+    const n=key==='solo'?1536:768
+    for(const name of ['net','reference','teacher','original']) rows[name+'-'+key]={n,won:n-120,deaths:5,consumed:n,ticks:n*20,rejected:0}
+  }
+  for(const i of [0,1,2])rows['task-'+i]={correct:512,n:512}
+  const check=()=>review({evaluate:rows,missing:[],families:6},{kl:.01,mismatch:0})
+  assert.equal(check().advance,false)
+  rows['net-solo'].won+=20
+  assert.throws(check)
+  rows['reference-solo'].betterWins=20
+  assert.equal(check().advance,true)
+  rows['net-early'].deaths=50
+  assert.equal(check().advance,false)
+  delete rows['original-solo']
+  assert.throws(check)
+})

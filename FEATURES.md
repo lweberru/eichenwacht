@@ -2,6 +2,12 @@
 
 **Live-Stand 1.3.115 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Lernarena · 1.3.116 · 29. Dezember 2026 · vorbereitet
+
+[Gesamtkonzept](docs/LERNARENA.md#dauerhaftes-lernen-und-gemeinsame-freigabe) · Die Homepage vergleicht neue Abenteurermodelle auf 768 festgelegten Kämpfen mit identischen Gegnern. Drei Linien zeigen Solosiege, Siege ohne Verlust einer Figur und Siege gegen Champions. Weitere Reihen und einzelne Versuche lassen sich aufklappen. Die Monsterverfolgung hat eigene Testwege. Wechselnde Übungsgegner verändern diesen Maßstab nicht. 1.775 Tests bestanden. Touch, Tastatur und Sprachen lokal geprüft.
+
+Neue Kampfsteuerung ausschließlich im Labor. Erst nach überlegenem Ergebnis gegen die heutige Spielsteuerung, bestandener Balanceprüfung und gemeinsamer Freigabe über einen Einsatz entscheiden.
+
 ## Lernarena · 1.3.115 · 29. Dezember 2026 · live
 
 Spielcode auf GitHub und live mit `8ca2468`, Build `1823ecc2dbb2`. Vorherige und nachträgliche Sicherung samt Prüfsumme und Ladeprobe erfolgreich. Konten, geprüfte Spielerfelder und Karten erhalten. Unterschiede nur bei laufenden KI-Figuren. Dienste, Versionsabgleich über WebSocket und abschließender OpenTofu-Plan ohne Abweichung. Serien 8 und 9 nach der Aktivierung aus dem Labor übertragen. Die bereits geöffnete Homepage wechselte ohne Neuladen von Serie 7 auf 9. Serien 0 bis 9 und die Anzeige auf Deutsch, Englisch, Französisch und Spanisch auch mobil im Browser geprüft.

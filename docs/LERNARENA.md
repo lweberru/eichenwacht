@@ -6,6 +6,48 @@ Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiel
 
 ![Prozess und technische Trennung von Spielserver und Lernarena](lernarena-architektur.svg)
 
+## Dauerhaftes Lernen und gemeinsame Freigabe
+
+Der erste Einsatz in der Spielwelt erfordert eine gemeinsame Entscheidung nach einem belastbaren Vergleich mit der bisherigen KI und einer Prüfung der Balance. Bis dahin bleibt jeder Kandidat im Labor. Die Homepage darf ausschließlich zusammengefasste Laborzahlen anzeigen. Ein besseres Laborergebnis erteilt keine Freigabe.
+
+```mermaid
+flowchart LR
+  A[Spielwelt CPU] --> B[Private Auswertung freiwilliger Beispiele]
+  B -. abgeleitete Testideen .-> C
+  C[Trainingsplan] --> D[CPU simuliert auf Trainingssystem]
+  D --> E[GPU trainiert mit PyTorch]
+  E --> F[Unabhängige Prüfung]
+  F -->|Schwächen| C
+  F -->|Verbesserung| G[Laborarchiv]
+  G --> C
+  F --> H[Homepage mit Summen]
+  G -. gemeinsame Freigabe erforderlich .-> I[Lokale Modellprüfung CPU]
+  I -. erst nach Freigabe .-> A
+```
+
+**Zwei Zeitskalen.** Im Kampf bleiben die Regeln, Wahrnehmung, Teamabsprachen, Rollen, Taktik und Ausführung auf der CPU. Flüchtiges Gedächtnis kann beobachtbare Richtungswechsel, Gefahren und Abklingzeiten berücksichtigen. Keine Einsicht in unsichtbare Gegner oder fremde Eingaben. Langfristig lernt eine getrennte Modellfamilie je Aufgabe auf dem GPU-System. Ein Ausfall des Labors darf keinen Kampf unterbrechen. Konten, Spielstände, private Beispiele und daraus trainierte persönliche Modelle bleiben vom GPU-System und der Homepage getrennt.
+
+### Arbeitsplan ab Serie 10
+
+- [ ] L10 Dauerhafter Trainingsdienst, Sperre gegen parallele Läufe, Wiederanlauf, Speichergrenzen und nachvollziehbare Generationen.
+- [ ] L11 Vom besten kompatiblen Laborstand weiterlernen. Alte Aufgaben beimischen, frühere Gewichte und Ergebnisse für Gegenproben aufbewahren.
+- [ ] L12 Eigene Versuche mit maskierten Aktionen und PPO. Teamsieg und Überleben belohnen, Tod, Zeitüberschreitung und Verschwendung begrenzen. Keine Punkte für das wiederholte Auslösen einer Fähigkeit.
+- [ ] L13 Schwerpunkte aus Fehlversuchen wählen. Der unabhängige Test behält seine Verteilung und neue Startlagen.
+- [ ] L14 Menschliche Beispiele mit Einwilligung lokal vergleichen. Nur verallgemeinerte Hypothesen mit synthetischen Situationen prüfen. Vor einer Erfassung zusätzlicher Folgen Zweck und Umfang erneut prüfen.
+- [ ] L15 Monster gegen unterschiedliche frühere und aktuelle Strategien antreten lassen. Rudel, Champions und Bosse getrennt auswerten.
+- [ ] L16 Zeitliche Abhängigkeiten über ein kleines GRU-Netz erproben, pro Kampf zurücksetzen und gegen das einfache Netz messen.
+- [ ] L17 Rollen, Heilung, Schutz, Flucht und Koordination bis zu Weltbossen mit wechselnden Teams prüfen.
+- [ ] L18 Kandidaten mit bisherigen Modellen und echten Spielregeln vergleichen. Siege, Todesfälle, Zeit, Verbrauch, unerlaubte Befehle, Takt und Rechenlast getrennt prüfen. Unklare Ergebnisse erneut messen.
+- [ ] L19 Automatische Berichte und Verlauf je Modellfamilie, Lernziel, Abstammung und Ablehnungsgrund. Spiel- und Laborstand eindeutig trennen.
+- [ ] L20 Zunächst isolierte Lastprobe, später nach Absprache stumm mitrechnen. Keine Befehle, Zufallszustände oder Spielstände ändern.
+- [ ] L21 Gemeinsame Erstfreigabe. Danach schrittweiser Einsatz und separat einschaltbare automatische Aktualisierung im freigegebenen Rahmen.
+
+### Zielbild für den späteren Spielbetrieb
+
+Die Verwaltung unterscheidet Labor, Beobachtung, manuelle Freigabe, Automatik und eingefrorenen Stand je Familie. Vor jedem Wechsel werden Herkunft, Version, Eingaben, Ausgaben, Gewichtsdimensionen, endliche Werte, Aktionsmaske und CPU-Budget geprüft. Nur kompatible Gewichte sind ohne Softwareupdate austauschbar. Neue Kämpfe beginnen mit einer fest zugeordneten Version. Laufende Kämpfe behalten ihren Stand. Bei Fehlern sofort auf die bisherigen Regeln zurückfallen. Bei einer Verschlechterung neuer Kämpfe zum bewährten Vorgänger zurückkehren, Automatik sperren und den Betreiber informieren.
+
+Die ersten Prüfungen betreffen kleine Gruppen. Vergleiche nach Klasse, Erfahrungsstufe, Ausrüstung, Gelände, Gruppengröße und Gegnerart trennen. Wiederholte unabhängige Siege über die bisherige Steuerung, faire Anfangsgebiete, glaubwürdige Reaktionen, menschliche Spielprobe und stabile Serverlast sind Voraussetzung. Laborsiege allein genügen nicht. Zielwerte für Reaktionszeiten sind vorläufig 600–1.000 ms für einfache Monster, 350–600 ms für Champions und 250–450 ms für Bosse. Die individuelle Persönlichkeit steuert Risiko und Konsequenz. Angriffsschaden, Sicht, Reichweiten, Kosten und Bewegung bleiben den Spielregeln unterworfen.
+
 ## Fragestellung
 
 Kann eine kleine gelernte Steuerung auf unbekannten Startlagen schneller und mit weniger Schaden als die heutige KI gewinnen? Bleibt sie dabei glaubwürdig und bezahlbar, auch wenn mehrere Figuren gleichzeitig kämpfen? Ein schneller Modellaufruf allein ist kein Erfolg.
@@ -258,3 +300,17 @@ Die Prüfung sichert pro Vergleich einen eigenen Ordner mit Prüfsummen beider M
 | Davon im Freien | 960 | 929 / 904 | 25 / 23 |
 
 Die Unterschiede gelten für die gesamten Kandidaten. Der Anteil der Bewegung allein ist damit nicht bestimmt. Vor einem Einsatz besonders die zusätzlichen Todesfälle im Solokampf und im Freien untersuchen. Ohne gesonderte Freigabe bleiben alle Modelle im Labor.
+
+## Fester Vergleich auf der Homepage
+
+Die [Verlaufsgrafik](https://eichenwacht.klue.de/#lernarena) berücksichtigt nur Reihen mit neuem Abenteurermodell. Serien 5, 6 und 9 prüften vorhandene Modelle. Serie 8 untersuchte die Monsterverfolgung. Alle Einzelberichte bleiben im Archiv sichtbar. `anchor.mjs` misst jedes Modell und die Kontrollgruppe mit `decide` aus dem Spiel auf demselben Parcours. Die früheren Netze 0 bis 4 und 7 wurden dafür erneut geladen. Die Zahlen in `client/arenaTrend.js` stammen aus dieser Messung. Die folgenden Ergebnisse kommen aus signierten Laborberichten.
+
+| Parcours v1 | Prüfungen | Bedeutung |
+| --- | ---: | --- |
+| Solo | 384 | 240 Nahkampf, 96 Fernkampf, 48 Magie durch acht Waffenarten |
+| Viererteam | 192 | Normale Monstergruppen |
+| Champion | 192 | Team gegen Champion und Begleiter |
+| Sieg ohne Verluste | 768 | Gewonnen und alle Beteiligten am Leben |
+| Monster | 900 | Wolf, Bär und Ork verfolgen je 300 identische Fluchtwege in bis zu acht Sekunden |
+
+Solo und Team verwenden je 384 Startlagen ab 720000. Der Gegner folgt unveränderten Regeln. Die Monsterstrecke verwendet die Fluchtwege aus Serie 8. Das Labor nutzt die Anzeige weder zum Trainieren noch zur Auswahl der Kandidaten. Bei geänderten Spielregeln vor der Fortsetzung der Kurven den Parcours neu validieren oder eine neue Messreihe beginnen. Die Messwerte im Archiv stammen aus anderen, wechselnden Kämpfen. Der Vergleich mit der Spiel-KI verwendet die Kampfentscheidungen in der Simulation mit synthetischen Profilen, ohne Gespräche, dauerhafte Aufträge und Wiederbelebung. Er ist keine Messung im Livebetrieb.

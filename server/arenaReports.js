@@ -19,10 +19,38 @@ const strategies = ['net', 'reference', 'teacher', 'passive']
 const count = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max
 
 // Only synthetic, bounded statistics. Neither arbitrary text nor model files belong here.
+function courseOK(c, series) {
+  const limits = {
+    solo: 384,
+    group: 192,
+    champion: 192,
+    intact: 768,
+    melee: 240,
+    ranged: 96,
+    magic: 48,
+    parent: series - 1,
+    warnings: 64,
+  }
+  return (
+    c &&
+    Object.keys(c).length === (Object.hasOwn(c, 'chase') ? 14 : 13) &&
+    (!Object.hasOwn(c, 'chase') || count(c.chase, 900)) &&
+    series >= 10 &&
+    Object.entries(limits).every(([key, limit]) => count(c[key], limit)) &&
+    c.melee + c.ranged + c.magic === c.solo &&
+    c.intact <= c.solo + c.group + c.champion &&
+    c.practices === 1536 &&
+    typeof c.advance === 'boolean' &&
+    (c.advance ? c.reason === 'improved' : ['balance', 'uncertain'].includes(c.reason)) &&
+    ['solo', 'group', 'champion', 'open', 'obstacle'].includes(c.focus)
+  )
+}
+
 export function validReport(r) {
   if (
     !r ||
-    Object.keys(r).length !== 5 ||
+    Object.keys(r).length !== (Object.hasOwn(r, 'course') ? 6 : 5) ||
+    (Object.hasOwn(r, 'course') && (r.plan !== 'field' || !courseOK(r.course, r.series))) ||
     !count(r.series, 4000) ||
     !['classic', 'rescue', 'mana', 'field', 'hunt'].includes(r.plan) ||
     !count(r.training, 20000) ||

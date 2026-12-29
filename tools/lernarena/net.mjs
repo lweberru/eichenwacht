@@ -103,7 +103,7 @@ export function network(inputs, hidden, count, format) {
       return { x, mask, move, action }
     })
   }
-  return { size, fresh, imitate, controller, demonstrations }
+  return { size, fresh, imitate, controller, demonstrations, forward }
 }
 export const { size, fresh, imitate, controller, demonstrations } = network(
   14,

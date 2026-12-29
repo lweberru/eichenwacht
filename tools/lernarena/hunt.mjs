@@ -1,4 +1,5 @@
 // Isolated movement drill. No attacks or modifications to the live pursuit code.
+import { memory } from './memory.mjs'
 import fs from 'node:fs'
 import { move, nearby, random, dist } from '../../client/world.js'
 import { clearShot } from '../../client/cover.js'
@@ -36,8 +37,14 @@ if (phase === 'samples') {
     for (let t = 12; t + 12 <= 160; t += 6) rows.push(...observe(path, t), ...delta(path[t + 12], path[t]))
   }
   fs.writeFileSync(dir + '/paths', Float32Array.from(rows))
-} else if (phase === 'evaluate') {
-  const [a, b, c, d] = JSON.parse(fs.readFileSync(dir + '/hunt.json'))
+} else if (phase === 'evaluate' || phase === 'memory') {
+  const gru = phase === 'memory' ? JSON.parse(fs.readFileSync(dir + '/memory.json')) : null
+  if (gru) {
+    const check = JSON.parse(fs.readFileSync(dir + '/check.json'))
+    const prediction = check.inputs.map(memory(gru)).at(-1)
+    if (!prediction.every((v, i) => Math.abs(v - check.output[i]) < 1e-4)) throw Error('GRU-Abweichung')
+  }
+  const [a, b, c, d] = gru || JSON.parse(fs.readFileSync(dir + '/hunt.json'))
   const layer = (x, w, bias) => w.map((row, i) => row.reduce((s, v, j) => s + v * x[j], bias[i]))
   const predict = (x) => layer(layer(x, a, b).map(Math.tanh), c, d)
   const evaluate = {}
@@ -48,6 +55,7 @@ if (phase === 'samples') {
         const { m, path } = pathFor(960000 + i)
         Object.assign(m, { type, chase: { trail: [], seen: { ...path[0], at: 0 }, pressureUntil: 0 } })
         const g = { mobs: [m], db: { homes: [] }, now: 0 }
+        const next = gru ? memory(gru) : predict
         let shift = [0, 0]
         for (let t = 0; t <= 160; t++) {
           const q = path[t],
@@ -60,7 +68,7 @@ if (phase === 'samples') {
           }
           if (t === 160) break
           const { speed, dest } = chaseMove(m, q, gap, g.now)
-          if (net && t >= 12 && !(t % 6)) shift = predict(observe(path, t))
+          if (net && t >= 12 && !(t % 6)) shift = next(observe(path, t))
           const lead = Math.min(1, (gap - 1.52) / (speed * 0.6), 3 / (Math.hypot(...shift) || 1))
           const aim = net ? { x: q.x + shift[0] * lead, z: q.z + shift[1] * lead } : dest
           pursue(g, m, aim, q, speed * 0.05)
@@ -70,5 +78,10 @@ if (phase === 'samples') {
     }
   }
   console.log(evaluate)
-  fs.writeFileSync(dir + '/results.json', JSON.stringify({ simulate: {}, evaluate }))
+  if (gru) {
+    const total = (name) =>
+      ['wolf', 'bear', 'orc'].reduce((n, type) => n + evaluate[name + '-' + type].won, 0)
+    if (series !== 8 || total('teacher') !== 696) throw Error('Veränderte Kontrollstrecke')
+    fs.writeFileSync(dir + '/chase.json', JSON.stringify({ won: total('net'), evaluate }))
+  } else fs.writeFileSync(dir + '/results.json', JSON.stringify({ simulate: {}, evaluate }))
 } else throw Error('Phase')

@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Fortschritt der Lernarena](https://eichenwacht.klue.de/#lernarena)** · Die drei Linien zeigen die Ergebnisse verschiedener Modelle auf denselben 768 Prüfkämpfen. Tippe auf die Grafik oder nutze die Pfeiltasten, um eine ältere Serie anzusehen. Weitere Linien und die einzelnen Versuche lassen sich darunter aufklappen. Die Monster werden auf eigenen Fluchtwegen geprüft. Alle Werte stammen aus dem Labor.
+
 **Lernarena ab 1.3.114** · Das einmalige Fenster in der Figurenauswahl erklärt die Teilnahme. Du kannst freiwillig für dein Konto zustimmen, wenn du mindestens 18 bist. Du kannst direkt weiterspielen oder ablehnen. Version 1.3.114 erfasst ausgewählte Entscheidungen am Zauberstab. Die Erweiterung in 1.3.115 berücksichtigt manuelle Monsterkämpfe aller drei Klassen, Teamhilfe, Meditation, Vorräte, freie Schussbahn und mögliche Seitenschritte. Der Zähler unterscheidet Solo- und Teambeispiele. Dafür ist eine neue Zustimmung nötig. Eine Ablehnung bleibt gültig. Unter **Lernarena** siehst du die Zahl der gespeicherten Beispiele und kannst sie mit dem Widerruf löschen. Die Kampf-KI im Spiel bleibt gleich. Unter [Server → Lernarena](https://eichenwacht.klue.de/#lernarena) zeigen wir ausschließlich zusammengefasste Laborversuche mit künstlichen Figuren. [Funktionsweise und Grenzen](docs/LERNARENA.md)
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)

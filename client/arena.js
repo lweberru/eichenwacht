@@ -1,3 +1,4 @@
+import { renderTrend } from './arenaTrend.js'
 const root = document.getElementById('lernarena')
 const lang = document.documentElement.lang
 const t = (...values) => values[['de', 'en', 'fr', 'es'].indexOf(lang)] ?? values[0]
@@ -125,11 +126,18 @@ function draw() {
     summary.some((v) => k in v),
   )
   const total = (a, k) => (a.some((v) => v && k in v) ? fmt(a.reduce((n, v) => n + (v?.[k] || 0), 0)) : '–')
+  const expanded = root.querySelector('.la-archive')?.open
+  const metrics = root.querySelector('.la-archive details')?.open
+  const options = root.querySelector('.la-options')?.open
   root.innerHTML = `<span class="av-kicker">${t('Kampf-KI · Entwicklung', 'Combat AI · Development', 'IA de combat · Développement', 'IA de combate · Desarrollo')}</span>
  <h2>${t('Aus der Lernarena', 'Training arena', 'Arène d’entraînement', 'Arena de entrenamiento')}</h2>
  <p>${t('Hier kämpfen Testfiguren mit gleichen Startbedingungen. Die gelernte Steuerung bleibt im Labor.', 'Test characters fight from identical starts. The learned controls stay in the lab.', 'Les personnages de test partent à égalité. L’IA entraînée reste au laboratoire.', 'Los personajes de prueba parten en igualdad de condiciones. La IA entrenada permanece en el laboratorio.')}</p>
+ <div class="la-trend"></div>
+ <details class="la-archive" ${expanded ? 'open' : ''}><summary>${t('Einzelne Versuche und Messwerte', 'Experiments and metrics', 'Expériences et mesures', 'Experimentos y métricas')}</summary>
+ <p>${t('Hier wechseln Startlagen und Gegner je Versuch. Der feste Vergleich oben nutzt eigene Kämpfe.', 'Starting conditions and opponents vary here. The chart above uses a separate fixed test.', 'Les situations et adversaires changent ici. Le graphique utilise un test fixe distinct.', 'Las situaciones y los rivales varían aquí. La gráfica usa una prueba fija independiente.')}</p>
  <div class="la-select"><label>${series}<select id="la-series">${history.map((v) => `<option value="${v.series}" ${v === r ? 'selected' : ''}>${v.series} · ${labels[v.plan]}${v.low ? ' · ' + low : ''}</option>`).join('')}</select></label>
  <label>${t('Vergleich', 'Compare with', 'Comparer avec', 'Comparar con')}<select id="la-against">${controls.map((k) => `<option value="${k}" ${against === k ? 'selected' : ''}>${labels[k]}</option>`).join('')}</select></label></div>
+ ${r.course ? `<small>${t('Ausgangsmodell', 'Parent', 'Modèle de départ', 'Modelo de partida')} ${r.course.parent} · ${t('Übungsschwerpunkt', 'Training focus', 'Priorité', 'Prioridad')} ${labels[r.course.focus]} · ${fmt(r.course.practices)} ${t('eigene Versuche', 'exploration fights', 'essais autonomes', 'intentos autónomos')}</small>` : ''}
  <div class="la-lead"><strong>${notes[r.plan]}</strong><span>${hunt ? t('Bewegungsversuch · ohne Schaden', 'Movement trial · no damage', 'Test de déplacement · sans dégâts', 'Prueba de movimiento · sin daño') : r.training ? fmt(r.training) + ' ' + t('Trainingskämpfe', 'training fights', 'combats d’entraînement', 'combates de entrenamiento') : t('Prüfung ohne Nachtraining', 'No retraining', 'Sans réentraînement', 'Sin reentrenar')} · ${fmt(count)} ${hunt ? t('Jagden', 'Chases', 'Poursuites', 'Persecuciones') : t('Prüfkämpfe', 'test fights', 'combats de test', 'combates de prueba')}</span></div>
  <div class="la-grid">${summary.map(card).join('')}</div>
  <small>${hunt ? t('Grün zeigt die Fangquote, Gold den Vergleich.', 'Green shows the catch rate and gold the comparison.', 'Le vert indique le taux de capture et l’or la référence.', 'El verde indica la tasa de captura y el oro la referencia.') : t('Grün zeigt die Siegquote, der goldene Strich den Vergleich. Auch in gewonnenen Kämpfen können Figuren fallen.', 'Green shows the win rate, gold marks the comparison. A fighter can fall even in a victory.', 'Le vert indique le taux de victoire, l’or le point de comparaison. Un combattant peut tomber même en cas de victoire.', 'El verde indica el porcentaje de victorias y el oro la referencia. Puede haber bajas incluso al ganar.')}</small>
@@ -139,8 +147,11 @@ function draw() {
  <div class="la-metrics"><div><span>${runs} · ${fmt(count)}</span><b>${model}</b><b>${labels[against]}</b></div>${measures.map((k) => `<div><span>${labels[k]}</span><b>${total(summary, k)}</b><b>${total(summary.map(compare), k)}</b></div>`).join('')}</div>
  <div class="la-grid">${more.map(card).join('')}</div></details>`
      : ''
- }`
+ }</details>`
+  root.querySelector('.la-archive details')?.toggleAttribute('open', !!metrics)
   root.hidden = false
+  renderTrend(root.querySelector('.la-trend'), history, lang, t, labels, series)
+  if (options) root.querySelector('.la-options').open = true
 }
 root.addEventListener('change', (e) => {
   if (e.target.id === 'la-series') {
@@ -159,14 +170,13 @@ async function refresh() {
     const data = await res.json()
     if (!data.length || history.length === data.length) return
     const latest = active === history[0]?.series
-    const expanded = root.querySelector('details')?.open
+    const expanded = root.querySelector('.la-archive')?.open
     if (latest && !expanded && !root.contains(document.activeElement)) {
       active = null
       against = null
     }
     history = data
     draw()
-    if (expanded && root.querySelector('details')) root.querySelector('details').open = true
   } catch {
     /* Keep the last complete report while offline. */
   }
