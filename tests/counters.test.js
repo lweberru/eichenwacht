@@ -203,10 +203,15 @@ test('Nacht · für den Spieler gefährliche Warnflächen bleiben auch bei verde
 })
 
 test('Nach erfolgloser Verfolgung beginnt ein vollständig erholter Weltboss wieder mit Phase eins', () => {
-  const { g, m, tick } = field('golem')
-  Object.assign(m, { phase: 3, hp: m.max - 1, counterTurns: 3, hurtAt: g.now - 20000 })
+  const { g, m, p, tick } = field('golem')
+  p.x += 100
+  Object.assign(m, { phase: 3, hp: m.max - 1, counterTurns: 3, hurtAt: g.now - 60000 })
+  tick() // 3,000 HP at 0.5% per second adds only 0.75 HP in 50 ms.
+  assert.equal(m.hp, m.max - 1)
+  assert.equal(m.phase, 3)
   tick()
   assert.equal(m.hp, m.max)
+  assert.equal(m.recoveryFraction, 0)
   assert.equal(m.phase, 1)
   assert.equal(m.counterTurns, 0)
 })

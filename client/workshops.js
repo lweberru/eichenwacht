@@ -50,7 +50,7 @@ export function guild(draw, trade, signFront, reach = 1.82) {
       box(oak,x,cy+s*.27,cz,w+.12,.05,.17)
     }
   }
-  if (trade === 'inn') moving(y-.34,z+.04,false,panel)
+  if (trade === 'inn') moving(y-.34,z+.04,'board',panel)
   else panel()
   scaled(x,y,z,.72,() => emblem(draw, trade, x,y,z,paint))
 }
@@ -132,7 +132,7 @@ function awning({ box, beam, moving }, x, y, z, w, paint) {
       box(dye, u, y - 0.39, z + 0.51, w / 13, w / 13, 0.07, 0, 0, 0.785)
     }
   }
-  if (moving) moving(y,z,true,canvas)
+  if (moving) moving(y,z,'awning',canvas)
   else canvas
   for (const s of [-1, 1])
     beam(wood, x + s * w * 0.49, y - 0.78, z - 0.59, x + s * w * 0.49, y - 0.2, z + 0.5, 0.09)
@@ -146,7 +146,7 @@ function rack({ box }, x, z, w, y = 1.05) {
 }
 
 export function workshop(draw, trade, paint, signFront) {
-  const { box, beam, cyl, lump } = draw
+  const { box, beam, cyl, lump, moving } = draw
   if (signs[trade]) guild(draw, trade, signFront)
   switch (trade) {
     case 'baker':
@@ -180,17 +180,21 @@ export function workshop(draw, trade, paint, signFront) {
         const dye = [paint, 0xbd6b21, 0x267481, 0xa72b52, 0x4b4278][i]
         cyl(dye, x, 1.82, 2.65, 0.204, y - 1.42)
         cyl(linen, x, 1.85, 2.65, 0.067, y - 1.32)
-        box(dye, x, 1.08, 2.84, 0.395, 1.18, 0.08)
-        box(gold, x, 0.56, 2.89, 0.395, 0.06, 0.02)
+        moving(1.67, 0, 'fabric', () => {
+          box(dye, x, 1.08, 2.84, 0.395, 1.18, 0.08)
+          box(gold, x, 0.56, 2.89, 0.395, 0.06, 0.02)
+        })
       }
       break
     case 'herbs':
       for (let i = 0; i < 5; i++) {
         const x = 0.17 + i * 0.43,
           h = 2.46 + 0.12 * Math.sin(i * 3.4)
-        beam(wood, x, 3.48, 3.65, x, h, 3.19, 0.041)
-        for (const s of [-1, 1]) lump(i % 2 ? 0x618b31 : 0x406133, x + s * 0.063, h, 3.19, 0.105, 0.29, 0.145)
-        lump(i % 2 ? 0xc68dd2 : 0xe9b446, x, h - 0.21, 3.2, 0.122)
+        moving(3.48, i * .65, 'hanging', () => {
+          beam(wood, x, 3.48, 3.65, x, h, 3.19, 0.041)
+          for (const s of [-1, 1]) lump(i % 2 ? 0x618b31 : 0x406133, x + s * 0.063, h, 3.19, 0.105, 0.29, 0.145)
+          lump(i % 2 ? 0xc68dd2 : 0xe9b446, x, h - 0.21, 3.2, 0.122)
+        })
       }
       rack(draw, 1.04, 3.0, 2.1, 1.17)
       for (let i = -2; i <= 2; i++) {
@@ -200,6 +204,13 @@ export function workshop(draw, trade, paint, signFront) {
       }
       break
     case 'wood':
+      // Plumb bob suspended from a projecting timber, above the log pile.
+      box(wood, 2.99, 3.22, 2.93, .12, .13, 1.15)
+      moving(3.2, 0, 'hanging', () => {
+        beam(linen, 2.99, 3.2, 3.39, 2.99, 2, 3.39, .03)
+        cyl(gold, 2.99, 1.97, 3.39, .14, .16)
+        cyl(iron, 2.99, 1.73, 3.39, .018, .34, 8)
+      })
       for (let i = 0; i < 6; i++) {
         const x = 2.72 + (i % 3) * 0.31,
           y = 0.22 + Math.floor(i / 3) * 0.31
@@ -215,26 +226,32 @@ export function workshop(draw, trade, paint, signFront) {
         lump(i % 2 ? 0x658387 : 0x98bdbf, x, 1.22, 2.78, 0.175, 0.1, 0.325)
         lump(iron, x + 0.06, 1.25, 3.03, 0.034)
       }
-      for (let i = 0; i < 7; i++) {
-        const x = 2.08 + i * 0.24
-        beam(linen, x, 3.24, 2.08, 2.8 + (i - 3) * 0.14, 1.45, 2.54, 0.033)
-      }
-      for (let i = 0; i < 5; i++)
-        beam(
-          linen,
-          2.12 + i * 0.064,
-          3.12 - i * 0.37,
-          2.13 + i * 0.093,
-          3.48 - i * 0.064,
-          3.12 - i * 0.37,
-          2.13 + i * 0.093,
-          0.034,
-        )
+      moving(3.24, 0, 'fabric', () => {
+        for (let i = 0; i < 7; i++) {
+          const x = 2.08 + i * 0.24
+          beam(linen, x, 3.24, 2.08, 2.8 + (i - 3) * 0.14, 1.45, 2.54, 0.033)
+        }
+        for (let i = 0; i < 5; i++)
+          beam(
+            linen,
+            2.12 + i * 0.064,
+            3.12 - i * 0.37,
+            2.13 + i * 0.093,
+            3.48 - i * 0.064,
+            3.12 - i * 0.37,
+            2.13 + i * 0.093,
+            0.034,
+          )
+      })
       break
     case 'port':
       cyl(wood, 2.92, 2.67, 2.62, 0.078, 5.3)
       cyl(gold, 2.92, 5.39, 2.62, 0.12, 0.2)
-      for (let i = 0; i < 3; i++) box(i === 1 ? linen : sea, 3.56, 5.1 - 0.29 * i, 2.61, 1.22, 0.3, 0.052)
+      moving(0, 2.95, 'flag', () => {
+        for (let i = 0; i < 3; i++)
+          for (let j = 0; j < 5; j++)
+            box(i === 1 ? linen : sea, 2.95 + (j + .5) * .244, 5.1 - .29 * i, 2.61, .244, .3, .052)
+      })
       for (const x of [2.29, 3.49]) {
         cyl(dark, x, 0.61, 3.31, 0.17, 1.22)
         for (let i = 0; i < 4; i++) cyl(0xbd995a, x, 0.74 + 0.1 * i, 3.31, 0.23, 0.088)
@@ -245,6 +262,15 @@ export function workshop(draw, trade, paint, signFront) {
       box(gold, -0.62, 1.59, 3.1, 0.59, 0.22, 0.07)
       box(dark, -0.62, 1.59, 3.14, 0.47, 0.088, 0.05)
       box(iron, -0.62, 2, 2.79, 0.86, 0.16, 0.73)
+      cyl(wood, -.94, 2.46, 3.02, .036, .82)
+      lump(gold, -.94, 2.91, 3.02, .074)
+      moving(0, -.94, 'flag', () => {
+        for (let i = 0; i < 5; i++) {
+          const u = -.86 + i * .16
+          box(0xae3224, u, 2.65, 3.02, .16, .38 - i * .057, .028)
+          box(gold, u, 2.65, 3.02, .16, .066, .033)
+        }
+      })
       break
     case 'jewels':
       awning(draw, -1.65, 3.36, 3.19, 3.63, 0x553661)
@@ -253,8 +279,10 @@ export function workshop(draw, trade, paint, signFront) {
         const x = -1.75 + i * 0.52
         cyl(iron, x, 1.43, 3, 0.214, 0.28)
         const gem = [0x88d2ee, 0xc43162, 0x4cc8ff, 0xaa67d5, 0x39cd88][i + 2]
-        cyl(gem, x, 1.68, 3, 0.21, 0.25, 0.02, 6, Math.PI)
-        cyl(gem, x, 1.89, 3, 0.21, 0.17, 0.5, 6)
+        moving(0, 0, 'gem', () => {
+          cyl(gem, x, 1.68, 3, 0.21, 0.25, 0.02, 6, Math.PI)
+          cyl(gem, x, 1.89, 3, 0.21, 0.17, 0.5, 6)
+        })
       }
       break
     case 'inn':
@@ -263,11 +291,13 @@ export function workshop(draw, trade, paint, signFront) {
         const x = s * 3.62,
           z = trade === 'inn' ? 3.57 : 3.85
         box(oak, x, 6.58, z, 1.34, 0.12, 0.13)
-        box(paint, x, 5.2, z, 1.02, 2.71, 0.085)
-        box(paint, x, 3.88, z, 0.73, 0.73, 0.084, 0, 0, 0.785)
-        for (const side of [-1, 1]) box(gold, x + 0.46 * side, 5.2, z + 0.052, 0.054, 2.66, 0.044)
-        box(gold, x, 5.31, z + 0.1, 0.55, 0.55, 0.052, 0, 0, 0.785)
-        box(paint, x, 5.31, z + 0.13, 0.33, 0.33, 0.055, 0, 0, 0.785)
+        moving(6.58, 0, 'fabric', () => {
+          box(paint, x, 5.2, z, 1.02, 2.71, 0.085)
+          box(paint, x, 3.88, z, 0.73, 0.73, 0.084, 0, 0, 0.785)
+          for (const side of [-1, 1]) box(gold, x + 0.46 * side, 5.2, z + 0.052, 0.054, 2.66, 0.044)
+          box(gold, x, 5.31, z + 0.1, 0.55, 0.55, 0.052, 0, 0, 0.785)
+          box(paint, x, 5.31, z + 0.13, 0.33, 0.33, 0.055, 0, 0, 0.785)
+        })
       }
   }
 }

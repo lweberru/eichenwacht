@@ -103,6 +103,18 @@ test('Painted landmarks fit their world positions and use the same models as the
       }
     }
   })
+  await t.test('Markt, Brunnen und Palast teilen je einen beweglichen Aufsatz pro Modell', async () => {
+    for (const key of ['stall', 'well', 'palace']) {
+      const o = objects.find(o => o.type === key)
+      await preloadBuilding(key)
+      const m = realisticProp(key, o)
+      const g = m.fittings.geometry
+      assert.equal(g, realisticProp(key, o).fittings.geometry)
+      assert.ok(g.attributes.swing.array.some((v,i) => i%3 === 2 && v === (key === 'palace' ? 3 : 1)))
+      const box = new T.Box3().setFromObject(m.fittings, true)
+      assert.ok(box.min.y >= 2 && box.min.y < new T.Box3().setFromObject(m.children[0], true).max.y)
+    }
+  })
   await t.test('Taller landmarks keep their upper fittings and ground contact', () => {
     for (const [key, height] of [
       ['rafters-house', 5.97], ['sunken-chapel', 7.26], ['south-beacon', 12.11],

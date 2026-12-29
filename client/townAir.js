@@ -62,20 +62,37 @@ export function townAir(scene) {
     },
     finish(t, gust) {
       let n = 0, hearths = 0
+      const angle = .36 + .42 * Math.sin(t * .115)
+      const windX = gust * Math.cos(angle), windZ = gust * Math.sin(angle)
       for (let j = 0; j < count; j++) {
         const {house: m, distance2} = sources[j]
         const seed = m.position.x * .27 + m.position.z * .57
         const fade = Math.min(1, (1 - distance2/range)*3)
         m.updateWorldMatrix(true, false)
+        // Near a bakery, spend a few of this chimney's particles on warm
+        // loaves. The normal and low detail budgets do not change.
+        const steam = m.bread && m.fittings.visible && distance2 < (lite ? 10 : 16)**2 ? (lite ? 2 : 4) : 0
+        if (steam) {
+          const {x,y,z} = point.copy(m.bread).applyMatrix4(m.matrixWorld)
+          for (let i = 0; i < steam; i++) {
+            const clock = t*.61 + seed + i/steam
+            const a = clock - Math.floor(clock)
+            const side = i%2 ? 1 : -1
+            plume.setXYZW(n, x+side*.46+.1*Math.sin(t*3+i)+windX*a*a*.36,
+              y+a*.92, z+windZ*a*a*.36, .34+.49*a)
+            tint.setXY(n++, .42*Math.sin(Math.PI*a)*(1-distance2/(lite ? 100 : 256)), .72+a*.12)
+          }
+        }
         if (m.vent) {
           const {x,y,z} = point.copy(m.vent).applyMatrix4(m.matrixWorld)
-          const steps = lite ? 5 : 9
+          const steps = (lite ? 5 : 9) - steam
           for (let i = 0; i < steps; i++) {
             const clock = t*.21 + seed + i/steps
             const a = clock - Math.floor(clock)
-            const drift = a*a*gust*5
-            plume.setXYZW(n, x+drift+a*.36*Math.sin(2*t+seed+a*5), y+a*4.2, z+drift*.37, .82+2.55*a)
-            tint.setXY(n++, fade*(lite ? .56 : .41)*(1-a)*Math.min(1,a*16), i*.71+a*.28)
+            const drift = a*a*5
+            plume.setXYZW(n, x+drift*windX+a*.36*Math.sin(2*t+seed+a*5),
+              y+a*(m.cold ? 5.1 : 4.2), z+drift*windZ, .82+(m.cold ? 2.96 : 2.55)*a)
+            tint.setXY(n++, fade*(lite ? .56 : .41)*(m.cold ? 1.24 : 1)*(1-a)*Math.min(1,a*16), i*.71+a*.28)
           }
         }
         if (m.hearth && distance2 < (lite ? 12 : 20)**2 && ++hearths <= (lite ? 1 : 2)) {

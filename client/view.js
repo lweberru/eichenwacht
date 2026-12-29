@@ -1,3 +1,4 @@
+import { recoveryAura } from './bossModels.js'
 import { harbourMotion } from './harbourMotion.js'
 import { townWind } from './townMotion.js'
 import { townAir } from './townAir.js'
@@ -244,7 +245,7 @@ export function createView(canvas) {
   }
   const glowTex = auraTexture()
   const pollen = []
-  let martial
+  let martial, recovery
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
   const actors = new Map()
   const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position, actors)
@@ -1066,6 +1067,7 @@ export function createView(canvas) {
       else if (action.id === 'N18' || action.id === 'N14') stances.set(action.from, action)
       else if (action.id === 'N10' || action.id === 'N22') disruptions.set(action.to, action)
     }
+    if (recovery) recovery.visible = false
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
       if (entity.type === 'encounter') {
@@ -1499,6 +1501,10 @@ export function createView(canvas) {
       } else {
         m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, remote.seat, jump,
           remote.climbing, m.run, jumpPhase)
+      }
+      if (remote.elite === 'boss' && state.boss?.recovering && m.visible) {
+        recovery ??= recoveryAura(scene)
+        recovery.rise(m.position, t, (creature?.height || 2) * eliteScale.boss, low)
       }
       m.updateBoss?.(t)
       if (m.foeShot) releaseFoeShot(m, magic, t)

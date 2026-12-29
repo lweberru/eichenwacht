@@ -2,6 +2,14 @@
 
 Konzept vom 28. Dezember 2026. Die Erweiterung geht als ein gemeinsames Update live. Die Spielwelt bleibt offen, auch für Einzelspieler und für Helfer außerhalb des eigenen Fünferteams.
 
+## Erholung der Weltbosse · 1.3.132
+
+Ein Weltboss erholt sich frühestens 60 Sekunden nach dem letzten Treffer und nur, solange er kein Ziel hat. Ein neuer Treffer unterbricht die Erholung und startet die Minute neu. Auch Schaden über Zeit zählt. Der Verlust eines Ziels allein startet keine neue Wartezeit. Die Regel gilt für alle Weltbosse. Champions und Gegner in Ereigniswellen behalten ihre bisherige Erholung.
+
+Die Grundrate beträgt 0,5 % des maximalen Lebens pro Sekunde. Der Wurzelkönig gewinnt bei 26.250 maximalen Lebenspunkten in vier Sekunden 525 Punkte zurück. Von 21.991 auf 26.250 benötigt er ohne weitere Störung rund 33 Sekunden Heilung, also frühestens rund 93 Sekunden ab dem letzten Treffer. Bei voller Gesundheit setzt der Server die Kampfphase und Beiträge zurück. Die 90 Sekunden für den persönlichen Beutebeitrag und das Ende des Weltenbebens sind getrennte Regeln.
+
+`server/worldboss.js` prüft die Bedingungen für die Simulation und die Übertragung an den Client. Bruchteile von Lebenspunkten bleiben zwischen den Berechnungen erhalten. Ein grünes Kreuz erscheint in der Weltbosskarte und über dem Boss. Die 3D-Ansicht zeichnet die aufsteigenden Kreuze nur für den sichtbaren, heilenden Boss in einem Durchgang. Auf niedriger Grafikstufe sind es vier, sonst neun. Eine aktive Warnung vor dem Beben hat Vorrang.
+
 ## Weltbosse manuell rufen ab 1.3.131
 
 In der Weltverwaltung teilen sich Weltereignisse und Weltbosse eine Seite. Die Adminrolle wird beim Aufruf auf dem Server geprüft. Nach der Bestätigung startet der gewünschte Boss über dieselbe Reviersuche wie bei der Automatik. Der Server wählt die Position, sendet die Weltmeldung und übernimmt den Boss in die Statistik. Die Wahl der Ereignisschwierigkeit betrifft nur das Weltereignis.

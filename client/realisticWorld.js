@@ -1,5 +1,5 @@
 import { isRegional,regionalBuilding } from './regionalBuildings.js'
-import { dressFront } from './frontages.js'
+import { dressFront, squareDetails } from './frontages.js'
 import { fitLandmark } from './siteScale.js'
 import { fitEntrance, raiseGroundFloor, upperFloorLift } from './facades.js'
 import * as T from './vendor/three.module.min.js'
@@ -252,6 +252,10 @@ export function realisticProp(key, o) {
   }
   if (o.type === 'arch' || upperFloorLift(key) || ['district', 'venue', 'inn', 'house', 'hall', 'palace', 'barn', 'farm', 'tailor'].includes(o.type))
     group.structureHeight = new T.Box3().setFromObject(group).max.y
+  if (key === 'stall' || key === 'well' || key === 'palace') {
+    group.fittings = squareDetails(key)
+    group.add(group.fittings)
+  }
   group.isRealistic3d = true
   return group
 }

@@ -2874,6 +2874,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       setText(boss.querySelector('small'), b.pvp ? 'Weltboss · PvP' : 'Weltboss · PvE')
       setText(boss.querySelector('strong'), b.title)
       setText(boss.querySelector('time'), Math.ceil((b.until - state.now) / 60000) + ' min')
+      boss.classList.toggle('recovering', !!b.recovering && !cue)
       setText($('#boss-progress'), cue?.text || b.hp + '/' + b.max)
       setText($('#boss-route'), cue ? '' : p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, b, false))
       boss.title = b.title + ' · ' + b.x + ' / ' + b.z + ' · ' + t(b.pvp ? 'PvP aktiv' : 'Bossrevier ohne PvP')

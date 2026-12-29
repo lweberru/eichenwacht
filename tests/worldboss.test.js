@@ -234,3 +234,49 @@ test('Weltboss · auch spät im Kampf höchstens ein halber Lebensbalken pro Beb
   assert.equal(hero.hp, 248 - g.damage(hero, 124, true, 0.9))
   assert.equal(boss.max, 1000)
 })
+
+test('Weltboss erholt sich nach einer Minute ohne Treffer nur ohne Ziel, unabhängig vom Server-Takt', () => {
+  for (const step of [25, 50, 80]) {
+    const {g, hero, boss} = encounter()
+    Object.assign(hero, {x: 0, z: 0})
+    Object.assign(boss, {hp: 21991, max: 26250, target: null, stunnedUntil: g.now + 180000})
+    const run = ms => g.tick(ms / 1000, g.now + ms)
+    g.now += 59950
+    run(50)
+    assert.equal(boss.hp, 21991)
+    assert.ok(!g.hunts.snapshot(hero).recovering)
+    for (let ms = 0; ms < 4000; ms += step) run(step)
+    assert.equal(boss.hp, 21991 + 525)
+    assert.equal(g.hunts.snapshot(hero).recovering, true)
+    boss.target = hero.id
+    run(100)
+    assert.equal(boss.hp, 22516)
+    assert.ok(!g.hunts.snapshot(hero).recovering)
+    boss.target = null
+    Object.assign(hero, boss.base)
+    g.hit(hero, boss, 8)
+    hero.x = 0
+    boss.target = null
+    assert.ok(boss.hp < 22516)
+    const hp = boss.hp
+    run(100)
+    assert.equal(boss.hp, hp)
+    assert.ok(!g.hunts.snapshot(hero).recovering)
+  }
+})
+
+test('Heilzeichen teilen eine Instanzgruppe für beide Grafikstufen', async () => {
+  const { recoveryAura } = await import('../client/bossModels.js')
+  const { Scene, Vector3 } = await import('../client/vendor/three.module.min.js')
+  const scene = new Scene(), aura = recoveryAura(scene)
+  const position = new Vector3(3, 5, 7)
+  assert.equal(aura.visible, false)
+  aura.rise(position, 1, 4, false)
+  assert.equal(aura.count, 9)
+  const old = aura.instanceMatrix.array.slice(0, 16)
+  aura.rise(position, 2, 4, true)
+  assert.equal(aura.count, 4)
+  assert.deepEqual(aura.position, position)
+  assert.notDeepEqual(aura.instanceMatrix.array.slice(0, 16), old)
+  assert.equal(scene.children.length, 1)
+})

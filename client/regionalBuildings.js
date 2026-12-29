@@ -45,6 +45,8 @@ const counters = {
   port: 3.31,
 }
 
+const coldTown = city => [1, 6, 7, 9].includes(city)
+
 export function isRegional(o) {
   return (
     !!regions[o.parcel?.city] && (o.parcel.variant !== undefined || ['venue', 'hall', 'inn', 'tailor'].includes(o.type))
@@ -70,7 +72,7 @@ function build(k, lot, dim) {
   const city = lot.city
   const [base, upper, frame, tile, accent, rise, kind] = themes[city]
   const timber = city === 1 || city === 5 || city === 6 || city === 7 || city === 9
-  const icy = [1, 6, 7, 9].includes(city)
+  const icy = coldTown(city)
   const inset = 0.17,
     span = w - 2 * inset
   const z = hall ? 3.09 : d / 2 - 0.29,
@@ -154,7 +156,15 @@ function build(k, lot, dim) {
       for (let i = 0; i < 5; i++) box(x, i * 0.68 + 0.41, z + 0.014, 0.32, 0.49, 0.28, city === 4 ? stone : iron, 2)
     }
   }
+  const heated = ['baker','forge','inn'].includes(dim.trade)
+  function chimney(x, peak) {
+    box(x, peak - 0.73, -0.84, 0.66, 2.18, 0.74, stone, 2)
+    box(x, peak + 0.34, -0.84, 0.8, 0.21, 0.9, icy ? snow : iron)
+    box(x, peak + .45, -.84, .51, .019, .56, 0x251d1a)
+    dim.vent = new T.Vector3(x, peak + .46, -.84)
+  }
   if (city === 3) {
+    if (heated) chimney(w * .27, eaves + 1.65)
     for (let i = 0; i < 8; i++)
       box(
         0,
@@ -242,13 +252,7 @@ function build(k, lot, dim) {
       k.leaf(s * (half - 0.59), 2.88, z + 0.17, 0.115, gold)
     }
   }
-  if (icy || city === 5 || v % 3 === 0 || ['baker','forge','inn'].includes(dim.trade)) {
-    const x = roofW * 0.29
-    box(x, peak - 0.73, -0.84, 0.66, 2.18, 0.74, stone, 2)
-    box(x, peak + 0.34, -0.84, 0.8, 0.21, 0.9, icy ? snow : iron)
-    box(x, peak + .45, -.84, .51, .019, .56, 0x251d1a)
-    dim.vent = new T.Vector3(x, peak + .46, -.84)
-  }
+  if (icy || city === 5 || v % 3 === 0 || heated) chimney(roofW * .29, peak)
 }
 function balcony({ box, turn }, width, y, z, c, cap) {
   box(0, y, z + 0.35, width, 0.17, 0.89, c, 1)
@@ -294,7 +298,15 @@ function details(lot, trade, dim, feature) {
         if (coast === 9) beam(wood, x, 3.51, z, x + s * 1.03, 3.18, z, 0.12)
         if (coast === 8) box(gold, x + s * 0.74, 3.31, z, 0.141, 0.141, 0.11, 0, 0, 0.785)
       }
-      if (v % 2) {
+      if (trade === 'lodging') {
+        // A brass room key hangs from the outer end of the lintel.
+        draw.moving(3.15, .7, 'hanging', () => {
+          beam(iron, .78, 3.15, z + .22, .78, 2.9, z + .22, .033)
+          draw.cyl(gold, .78, 2.82, z + .22, .12, .072, 1, 10, pi / 2)
+          box(gold, .78, 2.6, z + .22, .065, .32, .072)
+          box(gold, .86, 2.49, z + .22, .18, .091, .072)
+        })
+      } else if (v % 2) {
         for (let i = -3; i <= 3; i++) box(i % 2 ? color : cream, x + i * 0.282, 3.052, z + 0.18, 0.282, 0.19, 0.09)
       } else {
         box(iron, x, 3.082, z + 0.18, 0.12, 0.19, 0.08)
@@ -407,6 +419,8 @@ export function regionalBuilding(o) {
     group.door = portal
   }
   group.fittings = details(lot, trade, dim, feature)
+  group.cold = coldTown(lot.city)
+  if (trade === 'baker') group.bread = new T.Vector3(-.84, 1.62, 3.48 + group.fittings.position.z)
   group.add(group.fittings)
   group.structureHeight = new T.Box3().setFromObject(group).max.y
   group.isRealistic3d = true

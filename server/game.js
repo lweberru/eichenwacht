@@ -70,7 +70,7 @@ import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
 import { attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
-import { bossDamage } from './worldboss.js'
+import { bossDamage, bossRecovering, recoverBoss } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -2879,6 +2879,7 @@ export class Game {
           this.event(m, dotKey, m, dot.dmg)
           if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false, true)
           else {
+            if (m.elite === 'boss' && dot.dmg > 0) m.hurtAt = now
             m.hp = Math.max(0, m.hp - dot.dmg)
             if (m.herd && !m.hp) {
               m.returnAt = now + m.seconds * 1000
@@ -2891,11 +2892,14 @@ export class Game {
       }
       if (this.monsterAI?.enabled && (!m.target || m.hp <= 0 || m.homeward || m.peace > now)) this.monsterAI.forget(m)
       if (m.hp <= 0) continue
-      if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
-        m.hp = Math.min(m.max, m.hp + this.healing(m, Math.max(1, Math.floor(m.max * dt * 0.05))))
+      const worldBoss = m.elite === 'boss'
+      if (worldBoss ? bossRecovering(m, now) :
+          (m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
+        if (worldBoss) recoverBoss(this, m, dt)
+        else m.hp = Math.min(m.max, m.hp + this.healing(m, Math.max(1, Math.floor(m.max * dt * 0.05))))
         if (m.hp === m.max) {
           this.teams.contributions.reset(m)
-          if (this.martial && m.elite === 'boss') {
+          if (this.martial && worldBoss) {
             m.phase = 1
             m.pattern = m.counterTurns = 0
           }

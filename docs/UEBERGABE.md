@@ -6,11 +6,16 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.132 · Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+## 1.3.132 · Weltbosse, belebte Fassaden und Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+
+- Nach 60 Sekunden ohne Treffer erholen sich Weltbosse um 0,5 % des maximalen Lebens pro Sekunde, solange sie kein Ziel haben. Grüne Kreuze zeigen die Heilung am Boss und in der Weltbosskarte. Jeder Treffer startet die Wartezeit erneut. Champions, Ereigniswellen, Beute und Schaden bleiben unverändert.
+- Alle 74 regionalen Betriebe und öffentlichen Gebäude haben bewegte Details. Neu sind unter anderem Brotdampf, schwingende Kräuter, Fischernetze, Stoffbahnen und Wimpel. Marktstände, Brunnen und der Palast haben eigene Aufsätze. Der Rauch folgt wechselndem Wind und steigt im Norden dichter und höher auf. Die Obergrenzen für Rauch, Dampf und Funken bleiben bei 70 und auf niedriger Grafikstufe bei 19 Partikeln.
+- [Erholung der Weltbosse](WELTEREIGNISSE.md). Die gemeinsame Bedingung in `server/worldboss.js` steuert die Berechnung in `server/game.js` und das Merkmal `recovering` in `server/hunts.js`. Eine isolierte Speicher- und Ladeprobe mit identischen Testwerten für alle acht Bossarten bestätigte, dass angebrochene Lebenspunkte erhalten bleiben. Die beweglichen Fassaden nutzen die bestehenden Entfernungsstufen und den geteilten Wind in `client/townMotion.js`.
+- Lokale Browserprüfung der Heilung mit einem simulierten Wurzelkönig vor und nach einem Treffer sowie 3D-Sichtprüfung von Läden, Hafen und Sondergebäuden. Die Spielhilfe und das Webhandbuch erklären die Erholung in vier Sprachen. Ein Gerätetest auf dem iPad steht aus.
 
 - Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
 - [Ortsplanung](ORTSCHAFTEN.md). Produktion bleibt auf 1.3.131. Die Höhenberechnung in `client/relief.js` berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
-- 1.862 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+- 1.867 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 

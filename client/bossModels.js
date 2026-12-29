@@ -121,6 +121,50 @@ function recolor(root, type) {
   root.bossSkin = geometry
 }
 
+// Only one world boss can be active. A single batch of camera-facing
+// crosses follows the displayed actor, even during network interpolation.
+export function recoveryAura(scene) {
+  const mesh = new T.InstancedMesh(new T.PlaneGeometry(), new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: `
+      varying vec2 vUV;
+      void main() {
+        vUV = uv;
+        vec4 p = modelViewMatrix * instanceMatrix[3];
+        p.xy += position.xy * instanceMatrix[0].x;
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `
+      varying vec2 vUV;
+      void main() {
+        vec2 d = abs(2. * vUV - 1.);
+        float core = 1. - smoothstep(.16, .24, min(d.x,d.y));
+        core *= 1. - smoothstep(.5, .61, max(d.x,d.y));
+        float glow = max(0., 1. - length(d));
+        gl_FragColor = vec4(mix(vec3(.02,.77,.24), vec3(.56,1.,.72),core), .88*core + .52*glow*glow);
+        #include <colorspace_fragment>
+      }`
+  }), 9)
+  mesh.frustumCulled = mesh.visible = false
+  const transform = new T.Matrix4()
+  mesh.rise = (position, t, height, low) => {
+    mesh.visible = true
+    mesh.position.copy(position)
+    mesh.count = low ? 4 : 9
+    for (let i = 0; i < mesh.count; i++) {
+      const age = (t * .46 + i / mesh.count) % 1
+      const angle = i * 2.4 + t * .57
+      const r = 1.15 + .35 * sin(age * PI)
+      const size = .51 * sin(age * PI)
+      transform.makeScale(size, size, size).setPosition(r * cos(angle), .18 + age * height, r * sin(angle))
+      mesh.setMatrixAt(i, transform)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+  }
+  scene.add(mesh)
+  return mesh
+}
+
 export function bossInsignia(root, type) {
   if (!root.isRealisticBeast && !root.isRealisticFoe) return
   root.updateMatrixWorld(true)

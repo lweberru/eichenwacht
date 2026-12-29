@@ -747,6 +747,8 @@ Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythis
 | Eisengolem | Oberkörper · Schild · Streitkolben |
 | Kronenwächter | Helm · Oberkörper · Halsschutz · Hose |
 
+Nach 60 Sekunden ohne Treffer erholt sich ein Weltboss, solange er kein Ziel hat. Das grüne Kreuz zeigt die Heilung von 0,5 % des maximalen Lebens pro Sekunde an. Ein neuer Treffer startet die Wartezeit von vorn.
+
 Bei Weltbossen richtet sich die Hälfte der seltenen bis legendären Funde nach deiner im Kampf genutzten Hauptwaffe. Jede der drei Arten hat dieselbe Chance. Magie bietet Stab, Umhang oder Amulett. Fernkampf bietet die verwendete Waffe, Ring oder Armschienen. Nahkampf bietet die verwendete Waffe, Schild oder Brustschutz. Bei Fäusten ersetzt ein Ring die Waffe. Für die andere Hälfte und Kämpfe ohne erkennbare Hauptwaffe gilt die normale Auswahl nach Kreatur.
 
 Bei der normalen Auswahl nach Kreatur für ungewöhnliche bis legendäre Ausrüstung wählt der Server zu 60 % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).

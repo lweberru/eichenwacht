@@ -2,6 +2,25 @@
 
 Stand vom 29. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
 
+## Belebte Fassaden · 1.3.132
+
+Die 74 regionalen Betriebe und öffentlichen Gebäude in zehn Orten haben mindestens ein bewegtes Außendetail. Die zehn örtlichen Sonderbauten behalten ihre eigene Mechanik, zum Beispiel das Wasserrad in Lichtfurt. Bei den übrigen Betrieben ergibt sich die Bewegung aus dem Handwerk.
+
+| Gebäude | Von außen sichtbar |
+| --- | --- |
+| Bäckerei und Schmiede | Dampf über den Broten und kurze Funkenstöße an der Esse |
+| Apotheke, Fischhandel und Schneiderei | Hängende Kräuter, Fischernetze und Stoffbahnen bewegen sich im Wind |
+| Zimmerei und Edelsteinschleiferei | Ein Lot pendelt am Balken, einzelne Steine blitzen nacheinander auf |
+| Post und Hafenamt | Postwimpel und Hafenflagge wehen am Mast |
+| Herberge, Wirtshaus und Rathaus | Schlüssel, schwingende Wirtshaustafel und wehende Banner |
+| Marktstand, Brunnen und Palast | Hängende Waren, Windspiel unter dem Brunnendach und Wimpel auf beiden vorderen Türmen |
+
+Die Böen bewegen die starren Schilder mitsamt der Schrift. Stoffe und Fahnen sind an einer Seite befestigt. Das Spiel berechnet ihre Auslenkung über denselben Zeitwert in `client/townMotion.js`. Die normalen Fassaden brauchen dafür keinen weiteren Zeichenvorgang. Marktstand, Brunnen und Palast erhalten jeweils einen gemeinsamen Aufsatz pro Modell. Die vorhandene Entfernungsausblendung gilt auch hier. Die Wimpel ändern die für die Kamera maßgebliche Gebäudehöhe nicht.
+
+Die Richtung der Rauchfahnen dreht sich langsam. In den vier kalten Orten steigt der Rauch bis 5,1 statt 4,2 Meter über die Schornsteinöffnung und ist dichter. Nahe Bäckereien verwenden vier der neun Rauchpartikel für Dampf, in der sparsamen Stufe zwei von fünf. Die Gesamtgrenzen aus 1.3.130 gelten weiterhin. Goldhains Bäckerei, Schmiede und Wirtshaus haben auch auf den gestuften Dächern einen Kamin.
+
+Die lokale Prüfung aller 246 regional gebauten Häuser ergab maximal sechs Teilmodelle und 7.068 Dreiecke pro Gebäude. Die geteilten Geometriedaten umfassen 33,64 MiB, davon 0,41 MiB für die Bewegungsdaten. 116 Häuser haben eine Rauchquelle, davon 56 im kalten Norden. Diese Messung beschreibt die Modelle und lässt keine Aussage über die Bildrate auf dem iPad zu.
+
 ## Straßengefälle in den Außenvierteln · 1.3.132
 
 Am südlichen Ende von Goldhain stieg der mittlere Weg bei X −120 zwischen Z 255 und 263 von 10 m auf über 16 m. Die drei parallelen Zugänge zu den Häusern lagen außerhalb des alten Marktradius. Auch an einzelnen Hauseingängen in Falkenfels und Hochquell blieben Hügel stehen.

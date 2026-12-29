@@ -168,6 +168,18 @@
 #quest-column #boss-event.contested small { color: #ffba97; }
 #quest-column #boss-event time { align-self: start; font-size: 12px; white-space: nowrap; }
 #quest-column #boss-progress { font-size: 12px; }
+#boss-event.recovering #boss-progress::before, .tag.boss.recovering > span:first-child::before {
+  content: '✚ ';
+  color: #97ffc2;
+  text-shadow: 0 0 5px #189948, 0 1px 2px #042412;
+}
+.tag.boss.recovering .hp-bar b { background: linear-gradient(90deg, #199453, #90f6a8); }
+@media (prefers-reduced-motion: no-preference) {
+  #boss-event.recovering #boss-progress::before, .tag.boss.recovering > span:first-child::before {
+    animation: boss-recovery 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes boss-recovery { from { opacity: .58; } to { opacity: 1; } }
 #quest-column #boss-event[data-quake] { order: -1; min-width: 0; border-color: var(--pulse); }
 #quest-column #boss-event[data-quake] :is(.event-title,time,.pennant,#boss-route) { display: none; }
 #quest-column #boss-event[data-quake] .event-stats { grid-column: 1 / -1; }

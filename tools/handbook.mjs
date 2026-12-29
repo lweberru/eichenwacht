@@ -33,6 +33,7 @@ import { habitat, preferences } from '../client/fieldguide.js'
 import {
   martialRates,
   bossFocusHint,
+  bossRecoveryHint,
   sourceNames,
   percent,
   totalChance,
@@ -447,6 +448,8 @@ table(
     .map(([type, v]) => [v.name, preferences(type)]),
 )
 out.push(
+  bossRecoveryHint,
+  '',
   bossFocusHint,
   '',
   'Bei der normalen Auswahl nach Kreatur für ungewöhnliche bis legendäre Ausrüstung wählt der Server zu ' +

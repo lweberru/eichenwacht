@@ -757,6 +757,8 @@ Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten
 
 **Weltbossjagd.** Mehrere Teams empfohlen. Letzter Treffer bringt dem Team bei voller Beteiligung je eine weitere Bossmarke und 100 Gold. Im Umkreis von 50 m um den Erscheinungsort ruhen PvP und Diebstahl bis 15 Sekunden nach Sieg oder Rückzug des Bosses. Bei Grimmfaust gelten die normalen PvP-Regeln.
 
+Nach 60 Sekunden ohne Treffer erholt sich ein Weltboss, solange er kein Ziel hat. Das grüne Kreuz zeigt die Heilung von 0,5 % des maximalen Lebens pro Sekunde an. Ein neuer Treffer startet die Wartezeit von vorn.
+
 Bei Weltbossen zählt dein Beitrag 90 Sekunden. Für volle Beute brauchst du bei 4 Beteiligten 20 %, bei 8 nur 10 % und ab 16 nur 5 %. Schaden, erlittene Treffer und wirksame Heilung anderer zählen. Für die Gruppengröße zählen nur aktive Überlebende mit mindestens 2 % Beitrag. Wer den letzten Treffer landet, braucht ebenfalls 2 %, um den Teambonus auszulösen. Für den Bonus musst du beim letzten eigenen Beitrag bereits im Siegerteam gewesen sein und die volle Beuteschwelle erreichen.
 
 **Weltbossbelohnungen.** Bei vollem Beitrag bekommst du persönlich genau einen Fund (60 % selten, 32 % episch, 7 % legendär, 1 % mythisch) und eine Bossmarke. Deine Hauptfertigkeit erhält zusätzlich 10 % eines Rangs, bis zu zwei weitere eingesetzte Fertigkeiten je 5 % und das zugehörige Hauptattribut 2 %. Der Server rundet auf ganze Übungspunkte. Die Obergrenze bleibt 100. Angefangene Ränge werden weitergezählt.

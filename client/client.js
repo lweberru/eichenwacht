@@ -1382,7 +1382,7 @@ function overlays(arr, now) {
     const pos = view.actors.get(id)?.position
     const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
-    if (style === 'foe boss' || style === 'foe champion') {
+    if (style.startsWith('foe boss') || style === 'foe champion') {
       pt.x = Math.max(108, Math.min(innerWidth - 108, pt.x))
       if (pt.y < 210 && pt.x > innerWidth - 310) pt.y = 232
       if (pt.y < 195 && Math.abs(pt.x - innerWidth / 2) < 207) pt.y = 211
@@ -1629,7 +1629,8 @@ function overlays(arr, now) {
           Math.ceil(o.hp) +
           '/' +
           o.max,
-        o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
+        o.elite === 'boss' && state.boss?.recovering ? 'foe boss recovering' :
+          o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
         '',
         { hp: o.hp, max: o.max, species: o.aspect || o.type },
       )

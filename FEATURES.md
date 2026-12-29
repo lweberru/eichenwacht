@@ -2,11 +2,15 @@
 
 **Repository 1.3.132 · Live 1.3.131 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.132 · Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+## 1.3.132 · Weltbosse, belebte Fassaden und Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+
+- Nach 60 Sekunden ohne Treffer erholen sich Weltbosse um 0,5 % des maximalen Lebens pro Sekunde, solange sie kein Ziel haben. Grüne Kreuze zeigen die Heilung am Boss und in der Weltbosskarte. Jeder Treffer startet die Wartezeit erneut. Champions, Ereigniswellen, Beute und Schaden bleiben unverändert.
+- Alle 74 regionalen Betriebe und öffentlichen Gebäude haben bewegte Details. Neu sind unter anderem Brotdampf, schwingende Kräuter, Fischernetze, Stoffbahnen und Wimpel. Marktstände, Brunnen und der Palast haben eigene Aufsätze. Der Rauch folgt wechselndem Wind und steigt im Norden dichter und höher auf. Die Obergrenzen für Rauch, Dampf und Funken bleiben bei 70 und auf niedriger Grafikstufe bei 19 Partikeln.
+- Lokale Browserprüfung der Heilung mit einem simulierten Wurzelkönig vor und nach einem Treffer sowie 3D-Sichtprüfung von Läden, Hafen und Sondergebäuden. Die Spielhilfe und das Webhandbuch erklären die Erholung in vier Sprachen. Ein Gerätetest auf dem iPad steht aus.
 
 - Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
 - Die Höhenberechnung berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
-- 1.862 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+- 1.867 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 

@@ -193,6 +193,47 @@ test('Kaminrauch und Funken teilen eine begrenzte Gruppe, auch auf der kleinen G
   assert.ok(bakery.fittings.geometry.attributes.swing.array.some(v => v > .5))
 })
 
+test('Alle 74 Ortsbetriebe haben eine belebte Fassade, einschließlich der Sonderbauten', () => {
+  const lots = buildings.filter(o => o.parcel.variant === undefined)
+  assert.equal(lots.length, 74)
+  const modes = {post:3, port:3, herbs:1, wood:1, lodging:1, tailor:2, fish:2, inn:2, council:2, jewels:4}
+  for (const o of lots) {
+    const m = make(o)
+    const trade = o.type === 'inn' ? 'lodging' : o.kind || o.type
+    if (m.updateTown) continue
+    if (trade === 'forge') assert.ok(m.hearth, o.id)
+    else if (trade === 'baker') assert.ok(m.vent && m.bread, o.id)
+    else {
+      const a = m.fittings.geometry.attributes.swing
+      assert.equal(a.itemSize, 3)
+      assert.ok(a.array.every(Number.isFinite))
+      assert.ok(a.array.some((v,i) => i%3 === 2 && v === modes[trade] && a.array[i-2] > 0), o.id)
+    }
+  }
+})
+
+test('Kalter Kaminrauch steigt höher, Brotdampf teilt sich das Partikellimit und endet auf Abstand', async () => {
+  const { townAir } = await import('../client/townAir.js')
+  const scene = new T.Scene(), air = townAir(scene)
+  const g = scene.children[0].geometry
+  const bakery = city => make(buildings.find(o => o.kind === 'baker' && o.parcel.city === city))
+  const cold = bakery(1), warm = bakery(0)
+  for (const low of [false,true]) {
+    function sample(m,d) {
+      air.begin(low)
+      air.add(m,d*d)
+      air.finish(.71,.55)
+      assert.equal(g.instanceCount, low ? 5 : 9)
+      return g.attributes.plume.getY(0) - m.vent.y
+    }
+    assert.ok(sample(cold,17) > sample(warm,17))
+    assert.ok(sample(cold,3) < 0)
+    cold.fittings.visible = false
+    assert.ok(sample(cold,3) > 0)
+    cold.fittings.visible = true
+  }
+})
+
 test('Alle Anleger teilen ein vertäutes Boot, Bojen und Leinen folgen der Welle', async () => {
   const { harbourMotion } = await import('../client/harbourMotion.js')
   const { piers } = await import('../client/land.js')

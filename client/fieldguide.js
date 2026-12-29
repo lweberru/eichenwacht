@@ -13,6 +13,7 @@ import {
   rates,
   martialRates,
   bossFocusHint,
+  bossRecoveryHint,
   sourceNames,
   percent,
   totalChance,
@@ -75,6 +76,7 @@ function equipmentGuide(martial) {
     .join('')
   return (
     '<p>Bei gewöhnlichen Gegnern und Champions gilt die volle Chance ab 20 % Beitrag, die halbe bei 10 %. Nach 60 Sekunden ohne Beitrag verfällt der Anspruch.</p>' +
+    '<p>' + bossRecoveryHint + '</p>' +
     '<p>Bei Weltbossen zählt dein Beitrag 90 Sekunden. Für volle Beute brauchst du bei 4 Beteiligten 20 %, bei 8 nur 10 % und ab 16 nur 5 %. Schaden, erlittene Treffer und wirksame Heilung anderer zählen.</p>' +
     '<p>Mehrere Teams empfohlen. Letzter Treffer bringt dem Team bei voller Beteiligung je eine weitere Bossmarke und 100 Gold.</p>' +
     '<p>Für die Gruppengröße zählen nur aktive Überlebende mit mindestens 2 % Beitrag. Wer den letzten Treffer landet, braucht ebenfalls 2 %, um den Teambonus auszulösen. Für den Bonus musst du beim letzten eigenen Beitrag bereits im Siegerteam gewesen sein und die volle Beuteschwelle erreichen.</p>' +

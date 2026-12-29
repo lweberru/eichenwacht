@@ -5,6 +5,22 @@ import { samePlane } from './instances.js'
 import { contributionMs } from './contributions.js'
 import { concealed } from './karma.js'
 
+// The quake can end before a retreat is long enough to restore health.
+const restMs = 60000
+export function bossRecovering(m, now) {
+  return m.hp > 0 && m.hp < m.max && !m.target && m.hurtAt != null &&
+    now > m.hurtAt + restMs && (m.until == null || m.until > now)
+}
+
+// Carry fractions between ticks so the 0.5% rate is independent of frame time.
+export function recoverBoss(g, m, dt) {
+  const seconds = Math.min(dt, (g.now - m.hurtAt - restMs) / 1000)
+  const amount = (m.recoveryFraction || 0) + g.healing(m, m.max * seconds / 200)
+  const healed = Math.floor(amount + 1e-9)
+  m.hp = Math.min(m.max, m.hp + healed)
+  m.recoveryFraction = m.hp === m.max ? 0 : Math.max(0, amount - healed)
+}
+
 const warning = 2200
 const radius = 32
 

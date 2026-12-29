@@ -3,7 +3,7 @@ import { offRoad } from './habitats.js'
 import { randomUUID } from 'node:crypto'
 import { species, depthAt } from '../client/depths.js'
 import { clear, nearby, dist, safe, zone, portals } from '../client/world.js'
-import { WorldQuakes } from './worldboss.js'
+import { WorldQuakes, bossRecovering } from './worldboss.js'
 import { strength } from './frontier.js'
 
 // The truce covers the fixed hunting ground and an eight-metre retreat strip.
@@ -76,6 +76,7 @@ export class Hunts {
     if (!m) return
     const { title, x, z, hp, max, until } = m
     const state = { title, pvp: !!this.g.rules.pvp && contested(m), x: Math.round(x), z: Math.round(z), hp, max, until }
+    if (bossRecovering(m, this.g.now)) state.recovering = true
     const quake = this.quakes?.warningFor(m, p)
     if (quake) state.quake = quake
     return state

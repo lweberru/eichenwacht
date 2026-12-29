@@ -3671,10 +3671,10 @@ export function storyProp(prop) {
 export function facadeDetails(id, draw) {
   const spans = []
   const trim = cached('facade/' + id, () => {
-    function moving(y, z, cloth, paint) {
+    function moving(y, z, motion, paint) {
       const start = positions.length / 3
       paint()
-      spans.push({ start, end: positions.length / 3, y, z, cloth })
+      spans.push({ start, end: positions.length / 3, y, z, motion })
     }
     function scaled(x, y, z, factor, paint) {
       const start = positions.length

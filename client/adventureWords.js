@@ -4,6 +4,7 @@ import { distinctions } from './distinctions.js'
 import { eventWords } from './eventWords.js'
 export const adventureWords = [
   ...eventWords,
+  ["Nach 60 Sekunden ohne Treffer erholt sich ein Weltboss, solange er kein Ziel hat. Das grüne Kreuz zeigt die Heilung von 0,5 % des maximalen Lebens pro Sekunde an. Ein neuer Treffer startet die Wartezeit von vorn.", "After 60 seconds without taking a hit, a world boss recovers while it has no target. A green cross shows that it is healing for 0.5% of its maximum health per second. A new hit restarts the wait.", "Après 60 secondes sans subir de coup, un boss mondial récupère tant qu’il n’a pas de cible. Une croix verte indique qu’il regagne 0,5 % de sa vie maximale par seconde. Chaque nouveau coup relance le délai.", "Tras 60 segundos sin recibir golpes, un jefe mundial se recupera mientras no tenga objetivo. Una cruz verde indica que recupera el 0,5 % de su salud máxima por segundo. Cada nuevo golpe reinicia la espera."],
   ['Die Spur endet hier. Sieh dich um.','The trail ends here. Look around.','La piste s’arrête ici. Regarde autour de toi.','El rastro acaba aquí. Mira a tu alrededor.'],
   ['Weltereignisse & Weltbosse','World events & bosses','Événements et boss mondiaux','Eventos y jefes mundiales'],
   ['Mondhorn','Moonhorn','Corne de lune','Cuerno lunar'],

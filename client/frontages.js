@@ -225,6 +225,46 @@ function townHouse(draw, v, roof, paint) {
     }
 }
 
+// Anchors in metres on the fitted GLB meshes. Attach after computing the
+// structural height so the pennants never change the camera clearance.
+export function squareDetails(key) {
+  return facadeDetails('square/' + key, ({box, beam, cyl, lump, moving}) => {
+    if (key === 'palace') {
+      for (const x of [-4.02, 4.06]) {
+        cyl(edge, x, 16.66, 4.36, .053, 2.26)
+        lump(brass, x, 17.82, 4.36, .115)
+        moving(0, x, 'flag', () => {
+          for (let j = 0; j < 8; j++) {
+            const u = x + (j + .5) * .28
+            box(0x932638, u, 17.03, 4.36, .28, 1.17 - j * .135, .055)
+            box(brass, u, 17.03, 4.36, .28, .112, .062)
+          }
+        })
+      }
+    } else if (key === 'well') {
+      box(timber, -.46, 2.84, .85, .62, .14, .12)
+      for (let i = 0; i < 3; i++) {
+        const x = -.66 + i * .2
+        moving(2.8, i * .8, 'hanging', () => {
+          beam(edge, x, 2.8, .85, x, 2.63, .85, .019)
+          cyl(brass, x, 2.45 + i * .036, .85, .045, .36 - i * .072, 1, 6)
+        })
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const x = -1.12 + i * .32, y = 2.75 - i * .085
+        moving(3.28, i * .56, 'hanging', () => {
+          beam(timber, x, 3.32, 1.05, x, y - .35, 1.05, .025)
+          for (let n = 0; n < 5; n++) {
+            const side = n % 2 ? 1 : -1
+            lump(i === 1 ? 0xb34c25 : 0xead6ac, x + side * .06, y - n * .092, 1.05, .092, .111, .09)
+          }
+        })
+      }
+    }
+  })
+}
+
 export function dressFront(group, model, key, o) {
   const { variant: v, city = 0 } = o.parcel
   const trade = o.type === 'tailor' ? 'tailor' : o.type === 'inn' ? 'lodging' : o.kind
