@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eichenwacht · Lernarena</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: clamp(12px, 4vw, 48px);
+      background: #0b1c20;
+      color: #efeee5;
+      font: 16px/1.5 system-ui;
+      max-width: 1220px;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #426064;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(27px, 4vw, 43px) Georgia,
+        serif;
+      margin: 3px 0;
+      color: #ffe1a4;
+    }
+    h2 {
+      font-size: 23px;
+    }
+    small,
+    .small {
+      color: #b4cfca;
+    }
+    small {
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    button,
+    select {
+      background: #193238;
+      border: 1px solid #54716f;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: #f8f2de;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover:enabled,
+    select:hover {
+      border-color: #e9c382;
+    }
+    button.active,
+    .cta {
+      color: #152521;
+      background: #efcb8c;
+      border-color: #efcb8c;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.36;
+      cursor: default;
+    }
+    input {
+      accent-color: #e9bb78;
+    }
+    input[type='range'] {
+      flex: 1;
+      min-width: 80px;
+    }
+    article {
+      background: #11292c;
+      border-radius: 13px;
+      border: 1px solid #375355;
+      padding: 16px;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      border-radius: 9px;
+    }
+    p {
+      margin: 10px 0;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      color: #f3d09d;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      text-align: right;
+      border-bottom: 1px solid #31494c;
+      padding: 8px 4px;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      color: #bedad0;
+      font-weight: 500;
+    }
+    tr.pick {
+      color: #83e5c4;
+    }
+    #stats {
+      overflow-x: auto;
+      margin-top: 22px;
+    }
+    #teacher .row {
+      margin: 12px 0;
+    }
+    #note {
+      color: #eac78d;
+    }
+    label {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+    }
+    input[type='checkbox'] {
+      width: 20px;
+      height: 20px;
+    }
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        font-size: 14px;
+      }
+      button,
+      select {
+        padding: 9px;
+      }
+      article {
+        padding: 10px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>Eichenwacht · Entwicklungsversuch</small>
+      <h1>Lernarena</h1>
+    </div>
+    <nav>
+      <button class="active" id="watch">Kämpfe vergleichen</button><button id="teach">Vormachen</button>
+    </nav>
+  </header>
+  <main id="viewer">
+    <div class="row">
+      <select aria-label="Gegner" id="scene">
+        <option value="wolf">Waldwolf</option>
+        <option value="pack" selected>Drei Wölfe</option>
+        <option value="champion">Champion</option>
+      </select>
+      <select id="case" aria-label="Beispiel">
+        <option>Beispiel 1</option>
+        <option>Beispiel 2</option>
+        <option>Beispiel 3</option>
+      </select>
+      <select id="run" aria-label="Trainingslauf"></select>
+      <select id="other" aria-label="Vergleich mit der Regel-KI"></select>
+    </div>
+    <div class="grid">
+      <article>
+        <h2>A · Heutige KI</h2>
+        <canvas width="840" height="452" id="left"></canvas>
+        <div id="infoA"></div>
+      </article>
+      <article>
+        <h2 id="rightTitle"></h2>
+        <canvas width="840" height="452" id="right"></canvas>
+        <div id="infoB"></div>
+      </article>
+    </div>
+    <div class="row">
+      <button id="toggle" class="cta">Start</button><button id="reset">Zurück</button>
+      <input type="range" min="0" value="0" step="50" id="scrub" aria-label="Zeit" /><output
+        id="time"
+      ></output>
+      <select aria-label="Tempo" id="speed">
+        <option value=".25">¼ Tempo</option>
+        <option value=".5" selected>½ Tempo</option>
+        <option value="1">Echtzeit</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <p class="small">
+      Draufsicht auf zwei aufgezeichnete Simulationen mit derselben Ausgangslage. Türkis zeigt die Magierin,
+      Rot die Wölfe. Der Kreis markiert 5 m. Die Spuren zeigen die zurückgelegten Wege.
+    </p>
+    <div id="stats"></div>
+    <p class="small" id="caption"></p>
+  </main>
+  <main id="teacher" hidden>
+    <h2 id="question">Was würdest du tun?</h2>
+    <p id="explain"></p>
+    <div class="grid">
+      <article>
+        <canvas width="840" height="452" id="board"></canvas>
+        <div id="state"></div>
+        <p class="small">
+          Die Magierin blickt zum nächsten Wolf. Links und rechts gelten aus ihrer Sicht. Blasse Aktionen sind
+          momentan gesperrt.
+        </p>
+      </article>
+      <article>
+        <small>Bewegung</small>
+        <div class="row" id="moves"></div>
+        <small>Angriff oder Zauber</small>
+        <div class="row" id="actions"></div>
+        <div class="row">
+          <button id="next" class="cta" disabled>Weiter</button><button id="skip">Auslassen</button>
+        </div>
+        <output id="note"></output>
+      </article>
+    </div>
+    <label
+      ><input type="checkbox" id="consent" />Meine Entscheidungen freiwillig für den lokalen Lernversuch
+      vormerken.</label
+    >
+    <p class="small">
+      Ohne Haken wird nichts vorgemerkt. Nur Zahlen zu Kampflage und Auswahl, keine Namen, Ortsdaten oder
+      Chats. Zum Weitergeben die Datei selbst exportieren. Beim Schließen der Seite verfallen die vorgemerkten
+      Entscheidungen.
+    </p>
+    <div class="row">
+      <button id="download" disabled>Beispiele speichern</button
+      ><button id="clear">Vormerkungen löschen</button><output id="count"></output>
+    </div>
+  </main>
+  <script>
+    const data = ARENA_DATA
+    const $ = (id) => document.getElementById(id)
+    for (const [i, run] of data.runs.entries()) $('run').add(new Option('Lauf ' + (run.repetition + 1), i))
+    const names = {
+      A: 'Heutige KI',
+      B: 'Gelerntes Netz',
+      C: 'Regeln + gelernte Bewegung',
+      Z: 'Untrainiertes Netz',
+      F: 'Feste Angriffsfolge',
+      E: 'Regeln ab Kampfbeginn mit Waffensperre',
+    }
+    for (const key of ['B', 'C', 'F', 'Z', 'E']) $('other').add(new Option(key + ' · ' + names[key], key))
+    const seconds = (t) => (t / 1000).toFixed(2).replace('.', ',') + ' s'
+    function draw(canvas, frames, i) {
+      const ctx = canvas.getContext('2d'),
+        f = frames[i]
+      const extent = Math.max(
+        1,
+        ...f.wolves
+          .filter((w) => w[2] > 0)
+          .map(([x, z]) => Math.max(Math.abs(x - f.x) / 365, Math.abs(z - f.z) / 157) * 22),
+      )
+      const scale = 22 / extent,
+        X = (x) => 420 + (x - f.x) * scale,
+        Y = (z) => 226 + (z - f.z) * scale
+      ctx.fillStyle = '#0a1e22'
+      ctx.fillRect(0, 0, 840, 452)
+      ctx.strokeStyle = '#183236'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      for (let n = -20; n < 250; n += 2) {
+        ctx.moveTo(X(-n), 0)
+        ctx.lineTo(X(-n), 452)
+        ctx.moveTo(0, Y(n))
+        ctx.lineTo(840, Y(n))
+      }
+      ctx.stroke()
+      const unit = (id, color) => {
+        const read = (g) => (id < 0 ? [g.x, g.z, g.hp, g.full] : g.wolves[id])
+        const [x, z, hp, max] = read(f)
+        ctx.strokeStyle = color + '85'
+        ctx.lineWidth = 4
+        ctx.beginPath()
+        for (let k = 0; k <= i; k++) {
+          const a = read(frames[k])
+          ctx.lineTo(X(a[0]), Y(a[1]))
+        }
+        ctx.stroke()
+        ctx.fillStyle = hp > 0 ? color : '#6e7270'
+        ctx.beginPath()
+        ctx.arc(X(x), Y(z), 12, 0, 7)
+        ctx.fill()
+        if (hp > 0) {
+          const offset = -20
+          ctx.fillStyle = '#445152'
+          ctx.fillRect(X(x) - 25, Y(z) + offset, 50, 6)
+          ctx.fillStyle = color
+          ctx.fillRect(X(x) - 25, Y(z) + offset, (50 * hp) / max, 6)
+        }
+      }
+      const live = f.wolves.filter((w) => w[2] > 0)
+      const d = (w) => Math.hypot(w[0] - f.x, w[1] - f.z)
+      const nearest = live.sort((a, b) => d(a) - d(b))[0]
+      ctx.strokeStyle = '#b8cab04a'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.arc(420, 226, 5 * scale, 0, 7)
+      ctx.stroke()
+      if (nearest) {
+        ctx.strokeStyle = '#f6dc9c'
+        ctx.setLineDash([6, 7])
+        ctx.beginPath()
+        ctx.moveTo(420, 226)
+        ctx.lineTo(X(nearest[0]), Y(nearest[1]))
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+      f.wolves.forEach((_, k) => unit(k, '#f08b72'))
+      unit(-1, '#68e0bd')
+      ctx.fillStyle = '#e3eee2'
+      ctx.font = '24px system-ui'
+      ctx.fillText(
+        nearest ? 'Abstand  ' + d(nearest).toFixed(1).replace('.', ',') + ' m' : 'Gegner besiegt',
+        20,
+        36,
+      )
+      ctx.fillText(
+        'Gegner   ' + f.wolves.map((w) => Math.max(0, Math.ceil(w[2]))).join(' / ') + ' LP',
+        20,
+        428,
+      )
+      return (
+        'Leben ' +
+        Math.ceil(f.hp) +
+        ' · Mana ' +
+        Math.floor(f.mp) +
+        ' · ' +
+        (f.hp <= 0 ? 'Gefallen' : !live.length ? 'Sieg' : f.last === '–' ? 'Bereit' : 'Zuletzt ' + f.last)
+      )
+    }
+    let pair,
+      running = false,
+      time = 0,
+      limit = 0,
+      previous
+    function paint() {
+      pair.forEach(({ frames }, i) => {
+        const k = Math.min(frames.length - 1, Math.floor(time / 50))
+        $(i ? 'infoB' : 'infoA').textContent =
+          draw($(i ? 'right' : 'left'), frames, k) +
+          (k === frames.length - 1 ? ' · ' + seconds(frames[k].t) : '')
+      })
+      $('scrub').value = time
+      $('time').textContent = seconds(time)
+      $('toggle').textContent = running ? 'Pause' : time >= limit ? 'Nochmal' : 'Start'
+    }
+    function select() {
+      running = false
+      time = 0
+      const run = data.runs[Number($('run').value)]
+      const scene = $('scene').value,
+        b = $('other').value
+      $('rightTitle').textContent = b + ' · ' + names[b]
+      pair = ['A', b].map(
+        (mode) => run.replays.filter((r) => r.scene === scene && r.mode === mode)[$('case').selectedIndex],
+      )
+      limit = Math.max(...pair.map((r) => r.frames.at(-1).t))
+      $('scrub').max = limit
+      const rows = run.summary.filter((s) => s.scene === scene)
+      $('stats').innerHTML =
+        '<table><thead><tr><th>Verfahren</th><th>Siege</th><th>Dauer Ø</th><th>LP verloren Ø</th><th>Mana Ø</th></tr></thead><tbody>' +
+        rows
+          .map(
+            (s) =>
+              '<tr class="' +
+              (s.mode === b ? 'pick' : '') +
+              '"><td>' +
+              s.mode +
+              ' · ' +
+              names[s.mode] +
+              '</td><td>' +
+              s.wins +
+              '/' +
+              s.n +
+              '</td><td>' +
+              seconds(s.time * 1000) +
+              '</td><td>' +
+              s.damage.toFixed(2).replace('.', ',') +
+              '</td><td>' +
+              s.mana.toFixed(2).replace('.', ',') +
+              '</td></tr>',
+          )
+          .join('') +
+        '</tbody></table>'
+      $('caption').textContent =
+        'Trainingslauf ' +
+        (run.repetition + 1) +
+        ' · ' +
+        run.rounds * 100 +
+        ' Trainingskämpfe gegen einzelne Wölfe. Mittel über alle Prüffälle einschließlich Niederlagen und Zeitabläufen. Kurze Dauer kann auch einen frühen Tod bedeuten.'
+      paint()
+    }
+    function advance(t) {
+      if (!running) return
+      time = Math.min(limit, time + (t - previous) * Number($('speed').value))
+      previous = t
+      if (time >= limit) running = false
+      paint()
+      if (running) requestAnimationFrame(advance)
+    }
+    for (const id of ['scene', 'case', 'run', 'other']) $(id).onchange = select
+    $('toggle').onclick = () => {
+      if (time >= limit) time = 0
+      running = !running
+      previous = performance.now()
+      paint()
+      if (running) requestAnimationFrame(advance)
+    }
+    $('reset').onclick = select
+    $('scrub').oninput = () => {
+      running = false
+      time = Number($('scrub').value)
+      paint()
+    }
+    select()
+    let index = 0,
+      card,
+      move,
+      action,
+      busy = false
+    const rows = []
+    function count() {
+      $('download').disabled = !rows.length
+      $('clear').disabled = !rows.length
+      $('count').textContent = rows.length + ' vorgemerkt'
+    }
+    function options(id, values, selected, pick, allowed) {
+      $(id).replaceChildren(
+        ...values.map((name, i) => {
+          const button = document.createElement('button')
+          button.textContent = name
+          button.disabled = busy || !card.sample || (allowed && !allowed[i])
+          button.classList.toggle('active', i === selected)
+          button.onclick = () => {
+            pick(i)
+            buttons()
+          }
+          return button
+        }),
+      )
+    }
+    function buttons() {
+      options('moves', data.moves, move, (i) => (move = i))
+      options('actions', data.actions, action, (i) => (action = i), card.sample?.mask)
+      $('next').disabled = busy || !card.sample || move == null || action == null
+      $('skip').disabled = busy
+    }
+    function show(next) {
+      card = next
+      move = null
+      action = null
+      $('state').textContent = draw($('board'), [card.frame], 0)
+      $('question').textContent = data.dev
+        ? 'Dein Übungskampf · ' + seconds(card.frame.t)
+        : 'Situation ' + (index + 1) + ' von ' + data.cards.length
+      if (!card.sample) $('question').textContent = 'Übungskampf beendet'
+      $('next').textContent = data.dev ? '0,3 s spielen' : 'Entscheidung bestätigen'
+      $('skip').textContent = data.dev ? 'Neuer Kampf' : 'Auslassen'
+      $('note').textContent = ''
+      if (card.sample && !card.sample.mask.slice(1).some(Boolean)) {
+        $('note').textContent = 'Nur Bewegung möglich.'
+        action = 0
+      }
+      buttons()
+    }
+    async function request(path) {
+      busy = true
+      if (card) buttons()
+      try {
+        const reply = await fetch(path, { method: 'POST', headers: { 'X-Lernarena': '1' } })
+        if (!reply.ok) throw Error()
+        return await reply.json()
+      } catch {
+        $('note').textContent = 'Verbindung unterbrochen. Bitte neu starten.'
+      } finally {
+        busy = false
+        if (card) buttons()
+      }
+    }
+    function change(teach) {
+      running = false
+      paint()
+      $('watch').classList.toggle('active', !teach)
+      $('teach').classList.toggle('active', teach)
+      $('viewer').hidden = teach
+      $('teacher').hidden = !teach
+    }
+    $('watch').onclick = () => change(false)
+    $('teach').onclick = async () => {
+      change(true)
+      if (data.dev && !card && !busy) {
+        const first = await request('/new/' + $('scene').value)
+        if (first) show(first)
+      }
+    }
+    $('skip').onclick = async () => {
+      if (data.dev) {
+        const next = await request('/new/' + $('scene').value)
+        if (next) show(next)
+      } else show(data.cards[(index = (index + 1) % data.cards.length)])
+    }
+    $('next').onclick = async () => {
+      if (!card?.sample || busy) return
+      const row = { ...card.sample, move, action: card.sample.mask.slice(1).some(Boolean) ? action : null }
+      const consent = $('consent').checked
+      const next = data.dev
+        ? await request('/step/' + card.turn + '/' + move + '/' + action)
+        : data.cards[(index = (index + 1) % data.cards.length)]
+      if (!next) return
+      if (consent && $('consent').checked && rows.length < 10000) rows.push(row)
+      show(next)
+      count()
+      if (!data.dev && !index)
+        $('note').textContent = 'Alle Situationen durchlaufen. Du bist wieder am Anfang.'
+    }
+    $('clear').onclick = () => {
+      rows.length = 0
+      count()
+    }
+    $('download').onclick = () => {
+      const link = document.createElement('a')
+      link.download = 'Lernprobe.json'
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ format: 'lernarena-1', consent: true, rows })], {
+          type: 'application/json',
+        }),
+      )
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 3000)
+    }
+    $('explain').textContent = data.dev
+      ? 'Wähle die Bewegung und eine Aktion für die nächsten 0,3 Sekunden. Jede Wahl verändert den Kampf der lokalen Testwelt. Die Gegnerauswahl im Vergleich gilt für neue Kämpfe.'
+      : 'Wähle Bewegung und Aktion für die nächsten 0,3 Sekunden. Jede Aufgabe ist ein unabhängiges Standbild aus einem Übungskampf. Deine Wahl dient als Lernbeispiel und verändert die aufgezeichneten Kämpfe nicht.'
+    if (!data.dev) show(data.cards[0])
+    count()
+  </script>
+</html>

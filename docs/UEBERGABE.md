@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Lernarena · 29. Dezember 2026 · getrennt vom Spielbetrieb
+
+[Versuch, Start und Auswertung](LERNARENA.md) unter tools/lernarena. Das Live-Spiel bleibt bei 1.3.113. Kein Deployment des Versuchs. Drei Läufe mit je 1.000 Trainingskämpfen nur gegen Einzelwölfe. Im Rudel 39, 28 und 35 Siege von 40 gegenüber 19 mit der heutigen KI und 30 mit einer festen Folge. Kein Championsieg. Alle 1.758 Tests bestanden. Nach Ergänzung des separaten 100-ms-Versuchs nochmals alle 128 Tests in tests/agents.test.js bestanden. Offline-Ansicht und lokaler Übungsmodus mit Browser und Touch geprüft.
+
+Als Nächstes freiwillige menschliche Beispiele getrennt auswerten, Zeitüberschreitungen untersuchen und neue Prüffälle festlegen. Ohne Freigabe weder Spielsitzungen erfassen noch die KI an das Live-Spiel anbinden. Berichte, Beispiele und Gewichte in .private/lernarena lassen.
+
 ## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · live
 
 client/plantForms.js baut die Geometrie für zwei Kakteenarten, Palmen und Hasel. client/undergrowth.js teilt die Modelle und wählt die Feigenkaktusform je Wiesenzelle. client/wildPlants.js bündelt die großen Pflanzen nach Art, Wuchsform und Detailstufe. Die dekorativen Pflanzen ändern keine Kollisionen, Ressourcen oder Spielstände. Tests in tests/meadowLod.test.js. [Messwerte und Prüforte](KRAEUTERATLAS.md#dekoration). Die Bildrate am iPad ist noch offen.

@@ -2884,3 +2884,63 @@ test('Eine KI folgt dem Hinweis am Rosenstrand und prüft und pflückt selbst', 
   assert.equal(p.botany?.counts.rose,1,r.task)
   assert.ok(p.bag.rose>0)
 })
+
+import { arena, fight } from '../tools/lernarena/arena.mjs'
+import { controller, demonstrations, fresh, imitate } from '../tools/lernarena/net.mjs'
+
+test('Lernarena · echte Kampfaktionen, gleiche Startlagen und keine fortgeschriebenen Figuren', () => {
+  const rand = Math.random
+  const policy = controller(fresh(71))
+  for (const scene of ['wolf', 'pack', 'champion']) {
+    const base = arena(123, scene, 'A').frame()
+    assert.equal(base.wolves.length, scene === 'pack' ? 3 : 1)
+    if (scene === 'champion') assert.ok(base.wolves[0][3] >= 1450)
+    for (const mode of ['B', 'C']) assert.deepEqual(arena(123, scene, mode, policy).frame(), base)
+  }
+  const first = [], second = []
+  fight(123, 'wolf', 'B', policy, first)
+  fight(123, 'wolf', 'B', policy, second)
+  assert.deepEqual(first, second)
+  assert.equal(first[1].t, 50)
+  assert.ok(first.some(f => f.mp < first[0].mp))
+  assert.throws(() => arena(123, 'wolf', 'B', () => { throw Error('Ausfall') }).step(), /Ausfall/)
+  assert.equal(Math.random, rand)
+})
+
+test('Lernarena · blockierte Aktion bleibt gesperrt, Bewegungsbeispiele sind trotzdem möglich', () => {
+  let decision
+  const duel = arena(123, 'wolf', 'human', sample => {
+    assert.deepEqual(sample, decision)
+    return { move: 0, action: 1 }
+  })
+  for (let i = 0; i < 2; i++) {
+    decision = duel.sample()
+    assert.equal(decision.mask[1], i === 0)
+    for (let tick = 0; tick < 6; tick++) duel.step()
+  }
+  assert.ok(duel.frame().mp >= duel.frame().mana * decision.x[1])
+  const row = { ...decision, move: 1, action: null }
+  const data = { format: 'lernarena-1', consent: true, rows: [row] }
+  assert.deepEqual(demonstrations(data), [row])
+  assert.throws(() => demonstrations({ ...data, consent: false }))
+  for (const invalid of [{ move: 5 }, { action: 1 }, { x: [NaN] }, { mask: [] }])
+    assert.throws(() => demonstrations({ ...data, rows: [{ ...row, ...invalid }] }))
+})
+
+test('Lernarena · Nachahmung lernt zwei verschiedene Entscheidungen eines künstlichen Lehrers', () => {
+  const initial = fresh(81)
+  const rows = []
+  for (let i = 0; i < 40; i++) {
+    const sample = arena(Math.imul(42000 + i, 0x9e3779b1), 'wolf', 'human').sample()
+    const close = sample.x[3] < 0.4
+    rows.push({ ...sample, move: close ? 1 : 0, action: close ? 3 : 2 })
+  }
+  const examples = demonstrations({ format: 'lernarena-1', consent: true, rows })
+  const policy = controller(imitate(initial, examples.slice(0, 30), 60))
+  const correct = examples.slice(30).filter(row => {
+    const prediction = policy(row)
+    return prediction.move === row.move && prediction.action === row.action
+  })
+  assert.ok(correct.length >= 8)
+  assert.deepEqual(initial, fresh(81))
+})
