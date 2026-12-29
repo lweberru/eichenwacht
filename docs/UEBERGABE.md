@@ -6,7 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Lernarena · 1.3.115 · 29. Dezember 2026
+## Lernarena · 1.3.115 · 29. Dezember 2026 · live
+
+Spielcode auf GitHub und live mit `8ca2468`, Build `1823ecc2dbb2`. Vorherige und nachträgliche Sicherung samt Prüfsumme und Ladeprobe erfolgreich. Konten, geprüfte Spielerfelder und Karten erhalten. Unterschiede nur bei laufenden KI-Figuren. Dienste, Versionsabgleich über WebSocket und abschließender OpenTofu-Plan ohne Abweichung. Serien 8 und 9 nach der Aktivierung aus dem Labor übertragen. Die bereits geöffnete Homepage wechselte ohne Neuladen von Serie 7 auf 9. Serien 0 bis 9 und die Anzeige auf Deutsch, Englisch, Französisch und Spanisch auch mobil im Browser geprüft.
 
 [Serien 7 bis 9](LERNARENA.md#serien-7-bis-9) · [Technik und Berichte](LERNARENA-TECHNIK.md#9--gemeinsame-beobachtung-für-spiel-und-geländeversuch)
 
