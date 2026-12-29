@@ -1,7 +1,7 @@
 import { topics, levels, summary, selectRows, trend } from './feedbackStats.js'
 import { eventsBridge } from './events.js'
 import { observer, registerObserver } from './operator.js'
-import { knowledge } from './knowledge.js'
+import { knowledge, knowledgeStore } from './knowledge.js'
 import express from 'express'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
@@ -60,7 +60,7 @@ function series(data, days, fn) {
     return { date, values: row ? fn(row, date) : null }
   })
 }
-export function tools(read, role, ops, readFeedback) {
+export function tools(read, role, ops, readFeedback, store) {
   const mcp = new McpServer(serverInfo)
   const annotations = {
     readOnlyHint: true,
@@ -68,7 +68,7 @@ export function tools(read, role, ops, readFeedback) {
     idempotentHint: true,
     openWorldHint: false,
   }
-  knowledge(mcp, annotations)
+  knowledge(mcp, annotations, () => store(read().servers.find(s => s.local === true)?.version))
   if (role !== 'mcp_reader') return mcp
   const filters = {
     days: z.number().int().min(1).max(180).default(30),
@@ -213,8 +213,9 @@ export function tools(read, role, ops, readFeedback) {
   return mcp
 }
 
-export function service({ origin, db, file, operator }) {
+export function service({ origin, db, file, operator, gameRoot = '/opt/eichenwacht', knowledgeCache }) {
   const app = express()
+  const store = knowledgeStore(gameRoot, knowledgeCache)
   const issuerUrl = new URL(origin),
     resource = new URL('/mcp', issuerUrl)
   function read() {
@@ -285,7 +286,7 @@ export function service({ origin, db, file, operator }) {
     async (req, res) => {
       if (req.method !== 'POST') return res.set('Allow', 'POST').sendStatus(405)
       const ops = forOperator(req.auth)
-      const server = tools(read, req.auth.extra.role, ops, () => JSON.parse(readFileSync(file + '.feedback', 'utf8')))
+      const server = tools(read, req.auth.extra.role, ops, () => JSON.parse(readFileSync(file + '.feedback', 'utf8')), store)
       if (ops) bridge?.register(server.server, req.auth)
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,

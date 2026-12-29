@@ -1,4 +1,5 @@
-// Bundle public reference material once per MCP release, never ship game data files.
+// Package public rules for a game build or the standalone MCP fallback.
+import { pack } from './bundle.js'
 import fs from 'node:fs'
 import { catalog } from '../client/martialEconomy.js'
 import { t } from '../client/i18n.js'
@@ -57,6 +58,5 @@ for (const part of load('client/handbuch.html').matchAll(
   const title = plain(part[1].match(/<h2>(.*?)<\/h2>/)?.[1] || '')
   for (const p of part[1].matchAll(/<(p|li|tr)>([\s\S]*?)<\/\1>/g)) add(title, plain(p[2]))
 }
-if (names.length < 250 || rows.length < 700) throw Error('Spielwissen unvollständig')
-fs.writeFileSync(new URL('./knowledge.json', import.meta.url), JSON.stringify({ version, names, rows }))
+fs.writeFileSync(new URL('./knowledge.json', import.meta.url), JSON.stringify(pack(process.argv[2] || 'bundled', version, names, rows)))
 console.log('Spielwissen', version, names.length, 'Gegenstände', rows.length, 'Einträge')

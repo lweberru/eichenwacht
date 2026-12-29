@@ -2,6 +2,12 @@
 
 **Repository 1.3.121 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026
+
+Bei der OpenTofu-Aktivierung erzeugt `infra/knowledge.sh` das öffentliche Regelwissen aus dem geprüften Spielbuild. `wissensstand` und die drei Suchwerkzeuge zeigen beiden Rollen die Versionen und `aktuell`. Bei einem fehlerhaften Wechsel bleibt der letzte gültige Stand mit Warnung lesbar. [Betrieb und Nachlieferung](infra/README.md#mcp-dienst).
+
+Geprüft mit 1.808 Spieltests, vier zusätzlichen Labortests und vier MCP-Tests. Der lokale Wechsel 1.3.120 → 1.3.121 → 1.3.120 gelang ohne MCP-Neustart.
+
 ## Private Lernarena · 29. Dezember 2026 · Labor
 
 Der [Paarvergleich](docs/KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) prüft Handlungsvorschläge aus freigegebenen Beispielen einzeln gegen das synthetische Elternmodell. Erst nach zwei erfolgreichen Wiederholungen und ab 20 verschiedenen bestätigten Mustern beginnt der Vergleich mit und ohne Nachahmung auf 384 unabhängigen Startlagen. Die optionale Kopplung an das eigene GPU-Labor bleibt standardmäßig aus. Keine Änderungen an Spielwelt, veröffentlichten Modellen oder Einwilligung.

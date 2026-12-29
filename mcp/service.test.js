@@ -10,6 +10,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { pack } from './bundle.js'
 import { service } from './service.js'
 
 const sha = (s) => createHash('sha256').update(s)
@@ -39,7 +40,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
         },
       },
       players: { inWorld: 3, registered: 40, active5m: 2, signedIn: 5, name: 'hiddenName' },
-      servers: [{ online: 3, token: 'hiddenName' }],
+      servers: [{ local: false, version: '0.0.1' }, { local: true, version: '1.2.3', online: 3, token: 'hiddenName' }],
       world: { event: { title: 'Orkbande', private: 'hiddenName' } },
     }
     fs.writeFileSync(file + '.feedback', JSON.stringify({ revision:'test', rows:[
@@ -132,7 +133,12 @@ for (const role of ['mcp_player', 'mcp_reader'])
         }
       },
     }
-    const instance = service({ origin, file, operator, db: path.join(dir, 'state.sqlite') })
+    const build = 'd'.repeat(64)
+    const { names, rows } = JSON.parse(fs.readFileSync(new URL('./knowledge.json', import.meta.url)))
+    fs.mkdirSync(path.join(dir, 'knowledge'))
+    fs.symlinkSync(build, path.join(dir, 'current'))
+    fs.writeFileSync(path.join(dir, 'knowledge', build + '.json'), JSON.stringify(pack(build, '1.2.3', names, rows)))
+    const instance = service({ origin, file, operator, gameRoot: dir, db: path.join(dir, 'state.sqlite') })
     server.on('request', instance.app)
     t.after(() => {
       server.close()
@@ -254,9 +260,9 @@ for (const role of ['mcp_player', 'mcp_reader'])
       })),
     )
     const { tools } = await client.listTools()
-    assert.equal(tools.length, role === 'mcp_reader' ? 13 : 3)
+    assert.equal(tools.length, role === 'mcp_reader' ? 14 : 4)
     if (role === 'mcp_player') {
-      assert.deepEqual(tools.map((t) => t.name).sort(), ['gegenstaende', 'gegenstand_details', 'spielregeln'])
+      assert.deepEqual(tools.map((t) => t.name).sort(), ['gegenstaende', 'gegenstand_details', 'spielregeln', 'wissensstand'])
       for (const name of [
         'spieler_online',
         'spieler_verlauf',
@@ -279,6 +285,11 @@ for (const role of ['mcp_player', 'mcp_reader'])
       })
       assert.ok(result.structuredContent)
       assert.doesNotMatch(JSON.stringify(result), /hiddenName|secretReader|grants/)
+      if (['spielregeln', 'gegenstaende', 'gegenstand_details', 'wissensstand'].includes(tool.name)) {
+        const { aktuell, spielversion, serverversion } = result.structuredContent
+        assert.deepEqual([aktuell, spielversion, serverversion], [true, '1.2.3', '1.2.3'])
+        assert.doesNotMatch(JSON.stringify(result), /0\.0\.1|online|checksum|build/)
+      }
       if (tool.name === 'empfehlungen_uebersicht') assert.equal(result.structuredContent.stage2,2)
       if (tool.name === 'homepage_statistik') {
         const [today, previous] = result.structuredContent.daily
@@ -356,7 +367,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
         assert.equal((await rpc('events/' + op, sub)).error.code, -32601)
     }
     const expanded = (await client.listTools()).tools
-    assert.equal(expanded.length, role === 'mcp_reader' ? 17 : 3)
+    assert.equal(expanded.length, role === 'mcp_reader' ? 18 : 4)
     const call = (name, args = {}) =>
       client.callTool({ name, arguments: args }).catch(() => ({ isError: true }))
     if (role === 'mcp_reader') {
@@ -526,7 +537,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
       executable = undefined
       preview = await link()
       operator.reader = 'someoneElse'
-      assert.equal((await client.listTools()).tools.length, 13)
+      assert.equal((await client.listTools()).tools.length, 14)
       assert.ok((await call('betrieb_updates')).isError)
       operator.reader = 'secretReader'
     } else assert.ok((await call('betrieb_updates')).isError)

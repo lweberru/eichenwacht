@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026
+
+Bei der OpenTofu-Aktivierung erzeugt `infra/knowledge.sh` das öffentliche Regelwissen aus dem geprüften Spielbuild. `wissensstand` und die drei Suchwerkzeuge zeigen beiden Rollen die Versionen und `aktuell`. Bei einem fehlerhaften Wechsel bleibt der letzte gültige Stand mit Warnung lesbar. [Betrieb und Nachlieferung](../infra/README.md#mcp-dienst).
+
+Geprüft mit 1.808 Spieltests, vier zusätzlichen Labortests und vier MCP-Tests. Der lokale Wechsel 1.3.120 → 1.3.121 → 1.3.120 gelang ohne MCP-Neustart.
+
 ## Privater Lernvergleich · 29. Dezember 2026 · Labor
 
 [Konzept und Qualitätsschwellen](KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) und [Aufruf](SERVERBETRIEB.md#7-freiwillige-menschliche-spielbeispiele) ergänzen 1.3.121. Auf dem autorisierten Entwicklungsrechner startet `bash tools/lernarena/compare.sh` den Vergleich mit S7. Für eine andere synthetische Basis absolute Gewichtsdatei und Seriennummer anhängen. Der freigegebene Datenstrom bleibt im privaten Vergleich. Der alte Direktaufruf mit `--human` ist deaktiviert. Kein Zeitplan auf unserer Infrastruktur geändert.

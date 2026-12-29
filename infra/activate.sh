@@ -2,6 +2,7 @@
 source ./remote.sh
 [[ ${RELEASE_ID:?} =~ ^[0-9a-f]{64}$ ]]
 "${remote[@]}" 'sudo -n mountpoint -q /var/lib/eichenwacht'
+bash ./knowledge.sh
 if [[ -f .private/import.json ]]; then
   "${remote[@]}" 'sudo -n bash -ec '"'"'
     cd /var/lib/eichenwacht

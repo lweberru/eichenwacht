@@ -36,4 +36,8 @@ Das [Sicherungsprogramm](../server/backup-s3.mjs) verschlüsselt die Welt vor de
 
 ## MCP-Dienst
 
+`activate.sh` ruft vor dem Spielneustart `knowledge.sh` auf. Die Spielversion muss in Git vorliegen und zum OpenTofu-Build passen. Der Prüfwert umfasst genau die installierten Spielquellen. Die öffentliche Wissensdatei wird außerhalb des Spielverzeichnisses abgelegt. Alte Dateien entfallen, sobald ihr Spielbuild aus dem Release-Speicher entfernt wurde.
+
+Für die erstmalige Bereitstellung oder eine Reparatur ohne Spielneustart in `infra/` die aktive Build-Kennung als `RELEASE_ID` und die Zieladresse als `GAME_IP` exportieren. Dann `bash knowledge.sh <Spielcommit>` ausführen. Ein abweichender Build wird abgewiesen. Mit einem zweiten Argument als lokalem Ausgabepfad lässt sich das Paket ohne Serverzugriff prüfen. Details im [MCP-Handbuch](../mcp/README.md).
+
 [Installation und eigene Releases](../mcp/README.md) erfolgen über mcp/deploy.sh. Das Spiel liefert den Export über ein systemd-Drop-in. web.sh bindet die separaten Nginx-Routen ein. Nach einem Serverwechsel den Dienst und die Freigaben ebenfalls einrichten.

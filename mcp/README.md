@@ -11,7 +11,15 @@ Ab MCP 1.1.1 erhalten Clients bei der Verbindung den Anzeigenamen Eichenwacht, e
 
 ## Spielwissen
 
-Jede persönliche Freigabe hat die Rolle `mcp_player`. Die KI kann mit `spielregeln` deutsche Stichwörter suchen, mit `gegenstaende` den deutsch-englischen Katalog durchblättern und mit `gegenstand_details` passende Handbuchstellen zu Ausrüstung und Rezepten abrufen. Frage etwa „Wie braue ich einen Heiltrank?“ oder „Welche Voraussetzungen hat die Bartaxt?“. Die KI erhält Suchergebnisse mit Spielversion. Der Wissensstand wird mit dem MCP-Release aktualisiert. Suche und Katalog enthalten keine privaten Inventare oder Live-Daten.
+Jede persönliche Freigabe hat die Rolle `mcp_player`. Die KI kann mit `spielregeln` deutsche Stichwörter suchen, mit `gegenstaende` den deutsch-englischen Katalog durchblättern und mit `gegenstand_details` passende Handbuchstellen zu Ausrüstung und Rezepten abrufen. Frage etwa „Wie braue ich einen Heiltrank?“ oder „Welche Voraussetzungen hat die Bartaxt?“. Die KI erhält Suchergebnisse mit Spielversion. Suche und Katalog enthalten keine privaten Inventare oder Live-Daten.
+
+### Automatischer Wissenswechsel ab 1.10.0
+
+Mit `wissensstand` können beide Rollen den Stand prüfen. `spielversion` bezeichnet das Regelwissen, `serverversion` die lokale Spielversion. `aktuell` ist nur bei bestätigter Übereinstimmung wahr. Auch die drei Suchwerkzeuge geben diese Felder zurück. Bei einer Warnung die Versionsabweichung in der Antwort nennen. Nach einem Update bei Bedarf die Werkzeugliste neu laden.
+
+Bei jeder Spielaktivierung erzeugt [infra/knowledge.sh](../infra/knowledge.sh) aus dem geprüften Spielbuild mit `tools/handbook.mjs` ein frisches Handbuch. Werte wie Manakosten und Zutaten stammen aus den Spieltabellen. Dazu kommen die öffentlichen Abschnitte aus `client/handbuch.html` und der deutsch-englische Gegenstandskatalog. Freitexte müssen bei Regeländerungen weiterhin redaktionell gepflegt werden. Adminbefehle und private Daten gehören nicht in diesen Index.
+
+Das Spielpaket bleibt unverändert. Die Installation legt das Wissen getrennt und atomar nach Build-Kennung ab. Bei der nächsten Wissensabfrage prüft der MCP die aktive Kennung, das Dateiformat, die Prüfsumme und den aktuellen lokalen Serverexport. Er übernimmt gültige Änderungen ohne Dienstneustart, auch nach einem Rollback. Bei Abweichungen bleibt der letzte gültige Stand mit Warnung verfügbar, auch nach einem MCP-Neustart. Ohne lokale Sicherung dient der mitgelieferte Index als gekennzeichnete Reserve. Ohne frischen Serverexport bleibt die Anmeldung wie bisher gesperrt.
 
 ## Erweiterter Zugang für Dot
 
