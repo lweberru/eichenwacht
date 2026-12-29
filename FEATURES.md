@@ -1,12 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.122 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.122 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.122 · Erfahrungen der Spielwelt · 29. Dezember 2026 · im Repository
+## 1.3.122 · Erfahrungen der Spielwelt · 29. Dezember 2026 · live
 
 [Regionale Gewohnheiten](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt) entstehen aus gewöhnlichen Begegnungen von KI-Figuren mit Monstern, auch in gemischten Teams. Die Welt merkt sich je Landschaft und Monsterfamilie, wie gefährlich Begegnungen verliefen, ob Hilfe ankam und aus welcher Entfernung KI-Figuren angriffen. Die Erfahrungen können Vorsicht, Zusammenhalt und die Bögen beim Umkreisen verändern. Ihre Wirkung lässt nach und kann sich umkehren.
 
-[Admin → Weltregeln → Kampf-KI](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet mit „Beobachten“. „Anwenden“ aktiviert die Wirkung und „Aus“ pausiert auch das Sammeln. Der Spielstand überlebt einen Modellwechsel. 1.817 Tests bestanden, darunter fünf neue Tests zur regionalen Entwicklung sowie die Prüfung der Adminrechte. Keine Änderung der laufenden Welten.
+[Admin → Weltregeln → Kampf-KI](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet mit „Beobachten“. „Anwenden“ aktiviert die Wirkung und „Aus“ pausiert auch das Sammeln. Der Spielstand überlebt einen Modellwechsel. 1.817 Tests bestanden, darunter fünf neue Tests zur regionalen Entwicklung sowie die Prüfung der Adminrechte. Für den Start in Produktion kam ein sechster Test zur einmaligen Vorgabe hinzu. Der Release-Lauf bestand 1.817 von 1.818 Tests. Der zufallsabhängige Test zum Fernkonter der Orkbande bestand beim erneuten Lauf der gesamten Datei mit allen zwölf Tests.
+
+Produktion läuft seit dem 29. Dezember mit [6a3a6fc](https://github.com/lweberru/eichenwacht/commit/6a3a6fc), Build 198d629db1ac… und „Anwenden“. Die erste regionale Beobachtung wurde gespeichert. [Dateibaum und Architektur](docs/KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen).
 
 ## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 
@@ -1668,7 +1670,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
-- **1.3.122** vom 29. Dezember 2026 ergänzt regionale, mit der Zeit verblassende Erfahrungen im Spielstand und drei Betriebsarten in der Verwaltung. Im Repository, bisher ohne Live-Wechsel.
+- **1.3.122** vom 29. Dezember 2026 ergänzt regionale, mit der Zeit verblassende Erfahrungen im Spielstand und drei Betriebsarten in der Verwaltung. Produktion läuft mit „Anwenden“.
 - **29. Dezember 2026** · Separater Lernvergleich mit zweimal geprüften Aktionsvorschlägen, unveränderte Spielversion.
 - **1.3.121** vom 29. Dezember 2026 liefert eine feste Modellbasis, lokalen Paketwechsel und ein eigenständiges Trainingslabor im Repository.
 - **1.3.120** vom 29. Dezember 2026 aktiviert M2+ in beiden Welten. 39 Kampfarten reagieren auf wiederholte Taktiken. Der öffentliche Stand enthält auch die Lagerfeuer- und Grafikkorrekturen.
