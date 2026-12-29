@@ -15,6 +15,7 @@ import {
   spellNames,
   pets,
   supplies,
+  itemLabel,
   normalized,
 } from '../client/gmData.js'
 import { testProfile, endTest, normalizeCharacter, freeCombat } from './testProfile.js'
@@ -41,12 +42,13 @@ const allKeys = (name) => /^(alle|all)$/i.test(name)
 const enabled = (arg) => /^(an|on)$/i.test(arg)
 const disabled = (arg) => /^(aus|off)$/i.test(arg)
 function lookup(table, name) {
-  const value = normalized(name)
+  const matchKey = table === runeNames || table === names ? label => normalized(itemLabel(label)) : normalized
+  const value = matchKey(name)
   const keys = Object.keys(table)
   return (
     keys.find((k) => normalized(k) === value) ??
-    keys.find((k) => normalized(table[k]) === value) ??
-    keys.find((k) => normalized(t(table[k], 'en')) === value)
+    keys.find((k) => matchKey(table[k]) === value) ??
+    keys.find((k) => matchKey(t(table[k], 'en')) === value)
   )
 }
 

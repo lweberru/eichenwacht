@@ -1,5 +1,5 @@
 import { runeNames } from './runeLore.js'
-import { choices, looks, values, normalized, pets, spellNames, titles } from './gmData.js'
+import { choices, looks, values, itemLabel, normalized, pets, spellNames, titles } from './gmData.js'
 import { gear } from './equipment.js'
 import { mounts } from './mounts.js'
 import { names, skills } from './world.js'
@@ -22,7 +22,10 @@ table.equip = table.ausrusten
 const options = new WeakMap()
 function labels(data) {
   if (!options.has(data)) {
-    const rows = Object.entries(data).map(([key, name]) => [name, t(name, 'en'), key])
+    const rows = Object.entries(data).map(([key, name]) => {
+      const english = t(name, 'en')
+      return data === table.item ? [itemLabel(name), itemLabel(english), key] : [name, english, key]
+    })
     options.set(data, rows)
   }
   return options.get(data)
@@ -39,6 +42,7 @@ export function completions(text, cursor, roster = {}, lang = 'de') {
   const match = line.match(/^\/(\S+)\s+(.*)$/)
   const op = match && normalized(match[1])
   let typed = match ? match[2] : line
+  const prefixOf = input => normalized(op === 'item' ? itemLabel(input) : input)
   const en = lang === 'en'
   let entries, suffix = rest ? '' : ' '
   const toggle = en ? ['on', 'off', 'an', 'aus'] : ['an', 'aus', 'on', 'off']
@@ -65,12 +69,12 @@ export function completions(text, cursor, roster = {}, lang = 'de') {
         break
       }
     }
+    const prefix = prefixOf(typed)
     entries ??= rows.map(([de, english, key]) => {
-      const prefix = normalized(typed)
       return [en ? english : de, en ? de : english, key].find(v => normalized(v).startsWith(prefix))
     }).filter(Boolean)
   } else return []
-  const prefix = normalized(typed)
+  const prefix = prefixOf(typed)
   const seen = new Set(), matches = []
   for (const value of entries) {
     const key = normalized(value)

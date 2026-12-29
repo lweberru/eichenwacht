@@ -317,7 +317,18 @@
   touch-action: pan-x;
   scrollbar-width: thin;
 }
-#command-choices > * { flex: none; white-space: nowrap; }
+#command-choices > div {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#command-choices :is(button,span) { flex: none; white-space: nowrap; }
+#command-choices > button { min-width: 36px; }
+#command-choices > div button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #command-choices span { color: #dec692; font-size: 12px; }
 #command-choices button {
   min-height: 36px;
@@ -327,7 +338,7 @@
   border-radius: 6px;
   color: #f0dfc0;
 }
-#command-choices button:first-of-type { background: #194945; border-color: #92dec8; color: white; }
+#command-choices button[aria-current=true] { background: #194945; border-color: #92dec8; color: white; }
 
 .band-chat { display: flex; gap: .45rem; margin: .7rem 0 .4rem; }
 .band-chat input { min-width: 0; flex: 1; font-size: 16px; }

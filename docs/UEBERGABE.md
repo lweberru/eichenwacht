@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.131 · Kampfstatistik, Weltbosse und Tierfährten · 29. Dezember 2026 · vorbereitet
+## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · vorbereitet
 
 Auf Wunsch des Betreibers für das nächste Update vorbereitet. Produktion bleibt auf **1.3.130**. Die Erfassung beginnt erst mit der Aktivierung. Keine Hochrechnung aus früheren Sicherungen und keine Änderung am Balancing.
 
@@ -15,8 +15,10 @@ Auf Wunsch des Betreibers für das nächste Update vorbereitet. Produktion bleib
 - `server/abilities.js` wählt bei gezielter Suche über die Aktion `track` eine Tierart. Die erste Fährte simuliert die Ankunft auf der Weide, danach folgen echte Schritte. Maximal 44 Punkte je Tier bleiben im Arbeitsspeicher. Nur die suchende Sitzung erhält nahe, lesbare Abdrücke, ohne Zielposition oder Kartenmarke. `client/footprints.js` bündelt sie in einem Zeichenaufruf. `client/rareBeasts.js` ergänzt die bestehenden Tiermodelle an Kopf oder Schweif. Die Fernansicht teilt sich die Grundgeometrie mit dem jeweiligen Tier.
 - [Zählweise](WELTEREIGNISSE.md) und [Bedienung](../README.md#homepage-statistik). `server/combatStats.js` führt Tageswerte, Gesamtstände und die letzten 24 Bossabschlüsse innerhalb von `world.json`. `server/game.js`, `hunts.js`, `defeat.js` und `events.js` melden tatsächliche Treffer, Tode und Ausgänge. Die Auswertung zählt keine Beutevergaben.
 - `server/accounts.js` liefert die Auswertung ausschließlich über die geschützte Adminabfrage. `client/statistik.js`, `traffic.js`, `combatPanel.js` und `statistik.css` zeigen die vier Gruppen und die Bosschronik in vier Sprachen. Die separate Besucherdatei bleibt unverändert.
+- In **Chat → / Befehle** wechselt **←/→** am Eingabeende oder **↑/↓** durch die Vorschläge. **Tab** oder Antippen übernimmt die markierte Wahl. `/item Glutrune Legendär 1` setzt den Bestand auf eins. Auch die frühere Schreibweise mit Mittelpunkt bleibt gültig. [Waffenrunen](HANDBUCH.md#legendäre-waffenrunen-im-kampf) erklären die Unterschiede zwischen Monsterkampf und PvP sowie die Zutaten beim Umformen.
+- Browserprüfung mit Tastatur und Touch für Auswahl, Nachladen der Namen, Übernahme, Bearbeiten der Menge und Versand bestanden.
 - Statistik mit Spielstandkopie aus 1.3.130 zweimal geladen, vier Sprachen bei 390 und 1.024 Pixeln geprüft. 100.000 simulierte Abschüsse über 100 Tage ergeben rund 69 kB für 39 Arten.
-- 1.860 Tests bestanden. Zusätzlicher Test der Weidewahl mit 960 Platzierungen in einer lokalen Spielstandkopie. Alle hatten eine Einstiegsfährte im passenden Lebensraum. Tierwahl, Bossruf und Abbruch lokal in Chromium mit Touch geprüft. Der Praxistest auf dem iPad steht aus.
+- 1.861 Tests bestanden. Alle 266 deutschen und englischen Runenbezeichnungen in der Vervollständigung geprüft. Zusätzlicher Test der Weidewahl mit 960 Platzierungen in einer lokalen Spielstandkopie. Alle hatten eine Einstiegsfährte im passenden Lebensraum. Tierwahl, Bossruf und Abbruch lokal in Chromium mit Touch geprüft. Der Praxistest auf dem iPad steht aus.
 
 ## 1.3.130 · Freie Türen, Ortschaften und Wald · 29. Dezember 2026 · live
 

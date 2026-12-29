@@ -66,6 +66,10 @@ export const supplies = [
   'bandage',
   ...new Set(Object.values(spells).flatMap((o) => Object.keys(o.cost || {}))),
 ]
+// Accept the middle dot from inventory labels, plain spaces and typed periods.
+export function itemLabel(text) {
+  return text.replace(/\s*[·.]\s*/gu, ' ')
+}
 export function normalized(s) {
   return s
     .toLowerCase()

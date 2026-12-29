@@ -151,24 +151,46 @@ export function setupChat($, send, notice, icon, history) {
   function commandRoster(data) {
     if (admin.hidden || data.self !== player?.id) return
     roster = data
-    if (!panel.hidden) suggest()
+    if (!panel.hidden) suggest(matches[selected]?.value)
+  }
+  function cycle(step) {
+    selected = (selected + step + matches.length) % matches.length
+    drawChoices()
   }
   function drawChoices() {
     suggestions.replaceChildren()
     suggestions.hidden = !matches.length
     if (!matches.length) return
     const hint = document.createElement('span')
-    hint.textContent = 'Tab ⇥'
-    suggestions.append(hint)
+    hint.textContent = matches.length > 1 ? (selected+1) + '/' + matches.length + ' · Tab' : 'Tab ⇥'
+    const list = document.createElement('div')
+    const arrow = (text, step) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = text
+      button.setAttribute('aria-keyshortcuts', step < 0 ? 'ArrowLeft ArrowUp' : 'ArrowRight ArrowDown')
+      button.onclick = () => cycle(step)
+      return button
+    }
+    if (matches.length > 1) suggestions.append(arrow('←', -1))
+    suggestions.append(hint, list)
+    if (matches.length > 1) suggestions.append(arrow('→', 1))
     for (let i = selected; i < Math.min(matches.length, selected + 4); i++) {
       const button = document.createElement('button')
       button.type = 'button'
+      button.setAttribute('aria-current', String(i === selected))
+      button.translate = false
       button.textContent = matches[i].value
       button.onclick = () => accept(i)
-      suggestions.append(button)
+      list.append(button)
+    }
+    // Never leave a partial chip at the edge. The arrows reach all results.
+    if (list.clientWidth) {
+      const shown = [...list.children].filter(button => button.offsetLeft + button.offsetWidth <= list.clientWidth)
+      for (const button of [...list.children].slice(Math.max(1, shown.length))) button.remove()
     }
   }
-  function suggest() {
+  function suggest(keep) {
     matches = []
     selected = 0
     if (!admin.hidden && player && input.selectionStart === input.selectionEnd &&
@@ -178,6 +200,7 @@ export function setupChat($, send, notice, icon, history) {
         send({ op: 'gm', complete: true })
       }
       matches = completions(input.value, input.selectionStart, roster, language())
+      if (keep) selected = Math.max(0, matches.findIndex(m => m.value === keep))
     }
     drawChoices()
   }
@@ -188,9 +211,10 @@ export function setupChat($, send, notice, icon, history) {
     input.focus({ preventScroll: true })
     previewCommands()
   }
-  input.addEventListener('click', suggest)
+  input.addEventListener('click', () => suggest())
   input.addEventListener('keyup', e => {
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) suggest()
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) &&
+        (input.selectionStart !== matches[selected]?.end || input.selectionStart !== input.selectionEnd)) suggest()
   })
   function previewCommands() {
     suggest()
@@ -228,10 +252,13 @@ export function setupChat($, send, notice, icon, history) {
         if (!e.repeat) accept(selected)
         return
       }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      // In the middle of the draft, keep normal horizontal caret movement.
+      const horizontal = matches.length > 1 && input.selectionStart === input.value.length &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+      if (!e.shiftKey && (horizontal || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault()
-        selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length
-        drawChoices()
+        const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1
+        cycle(step)
         return
       }
     }

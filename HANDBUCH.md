@@ -367,6 +367,20 @@ Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen 
 | Amulett | Erneuerungsrune | +12 % natürliche Regeneration |
 | Amulett | Gemeinschaftsrune | +10 % Wirkungsdauer von Stärkungen für das Team |
 
+### Legendäre Waffenrunen im Kampf
+
+Der Effekt gilt für die aktive Waffe. Für eine legendäre Waffenrune brauchst du mindestens eine epische Waffe und die Werkstatt von Tharion in Goldhain. Zusatzeffekte lösen nur beim direkten Haupttreffer aus. Glut, Frost und Sturm teilen sich eine Auslösepause.
+
+| Waffenrune | Gegen Monster | Gegen andere Spieler | Pause nach Auslösung |
+| --- | --- | --- | --- |
+| Glutrune | +6 % Schaden und 20 % Brandchance | +3 % Schaden und 10 % Chance auf einen zusätzlichen Treffer von höchstens 4 Schaden | 4 s |
+| Frostrune | +4 % Schaden und 20 % Chance auf 1,5 s Verlangsamung. Bei Champions 0,75 s. Welt- und Dungeonbosse sind immun gegen diese Verlangsamung. | +2 % Schaden und 10 % Chance auf bis zu 0,75 s Verlangsamung | 3 s |
+| Sturmrune | 12 % Chance auf einen Blitz mit 40 % des Treffers als Grundschaden. Das zweite Ziel muss innerhalb von 5 m um das erste liegen und freie Sicht erlauben. | Nur in der Arena, dort 6 % Chance | 2 s |
+| Blutrune | 5 % Lebensentzug bei direktem Schaden | 2,5 % Lebensentzug bei direktem Schaden | – |
+| Spaltrune | +5 % Schaden gegen Monster | 5 % Rüstungsdurchdringung nach der PvP-Halbierung des Nennwerts von 10 % | – |
+
+Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenstaub. Drei lose, ungeschützte legendäre Waffenrunen ergeben eine andere legendäre Waffenrune. Die Zielart darf unter den drei Zutaten nicht vorkommen. Inschriftenkunde ab Rang 25 senkt das Einsetzen auf 450 Gold und 100 Staub. Ab Rang 75 kostet das Entnehmen 200 Gold und 40 Staub.
+
 ## Runenwörter ab seltener Güte
 
 | Wort | Kombination | Wirkung für Selten / Episch / Legendär |
@@ -1431,4 +1445,6 @@ Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutt
 | `/für Ada /skill Magie 80` | Gezielt eine andere Figur ändern, auch offline |
 | `/hilfe` | Diese Befehle anzeigen |
 
-**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Im Chat kannst du bis zu 24 Befehle auf einmal einfügen, einen pro Zeile. Testprofile zeigen die Karte ohne Nebel und verzichten zunächst auf Materialkosten im Kampf. Nach dem Test gelten wieder die normale Erkundung und die bisherigen Grundwerte, Fertigkeiten und Sprüche. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)
+Mit **←/→** am Eingabeende oder **↑/↓** wählst du einen Vorschlag, **Tab** übernimmt ihn. Du kannst die Pfeile und Vorschläge auch antippen. Bei Runen trennt ein Leerzeichen Name und Güte. `/item Glutrune Legendär 1` setzt den Bestand der legendären Glutrune auf eins.
+
+**Nur für Admins.** Öffne **Chat → / Befehle** oder drücke **/**. Im Chat kannst du bis zu 24 Befehle auf einmal einfügen, einen pro Zeile. Testprofile zeigen die Karte ohne Nebel und verzichten zunächst auf Materialkosten im Kampf. Nach dem Test gelten wieder die normale Erkundung und die bisherigen Grundwerte, Fertigkeiten und Sprüche. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)

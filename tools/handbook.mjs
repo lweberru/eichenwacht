@@ -315,6 +315,22 @@ table('Runenwerkstatt · Grundpreise vor Fertigkeitsrabatten', ['Güte','Runenst
 out.push('Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen und acht mythische Varianten ohne Anmeldung vergleichen. Wähle zuerst ein Ausrüstungsteil und dann eine passende Rune. Mit „Leuchten auslösen“ wiederholst du die Animation ab der Güte Selten.', '')
 table('Runen auf legendärer Stufe', ['Platz','Rune','Wirkung'],
   Object.values(runeItems).filter(o=>o.tier===4).map(o=>[sockets[o.slot],o.name,o.effect]))
+out.push(
+  '### Legendäre Waffenrunen im Kampf',
+  '',
+  'Der Effekt gilt für die aktive Waffe. Für eine legendäre Waffenrune brauchst du mindestens eine epische Waffe und die Werkstatt von Tharion in Goldhain. Zusatzeffekte lösen nur beim direkten Haupttreffer aus. Glut, Frost und Sturm teilen sich eine Auslösepause.',
+  '',
+  '| Waffenrune | Gegen Monster | Gegen andere Spieler | Pause nach Auslösung |',
+  '| --- | --- | --- | --- |',
+  '| Glutrune | +6 % Schaden und 20 % Brandchance | +3 % Schaden und 10 % Chance auf einen zusätzlichen Treffer von höchstens 4 Schaden | 4 s |',
+  '| Frostrune | +4 % Schaden und 20 % Chance auf 1,5 s Verlangsamung. Bei Champions 0,75 s. Welt- und Dungeonbosse sind immun gegen diese Verlangsamung. | +2 % Schaden und 10 % Chance auf bis zu 0,75 s Verlangsamung | 3 s |',
+  '| Sturmrune | 12 % Chance auf einen Blitz mit 40 % des Treffers als Grundschaden. Das zweite Ziel muss innerhalb von 5 m um das erste liegen und freie Sicht erlauben. | Nur in der Arena, dort 6 % Chance | 2 s |',
+  '| Blutrune | 5 % Lebensentzug bei direktem Schaden | 2,5 % Lebensentzug bei direktem Schaden | – |',
+  '| Spaltrune | +5 % Schaden gegen Monster | 5 % Rüstungsdurchdringung nach der PvP-Halbierung des Nennwerts von 10 % | – |',
+  '',
+  'Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenstaub. Drei lose, ungeschützte legendäre Waffenrunen ergeben eine andere legendäre Waffenrune. Die Zielart darf unter den drei Zutaten nicht vorkommen. Inschriftenkunde ab Rang 25 senkt das Einsetzen auf 450 Gold und 100 Staub. Ab Rang 75 kostet das Entnehmen 200 Gold und 40 Staub.',
+  '',
+)
 table('Runenwörter ab seltener Güte', ['Wort','Kombination','Wirkung für Selten / Episch / Legendär'],
   words.map(o=>[o.name,o.kinds.map(k=>runeKinds[k].name).join(' · '),wordDetail(o)]))
 out.push('**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)', '')
@@ -934,7 +950,9 @@ table(
   adminHelp.map(([cmd, what]) => ['`' + cmd + '`', what]),
 )
 out.push(
-  '**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Im Chat kannst du bis zu 24 Befehle auf einmal einfügen, einen pro Zeile. Testprofile zeigen die Karte ohne Nebel und verzichten zunächst auf Materialkosten im Kampf. Nach dem Test gelten wieder die normale Erkundung und die bisherigen Grundwerte, Fertigkeiten und Sprüche. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)',
+  'Mit **←/→** am Eingabeende oder **↑/↓** wählst du einen Vorschlag, **Tab** übernimmt ihn. Du kannst die Pfeile und Vorschläge auch antippen. Bei Runen trennt ein Leerzeichen Name und Güte. `/item Glutrune Legendär 1` setzt den Bestand der legendären Glutrune auf eins.',
+  '',
+  '**Nur für Admins.** Öffne **Chat → / Befehle** oder drücke **/**. Im Chat kannst du bis zu 24 Befehle auf einmal einfügen, einen pro Zeile. Testprofile zeigen die Karte ohne Nebel und verzichten zunächst auf Materialkosten im Kampf. Nach dem Test gelten wieder die normale Erkundung und die bisherigen Grundwerte, Fertigkeiten und Sprüche. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)',
   '',
 )
 const file = new URL('../HANDBUCH.md', import.meta.url),

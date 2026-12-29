@@ -2,15 +2,17 @@
 
 **Repository 1.3.131 · Live 1.3.130 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.131 · Kampfstatistik, Weltbosse und Tierfährten · 29. Dezember 2026 · vorbereitet
+## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · vorbereitet
 
 - [Weltverwaltung](README.md#weltereignisse-verwalten) mit gezieltem Ruf aller acht Weltbosse. Eine Bestätigung, ein aktiver Boss, reguläre Beute, Reviersuche und PvP-Regeln. Ein Weltereignis kann parallel laufen.
 - **Skills → Tierfährte lesen** erlaubt die Suche nach fünf Reittieren und zwei seltenen Begleitern. Die natürlichen Weiden wechseln. Fährtenlesen bestimmt Reichweite, Erfolg, Dichte und Sichtbarkeit der Huf- oder Pfotenabdrücke. Auf den letzten Metern zählt der Blick ins Gelände.
 - Mondhorn und Glutmähne als Reittiere, Nebelschweif und Sternhirsch als Begleiter. Bewegliche 3D-Merkmale, [Tierwelt](client/tiere.js), Bestiarium und [Handbuch](HANDBUCH.md#reittiere).
 - [Admin-Statistik](README.md#homepage-statistik) für besiegte Monster, Champions und Weltbosse sowie für Weltereignisse. Auswertung pro Art, für heute, sieben oder 30 Tage und als dauerhafter Gesamtstand.
 - [Bosschronik und Zählweise](docs/WELTEREIGNISSE.md) mit laufendem Kampf, letzten 24 Abschlüssen, niedrigstem Restleben, Toden und letzten Treffern. Weltereignisse unterscheiden Schwierigkeitsgrad, Elitevariante, Beteiligung und Ausgang.
+- In **Chat → / Befehle** wechselt **←/→** am Eingabeende oder **↑/↓** durch die Vorschläge. **Tab** oder Antippen übernimmt die markierte Wahl. `/item Glutrune Legendär 1` setzt den Bestand auf eins. Auch die frühere Schreibweise mit Mittelpunkt bleibt gültig. [Waffenrunen](HANDBUCH.md#legendäre-waffenrunen-im-kampf) erklären die Unterschiede zwischen Monsterkampf und PvP sowie die Zutaten beim Umformen.
+- Browserprüfung mit Tastatur und Touch für Auswahl, Nachladen der Namen, Übernahme, Bearbeiten der Menge und Versand bestanden.
 - Statistik mit Spielstandkopie aus 1.3.130 zweimal geladen, vier Sprachen bei 390 und 1.024 Pixeln geprüft. 100.000 simulierte Abschüsse über 100 Tage ergeben rund 69 kB für 39 Arten.
-- 1.860 Tests bestanden. Zusätzlicher Test der Weidewahl mit 960 Platzierungen in einer lokalen Spielstandkopie. Alle hatten eine Einstiegsfährte im passenden Lebensraum. Tierwahl, Bossruf und Abbruch lokal in Chromium mit Touch geprüft. Der Praxistest auf dem iPad steht aus.
+- 1.861 Tests bestanden. Alle 266 deutschen und englischen Runenbezeichnungen in der Vervollständigung geprüft. Zusätzlicher Test der Weidewahl mit 960 Platzierungen in einer lokalen Spielstandkopie. Alle hatten eine Einstiegsfährte im passenden Lebensraum. Tierwahl, Bossruf und Abbruch lokal in Chromium mit Touch geprüft. Der Praxistest auf dem iPad steht aus.
 
 ## 1.3.130 · Lebendige Ortschaften und Waldrufe · 29. Dezember 2026 · live
 

@@ -12,8 +12,8 @@ import { maxima, skillValue } from '../client/progression.js'
 import { equipped } from '../client/equipment.js'
 import { depths } from '../client/depths.js'
 
-function setup() {
-  const g = new Game(),
+function setup(rules) {
+  const g = new Game(undefined,rules),
     db = g.db
   const p = g.create('x', 'Arin'),
     q = g.create('y', 'Ada von See')
@@ -443,6 +443,10 @@ test('Tab completes commands and arguments in place, including nested commands a
   assert.equal(complete('/item Ho 30\n/hilfe', 8), '/item Holz 30\n/hilfe')
   assert.equal(complete('/zauber Feuerwand au'), '/zauber Feuerwand aus ')
   assert.equal(complete('/look Volk Wald'), '/look Volk Waldelf ')
+  assert.equal(complete('/item Glutrune L'), '/item Glutrune Legendär ')
+  assert.equal(complete('/item Glutrune · le'), '/item Glutrune Legendär ')
+  assert.equal(complete('/item Ember rune Le', 19, 'en'), '/item Ember rune Legendary ')
+  assert.equal(complete('/item Glutrune Legendär 1'), undefined)
   assert.equal(complete('/item Holz 3'), undefined)
   assert.equal(complete('Text /it'), undefined)
   assert.equal(complete('/item Holz', 8), undefined)
@@ -460,4 +464,26 @@ test('Admin öffnet dieselbe KI-Figur aus der Figurenwahl, im Spiel oder per Cha
   }
   assert.equal(apply('/admin Ada von See').fromChat,true)
   assert.equal(apply('/admin').hero.automated,false)
+})
+
+test('Rune grants accept plain grade labels, aliases and old pasted dots without guessing a grade', async () => {
+  const {completions} = await import('../client/completion.js')
+  const {p,apply,send} = setup({martial:true,runecraft:true})
+  const line = '/item Glutrune'
+  const choices = completions(line,line.length)
+  assert.equal(choices.length,5)
+  for(const [tier,choice] of choices.entries()) {
+    assert.ok(!choice.insert.includes('·'))
+    apply(line.slice(0,choice.start)+choice.insert+'2')
+    assert.equal(p.bag['glyph_ember_'+tier],2)
+  }
+  apply('/item Glutrune · Legendär 3')
+  assert.equal(p.bag.glyph_ember_4,3)
+  apply('/item Glutrune. Legendar 4')
+  assert.equal(p.bag.glyph_ember_4,4)
+  apply('/item Ember rune Legendary 5')
+  assert.equal(p.bag.glyph_ember_4,5)
+  assert.ok(send('/item Glutrune 9').error)
+  assert.equal(p.bag.glyph_ember_4,5)
+  assert.ok(setup().send('/item Glutrune Legendär 1').error)
 })
