@@ -6,6 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.119 · Private Lernwelt · 29. Dezember 2026
+
+Spielcode `2371091` für die private Probe. Die öffentliche Welt bleibt auf 1.3.118. [Monster-KI](MONSTER-KI.md) führt die Prüfergebnisse und die offenen Freigabeschritte.
+
+- 39 Kampfarten teilen neun Verhaltensprofile mit Mischformen und individuellen Abweichungen. Zwei Vergleichsgruppen mit je 2.000 Kämpfen ergeben 1.682 Siege für S7 gegen S13 und 1.680 gegen M2. Bei Weltbossen sinkt die Zahl der Siege von 99 auf 96 aus 128. Den neuen Spielerstand wegen deutlich mehr Todesfällen zurückgestellt.
+- Im Testmenü vier zusätzliche Übungsgruppen und ein eigener Wechsel für Artverhalten. In der Weltverwaltung unter Weltregeln lässt sich M2 separat schalten. Nur mit geprüftem Zusatzmodell verfügbar. Die Homepage enthält eine aufklappbare Tabelle für alle neun Familien und die Weltbosse in vier Sprachen. Diese Messwerte sind ein fester Prüfstand.
+- Feuer machen bleibt draußen auf der ersten Skills-Seite mit Holzbedarf und Sperrgrund. Im Ort erklärt Schlafen, dass kein Feuer nötig ist. Die Serverregeln sind unverändert. Im Nordfrost-Test stieg die Figur vom Frostschimmel ab und entzündete ihr Lagerfeuer mit 717 → 715 Holz.
+- Konstante Anzahl von Punktlichtern in der Außenwelt. Fackel und zwei lokale Lichtquellen, bei Konkurrenz die beiden nächstgelegenen. Flammen und Leuchtsprites bleiben sichtbar. Wiederholt langsame Schattenbilder halbieren für sechs Sekunden die Aktualisierungsrate der Schattenkarte. Die Bewegungsprognose verteilt größere Korrekturen unterhalb der Teleportschwelle. Die Leistungsanzeige ergänzt die Änderungen der Programm- und Texturzahl beim langsamsten Bild sowie die Häufigkeit langer Bilder und Timerpausen.
+- Browserprobe mit simuliertem Ortswechsel von Nordfrost nach Lichtfurt bei Dämmerung. 39 → 13 Aufrufe von `linkProgram` in den ersten beiden Bildern, beim Lichtwechsel in Lichtfurt 39 → 6. Messung mit unterdrückten Zeichenaufrufen im lokalen Chromium. Keine Messung der tatsächlichen GPU-Dauer in Safari. Auf dem iPad stand zuvor bei einem Bild 4.087 ms im WebGL-Abschnitt. Persönliche Nachprüfung offen.
+- 1.799 Tests bestanden. Private Spielprobe mit vier zusätzlichen Gruppen, Wechsel zwischen den Modi und Rückkehr bestanden. VPN-Stand `e84aff30fc61` mit bisherigem privaten Spielstand. Anmeldung und beide Schalter im Browser bestätigt.
+
 ## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026 · live
 
 Spielcode `ede6b36`, Produktionsbuild `b0b2752edb6b`. Alle 1.786 Tests, Modellvergleich und Spielprobe bestanden. Im isolierten Browser beide Modi, Wechsel im Kampf, Passwortfehler und erfolgreicher Passwortwechsel samt Rückwechsel geprüft. Beide Welten melden die freigegebenen Modelle als aktiv. HTTPS, WebSocket, acht Clientdateien, vier Sprachen und abschließender OpenTofu-Plan geprüft. Sicherungen vor und nach dem Wechsel geladen. Konten, Karten, Häuser, Spawnpunkte und die geprüften Ausrüstungs- und Fortschrittsfelder menschlicher Figuren unverändert. Zwischen den Sicherungen veränderte sich der Spielstand zweier KI-Figuren.
@@ -16,11 +27,15 @@ Teamfarbe und gegenseitiger Schutz vor Angriff und Diebstahl haben Vorrang vor K
 
 ## Private Lernwelt · 29. Dezember 2026
 
+Aktuell 1.3.119 aus `2371091` unter `.private/lernarena/preview119/`. Dieselben Zugangsdaten und derselbe Dienst wie bisher. Die Modellauswahl ist im privaten Spielstand gespeichert. Nächster Schritt ist die persönliche Sichtprüfung einschließlich der Weltbosse sowie der Teleport- und Lagerfeuertest auf dem iPad. Die öffentliche Welt hat weiterhin S7/S13. Die Vorschau enthält zusätzliche lokale Testfunktionen und darf nicht als öffentliches Paket verteilt werden.
+
+### Vorgängerstand 1.3.118
+
 Separate Spielprobe aus 1.3.117, aktualisiert auf 1.3.118 mit einer ausgewählten Figurenkopie, sieben KI-Profilen und 684 Spawnpunkten. Über **Testwelt** zwischen der bisherigen Steuerung und den festen Modellen für KI-Figuren (Serie 7) und Verfolgung (Serie 13) wechseln. Jorin kämpft auf einer Lichtung gegen Wolf, Bär und Ork. Die längere Übung vervierfacht ausschließlich die Lebenspunkte der drei Übungsgegner. [Bedienung, Grenzen und Betrieb](LERNARENA.md#private-spielprobe-auf-basis-von-13117).
 
 Anmeldung, gerenderte Szene, Modellaufrufe, beide Übungen, Wechsel und Rückkehr am Workserver geprüft. Der Betreiber hat den persönlichen VPN-Test durchgeführt und die Umstellung mit Rückschalter freigegeben.
 
-Der temporäre Benutzerdienst `eichenwacht-lernwelt` läuft bis zum Stoppen oder Neustart des Rechners. Aktueller Zustand und Zugang unter `.private/lernarena/preview118/`. Bestehenden Spielstand übernommen und Anmeldung bis zur Figurenauswahl geprüft. Die Vorgängerkopie bleibt privat. Kein Export, keine Trainingsaufnahme. Nach einem Rechnerneustart den Dienst aus dieser Kopie mit leerer Umgebung und derselben privaten Netzbindung neu starten. Die nächsten Schritte sind Beobachtungen mit beiden Steuerungen unter gleichen Bedingungen und eine getrennte Bewertung der Weltbosskämpfe mit mehreren Teams.
+Der temporäre Benutzerdienst `eichenwacht-lernwelt` läuft bis zum Stoppen oder Neustart des Rechners. Vorheriger Stand unter `.private/lernarena/preview118/`. Bestehenden Spielstand übernommen und Anmeldung bis zur Figurenauswahl geprüft. Die Vorgängerkopie bleibt privat. Kein Export, keine Trainingsaufnahme. Nach einem Rechnerneustart den Dienst aus dieser Kopie mit leerer Umgebung und derselben privaten Netzbindung neu starten. Die nächsten Schritte sind Beobachtungen mit beiden Steuerungen unter gleichen Bedingungen und eine getrennte Bewertung der Weltbosskämpfe mit mehreren Teams.
 
 ## Weltbossjagd · 1.3.117 · 29. Dezember 2026 · live
 

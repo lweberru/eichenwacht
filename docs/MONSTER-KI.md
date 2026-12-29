@@ -16,8 +16,10 @@ Ein Wolf jagt mit dem Rudel, ein Bär verteidigt sein Revier, ein Golem hält de
 - [x] M08 Champions und Dungeonbosse mit bestehenden Angriffen und Vorwarnungen verbinden.
 - [x] M09 Weltbosse gegen unabhängige Teams prüfen. Keine schnelleren Zielwechsel.
 - [x] M10 In beiden Richtungen mit synthetischen Gegnern trainieren. Prüfstarts vom Training trennen.
-- [ ] M11 Gepaarte Vergleiche, Lastmessung, private Spielprobe und Beobachtung durch den Betreiber.
-- [ ] M12 Separater Admin-Schalter, Rücknahme und Freigabe nach Sichtprüfung. Produktion bis dahin auf S7 und S13 belassen.
+- [x] M11 Gepaarte Vergleiche, Lastmessung und automatisierte private Spielprobe.
+- [ ] M11 Persönliche Sichtprüfung des Artverhaltens durch den Betreiber.
+- [x] M12 Separater Admin-Schalter und Rücknahme im laufenden Spiel.
+- [ ] M12 Gemeinsame Produktionsfreigabe nach Sichtprüfung. Produktion bis dahin auf S7 und S13 belassen.
 
 ## Vorgehen
 

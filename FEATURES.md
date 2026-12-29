@@ -2,6 +2,17 @@
 
 **Live-Stand 1.3.118 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.119 · Private Lernwelt · 29. Dezember 2026
+
+Spielcode `2371091` für die private Probe. Die öffentliche Welt bleibt auf 1.3.118. [Monster-KI](docs/MONSTER-KI.md) führt die Prüfergebnisse und die offenen Freigabeschritte.
+
+- 39 Kampfarten teilen neun Verhaltensprofile mit Mischformen und individuellen Abweichungen. Zwei Vergleichsgruppen mit je 2.000 Kämpfen ergeben 1.682 Siege für S7 gegen S13 und 1.680 gegen M2. Bei Weltbossen sinkt die Zahl der Siege von 99 auf 96 aus 128. Den neuen Spielerstand wegen deutlich mehr Todesfällen zurückgestellt.
+- Im Testmenü vier zusätzliche Übungsgruppen und ein eigener Wechsel für Artverhalten. In der Weltverwaltung unter Weltregeln lässt sich M2 separat schalten. Nur mit geprüftem Zusatzmodell verfügbar. Die Homepage enthält eine aufklappbare Tabelle für alle neun Familien und die Weltbosse in vier Sprachen. Diese Messwerte sind ein fester Prüfstand.
+- Feuer machen bleibt draußen auf der ersten Skills-Seite mit Holzbedarf und Sperrgrund. Im Ort erklärt Schlafen, dass kein Feuer nötig ist. Die Serverregeln sind unverändert. Im Nordfrost-Test stieg die Figur vom Frostschimmel ab und entzündete ihr Lagerfeuer mit 717 → 715 Holz.
+- Konstante Anzahl von Punktlichtern in der Außenwelt. Fackel und zwei lokale Lichtquellen, bei Konkurrenz die beiden nächstgelegenen. Flammen und Leuchtsprites bleiben sichtbar. Wiederholt langsame Schattenbilder halbieren für sechs Sekunden die Aktualisierungsrate der Schattenkarte. Die Bewegungsprognose verteilt größere Korrekturen unterhalb der Teleportschwelle. Die Leistungsanzeige ergänzt die Änderungen der Programm- und Texturzahl beim langsamsten Bild sowie die Häufigkeit langer Bilder und Timerpausen.
+- Browserprobe mit simuliertem Ortswechsel von Nordfrost nach Lichtfurt bei Dämmerung. 39 → 13 Aufrufe von `linkProgram` in den ersten beiden Bildern, beim Lichtwechsel in Lichtfurt 39 → 6. Messung mit unterdrückten Zeichenaufrufen im lokalen Chromium. Keine Messung der tatsächlichen GPU-Dauer in Safari. Auf dem iPad stand zuvor bei einem Bild 4.087 ms im WebGL-Abschnitt. Persönliche Nachprüfung offen.
+- 1.799 Tests bestanden. Private Spielprobe mit vier zusätzlichen Gruppen, Wechsel zwischen den Modi und Rückkehr bestanden. VPN-Stand `e84aff30fc61` mit bisherigem privaten Spielstand. Anmeldung und beide Schalter im Browser bestätigt.
+
 ## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026 · live
 
 Spielcode `ede6b36`, Produktionsbuild `b0b2752edb6b`. Alle 1.786 Tests, Modellvergleich und Spielprobe bestanden. Im isolierten Browser beide Modi, Wechsel im Kampf, Passwortfehler und erfolgreicher Passwortwechsel samt Rückwechsel geprüft. Beide Welten melden die freigegebenen Modelle als aktiv. HTTPS, WebSocket, acht Clientdateien, vier Sprachen und abschließender OpenTofu-Plan geprüft. Sicherungen vor und nach dem Wechsel geladen. Konten, Karten, Häuser, Spawnpunkte und die geprüften Ausrüstungs- und Fortschrittsfelder menschlicher Figuren unverändert. Zwischen den Sicherungen veränderte sich der Spielstand zweier KI-Figuren.
