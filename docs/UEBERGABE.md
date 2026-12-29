@@ -6,9 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · vorbereitet
+## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 
-Auf Wunsch des Betreibers für das nächste Update vorbereitet. Produktion bleibt auf **1.3.130**. Die Erfassung beginnt erst mit der Aktivierung. Keine Hochrechnung aus früheren Sicherungen und keine Änderung am Balancing.
+Am **29. Dezember 2026** ging **1.3.131** mit [6f43fba](https://github.com/lweberru/eichenwacht/commit/6f43fba2f48e25b3fa85c71d3cac6c957e9b33df) und Build `cff4fd939b90` in Produktion. Sicherungen vor und nach dem Wechsel mit Prüfsummen und Ladeproben bestätigt. Alle Konten, Figuren, Häuser, Karten und bisherigen Spawnpunkte erhalten, sechs Weideplätze ergänzt. Geprüfte Werte menschlicher Figuren unverändert. Bei einer KI änderten sich Inventar, Ausrüstung, eine Fertigkeit und Staub. Mount, Dienste, Timer, HTTPS, WebSocket, 29 Clientdateien, vier Sprachen und MCP-Abfrage zur Spaltrune geprüft. Folgeplan leer. Die Erfassung beginnt mit der Aktivierung. Keine Hochrechnung aus früheren Sicherungen und keine Änderung am Balancing.
 
 - Adminaktion `startBoss` in `server/accounts.js` nutzt `Hunts.startBoss`. Auswahl aus `client/finds.js` im Bereich **Weltereignisse & Weltbosse**. Die Pause der Automatik bleibt bestehen. Bossrufe werden protokolliert und als reguläre Kämpfe gewertet.
 - `server/fauna.js` ergänzt in Standardwelten mit vorhandenen Herden einmalig sechs Tiere. `herdVersion: 2` schützt entfernte Gruppen. `server/spawns.js` und `server/herds.js` nutzen unbearbeitete Herdenpunkte als Bestandsplätze, individuelle Adminpositionen bleiben fest. `world.json` speichert unter `herdRest` nur die Wiederkehrzeiten der fehlenden Tiere. Die Weiden werden beim Start und Wiedererscheinen im passenden Lebensraum neu gewählt.

@@ -1,9 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.131 · Live 1.3.130 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.131 · Live 1.3.131 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · vorbereitet
+## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 
+- Build `cff4fd939b90` in Produktion bestätigt. Spielstände, alle 29 geänderten Clientdateien, vier Sprachen und MCP-Wissen geprüft.
 - [Weltverwaltung](README.md#weltereignisse-verwalten) mit gezieltem Ruf aller acht Weltbosse. Eine Bestätigung, ein aktiver Boss, reguläre Beute, Reviersuche und PvP-Regeln. Ein Weltereignis kann parallel laufen.
 - **Skills → Tierfährte lesen** erlaubt die Suche nach fünf Reittieren und zwei seltenen Begleitern. Die natürlichen Weiden wechseln. Fährtenlesen bestimmt Reichweite, Erfolg, Dichte und Sichtbarkeit der Huf- oder Pfotenabdrücke. Auf den letzten Metern zählt der Blick ins Gelände.
 - Mondhorn und Glutmähne als Reittiere, Nebelschweif und Sternhirsch als Begleiter. Bewegliche 3D-Merkmale, [Tierwelt](client/tiere.js), Bestiarium und [Handbuch](HANDBUCH.md#reittiere).
