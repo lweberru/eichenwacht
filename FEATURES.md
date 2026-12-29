@@ -1,13 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.129 · Live 1.3.128 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.129 · Live 1.3.129 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · lokal
+## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · live
 
 - [Tastenbelegung](docs/TASTATUR.md) mit 25 Plätzen je Kampfschule. Tab wechselt zwischen Kampf und Abenteuer. Neun Tasten bleiben für die Eröffnung und Heilung in beiden Profilen gleich. Auch noch gesperrte Fähigkeiten lassen sich einplanen. Die persönliche Belegung bleibt erhalten.
 - [Holzschilder](docs/ORTSCHAFTEN.md) an Werkstätten, Geschäften, den sieben Wirtshäusern und 19 Zufahrten der zehn Orte. Die Schrift gehört zur Vorderseite. Kaminrauch, Markisen und Schmiedefunken sind Vorschläge.
 - [Kampfdauer](docs/WELTEREIGNISSE.md) mit 30 bis 40 % mehr Leben für neue Ereignisgegner. Gewöhnliche Gegner auf der Oberfläche ab Mittel erhalten rund 8 % mehr Leben. Figuren kommen bei Stärke 100 ohne Runen auf 380 Leben. Der bisherige Füllstand wird anteilig übernommen. Weltbosse behalten ihre Lebenspunkte. Das Beben und schnelle Trefferfolgen lassen mehr Zeit zum Reagieren.
-- 1.847 Tests bestanden. Zusätzlich lokale Browserproben in Chromium, Kampfvergleiche und ein Abgleich der bisherigen Lebenspunkte für alle acht Weltbossarten im Extremgebiet. Offen bleiben echte iPad-Hardware, vollständige Ereignisgruppen und mehrere Teams am Weltboss.
+- 1.847 Tests bestanden. Zusätzlich lokale Browserproben in Chromium, Kampfvergleiche und ein Abgleich der bisherigen Lebenspunkte für alle acht Weltbossarten im Extremgebiet. Build `9a8563840731` ist über HTTPS und WebSocket bestätigt. Offen bleiben echte iPad-Hardware, vollständige Ereignisgruppen und mehrere Teams am Weltboss.
 
 ## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · live
 

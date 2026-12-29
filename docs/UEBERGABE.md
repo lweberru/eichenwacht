@@ -6,15 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · lokal
+## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · live
 
-Letzter bestätigter Live-Stand ist 1.3.128. Für die [Tastenprofile](TASTATUR.md) sind `client/keyProfiles.js`, `abilityKeys.js`, `keyDesk.js`, `client.js`, `ui.js` und `skillMenu.js` maßgeblich. Profilwahl und individuelle Belegung bleiben lokal je Figur. Beim Start einer neuen Belegung gilt Kampf, Tab wechselt von Hand. Die grafische Tastatur lässt sich über 0 oder die Einstellungen öffnen. Browserproben in Chromium prüften den Tausch, Rücknahme, Sprint, Eröffnung und das Abenteuerprofil.
+Am **29. Dezember 2026** ging **1.3.129** mit [c6a7d19](https://github.com/lweberru/eichenwacht/commit/c6a7d194c3a62c9e89bd48fb1883dbf4fda6ed6c) und Build `9a8563840731` in Produktion. 1.847 Tests bestanden. Sicherung samt Prüfsumme, Migration, Datenträger, Dienste, HTTPS und WebSocket, neun Dateien und vier Sprachfassungen geprüft. Figuren, Rollen, menschliche Inventare und erkundete Karten erhalten. OpenTofu meldet keine ausstehenden Änderungen. Für die [Tastenprofile](TASTATUR.md) sind `client/keyProfiles.js`, `abilityKeys.js`, `keyDesk.js`, `client.js`, `ui.js` und `skillMenu.js` maßgeblich. Profilwahl und individuelle Belegung bleiben lokal je Figur. Beim Start einer neuen Belegung gilt Kampf, Tab wechselt von Hand. Die grafische Tastatur lässt sich über 0 oder die Einstellungen öffnen. Browserproben in Chromium prüften den Tausch, Rücknahme, Sprint, Eröffnung und das Abenteuerprofil.
 
 [Ortsbild](ORTSCHAFTEN.md) mit Schildern in `client/woodSigns.js`, `workshops.js`, `regionalBuildings.js`, `frontages.js`, `lichtfurtStreet.js` und `view.js`. Die Ladenaufschriften teilen sich eine Textur und einen Zeichenaufruf. 3D-Proben der Modelle und Zufahrten liegen vor. Vorschläge für bewegte Details bleiben offen.
 
 [Kampfvergleich und Regeln](WELTEREIGNISSE.md) in `client/progression.js`, `server/training.js` (vitalsVersion 2), `events.js`, `frontier.js`, `hunts.js`, `battleObservation.js`, `game.js`, `dungeons.js` und `worldboss.js`. Ereignisgegner werden erst bei ihrer Erzeugung angepasst. Die Begrenzung auf 75 % pro 1,5 Sekunden zählt nur tatsächliche Verluste durch denselben Weltboss im erweiterten Kampfsystem. Beim Sichern und Prüfen des Spielstands die anteilige Umrechnung der Leben berücksichtigen. Keine Modellgewichte geändert.
 
-1.847 Tests bestanden. Die acht Weltbossarten behalten im Extremgebiet jeweils den bisherigen Maximalwert. Vor Veröffentlichung Git-Stand und Sicherung prüfen. Nach Veröffentlichung Rückmeldung zu ganzen Wellen und Bosskämpfen mit mehreren Teams sowie iPad-Bedienung einholen.
+1.847 Tests bestanden. Die acht Weltbossarten behalten im Extremgebiet jeweils den bisherigen Maximalwert. Rückmeldung zu ganzen Wellen und Bosskämpfen mit mehreren Teams sowie iPad-Bedienung einholen.
 
 ## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · live
 
@@ -821,7 +821,7 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
-Am **29. Dezember 2026** ging **1.3.128** mit [4424ac6](https://github.com/lweberru/eichenwacht/commit/4424ac6e4fa1edc886f1cbecaf4a08d9dfbcd6f1) und Build `1fe824cd3475` in Produktion. 1.839 Tests bestanden. HTTPS, WebSocket, sechs ausgelieferte Dateien sowie Spiel und Handbuch in vier Sprachen geprüft. OpenTofu meldet keine ausstehenden Änderungen. Lernmodus „Anwenden“ blieb erhalten.
+Am **29. Dezember 2026** ging **1.3.129** mit [c6a7d19](https://github.com/lweberru/eichenwacht/commit/c6a7d194c3a62c9e89bd48fb1883dbf4fda6ed6c) und Build `9a8563840731` in Produktion. 1.847 Tests bestanden. Sicherung samt Prüfsumme, Migration, Datenträger, Dienste, HTTPS und WebSocket, neun Dateien und vier Sprachfassungen geprüft. Figuren, Rollen, menschliche Inventare und erkundete Karten erhalten. OpenTofu meldet keine ausstehenden Änderungen.
 
 Private Sicherungen vor und nach dem Wechsel mit Ladeprobe. Alle Figuren vorhanden, Konten, Häuser, Karten und Gegnerstandorte identisch. Nur ein KI-Inventar hat sich zwischen den Sicherungen geändert. Beim isolierten Laden blieben Auftragsstand und Ruf erhalten.
 
