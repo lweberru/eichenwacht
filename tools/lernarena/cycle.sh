@@ -48,8 +48,10 @@ trainMonsters(){
 stage monster trainMonsters
 stage explore workers "$lab/rollout.mjs" "$out" % 8
 stage improve "$PYTHON" "$lab/improve.py" "$out" 8
+stage raids workers "$lab/raids.mjs" "$out" %
 stage evaluate workers "$lab/batch.mjs" evaluate % 8 1536 "$out"
 node "$lab/report.mjs" "$out" 8 > "$out/results.json"
 node "$lab/anchor.mjs" "$out/weights.json" > "$out/course.json"
+node "$lab/load.mjs" "$out"
 node "$lab/registry.mjs" finish
 publish "$out"

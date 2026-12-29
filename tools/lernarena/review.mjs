@@ -71,6 +71,7 @@ export function review(report, update) {
   if (plus - minus !== total(rows, 'net', 'won') - total(rows, 'reference', 'won'))
     throw Error('Ungleiche Paare')
   if (
+    plus + minus < 20 ||
     plus - minus <= 1.96 * Math.sqrt(plus + minus) ||
     total(rows, 'net', 'deaths') > total(rows, 'reference', 'deaths')
   )
@@ -96,5 +97,40 @@ export function review(report, update) {
         ),
       ]),
     ),
+  }
+}
+
+export function checkRaids(reports) {
+  if (reports.length !== 8 || new Set(reports.map((r) => r.boss)).size !== 8) throw Error('Weltbosse fehlen')
+  const scores = {}
+  for (const name of ['previous', 'net', 'original']) {
+    const runs = reports.flatMap((r) => r[name])
+    if (
+      runs.length !== 32 ||
+      runs.some(
+        (r, i) =>
+          !r ||
+          typeof r.won !== 'boolean' ||
+          r.rank !== (i % 4 < 2 ? 75 : 100) ||
+          !Number.isInteger(r.deaths) ||
+          r.deaths < 0 ||
+          r.deaths > 4 ||
+          !Number.isInteger(r.rejected) ||
+          r.rejected < 0,
+      )
+    )
+      throw Error('Unvollständige Weltbossprüfung')
+    scores[name] = {
+      won: runs.filter((r) => r.won).length,
+      deaths: runs.reduce((s, r) => s + r.deaths, 0),
+      rejected: runs.reduce((s, r) => s + r.rejected, 0),
+    }
+  }
+  return {
+    ...scores,
+    regression:
+      !!scores.net.rejected ||
+      scores.net.won < scores.previous.won ||
+      scores.net.deaths > scores.previous.deaths,
   }
 }

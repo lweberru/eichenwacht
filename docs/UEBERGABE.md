@@ -6,9 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Lernarena · 1.3.116 · 29. Dezember 2026 · vorbereitet
+## Lernarena · 1.3.116 · 29. Dezember 2026 · live
 
-[Gesamtkonzept](LERNARENA.md#dauerhaftes-lernen-und-gemeinsame-freigabe) · Die Homepage vergleicht neue Abenteurermodelle auf 768 festgelegten Kämpfen mit identischen Gegnern. Drei Linien zeigen Solosiege, Siege ohne Verlust einer Figur und Siege gegen Champions. Weitere Reihen und einzelne Versuche lassen sich aufklappen. Die Monsterverfolgung hat eigene Testwege. Wechselnde Übungsgegner verändern diesen Maßstab nicht. 1.775 Tests bestanden. Touch, Tastatur und Sprachen lokal geprüft.
+Spielcode `fba3586` auf GitHub und live, Build `4eba69ca244b`. Sicherungen vor und nach dem Wechsel mit Prüfsumme und Ladeprobe bestätigt. Konten, Karten und geprüfte Spielerfiguren erhalten. Änderungen an Fertigkeiten, Taschen und Aufträgen nur bei aktiven KI-Figuren. Dienste, HTTPS und WebSocket geprüft, abschließender OpenTofu-Plan ohne Abweichung.
+
+[Gesamtkonzept](LERNARENA.md#dauerhaftes-lernen-und-gemeinsame-freigabe) · Die Homepage vergleicht neue Abenteurermodelle auf 768 festgelegten Kämpfen mit identischen Gegnern. Drei Linien zeigen Solosiege, Siege ohne Verlust einer Figur und Siege gegen Champions. Weitere Reihen und einzelne Versuche lassen sich aufklappen. Die Monsterverfolgung hat eigene Testwege. Wechselnde Übungsgegner verändern diesen Maßstab nicht. Alle 1.777 Tests bestanden. Touch, Tastatur, schmale und große Bildschirme sowie alle vier Sprachen im Browser bis Serie 13 live geprüft.
+
+Das GPU-Labor startet alle sechs Stunden und veröffentlicht nach Abschluss nur zusammengefasste Ergebnisse. Nach Serie 13 bleibt Serie 7 die Laborbasis. Nächster Schwerpunkt sind Champions und ihre Gruppen. In der Weltbossprüfung gewann der Kandidat zwei von 32 Kämpfen, die Laborbasis drei. Die stumme Gegenprobe im Labor ließ zwölf Kampfausgänge unverändert. Für den erweiterten Vergleich mit freiwilligen Beispielen fehlen noch Daten der aktuellen Fassung. Rudelentscheidungen und eigene Bossmodelle sind offen.
 
 Neue Kampfsteuerung ausschließlich im Labor. Erst nach überlegenem Ergebnis gegen die heutige Spielsteuerung, bestandener Balanceprüfung und gemeinsamer Freigabe über einen Einsatz entscheiden.
 
@@ -26,7 +30,7 @@ Einmalige Frage in der Figurenauswahl und dauerhafte Einstellung unter „Lernar
 
 ## Dauerhaftes GPU-Training · 29. Dezember 2026
 
-Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](LERNARENA.md#wiederholung). Ab Serie 10 neue Startlagen verwenden. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](LERNARENA.md#wiederholung). Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Ab Serie 10 gilt der [automatische Laborbetrieb](LERNARENA.md#automatischer-laborbetrieb). Vor manuellen Arbeiten erst den laufenden Zyklus und den Zeitplan prüfen. Keine Gewichte in die Spielwelt kopieren.
 
 [Serien 2 bis 6](LERNARENA.md#serien-2-bis-6--heilung-und-meditation) · Drei weitere Trainingsläufe mit je 10.000 Kämpfen und 5.000 Aufträgen. Der Plan `mana` erweitert die Formation und Nothilfe um aktive Meditation. In 1.200 neuen Championkämpfen sanken die Todesfälle von 135 bei gesperrter Aktion auf 71 mit Meditation. Das Netz aus Serie 4 bleibt der Kandidat für weitere Laborvergleiche. Erster rein statistischer Abgleich freiwilliger Stabbeispiele mit dem frühen Stabmodell im Arbeitsspeicher. Auffällig wenige Seitenschritte beim Modell. Keine Übernahme echter Daten ins GPU-Training. Nächster Vergleich mit Seitenschritten und Deckung auf weiteren Karten.
 

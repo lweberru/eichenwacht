@@ -3,6 +3,7 @@ import { decide } from '../../server/decisions.js'
 import { disposition } from '../../server/personality.js'
 import { followRoute } from '../../server/navigation.js'
 import { biases, traits } from '../../client/agents.js'
+import { bosses } from '../../client/finds.js'
 import { Game } from '../../server/game.js'
 import { strength } from '../../server/frontier.js'
 import { random, spells, dist } from '../../client/world.js'
@@ -24,6 +25,7 @@ export function setup(
   stock = 40,
   champion = null,
   profiles = null,
+  worldBoss = false,
 ) {
   const base = { x: 60, z: 66 }
   const rosterMobs = champion
@@ -33,7 +35,8 @@ export function setup(
           base,
           id: 'chief',
           type: champion,
-          elite: 'champion',
+          elite: worldBoss ? 'boss' : 'champion',
+          ...(worldBoss ? { title: bosses[champion] } : {}),
           hp: 1,
           max: 1,
           until: Number.MAX_SAFE_INTEGER,
@@ -313,9 +316,28 @@ export function encounter(seed, team, policy, collect, options = {}) {
     choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
   return seeded(rng, () => {
     const { roster, profiles, level, family, night, stock, champion } = scenario(seed, team)
-    const { g, sessions, add } = setup(seed, roster, level, stock, champion ? family[0] : null, profiles)
+    if (options.boss) {
+      if (!team || !Object.hasOwn(bosses, options.boss)) throw Error('Weltboss')
+      for (const p of profiles)
+        Object.assign(p, { rank: options.rank ?? 100, tier: 4, health: 1, mana: 1, complete: true })
+    }
+    const { g, sessions, add } = setup(
+      seed,
+      roster,
+      level,
+      options.boss ? 150 : stock,
+      options.boss ?? (champion ? family[0] : null),
+      profiles,
+      !!options.boss,
+    )
     if (night) g.now += 720000
-    const count = champion ? 2 : team ? 4 + Math.floor(rng() * 3) : 1 + Math.floor(rng() * 2)
+    const count = options.boss
+      ? 0
+      : champion
+        ? 2
+        : team
+          ? 4 + Math.floor(rng() * 3)
+          : 1 + Math.floor(rng() * 2)
     for (let i = 0; i < count; i++)
       add(
         60 + ((i % 3) - 1) * 1.8,
@@ -372,12 +394,21 @@ export function encounter(seed, team, policy, collect, options = {}) {
         }
       }
     const alive = (s) => s.p.hp > 0 && !s.p.death
-    for (let tick = 0; tick < 600; tick++) {
+    for (let tick = 0; tick < (options.boss ? 3600 : 600); tick++) {
       const foes = mobs.filter((m) => m.hp > 0)
       if (!foes.length || !sessions.some(alive)) break
       report.ticks++
-      if (original) original()
-      else if (tick % 6 === 0)
+      if (original) {
+        if (options.shadow && tick % 6 === 0) {
+          for (const s of sessions) {
+            if (!alive(s) || s.art) continue
+            const foe = foes.reduce((a, b) => (dist(s.p, a) < dist(s.p, b) ? a : b))
+            const { x, mask } = withField(observeBattle(g, s, foes, foe), g, s, foe)
+            options.shadow({ x, mask })
+          }
+        }
+        original()
+      } else if (tick % 6 === 0)
         for (const s of sessions) {
           if (!alive(s) || s.art) continue
           const { p } = s,
@@ -430,6 +461,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
     }
     report.deaths = sessions.filter((s) => !alive(s)).length
     report.won = mobs.every((m) => m.hp <= 0) && sessions.some(alive)
+    if (options.boss) report.remaining = Math.max(0, mobs[0].hp / mobs[0].max)
     report.school = weapons[roster[0]].group
     report.health =
       sessions.reduce((sum, { p }) => sum + Math.max(0, p.hp) / maxima(p).hp, 0) / sessions.length

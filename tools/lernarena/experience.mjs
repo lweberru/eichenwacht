@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { random } from '../../client/world.js'
+import { bosses } from '../../client/finds.js'
 import { fieldNet } from './mana.mjs'
 import { encounter } from './party.mjs'
 
@@ -22,7 +23,8 @@ export function reward(result, team) {
     result.deaths / size +
     0.15 * result.health -
     0.08 * Math.min(1, result.consumed / (size * 25)) -
-    (0.08 * result.ticks) / 600
+    (0.08 * result.ticks) / (result.remaining === undefined ? 600 : 3600) +
+    (result.remaining === undefined ? 0 : 0.3 * (1 - result.remaining))
   )
 }
 
@@ -40,6 +42,7 @@ export function explore(folder, part, parts, rounds, prepare) {
     const extra = i >= rounds * 0.75
     const seed = series * 1000032 + 480000 + i
     const rng = random(seed ^ 0x735e4)
+    const raid = extra && focus === 'champion' && i >= rounds - 48
     const team =
       extra && ['champion', 'group', 'solo'].includes(focus) ? focus !== 'solo' : Math.floor(i / 96) % 2 === 1
     const challenge = extra && (focus === 'champion' || focus === 'group')
@@ -55,7 +58,9 @@ export function explore(folder, part, parts, rounds, prepare) {
       return { move, action }
     }
     const result = encounter(id, team, policy, null, {
-      prepare: (g) => prepare(g, Math.floor(i / 48) % 2 === 0),
+      boss: raid ? Object.keys(bosses)[i % 8] : undefined,
+      rank: Math.floor(i / 8) % 2 ? 75 : 100,
+      prepare: (g) => prepare(g, Math.floor(i / 32) % 2 === 0),
       field: true,
       ranks: true,
       mana: true,

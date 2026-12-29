@@ -159,7 +159,9 @@ test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele v
       s.demonstrate=store.observer(a)
       const m=add(60,i===7 && mode==='blade'?66:62)
       m.hp=m.max=1000
-      m.attackAt=g.now+60000
+      // Keep the dummy target in the firing arc until the master shot is paid.
+      // Moving targets and interrupted shots have separate tests.
+      m.rootUntil=m.attackAt=g.now+60000
       q.p.hp=40
       if(i>=35){if(i<43)s.p.bag[drinks[i-35]]=1;s.p.mp-=10}
       if (mode==='blade' && i===8) s.p.sp=35
@@ -501,4 +503,47 @@ test('Lernarena · keine Beförderung bei Gleichstand, Ausreißern, fehlenden od
   assert.equal(check().advance,false)
   delete rows['original-solo']
   assert.throws(check)
+})
+
+import { snapshots } from '../tools/lernarena/shadow.mjs'
+import { checkRaids } from '../tools/lernarena/review.mjs'
+import { memory } from '../tools/lernarena/memory.mjs'
+
+test('Lernarena · nur im Labor, Beobachtung verändert keine Kampfausgänge und Wechsel bleiben kampfgebunden',()=>{
+  const models=snapshots()
+  const data={version:7,format:'lernarena-3',weights:fieldNet.fresh(78)}
+  models.stage(data)
+  const pinned=models.pin()
+  models.stage({...data,version:12,weights:fieldNet.fresh(90)})
+  const newer=models.pin()
+  assert.equal(pinned.version,7)
+  assert.equal(newer.version,12)
+  assert.throws(()=>models.stage({...data,version:13,weights:[NaN]}))
+  const options={baseline:true,field:true,ranks:true,measure:true,site:1}
+  const before=encounter(960055,true,null,null,options)
+  let calls=0
+  const after=encounter(960055,true,null,null,{...options,shadow(row){
+    calls++
+    assert.ok(newer.observe(row))
+    assert.ok(pinned.observe(row))
+  }})
+  assert.ok(calls)
+  assert.deepEqual(before,after)
+  models.rollback()
+  assert.equal(models.pin().version,7)
+  assert.throws(()=>models.stage({...data,version:99}))
+})
+
+test('Lernarena · Bossverluste und Gedächtnis bleiben für die Gegenprobe getrennt',()=>{
+  const runs=Array.from({length:4},(_,i)=>({rank:i<2?75:100,won:true,deaths:0,rejected:0}))
+  const raids=Array.from({length:8},(_,boss)=>({boss,net:structuredClone(runs),previous:runs,original:runs}))
+  assert.equal(checkRaids(raids).regression,false)
+  raids[0].net[0].deaths++
+  assert.equal(checkRaids(raids).regression,true)
+  assert.throws(()=>checkRaids(raids.slice(0,7)))
+  const w=[[[0],[0],[1]],[[0],[0],[0]],[0,0,0],[0,0,0],[[1]],[0]]
+  const a=memory(w)
+  const first=a([1])[0]
+  assert.ok(a([1])[0]>first)
+  assert.equal(memory(w)([1])[0],first)
 })

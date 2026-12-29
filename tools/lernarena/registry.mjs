@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { join } from 'node:path'
-import { review } from './review.mjs'
+import { checkRaids, review } from './review.mjs'
 import { fieldNet } from './mana.mjs'
 
 const root = '.private/lernarena/continuous'
@@ -58,6 +58,18 @@ if (cmd === 'prepare') {
   const w = weights(path('weights'))
   if (w.every((v, i) => v === parent[i])) throw Error('Keine Aktualisierung')
   const result = review(read(path('results')), read(path('update')))
+  const raids = checkRaids(Array.from({ length: 8 }, (_, i) => read(path('raid-' + i))))
+  result.raids = raids
+  if (raids.regression) {
+    result.advance = false
+    result.reasons.push('worldboss')
+    result.focus = 'champion'
+  }
+  const timing = read(path('load'))
+  if (!(timing.ms95 > 0 && timing.ms95 < 50)) {
+    result.advance = false
+    result.reasons.push('load')
+  }
   save(path('review'), result)
   // Keep scores and all weights. Only discard reproducible raw matrices of this cycle.
   for (let i = 0; i < 8; i++)

@@ -1,10 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Live-Stand 1.3.115 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Live-Stand 1.3.116 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Lernarena · 1.3.116 · 29. Dezember 2026 · vorbereitet
+## Lernarena · 1.3.116 · 29. Dezember 2026 · live
 
-[Gesamtkonzept](docs/LERNARENA.md#dauerhaftes-lernen-und-gemeinsame-freigabe) · Die Homepage vergleicht neue Abenteurermodelle auf 768 festgelegten Kämpfen mit identischen Gegnern. Drei Linien zeigen Solosiege, Siege ohne Verlust einer Figur und Siege gegen Champions. Weitere Reihen und einzelne Versuche lassen sich aufklappen. Die Monsterverfolgung hat eigene Testwege. Wechselnde Übungsgegner verändern diesen Maßstab nicht. 1.775 Tests bestanden. Touch, Tastatur und Sprachen lokal geprüft.
+Spielcode `fba3586` auf GitHub und live, Build `4eba69ca244b`. Sicherungen vor und nach dem Wechsel mit Prüfsumme und Ladeprobe bestätigt. Konten, Karten und geprüfte Spielerfiguren erhalten. Änderungen an Fertigkeiten, Taschen und Aufträgen nur bei aktiven KI-Figuren. Dienste, HTTPS und WebSocket geprüft, abschließender OpenTofu-Plan ohne Abweichung.
+
+[Gesamtkonzept](docs/LERNARENA.md#dauerhaftes-lernen-und-gemeinsame-freigabe) · Die Homepage vergleicht neue Abenteurermodelle auf 768 festgelegten Kämpfen mit identischen Gegnern. Drei Linien zeigen Solosiege, Siege ohne Verlust einer Figur und Siege gegen Champions. Weitere Reihen und einzelne Versuche lassen sich aufklappen. Die Monsterverfolgung hat eigene Testwege. Wechselnde Übungsgegner verändern diesen Maßstab nicht. Alle 1.777 Tests bestanden. Touch, Tastatur, schmale und große Bildschirme sowie alle vier Sprachen im Browser bis Serie 13 live geprüft.
+
+Das GPU-Labor startet alle sechs Stunden und veröffentlicht nach Abschluss nur zusammengefasste Ergebnisse. Nach Serie 13 bleibt Serie 7 die Laborbasis. Nächster Schwerpunkt sind Champions und ihre Gruppen. In der Weltbossprüfung gewann der Kandidat zwei von 32 Kämpfen, die Laborbasis drei. Die stumme Gegenprobe im Labor ließ zwölf Kampfausgänge unverändert. Für den erweiterten Vergleich mit freiwilligen Beispielen fehlen noch Daten der aktuellen Fassung. Rudelentscheidungen und eigene Bossmodelle sind offen.
 
 Neue Kampfsteuerung ausschließlich im Labor. Erst nach überlegenem Ergebnis gegen die heutige Spielsteuerung, bestandener Balanceprüfung und gemeinsamer Freigabe über einen Einsatz entscheiden.
 
