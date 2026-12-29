@@ -3,7 +3,8 @@ import { available } from './practice.js'
 import { reveal } from './karma.js'
 import { perform } from './performance.js'
 import { petStats, roster } from '../client/companions.js'
-import { mounts } from '../client/mounts.js'
+import { arrival, trailStart } from './herds.js'
+import { mounts, trackable } from '../client/mounts.js'
 import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train, decimal, skillValue, weapons } from '../client/progression.js'
@@ -66,7 +67,7 @@ function challenge(game, s, nearby, err) {
   game.note(p, 'Verspotten · ' + targets.length + ' Gegner auf dich gezogen.')
   s.next = now + 650
 }
-export function ability(game, s, k, pay) {
+export function ability(game, s, k, pay, wanted) {
   if (k === 'meditate') k = 'meditation'
   const p = s.p,
     max = maxima(p),
@@ -117,19 +118,40 @@ export function ability(game, s, k, pay) {
         ' Schaden · 1 Minute satt',
     )
   } else if (k === 'track') {
-    const horse = game.mobs
-      .filter(
-        (o) => o.hp > 0 && mounts[o.type] && !p.steeds.includes(o.type) && dist(p, o) < 50 + bonus * 1.5,
-      )
-      .sort((a, b) => dist(p, a) - dist(p, b))[0]
-    const carrier=nearby.find(o=>o.role==='carrier' && o.eventId && o.hp>0)
-    const prey = carrier || horse || nearby[0]
-    if (!prey) return err('Keine Spuren in Reichweite.')
+    const aimed = typeof wanted === 'string' && wanted !== ''
+    if (aimed && (!Object.hasOwn(trackable,wanted) || game.arena || depthAt(p) || p.room || p.trip)) return
+    if (aimed && bonus < trackable[wanted].track)
+      return err('Fährtenlesen · ' + bonus + '/' + trackable[wanted].track)
+    const wild = game.mobs.filter(o => o.hp>0 && trackable[o.type] && samePlane(p,o) &&
+      (aimed ? o.type===wanted : bonus>=trackable[o.type].track && mounts[o.type] && !p.steeds.includes(o.type)) &&
+      dist(p,o)<50+bonus*1.5).sort((a,b) => dist(p,a)-dist(p,b))[0]
+    const carrier = nearby.find(o=>o.role==='carrier' && o.eventId)
+    const prey = aimed ? wild : carrier || wild || nearby.find(o => !trackable[o.type] || bonus>=trackable[o.type].track)
+    if (!prey) {
+      if (aimed) delete s.trail
+      return err('Keine Spuren in Reichweite.')
+    }
     if (p.lastTrack?.id === prey.id && dist(p,p.lastTrack) < 30) lesson = { key:k, points:1 }
     else p.lastTrack = { id:prey.id, x:p.x, z:p.z }
     const name = prey.title || species[prey.type].name
     s.trail = { id: prey.id, name, until: now + 45000 + bonus * 450, zone: depthAt(p)?.x }
-    game.note(p, name + ' · ' + direction(p, prey) + ' · Folge den leuchtenden Spuren.')
+    if (trackable[prey.type] && !depthAt(p)) {
+      const chance = Math.min(1, .64 + (bonus-trackable[prey.type].track)*.012)
+      const path = prey.pathPrints ??= arrival(game,prey)
+      const start = trailStart(prey,bonus)
+      if (!start) {
+        delete s.trail
+        game.note(p, name + ' · Die Spur endet hier. Sieh dich um.')
+      } else if (Math.random() >= chance) {
+        delete s.trail
+        game.note(p, 'Die Fährte ist verwischt. Versuche es erneut.', 'bad')
+      } else {
+        Object.assign(s.trail, { path, skill:bonus })
+        const hint = dist(p,start)<10 ? 'Suche hier am Boden.' :
+          'Spurbeginn' + ' · ' + direction(p,start)
+        game.note(p, name + ' · ' + hint + ' · Die letzten Meter selbst absuchen.')
+      }
+    } else game.note(p, name + ' · ' + direction(p, prey) + ' · Folge den leuchtenden Spuren.')
   } else if (k === 'map') {
     const tile = Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40)
     const cache = localObjects(p, 50 + bonus)

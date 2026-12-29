@@ -138,6 +138,7 @@ import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
 import { fishing, swimming } from '../client/land.js'
 import { cellAction, availableCell } from './cells.js'
 import { manageNotes, pruneNotes } from './personalMemory.js'
+import { placeHerd, restHerd, graze, rememberStep, readPrints } from './herds.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { migrateTraining, migrateVitals } from './training.js'
@@ -1023,6 +1024,7 @@ export class Game {
       this.cry(m, 'death')
       if (m.elite) this.hunts.remove(m, 'victory')
       else if (!m.eventId) m.returnAt = m.cellGuard || m.ambush ? Infinity : this.now + m.seconds * 1000
+      if (m.herd) restHerd(this,m)
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
       if (m.type === 'wyrm') bag.ruby = 1
       if (m.elite || !species[m.type].tame)
@@ -1578,7 +1580,7 @@ export class Game {
       this.event(p, 'craft', p, undefined, { activity: 'locks' })
       return this.note(p, 'Übungsschloss geöffnet · Schlösser öffnen ' + decimal(skillValue(p, 'locks')))
     }
-    if (m.op === 'skill') return ability(this, s, m.skill, pay)
+    if (m.op === 'skill') return ability(this, s, m.skill, pay, m.item)
     if (m.op === 'bandage') {
       const wait = remaining(p, 'bandage', now)
       if (wait > 0) return err('Verband erst wieder in ' + Math.ceil(wait) + ' s bereit.')
@@ -2830,7 +2832,8 @@ export class Game {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
         this.teams.contributions.reset(m)
-        if (!m.elite && !m.eventId && !m.ambush && now >= m.returnAt)
+        if (!m.elite && !m.eventId && !m.ambush && now >= m.returnAt &&
+            (!m.herd || placeHerd(this,m)))
           Object.assign(m, {
             ...m.base,
             hp: m.max,
@@ -2877,6 +2880,10 @@ export class Game {
           if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false, true)
           else {
             m.hp = Math.max(0, m.hp - dot.dmg)
+            if (m.herd && !m.hp) {
+              m.returnAt = now + m.seconds * 1000
+              restHerd(this,m)
+            }
             if (dot.dmg > 0 && (m.elite || m.hp <= 0)) this.combatStats.damage(m,this.teams.characters.get(dot.by))
           }
         }
@@ -2993,7 +3000,7 @@ export class Game {
       if (!q && (!m.goal || now > m.roamUntil)) {
         const a = Math.random() * 6.28,
           r = Math.random() * 3
-        m.goal = { x: m.base.x + Math.sin(a) * r, z: m.base.z + Math.cos(a) * r }
+        m.goal = m.herd ? graze(this,m) : { x: m.base.x + Math.sin(a) * r, z: m.base.z + Math.cos(a) * r }
         m.roamUntil = now + 3000 + Math.random() * 6000
       }
       if (m.windupUntil > now) continue
@@ -3017,6 +3024,7 @@ export class Game {
         const destination = tactic?.dest || chase?.dest || q || m.goal
         const stride = tactic?.force ? Math.min(step, dt * (kind.speed || 3.5) * pace) : step
         pursue(this, m, destination, q, tactic?.dest ? Math.min(stride, dist(m, destination)) : stride, retreat)
+        if (m.pathPrints) rememberStep(m)
       } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         if (now < m.attackAt) continue
@@ -3074,6 +3082,7 @@ export class Game {
     s.hasTrack = this.mobs.some(
       (o) =>
         o.hp > 0 &&
+        (species[o.type]?.track ?? 0) <= bonus &&
         dist(p, o) < (mounts[o.type] && !p.steeds.includes(o.type) ? 50 + bonus * 1.5 : 30 + bonus),
     )
     s.tracksAt = this.now + 750
@@ -3093,6 +3102,10 @@ export class Game {
     ) {
       delete s.trail
       return
+    }
+    if (t.path) {
+      if (t.path !== o.pathPrints) { delete s.trail; return }
+      return readPrints(s,o)
     }
     return { name: t.name, x: o.x, z: o.z, cache: t.cache, until: t.until }
   }

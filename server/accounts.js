@@ -79,6 +79,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       planner: !!game.agents.planner,
       canDraft: !!author,
       worldEvent: game.events.snapshot(),
+      worldBoss: game.hunts.snapshot(),
       automaticEvents: game.events.data.enabled,
       founder: db.founder,
       canPromote: db.founder === a.id,
@@ -700,6 +701,9 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
             if (!target.admin) peer.stopTest()
             peer.send({ role: target.admin })
           }
+      } else if (m.action === 'startBoss') {
+        const problem = game.hunts.startBoss(m.id)
+        if (problem) return fail(problem)
       } else if (m.action === 'startEvent') {
         const problem = game.events.start(m.id, m.grade, m.elite === true)
         if (problem) return fail(problem)
@@ -805,7 +809,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'startBoss', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
               m.action,
             )
               ? m.id

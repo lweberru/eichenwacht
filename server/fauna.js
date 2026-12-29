@@ -59,12 +59,15 @@ export function addFauna(db) {
 
 // A small, fixed herd per world. An edited or deleted spawn stays edited or deleted.
 export function addHerds(db, mounts) {
-  if (db.herdVersion) return
-  db.herdVersion = 1
+  const previous = db.herdVersion || 0
+  if (previous >= 2) return
+  db.herdVersion = 2
+  if (previous && !db.spawns.some(p => p.id.startsWith('herd-'))) return
   if (!db.spawns.some((p) => /^a\d+$/.test(p.id))) return
   let room = 1200 - db.spawns.reduce((n, p) => n + p.count, 0)
   const roll = random(192377)
   for (const [type, v] of Object.entries(mounts)) {
+    if (previous && ['pinto','dun','frostmare'].includes(type)) continue
     let count = db.spawns.filter((p) => p.type === type).length
     for (let i = 0; i < 10000 && count < v.spots && room > 0; i++) {
       const x = roll() * 660 - 330,

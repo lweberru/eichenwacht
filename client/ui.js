@@ -70,7 +70,7 @@ import { paintHome, paintBoat } from './homePin.js'
 import { plazas, park } from './streets.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
-import { saddleTime } from './mounts.js'
+import { saddleTime, trackable } from './mounts.js'
 import { repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
@@ -194,6 +194,7 @@ const titles = {
   contacts: 'Kontakte',
   kits: 'Ausrüstungsvorlagen',
   herbal: 'Kräuterbuch',
+  tracking: 'Tierfährte lesen',
   deeds: 'Meine Abenteuer',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
@@ -855,7 +856,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ? 'bag'
             : page === 'shortcuts'
               ? 'settings'
-              : page === 'guidebook' || page === 'herbal'
+              : page === 'guidebook' || page === 'herbal' || page === 'tracking'
                 ? 'skills'
                 : page === 'dialogue'
                   ? 'chat'
@@ -1009,6 +1010,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       signature = ''
       main.scrollTop = 0
       return render()
+    }
+    if (page === 'tracking' && op === 'trailSearch') {
+      open('')
+      return send({ op:'skill', skill:'track', item })
     }
     if (page === 'herbal' && b.dataset.forage) {
       open('')
@@ -1707,6 +1712,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'battle') html=battlePanel(battleBook)
     if (page === 'contacts') html=contactPanel(contactsBook)
     if (page === 'kits') html=kitPanel(p,kitBook,state)
+    if (page === 'tracking') {
+      const level = rank(p,'track')
+      const areas = {orchard:'Obstwiesen',wood:'Wald',steppe:'Steppe',frost:'Schneefelder'}
+      html = '<h3>Fährtenlesen · ' + level + '/100 · ' + Math.floor(50+level*1.5) + ' m</h3>' +
+        '<p>Wähle ein Tier. Folge den Abdrücken am Boden. Die letzten Meter selbst absuchen.</p>' +
+        Object.entries(trackable).map(([id,v]) =>
+          '<div class="row"><div><strong>'+v.name+'</strong><br><small>'+areas[v.habitat]+' · '+
+          (v.pace?'Reittier':'Begleiter')+' · Fährtenlesen '+v.track+'</small></div>'+
+          button('Spuren suchen','trailSearch',id,level<v.track)+'</div>').join('')
+    }
     if (page === 'herbal') html=herbBook(state,herbData,art)
     if (page === 'deeds') html=deedsPanel(p,personalDeeds?.deeds,!!state.artActions)
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
@@ -1838,7 +1853,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           const isOpen = openSkills.has(k)
           const warm = warmup(p, k)
           const quickBtn = k==='herb' && !state.duel ? '<button data-go="herbal">Kräuterbuch</button>' : action
-            ? '<span class="key-options">' + button(action, 'skill', k) + pin(p, 'skill.' + k) + '</span>'
+            ? '<span class="key-options">' + button(action, 'skill', k) + pin(p, 'skill.' + k) + '</span>' + (k === 'track' && !state.duel && !depthAt(p) && !p.room ? '<button data-go="tracking">Tierfährte lesen</button>' : '')
             : k === 'inscription'
               ? rank(p, 'inscription') < 25
                 ? button('Pergament', 'craft', 'parchment', !p.bag.wood || !p.bag.herb)

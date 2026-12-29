@@ -52,7 +52,7 @@ export function applyDetail(actor, distance, focus, load = requestBody) {
   }
   detail.far = !focus && distance > (detail.far ? 16 : 18)
   if (detail.body) {
-    const far = detail.far && load(actor.role, detail.body)
+    const far = detail.far && load(actor.bodyType || actor.role, detail.body)
     detail.skin.geometry = far || detail.body
   }
 }

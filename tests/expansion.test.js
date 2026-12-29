@@ -159,7 +159,7 @@ test('Only the boss reward table rolls legendary pieces, cores and master scroll
     ),
   )
 })
-test('The three herds are rare and persist through admin edits. Taming and riding have separate requirements', () => {
+test('The roaming herds are rare and persist through admin edits. Taming and riding have separate requirements', () => {
   const { g, p, op, s } = setup()
   for (const [id, v] of Object.entries(mounts)) {
     const herd = g.mobs.filter((o) => o.type === id)

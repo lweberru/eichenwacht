@@ -4,6 +4,7 @@ import { ground } from './relief.js'
 // Anchor the prints at the quarry so forward movement passes over them.
 export function footprints(scene) {
   const node = new T.Object3D()
+  const tracks = grazingTracks(scene)
   const mat = new T.MeshBasicMaterial({
     color: 0x82ffdb,
     transparent: true,
@@ -31,8 +32,9 @@ export function footprints(scene) {
   set.visible = false
   scene.add(set)
   return (p, target, t) => {
-    set.visible = edge.visible = !!target
-    if (!target) return
+    tracks(target)
+    set.visible = edge.visible = !!target && !target.prints
+    if (!set.visible) return
     const x = target.x - p.x,
       z = target.z - p.z,
       range = Math.hypot(x, z),
@@ -64,5 +66,60 @@ export function footprints(scene) {
     }
     edge.count = set.count
     edge.instanceMatrix.needsUpdate = set.instanceMatrix.needsUpdate = true
+  }
+}
+
+// Hooves open to the rear. A single instanced mesh follows the local slope.
+function grazingTracks(scene) {
+  const shape = new T.Shape()
+  shape.absellipse(0,0,.135,.17,-.55,Math.PI+.55,false)
+  shape.absellipse(0,0,.072,.10,Math.PI+.55,-.55,true)
+  shape.closePath()
+  const hoof = new T.ShapeGeometry(shape,7)
+  const pad = new T.CircleGeometry(1,9)
+  const mat = new T.MeshBasicMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide })
+  const mesh = new T.InstancedMesh(hoof,mat,44*4)
+  mesh.frustumCulled = mesh.visible = false
+  mesh.renderOrder = 2
+  scene.add(mesh)
+  const node = new T.Object3D(), normal = new T.Vector3(), forward = new T.Vector3()
+  let previous
+  return target => {
+    mesh.visible = !!target?.prints?.length
+    if (!mesh.visible) { previous = null; return }
+    if (previous && previous.paw === target.paw && previous.skill === target.skill &&
+        previous.prints.length === target.prints.length && target.prints.every(([x,z,a],i) => {
+          const old = previous.prints[i]
+          return old[0]===x && old[1]===z && old[2]===a
+        })) return
+    previous = target
+    mesh.geometry = target.paw ? pad : hoof
+    mat.opacity = .44 + .0054*target.skill
+    mat.color.set(0xffcc79).lerp(new T.Color(0x67ffda),target.skill/100)
+    mesh.count = 0
+    function stamp(x,z,a,w,h) {
+      normal.set(ground(x-.12,z)-ground(x+.12,z),.24,ground(x,z-.12)-ground(x,z+.12)).normalize()
+      node.position.set(x,ground(x,z)+.043,z)
+      node.up.set(Math.sin(a),0,Math.cos(a))
+      node.lookAt(forward.copy(node.position).add(normal))
+      node.scale.set(w,h,1)
+      node.updateMatrix()
+      mesh.setMatrixAt(mesh.count++,node.matrix)
+    }
+    for (const [u,v,yaw] of target.prints) {
+      const a = yaw/100, dx = Math.sin(a), dz = Math.cos(a)
+      for (const side of [-1,1]) {
+        const x = u/10+side*(.14*dz+.24*dx), z = v/10+side*(.24*dz-.14*dx)
+        if (!target.paw) stamp(x,z,a,1,1)
+        else if (side===1) {
+          stamp(x,z,a,.105,.087)
+          for(const j of [-1,0,1]) {
+            const f = j ? .106 : .15
+            stamp(x+dx*f+dz*j*.09,z+dz*f-dx*j*.09,a,.038,.053)
+          }
+        }
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true
   }
 }

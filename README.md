@@ -309,7 +309,7 @@ Unter **O → Spiel & Figur → Aussehen & Kleidung** wählst du einen der fünf
 
 Unter **O → Grafik & Kamera → Aussehen der Figur** kannst du **Helm ausblenden** und **Schild mit Zauberstab ausblenden** einzeln einschalten. Beide Optionen sind anfangs aus und werden pro Figur gespeichert. Alle Spieler sehen die Änderung. Der Helm bleibt auch beim Waffenwechsel verborgen. Die Schildoption greift nur bei aktivem Zauberstab. Beim Wechsel zum Schwert siehst du den Schild wieder. Die Plätze in der Ausrüstung bleiben belegt, Schutz, Runen und Setboni wirken weiter.
 
-Unter **H → Heim & Tiere → Bestiarium** siehst du die 46 Arten der Spielwelt sowie Kuh und Schwein. Die sichtbaren Einträge zeigen die Bewegungen der Spielmodelle. Mit der Systemeinstellung für reduzierte Bewegung bleiben die Bilder ruhig. Über die Reiter kannst du unter anderem nach Pferden, Orks und zähmbaren Tieren filtern.
+Unter **H → Heim & Tiere → Bestiarium** siehst du die 50 Arten der Spielwelt sowie Kuh und Schwein. Die sichtbaren Einträge zeigen die Bewegungen der Spielmodelle. Mit der Systemeinstellung für reduzierte Bewegung bleiben die Bilder ruhig. Über die Reiter kannst du unter anderem nach Pferden, Orks und zähmbaren Tieren filtern.
 
 Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) enthält auch die Postkutsche. Wähle zum Beispiel den [Ortskern von Lichtfurt](https://eichenwacht.klue.de/ortschaften.html#town0), den [Schlosspark](https://eichenwacht.klue.de/ortschaften.html#gardens) oder das Rathaus [von außen](https://eichenwacht.klue.de/ortschaften.html#council) und [von innen](https://eichenwacht.klue.de/ortschaften.html#shop-council). Dazu kommen die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), 24 weitere Orte und das [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
 
@@ -1062,13 +1062,19 @@ Eine Forelle sättigt das aktive Tier eine Minute und bringt je nach Tierpflege 
 
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** beim linken Steuerkreis oder am Computer links neben der Schnellleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Unter **Skills → Tierfährte lesen** oder **Fertigkeiten → Fährtenlesen → Tierfährte lesen** wählst du die gewünschte Art. Die allgemeine Aktion **Spuren suchen** bevorzugt weiterhin Ereignisträger und fehlende Pferde. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** beim linken Steuerkreis oder am Computer links neben der Schnellleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
-| Pferd | Gebiet | Tierzähmung | Reiten | Futter |
-| --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 10 | 0 | 6 Sternkraut |
-| Steppenfalbe | Steppe | 30 | 15 | 5 Brot |
-| Frostschimmel | Schneefelder | 55 | 35 | 2 Feuerherzen |
+Pferde und seltene Begleiter wechseln beim Wiedererscheinen ihre Weide. Suche in der passenden Landschaft. Mit Fährtenlesen steigt die Reichweite von 50 auf 200 m. Ein erfolgreicher Versuch gibt dir für 45 bis 90 Sekunden einen Hinweis zum Einstieg und lässt dich Abdrücke am Boden erkennen. Mit mehr Übung entdeckst du sie aus größerer Entfernung, dichter und deutlicher. Die letzten fünf bis zehn Meter suchst du mit den Augen. Eine verwischte Spur kannst du erneut lesen. Auch ohne den nötigen Rang kannst du einem Tier begegnen und es zähmen.
+
+| Tier | Gebiet | Fährtenlesen | Tierzähmung | Reiten | Futter |
+| --- | --- | --- | --- | --- | --- |
+| Auenschecke | Obstwiesen | 0 | 10 | 0 | 6 Sternkraut |
+| Steppenfalbe | Steppe | 10 | 30 | 15 | 5 Brot |
+| Frostschimmel | Schneefelder | 25 | 55 | 35 | 2 Feuerherzen |
+| Mondhorn | Wald | 40 | 60 | 40 | 12 Sternkraut |
+| Glutmähne | Steppe | 55 | 70 | 50 | 3 Feuerherzen |
+| Nebelschweif | Schneefelder | 15 | 30 | Begleiter | 1 Forelle |
+| Sternhirsch | Wald | 35 | 50 | Begleiter | 1 Sternkraut |
 
 ## Gefahrenstufen und Orklager
 
@@ -1348,7 +1354,7 @@ Die Kennungen der Oberflächenkarte und der beiden bisherigen Dungeon-Ebenen ble
 
 ### Spielstand ab 0.9
 
-Der erste Start ergänzt bei Standardwelten einmalig bis zu zehn Pferde und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
+Der erste Start ergänzt bei Standardwelten einmalig bis zu zwölf Pferde, vier seltene Begleiter und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
 
 ### Neue Arten ab 0.7
 
@@ -1556,7 +1562,9 @@ Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp So
 
 ## Weltereignisse verwalten
 
-Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der sieben Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
+Unter **Weltverwaltung → Weltereignisse & Weltbosse** können Admins ein Weltereignis starten und ein aktives Ereignis beenden. Im Abschnitt **Weltbosse** wählst du einen der acht Bosse und bestätigst den Ruf. Der Boss erscheint für bis zu 45 Minuten in einem geeigneten Revier. Ein Weltereignis darf gleichzeitig laufen. Ist bereits ein Boss unterwegs, siehst du seinen Namen, Lebenspunkte, Koordinaten und Restzeit. Die üblichen Beute- und PvP-Regeln gelten. Bei aktivem PvP bleibt Grimmfaust umkämpft.
+
+**Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
 
 ### Spawnpunkte bearbeiten
 

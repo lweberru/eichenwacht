@@ -2,7 +2,7 @@ import { altitude, ground } from './relief.js'
 import { carveCells, crossesGate } from './cells.js'
 import { dungeonSize } from './deepWings.js'
 import { expand } from './labyrinth.js'
-import { mounts } from './mounts.js'
+import { mounts, wildCompanions } from './mounts.js'
 import { fauna } from './bestiary.js'
 // The underground maps occupy isolated coordinate ranges. All rectangles are
 // [centre x, centre z, half width, half depth] relative to the map origin.
@@ -237,6 +237,7 @@ export function sight(a, b) {
 }
 export const species = {
   ...mounts,
+  ...wildCompanions,
   ...fauna,
   dragon: {
     name: 'Glutdrache',

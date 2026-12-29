@@ -619,6 +619,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       if (!revision || !confirm(prompt)) return
       return transmit({ op:'admin', action:op, id, revision })
     }
+    if (op === 'startBoss' && !confirm(t('Weltboss für alle rufen?') + '\n' + b.textContent)) return
     if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
       return deletionForm(op === 'removeAccount', id)

@@ -1,7 +1,7 @@
 // The first mount needs no riding experience. Time in the saddle opens the others.
 export const mounts = {
   pinto: {
-    name: 'Auenschecke',
+    name: 'Auenschecke', track: 0,
     habitat: 'orchard',
     pace: 1.55,
     need: 10,
@@ -15,7 +15,7 @@ export const mounts = {
     voice: [547, 1240, 3, 'triangle'],
   },
   dun: {
-    name: 'Steppenfalbe',
+    name: 'Steppenfalbe', track: 10,
     habitat: 'steppe',
     pace: 1.77,
     need: 30,
@@ -29,7 +29,7 @@ export const mounts = {
     voice: [482, 965, 4, 'triangle'],
   },
   frostmare: {
-    name: 'Frostschimmel',
+    name: 'Frostschimmel', track: 25,
     habitat: 'frost',
     pace: 1.98,
     need: 55,
@@ -42,7 +42,30 @@ export const mounts = {
     mane: 0x455b89,
     voice: [618, 1420, 3, 'sine'],
   },
+  moonhorn: {
+    name: 'Mondhorn', habitat: 'wood', track: 40, pace: 1.91, need: 60, ride: 40,
+    food: 'herb', amount: 12, spots: 1, seconds: 1080,
+    hide: 0x9ee4ed, mane: 0x287a98, voice: [720, 1280, 3, 'sine'],
+  },
+  embermane: {
+    name: 'Glutmähne', habitat: 'steppe', track: 55, pace: 1.96, need: 70, ride: 50,
+    food: 'ruby', amount: 3, spots: 1, seconds: 1200,
+    hide: 0x582323, mane: 0xe2581d, voice: [290, 760, 3, 'triangle'],
+  },
 }
+export const wildCompanions = {
+  mistfox: {
+    name: 'Nebelschweif', habitat: 'frost', track: 15, tame: true, need: 30,
+    hp: 32, dmg: 0, companion: 6, food: 'fish', spots: 2, seconds: 540,
+    voice: [810, 1660, 2, 'sine'],
+  },
+  starstag: {
+    name: 'Sternhirsch', habitat: 'wood', track: 35, tame: true, need: 50,
+    hp: 54, dmg: 0, companion: 8, food: 'herb', spots: 2, seconds: 780, height: 3.2,
+    voice: [230, 650, 1, 'triangle'],
+  },
+}
+export const trackable = { ...mounts, ...wildCompanions }
 for (const v of Object.values(mounts)) Object.assign(v, { tame: true, hp: 75, dmg: 0, height: 3.26 })
 export const ridingLimit = (p, v) =>
   (p.skills.tame || 0) < v.need

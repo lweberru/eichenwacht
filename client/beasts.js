@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
+import { relatives, dressBeast } from './rareBeasts.js'
 import { bindBeast } from './beastMotion.js'
 import { bindMonster, monsterTypes } from './monsterMotion.js'
 import { foeWeapon } from './foes.js'
@@ -9,7 +10,7 @@ const hitRadius = {
   pinto: 0.53, dun: 0.53, frostmare: 0.53, wolf: 0.36, fox: 0.28, boar: 0.42,
   bear: 0.53, stag: 0.48, hare: 0.21, cow: 0.53, pig: 0.34,
 }
-export const beastTypes = Object.freeze(Object.keys(hitRadius))
+export const beastTypes = Object.freeze([...Object.keys(hitRadius),...Object.keys(relatives)])
 const supported = new Set([...beastTypes, ...monsterTypes])
 const requiredBones = [
   'spine', 'neck', 'head', 'jaw', 'earL', 'earR', 'mane', 'tail', 'tailTip',
@@ -27,6 +28,7 @@ function failed(type) {
 // Only fetch the animals in view. The gallery can also request one explicitly
 // without changing the game scene.
 export function preloadBeast(type) {
+  type = relatives[type] || type
   if (templates.has(type)) return Promise.resolve(true)
   if (pending.has(type)) return pending.get(type)
   if (!supported.has(type) || typeof window === 'undefined' || typeof fetch === 'undefined' ||
@@ -61,6 +63,7 @@ export function preloadBeast(type) {
 }
 
 export function beastReady(type) {
+  type = relatives[type] || type
   if (!supported.has(type)) return false
   if (templates.has(type)) return true
   if (!pending.has(type) && !(retryAt.get(type) > Date.now())) preloadBeast(type)
@@ -74,22 +77,27 @@ export function beastKeyFor(entity) {
 }
 
 export function realisticBeast(type, saddled = false) {
-  const template = templates.get(type)
+  const base = relatives[type] || type
+  const template = templates.get(base)
   if (!template) return null
   try {
     const root = new T.Group()
     const rig = cloneSkinned(template)
     root.add(rig)
     if (monsterTypes.includes(type)) bindMonster(root, rig, type)
-    else bindBeast(root, rig, type, saddled)
+    else {
+      bindBeast(root, rig, base, saddled)
+      if (base !== type) dressBeast(type,rig)
+    }
     if (typeof root.animate !== 'function') throw new Error('Missing animal animation')
+    root.bodyType = base
     root.isRealisticBeast = true
     // Both bones follow the rendered skin, including turns and swimming.
     root.beastTargets = [rig.getObjectByName('head'), rig.getObjectByName(root.isMonsterRig ? 'spine' : 'tail')]
-    root.beastHitRadius = hitRadius[type] ?? 0.4
+    root.beastHitRadius = hitRadius[base] ?? 0.4
     return root
   } catch {
-    failed(type)
+    failed(base)
     return null
   }
 }

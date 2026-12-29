@@ -5,6 +5,7 @@ import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
 import { clone } from '../client/vendor/SkeletonUtils.js'
 import { bindBeast } from '../client/beastMotion.js'
+import { relatives, dressBeast } from '../client/rareBeasts.js'
 import { mounts } from '../client/mounts.js'
 
 const loader = new GLTFLoader().register((parser) => ({
@@ -25,17 +26,19 @@ const at = (root, name) => root.getObjectByName(name).getWorldPosition(new T.Vec
 const angle = (root, name) => root.getObjectByName(name).rotation.x
 
 async function animal(type, saddle = false) {
+  const base = relatives[type] || type
   if (!models.has(type)) {
-    const raw = readFileSync(new URL('../client/art/animals/' + type + '.glb', import.meta.url))
+    const raw = readFileSync(new URL('../client/art/animals/' + base + '.glb', import.meta.url))
     const { scene } = await loader.parseAsync(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), '')
     models.set(type, scene)
   }
   const root = new T.Group(), rig = clone(models.get(type))
   root.add(rig)
-  return bindBeast(root, rig, type, saddle)
+  if (base !== type) dressBeast(type,rig)
+  return bindBeast(root, rig, base, saddle)
 }
 
-test('All 11 articulated animals plant each paw in stance and lift it in recovery', async () => {
+test('All articulated animals plant each paw in stance and lift it in recovery', async () => {
   for (const type of species) {
     const model = await animal(type)
     const eyes = model.getObjectByName('eyes')

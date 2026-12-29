@@ -103,7 +103,7 @@ export function questPins(s) {
     if (!points.some((o) => o.key === key && o.x === point.x && o.z === point.z))
       points.push({ x: point.x, z: point.z, key, title, r: key === 'hunt' ? point.r : 0 })
   }
-  if (s.trail) add(s.trail, 'trail', s.trail.name)
+  if (s.trail && !s.trail.prints) add(s.trail, 'trail', s.trail.name)
   for (const point of waypoints(p,false)) add(point, 'series', point.title || point.name || 'Nebenreihe')
   const floor = depthAt(p)
   if (floor) {

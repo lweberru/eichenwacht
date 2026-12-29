@@ -2,6 +2,12 @@
 
 Konzept vom 28. Dezember 2026. Die Erweiterung geht als ein gemeinsames Update live. Die Spielwelt bleibt offen, auch für Einzelspieler und für Helfer außerhalb des eigenen Fünferteams.
 
+## Weltbosse manuell rufen ab 1.3.131
+
+In der Weltverwaltung teilen sich Weltereignisse und Weltbosse eine Seite. Die Adminrolle wird beim Aufruf auf dem Server geprüft. Nach der Bestätigung startet der gewünschte Boss über dieselbe Reviersuche wie bei der Automatik. Der Server wählt die Position, sendet die Weltmeldung und übernimmt den Boss in die Statistik. Die Wahl der Ereignisschwierigkeit betrifft nur das Weltereignis.
+
+Es kann einen Weltboss parallel zu einem Weltereignis geben. Ist der Platz besetzt oder kein geeignetes Revier frei, bleibt der Zeitplan unverändert. Ein erfolgreicher Ruf plant den nächsten automatischen Boss wie gewohnt in drei bis fünf Stunden. Eine pausierte Automatik bleibt pausiert. Das Adminprotokoll enthält den Aufruf und die gewählte Art. Manuelle und automatische Kämpfe zählen gleichermaßen.
+
 ## Dauerhafte Kampfstatistik ab 1.3.131
 
 Im [Adminbereich für Statistik](https://eichenwacht.klue.de/statistik) steht der Bereich **Kämpfe in der Spielwelt**. Der Spielserver zählt ab dem ersten Start der Version. Bereits laufende Begegnungen erscheinen einmal unter „Übernommen“. Frühere Abschlüsse bleiben unbekannt. Die regelmäßigen Sicherungen reichen für eine lückenlose Rekonstruktion früherer Kämpfe nicht aus.

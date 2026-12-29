@@ -1,3 +1,4 @@
+import { accent, relatives } from './rareBeasts.js'
 import * as T from './vendor/three.module.min.js'
 
 const { sin, cos, PI } = Math
@@ -9,6 +10,8 @@ const horn = 0xd4c59f,
 // Both halves of the stride have their own hinge. Forepaws fold back as
 // the hind feet come forward. The hock is offset from the line of the knee.
 export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
+  const original = type
+  type = relatives[type] || type
   const fox = type === 'fox',
     wolf = type === 'wolf',
     canine = fox || wolf
@@ -267,6 +270,7 @@ export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
       })
       paws.push({ s, e, upper, shin })
     }
+  if (original !== type) accent(original,fox ? tail : head)
   root.scale.setScalar(fox ? 0.76 : deer ? 1.16 : bear ? 1.43 : boar ? 1.07 : hare ? 0.416 : 1.04)
   root.paddles = true
   root.animate = (t, k, hit, water = 0, stroke = 0, effort = Math.abs(k), phase = t * 6) => {

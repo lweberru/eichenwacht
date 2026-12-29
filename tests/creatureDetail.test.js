@@ -36,7 +36,11 @@ test('All creature bodies retain their skin, materials and near geometry across 
     const { skin, body } = a.detail
     const { skeleton, material } = skin
     assert.equal(b.detail.body, body)
-    const reduced = distantBody(body, data('art/lod/' + type + '.bin'))
+    let reduced
+    applyDetail(a,24,false,(source,geometry)=>{
+      reduced = distantBody(geometry, data('art/lod/' + source + '.bin'))
+      return reduced
+    })
     assert.ok(reduced && reduced.index.count < body.index.count * 0.4, type)
     assert.ok(reduced.index.count > body.index.count * 0.2, type)
     for (const [key, attribute] of Object.entries(body.attributes))

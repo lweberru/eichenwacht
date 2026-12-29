@@ -91,9 +91,9 @@ test('Field guide and AI handbook knowledge expose monster elemental affinities 
   assert.ok(mammothKb && mammothKb.some((s) => s.includes('Frostmammut') && s.includes('Feuer')))
 })
 
-test('NPC bestiary knowledge overlaps across all 46 species, no NPC knows everything, and unknown monsters yield referrals', () => {
+test('NPC bestiary knowledge overlaps across all 50 species, no NPC knows everything, and unknown monsters yield referrals', () => {
   const allSpecies = Object.keys(species)
-  assert.equal(allSpecies.length, 46)
+  assert.equal(allSpecies.length, 50)
 
   // Every single creature is known by at least 2 overlapping residents.
   for (const mobType of allSpecies) {
@@ -101,7 +101,7 @@ test('NPC bestiary knowledge overlaps across all 46 species, no NPC knows everyt
     assert.ok(experts.length >= 2, mobType + ' should be known by >= 2 residents, got ' + experts.length)
   }
 
-  // No single resident knows all 46 creatures.
+  // No single resident knows all 50 creatures.
   for (const r of residents) {
     const count = allSpecies.filter((m) => npcKnowsMonster(r.id, m)).length
     assert.ok(count >= 8 && count < allSpecies.length, `${r.id} knows ${count}/${allSpecies.length}`)

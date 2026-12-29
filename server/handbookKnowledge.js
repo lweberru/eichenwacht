@@ -18,10 +18,10 @@ const fold = (s) =>
 // every creature is known by multiple overlapping residents, and unknown creatures
 // trigger concrete referrals to the residents who actually know them.
 export const bestiaryDomains = {
-  wald: ['wolf', 'bear', 'fox', 'stag', 'pinto', 'boar', 'hare', 'orc', 'lich'],
-  frost: ['troll', 'mammoth', 'wyrm', 'drake', 'bat', 'owl', 'frostmare', 'golem', 'beetle'],
+  wald: ['wolf', 'bear', 'fox', 'stag', 'starstag', 'moonhorn', 'pinto', 'boar', 'hare', 'orc', 'lich'],
+  frost: ['troll', 'mammoth', 'wyrm', 'drake', 'bat', 'owl', 'mistfox', 'frostmare', 'golem', 'beetle'],
   kueste: ['crab', 'cobra', 'shark', 'serpent', 'croc', 'harpy'],
-  steppe: ['scorpion', 'harpy', 'manticore', 'dun', 'boar', 'hare', 'obsidianGolem', 'orc', 'orcChief', 'dragon'],
+  steppe: ['scorpion', 'harpy', 'manticore', 'embermane', 'dun', 'boar', 'hare', 'obsidianGolem', 'orc', 'orcChief', 'dragon'],
   moor: ['toad', 'treant', 'croc', 'hydra', 'wraith', 'slime', 'spider', 'bear'],
   gruft: ['skeleton', 'spider', 'slime', 'mimic', 'wraith', 'warden', 'golem', 'beetle', 'lich'],
   tiefen: ['colossus', 'astralLord', 'drake', 'dragon', 'lich', 'warden', 'obsidianGolem', 'wraith'],

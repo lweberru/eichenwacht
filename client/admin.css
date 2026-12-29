@@ -59,6 +59,7 @@
   border:1px solid transparent;
   background:none;
   text-align:left;
+  white-space:normal;
   color:#d5dedc;
   margin-bottom:4px;
 }

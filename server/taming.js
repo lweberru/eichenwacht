@@ -1,3 +1,4 @@
+import { restHerd } from './herds.js'
 import { found } from './deeds.js'
 import { available } from './practice.js'
 import { perform } from './performance.js'
@@ -81,6 +82,7 @@ export function respond(g, s, msg) {
   release(s)
   m.hp = 0
   m.returnAt = g.now + m.seconds * 1000
+  restHerd(g,m)
   g.note(
     p,
     animal.name +

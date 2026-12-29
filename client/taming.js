@@ -14,6 +14,7 @@ const difficulty = {
   pinto: 19,
   dun: 34,
   frostmare: 55,
+  mistfox: 33, starstag: 48, moonhorn: 61, embermane: 70,
 }
 export function odds(p, type) {
   const v = species[type]

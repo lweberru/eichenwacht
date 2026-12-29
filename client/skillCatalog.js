@@ -107,7 +107,7 @@ export const groups = {
     tame: [
       'Tierzähmung',
       'dex',
-      'Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
+      'Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30, 55, 60 und 70.',
     ],
     lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
     vet: [
@@ -119,7 +119,7 @@ export const groups = {
     track: [
       'Fährtenlesen',
       'int',
-      'Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m.',
+      'Wildtiere orten (30–130 m). Tierfährten lesen (50–200 m). Mit Übung erkennst du mehr und deutlichere Abdrücke.',
       'Spuren suchen',
     ],
     map: [

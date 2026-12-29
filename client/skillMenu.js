@@ -1,5 +1,5 @@
 import { dist, safe, town, localObjects, names, markets } from './world.js'
-import { species, sight } from './depths.js'
+import { species, sight, depthAt } from './depths.js'
 import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire, combatTime, canHide } from './survival.js'
@@ -80,6 +80,7 @@ export function opportunities(s) {
     }
     if (canHide(p, now))
       add('Verbergen & schleichen', 'invisible', 'skill', 'hide')
+    if (!depthAt(p)) add('Tierfährte lesen', 'tame', 'tracking')
     add('Kräuter aufspüren', 'herb', 'herbal')
     if (s.canTrack) add('Spuren suchen', 'tame', 'skill', 'track')
     add('Vermessen', 'rune', 'skill', 'map')
@@ -232,7 +233,7 @@ export function skillMenu(send, act, open, art, icon) {
       return paint()
     }
     close()
-    if (op === 'herbal') return open('herbal')
+    if (op === 'herbal' || op === 'tracking') return open(op)
     if (op === 'sleep') return send({ op })
     if (op === 'act') return act(item, id)
     if (op === 'skill') return send({ op, skill: item })

@@ -1,4 +1,5 @@
 import { precipitationRates, weatherMinutes } from './climate.js'
+import { bosses } from './finds.js'
 import { events, grades } from './events.js'
 import { weatherNames } from './world.js'
 import { agentPanel } from './agents.js'
@@ -8,7 +9,7 @@ const pages = {
   figures: ['Figuren bearbeiten', 'bag'],
   agents: ['KI-Abenteurer', 'magic'],
   users: ['Konten', 'safe'],
-  events: ['Weltereignisse', 'bad'],
+  events: ['Weltereignisse & Weltbosse', 'bad'],
   spawns: ['Spawnpunkte', 'map'],
   rules: ['Weltregeln', 'settings'],
 }
@@ -146,7 +147,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
      return `<div class="character" data-search="${esc([u.name,...u.names].join(' ').toLowerCase())}"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}${muteTag}<small>${u.names.map((name,i) => u.heroIds?.[i] ? button(esc(name),'editHero',u.heroIds[i]) : esc(name)).join(' ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(muted ? 'Ton frei' : 'Stumm (1 Std.)', muted ? 'unmute' : 'mute', u.id) + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`
    })
    .join('')}`
-  const active = m.worldEvent
+  const active = m.worldEvent, boss = m.worldBoss
   if (page === 'events') return ` <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
  ${active ? '' : `<label>Schwierigkeit <select id="event-grade">${grades.map((grade,i)=>'<option value="'+i+'">'+(grade||'Wie vorgesehen')+'</option>').join('')}</select></label>
  <label><input id="event-elite" type="checkbox"> ✦ Elitevariante</label>`}
@@ -164,6 +165,11 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
          .map(([k, e]) => button(e.title + ' · ' + grades[e.grade] + (e.mission?'':' ✦'), 'startEvent', k))
          .join('')
  }</div>
+ <h3>Weltbosse</h3>
+ ${boss ? `<strong>${esc(boss.title)} · ${boss.hp}/${boss.max} · X ${boss.x} / Z ${boss.z} · ${Math.max(0, Math.ceil((boss.until-Date.now())/60000))} min</strong>`
+ : `<p>Weltboss für 45 Minuten in einem passenden Revier rufen.</p>
+ <div class="options admin-events">${Object.entries(bosses).map(([k,name]) =>
+    button(esc(name) + (k === 'orcChief' && m.rules?.pvp ? ' · PvP' : ''), 'startBoss', k)).join('')}</div>`}
 `
   const r = m.rules
   if (page === 'rules') {
@@ -196,7 +202,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     ${stat('agents',m.agents.filter(a=>a.awake).length+' / '+m.agents.length,'KI im Spiel')}
     </div>
     <div class="admin-links">
-      <button data-do="section" data-id="events">${icon('bad')}<span>Weltereignisse<strong>${active ? esc(events[active.kind].title) : 'Kein aktives Ereignis'}</strong></span>›</button>
+      <button data-do="section" data-id="events">${icon('bad')}<span>Weltereignisse & Weltbosse<strong>${[active && esc(events[active.kind].title),boss && esc(boss.title)].filter(Boolean).join(' · ') || 'Kein aktives Ereignis'}</strong></span>›</button>
       <button data-do="section" data-id="rules">${icon('sun')}<span>Wetter<strong>${weatherNames[m.weather] || weatherNames[r.weather]} · Ertrag ×${r.harvest}</strong></span>›</button>
     </div>
     <h3>Weltmeldung</h3> <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>

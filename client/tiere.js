@@ -16,6 +16,10 @@ import { byId, clamp, facts, galleryViewport, measure, release } from './gallery
 const tack = byId('tack'), notice = byId('notice'), compare = byId('compare')
 const { sin, cos, PI } = Math
 const notes = {
+  moonhorn: 'Das goldgeringelte Horn schimmert zwischen den Bäumen.',
+  embermane: 'Geschwungene Hörner und ein kupferroter Kamm glühen in der Steppensonne.',
+  mistfox: 'Zwei eisblaue Schweife umspielen den dritten im Schnee.',
+  starstag: 'Helle Kristalle wachsen zwischen den Sprossen seines Geweihs.',
   pinto: 'An den Obstwiesen verraten helle Flecken die Auenschecke. Sie lässt auch ungeübte Reiter in den Sattel.',
   dun: 'Die dunkle Mähne weht weit über den sandfarbenen Rücken. Steppenfalben ziehen auch die Postkutsche.',
   frostmare: 'Im Schnee zeichnet sich zuerst die dunkle Mähne ab. Kein anderes Reittier in Eichenwacht ist schneller.',
@@ -31,6 +35,7 @@ const notes = {
 
 const entry = (id) => species[id] || farm[id]
 const signature = {
+  mistfox: ['Haken schlagen', 'turn'], starstag: ['Geweih senken', 'bite'],
   wolf: ['Zubeißen', 'bite'], boar: ['Kopfstoß', 'charge'], bear: ['Prankenhieb', 'bite'],
   fox: ['Haken schlagen', 'turn'], stag: ['Geweih senken', 'bite'], hare: ['Flüchten', 'flee'],
   cow: ['Grasen', 'feed'], pig: ['Wühlen', 'feed'],

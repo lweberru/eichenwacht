@@ -89,7 +89,13 @@ export class Hunts {
     }
     return true
   }
-  spawn(role, random = Math.random) {
+  startBoss(type) {
+    if (typeof type !== 'string' || !Object.hasOwn(bosses, type)) return 'Unbekannter Weltboss.'
+    if (this.boss) return 'Es ist bereits ein Weltboss aktiv.'
+    if (!this.spawn('boss', Math.random, type)) return 'Kein freies Revier gefunden.'
+    this.data.bossAt = this.g.now + minutes(180, 300)
+  }
+  spawn(role, random = Math.random, requested) {
     const { g, data } = this,
       boss = role === 'boss'
     if (boss ? this.boss : data.roster.filter((m) => m.elite === 'champion').length >= 3) return
@@ -104,7 +110,7 @@ export class Hunts {
     // Choose the boss independently of spawn density, then try suitable existing
     // high-danger territory before falling back to other valid boss habitat.
     const kinds = Object.keys(bosses)
-    const chosen = boss ? kinds[Math.floor(random() * kinds.length)] : null
+    const chosen = boss ? requested ?? kinds[Math.floor(random() * kinds.length)] : null
     const host = { dragon: 'wyrm', golem: 'orcChief', drake: 'troll' }[chosen]
     const home = boss ? pool.filter((o) => o.type === chosen || o.type === host) : []
     for (let i = 0; i < 80 && pool.length; i++) {

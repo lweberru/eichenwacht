@@ -161,10 +161,10 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Bergbau | Aktiv | Stärke | 6 | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
 | Angeln | Aktiv | Geschick | 3 | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
 | Kräuterkunde | Aktiv | Intelligenz | 5 | Kräuterbuch öffnen und auf 20–120 m suchen. Prüfen und pflücken mit 60–100 % Erfolg. 7–9 Kräuter und Chance auf 2 weitere. | Am Ziel oder im Handwerk |
-| Tierzähmung | Aktiv | Geschick | 20 | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. Dasselbe Tier innerhalb einer Minute gibt 2. | Am Ziel oder im Handwerk |
+| Tierzähmung | Aktiv | Geschick | 20 | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du 20 Punkte (2 beim selben Tier innerhalb einer Minute), auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30, 55, 60 und 70. Dasselbe Tier innerhalb einer Minute gibt 2. | Am Ziel oder im Handwerk |
 | Tierkunde | Begleitend | Intelligenz | 2 | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
 | Tierpflege | Aktiv | Intelligenz | 3 | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. Füttern gibt 12. | Tier füttern |
-| Fährtenlesen | Aktiv | Intelligenz + Tempo | 15 | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. Wechsle die Spur oder bewege dich 30 m, sonst 1. | Spuren suchen |
+| Fährtenlesen | Aktiv | Intelligenz + Tempo | 15 | Wildtiere orten (30–130 m). Tierfährten lesen (50–200 m). Mit Übung erkennst du mehr und deutlichere Abdrücke. Wechsle die Spur oder bewege dich 30 m, sonst 1. | Spuren suchen |
 | Kartografie | Aktiv | Intelligenz | 12 | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Truhen bis 50–150 m. Aufgedeckte Orte verblassen erst nach 14–56 Tagen. Neues 40-m-Feld oder nach 32 anderen Feldern. | Vermessen |
 
 ## Handwerk & Handel
@@ -754,11 +754,15 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 
 ## Reittiere
 
-| Art | Gebiet | Zähmen ab | Reiten ab | Futter | Standorte | Tempo ohne Boni |
-| --- | --- | --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 10 | 0 | 6 × Sternkraut | 6 | 155 % |
-| Steppenfalbe | Steppe | 30 | 15 | 5 × Brot | 3 | 177 % |
-| Frostschimmel | Schneefelder | 55 | 35 | 2 × Feuerherz | 1 | 198 % |
+| Art | Gebiet | Zähmen ab | Reiten ab | Fährtenlesen ab | Futter | Tiere in freier Wildbahn | Tempo ohne Boni |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Auenschecke | Obstwiesen | 10 | 0 | 0 | 6 × Sternkraut | 6 | 155 % |
+| Steppenfalbe | Steppe | 30 | 15 | 10 | 5 × Brot | 3 | 177 % |
+| Frostschimmel | Schneefelder | 55 | 35 | 25 | 2 × Feuerherz | 1 | 198 % |
+| Mondhorn | Wald | 60 | 40 | 40 | 12 × Sternkraut | 1 | 191 % |
+| Glutmähne | Steppe | 70 | 50 | 55 | 3 × Feuerherz | 1 | 196 % |
+
+**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.
 
 Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
 
@@ -1350,6 +1354,10 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Auenschecke | Obstwiesen | 75 | 0 | Friedlich | 6 × Sternkraut | 33 % ab Rang 10 |
 | Steppenfalbe | Steppe | 75 | 0 | Friedlich | 5 × Brot | 37 % ab Rang 30 |
 | Frostschimmel | Schneefelder | 75 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
+| Mondhorn | Wald | 75 | 0 | Friedlich | 12 × Sternkraut | 39 % ab Rang 60 |
+| Glutmähne | Steppe | 75 | 0 | Friedlich | 3 × Feuerherz | 39 % ab Rang 70 |
+| Nebelschweif | Schneefelder | 32 | 0 | Friedlich | 1 × Forelle | 38 % ab Rang 30 |
+| Sternhirsch | Wald | 54 | 0 | Friedlich | 1 × Sternkraut | 41 % ab Rang 50 |
 | Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 33 % ab Rang 0 |
 | Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 40 % ab Rang 0 |
 | Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 28 % ab Rang 0 |

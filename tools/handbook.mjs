@@ -454,18 +454,21 @@ out.push(
 )
 table(
   'Reittiere',
-  ['Art', 'Gebiet', 'Zähmen ab', 'Reiten ab', 'Futter', 'Standorte', 'Tempo ohne Boni'],
+  ['Art', 'Gebiet', 'Zähmen ab', 'Reiten ab', 'Fährtenlesen ab', 'Futter', 'Tiere in freier Wildbahn', 'Tempo ohne Boni'],
   Object.entries(mounts).map(([id, v]) => [
     v.name,
     habitat(id),
     v.need,
     v.ride,
+    v.track,
     v.amount + ' × ' + names[v.food],
     v.spots,
     Math.round(v.pace * 100) + ' %',
   ]),
 )
 out.push(
+  '**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.',
+  '',
   'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',
   '',
 )

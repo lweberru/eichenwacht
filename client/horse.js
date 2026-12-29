@@ -1,3 +1,4 @@
+import { accent, relatives } from './rareBeasts.js'
 import { mounts } from './mounts.js'
 
 // Leg pairs swing on opposite diagonals. The knee flexes on the return stroke.
@@ -37,6 +38,7 @@ export function horse(type, root, { part, box, beam, lump, cyl }, saddled) {
     }
     lump(mane, 0, 0.387, 0.093, 0.198, 0.155, 0.31)
   })
+  if (relatives[type]) accent(type,head)
   const tail = piece(body, 0, 0.18, -1.045, 'tail', () => {
     for (let j = 0; j < 5; j++)
       lump(mane, 0.035 * sin(j), -0.22 * j, -0.146 - 0.118 * j, 0.178, 0.336, 0.202)

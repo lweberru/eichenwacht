@@ -3579,7 +3579,7 @@ export function classicAnimal(type, saddled = false) {
   }
   if (type === 'cow' || type === 'pig') return livestock(type, root, kit)
   if (species[type].pace) return horse(type, root, kit, saddled === true)
-  if (['fox', 'wolf', 'bear', 'stag', 'boar', 'hare'].includes(type)) return quadruped(type, root, kit)
+  if (['fox', 'wolf', 'bear', 'stag', 'boar', 'hare', 'mistfox', 'starstag'].includes(type)) return quadruped(type, root, kit)
   if (['owl', 'harpy', 'wyrm', 'drake', 'dragon', 'bat'].includes(type)) return flying(type, root, kit)
   if (['orc', 'orcChief', 'skeleton', 'warden', 'golem', 'wraith'].includes(type))
     return sentinel(type, root, kit)

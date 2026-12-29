@@ -1,7 +1,8 @@
 import {districtAt,inYard,overlaps} from '../client/townPlans.js'
 import {offRoad, organize } from './habitats.js'
 import { strength, addOrcs, addBastions } from './frontier.js'
-import { mounts } from '../client/mounts.js'
+import { placeHerd } from './herds.js'
+import { trackable } from '../client/mounts.js'
 import { addHerds, addFauna, addWaterFauna } from './fauna.js'
 import { fillWilderness } from './wilderness.js'
 import { addEncounters } from './encounters.js'
@@ -47,7 +48,7 @@ export function populate(game) {
     .filter((c) => clear(c, nearby(c, game.db.homes)) && (!species[c.type].dmg || !safe(c)))
     .map((c) => ({ ...c, count: 1, seconds: c.seconds || 35 }))
   addFauna(game.db)
-  addHerds(game.db, mounts)
+  addHerds(game.db, trackable)
   addOrcs(game.db)
   addBastions(game.db)
   addWaterFauna(game.db)
@@ -97,6 +98,10 @@ export function populate(game) {
   fillWilderness(game.db)
   markWolfGround(game)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
+  for (const m of game.mobs) if (m.point?.startsWith('herd-') && !m.version && trackable[m.type]) {
+    m.herd = true
+    placeHerd(game, m)
+  }
 }
 export function editSpawn(game, m) {
   const points = game.db.spawns
@@ -106,6 +111,7 @@ export function editSpawn(game, m) {
   if (old && m.version !== (old.version || 0))
     return 'Ein anderer Admin hat diesen Punkt bereits geändert. Bitte neu laden.'
   if (m.action === 'removeSpawn') {
+    if (game.db.herdRest) delete game.db.herdRest[m.id]
     points.splice(points.indexOf(old), 1)
     markWolfGround(game)
     game.mobs = game.mobs.filter((o) => o.point !== m.id)
@@ -136,6 +142,7 @@ export function editSpawn(game, m) {
     return 'Wähle eine freie Fläche passend zum Lebensraum außerhalb von Mauern, Portalen und Schutzgebieten.'
   if (game.mobs.length - (old?.count || 0) + count > 1200) return 'Maximal 1200 Kreaturen pro Welt.'
   const p = { id: old?.id || randomUUID(), type, x, z, count, seconds, version: (old?.version || 0) + 1 }
+  if (old && game.db.herdRest) delete game.db.herdRest[m.id]
   if (old) points[points.indexOf(old)] = p
   else points.unshift(p)
   game.mobs = game.mobs.filter((o) => o.point !== p.id)
