@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.123 · W02 und W03 · 29. Dezember 2026 · im Repository
+
+Produktion bleibt auf 1.3.122 mit „Anwenden“. [Konzept](KAMPFMODELLE.md#w02--wandel-über-sieben-tage) und [Betriebsanleitung](SERVERBETRIEB.md#5-kampfmodelle-auswählen). `server/worldHistory.js` verwaltet Tagesstände und die letzten 48 Hinterhaltsorte öffentlicher Wagen. `server/regionalRecovery.js` meldet entschiedene Geleite, `server/navigation.js` berücksichtigt die Erfahrungen bei der freien Wegwahl. Keine neue Modellversion nötig. Die lokale Wahl bleibt beim Update erhalten. Alte Erfahrungswerte behalten ihr Gewicht. Die Tagesansicht beginnt mit den ersten neuen Beobachtungen.
+
+1.821 Tests bestanden. Eine Kopie des Produktionsstands 1.3.122 ließ sich isoliert übernehmen und nach einem simulierten Wegereignis mit allen bisherigen regionalen Summen wieder laden. Der Touch-Test in Chromium bei 1.180 × 820 Pixeln mit fiktiven Daten prüfte die Regionsauswahl, Aktualisierung und Bedienung der Schalter. Der Fernkontertest verwendet eine reproduzierbare Straße, damit zufällige Deckung das Ergebnis nicht verfälscht. Beim nächsten Spielupdate die Beobachtungen mehrerer Abende und die tatsächliche Nutzung möglicher Umwege vergleichen.
+
 ## 1.3.122 · W01 Regionale Gewohnheiten · 29. Dezember 2026 · live
 
 Produktion läuft mit [6a3a6fc](https://github.com/lweberru/eichenwacht/commit/6a3a6fc), Build 198d629db1ac… und gespeicherter Wahl „Anwenden“. Die temporäre Startvorgabe wurde nach der ersten Speicherung zurückgenommen. Die private Testwelt blieb unverändert. Kampfmodell und Artverhalten aktiv, erste Beobachtung gespeichert. [Modellpfade, Spielstand und Architektur](KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen).
@@ -16,7 +22,7 @@ Sicherung vor dem Wechsel, Prüfsummen und isolierte Ladeproben erfolgreich. All
 
 `server/main.js` startet `server/worldExperience.js` unabhängig vom Laden und Wechseln der Modelle. Nur der Spielserver schreibt regionale Summen ins Feld `worldExperience` der Welt. Die Einstellung `worldLearning` beginnt ohne Vorgabe mit `observe`. Die Verwaltung kann auf `active` oder `off` wechseln. Änderungen der KI greifen in `server/decisions.js`, `server/agentTactics.js` und `server/monsterAI.js`. Die Netzgewichte und die GPU-Pipeline bleiben unverändert.
 
-`npm test` mit 1.817 bestandenen Tests einschließlich Mehrspieler-Neustart, Adminrechten und fünf Tests in `tests/worldExperience.test.js`. Als Nächstes in der privaten Welt mit „Beobachten“ und „Anwenden“ die Erkennbarkeit und die Häufigkeit ausreichend belegter Tendenzen prüfen. W02 soll den Wandel über mehrere Abende zeigen, W03 das Reisen einbeziehen.
+`npm test` mit 1.817 bestandenen Tests einschließlich Mehrspieler-Neustart, Adminrechten und fünf Tests in `tests/worldExperience.test.js`. Eine Stichprobe nach dem Produktionsstart ergab 28 berücksichtigte Begegnungen in zwölf Landschaften. Bei drei Begegnungen im Irrlichtermoor zeigte sich eine erste schwache Tendenz zu engeren Bögen bei Wasserwesen. Eine belastbare Aussage über das Balancing braucht einen längeren Vergleich.
 
 ## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 

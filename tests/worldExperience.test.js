@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadPackage } from '../server/modelStore.js'
 import { useModels } from '../server/combatAI.js'
+import { approach } from '../server/navigation.js'
 import { Game } from '../server/game.js'
 import { worldExperience } from '../server/worldExperience.js'
 import { monsterController } from '../server/monsterAI.js'
@@ -62,6 +63,7 @@ test('Regionale Erfahrung aus gemischten Teams bleibt nach Neustart erhalten und
     'aid',
     'at',
     'count',
+    'days',
     'harm',
     'key',
     'range',
@@ -209,4 +211,101 @@ test('Erstaktivierung lässt gespeicherte Weltregeln und spätere Adminwahl unan
   assert.equal(e.status().mode, 'active')
   e.switch('off')
   assert.equal(worldExperience(new Game(structuredClone(copy.db)), 'active').status().mode, 'off')
+})
+
+test('Sieben UTC-Tage zeigen den letzten Tagesstand und lassen unbeobachtete Tage frei', () => {
+  const { g, encounter } = world()
+  const day = 86400000
+  const start = Math.floor(g.now / day)
+  for (let i = 0; i < 9; i++) {
+    if (i === 6) continue
+    g.now = (start + i) * day
+    for (let n = 0; n < 5; n++) encounter(meadow, i < 7)
+  }
+  const state = g.experience.status()
+  const { days } = state.areas[0]
+  assert.deepEqual(
+    days.map((d) => d[0] - start),
+    [2, 3, 4, 5, 7, 8],
+  )
+  assert.ok(days[0][3] > 0 && days.at(-1)[3] < 0)
+  const html = combatMode({ enabled: true }, (label) => label, null, state)
+  assert.match(html, /Keine Begegnung/)
+  assert.match(html, /Umkreisen/)
+  const copy = new Game(structuredClone(g.db))
+  copy.now = g.now + day * 8
+  const restored = worldExperience(copy)
+  assert.deepEqual(restored.status().areas[0].days, [])
+  assert.equal(restored.status().areas[0].count, 40)
+})
+
+test('Ein verlorener Wagen führt zum Umweg, zwei sichere Geleite öffnen die Strecke wieder', () => {
+  const { g, p } = world()
+  delete p.team
+  const site = { x: -72, z: -16 },
+    target = { x: -56, z: -16 },
+    e = g.experience
+  function walk(onMission = false) {
+    Object.assign(p, { x: -82, z: -16 })
+    const r = { s: g.online.get(p.id), profile: { traits: { courage: 1 } }, onMission }
+    approach(g, r, target)
+    assert.ok(r.path?.length)
+    return Math.min(...r.path.map((q) => dist(q, site)))
+  }
+  e.wagon(site, false)
+  const direct = walk()
+  assert.ok(direct < 2)
+  e.switch('active')
+  assert.ok(walk() > direct + 2)
+  assert.equal(walk(true), direct)
+  assert.equal(e.detours(p, site).length, 0)
+  assert.equal(e.detours({ ...p, automated: false }, target).length, 0)
+  const copy = new Game(structuredClone(g.db))
+  copy.now = g.now
+  const loaded = worldExperience(copy)
+  assert.ok(loaded.detours(p, target).length)
+  copy.now += 86400000 * 20
+  assert.deepEqual(loaded.detours(p, target), [])
+  e.switch('off')
+  e.wagon(site, true)
+  assert.equal(e.status().roads[0].arrived, 0)
+  assert.equal(walk(), direct)
+  e.switch('active')
+  e.wagon(site, true)
+  assert.ok(e.detours(p, target, 1).length)
+  assert.equal(e.detours(p, target, 5).length, 0)
+  e.wagon(site, true)
+  assert.equal(walk(), direct)
+  const markup = combatMode({ enabled: true }, (label) => label, null, e.status())
+  assert.match(markup, /2 angekommen · 1 verloren · Weg wieder frei/)
+  const m = wolf(meadow)
+  g.mobs = [m]
+  e.strike(p, m)
+  e.finish(m, false)
+  assert.equal(g.db.worldExperience.roads.length, 1)
+  assert.equal(g.db.worldExperience.rows.length, 1)
+})
+
+test('Ältere Regionen bleiben einzeln einsehbar, Straßenhinweise sind begrenzt', () => {
+  const { g } = world()
+  const e = g.experience
+  for (let i = 0; i < 60; i++) e.wagon({ x: i * 8, z: 0 }, false)
+  assert.equal(g.db.worldExperience.roads.length, 48)
+  const state = e.status()
+  const regions = [
+    'Wolfswald',
+    'Weltengrat',
+    'Weidenland',
+    'Irrlichtermoor',
+    'Nordfrost',
+    'Honigauen',
+    'Kupfersteppe',
+  ]
+  state.areas = regions.map((region) => ({ key: region + '/pack', count: 3 }))
+  const latest = combatMode({ enabled: true }, (label) => label, null, state)
+  assert.match(latest, /id="habit-region"/)
+  assert.doesNotMatch(latest, /<b>Kupfersteppe · Rudel/)
+  const single = combatMode({ enabled: true }, (label) => label, null, state, 'Kupfersteppe/pack')
+  assert.match(single, /<b>Kupfersteppe · Rudel/)
+  assert.doesNotMatch(single, /<b>Wolfswald · Rudel/)
 })

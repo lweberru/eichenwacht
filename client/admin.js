@@ -35,13 +35,40 @@ export function markPage(root, page) {
     b.setAttribute('aria-current', b.dataset.id === page ? 'page' : 'false')
 }
 
-function localHabits(state, button) {
+function tendencyTable(days, today) {
+  if (!days?.length) return ''
+  const dates = Array.from({length:7},(_,i)=>today-6+i)
+  const headers = dates.map(day => {
+    const d = new Date(day*86400000)
+    return '<th scope="col">'+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.</th>'
+  }).join('')
+  const lines = ['Vorsicht','Teamhilfe','Umkreisen'].map((name,i) => {
+    const cells = dates.map(day => {
+      const row = days.find(d=>d[0]===day)
+      if (!row) return '<td aria-label="Keine Begegnung">·</td>'
+      const value = row[i+1]
+      const tint = value>0 ? '129,212,190' : '235,170,113'
+      return '<td style="background:rgba('+tint+','+Math.abs(value)/180+')">'+(value>0?'+':'')+value+'</td>'
+    }).join('')
+    return '<tr><th scope="row">'+name+'</th>'+cells+'</tr>'
+  }).join('')
+  return '<div class="tendency"><table><thead><tr><th>UTC</th>'+headers+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
+}
+
+function localHabits(state, button, selected) {
   if (!state) return ''
   const labels = {off: 'Aus', observe: 'Beobachten', active: 'Anwenden'}
   const families = {pack:'Rudel',solitary:'Einzelgänger',fighter:'Kämpfer',water:'Wasserwesen',swarm:'Schwärme',
     heavy:'Schwere Gegner',ambush:'Lauerjäger',marksman:'Fernkämpfer',caster:'Zauberwirker'}
-  const rows = state.areas.map(area => {
+  const title = area => {
     const [region,family] = area.key.split('/')
+    return region.replace(/[^\p{L} -]/gu,'')+' · '+(families[family] || 'Wildnis')
+  }
+  const picked = selected && state.areas.find(area=>area.key===selected)
+  const choices = state.areas.length>6 || picked ? `<label>Region und Familie
+    <select id="habit-region"><option value="">Letzte sechs</option>${state.areas.slice().sort((a,b)=>a.key.localeCompare(b.key,'de'))
+      .map(area=>`<option value="${area.key.replace(/[^\p{L} \/-]/gu,'')}"${area===picked?' selected':''}>${title(area)}</option>`).join('')}</select></label>` : ''
+  const rows = (picked ? [picked] : state.areas.slice(0,6)).map(area => {
     const traits = []
     if (area.caution > .05) traits.push('vorsichtiger bei der Jagd')
     if (area.caution < -.05) traits.push('mutiger bei der Jagd')
@@ -49,16 +76,23 @@ function localHabits(state, button) {
     if (area.solidarity < -.05) traits.push('weniger Vertrauen in Hilfe')
     if (area.distance > .05) traits.push('weitere Bögen um die Beute')
     if (area.distance < -.05) traits.push('engere Bögen um die Beute')
-    const name = region.replace(/[^\p{L} -]/gu,'')
-    return `<p><b>${name} · ${families[family] || 'Wildnis'}</b> · ${area.count} Begegnung${area.count === 1 ? '' : 'en'}<br>${traits.join(' · ') || 'Noch keine klare Tendenz'}</p>`
+    return `<p><b>${title(area)}</b> · ${area.count} Begegnung${area.count === 1 ? '' : 'en'}<br>${traits.join(' · ') || 'Noch keine klare Tendenz'}</p>` + tendencyTable(area.days,state.today)
+  }).join('')
+  const roads = (state.roads || []).map(r => {
+    const name = r.region.replace(/[^\p{L} -]/gu,'')
+    const note = r.risk >= .4 ? 'Umweg wahrscheinlich' : r.risk >= .08 ? 'Einige gehen noch einen Umweg' : 'Weg wieder frei'
+    return `<p><b>${name} · ≈ ${r.x} / ${r.z}</b><br>${r.arrived} angekommen · ${r.lost} verloren · ${note}</p>`
   }).join('')
   return `<h3>Erfahrung der Welt</h3>
     <p>${labels[state.mode]}${!state.running && state.mode !== 'off' ? ' · pausiert' : ''} · „Beobachten“ sammelt Erfahrungen. „Anwenden“ lässt sie auch auf das Verhalten wirken. Ohne neue Erlebnisse lässt der Einfluss nach.</p>
     <div class="topline">${Object.entries(labels).map(([id,label]) => id === state.mode ? `<b>${label}</b>` : button(label,'worldLearning',id)).join('')}</div>
-    <details><summary>Regionale Tendenzen · letzte Begegnungen</summary>${rows || '<p>Noch keine Erfahrungen aus der Wildnis.</p>'}</details>`
+    <details id="local-history"><summary>Regionale Tendenzen · 7 Tage</summary>
+      <p>Letzter Stand pro Tag. Positive Werte stehen für mehr Vorsicht, frühere Hilfe oder weitere Bögen. Negative Werte zeigen die Gegenrichtung. 0 ist neutral, ein Punkt bedeutet keine Aufzeichnung. Die Skala reicht von −100 bis +100.</p>
+      ${choices}${rows || '<p>Noch keine Erfahrungen aus der Wildnis.</p>'}</details>
+    <details id="road-history"><summary>Versorgungswege</summary>${roads || '<p>Noch kein Geleit mit Hinterhalt entschieden.</p>'}</details>`
 }
 
-export function combatMode(ai, button, monsters, experience) {
+export function combatMode(ai, button, monsters, experience, selected) {
   if (!ai) return '<p>Lernmodell nicht verfügbar</p>'
   const tactics = !monsters || !ai.enabled ? '' : `
     <div class="topline"><b>${monsters.enabled ? 'Artverhalten aktiv' : 'Standardverfolgung aktiv'}</b>
@@ -69,7 +103,7 @@ export function combatMode(ai, button, monsters, experience) {
          ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>
          <small>${ai.model || 'S7 / S13'} · ${ai.calls} / ${ai.leads}</small>${tactics}
          ${ai.errors ? '<p>Modellfehler erkannt</p>' : ''}
-         <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>${localHabits(experience,button)}`
+         <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>${localHabits(experience,button,selected)}`
 }
 
 export function adminContent(page, m, {esc,button,icon,atelier,selected,filter}) {

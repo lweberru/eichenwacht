@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { town } from '../client/world.js'
 import { venues } from '../client/provinces.js'
+import { worldExperience } from '../server/worldExperience.js'
 import { Game } from '../server/game.js'
 import { localPrice, recoveryPlans } from '../client/impacts.js'
 import { regions,shopPrice } from '../client/reputation.js'
@@ -72,6 +73,7 @@ test('Escorts resume after a restart. No progress from an absent or disconnected
   }
   assert.equal(r.cart.index,1)
   const copy=new Game(structuredClone(g.db),{adventures:true})
+  copy.experience=worldExperience(copy)
   const state=copy.events.data.recovery[0]
   copy.now+=3000
   copy.events.tick()
@@ -95,6 +97,7 @@ test('Escorts resume after a restart. No progress from an absent or disconnected
   }
   assert.ok(defended)
   assert.equal(state.stage,'fest')
+  assert.equal(copy.experience.status().roads[0].arrived,1)
   assert.equal(s.p.bag.gold,gold+12)
   assert.ok(!state.cart)
 })
@@ -195,6 +198,7 @@ test('Abgelehntes Geleit bleibt stehen. Ein unbewachter Hinterhalt gefährdet de
   assert.equal(c.attackers.length,2)
   assert.equal(c.hp,100)
   const copy=new Game(JSON.parse(JSON.stringify(g.db)),{adventures:true})
+  copy.experience=worldExperience(copy)
   const restored=copy.events.data.recovery[0]
   assert.equal(copy.mobs.filter(m=>m.ambush===r.id).length,2)
   for(let i=0;i<60;i++) copy.tick(.05,copy.now+50)
@@ -202,6 +206,7 @@ test('Abgelehntes Geleit bleibt stehen. Ein unbewachter Hinterhalt gefährdet de
   assert.equal(restored.cart.index,c.index)
   for(let i=0;i<600 && restored.cart;i++) copy.tick(.05,copy.now+50)
   assert.equal(restored.failed,true)
+  assert.equal(copy.experience.status().roads[0].lost,1)
   assert.equal(restored.done,2)
   assert.ok(!restored.cart)
   assert.ok(!copy.mobs.some(m=>m.ambush))

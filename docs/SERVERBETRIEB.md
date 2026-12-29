@@ -70,6 +70,8 @@ Für eine gezielte Erstaktivierung beim Start setzt du optional `WORLD_LEARNING_
 
 Die mitgelieferte Kombination S7, S13 und M2 ist sofort verfügbar. Eine vorhandene Installation mit passenden Dateien unter `combat-s7-s13/` neben dem Spielstand wird weiterhin berücksichtigt. Eine explizite Auswahl für die Welt hat Vorrang. Der Hauptschalter für die neue Kampf-KI und der Schalter für das Artverhalten in den Weltregeln bleiben unabhängig davon erhalten.
 
+Ab 1.3.123 zeigt „Regionale Tendenzen“ die vergangenen sieben UTC-Tage an. Bei mehr als sechs Einträgen kannst du im Auswahlfeld auch ältere Regionen gezielt ansehen. Unter „Versorgungswege“ siehst du die sechs zuletzt betroffenen Abschnitte mit ungefährem Ort, erfolgreichen Geleiten und Verlusten. Das Umschalten zwischen Beobachten und Anwenden erhält beide Verläufe. [Berechnung und Grenzen](KAMPFMODELLE.md#w02--wandel-über-sieben-tage).
+
 Im Projektverzeichnis mit dem Dienstkonto und dessen `SAVE_FILE` arbeiten. Wenn npm fehlt, ersetze `npm run models --` durch `node tools/models.mjs`.
 
 ```sh

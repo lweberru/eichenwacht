@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.122 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.123 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.123 · Wochenverlauf und Versorgungswege · 29. Dezember 2026 · im Repository
+
+Unter **Admin → Weltregeln → Kampf-KI** zeigt „Regionale Tendenzen“ bis zu sieben UTC-Tage pro Landschaft und Monsterfamilie. Die sechs jüngsten Kombinationen erscheinen zuerst. Ältere sind einzeln auswählbar. Tage ohne Beobachtung bleiben erkennbar. „Versorgungswege“ zeigt erfolgreiche Geleite, Verluste und die Einschätzung der letzten sechs Abschnitte.
+
+Nach einem verlorenen Versorgungswagen können allein reisende KI-Figuren bei freier Wegwahl einen Umweg machen. Mut, Zeit und erfolgreiche Geleite ändern die Einschätzung der Strecke. Teamwege und Aufträge bleiben vorrangig. [Funktionsweise und Datenhaltung](docs/KAMPFMODELLE.md#w02--wandel-über-sieben-tage).
+
+1.821 Tests bestanden. Eine Kopie des Produktionsstands 1.3.122 ließ sich isoliert übernehmen und nach einem simulierten Wegereignis mit allen bisherigen regionalen Summen wieder laden. Der Touch-Test in Chromium bei 1.180 × 820 Pixeln mit fiktiven Daten prüfte die Regionsauswahl, Aktualisierung und Bedienung der Schalter. Der Fernkontertest verwendet eine reproduzierbare Straße, damit zufällige Deckung das Ergebnis nicht verfälscht.
 
 ## 1.3.122 · Erfahrungen der Spielwelt · 29. Dezember 2026 · live
 
@@ -1306,7 +1314,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] Regionale Erfahrungen zuerst in einer Testwelt vergleichen. Wie deutlich sind Unterschiede über mehrere Abende, bleiben Fluchtwege und Schwierigkeitsgrad fair? W02 soll den Verlauf zeigen, W03 auch sichere und gefährliche Reisen berücksichtigen.
+- [ ] W02 und W03 über mehrere Abende mit den Beobachtungen aus W01 vergleichen. Wie oft führen Geleite über dieselben Abschnitte? Bleiben Umwege im freien Spiel sinnvoll, Fluchtwege offen und der Schwierigkeitsgrad fair?
 
 - [ ] Privaten Paarvergleich mit ausreichender Vielfalt wiederholen, Ergebnisse über mehrere Startserien und Rollen vergleichen. Bewegungsentscheidungen brauchen eine eigene Prüfung.
 - [ ] [Kampfmodelle P05–P08](docs/KAMPFMODELLE.md) mit signierten Quellen, Bedienung im Spiel, Freigabe und Aufbewahrung.
@@ -1670,6 +1678,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.123** vom 29. Dezember 2026 ergänzt Tagesstände und regionale Erfahrungen mit Versorgungswagen im Repository.
 - **1.3.122** vom 29. Dezember 2026 ergänzt regionale, mit der Zeit verblassende Erfahrungen im Spielstand und drei Betriebsarten in der Verwaltung. Produktion läuft mit „Anwenden“.
 - **29. Dezember 2026** · Separater Lernvergleich mit zweimal geprüften Aktionsvorschlägen, unveränderte Spielversion.
 - **1.3.121** vom 29. Dezember 2026 liefert eine feste Modellbasis, lokalen Paketwechsel und ein eigenständiges Trainingslabor im Repository.

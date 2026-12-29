@@ -86,12 +86,15 @@ Beispiel mit `SAVE_FILE=/var/lib/eichenwacht/world.json`. Bei einem lokalen Star
     │   └── monster-2.json                 M2 für Monster
     ├── modelStore.js                      Auswahl und Wechsel
     ├── monsterMemory.js                   kurzfristige Reaktionen
-    └── worldExperience.js                 örtliche Erfahrungen
+    ├── worldExperience.js                 örtliche Erfahrungen
+    └── worldHistory.js                    Tagesstände und Wege ab 1.3.123
 
 /var/lib/eichenwacht/                     private Daten dieser Welt
 ├── world.json
 │   ├── settings.worldLearning             off, observe oder active
-│   └── worldExperience.rows               regionale Erfahrungswerte
+│   ├── worldExperience.rows               regionale Erfahrungswerte
+│   │   └── [Eintrag].days                 Tagesstände ab 1.3.123
+│   └── worldExperience.roads              Versorgungswege ab 1.3.123
 ├── combat-s7-s13/                         bisherige Installation, falls vorhanden
 ├── world.json.models/                     optionaler Paketspeicher
 │   ├── active.json                        ausgewähltes und vorheriges Paket
@@ -169,9 +172,34 @@ Der Server führt auf der CPU fortlaufend drei gewichtete Schätzungen. [worldEx
 - Der Spielstand enthält unter `worldExperience` höchstens 256 regionale Einträge mit Familienkennung, Anzahl, Zeit und gewichteten Summen. Kontakte während des Kampfes bleiben flüchtig. Es gibt hier weder einen Verlauf einzelner Spieler noch einen Export zum Trainingssystem. Das freiwillige Sammeln menschlicher Aktionsbeispiele bleibt separat.
 - [Verwaltung und Betriebsarten](SERVERBETRIEB.md#5-kampfmodelle-auswählen) zeigen die zuletzt berührten Kombinationen. [Tests](../tests/worldExperience.test.js) vergleichen dieselbe Wolfsart in zwei Gebieten mit vorgegebenem Manöver, kehren die Erfahrung um und prüfen Neustart, Verblassen und Abschalten. Ein weiterer Vergleich lässt M2 in beiden Modi in denselben 1.000 Ausgangslagen mit abklingendem Angriff frei entscheiden. Nach sechs Fernkampfbegegnungen verlängerte sich der mittlere Schritt bei gewähltem Umkreisen von 1,50 auf rund 1,63 Meter. Das sind einzelne Manöver, keine 1.000 vollständigen Kämpfe. Damit ist die Richtung der Änderung geprüft. Wie auffällig sie im freien Spiel ist, bleibt zu beobachten.
 
-### Weitere Entwicklung
+### W02 · Wandel über sieben Tage
 
-W02 soll zunächst Veränderungen über mehrere Abende vergleichbar machen. Interessant sind Begegnungsvielfalt, Abstände und Rückkehr zu früheren Gewohnheiten. Siege, Todesfälle und Rückzugsmöglichkeiten dienen als Kontrolle für das Balancing. W03 soll Erfahrungen außerhalb des Kampfes einbeziehen, etwa umgangene Handelswege nach Überfällen und zurückkehrende Reisende nach mehreren sicheren Geleiten. Neue Situationen kann die erste Fassung nur entlang der oben beschriebenen Merkmale unterscheiden. Neue Handlungen oder soziale Traditionen entstehen daraus noch nicht.
+Ab 1.3.123 zeichnet [worldHistory.js](../server/worldHistory.js) pro Kombination aus Landschaft und Familie mit jeder berücksichtigten Begegnung den jüngsten Stand des UTC-Tages auf. Pro Eintrag gibt es höchstens sieben Tagesstände. Der Server zeigt nur die letzten sieben Kalendertage. Jede Zeile in `worldExperience.rows[].days` enthält den UTC-Tag seit 1970 sowie die gerundeten Indizes für Vorsicht, Teamhilfe und Umkreisen. Die Skala von −100 bis +100 beschreibt die Richtung und Stärke der Erfahrung. Sie ist weder eine Siegquote noch ein prozentualer Kampfbonus.
+
+Ein Punkt lässt den Tag ohne Beobachtung frei. Eine Null bedeutet eine neutrale Tendenz, etwa bei geringer Datenmenge. Die Textzeile beschreibt die aktuelle, zeitlich abgeschwächte Wirkung. Die Tabelle zeigt den damaligen Stand. Beim Update von 1.3.122 bleiben die Summen erhalten. Die erste neue Begegnung beginnt die Zeitreihe. Eine ältere Tagesgeschichte lässt sich aus den Summen nicht rekonstruieren.
+
+### W03 · Umwege nach Überfällen
+
+Ab 1.3.123 meldet [regionalRecovery.js](../server/regionalRecovery.js) den Verlust des Fuhrmanns oder die Ankunft eines Versorgungswagens nach einem Hinterhalt. Abgelaufene oder abgebrochene Geleite liefern kein Ergebnis. Pro Abschnitt merkt sich die Welt den auf acht Meter gerundeten Ort des Hinterhalts, Ankünfte, Verluste, Zeit und die aktuelle Risikoeinschätzung. Die letzten 48 Abschnitte stehen in `worldExperience.roads`. Es gibt keine Aufzeichnung der Reisenden oder ihrer Wege.
+
+```mermaid
+flowchart LR
+  A["Öffentlicher Versorgungswagen"] --> B{"Geleit entschieden?"}
+  B -->|"Fuhrmann fällt"| C["Risiko steigt"]
+  B -->|"Wagen kommt nach Überfall an"| D["Risiko sinkt"]
+  C --> E["Abschnitt in world.json"]
+  D --> E
+  E --> F["Mut und Nähe zum Ziel berücksichtigen"]
+  F --> G["Freie Reise einer einzelnen KI"]
+  G --> H["Wegkosten vergleichen"]
+  H --> I["Direktweg oder Umweg"]
+```
+
+Der Verlust eines Fahrers erhöht den Wert um 0,70 bis höchstens 1. Eine sichere Ankunft senkt ihn um 0,36 bis mindestens 0. Ohne weitere Beobachtungen halbiert er sich alle 72 Stunden. Bei einem Verlust lässt eine erste erfolgreiche Eskorte mutige Figuren schon zurückkehren. Eine zweite kann auch die vorsichtigen überzeugen. Auf einer schmalen Brücke darf die Wegsuche den direkten Weg weiter wählen.
+
+Die [Wegsuche](../server/navigation.js) berücksichtigt diese Kosten nur beim Planen freier Reisen einzelner KI-Figuren. Laufende Kämpfe, Flucht, Teams, feste Missionen, Geleite und Ziele innerhalb von zwölf Metern um die Gefahrenstelle bleiben ausgenommen. Der Versorgungswagen selbst folgt weiter seiner geprüften Strecke. Die Auswertung nutzt dieselben drei Betriebsarten wie W01. Sie ändert keine Kollisionen, Wegrechte oder Belohnungen.
+
+**Prüfmaßstab für die weitere Entwicklung.** Beobachte bei gleicher Ausgangslage Unterschiede zwischen Gebieten, die Rückkehr zu früheren Gewohnheiten und die Vielfalt der Manöver. Siege, Todesfälle und Rückzugsmöglichkeiten bleiben Kontrollen für das Balancing. Neue Handlungen und soziale Traditionen entstehen aus diesen drei Schritten noch nicht.
 
 ## Wo kommen die Lernergebnisse zusammen?
 

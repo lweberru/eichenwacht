@@ -5,6 +5,7 @@ import { depthAt } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
 import { dist, safe } from '../client/world.js'
 import { familyOf } from './monsterTraits.js'
+import { recentDays, updateDays, roadMemory } from './worldHistory.js'
 
 const halfLife = 36 * 3600000
 const contact = 15000
@@ -67,6 +68,10 @@ export function worldExperience(g, initialMode) {
     records.set(row.key, row)
   }
   const stored = g.db.worldExperience
+  const roads = roadMemory(stored?.version === 1 ? stored.roads : null)
+  function persist() {
+    g.db.worldExperience = { version: 1, rows: [...records.values()], roads: roads.save() }
+  }
   if (stored?.version === 1 && Array.isArray(stored.rows)) {
     for (const row of stored.rows.slice(-256)) {
       if (
@@ -145,6 +150,7 @@ export function worldExperience(g, initialMode) {
       aid: e.helped ? add(old?.aid, 1, now) : e.teamWound ? add(old?.aid, -0.3, now) : old?.aid,
       range: e.far + e.near ? add(old?.range, (e.far - e.near) / (e.far + e.near), now) : old?.range,
     }
+    row.days = updateDays(old?.days, now, values(row, now))
     records.delete(e.key)
     index(row)
     if (records.size > 256) {
@@ -152,11 +158,20 @@ export function worldExperience(g, initialMode) {
       records.delete(oldest)
       byRegion.get(oldest.split('/')[0]).delete(oldest)
     }
-    g.db.worldExperience = { version: 1, rows: [...records.values()] }
+    persist()
   }
 
   return {
     resetContacts,
+    wagon(point, arrived) {
+      if (!running()) return
+      roads.outcome(point, arrived, g.now)
+      persist()
+    },
+    detours(p, target, courage = 3) {
+      if (mode !== 'active' || !running() || !p.automated || depthAt(p)) return []
+      return roads.avoid(p, target, courage, g.now)
+    },
     switch(next) {
       if (!modes.includes(next)) return false
       mode = next
@@ -206,14 +221,14 @@ export function worldExperience(g, initialMode) {
       return {
         mode,
         running: running(),
-        areas: [...records.values()]
-          .reverse()
-          .slice(0, 6)
-          .map((row) => ({
-            key: row.key,
-            count: row.count,
-            ...values(row, g.now),
-          })),
+        today: Math.floor(g.now / 86400000),
+        roads: roads.status(g.now),
+        areas: [...records.values()].reverse().map((row) => ({
+          key: row.key,
+          count: row.count,
+          days: recentDays(row.days, g.now),
+          ...values(row, g.now),
+        })),
       }
     },
   }

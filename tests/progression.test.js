@@ -14,7 +14,7 @@ import {
 } from '../client/progression.js'
 import { seatPhase, seatHeight, saddleTime } from '../client/mounts.js'
 import { hero } from '../client/models.js'
-import { objects, dist } from '../client/world.js'
+import { objects, dist, random } from '../client/world.js'
 import { longestShot } from '../client/combat.js'
 import { species } from '../client/depths.js'
 
@@ -277,9 +277,12 @@ test('Event units scale through waves and a saved legacy wave retains deaths and
   assert.ok(e.members[0].max > first.max && e.members[0].strike > first.strike)
 })
 
-test('A marked response to long range hits can be dodged and the whole group shares a cooldown', () => {
+test('A marked response to long range hits can be dodged and the whole group shares a cooldown', (t) => {
   const { g, p } = setup()
+  // Use a reproducible road. A random bend can put cover between the two shots.
+  const roll = t.mock.method(Math, 'random', random(491))
   g.events.start('orcs')
+  roll.mock.restore()
   const e = g.events.data.active
   const m = e.members[0]
   // Random roads bend. Both shots must originate inside the actual counter range.

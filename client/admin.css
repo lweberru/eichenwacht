@@ -173,3 +173,11 @@
   #world-admin .admin-stats strong {font-size:20px}
   #world-admin .admin-stats svg {display:none}
 }
+
+#combat-mode details {margin:10px 0}
+#combat-mode summary {padding:10px 0;color:#ebd19c;cursor:pointer}
+#combat-mode .tendency {overflow-x:auto;margin:0 0 14px}
+#combat-mode .tendency table {width:100%;font:12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+#combat-mode .tendency td,#combat-mode .tendency th {padding:5px 3px;text-align:center;border-radius:4px}
+#combat-mode .tendency th {font-weight:500;color:#e5cfab}
+#combat-mode .tendency th:first-child {text-align:left}

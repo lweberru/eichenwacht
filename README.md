@@ -4,7 +4,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
-**[Erfahrungen der Spielwelt](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt)** · Ab 1.3.122 kann jede Welt aus Begegnungen in der Wildnis regionale Gewohnheiten entwickeln. Unter [Weltregeln](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet die Funktion mit „Beobachten“. „Anwenden“ lässt die Erfahrungen in neue Entscheidungen einfließen.
+**[Erfahrungen der Spielwelt](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt)** · Ab 1.3.122 kann jede Welt aus Begegnungen in der Wildnis regionale Gewohnheiten entwickeln. Unter [Weltregeln](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet die Funktion mit „Beobachten“. „Anwenden“ lässt die Erfahrungen in neue Entscheidungen einfließen. Ab 1.3.123 zeigt die Verwaltung den Verlauf über sieben Tage und die Folgen von Überfällen auf Versorgungswagen. Der [Dateibaum](docs/KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen) erklärt die Trennung von Modellen, Spielstand und freiwilligen Beispielen.
 
 **[Eigener Server](docs/SERVERBETRIEB.md)** · [Kampfmodelle und Training](docs/KAMPFMODELLE.md) · Ab 1.3.121 enthält die Serverversion drei geprüfte Kampfmodelle für die CPU. Eine getrennte GPU ist nur eine Option für eigenes Training.
 

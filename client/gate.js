@@ -77,6 +77,9 @@ export function gate(transmit, leave, audio, gm, icon) {
     form.querySelector('[data-do=rollLook]').disabled = !form.querySelector('.cuts option[value=auto]:checked')
     preview(form, data.agents.find(a => a.id === form.dataset.agent)?.outfit || 0)
   }
+  function updateHabits(selected) {
+    q('#combat-mode').innerHTML = combatMode(data.combatAI, button, data.monsterAI, data.worldExperience, selected)
+  }
   function paintAdmin() {
     const holder = q('#admin-content')
     drafts.reset()
@@ -430,6 +433,14 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (e.target.closest('#gm')) return
     if (e.target.form === submitting) submitting = null
     if (e.target.id === 'admin-page') return switchPage(e.target.value)
+    if (e.target.id === 'habit-region') {
+      const roads = q('#road-history')?.open
+      updateHabits(e.target.value)
+      q('#local-history').open = true
+      q('#road-history').open = !!roads
+      q('#habit-region')?.focus({preventScroll:true})
+      return
+    }
     if (e.target.id === 'agent-choice') return selectAgent(e.target.value)
     if (e.target.id === 'account-filter') {
       filter = e.target.value
@@ -804,13 +815,19 @@ export function gate(transmit, leave, audio, gm, icon) {
         data = m
         if (creating && saved === 'agents') selected = m.agents.find(a => a.name === creating)?.id
         if (saved) creating = null
+        const selectedArea = page === 'rules' && q('#habit-region')?.value
+        const opened = page === 'rules' ? ['local-history','road-history'].filter(id => q('#'+id)?.open) : []
         const update = saved === page && !dirty()
         saved = null
         if (!['figures','spawns'].includes(page) &&
             (update || (!dirty() && !q('form:focus-within, #account-filter:focus, .traveller'))))
           paintAdmin()
-        else if (page === 'rules' && q('#combat-mode'))
-          q('#combat-mode').innerHTML = combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)
+        else if (page === 'rules' && q('#combat-mode')) updateHabits()
+        if (selectedArea && q('#combat-mode')) updateHabits(selectedArea)
+        for (const id of opened) {
+          const panel = q('#'+id)
+          if (panel) panel.open = true
+        }
         return true
       }
       return false

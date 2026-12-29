@@ -153,6 +153,7 @@ function roll(g,r) {
   if (c.attackers) {
     if (!c.hp) {
       notify(g,r,'Der Fuhrmann ist gefallen. Ihr könnt noch Material spenden.')
+      g.experience?.wagon(c.path[c.index], false)
       r.failed = true
       removeCart(g,r)
       return
@@ -176,6 +177,7 @@ function roll(g,r) {
   if(c.index!==c.path.length-1) return
   for(const [id,n] of Object.entries(c.steps))
     if(n>=c.path.length/4 && !r.helped.includes(id)) r.helped.push(id)
+  if (c.attacked) g.experience?.wagon(c.path[Math.floor(c.path.length*0.4)], true)
   removeCart(g,r)
   r.done+=2
   if(r.done>=4) celebrate(g,r)
