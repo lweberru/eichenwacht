@@ -78,7 +78,7 @@ export function townAir(scene) {
             const clock = t*.61 + seed + i/steam
             const a = clock - Math.floor(clock)
             const side = i%2 ? 1 : -1
-            plume.setXYZW(n, x+side*.46+.1*Math.sin(t*3+i)+windX*a*a*.36,
+            plume.setXYZW(n, x+side*.84+.1*Math.sin(t*3+i)+windX*a*a*.36,
               y+a*.92, z+windZ*a*a*.36, .34+.49*a)
             tint.setXY(n++, .42*Math.sin(Math.PI*a)*(1-distance2/(lite ? 100 : 256)), .72+a*.12)
           }

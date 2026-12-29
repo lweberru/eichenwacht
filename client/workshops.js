@@ -145,6 +145,93 @@ function rack({ box }, x, z, w, y = 1.05) {
   }
 }
 
+// An oval loaf with a flat base. The three diagonal cuts are recessed
+// directly into the crust, with a raised lip and exposed crumb.
+function loaf({facet}, x, width, height, crust) {
+  const rings = [-1,-.87,-.68,-.54,-.46,-.38,-.24,-.08,0,.08,.24,.38,.46,.54,.68,.87,1]
+  function point(u, j) {
+    const angle = j * Math.PI / 5
+    const radius = Math.pow(Math.max(0,1-Math.abs(u)**2.7),.53)
+    const top = Math.cos(angle), side = Math.sin(angle)
+    const cut = (Math.abs(u) === .46 || !u) && top > .1
+    const lip = Math.abs(u) === .08 || Math.abs(u) === .38 || Math.abs(u) === .54
+    const y = top * radius * (cut ? .68 : lip && top > .1 ? 1.08 : 1) + .022*radius*Math.sin(16*u+j*7)
+    const inset = lip && top < .8 ? Math.sign(u) * (Math.abs(u) === .38 ? 1 : -1) * .039 : 0
+    return [x + width * (u + inset + .36 * side * (1-u*u)), 1.3 + height * (.62 + Math.max(-.62,y)),
+      3.39 + .254 * side * radius, .66 + .47 * y + .18 * Math.sin(13*u+angle)]
+  }
+  for (let i=1; i<rings.length; i++) for (let j=-5; j<5; j++) {
+    const u = rings[i-1], v = rings[i]
+    const a=point(u,j), b=point(v,j), c=point(v,j+1), d=point(u,j+1)
+    const inside = j>=-2 && j<2 && [0,.46].includes(Math.abs(u))
+    const color = inside ? 0xfabe6b : crust
+    if (v !== 1) facet(color,a,c,b)
+    if (u !== -1) facet(color,a,d,c)
+  }
+}
+
+// Staggered crown and pavilion facets, a narrow girdle and a flat table.
+// A small tilt exposes the table to players standing at counter height.
+function jewel({facet}, x, i, tint) {
+  const n = [8,6,10,8,6][i]
+  const angle = (i-2)*.14
+  const heightScale = [.86,1.08,.96,1.17,.92][i]
+  function stone(j, radius, height, light) {
+    const a = angle + j * 2 * Math.PI / n
+    const z = radius * Math.cos(a) * (i===1 || i===4 ? .8 : 1)
+    if (height>0) height *= heightScale
+    return [x + radius * Math.sin(a) * (i===3 ? .85 : 1),1.81 + height*.94 - z*.342,3 + z*.94 + height*.342,light]
+  }
+  for (let j=0; j<n; j++) {
+    const light = [1.32,.45,.95,.25,1.65,.65][(j+i)%6]
+    const a=stone(j,.234,0,light), b=stone(j+1,.234,0,light)
+    const c=stone(j,.234,.026,1.4), d=stone(j+1,.234,.026,1.4)
+    const e=stone(j+.5,.123,.147,.96), f=stone(j+1.5,.123,.147,.96)
+    facet(tint, a, stone(j+.5,0,-.223,.23), b)
+    facet(tint, a,b,c)
+    facet(tint, c,b,d)
+    facet(tint, c,d,e)
+    facet(tint, e,d,f)
+    // Colour the flat table like an internal reflection of the opposite cuts.
+    const tip = stone(j+1,.046,.147,.38)
+    const mid = stone(j+1,.11,.147,light * .35)
+    facet(tint,e,f,mid)
+    facet(tint,e,mid,tip)
+    facet(tint,mid,f,tip)
+    facet(tint,tip,f,stone(0,0,.147,.055))
+    facet(tint,e,tip,stone(0,0,.147,.055))
+  }
+}
+
+// The fish lie on their sides. A dark back, silver belly and forked
+// fins keep the silhouette distinct even at walking distance.
+function catchOfDay({facet, lump}, x, i) {
+  const scale = 1 - .04 * Math.abs(i)
+  const back = i % 2 ? 0x285765 : 0x377978
+  const side = i % 2 ? 0x7dabb6 : 0x96c5be
+  const point = (z,w,y) => [x + w*scale,1.21 + y,2.73 + z*.81*scale]
+  const sections=[[-.26,0],[-.12,.126],[.07,.166],[.205,.132],[.32,0]]
+  const ring = (k,j) => {
+    const [z,w] = sections[k], a = j*Math.PI/3
+    return point(z,w*Math.cos(a),w*.54*Math.sin(a))
+  }
+  for (let k=1; k<sections.length; k++) for (let j=0; j<6; j++) {
+    const color = j===0 || j===5 ? back : j===2 || j===3 ? 0xe9e5cc : side
+    const a=ring(k-1,j), b=ring(k-1,j+1), c=ring(k,j+1), d=ring(k,j)
+    facet(color,a,b,c)
+    facet(color,a,c,d)
+  }
+  for (const sign of [-1,1]) {
+    const a=point(-.19,0,.026), b=point(-.34,.133*sign,0), c=point(-.266,0,.014)
+    facet(back,a,b,c)
+    facet(back,a,c,b)
+  }
+  facet(back, point(-.09,.087,.033), point(-.14,.18,.019), point(.05,.12,.034))
+  facet(back, point(.13,.01,.088), point(-.012,-.06,.096), point(.065,.06,.085))
+  lump(0xf6cb78,...point(.219,.037,.054),.035,.016,.034)
+  lump(iron,...point(.222,.037,.067),.022,.013,.022)
+}
+
 export function workshop(draw, trade, paint, signFront) {
   const { box, beam, cyl, lump, moving } = draw
   if (signs[trade]) guild(draw, trade, signFront)
@@ -152,10 +239,15 @@ export function workshop(draw, trade, paint, signFront) {
     case 'baker':
       awning(draw, -0.88, 3.28, 3.58, 2.95, 0xa44328)
       rack(draw, -0.84, 3.39, 2.58, 1.22)
-      for (let i = -2; i <= 2; i++) {
-        const x = -0.84 + i * 0.47
-        lump(0xcd752d, x, 1.47, 3.48, 0.24, 0.17, 0.22)
-        for (const s of [-1, 1]) box(linen, x + s * 0.062, 1.596, 3.56, 0.034, 0.045, 0.17, 0.5, 0.25)
+      loaf(draw, -1.68, .385, .18, 0xd88731)
+      loaf(draw, -.84, .408, .20, 0xb35e22)
+      loaf(draw, 0, .39, .17, 0xe39943)
+      for (let i=0; i<26; i++) {
+        const a = i * 2.4, u = .78 * Math.sin(i*1.83)
+        const y = Math.cos(a) * Math.pow(1-Math.abs(u)**2.7,.53)
+        if (y < .14 || Math.abs(u) < .1 || Math.abs(Math.abs(u)-.46) < .1) continue
+        lump(linen, -.84+.408*(u+.36*Math.sin(a)*(1-u*u)), 1.43+.2*y,
+          3.39+.254*Math.sin(a)*Math.pow(1-Math.abs(u)**2.7,.53),.023,.011,.014,a)
       }
       break
     case 'forge':
@@ -192,8 +284,22 @@ export function workshop(draw, trade, paint, signFront) {
           h = 2.46 + 0.12 * Math.sin(i * 3.4)
         moving(3.48, i * .65, 'hanging', () => {
           beam(wood, x, 3.48, 3.65, x, h, 3.19, 0.041)
-          for (const s of [-1, 1]) lump(i % 2 ? 0x618b31 : 0x406133, x + s * 0.063, h, 3.19, 0.105, 0.29, 0.145)
-          lump(i % 2 ? 0xc68dd2 : 0xe9b446, x, h - 0.21, 3.2, 0.122)
+          beam(0x496b2f, x, h+.036, 3.19, x, h-.38, 3.21, .023)
+          for (let j=0; j<9; j++) {
+            const a = j*2.4+i, z = 3.19, y = h-.031*j
+            const tip=[x+.175*Math.cos(a),y-.26,z+.14*Math.sin(a)]
+            const root=[x,y,z]
+            const fold=[x+.14*Math.cos(a),y-.13,z+.14*Math.sin(a)]
+            for (const s of [-1,1]) {
+              const edge=[x+.108*Math.cos(a)+s*.062*Math.sin(a),y-.125,z+.11*Math.sin(a)-s*.062*Math.cos(a)]
+              const c = [0x45752a,0x88aa44,0x385c30][(i+j)%3]
+              draw.facet(c,root,edge,fold)
+              draw.facet(c,root,fold,edge)
+              draw.facet(c,fold,edge,tip)
+              draw.facet(c,fold,tip,edge)
+            }
+          }
+          for (const s of [-1,0,1]) lump(i % 2 ? 0xc68dd2 : 0xe9b446, x+s*.068, h-.5+.073*Math.abs(s), 3.21, .054,.098,.053)
         })
       }
       rack(draw, 1.04, 3.0, 2.1, 1.17)
@@ -223,8 +329,7 @@ export function workshop(draw, trade, paint, signFront) {
       rack(draw, -1.23, 2.73, 2.46)
       for (let i = -2; i <= 2; i++) {
         const x = -1.23 + i * 0.42
-        lump(i % 2 ? 0x658387 : 0x98bdbf, x, 1.22, 2.78, 0.175, 0.1, 0.325)
-        lump(iron, x + 0.06, 1.25, 3.03, 0.034)
+        catchOfDay(draw,x,i)
       }
       moving(3.24, 0, 'fabric', () => {
         for (let i = 0; i < 7; i++) {
@@ -277,12 +382,11 @@ export function workshop(draw, trade, paint, signFront) {
       rack(draw, -1.75, 2.99, 2.98, 1.22)
       for (let i = -2; i <= 2; i++) {
         const x = -1.75 + i * 0.52
-        cyl(iron, x, 1.43, 3, 0.214, 0.28)
-        const gem = [0x88d2ee, 0xc43162, 0x4cc8ff, 0xaa67d5, 0x39cd88][i + 2]
-        moving(0, 0, 'gem', () => {
-          cyl(gem, x, 1.68, 3, 0.21, 0.25, 0.02, 6, Math.PI)
-          cyl(gem, x, 1.89, 3, 0.21, 0.17, 0.5, 6)
-        })
+        cyl(iron, x, 1.43, 3, .19, .26, .69)
+        cyl(gold, x, 1.55, 3, .155, .036)
+        for (const side of [-1,1]) beam(gold,x+side*.072,1.55,3,x+side*.15,1.752,3,.035)
+        const gem = [0x55cee9, 0xc41441, 0x196be8, 0x973dd2, 0x0db875][i + 2]
+        moving(0, 0, 'gem', () => jewel(draw,x,i+2,gem))
       }
       break
     case 'inn':

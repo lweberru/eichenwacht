@@ -420,7 +420,7 @@ export function regionalBuilding(o) {
   }
   group.fittings = details(lot, trade, dim, feature)
   group.cold = coldTown(lot.city)
-  if (trade === 'baker') group.bread = new T.Vector3(-.84, 1.62, 3.48 + group.fittings.position.z)
+  if (trade === 'baker') group.bread = new T.Vector3(-.84, 1.59, 3.39 + group.fittings.position.z)
   group.add(group.fittings)
   group.structureHeight = new T.Box3().setFromObject(group).max.y
   group.isRealistic3d = true

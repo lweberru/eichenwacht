@@ -1,5 +1,6 @@
 // Build capabilities from live server objects. The model only sees their keys.
 // Neither target identity nor location can be supplied by a chat completion.
+import { doorway, inviteInside, visitObstacle } from './agentVisits.js'
 import { camps } from '../client/frontier.js'
 import { depthAt, species } from '../client/depths.js'
 import { dist } from '../client/world.js'
@@ -23,6 +24,11 @@ export function situationKey(g) {
 export function capabilities(g, sender, channel, r) {
   const {s} = r, p = s.p, q = sender.p
   const allowed = new Map()
+  if (q.room && (channel==='team' || channel==='guild') && p[channel] && p[channel]===q[channel]) {
+    const door = doorway(g,q)
+    if (!visitObstacle(g,r,sender,door)) allowed.set('enter',{target:door,team:p[channel]})
+    return allowed
+  }
   if (!outside(sender) || !outside(s) || concealed(g,q) || concealed(g,p) || r.profile.retrieval ||
       p.stunnedUntil > g.now || s.taming || s.art) return allowed
   const team = channel === 'team' && p.team && p.team === q.team
@@ -75,7 +81,7 @@ export function validSteps(steps, allowed) {
   return Array.isArray(steps) && steps.length > 0 && steps.length <= 3 &&
     new Set(steps).size === steps.length && steps.every((key,i) => allowed.has(key) &&
       (i === steps.length-1 || ['wait','rest','untilWave','meet','heal'].includes(key) || key.startsWith('hunt:'))) &&
-    (steps.length === 1 || !steps.some(k => ['invite','apply','cancel'].includes(k)))
+    (steps.length === 1 || !steps.some(k => ['invite','apply','cancel','enter'].includes(k)))
 }
 
 function perform(g, r, plan) {
@@ -84,7 +90,9 @@ function perform(g, r, plan) {
   const {key,data} = steps[0]
   const live = capabilities(g,sender,channel,r).get(key)
   if (!live || live.target !== data.target || live.team !== data.team) return false
-  if (key === 'invite') {
+  if (key === 'enter') {
+    if (!inviteInside(g,r,sender,live.target,channel)) return false
+  } else if (key === 'invite') {
     g.handle(s,{op:'team',action:'invite',id:q.id})
     if (sender.invite?.owner !== p.id) return false
     g.agents.invited.set(q.id,g.now+900000)

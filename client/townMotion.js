@@ -21,9 +21,17 @@ export function windMaterial(material, lettering = false) {
   material.onBeforeCompile = shader => {
     base.call(material, shader)
     shader.uniforms.breeze = breeze
+    if (!lettering) {
+      // An inexpensive reflection of sky, horizon and shop window per facet.
+      // No cube maps, scene captures or additional transparent pass.
+      shader.vertexShader = 'varying vec3 cutLight;\n' + shader.vertexShader
+      shader.fragmentShader = 'varying vec3 cutLight;\n' + shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += cutLight;`)
+    }
     shader.vertexShader = (lettering ? 'attribute vec2 swing;' : 'attribute vec3 swing;') + ' uniform vec4 breeze;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      ${lettering ? '' : `if (swing.z > .5) {
+      ${lettering ? '' : `cutLight = vec3(0.);\n      if (swing.z > .5) {
         float clock = breeze.z;
         float phase = dot(modelMatrix[3].xz, vec2(.45,.81)) + swing.y;
         float reach = swing.x * breeze.w;
@@ -40,7 +48,17 @@ export function windMaterial(material, lettering = false) {
           transformed.y += reach * .086 * sin(phase + clock * 3.8 - swing.x * 2.);
         } else {
           float flash = smoothstep(.972, 1., sin(clock * 1.32 + phase));
-          vColor.rgb += vec3(.61,.91,1.) * flash * swing.x;
+          vec3 n = normalize(normalMatrix * normal);
+          vec3 ray = reflect(normalize((modelViewMatrix * vec4(position,1.)).xyz),n);
+          float sky = smoothstep(-.28,.6,ray.y);
+          float glint = pow(max(0.,dot(ray,normalize(vec3(-.6,.7,.35)))),18.);
+          float rim = pow(max(0.,1.-abs(n.z)),3.);
+          float pane = 1.-smoothstep(.025,.16,abs(ray.x+.31*ray.y-.28));
+          float band = abs(fract(ray.x*1.52 + ray.y*1.13 + ray.z*.74)-.5);
+          float fire = smoothstep(.33,.49,band);
+          cutLight = vColor.rgb*(.055+sky*.23+rim*.35+fire*.79) + vec3(.86,.95,1.) *
+            (1.3*glint + .41*pane + .12*rim + flash*(.055+.84*pane));
+          vColor.rgb *= .075 + .20*sky + .48*fire;
         }
       } else `}if (swing.x < 0.) {
         transformed.y += swing.x * breeze.y - swing.y * breeze.x;

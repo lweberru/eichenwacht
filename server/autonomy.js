@@ -45,7 +45,7 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
-      const { lessons, retrieval, bonds, wins, bossLosses, chronicle, ...profile } = a
+      const { lessons, retrieval, bonds, lastHall, wins, bossLosses, chronicle, ...profile } = a
       const style = disposition(a)
       const weapon = weapons[p.weapon]?.group
       const role = weapon === 'magic' ? (p.book?.includes('heal') ? 'Magie und Heilung' : 'Magie') :
@@ -73,6 +73,13 @@ export class Autonomy {
     const g = this.g
     const key = Object.keys(this.profiles).find((k) => g.db.players[k]?.id === m.id)
     const a = this.profiles[key]
+    if (m.action === 'agentWake' || m.action === 'agentSleep') {
+      if (!a) return 'Unbekannte KI-Figur.'
+      if (!a.enabled) return 'Aktiviere zuerst den Zeitplan.'
+      const wake = m.action === 'agentWake'
+      if (wake !== a.awake) this.phase(key, wake, g.now)
+      return
+    }
     if (m.action === 'agentOn' || m.action === 'agentOff') {
       if (!a) return 'Unbekannte KI-Figur.'
       const enable = m.action === 'agentOn'

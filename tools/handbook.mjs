@@ -735,6 +735,8 @@ table(
     ]),
 )
 out.push(
+  'Mitglieder haben über den Gildenstein automatisch Zutritt zum Gildenhaus. Für andere Privathäuser brauchen Gäste eine eigene Berechtigung, etwa einen Ersatzschlüssel. Bitte einen KI-Abenteurer über den Team- oder Gildenchat hinein oder sprich ihn mit @Name vor der Tür an. Beim Betreten gelten die normalen Regeln für Zutritt, Gebäudezustand und Kampf.',
+  '',
   `Gildenstein im eigenen Haus · ${costs(stoneCost)}. Für das Wappen stehen ${charges.length} Zeichen und ${tinctures.length} Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Unter **Meine Gilde** schlägt die Suche beim Tippen bis zu fünf Namen vor. Wähle einen Vorschlag und bestätige mit **Einladen**. Einladungen und Bewerbungen verfallen nach sieben Tagen.`,
   '',
 )

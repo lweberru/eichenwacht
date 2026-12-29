@@ -15,11 +15,13 @@ Die 74 regionalen Betriebe und öffentlichen Gebäude in zehn Orten haben mindes
 | Herberge, Wirtshaus und Rathaus | Schlüssel, schwingende Wirtshaustafel und wehende Banner |
 | Marktstand, Brunnen und Palast | Hängende Waren, Windspiel unter dem Brunnendach und Wimpel auf beiden vorderen Türmen |
 
+Die Auslagen sind Teil der gemeinsamen Fassadengeometrie. Die Bäckerei zeigt drei gewölbte Laibe mit flacher Unterseite, schrägen Einschnitten und hellerer Krume. In der Schleiferei sitzen fünf Steine mit sechs, acht oder zehn Seiten in Goldfassungen. Krone, Gürtel und Unterseite sind einzeln modelliert. Blickwinkel und Licht verändern die Reflexe. Ein zusätzlicher Durchgang für Glas entfällt. Die Fische haben einen dunkleren Rücken, helle Bauchseiten und gegabelte Schwanzflossen. Jedes Kräuterbündel hat gefaltete Blätter, die gemeinsam mit dem Stiel schwingen.
+
 Die Böen bewegen die starren Schilder mitsamt der Schrift. Stoffe und Fahnen sind an einer Seite befestigt. Das Spiel berechnet ihre Auslenkung über denselben Zeitwert in `client/townMotion.js`. Die normalen Fassaden brauchen dafür keinen weiteren Zeichenvorgang. Marktstand, Brunnen und Palast erhalten jeweils einen gemeinsamen Aufsatz pro Modell. Die vorhandene Entfernungsausblendung gilt auch hier. Die Wimpel ändern die für die Kamera maßgebliche Gebäudehöhe nicht.
 
 Die Richtung der Rauchfahnen dreht sich langsam. In den vier kalten Orten steigt der Rauch bis 5,1 statt 4,2 Meter über die Schornsteinöffnung und ist dichter. Nahe Bäckereien verwenden vier der neun Rauchpartikel für Dampf, in der sparsamen Stufe zwei von fünf. Die Gesamtgrenzen aus 1.3.130 gelten weiterhin. Goldhains Bäckerei, Schmiede und Wirtshaus haben auch auf den gestuften Dächern einen Kamin.
 
-Die lokale Prüfung aller 246 regional gebauten Häuser ergab maximal sechs Teilmodelle und 7.068 Dreiecke pro Gebäude. Die geteilten Geometriedaten umfassen 33,64 MiB, davon 0,41 MiB für die Bewegungsdaten. 116 Häuser haben eine Rauchquelle, davon 56 im kalten Norden. Diese Messung beschreibt die Modelle und lässt keine Aussage über die Bildrate auf dem iPad zu.
+Die lokale Prüfung aller 246 regional gebauten Häuser ergab maximal sechs Teilmodelle und 7.068 Dreiecke pro Gebäude. Die geteilten Geometriedaten umfassen 34,07 MiB, davon 0,50 MiB für die Bewegungsdaten. 116 Häuser haben eine Rauchquelle, davon 56 im kalten Norden. Diese Messung beschreibt die Modelle und lässt keine Aussage über die Bildrate auf dem iPad zu.
 
 ## Straßengefälle in den Außenvierteln · 1.3.132
 

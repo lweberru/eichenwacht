@@ -3668,6 +3668,18 @@ export function storyProp(prop) {
 }
 // The separate inn walkthrough shares the instrument meshes with the live band.
 // Batch all fittings of a facade into one shared mesh per design.
+// Bake hand-cut display pieces into the same coloured facade mesh.
+function facet(c, a, b, d) {
+  const u = new T.Vector3().fromArray(b).sub(v.fromArray(a))
+  normal.fromArray(d).sub(v).cross(u).negate().normalize()
+  color.set(c)
+  for (const [x,y,z,shade = 1] of [a,b,d]) {
+    positions.push(x,y,z)
+    normals.push(normal.x,normal.y,normal.z)
+    colors.push(color.r * shade, color.g * shade, color.b * shade)
+    surfaces.push(x * .86, (z + y) * .86, 0)
+  }
+}
 export function facadeDetails(id, draw) {
   const spans = []
   const trim = cached('facade/' + id, () => {
@@ -3685,7 +3697,7 @@ export function facadeDetails(id, draw) {
         positions[i+2] = z + (positions[i+2] - z) * factor
       }
     }
-    draw({ box, beam, lump, cyl, moving, scaled })
+    draw({ box, beam, lump, cyl, moving, scaled, facet })
   })
   return rigFittings(trim, spans)
 }

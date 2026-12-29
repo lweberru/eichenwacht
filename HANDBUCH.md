@@ -1150,6 +1150,8 @@ Jede Figur darf höchstens 2 Boote besitzen, Segel in 8 Farben und 6 Mustern ges
 | 3 | Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
 | 4 | Gildenmeister | Aufträge abbrechen, Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen |
 
+Mitglieder haben über den Gildenstein automatisch Zutritt zum Gildenhaus. Für andere Privathäuser brauchen Gäste eine eigene Berechtigung, etwa einen Ersatzschlüssel. Bitte einen KI-Abenteurer über den Team- oder Gildenchat hinein oder sprich ihn mit @Name vor der Tür an. Beim Betreten gelten die normalen Regeln für Zutritt, Gebäudezustand und Kampf.
+
 Gildenstein im eigenen Haus · 30 × Eisenerz, 8 × Mondsplitter, 200 × Gold. Für das Wappen stehen 6 Zeichen und 6 Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Unter **Meine Gilde** schlägt die Suche beim Tippen bis zu fünf Namen vor. Wähle einen Vorschlag und bestätige mit **Einladen**. Einladungen und Bewerbungen verfallen nach sieben Tagen.
 
 ## Gildenaufträge

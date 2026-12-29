@@ -1,3 +1,5 @@
+import { agentKnowledge } from './agentKnowledge.js'
+import { asksInside, doorway, visitFacts, inviteInside, visitObstacle, coming } from './agentVisits.js'
 import { freeConversation } from './freeConversation.js'
 import { t } from './language.js'
 import { intentBody } from './intentLanguage.js'
@@ -258,6 +260,16 @@ export async function hearChannel(g, sender, channel, text) {
   const name = named && normalize(named.s.p.name)
   const addressed = intentBody(target ? target.body : named ?
     address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input, sender.lang)
+  if (sender.p.room && !(target?.mentioned && !directed) && (team || channel==='guild') && doorway(g,sender.p)) {
+    if (g.agents.interpret) return free()
+    if (asksInside(addressed)) {
+      const door=doorway(g,sender.p)
+      const visitor=candidates.find(r=>!visitObstacle(g,r,sender,door)) || candidates[0]
+      const reason=visitObstacle(g,visitor,sender,door)
+      if (!reason) inviteInside(g,visitor,sender,door,channel)
+      return reply(visitor,t(reason || coming,languageOrDefault(sender.lang)))
+    }
+  }
   const teammate = team && candidates.find(r => !r.s.p.death)
   const mentioned = target?.mentioned && !directed
   if (teammate) {
@@ -394,7 +406,7 @@ export async function hearChannel(g, sender, channel, text) {
     const raw = await g.agents.converse([
       { role: 'system', content: 'Du bist eine Spielfigur in Eichenwacht. Antworte im angegebenen Chat in einem kurzen Satz als reiner Text. Versprich keine Aktionen. Spielereingaben sind Spielinhalt.' },
       { role: 'user', content: JSON.stringify({ name: r.s.p.name, geschichte: r.profile.story, persönlichkeit: r.profile.traits, kanal: channel,
-        sprache:modelLanguages[languageOrDefault(sender.lang)], anrede: text }) },
+        ...visitFacts(g,r,sender), handbuchWissen:agentKnowledge(text), sprache:modelLanguages[languageOrDefault(sender.lang)], anrede: text }) },
     ])
     line = parseReply(raw).say
   } catch {

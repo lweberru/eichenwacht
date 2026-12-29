@@ -4,6 +4,15 @@ import { distinctions } from './distinctions.js'
 import { eventWords } from './eventWords.js'
 export const adventureWords = [
   ...eventWords,
+  ['Mir fehlt das Zutrittsrecht zu diesem Haus.','I cannot access this house.','Je n’ai pas accès à cette maison.','No tengo acceso a esta casa.'],
+  ['Das Haus muss erst repariert werden.','The house needs repairs first.','Il faut d’abord réparer la maison.','Primero hay que reparar la casa.'],
+  ['Ich kann gerade nicht hineinkommen.','I cannot come inside right now.','Je ne peux pas entrer pour le moment.','Ahora no puedo entrar.'],
+  ['Wir haben uns an der Tür verpasst.','We missed each other at the door.','On s’est manqués à la porte.','No coincidimos en la puerta.'],
+  ['Ich komme zu dir hinein.','I’ll join you inside.','Je te rejoins à l’intérieur.','Me reúno contigo dentro.'],
+  ['Aufwecken','Wake up','Réveiller','Despertar'],
+  ['Schlafen legen','Put to bed','Coucher','Mandar a dormir'],
+  ['Aktiviere zuerst den Zeitplan.','Enable the schedule first.','Active d’abord le planning.','Activa primero el horario.'],
+  ['Beim Wechsel beginnt die gewählte Spiel- oder Schlafzeit sofort. Danach läuft der Zeitplan weiter.','The selected play or sleep period starts now. The schedule then continues.','La période de jeu ou de sommeil choisie commence immédiatement. Le planning reprend ensuite.','El periodo de juego o sueño seleccionado comienza ahora. Después se reanuda el horario.'],
   ["Nach 60 Sekunden ohne Treffer erholt sich ein Weltboss, solange er kein Ziel hat. Das grüne Kreuz zeigt die Heilung von 0,5 % des maximalen Lebens pro Sekunde an. Ein neuer Treffer startet die Wartezeit von vorn.", "After 60 seconds without taking a hit, a world boss recovers while it has no target. A green cross shows that it is healing for 0.5% of its maximum health per second. A new hit restarts the wait.", "Après 60 secondes sans subir de coup, un boss mondial récupère tant qu’il n’a pas de cible. Une croix verte indique qu’il regagne 0,5 % de sa vie maximale par seconde. Chaque nouveau coup relance le délai.", "Tras 60 segundos sin recibir golpes, un jefe mundial se recupera mientras no tenga objetivo. Una cruz verde indica que recupera el 0,5 % de su salud máxima por segundo. Cada nuevo golpe reinicia la espera."],
   ['Die Spur endet hier. Sieh dich um.','The trail ends here. Look around.','La piste s’arrête ici. Regarde autour de toi.','El rastro acaba aquí. Mira a tu alrededor.'],
   ['Weltereignisse & Weltbosse','World events & bosses','Événements et boss mondiaux','Eventos y jefes mundiales'],

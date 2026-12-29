@@ -1,3 +1,5 @@
+import { agentKnowledge } from './agentKnowledge.js'
+import { visitFacts } from './agentVisits.js'
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
 import { maxima, weapons } from '../client/progression.js'
 import { converseOnly, unavailable as timeout } from './agentDialogue.js'
@@ -19,6 +21,7 @@ const instructions = [
   'Only request/suggest can have nonempty steps. Use ONE exact key from möglichkeiten unless the player explicitly asks for a sequence (max three). Never invent extra steps. Empty steps [] otherwise.',
   'A player looking for a place in a party, team or group, asking to join or be included, needs {"mode":"request","steps":["invite"]}. The reverse (asking an AI to apply to the player’s team) is apply. Membership is NEVER travel. If invite is unavailable clarify why.',
   'heal = heal speaker now, healer = take healer role, meet = regroup here, follow = accompany, cancel = cancel agreement, camp = nearest orc camp. Use hunt:<type> only for the requested visible species. untilWave = wait until 10 seconds before the next wave. Only wait, untilWave, rest, meet, heal or hunt can precede another step. Optional numeric seconds (5-600) only for wait. No transfers or resurrection.',
+  'Use enter for an invitation to join the speaker inside their current house, guild hall or inn, including an indirect invitation such as Willst du nicht mit reinkommen? Only if enter is offered. Questions about past visits or access are talk.',
   'Examples: Are we strong enough? -> {"mode":"talk","steps":[]}. Cover my back on the road! -> {"mode":"request","steps":["follow"]}. Pause 10s then regroup -> {"mode":"request","steps":["wait","meet"],"seconds":10}. Is there room for one more in your party? -> {"mode":"request","steps":["invite"]}.',
 ].join(' ')
 
@@ -61,6 +64,7 @@ function facts(g,sender,channel,r) {
   const p = r.s.p, q = sender.p, a = r.profile
   const allowed = capabilities(g,sender,channel,r)
   return {r, allowed, revision:r.revision, team:p.team, situation:{
+    ...visitFacts(g,r,sender),
     kanal:channel, sprache:modelLanguages[languageOrDefault(sender.lang)], name:p.name,
     persönlichkeit:a.traits, rolle:a.profile, haltung:a.ethic, aufgabe:r.intent,
     ziel:a.goal && goalSummary(a,p), beziehung:relationship(a,q.id,g.now)?.status,
@@ -160,8 +164,9 @@ export async function freeConversation(g,sender,channel,text,candidates,flags,cu
     }
     if (!team && !steps.length) voters.splice(1)
     if (!model) return finish('error',timeout)
+    const handbuchWissen = conversation ? undefined : agentKnowledge(text,context.bisher)
     await Promise.all(voters.map(async v=>{
-      v.question = {...context,...v.situation,geschichte:v.r.profile.story?.slice(0,480),
+      v.question = {...context,handbuchWissen,...v.situation,geschichte:v.r.profile.story?.slice(0,480),
         planfrage:mode==='plan',vorschlag:proposal,erlaubt:mode==='request'?['yes','none']:['none'],
         hinweis:mode==='suggest'?'Nur Vorschlag, bitte um Bestätigung.':undefined}
       if (conversation) {

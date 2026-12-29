@@ -89,7 +89,7 @@ export function tavernBreak(g,r) {
   if (p.room?.kind === 'inn') {
     // Includes returning from sleep or a server restart with no active visit.
     const leader=r.visit?.leader && g.online.get(r.visit.leader)?.p
-    const together=leader && p.team && leader.team===p.team && leader.room?.venue===p.room.venue &&
+    const together=r.guest?.entered || leader && p.team && leader.team===p.team && leader.room?.venue===p.room.venue &&
       g.connected(leader.id)
     if (!r.visit || r.visit.until <= g.now || ((p.team || r.visit.leader) && !together) || s.invite ||
         (!together && g.events.data.active)) {
@@ -102,14 +102,14 @@ export function tavernBreak(g,r) {
         'Hört mit einem Freund der Band zu' : 'Hört der Wirtshausband zu'
     }
     else if (r.visit.seatUntil <= g.now) {
-      r.visit.until = g.now
+      if (!r.guest) r.visit.until = g.now
     } else {
       const seats = innLayout(p.room.x,p.room.station).filter(o=>o.type==='stool' && dist(o,p)<5 &&
         ![...g.online.values()].some(t=>t.p.room?.venue===p.room.venue && t.innSeat===o.id))
       seats.sort((x,y)=>dist(p,x)-dist(p,y))
       const q = seats[0]
       r.task = 'Sucht einen freien Platz'
-      if (!q) r.visit.until = g.now
+      if (!q) r.visit.seatUntil = g.now
       else if (dist(p,q)<2.5) g.handle(s,{op:'act',key:0,id:q.id})
       else g.handle(s,{op:'move',dx:q.x-p.x,dz:q.z-p.z,x:q.x,z:q.z,stop:2.2})
     }

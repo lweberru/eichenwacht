@@ -3137,3 +3137,136 @@ test('K21 · Veraltete Angebote, fremde Daten und unzulässige Vorschläge werde
   assert.deepEqual(s.messages.at(-1).personalNotes,[])
   assert.ok(!g.db.personalNotes)
 })
+
+import { agentKnowledge } from '../server/agentKnowledge.js'
+import { venues as visitVenues } from '../client/provinces.js'
+
+test('Admin · die manuelle Phase erhält den Zeitplan und doppelte Klicks verschieben ihn nicht', () => {
+  const {g,p,r,step}=setup()
+  const run = action=>g.agents.manage({id:p.id,action})
+  const render = ()=>agentPanel({agents:g.agents.report()},String,(_,op)=>op,p.id)
+  assert.match(render(),/agentSleep/)
+  assert.equal(run('agentSleep'),undefined)
+  assert.match(render(),/agentWake/)
+  const deadline=g.now+15*60000
+  assert.ok(r.profile.enabled && !g.agents.active.has(p.id))
+  step(5000)
+  run('agentSleep')
+  assert.equal(r.profile.until,deadline)
+  assert.equal(run('agentWake'),undefined)
+  assert.equal(r.profile.until,g.now+20*60000)
+  assert.ok(g.agents.active.has(p.id))
+  step(20*60000+1000)
+  assert.ok(!r.profile.awake)
+  run('agentOff')
+  assert.ok(run('agentWake'))
+  assert.ok(!g.agents.active.has(p.id))
+})
+
+function atDoor(guild=false,group=setup()) {
+  const {g,p,join}=group
+  const host=group.caller || join('Vera')
+  const h={id:'home1',size:0,x:142,z:-306,r:4,center:2600,items:{},guests:[],wear:0,
+    owner:host.p.id,sleepers:[],bag:{}}
+  if (guild) {
+    h.stone={id:'group',name:'Die Raben'}
+    g.guilds.groups.push({...h.stone})
+    p.guild=host.p.guild=h.stone.id
+  } else h.guests.push(p.id)
+  g.db.homes.push(h)
+  for(const a of [host.p,p]) Object.assign(a,{x:h.x+h.r+1,z:h.z})
+  g.handle(host,{op:'enter',item:h.id})
+  assert.equal(host.p.room?.id,h.id)
+  const prompts=[]
+  g.agents.converse=async messages=>{
+    prompts.push(JSON.parse(messages[1].content))
+    return JSON.stringify({action:'enter',say:'Gern, ich komme mit.'})
+  }
+  async function ask() {
+    g.handle(host,{op:'chat',text:'@Merle Bach Willst du nicht mit rein?'})
+    await settle()
+  }
+  return {...group,h,host,ask,prompts}
+}
+
+test('Hausbesuch · aus dem Innenraum eine KI mit Ersatzschlüssel einladen und wieder gehen',async()=>{
+  const {ask,host,p,g,step,h,prompts}=atDoor()
+  await ask()
+  assert.equal(prompts[0]?.besuch?.zugang,true)
+  step()
+  assert.equal(p.room?.id,h.id)
+  assert.ok(g.online.get(p.id).goal)
+  g.handle(host,{op:'exit'})
+  step()
+  assert.ok(!p.room)
+})
+
+test('Hausbesuch · fehlender und nachträglich entzogener Schlüssel, Entfernung zur Tür',async()=>{
+  for (const reason of ['missing','revoked','far']) {
+    const {p,ask,host,h,step,r,prompts}=atDoor()
+    if (reason==='missing') h.guests=[]
+    if (reason==='far') p.x+=40
+    await ask()
+    if (reason==='revoked') {
+      assert.ok(r.guest)
+      h.guests=[]
+    }
+    if (reason==='far') assert.equal(prompts.length,0)
+    step()
+    assert.ok(!p.room && !r.guest)
+    if (reason!=='far') assert.match(JSON.stringify(host.messages),/Zutrittsrecht/)
+  }
+})
+
+test('Gildenstein · Einladung über Gildenchat, Besuchsnachweis und Ende bei Austritt',async()=>{
+  const {g,p,host,h,step,r}=atDoor(true)
+  g.agents.interpret=async()=>JSON.stringify({mode:'request',steps:['enter']})
+  g.agents.teamDecision=g.agents.regionDecision=async()=>JSON.stringify({action:'yes',say:'Ich komme mit.'})
+  g.handle(host,{op:'guildChat',guild:p.guild,text:'Merle Bach, willst du mit reinkommen?'})
+  await settle()
+  assert.ok(r.guest,JSON.stringify(host.messages).slice(-450))
+  step()
+  assert.equal(p.room?.id,h.id)
+  assert.equal(r.profile.lastHall,h.id)
+  assert.ok(!('lastHall' in g.agents.report()[0]))
+  delete p.guild
+  step()
+  assert.ok(!p.room)
+})
+
+test('Hausbesuch · Einladung ins Wirtshaus führt über die normale Eingangstür',async()=>{
+  const {g,p,join,step}=setup(),host=join('Vera')
+  const inn=visitVenues.find(v=>v.kind==='inn')
+  for(const a of [host.p,p]) Object.assign(a,{x:inn.x+inn.r+1,z:inn.z})
+  g.handle(host,{op:'act',key:0,id:inn.id})
+  assert.equal(host.p.room?.venue,inn.id)
+  g.handle(host,{op:'chat',text:'@Merle Bach Komm mit rein!'})
+  await settle()
+  step()
+  assert.equal(p.room?.venue,inn.id)
+})
+
+test('KI-Handbuch · öffentliche Regeln und Bezug zur letzten Frage ohne Verwaltungsbefehle',()=>{
+  const text='Wie funktioniert der Gildenstein?'
+  assert.match(JSON.stringify(agentKnowledge(text)),/Gildenstein/i)
+  assert.match(JSON.stringify(agentKnowledge('Und dann?',[{frage:text}])),/Gildenstein/i)
+  assert.doesNotMatch(JSON.stringify(agentKnowledge('Adminbefehle Passwort Serververwaltung'))||'',/\/beta|Passwort|\/test/i)
+})
+
+test('Hausbesuch · Teamzusage führt nur bei weiter bestehendem Team ins Haus',async()=>{
+  for (const leave of [true,false]) {
+    const {g,p,r,step,host,h,say}=atDoor(false,calledParty())
+    g.agents.interpret=async()=>JSON.stringify({mode:'request',steps:['enter']})
+    g.agents.teamDecision=async()=>JSON.stringify({action:'yes',say:'Gleich bin ich da.'})
+    say('Komm doch auch zu uns herein.')
+    await settle()
+    assert.equal(r.guest?.channel,'team',JSON.stringify(host.messages).slice(-250))
+    if (leave) g.handle(host,{op:'team',action:'leave'})
+    step()
+    assert.equal(p.room?.id,leave?undefined:h.id)
+    if (!leave) {
+      step(121000)
+      assert.ok(!p.room)
+    }
+  }
+})

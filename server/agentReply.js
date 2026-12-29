@@ -1,6 +1,7 @@
 const ALLOWED_ACTIONS = new Set([
   'none',
   'follow',
+  'enter',
   'team',
   'heal',
   'wood',

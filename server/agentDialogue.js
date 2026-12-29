@@ -1,5 +1,5 @@
 import { hasCommand } from '../client/commands.js'
-import { lookupHandbook } from './handbookKnowledge.js'
+import { agentKnowledge } from './agentKnowledge.js'
 import { parseReply } from './agentReply.js'
 
 export const unavailable = 'Die KI konnte gerade nicht antworten. Bitte versuche es gleich noch einmal.'
@@ -58,6 +58,7 @@ export async function converseOnly(model, question, id) {
   const prompt = [
     voice(persönlichkeit),
     'Dein Name steht in name. Antworte ausschließlich in der Sprache ' + sprache + '.',
+    'Nutze handbuchWissen für Regeln und besuch für die aktuelle Tür. Fehlende Besuchsnachweise sind keine Belege, dass du noch nie dort warst. Verrate keine privaten Informationen.',
     'Dies ist nur ein Gespräch. Du kannst einen Rat geben oder eine Bitte besprechen, aber keine Spielaktion zusagen oder als ausgeführt darstellen.',
     'Nur deine direkte Rede als Klartext, ein bis drei natürliche Sätze, höchstens 220 Zeichen. Keine Sprecherbezeichnung, keine Regieanweisung, kein JSON.',
     direkt
@@ -87,7 +88,8 @@ export async function converseOnly(model, question, id) {
         einsatz,
         absprache,
         erlaubt: ['none'],
-        handbuchWissen: lookupHandbook(nachricht, 2, id),
+        gilde: question.gilde, innen: question.innen, besuch: question.besuch,
+        handbuchWissen: agentKnowledge(nachricht,bisher),
         bisher,
         nachricht,
       }),

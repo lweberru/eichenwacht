@@ -8,6 +8,11 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## 1.3.132 · Weltbosse, belebte Fassaden und Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
 
+- Unter **Admin → KI-Abenteurer** startet „Aufwecken“ die eingestellte Spielzeit und „Schlafen legen“ die Ruhezeit. Der Zeitplan läuft danach selbstständig weiter.
+- Wer schon in einem Haus oder Wirtshaus steht, kann eine KI über Team, Gilde oder persönlich an der Tür hereinbitten. Bei einer Zusage geht sie zum Eingang. Der Server prüft den Zutritt erneut. Im Gildenhaus genügt die Mitgliedschaft.
+- KI-Abenteurer ziehen passende Stellen aus dem öffentlichen Handbuch heran. Das Spiel prüft selbst, ob der Gast einen Schlüssel hat und ob er das aktuelle Gildenhaus bereits besucht hat.
+- Brote mit eingeschnittener Kruste, geschliffene Edelsteine in Goldfassungen, Fische mit Flossen und hängende Blattbüschel sind Teil der 3D-Fassaden. Die Zahl der Zeichenvorgänge bleibt gleich.
+- [KI-Spieler ab K22](KI-SPIELER.md). Die Hausbesuche verwenden die normalen Eingänge und prüfen bei Ankunft erneut die Rechte. Für den Dialog nutzt der Spielserver das öffentliche Wissenspaket zum eigenen Build oder die lokal verfügbaren Handbücher. Ein Test mit dem produktiven Sprachmodell steht aus.
 - Nach 60 Sekunden ohne Treffer erholen sich Weltbosse um 0,5 % des maximalen Lebens pro Sekunde, solange sie kein Ziel haben. Grüne Kreuze zeigen die Heilung am Boss und in der Weltbosskarte. Jeder Treffer startet die Wartezeit erneut. Champions, Ereigniswellen, Beute und Schaden bleiben unverändert.
 - Alle 74 regionalen Betriebe und öffentlichen Gebäude haben bewegte Details. Neu sind unter anderem Brotdampf, schwingende Kräuter, Fischernetze, Stoffbahnen und Wimpel. Marktstände, Brunnen und der Palast haben eigene Aufsätze. Der Rauch folgt wechselndem Wind und steigt im Norden dichter und höher auf. Die Obergrenzen für Rauch, Dampf und Funken bleiben bei 70 und auf niedriger Grafikstufe bei 19 Partikeln.
 - [Erholung der Weltbosse](WELTEREIGNISSE.md). Die gemeinsame Bedingung in `server/worldboss.js` steuert die Berechnung in `server/game.js` und das Merkmal `recovering` in `server/hunts.js`. Eine isolierte Speicher- und Ladeprobe mit identischen Testwerten für alle acht Bossarten bestätigte, dass angebrochene Lebenspunkte erhalten bleiben. Die beweglichen Fassaden nutzen die bestehenden Entfernungsstufen und den geteilten Wind in `client/townMotion.js`.
@@ -15,7 +20,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 - Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
 - [Ortsplanung](ORTSCHAFTEN.md). Produktion bleibt auf 1.3.131. Die Höhenberechnung in `client/relief.js` berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
-- 1.867 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+- 1.873 Tests im Gesamtlauf bestanden. Mit dem zusätzlichen Fall zum Teamwechsel vor der Tür bestanden anschließend alle 164 KI- und Gebäudetests sowie vier MCP-Tests. Der Kameraschwenk zeigt die vier Auslagen im lokalen WebGL-Spielrenderer. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 

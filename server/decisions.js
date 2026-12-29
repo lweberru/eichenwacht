@@ -12,6 +12,7 @@ import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat, takePosition } from './agentTactics.js'
+import { guestVisit } from './agentVisits.js'
 import { regroup, tavernBreak, followToInn } from './agentDaily.js'
 import { quarry, outlaw, protectFriend } from './agentOutlaws.js'
 import { motivation } from './personality.js'
@@ -118,6 +119,7 @@ export function decide(controller, r, a) {
     if (reviveAgent(g, r, a)) finish()
     return
   }
+  if (!p.jail && !p.trip && (r.guest || p.room?.id) && guestVisit(g,r)) return
   if (p.room?.kind === 'inn' && !p.jail && !p.trip) {
     r.reason = 'Wirtshausbesuch'
     return tavernBreak(g,r)

@@ -679,7 +679,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null
       if (m.action === 'agentDraft') return draft(m)
       if (m.action === 'spawns') return send({ spawnState: db.spawns })
-      if (['agentSave', 'agentOn', 'agentOff'].includes(m.action)) {
+      if (['agentSave', 'agentOn', 'agentOff', 'agentWake', 'agentSleep'].includes(m.action)) {
         const problem = game.agents.manage(m)
         if (problem) return fail(problem)
       } else if (m.action === 'spawn' || m.action === 'removeSpawn') {
@@ -809,7 +809,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'startBoss', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'agentWake', 'agentSleep', 'startBoss', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
               m.action,
             )
               ? m.id

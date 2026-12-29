@@ -19,7 +19,9 @@ import { friends, teamLimit } from './teams.js'
 import { remember, recall } from './memories.js'
 import { memoryPrompt, personalNotes, proposeNote } from './personalMemory.js'
 import { localDialogue, unavailable, voice } from './agentDialogue.js'
-import { lookupHandbook } from './handbookKnowledge.js'
+import { agentKnowledge } from './agentKnowledge.js'
+import { asksInside, coming, doorway, inviteInside, visitFacts, visitObstacle } from './agentVisits.js'
+import { t } from './language.js'
 
 import { occasion, rally } from './agentChat.js'
 import { parseReply } from './agentReply.js'
@@ -65,6 +67,7 @@ export function situation(g, r, a) {
     mana: p.mp,
     stamina: p.sp,
     maximum: maxima(p),
+    ...visitFacts(g,r),
     location: zone(p),
     safe: safe(p),
     weather: weatherNames[g.weather],
@@ -170,11 +173,22 @@ export function recruit(controller, r, call, party) {
   r.invitedAt = now
 }
 
-function calm(g, p) {
+// A private call can reach someone outside the door. Never relay it to
+// bystanders, other interiors or the regional audience.
+function canSpeak(g, r, reader) {
+  const p = r.s.p, q = reader.p
+  if (reader.match || reader.away || r.s.match || r.s.away || !calm(g,p,true) || !calm(g,q,true)) return false
+  if (!p.room && !q.room) return nearbyPlayer(g,p,q)
+  const door = doorway(g,q)
+  if (!door) return false
+  if (p.room) return doorway(g,p)===door && dist(p,q)<=12
+  return !depthAt(p) && dist(p,door)<=door.r+12
+}
+function calm(g, p, inside = false) {
   return (
     !p.death &&
     !p.jail &&
-    !p.room &&
+    (inside || !p.room) &&
     !p.trip &&
     !(p.hidden > g.now) &&
     !invisible(p, g.now) &&
@@ -277,7 +291,9 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   const personal = !!question && !overheard
   const noteRevision = reader.noteRevision
   let proposal
-  const withinReach = (s) => nearbyPlayer(g, p, s.p) && calm(g, s.p)
+  const door = personal && doorway(g,listener)
+  const withinReach = (s) => personal ? s===reader && canSpeak(g,r,s) && doorway(g,s.p)===door :
+    nearbyPlayer(g,p,s.p) && calm(g,p) && calm(g,s.p)
   const audienceKey = () => overheard
     ? JSON.stringify([...g.online.values()].filter(s=>!s.p.automated && withinReach(s)).map(s=>s.p.id).sort())
     : ''
@@ -291,14 +307,18 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   const lang = languageOrDefault(reader.lang)
   let action = 'none'
   try {
-    if (controller.converse) {
+    if (!controller.converse && door && !p.room && asksInside(question)) {
+      action = 'enter'
+      line = t(coming,lang)
+    } else if (controller.converse) {
       const response = await controller.converse([
         {
           role: 'system',
           content: voice(a.traits) + ' Sprich ' + ({de:'Deutsch',en:'Englisch',fr:'Französisch',es:'Spanisch'})[lang] +
             '. Deine Figur steht in situation. Reagiere auf anrede. Ohne Anrede beginne selbst eine Unterhaltung. ' +
             'Antworte als JSON {"say":"direkte Rede in ein bis drei Sätzen, insgesamt höchstens 220 Zeichen","action":"none"' + (personal ? ',"memory":null' : '') + '}. ' +
-            'Bei einem Gespräch, einer Frage oder Ablehnung ist action immer none. Nur bei einer konkreten Bitte um eine Handlung, die du selbst ausführen willst, wähle stattdessen follow (begleiten), team (einladen oder beitreten), heal (heilen), wood, ore, herb, fish, quest, hunt, prepare, craft, cook, music oder rest.' + (personal ? memoryPrompt : ''),
+            'Nutze handbuchWissen für Regeln und besuch für die aktuelle Tür. Ein fehlender Besuchsnachweis heißt nur, dass du dich nicht sicher erinnerst. Bei einer ausdrücklichen oder höflich indirekten Einladung hinein (z. B. Willst du nicht mit rein?) kannst du enter wählen, sofern besuch.zugang und kein Hindernis. Bei einem Hindernis erkläre es. ' +
+            'Bei einem Gespräch, einer Frage oder Ablehnung ist action immer none. Nur bei einer konkreten Bitte um eine Handlung, die du selbst ausführen willst, wähle stattdessen enter (hineingehen), follow (begleiten), team (einladen oder beitreten), heal (heilen), wood, ore, herb, fish, quest, hunt, prepare, craft, cook, music oder rest.' + (personal ? memoryPrompt : ''),
         },
         {
           role: 'user',
@@ -307,7 +327,9 @@ async function talk(controller, r, a, reader, question, overheard = false) {
             beziehung: question && !overheard ? relationship(a, listener.id, g.now) : undefined,
             erinnerungenAnSpieler: question && !overheard ? recall(g, listener.id, 'agent:' + p.id)
               .filter(fact=>!fact.startsWith('Sprach über:')) : undefined,
-            handbuchWissen: lookupHandbook(question, 3, p.id),
+            besuch: personal ? visitFacts(g,r,reader).besuch : undefined,
+            gleicheGilde: personal && !!p.guild && p.guild===listener.guild,
+            handbuchWissen: agentKnowledge(question,thread?.history),
             bisher: thread?.history,
             persönlicheNotizen: personal ? personalNotes(g, reader, p.id) : undefined,
             anrede: question,
@@ -329,9 +351,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     controller.active.get(p.id) !== r ||
     r.revision !== revision ||
     g.online.get(listener.id) !== reader ||
-    !nearbyPlayer(g, p, listener) ||
-    !calm(g, p) ||
-    !calm(g, listener) ||
+    !withinReach(reader) ||
     !(r.restUntil > g.now)
   )
     return
@@ -340,10 +360,15 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     if (!overheard) g.note(listener,unavailable,'sys')
     return
   }
+  if (door && !p.room && (action==='enter' || action==='follow')) {
+    const obstacle = visitObstacle(g,r,reader,door)
+    if (obstacle) line = t(obstacle,lang)
+    else inviteInside(g,r,reader,door,'private')
+  }
   if (line && thread) thread.add(question,line,g.now)
   const spoken = line ? lang : 'de'
   line ||= localLine(g, r, a, question)
-  p.a = Math.atan2(listener.x - p.x, listener.z - p.z)
+  if (!door || p.room) p.a = Math.atan2(listener.x - p.x, listener.z - p.z)
   r.talkingUntil = g.now + 10000
   r.restUntil = Math.max(r.restUntil, g.now + 10000)
   r.task = 'Unterhält sich'
@@ -361,7 +386,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   sendChat(g, {p,lang:spoken}, audience, packet, withinReach)
   if (proposal) proposeNote(g, reader, p, proposal)
   if (question) {
-    if (action && action !== 'none') {
+    if (!door && !p.room && action && action !== 'none' && action !== 'enter') {
       const acted = applyAction(controller, r, a, reader, action)
       if (acted) {
         const note =
@@ -402,10 +427,8 @@ export function address(controller, s, text) {
   const r = controller.active.get(target.id)
   if (
     !r ||
-    r.onMission ||
-    !nearbyPlayer(g, target, s.p) ||
-    !calm(g, target) ||
-    !calm(g, s.p) ||
+    (r.onMission && !s.p.room) ||
+    !canSpeak(g,r,s) ||
     (r.s.work?.until > g.now && !(g.spent[r.s.work.id] > g.now))
   ) {
     g.note(s.p, target.name + ' ist gerade beschäftigt oder zu weit entfernt.', 'sys')

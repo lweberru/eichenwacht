@@ -109,8 +109,10 @@ export function agentPanel(state, esc, button, selected, atelier = () => '') {
   const profile = agent || { profile: 'explorer', weights: biases('explorer'), play: 45, sleep: 90, color: Math.floor(Math.random()*5) }
   const status = a => `<article>
  <div class="topline"><b translate="no">${esc(a.name)}</b><div>${button('Figurenwerte','editHero',a.id)}
+ ${a.enabled ? button(a.awake ? 'Schlafen legen' : 'Aufwecken', a.awake ? 'agentSleep' : 'agentWake', a.id) : ''}
  ${button(a.enabled ? 'Deaktivieren' : 'Aktivieren', a.enabled ? 'agentOff' : 'agentOn', a.id)}</div></div>
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
+ ${a.enabled ? '<small>Beim Wechsel beginnt die gewählte Spiel- oder Schlafzeit sofort. Danach läuft der Zeitplan weiter.</small>' : ''}
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
  ${a.behavior ? '<p>' + esc(a.behavior) + '</p>' : ''}
  ${a.dialogue ? '<p>' + esc(dialogueStatus(a.dialogue)) + '</p>' : ''}

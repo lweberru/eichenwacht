@@ -4,6 +4,28 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## K22 · Tagesablauf im Adminbereich · 1.3.132
+
+Unter **Admin → KI-Abenteurer** bietet das ausgewählte Profil bei aktivem Zeitplan genau den nächsten Wechsel an. „Aufwecken“ meldet die Figur mit ihrem bisherigen Spielstand an. „Schlafen legen“ meldet sie ab. Die normale Dauer für Spielen oder Schlafen beginnt mit dem Wechsel neu. Danach greift wieder der Zeitplan. Doppelte Anfragen verlängern die laufende Phase nicht. Ein deaktivierter Zeitplan bleibt aus, bis man ihn aktiviert.
+
+`server/accounts.js` prüft die Adminrechte und erfasst die Aktion. `server/autonomy.js` nutzt für beide Wege dieselbe Phasenberechnung mit gespeichertem Beginn und Ende. Die Grenze von zwölf aktiven Zeitplänen bleibt erhalten.
+
+## K23 · Gemeinsam durch die Tür · 1.3.132
+
+1. Der Gastgeber betritt das Haus oder Wirtshaus. Er bittet die Figur im Team oder in der Gilde herein. Persönlich geht das mit `@Name` bis zwölf Meter vom Hausrand. Normale Gespräche im Freien bleiben auf ihren bisherigen Hörkreis beschränkt.
+2. Die Figur erfährt, ob ihr selbst der Zutritt erlaubt ist. Sie darf ablehnen. Bei einer Zusage übersetzt `server/agentVisits.js` die Einladung in einen Weg zur tatsächlichen Tür. Das Sprachmodell kann weder Koordinaten noch einen fremden Hauseingang festlegen.
+3. Der Weg darf bis zu drei Minuten dauern. Der Server prüft an der Tür erneut den Gastgeber, die Gruppe bei einer Gruppeneinladung, die Kampflage und die Berechtigung. Der Gildenstein öffnet das Haus für die eigene Gilde. Privat gelten die normalen Schlüssel und zeitlich begrenzten Besuchsrechte.
+4. Im Haus sucht die Figur neben dem Eingang Platz. Das Wirtshaus verwendet seine gewohnte Sitzplatzsuche. Der Besuch dauert höchstens zwei Minuten und endet früher, wenn der Gastgeber geht oder der Zutritt entfällt. Unabhängige Wirtshausbesuche und die Begleitung der Teamleitung gibt es weiterhin.
+5. Die Einladung bleibt nur während der Sitzung gültig. Als Erinnerung an das Gildenhaus speichert das Profil die Kennung des zuletzt tatsächlich betretenen eigenen Gildenhauses. Für die Zeit vor dieser Funktion gibt es keine zuverlässige Besuchshistorie. Im Gespräch erhält das Modell nur die Auskunft, ob der Besuch belegt ist.
+
+## K24 · Nachschlagen während eines Gesprächs · 1.3.132
+
+Die Figur bekommt eine begrenzte Sicht auf die aktuelle Situation, eigene Ziele und freigegebene Erinnerungen. Dazu sucht `server/agentKnowledge.js` passend zur Frage im öffentlichen Spielwissen. Bei einer kurzen Nachfrage hilft die vorige Frage aus demselben Gespräch. Gegenstandsnamen lassen sich anhand der Übersetzungen in vier Sprachen zuordnen. Abenteurer können zu allen Einträgen des Bestiariums nachschlagen. Ortsansässige NPCs behalten ihre Fachgebiete.
+
+Spiel und MCP nutzen die öffentliche Auswahl in `client/guideRows.js`. Der Server prüft die Kennung und Prüfsumme von `knowledge/<Build>.json` neben dem Releaseverzeichnis. Ohne dieses Paket liest er das verfügbare lokale Handbuch und die Webhilfe ein. Der Suchindex entsteht einmal beim ersten Abruf. Pro Anfrage gehen höchstens fünf Ausschnitte mit je 430 Zeichen an das Modell. Die Auswahl kann eine Frage verfehlen. Die Quelle enthält weder Kontodaten noch Adminbefehle. Handbuchwissen verleiht keine Spielrechte.
+
+Die lokalen Tests prüfen unter anderem eine Einladung mit Ersatzschlüssel, Schlüsselentzug unterwegs, den Eintritt über die Gilde und das Wirtshaus. Die Modellantworten in den Tests sind simuliert. Für die Praxisprüfung sind frei formulierte Einladungen im Spiel und Nachfragen nach einem früheren Besuch wichtig.
+
 ## K21 · Persönliches Gesprächsgedächtnis · 1.3.126
 
 Eine Abenteurerin kann sich beim Wiedersehen an den Traum ihres Gegenübers erinnern. Sie soll dazu eine eigene Meinung haben und von sich aus nur dann daran anknüpfen, wenn es zum Thema passt. Die aktuelle Aussage hat Vorrang.
