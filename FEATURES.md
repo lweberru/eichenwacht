@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.130 · Live 1.3.129 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.130 · Live 1.3.130 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.130 · Lebendige Ortschaften und Waldrufe · 29. Dezember 2026 · vorbereitet
+## 1.3.130 · Lebendige Ortschaften und Waldrufe · 29. Dezember 2026 · live
 
 - [Geschäfte und Wirtshäuser](docs/ORTSCHAFTEN.md) tragen kleinere, höher montierte Schilder. Türen und Treppen bleiben frei. Markisen und Wirtshaustafeln bewegen sich im Wind.
 - Rauch über Kaminen, Funken beim Schmieden und abends einzelne beleuchtete Zimmer. An vier Anlegern schaukeln vertäute Boote und Bojen. Die sparsame Grafikstufe begrenzt Sichtweite und Anzahl der Effekte.

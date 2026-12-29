@@ -6,13 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.130 · Freie Türen, Ortschaften und Wald · 29. Dezember 2026 · vorbereitet
+## 1.3.130 · Freie Türen, Ortschaften und Wald · 29. Dezember 2026 · live
 
-Live bleibt **1.3.129**. Die Änderungen für **1.3.130** betreffen ausschließlich die Darstellung und den Ton. Die Werkstatt- und Wirtshausschilder wurden nach Rückmeldung verkleinert und angehoben. Der bisherige Mindestabstand von 2,35 m über dem Boden übersah sowohl den 2,86 m hohen Türflügel als auch das erhöhte Podest in Eisbucht. Künftig zählt die Oberkante der fertigen Tür samt Rahmen.
+Am **29. Dezember 2026** ging **1.3.130** mit [d6e2071](https://github.com/lweberru/eichenwacht/commit/d6e2071bb19e85c91121cf0cecd738635ff433e5) und Build `604f8fae1339` in Produktion. Sicherungen vor und nach dem Wechsel mit Prüfsumme und Ladeproben bestätigt. Alle Konten, Figuren, Häuser und Spawnpunkte erhalten, kein Kartenverlust. Während des Spiels kamen Beute und erkundete Felder hinzu. Mount, Dienste, Timer, HTTPS, WebSocket, 15 Clientdateien und vier Sprachen geprüft. Folgeplan leer.
+
+ Die Änderungen für **1.3.130** betreffen ausschließlich die Darstellung und den Ton. Die Werkstatt- und Wirtshausschilder wurden nach Rückmeldung verkleinert und angehoben. Der bisherige Mindestabstand von 2,35 m über dem Boden übersah sowohl den 2,86 m hohen Türflügel als auch das erhöhte Podest in Eisbucht. Künftig zählt die Oberkante der fertigen Tür samt Rahmen.
 
 - [Ortschaften](ORTSCHAFTEN.md) beschreibt Grenzen und Technik. `workshops.js`, `models.js`, `regionalBuildings.js` und `woodSigns.js` teilen sich die Befestigungspunkte. `townMotion.js`, `townAir.js`, `architectureKit.js`, `windowLights.js` und `harbourMotion.js` liefern die Bewegung in `view.js`. Die Ortsvorschau in `ortschaften.js` nutzt ebenfalls Wind und Fensterlicht.
 - `songbirds.js` reicht die tatsächlichen Vögel über `view.js` und `client.js` an `sound.js` weiter. `birdCalls.js` erzeugt kurze Rufe über Web Audio mit Entfernung und optionaler Stereorichtung. Keine zusätzlichen Mediendownloads.
-- 1.850 Tests bestanden. Neue Prüfungen in `tests/regionalBuildings.test.js` und `tests/graphics.test.js`. Lokale Chromium-Probe mit acht Fassaden in insgesamt vier Sprachen und isolierten Spielszenen in Lichtfurt, Königsforst und Dornhafen. Die Rufe wurden separat in einem Offline-Audiokontext gerendert. Die Leistung auf einem echten iPad bleibt offen. Nächster Schritt bei Freigabe ist der reguläre Spielwechsel mit Sicherung.
+- 1.850 Tests bestanden. Neue Prüfungen in `tests/regionalBuildings.test.js` und `tests/graphics.test.js`. Lokale Chromium-Probe mit acht Fassaden in insgesamt vier Sprachen und isolierten Spielszenen in Lichtfurt, Königsforst und Dornhafen. Die Rufe wurden separat in einem Offline-Audiokontext gerendert. Die Leistung auf einem echten iPad bleibt offen.
 
 ## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · live
 
