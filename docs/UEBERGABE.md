@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.126 · K21, Wildnis und Orientierung · 29. Dezember 2026
+## 1.3.126 · K21, Wildnis und Orientierung · 29. Dezember 2026 · live
 
 [Persönliches Gedächtnis](KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126). Nur bestätigte Kurznotizen pro Figurenpaar. Keine Übernahme aus alten Gesprächen. Direkte Ansprache erzeugt Vorschläge ohne zweiten Modellaufruf. Die bestehende Datensicherung umfasst die Notizen. Die Ergänzung der Wildnis in `server/wilderness.js` läuft einmal je Standardwelt und prüft auch vorhandene Lichtungen. Karteninfos nutzen die tatsächlich gezeichneten Positionen, einschließlich versetzter Auftrags- und Teamsymbole. Kampfstärken und Ausrüstung bleiben unverändert.
 
-1.836 Tests bestanden. Modellprobe mit erfundenem Dialog, Touch-Probe für die Erinnerungen und Kartenprobe mit allen Ansichten bestanden. Zur Veröffentlichung gemeinsam mit 1.3.123 bis 1.3.125.
+1.836 Tests bestanden. Modellprobe mit erfundenem Dialog, Touch-Probe für die Erinnerungen und Kartenprobe mit allen Ansichten bestanden. Gemeinsam mit 1.3.123 bis 1.3.125 veröffentlicht. Die früheren Angaben zur Produktion in den Abschnitten darunter beziehen sich auf den jeweiligen Entwicklungszeitpunkt.
+
+Die private Sicherung vor und nach dem Wechsel wurde mit Prüfsumme und isolierter Ladeprobe geprüft. Konten, Häuser und Karten sind identisch. Alle Figuren sind vorhanden. Bei Menschen sind die geprüften Inventar-, Ausrüstungs- und Auftragsfelder gleich. Bei einer KI stieg der Zähler abgeschlossener Aufträge zusammen mit Änderungen an Aufträgen und Inventar. 684 bisherige Spawnpunkte unverändert, 39 neue Gruppen, 474 → 569 Landgegner, nach erneutem Laden kein weiterer Zuwachs. Der anschließende OpenTofu-Plan war leer.
 
 ## 1.3.125 · K20 · 29. Dezember 2026 · im Repository
 
@@ -796,6 +798,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **29. Dezember 2026** ging **1.3.126** mit [8165ee1](https://github.com/lweberru/eichenwacht/commit/8165ee122615c89976cd300694603f40d475124e) und Build `77b4e5b03a19` in Produktion. Lernmodus „Anwenden“ blieb erhalten. Spieldienst, Sicherungstimer, HTTPS, WebSocket, ausgelieferte Dateien und vier Sprachfassungen einschließlich der neuen Datenschutzhinweise bestätigt. Die Runenwerkstatt ist ein separater Bedienentwurf und kein Teil des Releases.
+
+## Frühere Veröffentlichung 1.3.120
 
 Am **29. Dezember 2026** ging **1.3.120** aus [7b461a1](https://github.com/lweberru/eichenwacht/commit/7b461a14d387214b1ef8622778e02d69822afefc) mit Build `2234f5b541f9` live. M2+ für Monster, S7 und S13 aktiv. 1.803 Tests bestanden. Vor und nach dem Update Sicherung, Prüfsummen und Ladeprobe erfolgreich. Alle Konten und Figuren vorhanden, geprüfte Werte der menschlichen Figuren unverändert. Änderungen an Gepäck, Fertigkeiten und Aufträgen bei KI-Figuren. Keine verlorenen Erkundungsdaten. Zehn Clientdateien, vier Sprachen, HTTPS und WebSocket geprüft. OpenTofu meldet keine ausstehenden Änderungen. Bei einem Serverumzug alle drei geprüften Modelldateien separat übernehmen. Die private Vorschau hat zusätzliche Testfunktionen.
 

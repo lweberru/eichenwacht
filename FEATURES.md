@@ -1,12 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.126 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.126 · Live 1.3.126 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.126 · Erinnerungen und Orientierung · 29. Dezember 2026
+## 1.3.126 · Erinnerungen und Orientierung · 29. Dezember 2026 · live
 
 [Persönliche Erinnerungen K21](docs/KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126) mit Zustimmung je Notiz, Ersetzen und Vergessen. Vorschläge bleiben 90 Sekunden verfügbar. Fünf Themen je Figurenpaar, 30 Tage ab Bestätigung. Auf der Weltkarte erklären Infokarten sichtbare Symbole, Namen, erkundetes Gelände und 3D-Modelle. Wegweiser zeigen im Vorbeigehen die jeweils nächste Station pro Richtung.
 
 Einmalige Ergänzung freier Gebiete in sechs Landschaftstypen mit rund 20 % mehr Landgegnern. In der Standardwelt 475 → 570. Weltlimit, Straßenabstand, Siedlungen, Portale, bestehende Gruppen und manuelle Änderungen bleiben berücksichtigt. Keine zusätzlichen Dungeon-, Wasser- oder Eventgegner.
+
+Gemeinsam mit 1.3.123 bis 1.3.125 in Produktion. Der Vergleich der beiden Sicherungen bestätigt 474 → 569 Landgegner an 39 zusätzlichen Stellen, unveränderte bisherige Spawnpunkte und keine Änderungen an den geprüften Auftrags- und Inventarfeldern menschlicher Spieler. Build `77b4e5b03a19`, HTTPS, Spielverbindung und die vier Sprachfassungen geprüft.
 
 Prüfung vor dem Einspielen mit 1.836 bestandenen Tests, isolierter Modellprobe und lokalem Browser mit Touch-Bedienung für die Notizen sowie Kartendetails in Flachkarte, Relief, 3D und Dungeon.
 
