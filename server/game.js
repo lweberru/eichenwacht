@@ -1427,7 +1427,7 @@ export class Game {
       return
     }
     if (m.op === 'supplies' && m.stop === true) return orderSupplies(this, s, m)
-    if (m.op === 'forge' && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
+    if ((m.op === 'forge' || m.op === 'camp') && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
     if (s.art) return
     if (s.saddle || now < s.next) {
       if (!s.saddle && s.autoLock === s.next && m.op === 'act' &&

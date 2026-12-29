@@ -115,3 +115,16 @@ test('Shadows skip a busy frame but cannot starve or lag behind a region change'
   assert.ok(refreshShadows(0.15, true, false))
   assert.ok(refreshShadows(0.01, true, true))
 })
+
+import { shadowCadence } from '../client/creatureDetail.js'
+test('Nur wiederholt langsame Schattenbilder senken vorübergehend die Aktualisierungsrate', () => {
+  const refresh = shadowCadence()
+  assert.ok(refresh(0, 1, false, true))
+  assert.ok(refresh(.081, .081, false, false))
+  assert.ok(!refresh(.162, .081, false, false))
+  assert.ok(refresh(.24, .159, false, false))
+  assert.ok(!refresh(.32, .08, false, false))
+  assert.ok(refresh(.34, .1, false, true))
+  assert.ok(refresh(.43, .09, false, false))
+  assert.ok(refresh(9, .09, false, false))
+})

@@ -89,6 +89,9 @@
 }
 #skills-here .on-cooldown::before { inset: 0; }
 #skills-here button:disabled { opacity: 0.65; }
+#skills-here button:disabled:has(.camp-hint) { opacity: 1; background: #19242d; color: #d3dbdb; }
+#skills-here .camp-hint { display: block; font-size: 12px; color: #abe8ce; }
+#skills-here button:disabled .camp-hint { color: #ffce90; }
 #skills-here [data-all],
 #skills-here [data-more] {
   background: #34291f;

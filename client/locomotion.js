@@ -2,6 +2,13 @@
 // stays on the input prediction path, and game logic uses the latest packet.
 const delay = 90
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+// Spread a late server correction over a few frames. Input motion, obstacle
+// tests and authoritative teleports remain independent of this visual offset.
+export function correctionFactor(dt, moving, distance) {
+  const follow = 1 - Math.exp(-dt * (moving ? 5 : 20))
+  return distance > 0 ? Math.min(follow, Math.min(0.18, 6 * dt) / distance) : 0
+}
+
 export function playback() {
   const frames = []
   let clock, previous

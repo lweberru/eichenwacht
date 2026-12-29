@@ -25,6 +25,14 @@ export function opportunities(s) {
   const add = (name, image, op, item, id) => items.push({ name, image, op, item, id })
   if (p.trip || p.death || p.jail) return items
   if (canSleep(s)) add('Schlafen & Figur wechseln', 'moon', 'sleep')
+  // Keep the action in a stable place even while mounted or short on wood.
+  if (!p.room && !s.duel && !town(p) && !atFire(p, now)) {
+    const wood = Math.min(2, p.bag.wood || 0)
+    const issue = s.combat || combatTime(p, now) ? 'Im Kampf'
+      : restProblem(p, now) || (s.saddle || s.cool > 0 ? 'Noch nicht bereit' : '')
+    items.push({ name: 'Feuer machen', image: 'torch', op: 'camp', wood, issue,
+      disabled: !!issue || wood < 2 })
+  }
   if (s.canCook && p.bag.grain >= 2) add('Landbrot backen', 'loaf', 'craft', 'loaf')
   if (s.canCook && p.bag.meat && p.bag.herb) add('Braten zubereiten', 'roast', 'craft', 'roast')
   if (s.canCook && p.bag.fish && p.bag.herb) add('Brot backen', 'bread', 'craft', 'bread')
@@ -71,8 +79,6 @@ export function opportunities(s) {
     add('Kräuter aufspüren', 'herb', 'herbal')
     if (s.canTrack) add('Spuren suchen', 'tame', 'skill', 'track')
     add('Vermessen', 'rune', 'skill', 'map')
-    if (!town(p) && !restProblem(p, now) && !atFire(p, now) && p.bag.wood >= 2)
-      add('Feuer machen', 'torch', 'camp')
     if (p.pets.length && !p.stabled && p.bag.fish && !(p.petProgress?.[0]?.until > now))
       add('Begleiter füttern', 'fish', 'skill', 'vet')
   }
@@ -161,7 +167,10 @@ export function skillMenu(send, act, open, art, icon) {
           (v, i) =>
             '<button data-local="' + i + '"' +
             (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
-            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + v.name + '</span></button>',
+            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + v.name +
+            (v.op === 'camp' ? '<small class="camp-hint"><span>Holz</span> ' + v.wood + '/2' +
+              (v.issue ? ' · <span>' + v.issue + '</span>' : '') + '</small>' : '') +
+            '</span></button>',
         )
         .join('') +
       (rows.length > 5
@@ -199,7 +208,7 @@ export function skillMenu(send, act, open, art, icon) {
       return open('skills')
     }
     const action = shown[+b.dataset.local]
-    if (!action) return
+    if (!action || action.disabled) return
     const { op, item, id } = action
     if (op === 'theft') {
       who = id

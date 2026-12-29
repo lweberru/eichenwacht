@@ -650,3 +650,30 @@ test('Sleep is on the first skills page at an own fire, in towns and inns and on
   for (const blocked of ['death', 'trip', 'jail'])
     assert.equal(shown({ me: { ...p, [blocked]: {} } }), false)
 })
+
+test('Lagerfeuer bleibt auf der ersten Seite mit Holzstand und Sperrgrund bis zum Entzünden', () => {
+  const g = new Game({spawns: []})
+  const p = g.create('camp', 'Saline')
+  const s = g.login('camp', () => {})
+  Object.assign(p, {x: 0, z: -25})
+  const row = (extra = {}) => opportunities({...g.snapshot(s), ...extra}).slice(0, 5).find(v => v.op === 'camp')
+  delete p.bag.wood
+  assert.ok(row().disabled)
+  assert.equal(row().wood, 0)
+  p.bag.wood = 1
+  assert.equal(row().wood, 1)
+  p.mount = 'horse'
+  assert.equal(row().issue,'Steige zuerst ab.')
+  p.mount = null
+  assert.ok(row().disabled)
+  p.bag.wood = 3
+  assert.equal(row({combat: 500}).issue, 'Im Kampf')
+  assert.equal(row({cool: 250}).issue, 'Noch nicht bereit')
+  assert.equal(row({duel: {}}), undefined)
+  assert.equal(row().disabled, false)
+  g.campRoll = () => 0
+  g.handle(s,{op:'camp'})
+  assert.equal(p.bag.wood,1)
+  assert.equal(row(),undefined)
+  assert.equal(opportunities(g.snapshot(s))[0].op,'sleep')
+})

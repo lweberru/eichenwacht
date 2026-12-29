@@ -89,3 +89,21 @@ export function creatureView() {
 export function refreshShadows(elapsed, loading, changedRegion) {
   return changedRegion || elapsed >= (loading ? 0.15 : 0.075)
 }
+
+// Preserve shadow resolution and the full scene. If multiple shadow frames
+// miss their presentation, temporarily leave more room between updates.
+export function shadowCadence() {
+  let last, redrawn = false, previousSlow = -Infinity, easeUntil = -Infinity
+  return (now, elapsed, loading, changedRegion) => {
+    const gap = now - last
+    if (changedRegion || gap > 0.5 || gap < 0) {
+      previousSlow = easeUntil = -Infinity
+    } else if (redrawn && gap >= 0.065) {
+      if (now - previousSlow <= 4) easeUntil = now + 6
+      previousSlow = now
+    }
+    last = now
+    redrawn = refreshShadows(elapsed, loading || now < easeUntil, changedRegion)
+    return redrawn
+  }
+}

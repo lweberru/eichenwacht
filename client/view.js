@@ -13,7 +13,7 @@ import { resourceInstances } from './resourceInstances.js'
 import { diagnostics, performanceMeter } from './performanceMeter.js'
 import { wildPlants } from './wildPlants.js'
 import { meadowLod } from './meadowLod.js'
-import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
+import { creatureView, applyDetail, animateCreature, shadowCadence } from './creatureDetail.js'
 import { lowQuality, updateRunes } from './quality.js'
 import { activityTime } from './activity.js'
 import { activityPose, ramp } from './activityPose.js'
@@ -460,6 +460,7 @@ export function createView(canvas) {
     })
   }
   const shade = new T.PlaneGeometry(2.51, 1.98)
+  const refreshShadows = shadowCadence()
   let shadowTime = -1,
     shadowRegion,
     dust = []
@@ -1504,7 +1505,7 @@ export function createView(canvas) {
       }
     falls.update(state.me, t, low, actors)
     const region = p.room?.id || underground || outside
-    if (!low && refreshShadows(t - shadowTime, streamedTerrain || modelUploads, region !== shadowRegion)) {
+    if (!low && refreshShadows(t, t - shadowTime, streamedTerrain || modelUploads, region !== shadowRegion)) {
       shadowRegion = region
       renderer.shadowMap.needsUpdate = true
       shadowTime = t

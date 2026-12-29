@@ -17,7 +17,7 @@ import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
 import { numberKey, shiftControl, classicAttack } from './keyboard.js'
 import { gmPanel } from './gm.js'
-import { playback } from './locomotion.js'
+import { playback, correctionFactor } from './locomotion.js'
 import { slope, leap, ground } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
 import { boatPlans, boatSpeed, moveBoat } from './boats.js'
@@ -1333,10 +1333,11 @@ function walk(dt, now, arr) {
   }
   // Compare prediction with the most recent authoritative position.
   const age = Math.max(0, Math.min(0.09, (now - anchor) * 0.001))
-  const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
   const cx = state.me.x + dx * speed * age - p.x,
     cz = state.me.z + dz * speed * age - p.z
-  if (Math.hypot(cx, cz) > 0.007) {
+  const distance = Math.hypot(cx, cz)
+  if (distance > 0.007) {
+    const factor = correctionFactor(dt, dx || dz, distance)
     const x = p.x, z = p.z
     move(p, cx * factor, cz * factor, obstacles, state.ice)
     diagnostics?.hitches.correction(performance.now(), Math.hypot(p.x - x, p.z - z))

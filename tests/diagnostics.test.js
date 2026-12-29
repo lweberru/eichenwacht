@@ -271,3 +271,32 @@ test('Betriebsdaten bleiben vom Spielstand und vom MCP-Lesezugang getrennt',asyn
     assert.equal(opsPulse(undefined),undefined)
   } finally { rmSync(dir,{recursive:true,force:true}) }
 })
+
+import { correctionFactor } from '../client/locomotion.js'
+
+test('Korrekturen verteilen sich auf mehrere Schritte, kleine Fehler bleiben unverändert', () => {
+  for (const moving of [false, true]) {
+    assert.equal(correctionFactor(.02, moving, .03), 1 - Math.exp(-.02 * (moving ? 5 : 20)))
+    let distance = 1.8
+    for (let i=0; i<80; i++) {
+      const dt = i===0 ? .085 : .016
+      const step = correctionFactor(dt, moving, distance) * distance
+      assert.ok(step <= .18001 && step <= distance)
+      distance -= step
+    }
+    assert.ok(distance < .01)
+  }
+})
+test('Diagnose zählt verzögerte Bilder, Schatten und blockierte Timer separat', () => {
+  const meter = hitchMeter()
+  meter.begin(0)
+  meter.begin(1000)
+  meter.phase('scene', 1002, true)
+  for(const ms of [1024,1048,1072,1096])meter.timer(ms)
+  meter.begin(1121)
+  meter.begin(1202)
+  assert.match(meter.summary(1300,'de'),/≥75 ms 2 · Schatten 1 · Timer ≥75 1/)
+  assert.match(meter.summary(31122,'de'),/≥75 ms 1 · Schatten 0 · Timer ≥75 1/)
+  meter.reset()
+  assert.equal(meter.summary(31123,'de'),'')
+})

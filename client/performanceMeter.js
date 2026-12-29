@@ -91,7 +91,7 @@ export function measurements() {
 // for the browser, display, GC and any tasks outside the marked sections.
 export function hitchMeter() {
   let start, mark, warm, previous, stamp, combat, work, lastTimer
-  const frames = [], gaps = [], moves = []
+  const frames = [], gaps = [], moves = [], slow = []
   function record(queue, at, value, details) {
     while (queue.length && queue.at(-1).value <= value) queue.pop()
     queue.push({ at, value, details })
@@ -102,13 +102,15 @@ export function hitchMeter() {
   }
   function reset() {
     start = mark = warm = previous = stamp = work = undefined
-    frames.length = gaps.length = moves.length = 0
+    frames.length = gaps.length = moves.length = slow.length = 0
   }
   function begin(now, fighting) {
     warm ??= now
     if (now - warm < 1000) return
     if (work && now - start >= 75) {
       timer(now)
+      while (slow.length && now - slow[0].at >= 30000) slow.shift()
+      slow.push({ at: now, shadows: work.shadows, blocked: work.timer >= 75 })
       record(frames, now, now - start, { ...work, combat })
     }
     lastTimer = start = mark = now
@@ -158,6 +160,9 @@ export function hitchMeter() {
         (en ? '\nScene ' : '\nSzene ') + ms(scene) + ' · GL ' + ms(gl) + ' · HUD ' + ms(hud) + (en ? ' · Sound ' : ' · Ton ') + ms(sound) +
         '\nTimer ' + ms(timer) + (en ? ' ms · Updates ' : ' ms · Pakete ') + updates +
         (shadows ? (en ? ' · Shadows' : ' · Schatten') : '')
+      while (slow.length && now - slow[0].at >= 30000) slow.shift()
+      text += '\n≥75 ms ' + slow.length + (en ? ' · Shadows ' : ' · Schatten ') +
+        slow.filter(v => v.shadows).length + ' · Timer ≥75 ' + slow.filter(v => v.blocked).length
     }
     const distance = (move?.value || 0).toLocaleString(lang, { maximumFractionDigits: 2 })
     return text + (en ? '\nReceive/world ' : '\nEmpfang/Welt ') +
