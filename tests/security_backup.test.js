@@ -1,3 +1,4 @@
+import { worldExperience } from '../server/worldExperience.js'
 import { deleteOwned } from '../server/deletion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -589,6 +590,10 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.equal(account.rememberTokens.length, 0)
   assert.ok((await peer.sendSecret({ op: 'login', name, password: currentPassword })).some(m => m.accountError))
   assert.ok((await peer.sendSecret({ op: 'login', name, password })).some(m => m.roster))
+  game.experience = worldExperience(game)
+  const learningMode = id => c.send({ op: 'admin', action: 'worldLearning', id })
+  assert.ok(learningMode('active').some(m => m.accountError))
+  assert.equal(game.experience.status().mode, 'observe')
   const toggle = id => c.send({ op: 'admin', action: 'combatMode', id })
   game.monsterAI = monsterController(game, () => 'close', [])
   assert.ok(game.monsterAI.enabled)
@@ -598,6 +603,9 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.ok(!game.monsterAI.enabled)
   assert.ok(toggle('off').some(m => m.accountError))
   account.admin = true
+  assert.ok(learningMode('bad').some(m => m.accountError))
+  assert.equal(learningMode('active').find(m => m.adminState).worldExperience.mode, 'active')
+  assert.equal(game.db.settings.worldLearning, 'active')
   assert.ok(tactics('bad').some(m => m.accountError))
   assert.ok(tactics('on').find(m => m.adminState).monsterAI.enabled)
   assert.ok(monsterController(new Game(structuredClone(game.db)), null, []).enabled)

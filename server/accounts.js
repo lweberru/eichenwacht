@@ -80,6 +80,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       canPromote: db.founder === a.id,
       rules: game.rules,
       combatAI: game.combatAI?.status(),
+      worldExperience: game.experience?.status(),
       monsterAI: game.monsterAI?.status(),
       weather: game.weather,
       users: list().map((u) => ({
@@ -701,6 +702,8 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         if (!game.events.data.active || m.id !== game.events.data.active.id)
           return fail('Dieses Ereignis ist bereits beendet. Bitte aktualisieren.')
         game.events.finish('stopped')
+      } else if (m.action === 'worldLearning') {
+        if (!game.experience?.switch(m.id)) return fail('Ungültige Einstellung.')
       } else if (m.action === 'monsterMode') {
         if (!game.monsterAI || !game.combatAI?.status().enabled || !['on', 'off'].includes(m.id))
           return fail('Ungültige Einstellung.')

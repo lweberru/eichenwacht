@@ -68,9 +68,48 @@ Das Transportformat ist **eine JSON-Datei** mit genau fünf Feldern. `format` is
 5. Scheitert das Nachladen, läuft die bisherige Kombination weiter. Beim Kaltstart versucht der Server den gespeicherten Vorgänger und anschließend das Basismodell. Bei Ausfall aller geeigneten Modelle bleiben die klassischen Regeln verfügbar. Laufzeitfehler der Steuerung lösen den bestehenden Rückfall auf die einfachere Steuerung aus.
 6. Ein manueller Rückwechsel ist sofort möglich. Das Verfahren ändert keine Figur und trainiert kein Modell. Ein übergangsweise genutzter Rückfall überschreibt die Auswahl auf der Platte nicht.
 
+## Wie die Spielwelt eigene Erfahrungen sammelt
+
+**W01 · Regionale Gewohnheiten, ab 1.3.122 im Repository.** Zwei Welten können mit exakt denselben drei Netzen beginnen und nach einigen Abenden unterschiedlich wirken. Ein Rudel kann seine Bögen weiter ziehen, eine Gruppe Reisender enger zusammenbleiben. Wenn sich die Verhältnisse ändern, kann beides wieder verschwinden. Eine gelungene Veränderung muss sich aus der Geschichte der Welt erklären lassen. Eine höhere Siegquote ist dafür kein Kriterium.
+
+```mermaid
+flowchart LR
+  A["Kampf in der Wildnis mit KI-Beteiligung"] --> B["Folgen für KI und Monster"]
+  B --> C["Erfahrungswerte pro Landschaft und Monsterfamilie"]
+  C --> D["Spielstand der eigenen Welt"]
+  D --> C
+  C --> E["Regionale Tendenzen in der Verwaltung"]
+  C -->|Anwenden| F["Teamverhalten, freie Jagd und Manöver"]
+  G["Persönlichkeit, Art und Kampfmodell"] --> F
+  F --> A
+  H["Zeit und neue Beobachtungen"] -->|Altes verliert Gewicht| C
+```
+
+Der Server führt auf der CPU fortlaufend drei gewichtete Schätzungen. [worldExperience.js](../server/worldExperience.js) verbindet die Folgen aus [game.js](../server/game.js) mit den späteren Entscheidungen. Der lokale Kreislauf funktioniert auch, wenn niemand spielt und ausschließlich KI-Figuren unterwegs sind, sofern die Welt weiter simuliert wird. Die Welt verändert keine Netzgewichte. Ein Modellwechsel lässt ihre Erfahrungen bestehen. Kopiert man den Spielstand, übernimmt die Kopie die bisherige Geschichte und entwickelt sich danach eigenständig.
+
+| Beobachtung | Mögliche Folge im Modus „Anwenden“ |
+| --- | --- |
+| Eine KI fällt, überlebt mit zwischenzeitlich höchstens 45 % Leben oder bleibt über dieser Grenze. | Nach Verlusten wählen KI-Figuren bei freier Jagd vorsichtiger und können sich früher hinter eine andere Frontfigur zurückziehen. Nach weniger gefährlichen Begegnungen kann die Vorsicht wieder sinken. |
+| Eine verwundete KI bekommt binnen acht Sekunden aus dem eigenen Team Heilung. | Wiederholte Hilfe kann den Abstand zur Teamleitung verkürzen und KI-Heiler früher reagieren lassen. Auch ein Mensch kann diese Erfahrung ermöglichen. Ausbleibende Hilfe kann den Zusammenhalt wieder lockern. |
+| KI-Figuren treffen ein Monster direkt aus höchstens fünf Metern Entfernung oder von weiter weg. | Häufiger Fernkampf begünstigt weitere Bögen, Nahkampf engere. Die Beweglichkeit der Art bestimmt die Stärke. Die eigentliche Wahl bleibt bei den verfügbaren Manövern der Monster-KI. |
+
+**Beispiel.** Ein Mensch heilt in einem gemischten Team immer wieder eine KI nach Wolfsangriffen. Später können auch andere Teams in dieser Gegend etwas enger reisen. Das ist eine regionale Gewohnheit. Ob eine bestimmte Figur dem Menschen persönlich vertraut, ist eine andere Frage. Bei reinen Menschenkämpfen entsteht hier kein Eintrag. Der letzte Treffer darf von einem Menschen stammen, wenn die KI kurz zuvor beteiligt war.
+
+### Grenzen und Nachvollziehbarkeit
+
+- Die Begegnung endet mit dem Tod des Monsters oder einer beteiligten KI. Nach 15 Sekunden ohne weiteren KI-Kontakt verfällt die Zuordnung. Pro Landschaft und Familie zählt höchstens eine Begegnung in zehn Sekunden. Damit prägt eine einzige Salve gegen ein Rudel die Gegend kaum. Die Landschaft des Heimatpunkts zählt auch bei einer Verfolgung über eine Grenze.
+- Für jede Größe verlieren alte Beobachtungen nach 36 Stunden die Hälfte ihres Gewichts. Jede neue Beobachtung derselben Größe multipliziert das bisherige Gewicht zusätzlich mit 0,86. Die gewichtete Summe wird durch das Gewicht plus zwei neutrale Stimmen geteilt. Erst über zwei wirksamen Stimmen wächst der Einfluss bis zur dritten an. Jede Größe kann für sich verblassen.
+- Die Grenzen liegen bei 1,2 Metern für den Abstand beim freien Folgen, 16 % für die Auswahl der Beute, zwölf Prozentpunkten beim Rückzug und acht Prozentpunkten für frühere Fremdheilung. Beim Umkreisen sind es höchstens 22 Zentimeter, beim Flankieren 16 %. Angriffswerte, Kosten, Lebenspunkte, Beute und vorgegebene Jagdziele bleiben gleich. Weltbosse, Champions, Ereignismonster, Dungeons und PvP liefern keine eigenen Erfahrungen.
+- Der Spielstand enthält unter `worldExperience` höchstens 256 regionale Einträge mit Familienkennung, Anzahl, Zeit und gewichteten Summen. Kontakte während des Kampfes bleiben flüchtig. Es gibt hier weder einen Verlauf einzelner Spieler noch einen Export zum Trainingssystem. Das freiwillige Sammeln menschlicher Aktionsbeispiele bleibt separat.
+- [Verwaltung und Betriebsarten](SERVERBETRIEB.md#5-kampfmodelle-auswählen) zeigen die zuletzt berührten Kombinationen. [Tests](../tests/worldExperience.test.js) vergleichen dieselbe Wolfsart in zwei Gebieten mit vorgegebenem Manöver, kehren die Erfahrung um und prüfen Neustart, Verblassen und Abschalten. Ein weiterer Vergleich lässt M2 in beiden Modi in denselben 1.000 Ausgangslagen mit abklingendem Angriff frei entscheiden. Nach sechs Fernkampfbegegnungen verlängerte sich der mittlere Schritt bei gewähltem Umkreisen von 1,50 auf rund 1,63 Meter. Das sind einzelne Manöver, keine 1.000 vollständigen Kämpfe. Damit ist die Richtung der Änderung geprüft. Wie auffällig sie im freien Spiel ist, bleibt zu beobachten.
+
+### Weitere Entwicklung
+
+W02 soll zunächst Veränderungen über mehrere Abende vergleichbar machen. Interessant sind Begegnungsvielfalt, Abstände und Rückkehr zu früheren Gewohnheiten. Siege, Todesfälle und Rückzugsmöglichkeiten dienen als Kontrolle für das Balancing. W03 soll Erfahrungen außerhalb des Kampfes einbeziehen, etwa umgangene Handelswege nach Überfällen und zurückkehrende Reisende nach mehreren sicheren Geleiten. Neue Situationen kann die erste Fassung nur entlang der oben beschriebenen Merkmale unterscheiden. Neue Handlungen oder soziale Traditionen entstehen daraus noch nicht.
+
 ## Wo kommen die Lernergebnisse zusammen?
 
-**Heute gibt es eine aktive Kombination je Welt.** Die Gewichte bleiben während des Spielens fest. Die drei Netze erfüllen unterschiedliche Aufgaben. Der Spielserver speichert bei Einwilligung Beispiele für einen späteren Vergleich. Das Kurzzeitgedächtnis kann schon im aktuellen Kampf auf eine Finte reagieren. Mit dem Ende der Erinnerung ist dieser Effekt weg. Dabei entsteht keine neue Version des Netzes.
+**Heute gibt es eine aktive Kombination je Welt.** Die Gewichte bleiben während des Spielens fest. Die drei Netze erfüllen unterschiedliche Aufgaben. Der Spielserver speichert bei Einwilligung Beispiele für einen späteren Vergleich. Das Kurzzeitgedächtnis kann schon im aktuellen Kampf auf eine Finte reagieren. Mit dem Ende der Erinnerung ist dieser Effekt weg. Der regionale Erfahrungsspeicher wirkt unabhängig davon über viele Kämpfe hinweg, sobald die Verwaltung „Anwenden“ wählt. Dabei entsteht keine neue Version des Netzes.
 
 ```mermaid
 flowchart TD

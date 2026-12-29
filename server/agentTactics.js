@@ -50,8 +50,10 @@ export function fieldSupport(g,r,party,m) {
   if (!g.martial || party.length < 2 || m.elite === 'boss' || !species[m.type]?.dmg ||
       !party.some(q => q.id === m.target) || p.mount || p.boat || p.silencedUntil > g.now) return false
   if (p.weapon === 'magic') {
+    const solidarity = Math.max(0, g.experience?.read(m).solidarity || 0)
+    const threshold = teamRole(g,p) === 'heal' ? 0.8 : Math.min(0.78,r.style.heal)
     const patient = party.filter(q => (q === p || teamTarget(g,p,q,10)) &&
-      !invisible(q,g.now) && fraction(q) < (teamRole(g,p) === 'heal' ? 0.8 : Math.min(0.78,r.style.heal))).sort((a,b)=>fraction(a)-fraction(b))[0]
+      !invisible(q,g.now) && fraction(q) < threshold + (q === p ? 0 : 0.08 * solidarity)).sort((a,b)=>fraction(a)-fraction(b))[0]
     if (patient && fieldMedic(g,party,patient) === p && !remaining(p,'heal',g.now)) {
       halt(g,r)
       const before = patient.hp
@@ -125,7 +127,8 @@ export function fallBack(g,r,party,m) {
   if (party.length < 2 || !species[m.type]?.dmg || m.elite === 'boss' ||
       p.rootUntil > g.now || p.mount || p.boat || r.hazards?.length || r.withdrawAt > g.now ||
       dist(p,m) > 3.5 || m.target !== p.id) return false
-  const wounded = fraction(p) < r.style.drink - 0.1
+  const caution = g.experience?.read(m).caution || 0
+  const wounded = fraction(p) < r.style.drink - 0.1 + 0.12 * caution
   if (melee(p) && !wounded) return false
   const guard = party.find(q=>teamTarget(g,p,q,10) && melee(q) && fraction(q)>0.55 && mayTank(g,q,party,m))
   if (!guard) return false

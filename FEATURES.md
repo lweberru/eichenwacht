@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.121 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.122 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.122 · Erfahrungen der Spielwelt · 29. Dezember 2026 · im Repository
+
+[Regionale Gewohnheiten](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt) entstehen aus gewöhnlichen Begegnungen von KI-Figuren mit Monstern, auch in gemischten Teams. Die Welt merkt sich je Landschaft und Monsterfamilie, wie gefährlich Begegnungen verliefen, ob Hilfe ankam und aus welcher Entfernung KI-Figuren angriffen. Die Erfahrungen können Vorsicht, Zusammenhalt und die Bögen beim Umkreisen verändern. Ihre Wirkung lässt nach und kann sich umkehren.
+
+[Admin → Weltregeln → Kampf-KI](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet mit „Beobachten“. „Anwenden“ aktiviert die Wirkung und „Aus“ pausiert auch das Sammeln. Der Spielstand überlebt einen Modellwechsel. 1.817 Tests bestanden, darunter fünf neue Tests zur regionalen Entwicklung sowie die Prüfung der Adminrechte. Keine Änderung der laufenden Welten.
 
 ## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 
@@ -1298,6 +1304,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Regionale Erfahrungen zuerst in einer Testwelt vergleichen. Wie deutlich sind Unterschiede über mehrere Abende, bleiben Fluchtwege und Schwierigkeitsgrad fair? W02 soll den Verlauf zeigen, W03 auch sichere und gefährliche Reisen berücksichtigen.
+
 - [ ] Privaten Paarvergleich mit ausreichender Vielfalt wiederholen, Ergebnisse über mehrere Startserien und Rollen vergleichen. Bewegungsentscheidungen brauchen eine eigene Prüfung.
 - [ ] [Kampfmodelle P05–P08](docs/KAMPFMODELLE.md) mit signierten Quellen, Bedienung im Spiel, Freigabe und Aufbewahrung.
 - [ ] M2+ im Spiel beobachten, besonders Fluchtchancen, Todesfälle bei Wassergegnern und Weltbossen sowie die Lesbarkeit der Manöver. Auf dem iPad den Teleport nach Lichtfurt und das Lagerfeuer nach dem Absteigen erneut prüfen.
@@ -1660,6 +1668,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **1.3.122** vom 29. Dezember 2026 ergänzt regionale, mit der Zeit verblassende Erfahrungen im Spielstand und drei Betriebsarten in der Verwaltung. Im Repository, bisher ohne Live-Wechsel.
 - **29. Dezember 2026** · Separater Lernvergleich mit zweimal geprüften Aktionsvorschlägen, unveränderte Spielversion.
 - **1.3.121** vom 29. Dezember 2026 liefert eine feste Modellbasis, lokalen Paketwechsel und ein eigenständiges Trainingslabor im Repository.
 - **1.3.120** vom 29. Dezember 2026 aktiviert M2+ in beiden Welten. 39 Kampfarten reagieren auf wiederholte Taktiken. Der öffentliche Stand enthält auch die Lagerfeuer- und Grafikkorrekturen.

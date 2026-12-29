@@ -431,7 +431,8 @@ export function decide(controller, r, a) {
       r.task = 'Wartet auf das Team · ' + call.name
       return halt(g, r)
     }
-    if (dist(p, leader) > (order?.call ? 14 : r.style.follow) && !(order?.call && dist(leader, call.goal) < 25)) {
+    const spacing = order ? r.style.follow : g.experience?.follow(p,r.style.follow) ?? r.style.follow
+    if (dist(p, leader) > (order?.call ? 14 : spacing) && !(order?.call && dist(leader, call.goal) < 25)) {
       r.restUntil = 0
       r.onMission = true
       if (
@@ -701,7 +702,7 @@ export function decide(controller, r, a) {
       g.mobs,
       (m) =>
         eligible(m) &&
-        (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * r.style.hunt),
+        (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * r.style.hunt * (1 - 0.16 * (g.experience?.read(m).caution || 0))),
       !h && g.runecraft && a.missingRune ? m => runeQuarry(g, p, a, m) : undefined,
     )
     if (!monster) return finish()

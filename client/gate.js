@@ -810,7 +810,7 @@ export function gate(transmit, leave, audio, gm, icon) {
             (update || (!dirty() && !q('form:focus-within, #account-filter:focus, .traveller'))))
           paintAdmin()
         else if (page === 'rules' && q('#combat-mode'))
-          q('#combat-mode').innerHTML = combatMode(m.combatAI, button, m.monsterAI)
+          q('#combat-mode').innerHTML = combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)
         return true
       }
       return false

@@ -35,7 +35,30 @@ export function markPage(root, page) {
     b.setAttribute('aria-current', b.dataset.id === page ? 'page' : 'false')
 }
 
-export function combatMode(ai, button, monsters) {
+function localHabits(state, button) {
+  if (!state) return ''
+  const labels = {off: 'Aus', observe: 'Beobachten', active: 'Anwenden'}
+  const families = {pack:'Rudel',solitary:'Einzelgänger',fighter:'Kämpfer',water:'Wasserwesen',swarm:'Schwärme',
+    heavy:'Schwere Gegner',ambush:'Lauerjäger',marksman:'Fernkämpfer',caster:'Zauberwirker'}
+  const rows = state.areas.map(area => {
+    const [region,family] = area.key.split('/')
+    const traits = []
+    if (area.caution > .05) traits.push('vorsichtiger bei der Jagd')
+    if (area.caution < -.05) traits.push('mutiger bei der Jagd')
+    if (area.solidarity > .05) traits.push('frühere Hilfe im Team')
+    if (area.solidarity < -.05) traits.push('weniger Vertrauen in Hilfe')
+    if (area.distance > .05) traits.push('weitere Bögen um die Beute')
+    if (area.distance < -.05) traits.push('engere Bögen um die Beute')
+    const name = region.replace(/[^\p{L} -]/gu,'')
+    return `<p><b>${name} · ${families[family] || 'Wildnis'}</b> · ${area.count} Begegnung${area.count === 1 ? '' : 'en'}<br>${traits.join(' · ') || 'Noch keine klare Tendenz'}</p>`
+  }).join('')
+  return `<h3>Erfahrung der Welt</h3>
+    <p>${labels[state.mode]}${!state.running && state.mode !== 'off' ? ' · pausiert' : ''} · „Beobachten“ sammelt Erfahrungen. „Anwenden“ lässt sie auch auf das Verhalten wirken. Ohne neue Erlebnisse lässt der Einfluss nach.</p>
+    <div class="topline">${Object.entries(labels).map(([id,label]) => id === state.mode ? `<b>${label}</b>` : button(label,'worldLearning',id)).join('')}</div>
+    <details><summary>Regionale Tendenzen · letzte Begegnungen</summary>${rows || '<p>Noch keine Erfahrungen aus der Wildnis.</p>'}</details>`
+}
+
+export function combatMode(ai, button, monsters, experience) {
   if (!ai) return '<p>Lernmodell nicht verfügbar</p>'
   const tactics = !monsters || !ai.enabled ? '' : `
     <div class="topline"><b>${monsters.enabled ? 'Artverhalten aktiv' : 'Standardverfolgung aktiv'}</b>
@@ -46,7 +69,7 @@ export function combatMode(ai, button, monsters) {
          ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>
          <small>${ai.model || 'S7 / S13'} · ${ai.calls} / ${ai.leads}</small>${tactics}
          ${ai.errors ? '<p>Modellfehler erkannt</p>' : ''}
-         <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>`
+         <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>${localHabits(experience,button)}`
 }
 
 export function adminContent(page, m, {esc,button,icon,atelier,selected,filter}) {
@@ -89,7 +112,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     const choices = (values,current,unit) => values.map(v =>
       '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const check = (v) => v ? 'checked' : ''
-    return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI)}</div>
+    return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)}</div>
     <form id="rules"><div class="options admin-rules">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>

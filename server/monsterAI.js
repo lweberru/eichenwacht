@@ -248,6 +248,15 @@ export function monsterController(g, decide, gru) {
     })
     if (m.elite === 'boss' && holdsBoss(g, m)) row.mask[4] = row.mask[8] = false
     const reaction = recall(s.mem, s.profile, m, q, d, now, zones, row)
+    // Local habits only vary an already permitted manoeuvre, never an attack,
+    // a rescue, a danger response or the target itself.
+    const local = !rank && !row.mask[7] && !row.mask[3] && !row.mask[5] && g.experience?.read(m)
+    const spread = local ? local.distance * s.profile.traits[5] : 0
+    if (spread) {
+      if (row.mask[2]) row.bias[2] += 0.26 * spread
+      if (row.mask[8]) row.bias[8] += 0.18 * spread
+      if (row.mask[2] || row.mask[8]) row.bias[0] -= 0.12 * spread
+    }
     const action = decide(row)
     s.mem.previous = moves.indexOf(action)
     if (!row.mask[moves.indexOf(action)]) throw Error('Ungültiger Vorschlag')
@@ -264,7 +273,7 @@ export function monsterController(g, decide, gru) {
         break
       }
       case 'flank':
-        dest = step(q, heading + (side * Math.PI) / 2, Math.min(3, d * 0.42))
+        dest = step(q, heading + (side * Math.PI) / 2, Math.min(3, d * 0.42) * (1 + 0.16 * spread))
         break
       case 'guard':
         dest = step(guard, angle(guard, q), Math.min(1.7, dist(guard, q)))
@@ -278,7 +287,7 @@ export function monsterController(g, decide, gru) {
         force = true
         break
       case 'circle':
-        dest = step(m, heading + side * 1.35, 1.5)
+        dest = step(m, heading + side * 1.35, 1.5 + 0.22 * spread)
         force = true
         break
       case 'wait':

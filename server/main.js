@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 import { directoryCache } from './agentDirectory.js'
 import { startModels } from './modelStore.js'
+import { worldExperience } from './worldExperience.js'
 import { Game } from './game.js'
 import { importDeeds } from './deedHistory.js'
 import { stepMeter } from './diagnostics.js'
@@ -91,6 +92,7 @@ game.bandConverse = completion(process.env, fetch, {
 })
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
+game.experience = worldExperience(game)
 startModels(game, file)
 game.darknessPenalty = true
 game.damageRoll = Math.random

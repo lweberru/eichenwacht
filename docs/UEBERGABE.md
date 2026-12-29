@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.122 · W01 Regionale Gewohnheiten · 29. Dezember 2026 · im Repository
+
+Live bleibt Spiel 1.3.120. Keine Welt umgestellt. [Konzept, Prozessgrafik und nächste Schritte](KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt) und [Betriebsarten](SERVERBETRIEB.md#5-kampfmodelle-auswählen). Ziel ist nachvollziehbarer Wandel, auch wenn die Siegquote gleich bleibt. Der lokale Kreislauf ergänzt die Modellpakete und den freiwilligen Paarvergleich im Labor.
+
+`server/main.js` startet `server/worldExperience.js` unabhängig vom Laden und Wechseln der Modelle. Nur der Spielserver schreibt regionale Summen ins Feld `worldExperience` der Welt. Die Einstellung `worldLearning` beginnt mit `observe`. Die Verwaltung kann auf `active` oder `off` wechseln. Änderungen der KI greifen in `server/decisions.js`, `server/agentTactics.js` und `server/monsterAI.js`. Die Netzgewichte und die GPU-Pipeline bleiben unverändert.
+
+`npm test` mit 1.817 bestandenen Tests einschließlich Mehrspieler-Neustart, Adminrechten und fünf Tests in `tests/worldExperience.test.js`. Als Nächstes in der privaten Welt mit „Beobachten“ und „Anwenden“ die Erkennbarkeit und die Häufigkeit ausreichend belegter Tendenzen prüfen. W02 soll den Wandel über mehrere Abende zeigen, W03 das Reisen einbeziehen.
+
 ## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 
 Bei der OpenTofu-Aktivierung erzeugt `infra/knowledge.sh` das öffentliche Regelwissen aus dem geprüften Spielbuild. `wissensstand` und die drei Suchwerkzeuge zeigen beiden Rollen die Versionen und `aktuell`. Bei einem fehlerhaften Wechsel bleibt der letzte gültige Stand mit Warnung lesbar. [Betrieb und Nachlieferung](../infra/README.md#mcp-dienst).

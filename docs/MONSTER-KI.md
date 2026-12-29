@@ -4,6 +4,10 @@ Konzept und Prüfprotokoll ab 29. Dezember 2026 · [Lernarena](LERNARENA.md)
 
 Ein Wolf jagt mit dem Rudel, ein Bär verteidigt sein Revier, ein Golem hält den Weg. Auch bei gleichen Lebenspunkten und Waffenreichweiten soll die Art am Verhalten erkennbar sein. Einsteiger dürfen weiter entkommen. Höhere Siegraten allein sind kein Erfolg.
 
+### Was vom letzten Kampf bleibt
+
+Ab 1.3.122 können Erfahrungen aus der Wildnis über viele Begegnungen und Neustarts hinweg die Bewegungen prägen. Wenn KI-Figuren ein Rudel wiederholt aus der Entfernung treffen, können Wölfe der Gegend beim nächsten Umkreisen einen weiteren Bogen ziehen. Überwiegt später der Nahkampf, kann der Bogen enger werden. Art, individuelle Veranlagung und das Kurzzeitgedächtnis bleiben wirksam. Die [regionalen Gewohnheiten](KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt) stehen zunächst auf „Beobachten“.
+
 ## Arbeitspakete
 
 - [x] M01 Alle angreifenden Arten automatisch einordnen, Ausnahmen und Mischformen kennzeichnen.

@@ -1,6 +1,6 @@
 # Einen eigenen Eichenwacht-Server betreiben
 
-Stand 1.3.121 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
+Stand 1.3.122 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
 
 Du brauchst für das Spiel eine vollständige Projektkopie, Node.js ab 22 und einen Browser mit WebGL 2. Die CPU des Servers führt die drei mitgelieferten Kampfmodelle aus. Du kannst alle folgenden Optionen unabhängig wählen. Ein Entwicklungsrechner, ein GPU-Dienst und eine Verbindung zum Projekt sind für laufende Kämpfe entbehrlich. Beachte die [Lizenz](../LICENSE.md) und die [Hinweise zu Drittanbietern](../THIRD_PARTY.md).
 
@@ -53,6 +53,16 @@ Verwende für jede weitere Welt einen eigenen Datenordner und Port. Zwei Prozess
 4. Für automatisierte Weltsicherungen gibt es die [S3-Anleitung](../infra/README.md#dienste-und-sicherungen). Sichere Modellpakete und Betriebskonfiguration zusätzlich. Prüfe regelmäßig freien Speicher und die Wiederherstellung.
 
 ## 5. Kampfmodelle auswählen
+
+Unter **Admin → Weltregeln → Kampf-KI → Erfahrung der Welt** steuerst du ab 1.3.122 die [regionalen Gewohnheiten](KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt). Das funktioniert mit der eingebauten Modellbasis auf der CPU. Die Auswahl gilt sofort für diese Welt und wird im Spielstand gespeichert.
+
+| Auswahl | Wirkung |
+| --- | --- |
+| Beobachten | Voreinstellung auch für bestehende Welten. Die Welt sammelt Erfahrungen und zeigt Tendenzen in der Verwaltung. Das bisherige Verhalten bleibt erhalten. |
+| Anwenden | Die KI berücksichtigt die bisherigen Erfahrungen und sammelt weitere. Das Artverhalten muss für die geänderten Manöver der Monster aktiv sein. |
+| Aus | Pausiert Sammeln und Wirkung. Vorhandene Erkenntnisse altern weiter. |
+
+Öffne „Regionale Tendenzen“ für die sechs zuletzt aktualisierten Einträge. Die Anzahl zählt berücksichtigte Begegnungen. Auch bei einer hohen Anzahl kann die Tendenz nach längerer Ruhe verschwinden. Der Hauptschalter für die bisherige Kampf-KI pausiert das System ebenfalls. Ein Wechsel zu „Beobachten“ nimmt den Einfluss sofort für neue Entscheidungen zurück. Beim Sichern und Kopieren der Welt gehören die Einträge in `worldExperience` zur jeweiligen `world.json`.
 
 Die mitgelieferte Kombination S7, S13 und M2 ist sofort verfügbar. Eine vorhandene Installation mit passenden Dateien unter `combat-s7-s13/` neben dem Spielstand wird weiterhin berücksichtigt. Eine explizite Auswahl für die Welt hat Vorrang. Der Hauptschalter für die neue Kampf-KI und der Schalter für das Artverhalten in den Weltregeln bleiben unabhängig davon erhalten.
 

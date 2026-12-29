@@ -91,13 +91,16 @@ export function combatController(g, models) {
   function fallback() {
     if (g.monsterAI?.enabled) g.monsterAI.switch(false)
     enabled = false
+    g.experience?.resetContacts()
     errors++
     console.error('Kampf-KI · Modellfehler, bisherige Steuerung aktiv')
   }
   return {
+    get enabled() { return enabled },
     status: () => ({ enabled, calls, leads, errors, model: models.label }),
     switch(on) {
       if (!on && g.monsterAI?.enabled) g.monsterAI.switch(false)
+      if (enabled !== on) g.experience?.resetContacts()
       enabled = on
       predict = pursuit(g, models.gru, () => leads++)
       calls = leads = 0

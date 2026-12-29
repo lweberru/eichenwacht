@@ -767,6 +767,7 @@ export class Game {
       return this.watch.arrest(this.online.get(p.id), post, killer.title)
     }
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
+    if (p.automated && killer) this.experience?.finish(killer, true, p)
     this.teams.contributions.clearWounds(p)
     endFight(this,session)
     fall(this, p, killer)
@@ -842,6 +843,7 @@ export class Game {
       if(q.infectedUntil>this.now) { q.infectedUntil=0; q.immunityUntil=this.now+8000 }
       battleNote(this,q,'healed',n)
       this.teams.contributions.heal(q,p,n)
+      if (q.automated && q !== p && q.team && p.team === q.team) this.experience?.helped(q)
     }
     if (q === p || n <= 0 || !combatTime(q, this.now)) return
     this.engage(p)
@@ -943,6 +945,7 @@ export class Game {
     if(magic) battleNote(this,p,'magic',dealt)
     if(killer?.name) battleNote(this,killer,'dealt',dealt)
     p.hp -= damage
+    if (monster && p.automated && dealt > 0) this.experience?.wound(p, monster)
     if (p.hp <= 0 && !this.war?.survive(p)) this.die(p, killer)
     return dealt
   }
@@ -990,7 +993,9 @@ export class Game {
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     const dealt = Math.min(m.hp, damage)
     battleNote(this,p,'dealt',dealt)
+    if (p.automated && !periodic && dealt > 0) this.experience?.strike(p, m)
     m.hp -= damage
+    if (m.hp <= 0) this.experience?.finish(m, false)
     m.peace = 0
     retaliate(this, m, p, periodic)
     // Area spells and party attacks can hit one creature several times per tick.
