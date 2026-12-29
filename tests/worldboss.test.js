@@ -154,3 +154,49 @@ test('Ohne Kampfprobe bleibt der Weltboss unverändert', () => {
   assert.equal(hero.hp, hp)
   assert.equal(holdsBoss(g, boss), false)
 })
+
+test('Weltboss · feste PvP-Grenze an beiden Enden, Monster und Nachschutz', () => {
+  for (const phase of ['victory','expired']) {
+    const {g,boss,hero,join,tick}=encounter()
+    const q=join('Bero', 11)
+    assert.equal(g.canPvP(hero,q),false)
+    const hp=q.hp
+    g.hurt(q,40,hero,true,0,false,true)
+    assert.equal(q.hp,hp)
+    g.hurt(q,40,boss)
+    assert.ok(q.hp<hp)
+    boss.x+=12
+    hero.x=boss.base.x+50
+    q.x=hero.x+1
+    assert.ok(g.hunts.truce(hero))
+    assert.ok(!g.hunts.truce(q))
+    assert.ok(!g.canPvP(q,hero) && !g.canPvP(hero,q,true))
+    hero.x+=2
+    assert.ok(g.canPvP(hero,q))
+    hero.x-=3
+    if(phase==='expired') {boss.until=g.now; tick(0)}
+    else {
+      hero.x=boss.x
+      g.hit(hero,boss,boss.hp)
+    }
+    assert.ok(!g.hunts.boss)
+    tick(14999)
+    assert.ok(g.snapshot(g.online.get(hero.id)).bossTruce)
+    assert.ok(!g.canPvP(hero,q))
+    tick(1)
+    assert.ok(g.canPvP(hero,q))
+  }
+})
+
+test('Grimmfaust lässt PvP zu und respektiert eine abgeschaltete Weltregel', () => {
+  const {g,boss,hero,join}=encounter()
+  const q=join('Bero',11)
+  boss.type='orcChief'
+  assert.equal(g.hunts.snapshot(hero).pvp,true)
+  assert.ok(g.canPvP(hero,q))
+  g.rules.pvp=false
+  assert.ok(!g.canPvP(hero,q))
+  assert.equal(g.hunts.snapshot(hero).pvp,false)
+  g.hunts.remove(boss,'victory')
+  assert.ok(!g.hunts.truce(hero))
+})

@@ -6,6 +6,10 @@ import { clear, nearby, dist, safe, zone, portals } from '../client/world.js'
 import { WorldQuakes } from './worldboss.js'
 import { strength } from './frontier.js'
 
+// The truce covers the fixed hunting ground and an eight-metre retreat strip.
+// Never use world.safe here: monsters must still be able to fight.
+const truceRadius = 50
+const contested = m => m.type === 'orcChief'
 const minutes = (min, max) => Math.round((min + Math.random() * (max - min)) * 60000)
 const coords = (m) => zone(m) + ' · X ' + Math.round(m.x) + ' / Z ' + Math.round(m.z)
 function eliteStats(base, type, boss) {
@@ -39,12 +43,23 @@ export class Hunts {
   get boss() {
     return this.data.roster.find((m) => m.elite === 'boss')
   }
+  truce(p) {
+    if (this.g.arena || p.room || p.trip) return false
+    const m = this.boss
+    const now = this.g.now
+    if (m && m.hp > 0 && m.until > now && !contested(m) &&
+        dist(p, m.base || m) <= truceRadius && !depthAt(p)) return true
+    const grace = this.data.truce
+    return !!(grace && grace.until > now && dist(p, grace) <= truceRadius && !depthAt(p))
+  }
   announce(m, phase, send = (v) => this.g.broadcast(v)) {
     const message = {
-      start: this.g.martial
-        ? 'Ein Weltboss ist erschienen! Empfohlen sind vier Spieler mit Schutz und Heilung.'
-        : 'Ein Weltboss ist erschienen! Kämpft allein oder im Team.',
-      join: 'Ein Weltboss streift durch die Wildnis.',
+      start: this.g.rules.pvp && contested(m)
+        ? 'Grimmfaust ist erschienen! Vorsicht, PvP bleibt aktiv.'
+        : 'Weltboss erschienen! Mehrere Teams empfohlen. Kein PvP im Revier.',
+      join: this.g.rules.pvp && contested(m)
+        ? 'Grimmfaust ist unterwegs! Vorsicht, PvP bleibt aktiv.'
+        : 'Weltboss aktiv. Kein PvP im Revier.',
       victory: 'Der Weltboss ist gefallen!',
       expired: 'Der Weltboss hat sich zurückgezogen.',
     }[phase]
@@ -56,7 +71,7 @@ export class Hunts {
     const m = this.boss
     if (!m) return
     const { title, x, z, hp, max, until } = m
-    const state = { title, x: Math.round(x), z: Math.round(z), hp, max, until }
+    const state = { title, pvp: !!this.g.rules.pvp && contested(m), x: Math.round(x), z: Math.round(z), hp, max, until }
     const quake = this.quakes?.warningFor(m, p)
     if (quake) state.quake = quake
     return state
@@ -95,6 +110,7 @@ export class Hunts {
       const base = { x: source.x + 7 * Math.cos(a), z: source.z + 7 * Math.sin(a) }
       if (
         safe(base) ||
+        (boss && data.truce?.until > g.now && dist(base, data.truce) <= 2 * truceRadius) ||
         !offRoad(base, 10) ||
         !clear(base, nearby(base, g.db.homes), 1.25) ||
         portals.some((o) => dist(o, base) < 12) ||
@@ -126,10 +142,17 @@ export class Hunts {
   remove(m, phase) {
     this.g.mobs = this.g.mobs.filter((x) => x !== m)
     this.data.roster = this.data.roster.filter((x) => x !== m)
-    if (m.elite === 'boss') this.announce(m, phase)
+    if (m.elite === 'boss') {
+      if (!contested(m) && (phase === 'victory' || m.until <= this.g.now)) {
+        const { x, z } = m.base || m
+        this.data.truce = { x, z, until: Math.min(this.g.now, m.until) + 15000 }
+      }
+      this.announce(m, phase)
+    }
   }
   tick() {
     const { g, data } = this
+    if (data.truce?.until <= g.now) delete data.truce
     for (const m of data.roster) if (m.until <= g.now) this.remove(m, 'expired')
     this.quakes?.tick(g, this.boss)
     if (!g.events.data.enabled || !g.db.spawns.length || ![...g.online.values()].some((s) => !s.away))

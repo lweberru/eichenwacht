@@ -892,6 +892,7 @@ export class Game {
       !q.jail &&
       !safe(p) &&
       !safe(q) &&
+      !this.hunts.truce(p) && !this.hunts.truce(q) &&
       samePlane(p, q) &&
       !friends(p, q) &&
       (!concealed(this, q) || (this.martial && area) || detects(this, p, q))
@@ -1025,7 +1026,7 @@ export class Game {
         bag.core = boss ? 3 : 1
       }
       changeKarma(this, p, monsterKarma(m), m.title || label[m.type])
-      this.teams.reward(m, bag, source)
+      this.teams.reward(m, bag, source, p)
     }
     if (m.eventId) this.events.contribute(p, m)
     if(primary) mythStrike(this,p,m,dealt,directStone,contact)
@@ -3133,6 +3134,7 @@ export class Game {
         type: 'player',
         away: !!away,
         automated: q.automated || undefined,
+        bossTruce: this.hunts.truce(q) || undefined,
         hostile: ((this.arena || (s.underAttackUntil > this.now && session.attacks?.get(s) > this.now && !away)) &&
           this.canPvP(p, q)) || undefined,
         side: this.arena ? q.team : undefined,
@@ -3246,6 +3248,8 @@ export class Game {
         (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0) + (o.counter ? 10 : 0)),
       ),
       boss: this.hunts.snapshot(p),
+      bossTruce: this.hunts.truce(p) || undefined,
+      truceUntil: this.hunts.data.truce?.until,
       trail: this.trail(s),
       herbClue: s.herbClue?.until > this.now && !p.room && !depthAt(p) ? s.herbClue : undefined,
       canTrack: this.hasTrack(s) || undefined,

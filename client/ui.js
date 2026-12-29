@@ -1650,7 +1650,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.torchLeft,
                       p.stats,
                       p.training,
-                      state.rules.pvp,
+                      state.rules.pvp, state.bossTruce,
                     ],
     )
     // A snapshot must never replace the canvas under a touch in progress.
@@ -2301,7 +2301,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           html +=
             '<article class="chapter"><small>Weltboss</small><h3>' +
             state.boss.title +
-            '</h3><span id="boss-target"></span><button data-go="team">Team</button></article>'
+            '</h3><span id="boss-target"></span><p>' + (state.boss.pvp ? 'PvP aktiv' : 'Bossrevier ohne PvP') +
+            '</p><p>Mehrere Teams empfohlen. Letzter Treffer bringt dem Team bei voller Beteiligung je eine weitere Bossmarke und 100 Gold.</p><button data-go="team">Team</button></article>'
         if (!state.guided && !p.crown?.gift) html += crownLink(p)
         html += recoveryPanel(state)
         if (!state.guided && state.worldEvent) {
@@ -2841,11 +2842,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       boss.style.removeProperty('--quake-left')
     }
     if (b) {
+      boss.classList.toggle('contested', b.pvp)
+      setText(boss.querySelector('small'), b.pvp ? 'Weltboss · PvP' : 'Weltboss · PvE')
       setText(boss.querySelector('strong'), b.title)
       setText(boss.querySelector('time'), Math.ceil((b.until - state.now) / 60000) + ' min')
       setText($('#boss-progress'), cue?.text || b.hp + '/' + b.max)
       setText($('#boss-route'), cue ? '' : p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, b, false))
-      boss.title = b.title + ' · ' + b.x + ' / ' + b.z
+      boss.title = b.title + ' · ' + b.x + ' / ' + b.z + ' · ' + t(b.pvp ? 'PvP aktiv' : 'Bossrevier ohne PvP')
     }
     ;['hp', 'mp', 'sp'].forEach((k, i) => {
       const b = $('#plate').children[i + 1],
@@ -2871,11 +2874,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       inTown &&
       p.karma < 0 &&
       !(passage || p.disguiseUntil > state.now || p.invisibleUntil > state.now || p.cloakUntil > state.now)
-    const areaKey = loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
+    const truce = state.rules.pvp && state.bossTruce && !safe(p)
+    const remaining = truce && state.truceUntil ? Math.max(0, Math.ceil((state.truceUntil - state.now) / 1000)) : 0
+    const areaKey = String(!!truce) + remaining + loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
     if (areaKey !== zoneName) {
       zoneName = areaKey
-      $('#safe').className = safe(p) && !wanted ? '' : 'danger'
-      $('#safe').innerHTML = safe(p)
+      $('#safe').className = truce || (safe(p) && !wanted) ? '' : 'danger'
+      $('#safe').innerHTML = truce
+        ? icon('safe') + t('Bossrevier ohne PvP') + (remaining ? ' · ' + remaining + ' s' : '')
+        : safe(p)
         ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
         : icon('bad') +
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +

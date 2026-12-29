@@ -1144,7 +1144,7 @@ function choose(e) {
           ' · ' +
           Math.ceil(o.hp) +
           ' Leben · ' +
-          (safe(o) || safe(state.me) || !state.rules.pvp
+          (safe(o) || safe(state.me) || state.bossTruce || o.bossTruce || !state.rules.pvp
             ? 'Geschützt'
             : 'Leertaste · Angriff' + (assignedAbility(state.me,'T') ? '' : ' · T Diebstahl')),
       )

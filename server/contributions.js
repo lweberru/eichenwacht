@@ -4,7 +4,7 @@ import { bossPractice, bossTraining } from './bossProgress.js'
 import { maxima, weapons } from '../client/progression.js'
 
 // Keep contributions local to a single monster life, never in the save or snapshots.
-const activeMs = 60000
+export const contributionMs = (g, m) => g.martial && m.elite === 'boss' ? 90000 : 60000
 const attentionMs = 6000
 const fullAttention = 30
 
@@ -32,7 +32,7 @@ export class Contributions {
     if (now < this.nextSweep) return
     this.nextSweep = now + 5000
     for (const [m, rows] of this.fights) {
-      for (const [id, r] of rows) if (now - r.last > activeMs) rows.delete(id)
+      for (const [id, r] of rows) if (now - r.last > contributionMs(this.game, m)) rows.delete(id)
       if (!rows.size || m.hp <= 0) this.fights.delete(m)
     }
   }
@@ -41,11 +41,12 @@ export class Contributions {
     if (!this.fights.has(m)) this.fights.set(m, new Map())
     const rows = this.fights.get(m)
     let r = rows.get(p.id)
-    if (!r || now - r.last > activeMs) {
+    if (!r || now - r.last > contributionMs(this.game, m)) {
       r = { dealt: 0, taken: 0, healed: 0, wound: 0 }
       rows.set(p.id, r)
     }
     r.last = now
+    if (m.elite === 'boss') r.teamAtCredit = this.game.online.get(p.id)?.p.team
     return r
   }
   hit(m, p, amount, skill = p.weapon, direct = true) {
@@ -101,7 +102,7 @@ export class Contributions {
     let total = 0
     for (const [m, rows] of this.fights) {
       const r = rows.get(patient.id)
-      if (!r?.wound || m.hp <= 0 || this.game.now - r.last > activeMs) continue
+      if (!r?.wound || m.hp <= 0 || this.game.now - r.last > contributionMs(this.game, m)) continue
       open.push({ m, r })
       total += r.wound
     }
@@ -126,13 +127,13 @@ export class Contributions {
       healer.healedAt = this.game.now
     }
   }
-  finish(m) {
+  finish(m, finisher) {
     const rows = this.fights.get(m)
     this.fights.delete(m)
     const active = []
     let dealt = 0, taken = 0
     for (const [id, r] of rows || []) {
-      if (this.game.now - r.last > activeMs) continue
+      if (this.game.now - r.last > contributionMs(this.game, m)) continue
       dealt += r.dealt
       taken += r.taken
       const s = this.game.online.get(id)
@@ -146,11 +147,20 @@ export class Contributions {
     // An expired contributor's damage doesn't turn the last few HP into a full kill.
     const offense = Math.max(1, m.max || 0, dealt)
     const defense = Math.max(taken, Math.min(100, offense))
+    const raid = this.game.martial && m.elite === 'boss'
+    const score = row => row.dealt / offense + (row.taken + row.healed) / defense
+    // Count real contributors across teams, never spectators or one-point tags.
+    // 4 / 8 / 16 participants require 20 / 10 / 5 percent respectively.
+    const count = raid ? active.filter(row => score(row) >= 0.02).length : 0
+    const multiplier = Math.min(16, Math.max(4, count)) * 1.25
+    const winner = raid && active.find(row => row.p === finisher && score(row) >= 0.02)
     return active.map(row => {
-      const { p, dealt, taken, healed } = row
-      const weight = Math.min(1, 5 * (dealt / offense + (taken + healed) / defense))
+      const { p } = row
+      const weight = Math.min(1, score(row) * multiplier)
+      const lastHit = !!winner && weight === 1 && (p === finisher ||
+        (p.team && p.team === finisher.team && row.teamAtCredit === p.team))
       const training = this.game.martial && m.elite === 'boss' ? bossTraining(row, offense, defense) : undefined
-      return { p, weight, items: {}, training }
+      return { p, weight, items: {}, training, lastHit: !!lastHit }
     })
   }
 }

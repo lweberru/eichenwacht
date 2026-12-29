@@ -2,6 +2,7 @@ import { clearShot } from '../client/cover.js'
 import { dist, safe } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
 import { samePlane } from './instances.js'
+import { contributionMs } from './contributions.js'
 import { concealed } from './karma.js'
 
 const warning = 2200
@@ -30,7 +31,7 @@ function participants(g, m) {
   const nearby = g.players.filter(p => p.hp > 0 && !p.trip && samePlane(m, p) && g.hunts.canHit(p, m))
   for (const p of nearby) {
     const row = rows?.get(p.id)
-    if (p.id === m.target || (row && g.now - row.last <= 60000)) {
+    if (p.id === m.target || (row && g.now - row.last <= contributionMs(g, m))) {
       active.add(p)
       if (p.team) teams.add(p.team)
     }

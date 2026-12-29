@@ -1,3 +1,4 @@
+import { contributionMs } from './contributions.js'
 import { depthAt } from '../client/depths.js'
 
 const windowMs=12000
@@ -48,7 +49,7 @@ export function endFight(g,s){
 export function extra(g,m,p,kind,n){
   if(!m || !(n>0)) return
   const row=g.teams?.contributions?.fights?.get(m)?.get(p.id)
-  if(row && row.last>g.now-60000) row[kind]=(row[kind]||0)+n
+  if(row && row.last>g.now-contributionMs(g,m)) row[kind]=(row[kind]||0)+n
 }
 export function summarize(g,m,from,recipients,rows){
   if(!Number.isFinite(m.x)) return

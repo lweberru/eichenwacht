@@ -155,7 +155,7 @@ export function actionsForPlayer(state, q) {
     mate = friendly(state, q.id)
   const d = dist(q, state.me)
   const canSee = sight(state.me, q)
-  const canFight = state.rules.pvp && !mate && !safe(q) && !safe(state.me) && canSee
+  const canFight = state.rules.pvp && !state.bossTruce && !q.bossTruce && !mate && !safe(q) && !safe(state.me) && canSee
   const pack = state.me.rescued?.find((p) => p.ownerId === q.id && canReturn(state, p))
   let reason = ''
   if (q.away) reason = 'Abwesend'

@@ -40,12 +40,13 @@ test('Vier aktive Rollen erhalten persönliche Beute, Marke und Training, auch b
   mage.weapon = 'axe'
   g.hit(archer, boss, 450)
   assert.equal(messages.length, 4)
-  assert.ok(messages.every(m => m.log.includes('+1 Bossmarke')))
+  assert.equal(messages.filter(m => m.log.includes('+1 Bossmarke')).length, 3)
+  assert.equal(messages.filter(m => m.log.includes('+2 Bossmarken')).length, 1)
   const main = Math.round(exercises(75) / 10)
   const minor = Math.round(exercises(75) / 20)
   for (const [p, skill, stat, slot] of [[tank, 'blade', 'str', 'blade'], [mage, 'magic', 'int', 'magic'],
     [healer, 'heal', 'int', 'magic'], [archer, 'archery', 'dex', 'archery']]) {
-    assert.equal(p.bossMarks, 1)
+    assert.equal(p.bossMarks, p === archer ? 2 : 1)
     assert.equal(p.bag.bossMarks, undefined)
     assert.equal(p.practice[skill], main)
     assert.equal(p.training[stat], Math.round(statExercises(75) / 50))
@@ -65,7 +66,7 @@ test('Vier aktive Rollen erhalten persönliche Beute, Marke und Training, auch b
   assert.equal(p.practice.heal, main)
 })
 
-test('Grenze für Bossmarke und Übung ist 20 Prozent, Teilbeute bleibt möglich', () => {
+test('Bis vier Beteiligte ist die Grenze für Bossmarke und Übung 20 Prozent, Teilbeute bleibt möglich', () => {
   const { g, boss, join } = encounter()
   const a = join('Alva', 'magic'), b = join('Bero', 'archery'), c = join('Cara', 'blade')
   g.hit(a, boss, 199, true)
@@ -75,7 +76,7 @@ test('Grenze für Bossmarke und Übung ist 20 Prozent, Teilbeute bleibt möglich
   assert.deepEqual(a.practice, {})
   assert.equal(a.bag[slots.magic[3]], 1)
   assert.equal(b.bossMarks, 1)
-  assert.equal(c.bossMarks, 1)
+  assert.equal(c.bossMarks, 2)
 })
 
 test('Keine Bossmarke nach Beitragsverfall, bei Tod, in Altwelt oder beim Champion', () => {
@@ -84,7 +85,7 @@ test('Keine Bossmarke nach Beitragsverfall, bei Tod, in Altwelt oder beim Champi
     const a = join('Alva', 'magic'), b = join('Bero', 'archery')
     if (reason === 'champion') boss.elite = 'champion'
     g.hit(a, boss, 400, true)
-    if (reason === 'expired') g.now += 60001
+    if (reason === 'expired') g.now += 90001
     if (reason === 'dead') a.death = true
     g.hit(b, boss, 600)
     assert.ok(!a.bossMarks)
@@ -109,4 +110,58 @@ test('Rangübertrag bleibt erhalten, Fertigkeiten und Attribute enden bei 100', 
   assert.equal(a.skills.heal, 100)
   assert.equal(a.training.int, 0)
   assert.equal(a.bossMarks, 2)
+})
+
+test('Weltboss · 2 bis 4 unabhängige Teams, zweite Marke und Goldbonus für das letzte Team, keine Zuschauer', () => {
+  for (const n of [8, 12, 16]) {
+    const {g, boss, join, messages} = encounter()
+    const party = Array.from({length:n}, (_, i) => {
+      const p = join('Hero' + String.fromCharCode(65+i), 'blade')
+      p.team = 'group'+Math.floor(i/4)
+      ;(g.teams.groups[p.team] ??= []).push(p.id)
+      return p
+    })
+    const extra = join('Extra','magic')
+    extra.team = party.at(-1).team
+    const gold = p => p.bag.gold || 0
+    const before = party.map(gold)
+    boss.hp=boss.max=12000
+    for (const p of party) g.hit(p,boss,12000/n)
+    assert.equal(boss.hp,0)
+    assert.equal(extra.bossMarks,0)
+    assert.equal(messages.filter(m=>m.log.includes('Letzter Treffer')).length,4)
+    for (const [i,p] of party.entries()) {
+      assert.equal(p.bossMarks,i >= n-4 ? 2 : 1)
+      assert.ok(Math.abs(gold(p)-before[i]-3000/n-(i>=n-4?100:0))<1)
+    }
+  }
+})
+
+test('Weltboss · Heilung und Tank zählen nach Rückzug, Streifschuss verändert die Grenze nicht', () => {
+  const {g,boss,join,messages} = encounter()
+  const a=join('Alva','magic'), b=join('Bero','blade'), c=join('Cara','archery')
+  const d=join('Dora','blade'), e=join('Erik','blade')
+  a.team=b.team=e.team='victors'
+  g.hurt(b,80,boss)
+  g.support(a,b,50,true)
+  g.hit(c,boss,199)
+  g.now+=90000
+  g.teams.contributions.expire()
+  g.hit(d,boss,1)
+  g.hit(e,boss,800)
+  assert.deepEqual([a,b,c,d,e].map(p=>p.bossMarks),[2,2,0,0,2])
+  assert.equal(messages.filter(m=>m.log.includes('Letzter Treffer')).length,3)
+})
+
+test('Weltboss · bloßes Abstauben und Teamwechsel am Ende bringen keinen Bonus', () => {
+  for(const tag of [true,false]){
+    const {g,boss,join,messages} = encounter()
+    const a=join('Alva','blade'), b=join('Bero','archery')
+    b.team='last'
+    g.hit(a,boss,tag?999:600)
+    a.team=b.team
+    g.hit(b,boss,400)
+    assert.equal(messages.filter(m=>m.log.includes('Letzter Treffer')).length,tag?0:1)
+    assert.equal(a.bossMarks,1)
+  }
 })

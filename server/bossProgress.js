@@ -43,9 +43,9 @@ function bonus(values, progress, key, cost, percent) {
   return amount
 }
 
-export function bossProgress(p, skills) {
-  p.bossMarks = (p.bossMarks || 0) + 1
-  const result = ['+1 Bossmarke']
+export function bossProgress(p, skills, lastHit = false) {
+  p.bossMarks = (p.bossMarks || 0) + (lastHit ? 2 : 1)
+  const result = [lastHit ? '+2 Bossmarken' : '+1 Bossmarke']
   if (skills.length) {
     p.practice ??= {}
     for (const [i, key] of skills.entries()) {

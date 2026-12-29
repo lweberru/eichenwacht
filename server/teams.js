@@ -439,11 +439,11 @@ export class Teams {
       announce(this.characters.get(id).name + ' leitet jetzt das Team.')
     }
   }
-  reward(monster, bag, source) {
+  reward(monster, bag, source, finisher) {
     const g = this.game
     const from = monsterName(monster)
     const rows = this.contributions.fights.get(monster)
-    const recipients = this.contributions.finish(monster)
+    const recipients = this.contributions.finish(monster, finisher)
     for (const {p, weight} of recipients) {
       if (!p.automated || weight < 0.2) continue
       rememberWin(g,p,monster,weight,recipients.length)
@@ -455,7 +455,7 @@ export class Teams {
     }
     share(bag, recipients, g.shareRoll)
     if (source === 'champion' && g.martial) championSupplies(g, recipients)
-    for (const { p, weight, items, training } of recipients) {
+    for (const { p, weight, items, training, lastHit } of recipients) {
       if (weight === 1 && source === 'champion') advanceDeed(g,p,'champions')
       if (weight === 1 && source === 'boss') found(g,p,'bosses',monster.type)
       if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)
@@ -472,7 +472,11 @@ export class Teams {
         const percent = Math.floor(weight * 10000) / 100
         log += ' · ' + (percent ? percent.toLocaleString('de-DE') : '< 0,01') + ' % der Tabellenchance'
       } else if (source && recipients.length > 1) log += ' · volle Beutechance'
-      if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills)
+      if (lastHit) {
+        items.gold = (items.gold || 0) + 100
+        log += ' · Letzter Treffer · +100 Gold'
+      }
+      if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills, lastHit)
       if (g.runecraft && !g.arena && source==='boss' && fragmentDrop(p,monster.type,weight,g.runeRoll))
         log+=' · +1 Fragment'
       if (dust) log += ' · +' + dust + ' Runenstaub'

@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Weltbossjagd · 1.3.117 · 29. Dezember 2026 · vorbereitet
+
+Mehrere unabhängige Teams können dieselbe Jagd bestreiten. Die persönliche Beuteschwelle beträgt 80 % geteilt durch vier bis 16 aktive Überlebende mit je mindestens 2 % Beitrag. Für den Weltboss gilt ein Zeitfenster von 90 Sekunden, sonst bleiben es 60. Das Team des letzten Treffers erhält bei voller individueller Beteiligung je eine zweite gebundene Marke und 100 Gold. Voraussetzung sind 2 % Beitrag des Schützen oder Angreifers und die Teamzugehörigkeit beim letzten eigenen Beitrag und beim Sieg. Andere Teams behalten ihre regulären Chancen. Kein zweiter Ausrüstungswurf und kein doppeltes Training.
+
+Sieben Reviere schützen bis 50 m um den Erscheinungsort gegen PvP und Diebstahl, einschließlich 15 Sekunden Nachschutz. Grimmfaust bleibt unter den normalen Weltregeln umkämpft. Hinweise in Ereignis, HUD, Karte, Beutehilfe und Handbuch in vier Sprachen. 1.782 Tests bestanden. Keine Modellgewichte und keine neue Kampfsteuerung im Spielrelease.
+
 ## Lernarena · 1.3.116 · 29. Dezember 2026 · live
 
 Spielcode `fba3586` auf GitHub und live, Build `4eba69ca244b`. Sicherungen vor und nach dem Wechsel mit Prüfsumme und Ladeprobe bestätigt. Konten, Karten und geprüfte Spielerfiguren erhalten. Änderungen an Fertigkeiten, Taschen und Aufträgen nur bei aktiven KI-Figuren. Dienste, HTTPS und WebSocket geprüft, abschließender OpenTofu-Plan ohne Abweichung.

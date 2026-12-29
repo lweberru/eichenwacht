@@ -163,7 +163,9 @@
   padding-top: 4px;
   clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
 }
-#quest-column #boss-event small { text-transform: uppercase; letter-spacing: 1.5px; font-size: 10px; }
+#quest-column #boss-event small { text-transform: uppercase; letter-spacing: .6px; font-size: 10px; white-space: normal; }
+#quest-column #boss-event.contested { border-color: #fa9b79; }
+#quest-column #boss-event.contested small { color: #ffba97; }
 #quest-column #boss-event time { align-self: start; font-size: 12px; white-space: nowrap; }
 #quest-column #boss-progress { font-size: 12px; }
 #quest-column #boss-event[data-quake] { order: -1; min-width: 0; border-color: var(--pulse); }
@@ -283,7 +285,7 @@
 }
 
 @media (max-height: 550px) {
-  #hud #quest-column :is(#world-event,#boss-event) small { display: none; }
+  #hud #quest-column :is(#world-event,#boss-event:not(.contested)) small { display: none; }
   #hud #quest-column :is(#world-event,#boss-event):not([hidden]) { padding-block: 2px; }
 }
 /* The visual viewport can be far shorter than the scaled HUD on iPad. */
