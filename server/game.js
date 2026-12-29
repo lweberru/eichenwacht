@@ -2861,6 +2861,7 @@ export class Game {
         }
         if (now >= dot.until || m.hp <= 0) m[dotKey] = null
       }
+      if (this.monsterAI?.enabled && (!m.target || m.hp <= 0 || m.homeward || m.peace > now)) this.monsterAI.forget(m)
       if (m.hp <= 0) continue
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
         m.hp = Math.min(m.max, m.hp + this.healing(m, Math.max(1, Math.floor(m.max * dt * 0.05))))
@@ -2957,6 +2958,7 @@ export class Game {
         this.cry(m, 'alert')
         rally(this, m, q)
       }
+      if (this.monsterAI?.enabled && m.target !== q?.id) this.monsterAI.forget(m)
       focusOn(m, q, now)
       if (m.retaliation && (!q || !retaliating(m, q, now))) delete m.retaliation
       if (!q && m.ambush) {

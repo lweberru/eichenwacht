@@ -1,10 +1,14 @@
 # Lernarena für die Kampf-KI
 
-[Monster-KI · Verhaltensgruppen, Training und Freigabe M01 bis M12](MONSTER-KI.md)
+[Monster-KI · Verhaltensgruppen, Training und Freigabe M01 bis M16](MONSTER-KI.md)
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
 
-## Freigegebener Kampfmodus ab 1.3.118
+## Erweiterung ab 1.3.120
+
+Das freigegebene Zusatzmodell `monster-2.json` liegt neben den beiden bisherigen Modellen. M2+ ergänzt die neun Artprofile um ein taktisches Gedächtnis von höchstens 20 Sekunden. S13 liefert die Bewegungsvorhersage, S7 steuert weiter die KI-Abenteurer. Die Einstellung `monsterTactics` lässt sich unter **Weltverwaltung → Weltregeln** unabhängig abschalten. Der Hauptschalter schaltet auch das Artverhalten aus. Zum Wiedereinschalten beide Schalter prüfen. Bei fehlender oder fehlerhafter Zusatzdatei bleiben S7 und S13 verfügbar. [Prüfprotokoll und Grenzen](MONSTER-KI.md).
+
+## Erster freigegebener Kampfmodus ab 1.3.118
 
 Nach der privaten Spielprobe hat der Betreiber den ersten Livebetrieb mit Rückschalter freigegeben. Die Freigabe gilt genau für zwei synthetisch trainierte Stände. Das Spiel lädt sie lokal beim Start. Die Homepage zeigt weiter Labormessungen. Neue Trainingsläufe ersetzen die freigegebenen Modelle nicht automatisch.
 

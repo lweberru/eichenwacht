@@ -21,6 +21,7 @@ assert.throws(() => install(g, file, '0.0.0.0', port))
 assert.throws(() => install(g, file + '.other', host, port))
 installCombat(g, fileURLToPath(new URL('combat-s7-s13/', dir)))
 install(g, file, host, port)
+g.monsterAI?.switch(false)
 const s = g.login(Object.values(db.accounts)[0].chars[0], () => {})
 const pos = () => [s.p.x, s.p.z]
 const origin = pos()

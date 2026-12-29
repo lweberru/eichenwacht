@@ -40,7 +40,7 @@ export function combatMode(ai, button, monsters) {
   const tactics = !monsters || !ai.enabled ? '' : `
     <div class="topline"><b>${monsters.enabled ? 'Artverhalten aktiv' : 'Standardverfolgung aktiv'}</b>
     ${button(monsters.enabled ? 'Standardverfolgung nutzen' : 'Artverhalten nutzen', 'monsterMode', monsters.enabled ? 'off' : 'on')}</div>
-    <small>M2 · ${monsters.calls}</small>
+    <small>M2+ · ${monsters.calls}</small>
     ${monsters.errors ? '<p>Modellfehler erkannt</p>' : ''}`
   return `<div class="topline"><b>${ai.enabled ? 'Lernmodell aktiv' : 'Bisherige KI aktiv'}</b>
          ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>

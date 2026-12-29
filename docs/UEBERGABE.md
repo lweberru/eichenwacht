@@ -6,9 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026
+
+[Monster-KI M13–M16](MONSTER-KI.md) ergänzt 39 Kampfarten um bis zu 20 Sekunden taktische Erfahrung je Ziel. Rückzüge, Finten, wiederholte Schadensflächen und entkommene Beute beeinflussen die nächsten Schritte. Bewegungsvorlieben bleiben für ein Manöver stabil. Die bisherige Steuerung steht unter Weltverwaltung → Weltregeln weiter zur Verfügung. Der Stand enthält auch die Lagerfeuer- und Grafikänderungen aus 1.3.119.
+
+Je 1.682 Spielersiege in 2.000 gepaarten Startlagen. Todesfälle insgesamt 667 → 670, bei Weltbossen 358 → 368. 73.008 Planungen in Bewegungsproben ohne Fehler. 0,61 ms im 95. Perzentil für 100 gleichzeitig aktive Monster. Weltbosse, Wassergegner und iPad-Teleports weiter beobachten.
+
 ## 1.3.119 · Private Lernwelt · 29. Dezember 2026
 
-Spielcode `2371091` für die private Probe. Die öffentliche Welt bleibt auf 1.3.118. [Monster-KI](MONSTER-KI.md) führt die Prüfergebnisse und die offenen Freigabeschritte.
+Spielcode `2371091` für die private Probe. Die öffentliche Welt blieb damals auf 1.3.118. [Monster-KI](MONSTER-KI.md) führt die Prüfergebnisse und die offenen Freigabeschritte.
 
 - 39 Kampfarten teilen neun Verhaltensprofile mit Mischformen und individuellen Abweichungen. Zwei Vergleichsgruppen mit je 2.000 Kämpfen ergeben 1.682 Siege für S7 gegen S13 und 1.680 gegen M2. Bei Weltbossen sinkt die Zahl der Siege von 99 auf 96 aus 128. Den neuen Spielerstand wegen deutlich mehr Todesfällen zurückgestellt.
 - Im Testmenü vier zusätzliche Übungsgruppen und ein eigener Wechsel für Artverhalten. In der Weltverwaltung unter Weltregeln lässt sich M2 separat schalten. Nur mit geprüftem Zusatzmodell verfügbar. Die Homepage enthält eine aufklappbare Tabelle für alle neun Familien und die Weltbosse in vier Sprachen. Diese Messwerte sind ein fester Prüfstand.

@@ -591,6 +591,8 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.ok((await peer.sendSecret({ op: 'login', name, password })).some(m => m.roster))
   const toggle = id => c.send({ op: 'admin', action: 'combatMode', id })
   game.monsterAI = monsterController(game, () => 'close', [])
+  assert.ok(game.monsterAI.enabled)
+  game.monsterAI.switch(false)
   const tactics = id => c.send({ op: 'admin', action: 'monsterMode', id })
   assert.ok(tactics('on').some(m => m.accountError))
   assert.ok(!game.monsterAI.enabled)

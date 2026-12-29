@@ -19,7 +19,11 @@ Ein Wolf jagt mit dem Rudel, ein Bär verteidigt sein Revier, ein Golem hält de
 - [x] M11 Gepaarte Vergleiche, Lastmessung und automatisierte private Spielprobe.
 - [ ] M11 Persönliche Sichtprüfung des Artverhaltens durch den Betreiber.
 - [x] M12 Separater Admin-Schalter und Rücknahme im laufenden Spiel.
-- [ ] M12 Gemeinsame Produktionsfreigabe nach Sichtprüfung. Produktion bis dahin auf S7 und S13 belassen.
+- [x] M12 Freigabe durch den Betreiber für private und öffentliche Welt.
+- [x] M13 Kurzzeitgedächtnis je Monster und Ziel mit Verfallszeit.
+- [x] M14 Reaktion auf Rückzug, Finten, entkommene Beute und wiederholte Flächen.
+- [x] M15 Stabile Verhaltensvarianten bei vergleichbaren Möglichkeiten.
+- [x] M16 Bewegungsproben, Lasttest und gepaarte Kämpfe mit M2+.
 
 ## Vorgehen
 
@@ -65,3 +69,37 @@ Verglichen wird gegen die aktuelle Produktion mit identischen Ausgangslagen. Wir
 | Gesamt | 2.000 | 1.682 → 1.680 | 667 → 673 |
 
 Bei den 311 Solo-Starts bis Rang 30 stiegen die Siege von 230 auf 231. Die Weltbosse verdienen besondere Beobachtung. Mit festem Winkel der zweiten Welle blieben es 372 gefallene Figuren. Beim Test der zusätzlichen Planung für 100 gleichzeitig aktive Monster über 1.200 Takte lag das 95. Perzentil bei 0,58 ms auf dem Arbeitsrechner. Der Test misst nur die Planung, keine Bildrate. Reproduktion mit `node tools/lernarena/beastLoad.mjs MODELLVERZEICHNIS`. Das Werkzeug `beastReport.mjs` prüft die Vollständigkeit des Vergleichs und erzeugt die aggregierte Tabelle für die Homepage. Keine Einzelprotokolle veröffentlichen.
+
+## M2+ · Taktisches Kurzzeitgedächtnis ab 1.3.120
+
+Die Spielidee ist ein erkennbarer Charakter mit etwas Spielraum. Wer einen Wolf zweimal in dieselbe Richtung lockt, darf mit einem entschlosseneren Abfangversuch rechnen. Wechselt die Figur plötzlich die Richtung, kann der Wolf ins Leere laufen. Nach mehreren solchen Finten wird er vorsichtiger. Ein Bär bevorzugt mit wachsendem Abstand zum Revierzentrum eher den direkten Weg. Eine Glutspinne kann nach einem entkommenen Beutetier kurz innehalten. Ein Ork kann nach mehreren Feuerwänden eine andere freie Seite wählen. Ein Golem bleibt meist auf Kurs. Diese Reaktionen sind Möglichkeiten, keine vorgeschriebenen Abläufe.
+
+### M13 · Beobachtung und Vergessen
+
+[monsterMemory.js](../server/monsterMemory.js) verwaltet je Kreatur und aktuellem Ziel höchstens vier Zeitpunkte je Muster. Mindestens 2,4 Meter zusammenhängender Bewegung vom Monster weg zählen als Rückzug. Gemessen wird allein die Zielbewegung. Eine klare Umkehr zwischen zwei Bewegungen zählt als Finte. Nur wirksame, sichtbare Schadensflächen des Gegners am Standort oder auf dem direkten Weg zählen. Eine schwache Referenz auf die Fläche verhindert Mehrfachzählung desselben Zaubers. Der Einfluss sinkt nach zwölf Sekunden und endet nach zwanzig Sekunden. Bei einer Sichtlücke wird die Bewegungsvorhersage verworfen. Zielwechsel, Rückkehr, Tod und Abschalten verwerfen den Zustand. Es gibt keine Speicherung im Spielstand, kein Gedächtnis über Begegnungen hinweg und kein Nachtraining während des Kampfs.
+
+### M14 · Reaktion auf die eigene Spielweise
+
+[monsterAI.js](../server/monsterAI.js) verwendet die unveränderten geprüften Gewichte von M2 und S13. Die jüngste Erfahrung verschiebt erlaubte Aktionswerte und skaliert den bestehenden Vorhalt. Das Limit von einem Meter für Stufe eins und drei Metern darüber gilt weiterhin. Nach mindestens zwei getrennten Gefahrenflächen berücksichtigen umsichtigere Wesen Ausweichen stärker. Die bevorzugte Seite wechselt bei vergleichbar sicheren Auswegen. Die Flucht aus einem Hinterhalt kann eine Pause von höchstens 600 ms auslösen, frühestens nach sechs Sekunden erneut. Ein erreichbarer Schlag unterbricht das Warten. Schaden, Trefferchancen, Lebenspunkte, Tempo, Aggro und Warnzeiten bleiben unverändert.
+
+### M15 · Variation und Lesbarkeit
+
+Die Kreatur bekommt für eine Begegnung eine bevorzugte Seite. Die Position im Rudel hat Vorrang. Beim Vergleich ähnlicher Bewegungen wirkt eine kleine, von der Wendigkeit abhängige Abweichung von höchstens 0,07 Punkten je Aktion. Sie bleibt für 2,4 Sekunden stabil. Die bisherige Aktion erhält 0,024 Punkte für Kontinuität. Bei bereitstehendem Schlag, Deckung eines Verbündeten oder unmittelbarer Flächengefahr entfällt die Zufallskomponente der Bewertung. Kennung und Startzeit liefern reproduzierbare Varianten, ohne den Zufallsgenerator für Treffer oder Beute zu berühren.
+
+### M16 · Abnahme und Betrieb
+
+Fünf Prüffragen bleiben maßgeblich. Erkennt man die Art, reagiert sie auf die eigene Taktik, gibt es mehrere plausible Verläufe, wirken die Bewegungen flüssig und bleiben Flucht und Gegenmittel fair? Die Sichtprüfung in echten Kämpfen ergänzt die folgenden technischen Proben.
+
+- `node tools/lernarena/beastBehavior.mjs MODELLVERZEICHNIS` vergleicht 39 Arten mit je 24 Kennungen in festen Planungssituationen. Nach einer Pause sind die letzten Schritte identisch. Nur die frühere Bewegung variiert. Bei 715 von 936 Fällen unterschied sich der Vorschlag oder Zielpunkt nach längerem Rückzug, bei 687 nach Finten. Alle 24 Wölfe passten sich an, die 168 Schwergewichte blieben gleich. Eine zweite getrennte Feuerwand änderte 109 Vorschläge oder Wege. Eine andere Begegnungszeit allein änderte in der Rückzugsprobe 35 Entscheidungen oder Wege. 73.008 Auswertungen ohne Modellfehler. Das sind geplante Bewegungen, die der Server noch auf Kollisionen prüft.
+- `beastLoad.mjs` mit 100 aktiven Monstern und 1.200 Takten ergab 0,61 ms im 95. und 0,92 ms im 99. Perzentil für die Planung auf dem Arbeitsrechner.
+- `beastTrial.mjs review` mit den gleichen synthetischen Starts und unverändertem S7 auf dem GPU-System. Die Homepage zeigt die Ergebnisse je Familie. Die ältere M2-Tabelle oben bleibt als Vergleich erhalten.
+
+| Startlagen | Zahl | Spielersiege S13 → M2+ | Todesfälle S13 → M2+ |
+| --- | ---: | ---: | ---: |
+| Solo | 936 | 771 → 771 | 99 → 98 |
+| Darunter bis Rang 30 | 311 | 230 → 231 | 54 → 53 |
+| Viererteam | 936 | 812 → 812 | 210 → 204 |
+| Weltbosse | 128 | 99 → 99 | 358 → 368 |
+| Gesamt | 2.000 | 1.682 → 1.682 | 667 → 670 |
+
+Die mittlere Dauer stieg von 9,09 auf 9,27 Sekunden. Bei Weltbossen und Wassergegnern die Todesfälle weiter beobachten. Der Betreiber hat den Einsatz in beiden Welten freigegeben. Bei gültigen Modellen startet M2+ standardmäßig, eine gespeicherte Abschaltung bleibt erhalten. Unter **Weltverwaltung → Weltregeln** kann das Artverhalten separat abgeschaltet werden. Dann bleiben S7 und die bisherige S13-Verfolgung aktiv. Bei fehlendem oder ungültigem Zusatzmodell bleibt es automatisch bei dieser Kombination.

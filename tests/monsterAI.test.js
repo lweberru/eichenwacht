@@ -139,3 +139,114 @@ test('Ungültiger Vorschlag schaltet nur die neue Taktik ab', () => {
   assert.equal(order(), undefined)
   assert.equal(ai.status().errors, 1)
 })
+
+test('Kurzzeitgedächtnis trennt Angreifer und zählt eine Feuerwand nur einmal', () => {
+  let row
+  const { g, m, q, order, ai } = setup('orc', (r) => {
+    row = r
+    return 'close'
+  })
+  const field = (owner = q) => ({
+    owner, area: { x: m.x, z: m.z, start: g.now - 1, until: g.now + 30000, key: 'firewall', a: 0 },
+  })
+  const advance = (n = 6) => {
+    for (let i = 0; i < n; i++) {
+      g.now += 50
+      order()
+    }
+    assert.ok(ai.enabled && row.mask[3])
+    return row.bias[3]
+  }
+  g.fields.active.push(field())
+  order()
+  assert.equal(advance(36), 0)
+  g.fields.active[0] = field({ ...q, id: 'foreign' })
+  assert.equal(advance(), 0)
+  g.fields.active[0] = field()
+  assert.ok(advance() > 0)
+  const other = { ...q, id: 'other' }
+  ai.order(m, other, dist(m, other), [other], () => true)
+  assert.equal(row.bias[3], 0)
+  assert.equal(advance(), 0)
+  g.fields.active[0] = field()
+  assert.ok(advance() > 0)
+  assert.equal(advance(408), 0)
+  g.fields.active[0] = field()
+  assert.equal(advance(), 0)
+  g.fields.active[0] = field()
+  assert.ok(advance() > 0)
+  ai.switch(false)
+  ai.switch(true)
+  assert.equal(advance(), 0)
+})
+
+test('Hinterhalt nach Entkommen nur kurz verzögern, bereiten Schlag nie verschleppen', () => {
+  const { m, q, g, order } = setup('spider', (r) => r.mask[6] ? 'wait' : 'close')
+  const advance = (d) => {
+    q.x = m.x + d
+    let o
+    for (let i = 0; i < 6; i++) {
+      g.now += 50
+      o = order()
+    }
+    return o?.action
+  }
+  advance(2)
+  advance(2)
+  advance(2)
+  assert.equal(advance(3), 'wait')
+  q.x = m.x + 1
+  assert.equal(order(), null)
+  assert.equal(advance(3), 'wait')
+  assert.equal(advance(3), undefined)
+  advance(2)
+  assert.equal(advance(3), undefined)
+})
+
+test('Nahe Bewertungen variieren je Begegnung, klare Entscheidungen bleiben stabil', () => {
+  const net = (lead) => monsterNet([matrix(32, 24), zeros(32), matrix(9, 32), [1, lead, ...zeros(7)]])
+  const tied = net(1), clear = net(1.2)
+  let row
+  const { m, q, g, ai, order } = setup('wolf', (r) => {
+    row = r
+    return tied(r)
+  })
+  const choices = new Set()
+  for (let n = 0; n < 48; n++) {
+    ai.forget(m)
+    q.x = m.x + 6
+    for (let i = 0; i < 13; i++) {
+      g.now += 50
+      q.x += 0.05
+      order()
+    }
+    assert.ok(row.mask[1])
+    choices.add(tied(row))
+    assert.equal(clear(row), 'lead')
+    assert.equal(tied(row), tied(row))
+  }
+  assert.equal(choices.size, 2)
+})
+
+
+test('Wölfe lernen aus dem Rückzug, bei wiederholten Finten halten sie weniger weit vor', () => {
+  const net = [matrix(36, 4), matrix(36, 12), zeros(36), zeros(36), matrix(2, 12), [0.6, 0]]
+  const { g, m, q } = setup()
+  const run = (history) => {
+    const ai = monsterController(g, (row) => row.mask[1] ? 'lead' : 'close', net)
+    let o
+    for (const x of [...history, 6, 6, 6, 7, 8]) {
+      q.x = m.x + x
+      for (let i = 0; i < 6; i++) {
+        g.now += 50
+        const plan = ai.order(m, q, dist(m, q), [q], () => true)
+        if (!i) o = plan
+      }
+    }
+    assert.equal(o.action, 'lead')
+    return o.dest.x - q.x
+  }
+  const direct = run([6, 6, 6, 6, 6, 6])
+  assert.ok(run([1, 2, 3, 4, 5, 6]) > direct)
+  assert.ok(run([5, 6, 5, 6, 5, 6]) < direct)
+})

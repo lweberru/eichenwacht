@@ -6,9 +6,11 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 **[Fortschritt der Lernarena](https://eichenwacht.klue.de/#lernarena)** · Die drei Linien zeigen die Ergebnisse verschiedener Modelle auf denselben 768 Prüfkämpfen. Tippe auf die Grafik oder nutze die Pfeiltasten, um eine ältere Serie anzusehen. Weitere Linien und die einzelnen Versuche lassen sich darunter aufklappen. Die Monster werden auf eigenen Fluchtwegen geprüft. Alle Werte stammen aus dem Labor.
 
-**Private Spielprobe 1.3.119** · Im Menü **Testwelt** wechselt „Standardverfolgung nutzen“ zu S13 und „Artverhalten nutzen“ zurück zu M2. S7 bleibt dabei für die Abenteurer aktiv. Vergleiche Wolfsrudel, Frostschwarm, Dunkelelfen oder Spinne, Golem und Harpyie. [Modell und Prüfergebnisse](docs/MONSTER-KI.md).
+**Monster ab 1.3.120** · Ein Wolf kann nach längerem Rückzug weiter vorauslaufen und nach Finten wieder vorsichtiger werden. Das Gedächtnis reicht bis zu 20 Sekunden zurück. Unter **Weltverwaltung → Weltregeln → Standardverfolgung nutzen** schaltest du nur das Artverhalten ab. **Artverhalten nutzen** aktiviert es wieder.
 
-**Lagerfeuer in der Spielprobe** · Draußen auf **Skills → Feuer machen** tippen. Pro Versuch brauchst du zwei Holz. Die erste Seite zeigt den gedeckten Bedarf bis 2/2 und den Grund für eine Sperre. Steig ab und warte nach dem Kampf zwölf Sekunden. Im Ort kannst du über **Schlafen & Figur wechseln** direkt rasten.
+**Private Spielprobe** · Im Menü **Testwelt** wechselt „Standardverfolgung nutzen“ zu S13 und „Artverhalten nutzen“ zurück zu M2+. S7 bleibt dabei für die Abenteurer aktiv. Vergleiche Wolfsrudel, Frostschwarm, Dunkelelfen oder Spinne, Golem und Harpyie. [Modell und Prüfergebnisse](docs/MONSTER-KI.md).
+
+**Lagerfeuer ab 1.3.120** · Draußen auf **Skills → Feuer machen** tippen. Pro Versuch brauchst du zwei Holz. Die erste Seite zeigt den gedeckten Bedarf bis 2/2 und den Grund für eine Sperre. Steig ab und warte nach dem Kampf zwölf Sekunden. Im Ort kannst du über **Schlafen & Figur wechseln** direkt rasten.
 
 **Kampf-KI ab 1.3.118** · Im Monsterkampf wählen KI-Abenteurer mit einem trainierten Modell Bewegungen und Aktionen. Gewöhnliche Wölfe, Bären und Orks können im Sichtkontakt den Weg abschneiden. Unter **Weltverwaltung → Weltregeln → Kampf-KI** wechseln Administratoren sofort für die ganze Welt zur bisherigen Steuerung und zurück. Die Wahl bleibt nach einem Neustart erhalten. Ohne die freigegebenen [Modelldateien](docs/LERNARENA.md) greift die bisherige Steuerung.
 

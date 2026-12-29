@@ -10,6 +10,7 @@ import { samePlane } from './instances.js'
 import { concealed } from './karma.js'
 import { holdsBoss } from './worldboss.js'
 import { contributionMs } from './contributions.js'
+import { encounterMemory, recall } from './monsterMemory.js'
 import { memory } from './combatModels.js'
 import { familyOf, temperament, observation, moves } from './monsterTraits.js'
 
@@ -23,14 +24,14 @@ export function monsterNet(weights) {
     for (let i = 0; i < w.length; i++) bias += w[i] * x[i]
     return bias
   }
-  return ({ x, mask }) => {
+  return ({ x, mask, bias }) => {
     if (!vector(x, 24) || mask.length !== moves.length) throw Error('Beobachtung ungültig')
     const h = a.map((w, i) => Math.tanh(dot(w, x, b[i])))
     let best = -Infinity,
       index
     for (let i = 0; i < c.length; i++)
       if (mask[i]) {
-        const score = dot(c[i], h, d[i])
+        const score = dot(c[i], h, d[i]) + (bias?.[i] ?? 0)
         if (score > best) {
           best = score
           index = i
@@ -51,6 +52,7 @@ export function installMonsters(g, dir, gru) {
     )
       throw Error('Monsterprofil nicht freigegeben')
     g.monsterAI = monsterController(g, monsterNet(JSON.parse(data)), gru)
+    console.error('Monster-KI · M2+ geprüft · ' + (g.monsterAI.enabled ? 'aktiv' : 'aus'))
   } catch (e) {
     if (e.code !== 'ENOENT') console.warn('Monster-KI nicht geladen')
   }
@@ -76,6 +78,8 @@ export function dangers(g, m) {
     )
       continue
     zones.push({
+      owner,
+      token: area,
       contains: (p) => insideField(area, p, def, 0.08),
       exposure: (elementMultiplier(m.type, spellElement[area.key]) - 0.8) * 2.5,
     })
@@ -89,7 +93,7 @@ export function dangers(g, m) {
       !g.hunterFields.hostile(f, m)
     )
       continue
-    zones.push({ contains: (p) => dist(p, f) <= f.radius, exposure: 0.5 })
+    zones.push({ owner: f.owner, token: f, contains: (p) => dist(p, f) <= f.radius, exposure: 0.5 })
   }
   return zones
 }
@@ -134,7 +138,7 @@ const related = (a, b) =>
 
 export function monsterController(g, decide, gru) {
   let states = new WeakMap(),
-    enabled = g.db.settings?.monsterTactics === true && g.db.settings?.learnedCombat !== false,
+    enabled = g.db.settings?.monsterTactics !== false && g.db.settings?.learnedCombat !== false,
     errors = 0,
     calls = 0
   let groups = new Map(),
@@ -193,9 +197,10 @@ export function monsterController(g, decide, gru) {
     const ready = !(m.attackAt > now)
     let s = states.get(m)
     const rank = m.elite === 'boss' || kind.dungeonBoss || m.type === 'warden' ? 2 : m.elite ? 1 : 0
-    if (!s || s.q !== q || now - s.seen > 200) {
+    if (!s || s.q !== q || now - s.seen >= 20000) {
       s = {
         q,
+        mem: encounterMemory(m.id, now),
         profile: temperament(m.type, m.id, rank),
         born: now,
         next: now,
@@ -203,6 +208,12 @@ export function monsterController(g, decide, gru) {
         predict: memory(gru),
       }
       states.set(m, s)
+    }
+    if (now - s.seen > 200) {
+      s.path.length = 0
+      s.predict = memory(gru)
+      s.next = now
+      s.mem.last = s.mem.previous = undefined
     }
     s.seen = now
     // A cached sidestep must never cost a newly available strike.
@@ -223,13 +234,18 @@ export function monsterController(g, decide, gru) {
       : null
     if (!moving && path.length === 3) s.predict = memory(gru)
     const { position, guard } = group(m, q)
-    const side = position ? (position % 2 ? 1 : -1) : s.profile.side
+    const side = position ? (position % 2 ? 1 : -1) : s.profile.side * s.mem.side
     const heading = angle(m, q)
     const zones = dangers(g, m)
-    const inside = zones.some((z) => z.contains(m))
-    const ahead = zones.some((z) =>
-      [0.6, 1.2, 1.8, 2.4].some((r) => r < d && z.contains(step(m, heading, r))),
-    )
+    let inside = false,
+      ahead = false
+    for (const z of zones) {
+      const here = z.contains(m)
+      const crossing = [0.6, 1.2, 1.8, 2.4].some((r) => r < d && z.contains(step(m, heading, r)))
+      z.threat = here || crossing
+      inside ||= here
+      ahead ||= crossing
+    }
     const exposure = zones.reduce((v, z) => Math.max(v, z.exposure), 0)
     const pressure = rank === 2 ? teams(m, visible, valid) : 1
     const row = observation(s.profile, {
@@ -249,7 +265,9 @@ export function monsterController(g, decide, gru) {
       pressure,
     })
     if (m.elite === 'boss' && holdsBoss(g, m)) row.mask[4] = row.mask[8] = false
+    const reaction = recall(s.mem, s.profile, m, q, d, now, zones, row)
     const action = decide(row)
+    s.mem.previous = moves.indexOf(action)
     if (!row.mask[moves.indexOf(action)]) throw Error('Ungültiger Vorschlag')
     calls++
     let dest,
@@ -257,8 +275,7 @@ export function monsterController(g, decide, gru) {
     switch (action) {
       case 'lead': {
         const scale = Math.min(
-          1,
-          (d - (range || 1.52)) / 2,
+          reaction.lead * Math.min(1, (d - (range || 1.52)) / 2),
           (m.level === 1 ? 1 : 3) / (Math.hypot(...shift) || 1),
         )
         dest = { x: q.x + shift[0] * scale, z: q.z + shift[1] * scale }
@@ -271,7 +288,7 @@ export function monsterController(g, decide, gru) {
         dest = step(guard, angle(guard, q), Math.min(1.7, dist(guard, q)))
         break
       case 'avoid':
-        dest = escape(g, m, q, side, zones, inside)
+        dest = escape(g, m, q, reaction.reverse ? -side : side, zones, inside)
         force = !!dest
         break
       case 'back':
@@ -291,6 +308,7 @@ export function monsterController(g, decide, gru) {
     get enabled() {
       return enabled
     },
+    forget: (m) => states.delete(m),
     status: () => ({ enabled, calls, errors }),
     switch(on) {
       enabled = on
