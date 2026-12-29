@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js'
+import { windMaterial } from './townMotion.js'
 import { t, language } from './i18n.js'
 
 // Screen printing is shared by all nearby instances of the same inscription.
@@ -126,7 +127,7 @@ export function welcomeSigns(scene,city,name,piece,ground) {
 // town and only update the vertices if the set of façades changes.
 export function shopSigns(scene) {
   const geo = new T.BufferGeometry()
-  const mat = new T.MeshLambertMaterial({emissive:0x160e06})
+  const mat = windMaterial(new T.MeshLambertMaterial({emissive:0x160e06}), true)
   const mesh = new T.Mesh(geo,mat)
   mesh.visible = mesh.frustumCulled = false
   mesh.receiveShadow = true
@@ -154,14 +155,15 @@ export function shopSigns(scene) {
       lang = language()
       dirty = false
     }
-    const pos = [], uv = []
+    const pos = [], uv = [], swing = []
     for (const trim of previous) {
-      const {x,y,z,w,h,label} = trim.board
+      const {x,y,z,w,h,label,hinge} = trim.board
       trim.updateWorldMatrix(true,false)
       for (const i of [0,1,3,0,3,2]) {
         const u = i%2, v = i>>1
         point.set(x+(u-.5)*w,y+(v-.5)*h,z).applyMatrix4(trim.matrixWorld)
         pos.push(point.x,point.y,point.z)
+        swing.push(hinge ? y+(v-.5)*h-hinge.y : 0, hinge ? z-hinge.z : 0)
         uv.push(u,1-(rows.get(label)+1-v)/rows.size)
       }
     }
@@ -169,6 +171,7 @@ export function shopSigns(scene) {
     geo.deleteAttribute('normal')
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geo.setAttribute('swing',new T.Float32BufferAttribute(swing,2))
     geo.computeVertexNormals()
   }
   return {add:trim=>visible.push(trim), finish}

@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.129 · Live 1.3.129 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.130 · Live 1.3.129 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.130 · Lebendige Ortschaften und Waldrufe · 29. Dezember 2026 · vorbereitet
+
+- [Geschäfte und Wirtshäuser](docs/ORTSCHAFTEN.md) tragen kleinere, höher montierte Schilder. Türen und Treppen bleiben frei. Markisen und Wirtshaustafeln bewegen sich im Wind.
+- Rauch über Kaminen, Funken beim Schmieden und abends einzelne beleuchtete Zimmer. An vier Anlegern schaukeln vertäute Boote und Bojen. Die sparsame Grafikstufe begrenzt Sichtweite und Anzahl der Effekte.
+- Eichelhäher, Finken und Meisen rufen aus der Richtung ihrer Flugbahn. Die Umgebungslautstärke regelt die Rufe mit.
+- 1.850 Tests bestanden. Lokale 3D-Proben mit acht Fassaden, vier Sprachen und Touch-Bedienung in Stadt, Wald und Hafen. Die Leistungsprüfung auf einem echten iPad steht aus.
 
 ## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · live
 

@@ -1,3 +1,6 @@
+import { harbourMotion } from './harbourMotion.js'
+import { townWind } from './townMotion.js'
+import { townAir } from './townAir.js'
 import { shopSigns } from './woodSigns.js'
 import { language } from './i18n.js'
 import { outdoorLights } from './outdoorLights.js'
@@ -71,6 +74,7 @@ import {
   storyProp,
   jetty,
   fishingBoat,
+  harbourBuoy,
   privateBoat,
   vault,
   model,
@@ -226,11 +230,12 @@ export function createView(canvas) {
     ...BRIDGES.map((z) => ({ classic: bridgeModel(z) })),
     ...streamBridges.map((b) => ({ classic: streamBridgeModel(b), stream: b })),
   ])
-  const boat = fishingBoat()
-  scene.add(jetty(), boat)
+  const harbour = harbourMotion(scene, piers, fishingBoat(), harbourBuoy())
+  scene.add(jetty())
   const fishSchool = createFishSchool(scene, lowQuality())
   const shower = precipitation(scene)
   const fly = forestFlight(scene)
+  let songbirds
   const vessels = new Map()
   for (const p of piers.slice(1)) {
     const dock = jetty()
@@ -268,6 +273,7 @@ export function createView(canvas) {
       sprite.visible = false
       return { o, sprite, x: gx, y: gy, z: gz }
     })
+  const airEffects = townAir(scene)
   const namesOnWood = shopSigns(scene)
   const shopkeepers = new Map()
   for (const { x, z, id, color } of traders) {
@@ -539,6 +545,8 @@ export function createView(canvas) {
     renderer.shadowMap.needsUpdate = true
   }
   function sync(state, p, t, target, outside, base) {
+    const gust = townWind(t, state.weather)
+    airEffects.begin(low)
     const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
     for (const mote of pollen) mote.visible = false
     syncBridges()
@@ -751,6 +759,7 @@ export function createView(canvas) {
       if (tree || o.type === 'rock') resources.add(m, cut)
       m.updateGate?.(t)
       m.updateCell?.(t, state.spent.includes(o.id))
+      if (outside && m.visible && (m.vent || m.hearth)) airEffects.add(m, lateral*lateral + dz*dz)
       if (m.visible && m.fittings?.visible && m.fittings.board) namesOnWood.add(m.fittings)
       if (m.door) resources.addDoor(m)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
@@ -759,6 +768,7 @@ export function createView(canvas) {
         contact.setMatrixAt(contact.count++, placement)
       }
     }
+    airEffects.finish(t, gust)
     namesOnWood.finish()
     pets(outside ? p : null, t, contact, placement)
     contact.instanceMatrix.needsUpdate = true
@@ -939,14 +949,12 @@ export function createView(canvas) {
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)
     meadowWind(t, state.weather)
-    fly(p, t, p.room || underground, state.weather, night, low)
+    songbirds = fly(p, t, p.room || underground, state.weather, night, low)
     brooks(p, !!p.room || !!underground)
     mill.visible = !p.room && !underground && Math.hypot(p.x + 19, p.z + 3) < 92
     fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
-    boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
-    boat.rotation.z = 0.057 * Math.sin(t * 1.4)
-    boat.rotation.x = 0.025 * Math.sin(t * 1.7)
+    harbour(p, outside, t, state.weather, low)
     sun.intensity = underground
       ? 0.72
       : state.weather === 'storm'
@@ -1550,6 +1558,7 @@ export function createView(canvas) {
     draw,
     local,
     orient,
+    get songbirds() { return songbirds },
     horizontal: (x, z) => axes.horizontal(x, z),
     ground: (x, z) => axes.ground(x, z),
     world,

@@ -3,6 +3,7 @@ import { isRegional } from './regionalBuildings.js'
 import { catalogue } from './architectureCatalogue.js'
 import { en, label, galleryLanguage } from './galleryLanguage.js'
 import { millRace } from './millRace.js'
+import { townWind } from './townMotion.js'
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
@@ -515,6 +516,7 @@ renderer.setAnimationLoop((now) => {
     for (const light of current.lights) light.intensity *= scale ** light.decay
     for (const actor of current.people || []) actor.animate(now / 1000, 0, 0)
   }
-  updateWindowLights(night, now / 1000)
+  townWind(reducedMotion.matches ? 0 : now / 1000, 'wind')
+  updateWindowLights(night, reducedMotion.matches ? 0 : now / 1000)
   renderer.render(scene, focus ? inside : camera)
 })

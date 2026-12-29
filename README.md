@@ -546,6 +546,8 @@ Ein Gastlied kostet gewöhnlich fünf Bier oder 25 Gold. Mach ein Gegenangebot, 
 
 ### Raumklang und Leistungsanzeige
 
+Im Wald hörst du tagsüber gelegentlich einen Eichelhäher, einen Finken oder eine Meise. Mit Raumklang kommt der Ruf aus der Richtung des Vogels. Die Lautstärke folgt den Umgebungsgeräuschen. Nachts und bei Gewitter suchen die Vögel Schutz.
+
 Mit Raumklang hörst du Angriffe aus der Richtung, die du im Bild siehst. Wände und geschlossene Zellentore dämpfen den Klang. Schritte unterscheiden Stein, Holz, Gras, Schnee und Wasser. Die kurze Warnung vor dem Weltenbeben bleibt am Effektregler und behält ihre Lautstärke unabhängig von der Richtung.
 
 In der Leistungsanzeige zeigt **Effekte 3/9 · 6,8 MiB** beispielsweise drei gerade aktive Geräuschgruppen, bisher höchstens neun und 6,8 MiB für die geladenen Effektdaten. Der Höchstwert beginnt nach einem Neustart des Raumklangs wieder bei null. Die Speicherzahl enthält weder Musik noch Grafik.

@@ -130,10 +130,19 @@ test('Zunftschilder tragen die sieben richtigen Wirtsnamen und teilen sich die B
   for(const o of buildings) {
     const trade=o.type==='tailor'?'tailor':o.kind
     if(!trade || trade==='council') continue
-    const trim=make(o).fittings
+    const building = make(o)
+    const trim=building.fittings
     const b=trim.board
     assert.ok(b, o.id)
-    assert.ok(b.y+trim.position.y-b.h/2>2.35)
+    const lintel = new T.Box3().setFromObject(building.door).max.y
+    // Include the frame and a conservative allowance for the full wind swing.
+    const bottom = b.y + trim.position.y - b.h/2 - .055 - (b.hinge ? .07 : 0)
+    assert.ok(bottom > lintel + .35, o.id)
+    assert.ok(b.w <= (trade === 'inn' ? 2.7 : 2.1))
+    if (trade === 'inn') {
+      assert.ok(b.hinge && b.hinge.y > b.y)
+      assert.ok(trim.geometry.attributes.swing.array.some(v => v < -.5))
+    }
     if(trade==='inn') inns.add(b.label)
     assert.equal(b.label,trade==='inn'?taverns[o.parcel.city]:trade==='tailor'?'Schneiderei':trades[trade][0])
     count++
@@ -156,4 +165,56 @@ test('Ortsschilder schauen Ankommenden entgegen und stehen neben trockenen Kutsc
       }
     }
   }
+})
+
+test('Kaminrauch und Funken teilen eine begrenzte Gruppe, auch auf der kleinen Grafikstufe', async () => {
+  const { townAir } = await import('../client/townAir.js')
+  const { townWind } = await import('../client/townMotion.js')
+  const scene = new T.Scene(), air = townAir(scene)
+  const [batch] = scene.children
+  assert.ok(townWind(.3, 'storm') > townWind(.3, 'sun'))
+  const forges = buildings.filter(o => o.kind === 'forge').map(make)
+  assert.ok(forges.length > 1 && forges.every(m => m.hearth))
+  const forge = forges.find(m => m.region === 'frostwacht')
+  const g = batch.geometry
+  for (const lite of [true,false]) {
+    air.begin(lite)
+    for (let i=12; i>0; i--) air.add(forge, i*i)
+    air.finish(.34, .6)
+    assert.equal(scene.children.length, 1)
+    assert.equal(g.instanceCount, lite ? 19 : 70)
+    assert.ok(batch.visible && g.attributes.plume.array.every(Number.isFinite))
+    air.begin(lite)
+    air.add(forge, 10000)
+    air.finish(.9, .3)
+    assert.equal(batch.visible, false)
+  }
+  const bakery = make(buildings.find(o => o.kind==='baker'))
+  assert.ok(bakery.fittings.geometry.attributes.swing.array.some(v => v > .5))
+})
+
+test('Alle Anleger teilen ein vertäutes Boot, Bojen und Leinen folgen der Welle', async () => {
+  const { harbourMotion } = await import('../client/harbourMotion.js')
+  const { piers } = await import('../client/land.js')
+  const { fishingBoat, harbourBuoy } = await import('../client/models.js')
+  const scene = new T.Scene(), boat = fishingBoat()
+  const run = harbourMotion(scene, piers, boat, harbourBuoy())
+  const [berth] = scene.children, [,ropes,buoy,second] = berth.children
+  for (const p of piers) {
+    run(p,true,1,'sun',false)
+    assert.ok(berth.visible && second.visible)
+    assert.equal(berth.position.z,p.z)
+    const a=boat.position.y, b=buoy.position.y
+    const line=ropes.geometry.attributes.position
+    const c=line.getY(3)
+    run(p,true,2,'wind',true)
+    assert.notEqual(a,boat.position.y)
+    assert.notEqual(b,buoy.position.y)
+    assert.notEqual(c,line.getY(3))
+    assert.ok(!second.visible)
+    run(p,false,3,'sun',true)
+    assert.ok(!berth.visible)
+  }
+  run({x:0,z:0},true,4,'sun',false)
+  assert.ok(!berth.visible)
 })

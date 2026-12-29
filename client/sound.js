@@ -1,3 +1,4 @@
+import { forestVoices } from './birdCalls.js'
 import { winter } from './climate.js'
 import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
@@ -781,7 +782,8 @@ export function soundscape(host = window, worldTime = Date.now) {
       note('steps', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
     }
   }
-  function follow(p, sky, mount, state, horizontal) {
+  const birds = forestVoices()
+  function follow(p, sky, mount, state, horizontal, flock) {
     innShow = p?.room?.kind === 'inn' ? state?.innShow : undefined
     area = sceneFor(p, state)
     away = !p || !!(p.room || p.trip || p.instance || state?.me?.death || state?.me?.jail || state?.me?.hp <= 0)
@@ -831,6 +833,8 @@ export function soundscape(host = window, worldTime = Date.now) {
       0.34,
     )
     rain.setTargetAtTime(!active || !p || p.room || winter(p.x,p.z) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
+    const audible = enabled && levels.world && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
+    birds(ctx, bus.world, p, audible ? flock : undefined, spatial ? horizontal : null)
     const brook = !away && sky !== 'cave' ? brookAt(p.x,p.z) : 0
     // Irregular short resonances above a continuous rush, routed like other water.
     if (brook > .003 && t >= nextBubble && enabled && !document.hidden) {

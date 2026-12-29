@@ -1241,3 +1241,37 @@ test('Lichtfurt · Fackel, Feuer und Laternen teilen eine feste Anzahl von Punkt
   update(p)
   assert.deepEqual(lights().map(o=>o.intensity),[8,0,0])
 })
+
+test('Waldrufe folgen anwesenden Vögeln mit Pausen, Entfernung und Raumklang', async () => {
+  const { forestVoices } = await import('../client/birdCalls.js')
+  const calls = forestVoices(() => .5)
+  let count = 0, pan = {}
+  const param = { setValueAtTime(){}, exponentialRampToValueAtTime(){}, linearRampToValueAtTime(){} }
+  const ctx = {
+    currentTime: 0,
+    createGain: () => ({gain:param,connect(){}}),
+    createStereoPanner: () => ({pan,connect(){}}),
+    createOscillator: () => ({frequency:param,connect(){},start(){count++},stop(){}})
+  }
+  const p = {x:0,z:0}, b = {position:{x:-7,z:3},name:'tit',visible:true}
+  function at(t,birds) {
+    ctx.currentTime=t
+    calls(ctx,{},p,birds,x=>x)
+  }
+  at(0,[b])
+  at(2,[b])
+  assert.equal(count,1)
+  assert.ok(pan.value < 0)
+  at(2.5,[b])
+  at(12,undefined)
+  at(14,[b])
+  b.visible=false
+  at(17,[b])
+  b.visible=true
+  b.position.z=45
+  at(20,[b])
+  assert.equal(count,1)
+  b.position.z=1
+  at(21,[b])
+  assert.equal(count,2)
+})

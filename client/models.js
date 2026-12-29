@@ -17,6 +17,7 @@ import { plantFoot, hipDrop, jumpGesture, seatFlex } from './locomotion.js'
 import { activityRig } from './activityRig.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
+import { rigFittings } from './townMotion.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
 import { isElder, treeForm } from './treeGrowth.js'
 import { woodland, crown } from './woodland.js'
@@ -1791,6 +1792,14 @@ export function jetty() {
 const shipyard = { cached, shape, box, cyl, beam, lamp, barrel, crate }
 export function coastalShip() {
   return vessel({ sailPattern: 5, sailAccent: 2 }, shipyard, true)
+}
+export function harbourBuoy() {
+  return cached('fishing-float', () => {
+    lump(0x9b2e23, 0, .13, 0, .27, .33, .27, 0, 1)
+    cyl(0xffedc4, 0, .18, 0, .268, .11, 1, 12)
+    cyl(0x452a22, 0, .56, 0, .042, .42)
+    lump(0xf9b853, 0, .76, 0, .084)
+  })
 }
 export function fishingBoat() {
   const m = coastalShip()
@@ -3660,7 +3669,25 @@ export function storyProp(prop) {
 // The separate inn walkthrough shares the instrument meshes with the live band.
 // Batch all fittings of a facade into one shared mesh per design.
 export function facadeDetails(id, draw) {
-  return cached('facade/' + id, () => draw({ box, beam, lump, cyl }))
+  const spans = []
+  const trim = cached('facade/' + id, () => {
+    function moving(y, z, cloth, paint) {
+      const start = positions.length / 3
+      paint()
+      spans.push({ start, end: positions.length / 3, y, z, cloth })
+    }
+    function scaled(x, y, z, factor, paint) {
+      const start = positions.length
+      paint()
+      for (let i = start; i < positions.length; i += 3) {
+        positions[i] = x + (positions[i] - x) * factor
+        positions[i+1] = y + (positions[i+1] - y) * factor
+        positions[i+2] = z + (positions[i+2] - z) * factor
+      }
+    }
+    draw({ box, beam, lump, cyl, moving, scaled })
+  })
+  return rigFittings(trim, spans)
 }
 
 export function instrumentTools() {

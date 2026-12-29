@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import { twilight } from './windowLights.js'
+import { twilight, seconds } from './windowLights.js'
 import { detailMaterial } from './surfaces.js'
 
 // A study uses one batch for masonry and joinery, one for glazing and one per moving assembly.
@@ -87,13 +87,23 @@ function townMaterial() {
   masonry.onBeforeCompile = (shader) => {
     base(shader)
     shader.uniforms.townNight = twilight
+    shader.uniforms.roomTime = seconds
+    // Each pane has a constant seed on all six faces. Fade entire rooms
+    // independently, using the existing glass pass and no actual lights.
+    shader.vertexShader = 'uniform float roomTime; varying float occupied;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      occupied = 1.;
+      if (surface.z >= 4.) {
+        float seed = surface.z * 57. + dot(modelMatrix[3].xz,vec2(.73,.41));
+        occupied = .08 + .92 * smoothstep(-.72,-.48,sin(seed + roomTime*.036));
+      }`)
     shader.fragmentShader =
-      'uniform float townNight;\n' +
+      'uniform float townNight; varying float occupied;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `if(vSurface.z>3.5) {
         vec3 reflection = vec3(.064,.12,.15);
-        outgoingLight=mix(reflection,diffuseColor.rgb*vec3(2.0,1.35,.8),townNight);
+        outgoingLight=mix(reflection,diffuseColor.rgb*vec3(2.0,1.35,.8),townNight*occupied);
       }
       #include <opaque_fragment>`,
       )
@@ -119,7 +129,7 @@ export function study(build, world = false) {
       box(mid.x, mid.y, mid.z, w, length, d, c, k, new T.Quaternion().setFromUnitVectors(axis, diff.normalize()))
     }
     function pane(x, y, z, w, h, d, c = 0xffd18a) {
-      if (world) return box(x, y, z, w, h, d, c, 4)
+      if (world) return box(x, y, z, w, h, d, c, 4.5 + .45 * Math.sin(x*5 + y*2 + z))
       panes.part(block, x, y, z, w, h, d, c, 0, upright)
     }
     return { box, beam, drum, leaf, pane, pitch, turn }

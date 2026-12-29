@@ -162,7 +162,7 @@ function atlas(walls) {
 }
 
 export const twilight = { value: 0 }
-const seconds = { value: 0 }
+export const seconds = { value: 0 }
 const runeTime = { value: 0 }
 export function updateWindowLights(night, t) {
   const x = clamp((night - 0.08) / 0.55)

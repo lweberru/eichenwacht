@@ -61,7 +61,7 @@ function dimensions(lot, trade) {
   const front = hall ? 2.16 : d / 2 - (shop ? 0.98 : 0.31)
   // The bakery lamps in Lichtfurt and Goldhain sit on opposite sides of the threshold.
   const doorX = home ? (small ? 0 : 1) : lot.city === 3 && trade === 'baker' ? 1.57 : (entry[trade] ?? 0)
-  return { w, d, front, small, hall, shop, variant, home, doorX }
+  return { w, d, front, small, hall, shop, variant, home, doorX, trade }
 }
 
 function build(k, lot, dim) {
@@ -122,6 +122,13 @@ function build(k, lot, dim) {
     }
   }
   if (shop) {
+    if (dim.trade === 'forge') {
+      const z = front + .49
+      drum(1.43, .37, z, .38, .74, stone, 2)
+      drum(1.43, .79, z, .45, .19, iron)
+      drum(1.43, .90, z, .39, .055, 0xff7624, 3)
+      dim.hearth = new T.Vector3(1.43, .93, z)
+    }
     // Leaded shop window above the goods.
     const x = doorX > 0 ? -1.49 : 1.55
     windowBay(k, x, 2.11, front, frame, 1.94, 1.22)
@@ -235,10 +242,12 @@ function build(k, lot, dim) {
       k.leaf(s * (half - 0.59), 2.88, z + 0.17, 0.115, gold)
     }
   }
-  if (city === 1 || city === 5 || v % 3 === 0) {
+  if (icy || city === 5 || v % 3 === 0 || ['baker','forge','inn'].includes(dim.trade)) {
     const x = roofW * 0.29
     box(x, peak - 0.73, -0.84, 0.66, 2.18, 0.74, stone, 2)
     box(x, peak + 0.34, -0.84, 0.8, 0.21, 0.9, icy ? snow : iron)
+    box(x, peak + .45, -.84, .51, .019, .56, 0x251d1a)
+    dim.vent = new T.Vector3(x, peak + .46, -.84)
   }
 }
 function balcony({ box, turn }, width, y, z, c, cap) {
@@ -260,7 +269,7 @@ function details(lot, trade, dim, feature) {
   const coast = lot.city === 8 || lot.city === 9 ? lot.city : 0
   const planter = home && [0, 3, 6].includes(lot.city)
   const key = [name, coast, feature?.id, planter].join('/')
-  const signFront = feature ? 3.35 : (counters[trade] ?? 3.2) + 1.2
+  const signFront = feature ? 3.35 : (counters[trade] ?? 3.2) + .89
   const trim = facadeDetails('district/' + key, (draw) => {
     const { box, beam, lump } = draw
     if (home || trade === 'lodging') {
@@ -302,7 +311,7 @@ function details(lot, trade, dim, feature) {
     }
     if (feature) {
       // The landmark already has its own shopfront. Only hang its guild sign.
-      guild(draw, trade, signFront)
+      guild(draw, trade, signFront, 2.85)
       return
     }
     workshop(draw, trade, coast === 8 ? blue : wood, signFront)
@@ -313,6 +322,7 @@ function details(lot, trade, dim, feature) {
   if (feature) {
     const x =
       {
+        eisbucht: 1.14,
         goldhain: 2.8,
         hochquell: 2.25,
         falkenfels: -2.42,
@@ -321,8 +331,14 @@ function details(lot, trade, dim, feature) {
         nordlicht: 1.05,
         suedkap: -1.13,
       }[feature.id] || 0
-    trim.position.set(x, feature.id === 'goldhain' ? 0.26 : -0.18, d / 2 + 0.363 - signFront)
-    if (feature.id === 'goldhain') trim.position.z += 0.14
+    trim.position.set(x, feature.id === 'eisbucht' ? 1.35 : feature.id === 'goldhain' ? .26 : 0, d / 2 + 0.363 - signFront)
+    if (feature.id === 'goldhain') trim.position.z += .14
+    // Keep clear of the moving wheels and balconies. Mount the forge and
+    // raised fishery directly on the gable, which is set back from the quay.
+    if (feature.id === 'eisbucht' || feature.id === 'frostwacht') {
+      const fit = featureFit(lot)
+      trim.position.z = fit.z + fit.sz * feature.door + .72 - signFront
+    }
   } else if (counters[trade] !== undefined) {
     trim.position.z = d / 2 - 0.49 - counters[trade]
   } else if (trade === 'council') trim.position.z = 3.29 - 3.85
@@ -349,12 +365,16 @@ export function regionalBuilding(o) {
   let template = templates.get(key)
   if (!template) {
     template = feature ? architecture(feature.id, true) : study((k) => build(k, lot, dim), true)
+    template.vent = dim.vent
+    template.hearth = dim.hearth
     templates.set(key, template)
   }
   const group = new T.Group()
   const body = template.instance()
   body.name = region.id
   group.add(body)
+  group.hearth = template.hearth
+  group.vent = template.vent
   let x = dim.doorX,
     z = dim.d / 2 - 0.24
   if (feature) {
@@ -362,6 +382,11 @@ export function regionalBuilding(o) {
     body.scale.set(fit.sx, 1, fit.sz)
     body.position.set(fit.x, fit.y, fit.z)
     group.updateTown = body.updateTown
+    if (feature.id === 'frostwacht') {
+      body.updateMatrix()
+      group.vent = new T.Vector3(-2.41, 10.61, .34).applyMatrix4(body.matrix)
+      group.hearth = new T.Vector3(2.62, 1.49, 3.8).applyMatrix4(body.matrix)
+    }
     x = fit.x
     z = fit.z + fit.sz * feature.door + 0.093
   }

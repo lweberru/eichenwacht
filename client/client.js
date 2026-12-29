@@ -1937,7 +1937,7 @@ function drawFrame(now) {
     overlays(arr, now)
     sky(state)
     diagnostics?.hitches.phase('hud', performance.now())
-    audio.follow(player, state.weather, state.me.mount, state, view.horizontal)
+    audio.follow(player, state.weather, state.me.mount, state, view.horizontal, view.songbirds)
     diagnostics?.hitches.phase('sound', performance.now())
     if (!lobby.managing) load.style.display = 'none'
   }

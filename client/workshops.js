@@ -10,42 +10,54 @@ const gold = 0xf1ba58,
   linen = 0xffe6af,
   sea = 0x215267
 const signs = {
-  baker: [-0.85, 3.98, 3.99, 0x79301d],
-  forge: [2.26, 3.68, 3.38, 0x52242b],
-  tailor: [0.76, 3.92, 3.24, 0x642e53],
-  herbs: [1.01, 4.04, 3.94, 0x21523d],
-  post: [-1.53, 4.16, 4.09, 0x803728],
-  jewels: [-1.53, 4.16, 4.09, 0x33244b],
-  fish: [-1.14, 3.88, 2.93, sea],
-  port: [-1.14, 3.88, 2.93, 0x233d59],
-  wood: [-1.14, 3.88, 2.93, 0x59412c],
-  inn: [0, 4.38, 4.09, 0x513122],
+  baker: [-0.85, 3.99, 0x79301d],
+  forge: [2.26, 3.38, 0x52242b],
+  tailor: [0.76, 3.24, 0x642e53],
+  herbs: [1.01, 3.94, 0x21523d],
+  post: [-1.53, 4.09, 0x803728],
+  jewels: [-1.53, 4.09, 0x33244b],
+  fish: [-1.14, 2.93, sea],
+  port: [-1.14, 2.93, 0x233d59],
+  wood: [-1.14, 2.93, 0x59412c],
+  inn: [0, 4.09, 0x513122],
 }
 
-function board(trade,front) {
-  const [x,y,z] = signs[trade]
-  return {x,y:Math.max(2.94,y-1.11),z:(front ?? z)+(trade==='wood' ? .13 : .48),w:trade==='inn'?3.74:2.86}
+// Keep even the lower trim clear of the 2.86 m door and its lintel.
+// The brackets, panel, pivot and lettering use the same local datum.
+function board(trade, front) {
+  const [x, depth, paint] = signs[trade]
+  const inn = trade === 'inn'
+  const y = inn ? 4.86 : 4.72, z = front ?? depth
+  return {x, y, z, paint, cy:y-.89, cz:z+.22, w:inn ? 2.66 : 2.08}
 }
-export function hangName(trim,trade,city,front) {
+export function hangName(trim, trade, city, front) {
   if (!Object.hasOwn(signs,trade)) return
   const label = trade==='inn' ? taverns[city] : trade==='tailor' ? 'Schneiderei' : trades[trade][0]
   const b = board(trade,front)
-  trim.board = {label,x:b.x,y:b.y,z:b.z+.095,w:b.w,h:.65}
+  const hinge = trade === 'inn' ? {y:b.y-.34, z:b.z+.04} : null
+  trim.board = {hinge, label, x:b.x, y:b.cy, z:b.cz+.075, w:b.w, h:.48}
 }
 
-export function guild({ box, cyl, lump, beam }, trade, signFront) {
-  const [x, y, depth, paint] = signs[trade]
-  const z = signFront ?? depth
+export function guild(draw, trade, signFront, reach = 1.82) {
+  const { box, beam, moving, scaled } = draw
+  const { x, y, z, paint, cy, cz, w } = board(trade, signFront)
+  for (const s of [-1, 1]) box(wood, x + s * .31, y, z + .03 - reach/2, .095, .135, reach)
+  const panel = () => {
+    box(dark,x,cy,cz,w+.07,.54,.14)
+    for (const s of [-1,1]) {
+      const u = x + s*.31
+      beam(iron,u,y-.34,z+.04,u,cy+.25,cz,.05)
+      box(oak,x,cy+s*.27,cz,w+.12,.05,.17)
+    }
+  }
+  if (trade === 'inn') moving(y-.34,z+.04,false,panel)
+  else panel()
+  scaled(x,y,z,.72,() => emblem(draw, trade, x,y,z,paint))
+}
+
+function emblem({ box, cyl, lump, beam }, trade, x,y,z,paint) {
   const line = (a, b, u, v, t = 0.085, c = gold) => beam(c, x + a, y + b, z + 0.14, x + u, y + v, z + 0.14, t)
   const plate = (r, d, c) => cyl(c, x, y, z + d, r, 0.08, 1, 12, Math.PI / 2)
-  for (const s of [-1, 1]) box(wood, x + s * 0.42, y, z - 0.88, 0.12, 0.17, 1.82)
-  const b = board(trade,signFront)
-  box(dark,b.x,b.y,b.z,b.w+.09,.72,.18)
-  for (const s of [-1,1]) {
-    const u = x + s*.42
-    beam(iron,u,y-.4,z+.04,u,b.y+.33,b.z,.065)
-    box(oak,b.x,b.y+s*.36,b.z,b.w+.16,.065,.22)
-  }
   plate(0.77, -0.07, dark)
   plate(0.71, 0, gold)
   plate(0.63, 0.055, paint)
@@ -110,14 +122,18 @@ export function guild({ box, cyl, lump, beam }, trade, signFront) {
   }
 }
 
-function awning({ box, beam }, x, y, z, w, paint) {
-  for (let i = -4; i <= 4; i++) {
-    const u = x + (i * w) / 9,
-      dye = i % 2 ? linen : paint
-    box(dye, u, y, z, w / 9, 0.08, 1.12, 0.34)
-    box(dye, u, y - 0.29, z + 0.51, w / 9, 0.21, 0.076)
-    box(dye, u, y - 0.39, z + 0.51, w / 13, w / 13, 0.07, 0, 0, 0.785)
+function awning({ box, beam, moving }, x, y, z, w, paint) {
+  const canvas = () => {
+    for (let i = -4; i <= 4; i++) {
+      const u = x + (i * w) / 9,
+        dye = i % 2 ? linen : paint
+      box(dye, u, y, z, w / 9, 0.08, 1.12, 0.34)
+      box(dye, u, y - 0.29, z + 0.51, w / 9, 0.21, 0.076)
+      box(dye, u, y - 0.39, z + 0.51, w / 13, w / 13, 0.07, 0, 0, 0.785)
+    }
   }
+  if (moving) moving(y,z,true,canvas)
+  else canvas
   for (const s of [-1, 1])
     beam(wood, x + s * w * 0.49, y - 0.78, z - 0.59, x + s * w * 0.49, y - 0.2, z + 0.5, 0.09)
 }

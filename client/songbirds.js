@@ -143,5 +143,6 @@ export function forestFlight(scene) {
       const effort = T.MathUtils.smoothstep(cos(t * 2.7 + i * 2), -0.84, 0.17)
       b.flap(t * (29 + i * 2) + i, effort)
     }
+    return birds
   }
 }

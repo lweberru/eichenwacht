@@ -8,7 +8,16 @@ Stand vom 29. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grund
 
 Die Betriebe tragen unter ihrem Zunftzeichen den Beruf, die sieben bespielbaren Wirtshäuser ihren Namen. Die alten Schlafhäuser erhalten kein Wirtshausschild. Die Bretter gehören zur 3D-Fassade. Alle gerade sichtbaren Ladennamen werden in einem einzigen Zeichenvorgang dargestellt. Bei ausgeblendeter Fassade verschwindet auch die Schrift. Für Beschriftungen gelten weiterhin die Entfernungsgrenzen der Fassadendetails.
 
-Als nächste Vorschläge stehen windabhängiger Kaminrauch, bewegte Markisen, kleine Schmiedefunken und Licht in bewohnten Fenstern zur Diskussion.
+## Freie Eingänge und Bewegung im Ort · 1.3.130
+
+Die Ladenschilder sind 2,08 m breit, die Namen der Wirtshäuser 2,66 m. Die Zunftzeichen sind auf 72 % verkleinert. Die Unterkante des Rahmens liegt mindestens 35 cm über dem oberen Türbalken, einschließlich Spielraum für die Bewegung. Der Fischhandel in Eisbucht hat eine Treppe mit höherer Türschwelle. Sein Schild hängt am Giebel über dem Podest. Der Test in `tests/regionalBuildings.test.js` vergleicht jeden Betrieb direkt mit seiner fertigen Tür.
+
+- Die Hinterkante der Markise bleibt an der Wand. Die freie Kante folgt den Böen. Wirtshaustafel und Schrift schwingen um eine gemeinsame Achse. Beide nutzen dieselben Windwerte aus `client/townMotion.js`. Die Schrift bleibt im gemeinsamen Zeichenvorgang. Die Hausvorschau berücksichtigt die Einstellung für reduzierte Bewegung.
+- Abends wechseln einzelne Fenster langsam zwischen warmem Licht und dunkler Spiegelung. Die Geometrie enthält einen festen Wert pro Fenster. Der vorhandene Gebäudeshader berücksichtigt zusätzlich Hausposition und Zeit. Es entstehen keine neuen Lichtquellen.
+- Die Öffnungen der Kamine und die Glut der Schmieden sind im Hausmodell verankert. `client/townAir.js` zeichnet Rauch und Funken zusammen in höchstens einem zusätzlichen Durchgang. Die normale Stufe berücksichtigt bis zu sechs nahe Gebäude in 43 m Umkreis und maximal 70 Partikel. Die sparsame Stufe beschränkt das auf drei Gebäude, 26 m und 19 Partikel. Funken erscheinen nur in der Nähe. Im Norden haben mehr Häuser einen Kamin.
+- Die vier weit auseinanderliegenden Anleger nutzen dieselbe Hafenszene in `client/harbourMotion.js`. Boot und Bojen reagieren unterschiedlich auf den Wellengang. Die Leinen verbinden die bewegte Bordwand mit den Pollern. In der sparsamen Stufe bleibt eine Boje sichtbar. Spielerboote, Kollisionen und Wege bleiben unverändert.
+
+Der Wald nutzt die vorhandenen Flugbahnen für kurze Rufe. Die nächste Naturidee sind kleine Waldtümpel mit Schilf, Libellen und Wasserringen nach einem Froschsprung. Diese Idee ist noch offen.
 
 ## Parkbänke mit 1.3.108
 
