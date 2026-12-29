@@ -59,7 +59,6 @@ export const adventureWords = [
   ["Erst Auftragsplatz freimachen","Free up a quest slot first","Libère d’abord une place dans ton journal","Libera un hueco para el encargo"],
   ["Später nach einem Auftrag fragen","Ask for a quest later","Reviens demander une quête plus tard","Vuelve más tarde a pedir un encargo"],
   ["Persönlicher Auftrag","Personal quest","Quête personnelle","Encargo personal"],
-  ["Ich bin nicht sicher, was du meinst. Kannst du das genauer sagen?","I’m not sure what you mean. Could you be more specific?","Je ne suis pas sûr de comprendre. Peux-tu préciser ?","No sé muy bien a qué te refieres. ¿Puedes concretar?"],
   ["Die KI konnte gerade nicht antworten. Bitte versuche es gleich noch einmal.","The AI could not reply. Please try again shortly.","L’IA n’a pas pu répondre. Réessaie dans un instant.","La IA no ha podido responder. Inténtalo en un momento."],
   ["Einen Augenblick, ich bin noch am Überlegen.","Give me a moment to think.","Laisse-moi un instant pour réfléchir.","Dame un momento para pensar."],
   ["Die Lage hat sich geändert. Lass uns neu überlegen.","Things have changed. Let’s reconsider.","La situation a changé. Repensons notre plan.","La situación ha cambiado. Pensemos de nuevo."],

@@ -4,6 +4,30 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## K20 · Freie Gespräche in der Rolle · 1.3.125
+
+„Merle, was würdest du mit einem freien Tag anfangen?“ und anschließend „Und warum gerade das?“ sollen sich wie ein Gespräch mit derselben Person anfühlen. Eine Jägerin darf beim Geruch von nassem Holz ins Erzählen kommen. Ein misstrauischer Händler darf bei einer Frage nach Ehrlichkeit unbequem werden. Wie die Figuren antworten, ergibt sich aus der Situation und ihren Eigenschaften. Es gibt keine hinterlegten Dialoge für die Testfragen.
+
+### Gespräch oder Handlung
+
+1. [Kanalauswahl und Anrede](../server/agentChat.js) prüfen, wer die Nachricht hören darf. Ein eindeutiger Handlungsruf wie „Heile mich“ behält seinen direkten Weg. Eine längere persönliche Frage bekommt Raum für eine eigene Antwort.
+2. [Freie Einordnung](../server/freeConversation.js) prüft, ob der Beitrag zu einem ausführbaren Plan gehört. Die frühere Fassung ersetzte eine unlesbare oder unpassende Einordnung durch eine feste Rückfrage. Jetzt kann die Figur auch bei einer fehlerhaften Einordnung auf den Originaltext eingehen. Bei einem Ausfall des ersten Dienstaufrufs kann die separate Gesprächsfunktion übernehmen. Fehlt auch dort eine verwendbare Antwort, gibt es einen technischen Hinweis.
+3. [Die Stimme der Figur](../server/agentDialogue.js) erhält für ein freies Gespräch die ganze Hintergrundgeschichte, Rolle, Gesinnung, Eigenschaften, Beziehung, Situation und kurze Vorgeschichte des Austauschs. Geselligkeit, Geduld, Neugier, Hilfsbereitschaft und Gier geben zusätzliche Hinweise zum Ton. Zum Thema passende Handbuchstellen helfen bei Regelfragen. Die Figur spricht in der gewählten Spielsprache und darf widersprechen, eigene Ansichten äußern und gezielt nachhaken.
+4. Eine reine Gesprächsantwort kann im Kanal keine Handlung auslösen. Bei einer ausdrücklichen Bitte bleiben die strukturierten Entscheidungen und Prüfungen aus K13 bis K19 erhalten. Ein offener Vorschlag lässt sich nur im gleichen Adressatenkreis direkt anschließend bestätigen. Im [privaten Gespräch](../server/agentSocial.js) bleibt der bisherige, separat geprüfte Satz möglicher Handlungen bestehen.
+
+### Wer erinnert sich an was?
+
+- Je Sitzung und Kanal können bis zu drei eigene Beiträge mit KI-Antworten für höchstens 90 Sekunden erneut verwendet werden. Im unveränderten Kreis bleibt eine Nachfrage ohne Namen bei der zuvor angesprochenen Figur. Eine Frage an alle kann wieder mehrere Stimmen bekommen.
+- Die Antwort über „Ansprechen“ oder `@Vollständiger Name` bleibt privat. Der Verlauf wird getrennt von mitgehörten Weltchatnachrichten, anderen Sprechern, Team, Gilde und Region behandelt. Bei einem neuen Zuhörerkreis entfällt der bisherige öffentliche Kontext.
+- Neue Gesprächsausschnitte mit KI-Abenteurern landen nicht mehr in den dauerhaften Erinnerungen. Alte Ausschnitte werden beim Abruf herausgefiltert und bleiben in bestehenden Spielständen unangetastet. Sachliche gemeinsame Erlebnisse wie eine geleistete Heilung dürfen weiter in die Beziehung einfließen.
+- Das Modell darf im Rollenspiel kleine Details ausgestalten. Diese sind keine verbindlichen Fakten der Spielwelt. Außerhalb des kurzen Verlaufs kann eine Figur solche Details später anders erzählen.
+
+### Prüfstand
+
+Fünf zusätzliche [Tests](../tests/agents.test.js) behandeln misslungene Einordnungen, den Wechsel von namentlicher Anrede zu Rückfragen und Gruppenansprache, ungültige Handlungen, abgelaufene oder falsch adressierte Zusagen und getrennte Privatgespräche.
+
+In einer isolierten Welt mit erfundenen Figuren und dem eingerichteten Sprachdienst verlor Merle vor der Korrektur nach der ersten Nachfrage das Thema und sprach über Einsatzrisiken. Nach der Korrektur erklärte sie ihre Vorliebe für nasses Holz und die Stille beim Bogenschnitzen. Bei einer weiteren Probe mit demselben Fundstück wollte Merle den Besitzer suchen. Raban, ein eigennütziger Pfandleiher, wollte das Gold behalten. Beide blieben bei zwei Nachfragen bei ihrer jeweiligen Haltung. Auch eine absichtlich unlesbare Einordnung erlaubte noch ein Gespräch über die Heimat. Weitere Stichproben umfassten Deutsch, Englisch, Französisch, Spanisch und zwei private Fragen. Das sind einzelne Beobachtungen. Ein Sprachmodell kann weiterhin Absichten missverstehen oder sich wiederholen.
+
 ## Wege und Tempo · 1.3.109
 
 - [x] Die KI plant weiterhin alle 300 Millisekunden. Bei einem erreichten Wegpunkt kann sie im nächsten Spieltakt das nächste bereits geprüfte Wegstück ansteuern. Ein abgebrochener Lauf wird dabei nicht neu gestartet.
@@ -33,7 +57,7 @@ Umgesetzt seit 1.3.107 live. Das frühere K13 zu Runenwörtern bleibt unter 1.3.
 3. **Handlungen.** Möglich sind Einladungen und Beitrittsanfragen, Heilung des Rufers mit tatsächlichen Kosten, Rollen, Begleitung, Treffen, Pause, Abbruch der eigenen Absprache, Ereignis, Orklager, Weltboss mit Gruppenprüfung, sichtbare Jagdziele und bei freien Figuren Sammelvorhaben. Angriffe und Schutz folgen den normalen Kampfregeln. Über Handel oder taktische Alternativen kann gesprochen werden. Inventar und Gold wechseln dadurch niemals den Besitzer. Wiederbeleben ist im Spiel eine eigene Entscheidung der gefallenen Figur.
 4. **Pläne.** Bei Fragen wie „Was machen wir?“ bekommt die Figur im Team den Namen des aktuellen Einsatzes und bei Ereignissen das konkrete Ziel und die Welle. Eine Absprache hat Vorrang vor eigenen Vorschlägen. Fehlt bei einer Planfrage der bekannte Zielname in der Antwort, nennt der Server das geprüfte Ziel in der Spielsprache. Vor dem Senden wird noch einmal geprüft, ob das Ziel weiterhin gilt. Eine Bitte darf bis zu drei Schritte enthalten. Als Zwischenschritte zählen Warten, Rast, Sammeln am Treffpunkt, Heilung, kurze Jagd und eine Wellenpause bis zehn Sekunden vor dem nächsten Angriff. Das Erreichen des Treffpunkts, eine tatsächliche Heilung oder das Ende der Frist bestimmen den Wechsel. Eine veränderte Welle, eine andere Gruppe, Gefährdung oder eine neue Anweisung kann die Fortsetzung verhindern. Keine erneute Zielsuche nach verschwundenen Gegnern.
 5. **Kontext.** Höchstens drei eigene Beiträge und die zugehörigen KI-Antworten im gleichen Teilnehmerkreis für bis zu 90 Sekunden. Nur die letzte direkt anschließende Bestätigung kann ein Angebot aufgreifen. Bis zu 15 Minuten können die vereinbarten Schritte ohne Wortlaut in Erinnerung bleiben. Eine neue Anmeldung beginnt ohne diese Daten. Keine Chatprotokolle in Chronik, Spielstand, Statistik oder öffentlicher KI-Übersicht.
-6. **Betrieb.** Eine freie Deutung frühestens nach 2,5 Sekunden je Absender, maximal vier gleichzeitig und 180 pro Stunde bei vier Sekunden Zeitlimit. Stimmen nutzen die bestehenden, getrennten Budgets für Team und Region mit je fünf Sekunden Zeitlimit. Bei ungültiger oder ausbleibender Antwort keine Ausführung. In der Verwaltung unter KI-Abenteurer stehen Dauer, Art, Ergebnis und Sitzungszähler. Die Angaben betreffen die freie Auswertung. Die älteren direkten Abläufe haben eigene Regeln.
+6. **Betrieb.** Eine freie Deutung frühestens nach 2,5 Sekunden je Absender, maximal vier gleichzeitig und 180 pro Stunde bei vier Sekunden Zeitlimit. Stimmen nutzen die bestehenden, getrennten Budgets für Team und Region mit je fünf Sekunden Zeitlimit. Bei ungültiger oder ausbleibender Antwort keine Ausführung. K20 lässt in diesem Fall ein Gespräch ohne Handlung zu. In der Verwaltung unter KI-Abenteurer stehen Dauer, Art, Ergebnis und Sitzungszähler. Die Angaben betreffen die freie Auswertung. Die älteren direkten Abläufe haben eigene Regeln.
 
 ### Prüfstand
 

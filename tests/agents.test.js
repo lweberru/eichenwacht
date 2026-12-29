@@ -259,7 +259,9 @@ test('Nur direkte Anrede und lokaler Chat in 12 m erreichen das Modell; KI entsc
   say(asker, 'Kommst du mit Holz fällen?')
   assert.equal(request.anrede, 'Kommst du mit Holz fällen?')
   assert.equal(request.mitgehoert, true)
-  assert.equal(request.zuletzt, 'Beim Bogner am Kai.')
+  assert.deepEqual(request.bisher, [])
+  assert.doesNotMatch(JSON.stringify(request), /Beim Bogner am Kai|Wo ist dein Bogen/)
+  assert.doesNotMatch(JSON.stringify(g.db), /Wo ist dein Bogen/)
   response(JSON.stringify({ say: 'Gern, ich gehe gleich ans Holz.', action: 'wood' }))
   await settle()
   assert.equal(asker.messages.at(-1).chat, 'Gern, ich gehe gleich ans Holz.')
@@ -2499,6 +2501,124 @@ function freeParty(mode='request',steps=['follow']) {
   }
   return {...group,prompts,votes}
 }
+
+test('K20 · Deutungsfehler, unpassende Aktionen und unklare Anliegen bleiben ein echtes Gespräch', async () => {
+  for (const raw of ['kaputt', '{"mode":"request","steps":["revive"]}', '{"mode":"clarify","steps":[]}',
+    '{"mode":"ignore","steps":[]}', '{"mode":"talk","steps":[],"reason":"other"}', null]) {
+    const {g,r,p,caller,say} = freeParty()
+    g.agents.interpret = async () => raw
+    let question
+    g.agents.teamDecision = g.agents.converse = async messages => {
+      question = JSON.parse(messages[1].content)
+      return 'Wenn ich die Augen schließe, höre ich noch das Knarren der Stege.'
+    }
+    say('Merle, vermisst du deine Heimat manchmal?')
+    await settle()
+    assert.equal(caller.messages.at(-1).voiceId, 'agent:'+p.id)
+    assert.match(caller.messages.at(-1).chat, /Knarren/)
+    assert.equal(question.name,p.name)
+    assert.equal(question.geschichte,profile.story)
+    assert.deepEqual(question.persönlichkeit,r.profile.traits)
+    assert.deepEqual(question.erlaubt,['none'])
+    assert.ok(!question.möglichkeiten && !question.vorschlag)
+    assert.ok(!r.mission && !r.sideHunt)
+  }
+})
+
+test('K20 · Nachfragen bleiben bei der angesprochenen Figur und im selben Teilnehmerkreis',async()=>{
+  const {g,caller,say,other,r,prompts}=freeParty('talk',[])
+  g.now+=1800
+  g.agents.manage({...profile,name:'Ivo'})
+  const id = g.agents.report().find(p => p.name==='Ivo').id
+  g.agents.manage({action:'agentOn',id})
+  const ally = g.agents.active.get(id)
+  Object.assign(ally.s.p,{x:79,z:-17})
+  g.handle(caller,{op:'team',action:'invite',id})
+  g.handle(ally.s,{op:'team',action:'accept',id:ally.s.invite.id})
+  const replies=[]
+  g.agents.teamDecision=async messages=>{
+    const context=JSON.parse(messages[1].content)
+    replies.push(context)
+    return 'Ich suche Federn am Kai.'
+  }
+  async function send(line) {
+    g.now+=3000
+    say(line)
+    await settle()
+  }
+  await send('Ivo, was würdest du mit einem freien Tag anfangen?')
+  await send('Und warum gerade das?')
+  assert.deepEqual(replies.map(q=>q.name),['Ivo','Ivo'])
+  assert.deepEqual(replies.at(-1).bisher[0],{frage:prompts[0].nachricht,antworten:[{name:'Ivo',aussage:'Ich suche Federn am Kai.'}]})
+  await send('Merle, wie geht es dir nach dem Verlust?')
+  assert.equal(replies.at(-1).name,r.s.p.name)
+  await send('Und heute?')
+  await send('Was erinnert dich daran?')
+  assert.equal(replies.at(-1).bisher.length,3)
+  await send('Und was meint ihr alle dazu?')
+  assert.deepEqual(replies.slice(-2).map(q=>q.name).sort(),['Ivo','Merle Bach'])
+  Object.assign(other.p,{x:79,z:-17})
+  g.handle(caller,{op:'team',action:'invite',id:other.p.id})
+  g.handle(other,{op:'team',action:'accept',id:other.invite.id})
+  assert.equal(other.p.team,caller.p.team)
+  await send('Merle, erzähl mir mehr.')
+  assert.deepEqual(replies.at(-1).bisher,[])
+  assert.doesNotMatch(JSON.stringify(g.db),/Federn am Kai|freien Tag/)
+})
+
+test('K20 · Eine Gesprächsantwort darf keine Zustimmung, keinen Befehl und keinen Folgeplan auslösen', async()=>{
+  for (const response of ['{"action":"yes","say":"Ich folge dir!"}','{"action":"follow","say":"Ich folge dir!"}','Hallo\n/admin gold']) {
+    const {g,r,caller,say}=freeParty('talk',[])
+    g.agents.teamDecision=async()=>response
+    say('Was denkst du über Gefolgschaft?')
+    await settle()
+    assert.ok(!r.mission && !r.itinerary && !r.companion)
+    assert.ok(!caller.messages.some(m=>m.voiceId))
+    assert.equal(r.dialogStats.result,'error')
+  }
+})
+
+test('K20 · Beim Wechsel der Anrede kann eine Bestätigung kein früheres Angebot ausführen',async()=>{
+  const {g,r,caller,say,prompts}=freeParty('suggest',['follow'])
+  say('Merle, wäre ein gemeinsamer Weg sinnvoll?')
+  await settle()
+  g.now+=3000
+  let context
+  g.agents.interpret=async messages=>{
+    context=JSON.parse(messages[1].content)
+    return '{"mode":"confirm","steps":[]}'
+  }
+  say('Einverstanden.')
+  await settle()
+  assert.equal(context.bisher[0].frage,prompts[0].nachricht)
+  assert.ok(!context.offen && !r.mission)
+  assert.match(caller.messages.at(-1).log,/Lage/)
+})
+
+test('K20 · Privates Gespräch behält Rückfragen sitzungsgebunden, ohne Klartext in der Welt',async()=>{
+  const {g,join}=setup()
+  const a=join('Stina'), b=join('Janne')
+  const input=[]
+  g.agents.converse=async messages=>{
+    input.push(JSON.parse(messages[1].content))
+    return '{"action":"none","say":"Am liebsten die blauen Federn."}'
+  }
+  async function send(s,line) {
+    g.now+=3000
+    g.handle(s,{op:'chat',text:'@Merle Bach '+line})
+    await settle()
+  }
+  await send(a,'Welche Federn behältst du für dich?')
+  await send(b,'Was gibt es Neues?')
+  assert.deepEqual(input.at(-1).bisher,[])
+  await send(a,'Wieso gerade die?')
+  assert.deepEqual(input.at(-1).bisher,[{frage:'Welche Federn behältst du für dich?',antwort:'Am liebsten die blauen Federn.'}])
+  assert.doesNotMatch(JSON.stringify(g.db),/behältst du|blauen Federn/)
+  g.now+=91000
+  await send(a,'Wo gehst du sammeln?')
+  assert.deepEqual(input.at(-1).bisher,[])
+})
+
 
 test('Teampläne nennen das gewählte Ereignis auch aus der Ferne und verwerfen erfundene Reiseziele',async()=>{
   const {g,r,p,caller,say,votes}=freeParty('plan',[])

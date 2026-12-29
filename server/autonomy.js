@@ -9,6 +9,7 @@ import { catalog, weapons } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
 import { advance } from './agentAgreements.js'
+import { expireLocalTurns } from './agentDialogue.js'
 import { expireDialogue } from './freeConversation.js'
 import { address, overhear, situation } from './agentSocial.js'
 import { lastLesson } from './agentDefeat.js'
@@ -148,7 +149,6 @@ export class Autonomy {
         runtime.style = disposition(a)
         runtime.intent = null
         runtime.project = null
-        runtime.exchange = null
         runtime.rival = null
         runtime.restUntil = 0
         runtime.equipAt = 0
@@ -239,7 +239,10 @@ export class Autonomy {
     const { g } = this
     if (!(this.nextObservation > g.now)) {
       this.nextObservation = g.now + 5000
-      for (const sender of g.online.values()) if (sender.dialogTurn) expireDialogue(sender,g.now)
+      for (const sender of g.online.values()) {
+        if (sender.dialogTurn) expireDialogue(sender,g.now)
+        if (!sender.p.automated) expireLocalTurns(sender,g.now)
+      }
       for (const [key,a] of Object.entries(this.profiles))
         if (a.awake || a.chronicle?.days[0]?.date !== day(g.now))
           observe(a,g.db.players[key],g.now)

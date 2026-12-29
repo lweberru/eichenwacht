@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.124 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.125 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.125 · Gespräche mit KI-Abenteurern · 29. Dezember 2026 · im Repository
+
+[Freie Gespräche K20](docs/KI-SPIELER.md#k20--freie-gespräche-in-der-rolle--13125) behalten bei Nachfragen das Thema, auch wenn der Name entfällt. Persönliche Geschichte und Charaktereigenschaften prägen die Antwort. Eine fehlerhafte Auswertung erlaubt weiterhin ein Gespräch ohne Spielaktion. Private Antworten fließen nicht in den Weltchat ein.
+
+Alle 1.831 Tests bestanden, darunter 133 in der Testsuite für KI-Abenteurer. Zusätzliche Modellproben mit fiktiven Figuren in allen vier Spielsprachen, Gegenfragen im Team und privaten Gesprächen. Produktion bleibt bei 1.3.122.
 
 ## 1.3.124 · Modellwahl und Vergleich · 29. Dezember 2026 · im Repository
 
@@ -1322,6 +1328,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] K20 in einer gemischten Gruppe mit diktierten Beiträgen prüfen. Besonders auf Themenwechsel, unpassende Zusagen, Wiederholungen und die Rolle stiller Mitglieder achten.
+
 - [ ] W02 und W03 nach der synthetischen Wegprobe über mehrere echte Abende mit den Beobachtungen aus W01 vergleichen. Wie oft führen Geleite über dieselben Abschnitte? Bleiben Umwege im freien Spiel sinnvoll, Fluchtwege offen und der Schwierigkeitsgrad fair?
 
 - [ ] Privaten Paarvergleich mit ausreichender Vielfalt wiederholen, Ergebnisse über mehrere Startserien und Rollen vergleichen. Bewegungsentscheidungen brauchen eine eigene Prüfung.
@@ -1685,6 +1693,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.125** vom 29. Dezember 2026 ergänzt persönliche Gesprächsantworten und trennt private und mitgehörte Gesprächsverläufe.
 
 - **1.3.124** vom 29. Dezember 2026 ergänzt signierte Modellquellen, Auswahl und Rücknahme in der Verwaltung, Paarvergleich und optionale Laborbereinigung.
 

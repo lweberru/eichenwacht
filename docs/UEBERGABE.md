@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.125 · K20 · 29. Dezember 2026 · im Repository
+
+[Gesprächsführung und Prüfung](KI-SPIELER.md#k20--freie-gespräche-in-der-rolle--13125). Produktion unverändert 1.3.122. `server/agentDialogue.js` gibt der Figur eine eigene Sprechweise. `server/freeConversation.js` trennt Gespräch und Handlungsfreigabe. Die tatsächlichen Zuhörer bestimmen den Gesprächsverlauf. Die direkte Anrede bleibt eine zusätzliche Bedingung für die Bestätigung eines Plans. `server/agentSocial.js` hält private und mitgehörte Nachrichten getrennt. Alte Gesprächsausschnitte werden weder gelöscht noch für neue Antworten verwendet.
+
+Alle 1.831 Tests bestanden. Die Modellprobe nutzte ausschließlich erfundene Figuren in einer isolierten Welt. Verläufe und Beispiele stehen in K20. Nächste Praxisprobe mit einer gemischten Gruppe und Spracheingabe nach einem Spielupdate. 1.3.123 und 1.3.124 sind ebenfalls noch nicht produktiv bestätigt.
+
 ## 1.3.124 · P05 bis P08 · 29. Dezember 2026 · im Repository
 
 Bestätigte Produktion bleibt 1.3.122 mit „Anwenden“. Keine Änderungen an Testwelt oder Trainingsrechner. Kein öffentlicher Modellschlüssel und kein Release-Paket veröffentlicht. [Technik und Kontrollserie](KAMPFMODELLE.md#freigabe-und-betrieb-ab-13124) und [Betriebsanleitung](SERVERBETRIEB.md#modellpakete-verwalten).

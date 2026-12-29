@@ -108,15 +108,15 @@ game.agents.interpret = completion(process.env, fetch, {
   budget: 180, timeout: 4000, limit: 110, temperature: 0.1, parallel: 4, json: true,
 })
 game.agents.regionDecision = completion(process.env, fetch, {
-  budget: 120, timeout: 5000, limit: 110, temperature: 0.72, parallel: 4,
+  budget: 120, timeout: 5000, limit: 160, temperature: 0.72, parallel: 4,
 })
 game.agents.teamDecision = completion(process.env, fetch, {
-  budget: 120, timeout: 5000, limit: 110, temperature: 0.72, parallel: 4,
+  budget: 120, timeout: 5000, limit: 160, temperature: 0.72, parallel: 4,
 })
 game.agents.converse = completion(process.env, fetch, {
   budget: 120,
   timeout: 11000,
-  limit: 90,
+  limit: 160,
   temperature: 0.72,
 })
 // A shot can arrive between two simulation ticks. Count its full flight

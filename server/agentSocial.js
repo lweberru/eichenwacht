@@ -16,7 +16,8 @@ import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
 import { friends, teamLimit } from './teams.js'
-import { remember, recall, speechFact } from './memories.js'
+import { remember, recall } from './memories.js'
+import { localDialogue, unavailable, voice } from './agentDialogue.js'
 import { lookupHandbook } from './handbookKnowledge.js'
 
 import { occasion, rally } from './agentChat.js'
@@ -272,9 +273,12 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     { p } = r.s
   const revision = r.revision
   const listener = reader.p
-  const prior = r.exchange
-  const thread =
-    question && prior?.until > g.now && prior.listener === listener.id ? prior.line : undefined
+  const withinReach = (s) => nearbyPlayer(g, p, s.p) && calm(g, s.p)
+  const audienceKey = () => overheard
+    ? JSON.stringify([...g.online.values()].filter(s=>!s.p.automated && withinReach(s)).map(s=>s.p.id).sort())
+    : ''
+  const scope = audienceKey()
+  const thread = question && localDialogue(reader,r,overheard?'local':'private',scope,g.now)
   r.speaking = true
   r.restUntil = Math.max(r.restUntil || 0, g.now + 18000)
   r.task = 'Unterhält sich'
@@ -287,17 +291,20 @@ async function talk(controller, r, a, reader, question, overheard = false) {
       const response = await controller.converse([
         {
           role: 'system',
-          content:
-            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Persönlichkeit, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.'.replace('Sprich Deutsch', 'Sprich ' + ({de:'Deutsch',en:'Englisch',fr:'Französisch',es:'Spanisch'})[lang]),
+          content: voice(a.traits) + ' Sprich ' + ({de:'Deutsch',en:'Englisch',fr:'Französisch',es:'Spanisch'})[lang] +
+            '. Deine Figur steht in situation. Reagiere auf anrede. Ohne Anrede beginne selbst eine Unterhaltung. ' +
+            'Antworte als JSON {"say":"direkte Rede in ein bis drei Sätzen, insgesamt höchstens 220 Zeichen","action":"none"}. ' +
+            'Bei einem Gespräch, einer Frage oder Ablehnung ist action immer none. Nur bei einer konkreten Bitte um eine Handlung, die du selbst ausführen willst, wähle stattdessen follow (begleiten), team (einladen oder beitreten), heal (heilen), wood, ore, herb, fish, quest, hunt, prepare, craft, cook, music oder rest.',
         },
         {
           role: 'user',
           content: JSON.stringify({
             situation: situation(g, r, a),
             beziehung: question && !overheard ? relationship(a, listener.id, g.now) : undefined,
-            erinnerungenAnSpieler: recall(g, listener.id, 'agent:' + p.id),
+            erinnerungenAnSpieler: question && !overheard ? recall(g, listener.id, 'agent:' + p.id)
+              .filter(fact=>!fact.startsWith('Sprach über:')) : undefined,
             handbuchWissen: lookupHandbook(question, 3, p.id),
-            zuletzt: thread,
+            bisher: thread?.history,
             anrede: question,
             mitgehoert: overheard || undefined,
           }),
@@ -322,17 +329,21 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     !(r.restUntil > g.now)
   )
     return
+  if (scope !== audienceKey()) return
+  if (!line && question && controller.converse) {
+    if (!overheard) g.note(listener,unavailable,'sys')
+    return
+  }
+  if (line && thread) thread.add(question,line,g.now)
   const spoken = line ? lang : 'de'
   line ||= localLine(g, r, a, question)
   p.a = Math.atan2(listener.x - p.x, listener.z - p.z)
   r.talkingUntil = g.now + 10000
-  r.exchange = { listener: listener.id, line, until: g.now + 120000 }
   r.restUntil = Math.max(r.restUntil, g.now + 10000)
   r.task = 'Unterhält sich'
   perform(g, p, 'speak')
   const packet = { chat: line, id: p.id, name: p.name, local: true, voiceId: 'agent:' + p.id }
   const audience = question ? [reader] : []
-  const withinReach = (s) => nearbyPlayer(g, p, s.p) && calm(g, s.p)
   if (!question || overheard) {
     for (const s of g.online.values()) {
       if (s.p.automated || !withinReach(s)) continue
@@ -343,7 +354,6 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   }
   sendChat(g, {p,lang:spoken}, audience, packet, withinReach)
   if (question) {
-    remember(g, listener.id, 'agent:' + p.id, speechFact(question))
     if (action && action !== 'none') {
       const acted = applyAction(controller, r, a, reader, action)
       if (acted) {
@@ -399,7 +409,7 @@ export function address(controller, s, text) {
     g.note(s.p, !question ? 'Schreibe deine Frage nach dem Namen.' : 'Einen Moment, bitte.', 'sys')
     return true
   }
-  s.nextAgentTalk = g.now + 6000
+  s.nextAgentTalk = g.now + 2500
   s.send({ chat: text, id: s.p.id, name: s.p.name, local: true })
   void talk(controller, r, r.profile, s, question, false)
   return true

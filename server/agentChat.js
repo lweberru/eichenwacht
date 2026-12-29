@@ -349,7 +349,10 @@ export async function hearChannel(g, sender, channel, text) {
   const well = team && /\b(wie geht( es| s)? (dir|euch)|wie gehts( dir| euch)?|wie geht es$|how are you|como estas|como estais|comment ca va|comment vas tu|ca va)\b/.test(input)
   const local = !mentioned && (where || ready || well || (hello && !text.includes('?') &&
     (!team || /^(hallo|hi|hey|grusse|gruss dich|moin|servus|hello|greetings|salut|bonjour|hola|buenas)( zusammen| alle| everyone| team)?$/.test(addressed) || !addressed)))
-  if (interpret && (!local || hello && addressed.split(' ').length>3)) return free()
+  // Status shortcuts only answer a short call. A longer question such as
+  // “Bist du bereit, mir von deiner Kindheit zu erzählen?” is a conversation.
+  if (interpret && (!local || well || addressed.split(' ').length > (hello ? 3 : 6) ||
+      /[;.!?]\s+\p{L}/u.test(text))) return free()
   if (team && input && teammate && (!local || candidates.length > 1 || mixed)) {
     if (directed && candidates.every(r => r.speaking)) return busy(teammate)
     const question = text.includes('?') || /^(wer|wie|wo|was|wann|warum|kannst|hast|willst|wollen|sollen|who|how|where|what|when|why|can you|shall we)\b/.test(addressed)
