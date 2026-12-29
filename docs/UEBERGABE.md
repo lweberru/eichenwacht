@@ -6,11 +6,19 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.131 · Kampfstatistik · 29. Dezember 2026 · vorbereitet
+
+Auf Wunsch des Betreibers für das nächste Update vorbereitet. Produktion bleibt auf **1.3.130**. Die Erfassung beginnt erst mit der Aktivierung. Keine Hochrechnung aus früheren Sicherungen und keine Änderung am Balancing.
+
+- [Zählweise](WELTEREIGNISSE.md) und [Bedienung](../README.md#homepage-statistik). `server/combatStats.js` führt Tageswerte, Gesamtstände und die letzten 24 Bossabschlüsse innerhalb von `world.json`. `server/game.js`, `hunts.js`, `defeat.js` und `events.js` melden tatsächliche Treffer, Tode und Ausgänge. Die Auswertung zählt keine Beutevergaben.
+- `server/accounts.js` ergänzt ausschließlich die geschützte Adminabfrage. `client/statistik.js`, `traffic.js`, `combatPanel.js` und `statistik.css` zeigen die vier Gruppen und die Bosschronik in vier Sprachen. Die separate Besucherdatei bleibt unverändert.
+- 1.856 Tests bestanden. Spielstandkopie aus 1.3.130 zweimal geladen, vier Sprachen bei 390 und 1.024 Pixeln geprüft. 100.000 simulierte Abschüsse über 100 Tage ergeben rund 69 kB für 39 Arten.
+
 ## 1.3.130 · Freie Türen, Ortschaften und Wald · 29. Dezember 2026 · live
 
 Am **29. Dezember 2026** ging **1.3.130** mit [d6e2071](https://github.com/lweberru/eichenwacht/commit/d6e2071bb19e85c91121cf0cecd738635ff433e5) und Build `604f8fae1339` in Produktion. Sicherungen vor und nach dem Wechsel mit Prüfsumme und Ladeproben bestätigt. Alle Konten, Figuren, Häuser und Spawnpunkte erhalten, kein Kartenverlust. Während des Spiels kamen Beute und erkundete Felder hinzu. Mount, Dienste, Timer, HTTPS, WebSocket, 15 Clientdateien und vier Sprachen geprüft. Folgeplan leer.
 
- Die Änderungen für **1.3.130** betreffen ausschließlich die Darstellung und den Ton. Die Werkstatt- und Wirtshausschilder wurden nach Rückmeldung verkleinert und angehoben. Der bisherige Mindestabstand von 2,35 m über dem Boden übersah sowohl den 2,86 m hohen Türflügel als auch das erhöhte Podest in Eisbucht. Künftig zählt die Oberkante der fertigen Tür samt Rahmen.
+Die Änderungen für **1.3.130** betreffen ausschließlich die Darstellung und den Ton. Die Werkstatt- und Wirtshausschilder wurden nach Rückmeldung verkleinert und angehoben. Der bisherige Mindestabstand von 2,35 m über dem Boden übersah sowohl den 2,86 m hohen Türflügel als auch das erhöhte Podest in Eisbucht. Künftig zählt die Oberkante der fertigen Tür samt Rahmen.
 
 - [Ortschaften](ORTSCHAFTEN.md) beschreibt Grenzen und Technik. `workshops.js`, `models.js`, `regionalBuildings.js` und `woodSigns.js` teilen sich die Befestigungspunkte. `townMotion.js`, `townAir.js`, `architectureKit.js`, `windowLights.js` und `harbourMotion.js` liefern die Bewegung in `view.js`. Die Ortsvorschau in `ortschaften.js` nutzt ebenfalls Wind und Fensterlicht.
 - `songbirds.js` reicht die tatsächlichen Vögel über `view.js` und `client.js` an `sound.js` weiter. `birdCalls.js` erzeugt kurze Rufe über Web Audio mit Entfernung und optionaler Stereorichtung. Keine zusätzlichen Mediendownloads.

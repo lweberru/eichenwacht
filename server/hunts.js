@@ -30,7 +30,10 @@ export class Hunts {
     this.g = g
     if (g.martial) this.quakes = new WorldQuakes()
     this.data = g.db.hunts ??= { roster: [] }
-    this.data.roster = this.data.roster.filter((m) => m.hp > 0 && m.until > g.now)
+    this.data.roster = this.data.roster.filter((m) => {
+      if (m.hp > 0 && m.until <= g.now) g.combatStats.finishHunt(m,'expired')
+      return m.hp > 0 && m.until > g.now
+    })
     for (const m of this.data.roster) {
       if (m.huntVersion >= 1) continue
       const stats = eliteStats(m.base, m.type, m.elite === 'boss')
@@ -38,6 +41,7 @@ export class Hunts {
       const hp = Math.max(1, Math.round(stats.max * Math.min(1, m.hp / m.max)))
       Object.assign(m, stats, { hp })
     }
+    for (const m of this.data.roster) g.combatStats.startHunt(m,true)
     g.mobs.push(...this.data.roster)
   }
   get boss() {
@@ -133,6 +137,7 @@ export class Hunts {
         a,
         until: g.now + (boss ? 45 : 32) * 60000,
       }
+      g.combatStats.startHunt(m)
       data.roster.push(m)
       g.mobs.push(m)
       if (boss) this.announce(m, 'start')
@@ -140,6 +145,7 @@ export class Hunts {
     }
   }
   remove(m, phase) {
+    this.g.combatStats.finishHunt(m,phase)
     this.g.mobs = this.g.mobs.filter((x) => x !== m)
     this.data.roster = this.data.roster.filter((x) => x !== m)
     if (m.elite === 'boss') {

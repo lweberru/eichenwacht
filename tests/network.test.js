@@ -196,6 +196,11 @@ test(
     const redirect = await fetch(url + '/insta/welt')
     assert.equal(redirect.status, 200)
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
+    assert.equal(report.combat.period,7)
+    assert.ok(report.combat.since && report.combat.totals)
+    const refreshed = await founderReader.request({ ...trafficRequest, period:30 }, m=>m.traffic)
+    assert.equal(refreshed.traffic.combat.period,30)
+    assert.doesNotMatch(JSON.stringify(refreshed.traffic.combat),/Heiler|password|players|accounts|participants":\[/)
     const survey = await client()
     const feedbackReport = { op:'feedbackReport' }
     await b.request({op:'recommendations'},deny)

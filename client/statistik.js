@@ -80,7 +80,7 @@ function connect() {
       status.textContent = ''
       form.hidden = true
       panel.hidden = logout.hidden = false
-      panel.innerHTML = trafficPanel(m.traffic, period, en)
+      panel.innerHTML = trafficPanel(m.traffic, m.traffic.combat?.period ?? period, en)
     }
   }
 }
@@ -100,7 +100,7 @@ panel.onclick = event => {
   const button = event.target.closest('button[data-do="traffic"]')
   if (!button || socket?.readyState !== WebSocket.OPEN) return
   period = Number(button.dataset.id)
-  socket.send(JSON.stringify({ op: 'traffic' }))
+  socket.send(JSON.stringify({ op: 'traffic', period }))
 }
 logout.onclick = connect
 window.addEventListener('pagehide', clear)

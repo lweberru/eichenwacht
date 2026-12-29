@@ -35,6 +35,10 @@ export function generateRecoveryCode() {
 export function accounts({ learning, rewards, feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
+  function dashboard(period) {
+    const traffic = stats.report()
+    return { ...traffic, combat:game.combatStats.report(traffic.today,period) }
+  }
   db.accounts ??= {}
   db.founder ??= Object.values(db.accounts).find((a) => a.admin)?.id
   const adminFile = file + '.admin-code'
@@ -620,7 +624,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         }
         c.dashboard = true
         c.acc = a
-        return send({ traffic: stats.report(), readers: feed?.list(), unread: feedback?.unread() })
+        return send({ traffic: dashboard(7), readers: feed?.list(), unread: feedback?.unread() })
       }
       c.acc = a
       if (Array.isArray(input.legacy))
@@ -834,7 +838,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
             catch { return send({ readerError: true }) }
           }
           if (m.op !== 'traffic') return fail('Nur für Administratoren.')
-          return send({ traffic: stats.report(), readers: feed?.list() })
+          return send({ traffic: dashboard(m.period), readers: feed?.list() })
         }
         if (m.op === 'feedbackReport' || m.op === 'recommendations') return fail('Nur für Administratoren.')
         if (m.op === 'feedbackSubmit' && feedback) {

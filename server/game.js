@@ -1,3 +1,4 @@
+import { CombatStats } from './combatStats.js'
 import { contract, expireContracts } from './contracts.js'
 import { houseLife, showStable } from './houseLife.js'
 import { changeTrial, trialStatus } from './floorTrials.js'
@@ -328,6 +329,7 @@ export class Game {
     this.instances.restore()
     this.projectiles = new Projectiles(this)
     this.command = command
+    this.combatStats = new CombatStats(this)
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
     this.watch = new Watch(this)
@@ -1003,6 +1005,7 @@ export class Game {
     battleNote(this,p,'dealt',dealt)
     if (p.automated && !periodic && dealt > 0) this.experience?.strike(p, m)
     m.hp -= damage
+    if (dealt > 0 && (m.elite || m.hp <= 0)) this.combatStats.damage(m,p)
     if (m.hp <= 0) this.experience?.finish(m, false)
     m.peace = 0
     retaliate(this, m, p, periodic)
@@ -2872,7 +2875,10 @@ export class Game {
           const caster = this.players.find((pl) => pl.id === dot.by)
           this.event(m, dotKey, m, dot.dmg)
           if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false, true)
-          else m.hp = Math.max(0, m.hp - dot.dmg)
+          else {
+            m.hp = Math.max(0, m.hp - dot.dmg)
+            if (dot.dmg > 0 && (m.elite || m.hp <= 0)) this.combatStats.damage(m,this.teams.characters.get(dot.by))
+          }
         }
         if (now >= dot.until || m.hp <= 0) m[dotKey] = null
       }

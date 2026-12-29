@@ -81,6 +81,7 @@ export class WorldEvents {
     const e = this.data.active
     if (e) {
       e.grade ??= events[e.kind].grade
+      if (e.expires > game.now) game.combatStats.startEvent(e,true)
       if (e.expires <= game.now) this.finish('expired')
       else {
         for (const m of e.members) if (m.strike == null) prepareRaider(m, e.wave || 1, e)
@@ -202,6 +203,7 @@ export class WorldEvents {
         e.pendingStars=route
       } else this.scatter(e,route)
     }
+    game.combatStats.startEvent(e)
     this.announce('start')
   }
   scatter(e,route) {
@@ -345,6 +347,7 @@ export class WorldEvents {
     const { game, data } = this,
       e = data.active
     if (!e) return
+    game.combatStats.finishEvent(e,phase)
     this.announce(phase)
     settleRecovery(game,data,e,phase)
     if (phase !== 'stopped') {

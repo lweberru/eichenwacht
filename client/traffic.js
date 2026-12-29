@@ -1,3 +1,4 @@
+import { combatPanel } from './combatPanel.js'
 import { gameDirectories } from './gameDirectories.js'
 import { catalog } from './skillCatalog.js'
 import { t } from './i18n.js'
@@ -79,7 +80,7 @@ export function trafficPanel(report, period, en) {
     ' · Europe/Berlin</p><div class="traffic-cards">' + Object.entries(metrics).map(([k, title]) =>
       '<div>' + label(...title) + '<strong>' + sum(k) + '</strong>' + label('Vorperiode ', 'Previous ') +
       (previous.every(r => r.values) ? sum(k, previous) : '–') + '</div>').join('') +
-    '</div><p>' + note + '</p><h4>' + heading + '</h4>' +
+    '</div><p>' + note + '</p>' + combatPanel(report.combat,lang) + '<h4>' + heading + '</h4>' +
     '<div class="directory-counts">' + directories + '</div><p>' + explanation + '</p>' +
     '<h4>' + label('Startseite pro Tag', 'Homepage by day') + '</h4>' + chart +
     '<h4>'+t('Spielverlauf',lang)+'</h4><p>'+t('Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Ab 1.3.104 zählt die Rückkehr neuer Figuren am Folge- und siebten Tag auch über Neustarts hinweg. Automatische Wiederverbindungen nach Updates zählen nicht. Kleine Stichproben sind nicht repräsentativ.',lang)+'</p>'+adventure+

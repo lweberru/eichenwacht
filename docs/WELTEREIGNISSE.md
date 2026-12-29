@@ -2,6 +2,29 @@
 
 Konzept vom 28. Dezember 2026. Die Erweiterung geht als ein gemeinsames Update live. Die Spielwelt bleibt offen, auch für Einzelspieler und für Helfer außerhalb des eigenen Fünferteams.
 
+## Dauerhafte Kampfstatistik ab 1.3.131
+
+Im [Adminbereich für Statistik](https://eichenwacht.klue.de/statistik) steht der Bereich **Kämpfe in der Spielwelt**. Der Spielserver zählt ab dem ersten Start der Version. Bereits laufende Begegnungen erscheinen einmal unter „Übernommen“. Frühere Abschlüsse bleiben unbekannt. Die regelmäßigen Sicherungen reichen für eine lückenlose Rekonstruktion früherer Kämpfe nicht aus.
+
+| Gruppe | Was gezählt wird |
+| --- | --- |
+| Monster | Besiegte kampffähige Gegner pro Art, einschließlich Verliesen und Ereignissen. Die Ereignisgegner sind eine Teilmenge. Zähmen, Flucht, harmlose Tiere, Wachen, Bauern, Übungsziele und PvP geben keinen Punkt. |
+| Champions | Auftritte, übernommene Begegnungen, erste Angriffe, Siege und Zeitabläufe pro Art. |
+| Weltbosse | Dieselben Werte, dazu die durch den Boss verursachten Tode und der niedrigste Restlebensanteil bei einem Rückzug nach Angriffen. |
+| Weltereignisse | Beginn, Übernahme, Sieg, Niederlage, Zeitablauf und manueller Stopp nach Ereignisart, Schwierigkeitsgrad und Elitevariante. |
+
+Der letzte Treffer ordnet jeden besiegten Gegner höchstens einmal einem Menschen oder einer KI zu. Fehlt bei nachwirkendem Schaden die verursachende Figur dauerhaft, zählt nur der Gesamtsieg. Beuteaufteilung, Teamgröße und Zahl der Helfer vervielfachen keinen Sieg. In der Bosschronik nennt „Schaden durch“ die beteiligten Gruppen, auch wenn am Ende nur eine Seite den letzten Treffer hatte. Ein Strich bedeutet, dass es dafür keinen Nachweis gibt. Eine Heilung des Bosses setzt seine bisher niedrigsten Lebenspunkte und den ersten Angriff nicht zurück.
+
+Die letzten 24 abgeschlossenen Weltbossauftritte und der aktive Boss zeigen den Stand zur letzten Abfrage. Diese Liste gilt unabhängig von der Zeitraumwahl. Wer die Schwierigkeit bewerten möchte, kann damit unberührte Auftritte von erfolglosen Kämpfen trennen. Bei Weltereignissen zählen „Mit Beitrag“ und „Ø Beteiligte“ nur abgeschlossene Ereignisse ohne manuellen Stopp. Der Durchschnitt enthält auch Durchgänge ganz ohne Hilfe. Maßgeblich sind die vom Ereignis anerkannten Beiträge einschließlich Unterstützung. Eine einzelne Figur zählt in einem Ereignis höchstens einmal.
+
+Starts, erste Angriffe und Ausgänge zählen jeweils am tatsächlichen Berliner Kalendertag. Dadurch kann heute ein Sieg ohne zugehörigen heutigen Start stehen. Endet die Frist während eines Serverneustarts, bleibt der Tag des Fristendes maßgeblich. Eine Erfolgsquote aus heutigen Siegen geteilt durch heutige Starts wäre daher irreführend.
+
+### Speicherung
+
+`server/combatStats.js` führt die Gesamtwerte in `world.json` unter `combatStats.totals`. Die Tageswerte in `days` dienen den Fenstern von 1, 7 und 30 Tagen. Ältere Tage werden beim Fortschreiben entfernt, die Gesamtwerte bleiben erhalten. `recent` enthält höchstens 24 Bossabschlüsse. Die laufende Jagd speichert `huntStats` am Gegner, das Ereignis `observedAt` an seinem Zustand. Beim Wechsel der Weltversion werden die laufenden Daten und Zähler gemeinsam gesichert und geladen. Die normale Speicherung erfolgt alle fünf Sekunden und beim regulären Herunterfahren. Bei einem harten Ausfall kann die Zeit seit der letzten Sicherung fehlen.
+
+Die Kampfstatistik speichert keine Spielernamen, Konten, Positionsverläufe oder Teilnehmerlisten. Bei einem Treffer ändert sich nur der Zustand im Speicher. Erst die Statistikabfrage eines angemeldeten Admins berechnet das gewählte Zeitfenster. Eine Wiederherstellung aus einer älteren Sicherung setzt auch die Statistik auf deren Stand zurück.
+
 ## Kampfdauer und Reaktionszeit in 1.3.129
 
 Die Schwierigkeit steuert, wie lange eine gegnerische Gruppe standhält. Neue Ereignisgegner bekommen in Grad I und II 30 % mehr Leben, in Grad III 35 % und in Grad IV und V 40 %. Die Erhöhung gilt einmal zusätzlich zu Welle, Rolle und Elite. Schaden je Treffer, Zeitlimit und Missionsobjekte bleiben gleich. Bereits gespeicherte Kämpfer einer laufenden Welle behalten ihre Werte. Beim nächsten Erscheinen gelten die neuen Werte.

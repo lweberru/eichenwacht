@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.130 · Live 1.3.130 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.131 · Live 1.3.130 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.131 · Kampfstatistik · 29. Dezember 2026 · vorbereitet
+
+- [Admin-Statistik](README.md#homepage-statistik) für besiegte Monster, Champions und Weltbosse sowie für Weltereignisse. Auswertung pro Art, für heute, sieben oder 30 Tage und als dauerhafter Gesamtstand.
+- [Bosschronik und Zählweise](docs/WELTEREIGNISSE.md) mit laufendem Kampf, letzten 24 Abschlüssen, niedrigstem Restleben, Toden und letzten Treffern. Weltereignisse unterscheiden Schwierigkeitsgrad, Elitevariante, Beteiligung und Ausgang.
+- 1.856 Tests bestanden. Spielstandkopie aus 1.3.130 zweimal geladen, vier Sprachen bei 390 und 1.024 Pixeln geprüft. 100.000 simulierte Abschüsse über 100 Tage ergeben rund 69 kB für 39 Arten.
 
 ## 1.3.130 · Lebendige Ortschaften und Waldrufe · 29. Dezember 2026 · live
 

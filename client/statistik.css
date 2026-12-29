@@ -46,3 +46,12 @@ button:disabled { opacity: .6; }
 .directory-counts strong { color:var(--gold-bright) }
 .directory-counts dl { display:grid; grid-template-columns:1fr auto; gap:.3rem .6rem; margin:.6rem 0 0 }
 .directory-counts dd { margin:0; text-align:right; font-variant-numeric:tabular-nums }
+
+.combat-stats details { border-top: 1px solid var(--line); padding: .7rem 0; }
+.combat-stats summary { color: var(--gold); cursor: pointer; font-weight: bold; }
+.combat-table { overflow-x: auto; margin: .85rem 0; }
+.combat-table table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.combat-table th, .combat-table td { text-align: right; padding: .55rem; border-bottom: 1px solid var(--line); }
+.combat-table th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface-strong); min-width: 7rem; }
+.combat-table thead { color: var(--gold); }
+.combat-table td { white-space: nowrap; }
