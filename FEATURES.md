@@ -1,12 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.128 · Live 1.3.127 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.128 · Live 1.3.128 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · im Repository
+## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · live
 
 An den 29 Wegweisern stehen Ziele und Weglängen direkt auf der Vorderseite der Holzbretter. Jede Spitze zeigt entlang des ersten Straßenabschnitts. Ein Anker kennzeichnet Häfen. Die schwebende Zielanzeige entfällt. Ein Tipp auf Pfosten oder Brett öffnet wie „Lesen“ die vollständige Routenwahl. Die Karte behält ihre Richtungsangaben.
 
-Alle 1.839 Tests bestanden. Die 29 Modelle wurden im Browser von vorn und hinten mit und ohne Schrift gerendert. Auf der Rückseite waren die Bilder jeweils pixelgleich. Der Geometrietest prüft jede Straßenrichtung, die Beschriftungsseite und die antippbaren Spitzen.
+Alle 1.839 Tests bestanden. Die 29 Modelle wurden im Browser von vorn und hinten mit und ohne Schrift gerendert. Auf der Rückseite waren die Bilder jeweils pixelgleich. Der Geometrietest prüft jede Straßenrichtung, die Beschriftungsseite und die antippbaren Spitzen. In Produktion sind der Build `1fe824cd3475`, sechs geänderte Dateien, vier Sprachfassungen, HTTPS und WebSocket bestätigt.
 
 ## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · live
 
