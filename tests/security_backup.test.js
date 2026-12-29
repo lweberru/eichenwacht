@@ -562,3 +562,40 @@ test('Löschung bewahrt andere Figuren, fremdes Gepäck und Gildentruhen und üb
   assert.deepEqual(db.loot, [{ ownerId: q.id }])
   assert.ok(!JSON.stringify(db).includes(p.id))
 })
+
+import { combatController } from '../server/combatAI.js'
+test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen. Nur Admins wechseln den Kampfmodus.', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ew-password-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const game = new Game()
+  game.combatAI = combatController(game, {})
+  const attach = accounts({ game, file: join(dir, 'world.json'), save() {},
+    release: { build: 'a'.repeat(64) }, handoff: { revoke() {}, take() {} } })
+  const c = makeClient(attach), peer = makeClient(attach)
+  const name = 'Testmond', currentPassword = 'Test_only_12345!', password = 'Test_new_987654!'
+  const { rememberToken } = (await c.sendSecret({ op: 'register', name, password: currentPassword, remember: true })).find(m => m.roster)
+  const account = Object.values(game.db.accounts)[0]
+  const recovery = account.recoveryHash
+  assert.ok((await peer.sendSecret({ op: 'remember', token: rememberToken })).some(m => m.roster))
+  const change = { op: 'changePassword', currentPassword, password }
+  for (const bad of [{ currentPassword: 'Invalid_password!' }, { password: currentPassword }, { password: 'short' }]) {
+    assert.ok((await c.sendSecret({ ...change, ...bad })).some(m => m.accountError))
+    assert.ok(account.rememberTokens.length)
+  }
+  assert.ok((await c.sendSecret(change)).some(m => m.passwordChanged))
+  assert.equal(account.recoveryHash, recovery)
+  assert.ok(peer.inbox.some(m => m.logout))
+  assert.equal(account.rememberTokens.length, 0)
+  assert.ok((await peer.sendSecret({ op: 'login', name, password: currentPassword })).some(m => m.accountError))
+  assert.ok((await peer.sendSecret({ op: 'login', name, password })).some(m => m.roster))
+  const toggle = id => c.send({ op: 'admin', action: 'combatMode', id })
+  assert.ok(toggle('off').some(m => m.accountError))
+  account.admin = true
+  assert.ok(toggle('bad').some(m => m.accountError))
+  assert.ok(game.combatAI.status().enabled)
+  for (const id of ['off', 'on']) {
+    assert.equal(toggle(id).find(m => m.adminState).combatAI.enabled, id === 'on')
+    const copy = new Game(structuredClone(game.db))
+    assert.equal(combatController(copy, {}).status().enabled, id === 'on')
+  }
+})

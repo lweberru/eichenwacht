@@ -28,6 +28,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 import { directoryCache } from './agentDirectory.js'
+import { installCombat } from './combatAI.js'
 import { Game } from './game.js'
 import { importDeeds } from './deedHistory.js'
 import { stepMeter } from './diagnostics.js'
@@ -90,6 +91,7 @@ game.bandConverse = completion(process.env, fetch, {
 })
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
+installCombat(game, path.join(path.dirname(file), 'combat-s7-s13'))
 game.darknessPenalty = true
 game.damageRoll = Math.random
 game.critRoll = Math.random

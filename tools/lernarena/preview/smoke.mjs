@@ -6,6 +6,7 @@ const name = process.argv[2]
 assert(name && /^[a-zA-Z0-9_-]+$/.test(name))
 const dir = new URL('../../../.private/lernarena/' + name + '/', import.meta.url)
 const { Game } = await import(new URL('app/server/game.js', dir))
+const { installCombat } = await import(new URL('app/server/combatAI.js', dir))
 const { install, ingress } = await import(new URL('app/server/preview.js', dir))
 const host = '127.0.0.1',
   port = 18177
@@ -18,6 +19,7 @@ const g = new Game(db, { martial: true, runecraft: true, adventures: true })
 const file = fileURLToPath(new URL('world.json', dir))
 assert.throws(() => install(g, file, '0.0.0.0', port))
 assert.throws(() => install(g, file + '.other', host, port))
+installCombat(g, fileURLToPath(new URL('combat-s7-s13/', dir)))
 install(g, file, host, port)
 const s = g.login(Object.values(db.accounts)[0].chars[0], () => {})
 const pos = () => [s.p.x, s.p.z]

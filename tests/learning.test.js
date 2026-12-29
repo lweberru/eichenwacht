@@ -547,3 +547,15 @@ test('Lernarena · Bossverluste und Gedächtnis bleiben für die Gegenprobe getr
   assert.ok(a([1])[0]>first)
   assert.equal(memory(w)([1])[0],first)
 })
+
+import { controller } from '../server/combatModels.js'
+test('Freigegebene CPU-Auswertung folgt der Lernarena einschließlich Aktionsmaske', () => {
+  const weights = fieldNet.fresh(78)
+  const live = controller(weights), lab = fieldNet.controller(weights)
+  for (let j = 0; j < 80; j++) {
+    const x = Array.from({ length: 140 }, (_, i) => Math.sin(j + 3 * i))
+    const mask = Array.from({ length: 44 }, (_, i) => !i || (i * j) % 5 > 2)
+    assert.deepEqual(live({ x, mask }), lab({ x, mask }))
+  }
+  assert.equal(live({ x: [], mask: [] }), null)
+})

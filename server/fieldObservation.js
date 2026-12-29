@@ -1,4 +1,4 @@
-// Only observations and transient commands. No model or training in the server.
+// Only observations and transient commands. Training stays in the isolated arena.
 import { inputs, outputs } from './battleObservation.js'
 import { maxima, rank } from '../client/progression.js'
 import { clear, nearby } from '../client/world.js'

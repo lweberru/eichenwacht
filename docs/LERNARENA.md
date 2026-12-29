@@ -1,6 +1,16 @@
 # Lernarena für die Kampf-KI
 
-Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Training und Modelle bleiben im Entwicklungslabor.
+Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
+
+## Freigegebener Kampfmodus ab 1.3.118
+
+Nach der privaten Spielprobe hat der Betreiber den ersten Livebetrieb mit Rückschalter freigegeben. Die Freigabe gilt genau für zwei synthetisch trainierte Stände. Das Spiel lädt sie lokal beim Start. Die Homepage zeigt weiter Labormessungen. Neue Trainingsläufe ersetzen die freigegebenen Modelle nicht automatisch.
+
+- **Serie 7** wählt für KI-Abenteurer in geeigneten Monsterkämpfen bis 18 m eine Bewegung und eine erlaubte Aktion. 140 Eingaben, 24 verdeckte Einheiten, fünf Bewegungen und 44 maskierte Aktionen. Zielwahl, Gefahrenreaktion, PvP, Ausrüstung, Kosten und Ausführung bleiben bei den Spielregeln.
+- **Serie 13** schätzt bei gewöhnlichen Wölfen, Bären und Orks die Bewegung eines sichtbaren Ziels. Das Kurzzeitgedächtnis wechselt mit dem Ziel. Maximal drei Meter Vorhalt. Kein Vorhalt bei Weltereignissen, Champions oder Weltbossen.
+- **Weltverwaltung → Weltregeln → Kampf-KI** wechselt sofort zwischen beiden Modellen gemeinsam und der bisherigen Steuerung. Standard ist das Lernmodell. Die Wahl steht unter `settings.learnedCombat` im Spielstand. Die beiden Zähler seit Start bzw. Umschaltung zählen Entscheidungen von KI-Figuren und Vorhalte der Monster. Der Wechsel löscht das Bewegungsgedächtnis. Ein Ausführungsfehler deaktiviert die Modelle für den laufenden Prozess.
+- **Betrieb** · Neben der Spielstandsdatei liegt das private Verzeichnis `combat-s7-s13/` mit `7.json` und `memory.json`. Nur für den Spielserver lesbar halten und bei einem Umzug separat bereitstellen. [combatModels.js](../server/combatModels.js) prüft beide Prüfsummen und Dimensionen vor der Nutzung. Fehlt eine Datei oder weicht sie ab, startet das Spiel mit der bisherigen KI. [combatAI.js](../server/combatAI.js) enthält die beiden lokalen Entscheidungswege. Keine Übungsgegner, Administrator-Übungen oder Trainingsdienste im öffentlichen Spiel.
+- **Weiter beobachten** · Überleben, Ressourcenverbrauch, Rückzugsverhalten und Mehrteam-Bosse im echten Spiel prüfen. Der positive Spieleindruck ersetzt keinen statistischen Nachweis der Balance.
 
 **Wie trifft die KI eine Kampfentscheidung?** Die [technische Dokumentation](LERNARENA-TECHNIK.md) erklärt das Vorbild OpenAI Five, den JavaScript-Code, das Rechenbeispiel des ersten Modells und den [Ausbau auf alle drei Klassen](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system). [Kapitel 5](LERNARENA-TECHNIK.md#5-meine-bevorzugte-architektur-für-eichenwacht) beschreibt die bevorzugte Architektur für Eichenwacht.
 
@@ -8,7 +18,7 @@ Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiel
 
 ## Dauerhaftes Lernen und gemeinsame Freigabe
 
-Der erste Einsatz in der Spielwelt erfordert eine gemeinsame Entscheidung nach einem belastbaren Vergleich mit der bisherigen KI und einer Prüfung der Balance. Bis dahin bleibt jeder Kandidat im Labor. Die Homepage darf ausschließlich zusammengefasste Laborzahlen anzeigen. Ein besseres Laborergebnis erteilt keine Freigabe.
+Weitere Kandidaten bleiben bis zur Freigabe im Labor. Die Homepage darf ausschließlich zusammengefasste Laborzahlen anzeigen. Ein besseres Laborergebnis erteilt keine Freigabe.
 
 ```mermaid
 flowchart LR
@@ -348,7 +358,7 @@ Im nachträglichen Weltbosstest der Serie 12 gab es bei 32 Kämpfen je Steuerung
 
 ## Private Spielprobe auf Basis von 1.3.117
 
-**Stand 29. Dezember 2026.** Die Lernwelt ist eine separate Momentaufnahme für die Sichtprüfung. In der öffentlichen Welt läuft weiterhin die bisherige Kampfsteuerung. Die Freigabe erfordert einen gemeinsam bewerteten Vorteil gegenüber der bisherigen KI und eine Balancingprüfung. Der Versuch mit vier Figuren pro Weltboss aus Serie 13 lässt keine Aussage über mehrere unabhängige Teams nach dem Beuteupdate zu.
+**Stand 29. Dezember 2026.** Die Lernwelt ist eine separate Momentaufnahme für die Sichtprüfung. Seit 1.3.118 teilt die Lernwelt die freigegebene Kampfsteuerung mit der öffentlichen Welt. Der Versuch mit vier Figuren pro Weltboss aus Serie 13 lässt keine Aussage über mehrere unabhängige Teams nach dem Beuteupdate zu.
 
 ### Spielen und vergleichen
 
@@ -365,7 +375,7 @@ Im nachträglichen Weltbosstest der Serie 12 gab es bei 32 Kämpfen je Steuerung
 
 ### Getrennte Kopie betreiben
 
-Unter `.private/lernarena/<Name>/` liegen die privaten Gewichte `7.json` und `memory.json`. Nur einen neuen Ordner mit eingeschränkten Rechten verwenden. Die Skripte kopieren aus einem lokal vorliegenden Sicherungsstand die ausgewählte Figur, KI-Profile, Weltpunkte und Hausfassaden. Menschliche Konten, alte Anmeldedaten, Gespräche, Teams, Handelsangebote und laufende Aufträge bleiben draußen. Die Registrierung ist gesperrt. Die Kopie erhält neue Kennungen und ein eigenes Konto. Die Ausgabe von `Zugang.txt` bleibt privat.
+Unter `.private/lernarena/<Name>/combat-s7-s13/` liegen die privaten Gewichte `7.json` und `memory.json`. Nur einen neuen Ordner mit eingeschränkten Rechten verwenden. Die Skripte kopieren aus einem lokal vorliegenden Sicherungsstand die ausgewählte Figur, KI-Profile, Weltpunkte und Hausfassaden. Menschliche Konten, alte Anmeldedaten, Gespräche, Teams, Handelsangebote und laufende Aufträge bleiben draußen. Die Registrierung ist gesperrt. Die Kopie erhält neue Kennungen und ein eigenes Konto. Die Ausgabe von `Zugang.txt` bleibt privat.
 
 ```sh
 node tools/lernarena/preview/prepare.mjs "$NAME" "$SICHERUNG" "$FIGUR"

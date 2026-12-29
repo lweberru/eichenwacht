@@ -13,7 +13,7 @@ assert(/^[a-zA-Z0-9_-]+$/.test(name) && name && hero)
 const dir = resolve(root, '.private/lernarena', name)
 const app = resolve(dir, 'app')
 assert(fs.realpathSync(dir) === dir && (!fs.existsSync(app) || fs.readdirSync(app).length === 0))
-for (const file of ['7.json', 'memory.json']) JSON.parse(fs.readFileSync(resolve(dir, file)))
+for (const file of ['7.json', 'memory.json']) JSON.parse(fs.readFileSync(resolve(dir, 'combat-s7-s13', file)))
 const db = JSON.parse(fs.readFileSync(backup))
 const entries = Object.entries(db.players).filter(([, p]) => !p.automated && p.name === hero)
 assert.equal(entries.length, 1)
@@ -22,7 +22,7 @@ const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encodin
 save('revision', revision)
 execFileSync(
   'git',
-  ['archive', '-o', dir + '/source.tar', revision, 'client', 'server', 'package.json', 'tools/lernarena'],
+  ['archive', '-o', dir + '/source.tar', revision, 'client', 'server', 'package.json'],
   { cwd: root },
 )
 execFileSync('tar', ['xf', dir + '/source.tar'], { cwd: app })

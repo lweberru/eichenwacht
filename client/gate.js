@@ -2,7 +2,7 @@ import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { learningPanel } from './learningPanel.js'
 import { language, languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
-import { adminShell, markPage, adminContent } from './admin.js'
+import { adminShell, markPage, adminContent, combatMode } from './admin.js'
 import { agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
 import { atelier, rollLook, readLook, preview, portrait } from './wardrobe.js'
@@ -213,7 +213,11 @@ export function gate(transmit, leave, audio, gm, icon) {
     root.scrollTop = 0
   }
   function error(text) {
-    if (q('#account-error')) q('#account-error').textContent = text
+    const message = q('#change-password button:disabled') && q('#password-result')
+    if (message) {
+      message.textContent = t(text)
+      q('#change-password button').disabled = false
+    } else if (q('#account-error')) q('#account-error').textContent = text
     busy = false
     const submit = q('button[type=submit]')
     if (submit) submit.disabled = false
@@ -324,9 +328,15 @@ export function gate(transmit, leave, audio, gm, icon) {
     html +=
       '<details class="recovery-panel"' +
       (a.hasRecovery ? '' : ' open') +
-      '><summary>Kontoschutz · ' +
+      '><summary>Kontoschutz · Passwort ändern</summary>' +
+      '<form id="change-password"><p>Andere Sitzungen werden beendet. Gespeicherte Anmeldungen verfallen. Dein Wiederherstellungscode bleibt gültig.</p>' +
+      '<input type="hidden" name="username" autocomplete="username" value="' + esc(a.account) + '">' +
+      input('oldPassword', 'Aktuelles Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
+      input('password', 'Neues Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Mindestens 12 Zeichen"') +
+      input('repeat', 'Passwort bestätigen', 'type="password" minlength="12" maxlength="128" autocomplete="new-password"') +
+      '<button type="submit">Passwort ändern</button><span id="password-result" role="status"></span></form><hr><h3>' +
       (a.hasRecovery ? 'Wiederherstellungscode aktiv' : 'Wiederherstellungscode einrichten (empfohlen)') +
-      '</summary><p>' +
+      '</h3><p>' +
       (a.hasRecovery
         ? 'Aus Sicherheitsgründen wird ein bestehender Code nie im Klartext gespeichert. Du kannst mit deinem Passwort jederzeit einen neuen Code erzeugen (der vorherige wird dadurch ungültig).'
         : 'Dein Konto hat noch keinen Wiederherstellungscode. Gib dein aktuelles Passwort ein, um jetzt deinen persönlichen Code zu erstellen und sicher zu notieren.') +
@@ -400,10 +410,10 @@ export function gate(transmit, leave, audio, gm, icon) {
     q('#character').focus()
   }
   let directory = document.querySelector('meta[name="game-directory"]')?.content
-  function secret(payload) {
+  function secret(payload, submit) {
     if (busy || !key) return
     busy = true
-    const btn = q('button[type=submit]')
+    const btn = submit || q('button[type=submit]')
     if (btn) btn.disabled = true
     transmit(sealAccountRequest({ ...payload, ...loginLanguage(), directory }, key))
   }
@@ -466,6 +476,18 @@ export function gate(transmit, leave, audio, gm, icon) {
       })
     }
     if (e.target.id === 'activate') return secret({ op: 'activate', code: values.code.trim() })
+    if (e.target.id === 'change-password') {
+      if (busy) return
+      const msg = q('#password-result')
+      if (values.password !== values.repeat) {
+        msg.textContent = t('Die Passwörter stimmen nicht überein.')
+        return
+      }
+      msg.textContent = ''
+      e.target.reset()
+      return secret({ op: 'changePassword', currentPassword: values.oldPassword, password: values.password },
+        e.target.querySelector('button'))
+    }
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
     if (e.target.id === 'rules')
       return transmit({
@@ -686,6 +708,17 @@ export function gate(transmit, leave, audio, gm, icon) {
         }
         return true
       }
+      if (m.passwordChanged) {
+        busy = false
+        saveRememberToken(null)
+        const form = q('#change-password')
+        if (form) {
+          form.reset()
+          form.querySelector('button').disabled = false
+          q('#password-result').textContent = t('Passwort geändert.')
+        } else error('Passwort geändert.')
+        return true
+      }
       if (m.accountError) {
         submitting = creating = null
         error(m.accountError)
@@ -776,6 +809,8 @@ export function gate(transmit, leave, audio, gm, icon) {
         if (!['figures','spawns'].includes(page) &&
             (update || (!dirty() && !q('form:focus-within, #account-filter:focus, .traveller'))))
           paintAdmin()
+        else if (page === 'rules' && q('#combat-mode'))
+          q('#combat-mode').innerHTML = combatMode(m.combatAI, button)
         return true
       }
       return false

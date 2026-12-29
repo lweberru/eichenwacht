@@ -4,19 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { clear, nearby, dist, safe } from '../client/world.js'
-import { depthAt, species } from '../client/depths.js'
-import { weapons, maxima } from '../client/progression.js'
-import { arts } from '../client/martial.js'
+import { depthAt } from '../client/depths.js'
+import { maxima } from '../client/progression.js'
 import { strength } from './frontier.js'
-import { teamRole } from './teamRoles.js'
 import { retaliate } from './pursuit.js'
 import { halt } from './navigation.js'
-import { observeBattle } from './battleObservation.js'
-import { withField } from './fieldObservation.js'
-import { chaseMove } from './chase.js'
-import { pursuit } from './previewChase.js'
-import { snapshots } from '../tools/lernarena/shadow.mjs'
-import { tactical, formationMove } from '../tools/lernarena/party.mjs'
 
 const local = (ip) => isIPv4(ip) && /^(127\.0\.0\.1$|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)
 export const ingress = (req, host, port) =>
@@ -52,24 +44,12 @@ export function install(g, file, host, port) {
     g.agents.phase(key, true, g.now)
     return g.agents.active.get(q.id)
   }
-  const pool = snapshots()
-  pool.stage({ version: 7, format: 'lernarena-3', weights: load('7.json') })
-  const net = pool.pin(),
-    model = load('memory.json')
-  let result = ''
-  let enabled = true,
-    calls = 0,
-    leads = 0,
-    errors = 0,
+  if (!g.combatAI) throw Error('Freigegebene Modelle fehlen')
+  const ai = g.combatAI
+  let result = '',
     trial,
     home,
     last = 0
-  let predict = pursuit(g, model, () => leads++)
-  function fallback() {
-    enabled = false
-    errors++
-    console.error('Laborfehler, Regelsteuerung aktiv')
-  }
   function stop(done = false) {
     if (!trial) return
     const { foes, fighter } = trial
@@ -90,7 +70,7 @@ export function install(g, file, host, port) {
     g.mobs = g.mobs.filter((m) => !foes.includes(m))
     trial = null
   }
-  const mode = () => (enabled ? 'Lernmodell' : 'Bisherige KI')
+  const mode = () => (ai.status().enabled ? 'Lernmodell' : 'Bisherige KI')
   function place(s, pt) {
     g.handle(s, { op: 'move', dx: 0, dz: 0, facing: 0 })
     Object.assign(s.p, pt)
@@ -163,10 +143,8 @@ export function install(g, file, host, port) {
       if (g.now - last < 400) return
       last = g.now
       if (action === 'switch') {
-        enabled = !enabled
+        ai.switch(!ai.status().enabled)
         if (trial) trial.mode = trial.started ? 'Gemischt' : mode()
-        calls = leads = 0
-        predict = pursuit(g, model, () => leads++)
         return
       }
       const p = s.p
@@ -199,10 +177,7 @@ export function install(g, file, host, port) {
       if (s.p.automated) return
       const countdown = trial && Math.max(0, Math.ceil((trial.start - g.now) / 1000))
       return {
-        enabled,
-        calls,
-        leads,
-        errors,
+        ...ai.status(),
         countdown,
         result,
         endurance: trial?.endurance,
@@ -216,62 +191,6 @@ export function install(g, file, host, port) {
         return trial.foes
           .filter((m) => m.hp > 0 && dist(m, p) < 23)
           .sort((a, b) => dist(p, a) - dist(p, b))[0]
-    },
-    chase(m, q, d, now) {
-      if (enabled && !m.elite && !m.eventId && q && g.online.has(q.id)) {
-        try {
-          return predict(m, q, d, now)
-        } catch {
-          fallback()
-        }
-      }
-      return chaseMove(m, q, d, now)
-    },
-    fight(r, m, foes, party) {
-      const { s } = r,
-        { p } = s
-      if (
-        !enabled ||
-        !p.automated ||
-        !species[m.type]?.dmg ||
-        m.name ||
-        m.practice ||
-        !g.mobs.includes(m) ||
-        dist(p, m) > 18 ||
-        p.boat ||
-        p.mount ||
-        s.art ||
-        s.match ||
-        safe(p)
-      )
-        return false
-      try {
-        const row = withField(observeBattle(g, s, foes, m), g, s, m)
-        const proposal = net.observe(tactical(row, weapons[p.weapon].group))
-        if (!proposal) return false
-        const { action } = proposal
-        const cmd = row.commands[action]
-        if (action && (!cmd || !row.mask[action])) return false
-        const facing = Math.atan2(m.x - p.x, m.z - p.z)
-        let move = proposal.move
-        if (s.teamRole?.key === 'heal')
-          move = formationMove(
-            p,
-            party.find((q) => teamRole(g, q) === 'tank'),
-            facing,
-            move,
-          )
-        if (cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel)) move = 0
-        const angle = facing + [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0][move]
-        halt(g, r)
-        g.handle(s, { op: 'move', dx: move ? Math.sin(angle) : 0, dz: move ? Math.cos(angle) : 0, facing })
-        if (action) g.handle(s, cmd)
-        calls++
-        return true
-      } catch {
-        fallback()
-        return false
-      }
     },
   }
 }

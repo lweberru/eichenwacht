@@ -13,7 +13,10 @@ export const friendly = (state, id) =>
   (mates(state).some((q) => q.id === id) || !!state.entities?.some((q) => q.id === id && q.guildmate))
 // Hostility is personal and temporary. Karma may be hidden by a disguise.
 // In a duel, sides alone decide the colour.
-export const redPlayer = (state, player) => !!player.hostile || (!state.duel && player.karma < 0)
+export const redPlayer = (state, player) => state.duel ? !!player.hostile :
+  !player.teamTruce && !teammate(state, player.id) && (!!player.hostile || player.karma < 0)
+export const teamProtected = (state, id) =>
+  teammate(state, id) || !!state.entities?.some(o => o.id === id && o.teamTruce)
 export const playerTag = (state, player) => redPlayer(state, player) ? 'outlaw' :
   state.duel || friendly(state, player.id) ? 'deliver' : 'other'
 const teamButton = (text, action, id = '') =>
@@ -145,7 +148,7 @@ export function partyPanel(state) {
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons spielt ihr automatisch in derselben Instanz. Monsterbeute und Gold kommen direkt in den Rucksack. Für deinen Anteil zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Beim Abmelden oder Figurenwechsel verlässt du das Team. Nach einem Verbindungsabbruch hast du 60 Sekunden Zeit, zurückzukehren.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Unabhängig vom Karma bleibt ihr nach dem Verlassen des Teams noch 10 Sekunden voreinander geschützt.</p><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons spielt ihr automatisch in derselben Instanz. Monsterbeute und Gold kommen direkt in den Rucksack. Für deinen Anteil zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Beim Abmelden oder Figurenwechsel verlässt du das Team. Nach einem Verbindungsabbruch hast du 60 Sekunden Zeit, zurückzukehren.</p>'
   )
 }
 
@@ -155,7 +158,7 @@ export function actionsForPlayer(state, q) {
     mate = friendly(state, q.id)
   const d = dist(q, state.me)
   const canSee = sight(state.me, q)
-  const canFight = state.rules.pvp && !state.bossTruce && !q.bossTruce && !mate && !safe(q) && !safe(state.me) && canSee
+  const canFight = state.rules.pvp && !state.bossTruce && !q.bossTruce && !q.teamTruce && !mate && !safe(q) && !safe(state.me) && canSee
   const pack = state.me.rescued?.find((p) => p.ownerId === q.id && canReturn(state, p))
   let reason = ''
   if (q.away) reason = 'Abwesend'
@@ -220,6 +223,7 @@ export function playerCard(state, q, risk = false) {
     '<div><strong>' +
     q.name +
     (q.guildmate ? ' · Gilde' : '') +
+    (q.teamTruce ? ' · <span>Teamschutz</span>' : '') +
     ' · ⚖ ' +
     q.karma +
     '</strong><small><span></span> · ' +

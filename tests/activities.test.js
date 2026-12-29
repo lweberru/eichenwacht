@@ -66,6 +66,8 @@ test('Exposure is not a connection. A crash allows sixty seconds to rejoin the t
   g.tick(0.01, back.p.teamUntil)
   assert.equal(a.p.team, undefined)
   assert.deepEqual(g.teams.members(b.p), [b.p])
+  assert.ok(!g.canPvP(a.p, b.p))
+  g.now += 10000
   assert.ok(g.canPvP(a.p, b.p))
 })
 test('Switch, sleep and explicit logout free the team seat immediately, even after a restart', () => {

@@ -131,7 +131,7 @@ function draw() {
   const options = root.querySelector('.la-options')?.open
   root.innerHTML = `<span class="av-kicker">${t('Kampf-KI · Entwicklung', 'Combat AI · Development', 'IA de combat · Développement', 'IA de combate · Desarrollo')}</span>
  <h2>${t('Aus der Lernarena', 'Training arena', 'Arène d’entraînement', 'Arena de entrenamiento')}</h2>
- <p>${t('Hier kämpfen Testfiguren mit gleichen Startbedingungen. Die gelernte Steuerung bleibt im Labor.', 'Test characters fight from identical starts. The learned controls stay in the lab.', 'Les personnages de test partent à égalité. L’IA entraînée reste au laboratoire.', 'Los personajes de prueba parten en igualdad de condiciones. La IA entrenada permanece en el laboratorio.')}</p>
+ <p>${t('Hier kämpfen Testfiguren mit gleichen Startbedingungen. Die Spielwelt nutzt nur freigegebene Modelle.', 'Test characters fight from identical starts. Only approved models are used in the game world.', 'Les personnages de test partent à égalité. Seuls les modèles approuvés sont utilisés en jeu.', 'Los personajes de prueba parten en igualdad de condiciones. El juego solo utiliza modelos aprobados.')}</p>
  <div class="la-trend"></div>
  <details class="la-archive" ${expanded ? 'open' : ''}><summary>${t('Einzelne Versuche und Messwerte', 'Experiments and metrics', 'Expériences et mesures', 'Experimentos y métricas')}</summary>
  <p>${t('Hier wechseln Startlagen und Gegner je Versuch. Der feste Vergleich oben nutzt eigene Kämpfe.', 'Starting conditions and opponents vary here. The chart above uses a separate fixed test.', 'Les situations et adversaires changent ici. Le graphique utilise un test fixe distinct.', 'Las situaciones y los rivales varían aquí. La gráfica usa una prueba fija independiente.')}</p>

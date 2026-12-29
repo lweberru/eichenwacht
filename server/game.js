@@ -895,6 +895,7 @@ export class Game {
       !this.hunts.truce(p) && !this.hunts.truce(q) &&
       samePlane(p, q) &&
       !friends(p, q) &&
+      (this.arena || !this.teams.protectedPair(p, q)) &&
       (!concealed(this, q) || (this.martial && area) || detects(this, p, q))
     )
   }
@@ -2974,7 +2975,8 @@ export class Game {
       }
       if (m.windupUntil > now) continue
       const d = dist(m, q || m.goal)
-      const chase = m.chase && chaseMove(m, q, d, now)
+      let chase = m.chase && chaseMove(m, q, d, now)
+      if (chase && this.combatAI) chase = this.combatAI.chase(m, q, d, now, chase)
       if (chase && this.martial && counter(this, m, q, d)) continue
       const covered = q && m.eventId && retaliating(m, q, now) && !clearShot(this, m, q)
       const retreat = q && !covered && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
@@ -3135,6 +3137,7 @@ export class Game {
         away: !!away,
         automated: q.automated || undefined,
         bossTruce: this.hunts.truce(q) || undefined,
+        teamTruce: (!this.arena && this.teams.protectedPair(p, q)) || undefined,
         hostile: ((this.arena || (s.underAttackUntil > this.now && session.attacks?.get(s) > this.now && !away)) &&
           this.canPvP(p, q)) || undefined,
         side: this.arena ? q.team : undefined,

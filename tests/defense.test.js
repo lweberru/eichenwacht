@@ -177,3 +177,37 @@ test('Self defense works on standard attacks with no focus and obeys protected a
   p.z = q.z = 0
   assert.equal(g.aggressor(p, 12), undefined)
 })
+
+import { actionsForPlayer } from '../client/cooperation.js'
+for (const action of ['leave', 'remove']) test('Gegenseitiger Teamschutz vor Karma und Rache bis 10 s nach ' + action, () => {
+  const { g, s, p, q, r } = encounter()
+  g.now = Date.now() + 10000
+  p.karma = -50
+  q.z = -30
+  g.hurt(p, 1, q)
+  g.teams.handle(s, { action: 'create' })
+  g.teams.join(r.s, p.team, p)
+  const check = (tag) => {
+    for (const [viewer, target] of [[s, q], [r.s, p]]) {
+      const state = g.snapshot(viewer)
+      const other = state.entities.find(o => o.id === target.id)
+      assert.equal(playerTag(state, other), tag)
+      assert.equal(actionsForPlayer(state, other).canFight, tag === 'outlaw')
+      assert.equal(actionsForPlayer(state, other).canSteal, tag === 'outlaw')
+      assert.equal(g.canPvP(viewer.p, target, true), tag === 'outlaw')
+    }
+  }
+  check('deliver')
+  g.teams.handle(action === 'leave' ? r.s : s, { action, id: q.id })
+  check('other')
+  assert.equal(g.enemy(p, undefined, 10, 0), undefined)
+  const copy = new Game(structuredClone(g.db), { martial: true })
+  copy.now = g.now + 9999
+  assert.ok(copy.teams.protectedPair(q, p))
+  g.now += 9999
+  check('other')
+  g.now++
+  check('outlaw')
+  g.teams.expire()
+  assert.equal(Object.keys(g.db.teamTruces).length, 0)
+})

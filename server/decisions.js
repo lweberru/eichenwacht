@@ -305,6 +305,7 @@ export function decide(controller, r, a) {
     }
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
     if (skirt(g, r, m, range)) return
+    if (g.combatAI?.fight(r, m, foes, party)) return
     if (g.martial && martialAttack(g, r, m, party)) return
     if (g.martial && takePosition(g, r, party, m, foes)) return
     if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, range)))

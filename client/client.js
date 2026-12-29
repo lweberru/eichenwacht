@@ -28,7 +28,7 @@ import { roomEditor } from './arrange.js'
 import { chapters } from './crown.js'
 import { guardNotice, prison } from './justice.js'
 import { pageKeys } from './actions.js'
-import { friendly, playerTag, teammate, cooperation, actionsForPlayer } from './cooperation.js'
+import { friendly, playerTag, teammate, teamProtected, cooperation, actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire } from './survival.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
@@ -177,7 +177,7 @@ function cast(spell) {
   cancelAim()
   const singleSupport = spell === 'heal' || spell === 'lifeflow' || spell === 'ward'
   const offensive = !!(spells[spell].power || terrain?.duration)
-  if (offensive && isMate) {
+  if (offensive && teamProtected(state, focus)) {
     // Automatically deselect a chosen teammate as soon as you cast an offensive spell.
     focus = null
   } else if (offensive && ally) {
@@ -210,7 +210,7 @@ function practiceHint(o) {
 function act(key, id, special) {
   if (!state) return
   const isMate = teammate(state, focus)
-  if (!id && [1, 2].includes(key) && isMate) {
+  if (!id && [1, 2].includes(key) && teamProtected(state, focus)) {
     // Deselect teammate automatically when starting a combat attack.
     focus = null
   } else if (!id && [1, 2].includes(key) && friendly(state, focus)) {
@@ -852,7 +852,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     if (number.special !== undefined) act(1, undefined, number.special)
     else ui.chooseSlot(number.slot)
-  } else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })
+  } else if (k === 't' && !friendly(state, focus) && !teamProtected(state, focus)) send({ op: 'steal', id: focus })
   else if (k === ' ') {
     e.preventDefault()
     act(1)
@@ -1144,7 +1144,7 @@ function choose(e) {
           ' · ' +
           Math.ceil(o.hp) +
           ' Leben · ' +
-          (safe(o) || safe(state.me) || state.bossTruce || o.bossTruce || !state.rules.pvp
+          (!actionsForPlayer(state, o).canFight
             ? 'Geschützt'
             : 'Leertaste · Angriff' + (assignedAbility(state.me,'T') ? '' : ' · T Diebstahl')),
       )

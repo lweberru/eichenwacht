@@ -79,6 +79,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       founder: db.founder,
       canPromote: db.founder === a.id,
       rules: game.rules,
+      combatAI: game.combatAI?.status(),
       weather: game.weather,
       users: list().map((u) => ({
         id: u.id,
@@ -328,6 +329,39 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       refresh()
       return
     }
+    function invalidateLogins(owner) {
+      owner.rememberTokens = []
+      handoff.revoke(owner.id)
+      for (const peer of connections)
+        if (peer !== c && peer.acc === owner) peer.logout('Passwort geändert. Bitte erneut anmelden.')
+    }
+    async function changePassword(input) {
+      const owner = c.acc
+      const valid = () => c.acc === owner && db.accounts[owner.id] === owner && !owner.blocked && !session
+      if (!valid()) return fail('Bitte erneut anmelden.')
+      const { currentPassword, password } = input
+      if (typeof currentPassword !== 'string' || currentPassword.length < 12 || currentPassword.length > 128)
+        return fail('Gib dein aktuelles Passwort ein.')
+      if (typeof password !== 'string' || password.length < 12 || password.length > 128 || password === currentPassword)
+        return fail('Wähle ein anderes Passwort mit 12–128 Zeichen.')
+      const stored = owner.hash
+      jobs++
+      try {
+        const check = await hash(currentPassword, owner.salt)
+        if (!timingSafeEqual(check, Buffer.from(stored, 'hex'))) return fail('Aktuelles Passwort ungültig.')
+        const salt = randomBytes(24).toString('hex')
+        const next = await hash(password, salt)
+        if (sock.readyState !== 1) return
+        if (!valid() || owner.hash !== stored) return fail('Bitte erneut anmelden.')
+        owner.salt = salt
+        owner.hash = next.toString('hex')
+        invalidateLogins(owner)
+        save()
+        send({ passwordChanged: true })
+      } finally {
+        jobs--
+      }
+    }
     async function erase(input) {
       const owner = c.acc
       const valid = () => owner && c.acc === owner && db.accounts[owner.id] === owner &&
@@ -386,6 +420,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         c.explicit = input.explicitLang === true
       }
       if (c.acc) {
+        if (input.op === 'changePassword') return changePassword(input)
         if (input.op === 'deleteCharacter' || input.op === 'deleteAccount') return erase(input)
         if (input.op === 'newRecovery') {
           const owner = c.acc
@@ -481,6 +516,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         )
           return fail('Kontoname, gültiger Wiederherstellungscode und neues Passwort (12–128 Zeichen) erforderlich.')
         const target = list().find((u) => u.name.toLowerCase() === name.toLowerCase())
+        const previousPassword = target?.hash
         const previousRecovery = target?.recoveryHash
         const recSalt = target?.recoverySalt || randomBytes(24).toString('hex')
         jobs++
@@ -499,14 +535,13 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           jobs--
         }
         if (sock.readyState !== 1) return
-        if (db.accounts[target.id] !== target || target.blocked || target.recoveryHash !== previousRecovery)
+        if (db.accounts[target.id] !== target || target.blocked || target.hash !== previousPassword || target.recoveryHash !== previousRecovery)
           return fail('Konto oder Wiederherstellungscode ungültig.')
         target.salt = nextSalt
         target.hash = nextHash
         target.recoverySalt = nextRecSalt
         target.recoveryHash = nextRecHash
-        target.rememberTokens = []
-        handoff.revoke(target.id)
+        invalidateLogins(target)
         save()
         c.acc = target
         roster(false, nextCode)
@@ -665,6 +700,9 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         if (!game.events.data.active || m.id !== game.events.data.active.id)
           return fail('Dieses Ereignis ist bereits beendet. Bitte aktualisieren.')
         game.events.finish('stopped')
+      } else if (m.action === 'combatMode') {
+        if (!game.combatAI || !['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
+        game.combatAI.switch(m.id === 'on')
       } else if (m.action === 'automaticEvents') {
         if (!['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
         game.events.data.enabled = m.id === 'on'
@@ -747,7 +785,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode'].includes(
               m.action,
             )
               ? m.id

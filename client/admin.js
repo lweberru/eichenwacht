@@ -35,6 +35,15 @@ export function markPage(root, page) {
     b.setAttribute('aria-current', b.dataset.id === page ? 'page' : 'false')
 }
 
+export function combatMode(ai, button) {
+  if (!ai) return '<p>Lernmodell nicht verfügbar</p>'
+  return `<div class="topline"><b>${ai.enabled ? 'Lernmodell aktiv' : 'Bisherige KI aktiv'}</b>
+         ${button(ai.enabled ? 'Bisherige KI nutzen' : 'Lernmodell nutzen', 'combatMode', ai.enabled ? 'off' : 'on')}</div>
+         <small>S7 · ${ai.calls} / S13 · ${ai.leads}</small>
+         ${ai.errors ? '<p>Modellfehler erkannt</p>' : ''}
+         <p>Der Wechsel gilt sofort für die ganze Welt und bleibt nach einem Neustart erhalten.</p>`
+}
+
 export function adminContent(page, m, {esc,button,icon,atelier,selected,filter}) {
   if (page === 'agents') return agentPanel(m,esc,button,selected,atelier)
   if (page === 'users') return `<label class="admin-search">Konten · ${m.users.length}
@@ -75,7 +84,8 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     const choices = (values,current,unit) => values.map(v =>
       '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const check = (v) => v ? 'checked' : ''
-    return ` <form id="rules"><div class="options admin-rules">
+    return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button)}</div>
+    <form id="rules"><div class="options admin-rules">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>
  <label>Ertrag <select name="harvest">${[1, 2, 3, 4, 5].map((i) => '<option value="' + i + '" ' + (r.harvest === i ? 'selected' : '') + '>×' + i + '</option>').join('')}</select></label>

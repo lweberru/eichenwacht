@@ -29,6 +29,8 @@ import { championSupplies } from './provisions.js'
 export const allied = (a, b) => !!a?.team && a.team === b?.team
 export const friends = (a, b) => allied(a, b) || guildmates(a, b)
 export const teamLimit = 5
+const truceMs = 10000
+const pairKey = (a, b) => a.id < b.id ? a.id + ':' + b.id : b.id + ':' + a.id
 function deposit(p, bag) {
   for (const [k, n] of Object.entries(bag)) p.bag[k] = (p.bag[k] || 0) + n
 }
@@ -37,6 +39,9 @@ export class Teams {
     this.game = game
     this.contributions = new Contributions(game)
     this.groups = game.db.teams ??= {}
+    // Only former teammates share a deadline. Persist it across restarts.
+    this.truces = game.db.teamTruces ??= {}
+    this.nextExpiry = 0
     this.carriers = new Set(Object.values(game.db.players).filter((p) => p.rescued?.length))
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
   }
@@ -147,7 +152,28 @@ export class Teams {
     if (this.groups[team].length >= teamLimit) this.closeTeamRequests(team)
     delete s.invite
     perform(this.game, p, 'greet', contact)
-    for (const q of this.members(p)) this.game.note(q, p.name + ' tritt dem Team bei.')
+    for (const q of this.members(p)) {
+      if (q !== p) {
+        this.forgetFight(p, q)
+        this.forgetFight(q, p)
+      }
+      this.game.note(q, p.name + ' tritt dem Team bei.')
+    }
+  }
+  forgetFight(p, q) {
+    const s = this.game.online.get(p.id), other = this.game.online.get(q.id)
+    if (!s) return
+    if (other) {
+      s.autoFoes?.delete(other)
+      s.attacks?.delete(other)
+    }
+    if (s.opponent?.id === q.id) delete s.opponent
+    const agent = this.game.agents.active.get(p.id)
+    if (agent?.revenge?.player === q) delete agent.revenge
+    if (agent?.rival?.player === q) delete agent.rival
+  }
+  protectedPair(p, q) {
+    return this.nextExpiry !== Infinity && this.truces[pairKey(p, q)] > this.game.now
   }
   waiting = new Set()
   portals = new Map()
@@ -190,6 +216,13 @@ export class Teams {
     this.expire()
   }
   expire() {
+    if (this.nextExpiry <= this.game.now) {
+      this.nextExpiry = Infinity
+      for (const [key, until] of Object.entries(this.truces)) {
+        if (until <= this.game.now) delete this.truces[key]
+        else this.nextExpiry = Math.min(this.nextExpiry, until)
+      }
+    }
     this.contributions.expire()
     if (this.applications.size) this.checkRequests()
     for (const p of this.waiting) if (p.teamUntil <= this.game.now) this.depart({ p })
@@ -418,6 +451,11 @@ export class Teams {
       if (!q) return
       if (q.id === ids[0]) this.closeTeamRequests(p.team)
       announce(q.name + ' verlässt das Team.')
+      if (!g.arena && ids.length > 1) {
+        const until = g.now + truceMs
+        for (const mate of this.members(q)) if (mate !== q) this.truces[pairKey(q, mate)] = until
+        this.nextExpiry = Math.min(this.nextExpiry, until)
+      }
       ids.splice(ids.indexOf(q.id), 1)
       if (!ids.length) {
         delete this.groups[p.team]

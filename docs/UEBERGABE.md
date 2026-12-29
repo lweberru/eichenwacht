@@ -6,11 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026
+
+Nach der privaten Spielprobe für die öffentliche Welt freigegeben. Standard mit den geprüften Ständen S7 und S13. Sofortiger, dauerhafter Wechsel unter **Weltverwaltung → Weltregeln → Kampf-KI**. Bereitstellung, Grenzen und Rückfall in [LERNARENA.md](LERNARENA.md). Nur freigegebene Gewichte, kein automatisches Nachladen. Mehrteam-Balance im Spiel weiter beobachten.
+
+Teamfarbe und gegenseitiger Schutz vor Angriff und Diebstahl haben Vorrang vor Karma. Nach Austritt oder Ausschluss noch zehn Sekunden Schutz für die betroffenen Paare. In der Figurenauswahl unter **Kontoschutz** das eigene Passwort ändern. Andere Sitzungen und gespeicherte Anmeldungen verfallen, der Wiederherstellungscode bleibt gültig.
+
 ## Private Lernwelt · 29. Dezember 2026
 
 Separate Spielprobe auf dem Stand von 1.3.117 mit einer ausgewählten Figurenkopie, sieben KI-Profilen und 684 Spawnpunkten. Über **Testwelt** zwischen der bisherigen Steuerung und den festen Modellen für KI-Figuren (Serie 7) und Verfolgung (Serie 13) wechseln. Jorin kämpft auf einer Lichtung gegen Wolf, Bär und Ork. Die längere Übung vervierfacht ausschließlich die Lebenspunkte der drei Übungsgegner. [Bedienung, Grenzen und Betrieb](LERNARENA.md#private-spielprobe-auf-basis-von-13117).
 
-Anmeldung, gerenderte Szene, Modellaufrufe, beide Übungen, Wechsel und Rückkehr am Workserver geprüft. Der Weg vom persönlichen Gerät durch das VPN ist noch offen. Die öffentliche Spielwelt bleibt bei der bisherigen Steuerung. Eine spätere Freigabe erfordert einen gemeinsamen Vergleich von Leistung und Balancing.
+Anmeldung, gerenderte Szene, Modellaufrufe, beide Übungen, Wechsel und Rückkehr am Workserver geprüft. Der Betreiber hat den persönlichen VPN-Test durchgeführt und die Umstellung mit Rückschalter freigegeben.
 
 Der temporäre Benutzerdienst `eichenwacht-lernwelt` läuft bis zum Stoppen oder Neustart des Rechners. Zustand und Zugang nur unter `.private/lernarena/preview117/`. Kein Export, keine Trainingsaufnahme. Nach einem Rechnerneustart den Dienst aus dieser Kopie mit leerer Umgebung und derselben privaten Netzbindung neu starten. Die nächsten Schritte sind Beobachtungen mit beiden Steuerungen unter gleichen Bedingungen und eine getrennte Bewertung der Weltbosskämpfe mit mehreren Teams.
 

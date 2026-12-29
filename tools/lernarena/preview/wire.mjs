@@ -18,7 +18,6 @@ for (const file of [
   'server/accounts.js',
   'server/decisions.js',
   'client/client.js',
-  'tools/lernarena/party.mjs',
 ]) {
   fs.writeFileSync(resolve(app, file), execFileSync('git', ['show', revision + ':' + file], { cwd: root }))
 }
@@ -82,24 +81,12 @@ patch(
 patch('server/game.js', '    this.trading.tick()', '    this.lab?.tick()\n    this.trading.tick()')
 patch('server/game.js', '      state: true,', '      state: true,\n      lab: this.lab?.status(s),')
 patch(
-  'server/game.js',
-  'const chase = m.chase && chaseMove(m, q, d, now)',
-  `const chase = m.chase && (this.lab ? this.lab.chase(m,q,d,now) : chaseMove(m,q,d,now))`,
-)
-patch(
-  'server/decisions.js',
-  '    if (g.martial && martialAttack(g, r, m, party)) return',
-  `    if (g.lab?.fight(r,m,foes,party)) return
-    if (g.martial && martialAttack(g, r, m, party)) return`,
-)
-patch(
   'server/decisions.js',
   '  const raid=call?.event',
   `  const drill=g.lab?.opponent(p)
   if(drill) return fight(drill)
   const raid=call?.event`,
 )
-patch('tools/lernarena/party.mjs', 'function tactical(row, group)', 'export function tactical(row, group)')
 patch(
   'client/client.js',
   '      state = m',
@@ -117,23 +104,4 @@ patch(
 )
 fs.copyFileSync(src + '/panel.js', app + '/client/preview.js')
 fs.copyFileSync(src + '/runtime.mjs', app + '/server/preview.js')
-const spar = fs.readFileSync(resolve(app, 'tools/lernarena/sparring.mjs'), 'utf8')
-const chase = spar
-  .slice(spar.indexOf('export function chaseMove('))
-  .replace('export function chaseMove', 'return function chaseMove')
-  .replace(/^    if .*traces.*$/m, '')
-  .replace('if (trained && path.length', 'if (path.length')
-  .replace('  adjustments++', '  onLead()')
-assert(chase.includes('return function chaseMove') && !/traces|adjustments|trained/.test(chase))
-fs.writeFileSync(
-  app + '/server/previewChase.js',
-  `import {chaseMove as original} from './chase.js'
-import {clearShot} from '../client/cover.js'
-import {memory} from '../tools/lernarena/memory.mjs'
-export function pursuit(world,model,onLead){
-  const paths=new WeakMap()
-  ${chase}
-}
-`,
-)
 console.log('Private Testkopie vorbereitet')
