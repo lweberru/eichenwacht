@@ -1,8 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Live-Stand 1.3.117 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Live-Stand 1.3.118 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026
+## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026 · live
+
+Spielcode `ede6b36`, Produktionsbuild `b0b2752edb6b`. Alle 1.786 Tests, Modellvergleich und Spielprobe bestanden. Im isolierten Browser beide Modi, Wechsel im Kampf, Passwortfehler und erfolgreicher Passwortwechsel samt Rückwechsel geprüft. Beide Welten melden die freigegebenen Modelle als aktiv. HTTPS, WebSocket, acht Clientdateien, vier Sprachen und abschließender OpenTofu-Plan geprüft. Sicherungen vor und nach dem Wechsel geladen. Konten, Karten, Häuser, Spawnpunkte und die geprüften Ausrüstungs- und Fortschrittsfelder menschlicher Figuren unverändert. Zwischen den Sicherungen veränderte sich der Spielstand zweier KI-Figuren.
 
 Nach der privaten Spielprobe für die öffentliche Welt freigegeben. Standard mit den geprüften Ständen S7 und S13. Sofortiger, dauerhafter Wechsel unter **Weltverwaltung → Weltregeln → Kampf-KI**. Bereitstellung, Grenzen und Rückfall in [LERNARENA.md](docs/LERNARENA.md). Nur freigegebene Gewichte, kein automatisches Nachladen. Mehrteam-Balance im Spiel weiter beobachten.
 
@@ -10,7 +12,7 @@ Teamfarbe und gegenseitiger Schutz vor Angriff und Diebstahl haben Vorrang vor K
 
 ## Private Lernwelt · 29. Dezember 2026
 
-Separate Spielprobe auf dem Stand von 1.3.117 mit einer ausgewählten Figurenkopie, sieben KI-Profilen und 684 Spawnpunkten. Über **Testwelt** zwischen der bisherigen Steuerung und den festen Modellen für KI-Figuren (Serie 7) und Verfolgung (Serie 13) wechseln. Jorin kämpft auf einer Lichtung gegen Wolf, Bär und Ork. Die längere Übung vervierfacht ausschließlich die Lebenspunkte der drei Übungsgegner. [Bedienung, Grenzen und Betrieb](docs/LERNARENA.md#private-spielprobe-auf-basis-von-13117).
+Separate Spielprobe aus 1.3.117, aktualisiert auf 1.3.118 mit einer ausgewählten Figurenkopie, sieben KI-Profilen und 684 Spawnpunkten. Über **Testwelt** zwischen der bisherigen Steuerung und den festen Modellen für KI-Figuren (Serie 7) und Verfolgung (Serie 13) wechseln. Jorin kämpft auf einer Lichtung gegen Wolf, Bär und Ork. Die längere Übung vervierfacht ausschließlich die Lebenspunkte der drei Übungsgegner. [Bedienung, Grenzen und Betrieb](docs/LERNARENA.md#private-spielprobe-auf-basis-von-13117).
 
 Anmeldung, gerenderte Szene, Modellaufrufe, beide Übungen, Wechsel und Rückkehr am Workserver geprüft. Der Betreiber hat den persönlichen VPN-Test durchgeführt und die Umstellung mit Rückschalter freigegeben.
 

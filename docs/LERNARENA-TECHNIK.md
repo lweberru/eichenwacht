@@ -1,12 +1,18 @@
 # Die Kampf-KI von Eichenwacht
 
-**Aktueller Entwicklungsstand 1.3.115** · [Kapitel 7](#7-drei-klassen-und-das-gpu-system) erklärt die erweiterte Lernarena mit 132 Eingaben, 48 Ausgaben und dem gemessenen CPU/GPU-Vergleich. [Kleine Infrastrukturübersicht](lernarena-infrastruktur.svg)
+**Spielbetrieb ab 1.3.118** · [Freigabe und Rückschalter](LERNARENA.md#freigegebener-kampfmodus-ab-13118). Die Spielwelt nutzt zwei feste, synthetisch trainierte Modelle auf der CPU. Beide werden einmal beim Start neben dem Spielstand geladen und vor der Aktivierung geprüft. Weitere Versuche im GPU-Labor haben keinen direkten Schreibzugriff auf diese Modelle.
+
+- [KI-Abenteurer](../server/decisions.js) wählen das Ziel und prüfen Annäherung und Sicht. [Serie 7](../server/combatAI.js) verarbeitet 140 Werte mit 24 tanh-Neuronen. Bei 4.609 Gewichten einschließlich Bias ergeben sich fünf Bewegungswerte und 44 Aktionswerte. Die größte zulässige Ausgabe je Gruppe bestimmt den Vorschlag. Der Server prüft jeden Befehl über die gewöhnliche Spielsteuerung.
+- [Serie 13](../server/combatModels.js) verwendet eine GRU mit zwölf Zustandswerten je Verfolger und Ziel. Vier Eingaben beschreiben die beiden letzten beobachteten Verschiebungen in der Ebene. Zwei Ausgaben verschieben das Laufziel eines geeigneten Monsters um maximal drei Meter. Bei fehlender Sicht wird der Verlauf verworfen.
+- Der gemeinsame Schalter unter **Weltverwaltung → Weltregeln → Kampf-KI** wirkt im laufenden Betrieb. Er setzt Verlauf und Entscheidungszähler zurück. Die Welt speichert die Auswahl unabhängig von der privaten Spielprobe.
+
+**Entwicklungsstand 1.3.115** · [Kapitel 7](#7-drei-klassen-und-das-gpu-system) erklärt die erweiterte Lernarena mit 132 Eingaben, 48 Ausgaben und dem gemessenen CPU/GPU-Vergleich. [Kleine Infrastrukturübersicht](lernarena-infrastruktur.svg)
 
 Die Kapitel 1 bis 6 dokumentieren das erste Modell von 1.3.114 und die ursprüngliche Zielarchitektur. Das Zahlenbeispiel gilt nur für diese erste Version.
 
 **Was passiert in einer Drittelsekunde Kampf?** In einem Versuch mit drei Wölfen weicht die Magierin zuerst zurück und wirkt Sternlanze. 300 Millisekunden später weicht sie weiter zurück, während ihre Waffe noch gesperrt ist. Nach 1,55 Sekunden bleibt sie stehen und wirft eine Feuerkugel. Hinter diesen drei Entscheidungen stecken acht künstliche Neuronen, zwei getrennte Auswahlen und die verbindlichen Regeln des Spiels.
 
-Im Live-Spiel steuert die bisherige Regel-KI die Figuren. Mit Zustimmung liefert das Spiel Beispiele für die Entwicklung. Das hier beschriebene Netz steuert bislang nur eine Magierin in der isolierten Lernarena. Sämtliche Zahlen im Rechenbeispiel stammen aus einem simulierten Kampf.
+Beim ersten Versuch steuerte die Regel-KI die Figuren im Live-Spiel. Mit Zustimmung liefert das Spiel Beispiele für die Entwicklung. Das erste Netz steuerte nur eine Magierin in der isolierten Lernarena. Sämtliche Zahlen im Rechenbeispiel stammen aus einem simulierten Kampf.
 
 [1 · Vorbild und Software](#1-vorbild-und-software) · [2 · Eingaben](#2-was-das-netz-sieht) · [3 · Rechenbeispiel](#3-wie-das-netz-entscheidet) · [4 · Trainingsmethoden](#4-wie-das-netz-lernt) · [5 · Zielarchitektur](#5-meine-bevorzugte-architektur-für-eichenwacht) · [6 · Nachprüfen](#6-die-entscheidung-nachprüfen)
 
@@ -164,9 +170,9 @@ Die beiden Verfahren tragen ähnlich klingende Namen. Bei A wählen gute **Kampf
 | 1 · Persönlichkeit und Gedächtnis | Vorlieben, Beziehungen, Erfahrungen nach Niederlagen, längerfristige Ziele | Bei Erlebnissen und Planwechseln | Im Spiel vorhanden, u. a. [Ziele](../server/agentGoals.js), [Beziehungen](../server/agentBonds.js) und [Niederlagen](../server/agentDefeat.js) |
 | 2 · Sprache und Planung | Freie Unterhaltung, Absichten, Rollen, Treffpunkte und Vorschläge | Asynchron bei Nachrichten oder anstehenden Plänen | [Absprachen](../server/agentAgreements.js) und [Planung](../server/autonomy.js) im Spiel. Ein Reflex wartet auf keine Textantwort. |
 | 3 · Taktik und Navigation | Bedrohungen gewichten, Ziel halten, Verbündete schützen, Stellung und Rückzug wählen | Im regulären Entscheidungszyklus meist alle 300 ms, Wegverfolgung auch dazwischen | [Entscheidungen](../server/decisions.js), [Taktik](../server/agentTactics.js), [Gefahren](../server/agentEvasion.js) und [Wege](../server/navigation.js) im Spiel |
-| 4 · Lokale Kampfentscheidung | Aus dem aktuellen Zustand eine kurze Bewegung und eine Aktion vorschlagen | Im Labor alle 300 ms, zusätzlich 100 ms im Vergleich | Das beschriebene Netz läuft nur in der Arena. Eine Anbindung an die Taktik ist geplant. |
+| 4 · Lokale Kampfentscheidung | Aus dem aktuellen Zustand eine kurze Bewegung und eine Aktion vorschlagen | Im Labor alle 300 ms, zusätzlich 100 ms im Vergleich | Das erste Netz lief nur in der Arena. Seit 1.3.118 sind die freigegebenen Nachfolger in die Taktik eingebunden. |
 | 5 · Spielregeln und Ausführung | Kosten, Sicht, Reichweite, Blickrichtung, Wegfreiheit, Abklingzeiten, Treffer und Folgen | Bei Befehlen und im Welttakt von nominell 50 ms | [Server](../server/main.js), [Spielregeln](../server/game.js) und [Waffenkampf](../server/combat.js) in Spiel und Simulation |
-| 6 · Lernen und Kontrolle | Freigegebene Beispiele, Training, Vergleiche, Grenzen und Rücknahme | Außerhalb der Spielschleife | Automatisches GPU-Labor mit Berichten und Kandidatenwahl. Keine Freigabe für den Spielbetrieb. |
+| 6 · Lernen und Kontrolle | Freigegebene Beispiele, Training, Vergleiche, Grenzen und Rücknahme | Außerhalb der Spielschleife | Automatisches GPU-Labor mit Berichten und Kandidatenwahl. Keine automatische Freigabe für den Spielbetrieb. |
 
 ### Ein Teamkampf im Zielbild
 
