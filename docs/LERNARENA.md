@@ -176,7 +176,7 @@ Die sechs Ausgangsränge sind 10, 30, 50, 75, 90 und 100. Jede Figur variiert um
 
 Gezählt werden gefallene Figuren, auch wenn der Rest des Teams gewinnt. Ein Kampf ohne Sieg endet spätestens nach 30 Sekunden. In den Championkämpfen setzte das Netz 842 Hilfsaktionen ein, der Lehrer 798. Die Zahl enthält auch Schutz und Gruppenfähigkeiten. Eine häufige Hilfe garantiert keine rechtzeitige Rettung. Das Netz erfüllte zudem 160 von 160 neuen Aufträgen je taktischem Ziel. Dabei war die Absicht vorgegeben. Die Wahl des richtigen Zeitpunkts für einen Rückzug war keine Prüfaufgabe.
 
-**Entscheidung** · Kein Einsatz der gelernten Steuerung im Spiel. Die normalen Gruppen sind als Vergleich zu leicht. Als Nächstes sollen wir Todesfälle nach Rolle und Stärke trennen, Entfernungen zur Heilung und Zeit bis zur Hilfe messen und die schwierigeren Fälle auf anderen Karten prüfen. Die Live-Regel-KI ist von dem hier verwendeten Lehrer zu unterscheiden.
+**Entscheidung** · Kein Einsatz der gelernten Steuerung im Spiel. Die normalen Gruppen sind als Vergleich zu leicht. Die Folgeserien trennen Todesfälle nach Rolle und Stärke und messen die Wege und die Zeit bis zur Heilung. Weitere Karten stehen noch aus. Die Live-Regel-KI ist von dem hier verwendeten Lehrer zu unterscheiden.
 
 ### Wiederholung
 
@@ -188,7 +188,7 @@ Gezählt werden gefallene Figuren, auch wenn der Rest des Teams gewinnt. Ein Kam
 | 240 Viererteams | 240 / 240 | 1 / 3 |
 | 240 Championkämpfe | 220 / 221 | 25 / 25 |
 
-Das Netz erreichte alle 480 vorgegebenen taktischen Ziele. Die unterschiedlichen Verlustzahlen der beiden Serien sprechen für weitere unabhängige Vergleiche. Für neue Startlagen als Nächstes Serie 2 wählen.
+Das Netz erreichte alle 480 vorgegebenen taktischen Ziele. Die unterschiedlichen Verlustzahlen der beiden Serien sprechen für weitere unabhängige Vergleiche. Die Folgeserien sind unten dokumentiert.
 
 Das GPU-System ist der dauerhafte Trainingsort. Dort startet `BATTLE_SERIES=1 ~/eichenwacht-lernarena/train` einen vollständigen Lauf. Für weitere unabhängige Startlagen die Seriennummer erhöhen. Ohne Angabe wird die ursprüngliche Serie 0 wiederholt. Pro Serie verschieben sich alle Startnummern um 1.000.032. Die Trainings- und Prüfbereiche bleiben getrennt. Jeder Lauf lernt frisch. Er überschreibt keine früheren Gewichte.
 
@@ -197,3 +197,43 @@ Der Einstieg ruft `bash tools/lernarena/run-batch.sh` mit der installierten Node
 [Simulation](../tools/lernarena/party.mjs) · [Datenpakete](../tools/lernarena/batch.mjs) · [Training](../tools/lernarena/accelerator.py) · [Warnungen und Ergebnisse](../tools/lernarena/report.mjs)
 
 Die Startnummern 210048 bis 215047 dienen dem Training. Beim Vergleich treten beide Steuerungen an den Starts 960000 bis 960479 an. Die getrennten Aufträge beginnen bei 310000 bzw. 980000. An früheren Durchläufen mit denselben Prüfstarts wurden die drei strategischen Aufgaben ergänzt. Für eine spätere Freigabe ist ein weiterer unabhängiger Test mit frischen Startnummern nötig.
+
+### Serien 2 bis 6 · Heilung und Meditation
+
+Alle Läufe bleiben auf dem GPU-System. Pro Trainingsserie entstehen 10.000 synthetische Kämpfe und 5.000 taktische Aufträge. Die L40S trainiert jedes Netz frisch über 24 Epochen. Alle drei Trainingsserien enthalten alle 75 Buchfähigkeiten. Die Startlagen unterscheiden sich zwischen Serien. Für einen direkten Vergleich brauchen wir dieselben Starts innerhalb einer Serie.
+
+| Serie | Trainingsplan | Entscheidungen | CUDA | Champion-Siege Netz / Lehrer | Gefallene Netz / Lehrer |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2 | Bisherige Taktik | 521.159 | 11,948 s | 210 / 210 | 28 / 25 |
+| 3 | Hilfe und Formation | 529.486 | 12,316 s | 220 / 218 | 14 / 17 |
+| 4 | Zusätzlich Meditation | 539.548 | 12,273 s | 216 / 211 | 17 / 36 |
+
+Je 240 Championkämpfe in dieser Tabelle. In Serie 2 fielen 19 Tanks und neun Schadensausteiler. 73 von 128 kritischen Phasen erhielten Heilung von einem anderen Teammitglied, 59 davon innerhalb von 1,5 Sekunden. Unter den Prüfzeitpunkten vor der ersten Hilfe lagen 347 außerhalb der Reichweite der Einzelheilung, aber innerhalb von 18 m ohne direkt verfügbare Gruppenheilung. An 268 Prüfzeitpunkten fehlte das Kraut für Einzelheilung. Das sind wiederholte Beobachtungen. Die Diagnose allein erklärt keinen Todesfall. Dieselben Gewichte lieferten mit und ohne Messung dieselben Kampfergebnisse.
+
+Der neue Lehrer setzt früher Schutz und gezielte Hilfe ein. Ein zweiter Magier kann bei kritischen Verletzungen einspringen. Eine feste Formationsregel hilft dem Heiler, mit dem Tank Schritt zu halten. Der nächste Trainingsplan ergänzt Meditation als erlernbare Entscheidung mit echter Manarückgabe und 2,4 Sekunden Aktionspause. Die Gegner, Kosten und Vorratsregeln bleiben gleich. [Technische Details und Messgrenzen](LERNARENA-TECHNIK.md#8--hilfe-und-mana-in-der-synthetischen-arena).
+
+**Vergleichsmethode.** Für Serie 5 und 6 bleiben die Gewichte aus Serie 4 eingefroren. Zusätzlich laufen das ältere Netz aus Serie 2 und der ursprüngliche synthetische Lehrer. Alle Steuerungen bekommen pro Start dieselben Profile einschließlich passiver Manaregeneration. Die niedrigen Startwerte in Serie 6 entsprechen 22 % der sonst ausgewürfelten Manamenge. Jeder Kampf dauert höchstens 30 Sekunden.
+
+Die erste Kontrollmessung sperrte Meditation in Eingabe und Ausgabe. In einem Orkkampf der Stufe 10 (Start 5961509) endete die Zeit, obwohl niemand meditiert hatte. Bereits die andere Eingabe beeinflusste das Netz. Für die endgültige Messung sperrt der Vergleich nur die Aktion am Ausgang. Die Vorversuche bleiben zur Nachvollziehbarkeit separat gespeichert.
+
+| Prüfung | Starts | Mit Meditation | Aktion gesperrt | Altes Netz | Lehrer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5 · Solo | 1.440 | 1.340 / 22 | 1.339 / 23 | 1.337 / 27 | 1.342 / 22 |
+| 5 · Normale Gruppe | 720 | 719 / 2 | 719 / 2 | 720 / 3 | 720 / 3 |
+| 5 · Champion | 720 | 659 / 42 | 652 / 64 | 641 / 90 | 639 / 84 |
+| 6 · Solo | 960 | 884 / 17 | 884 / 19 | 882 / 18 | 882 / 21 |
+| 6 · Normale Gruppe | 480 | 479 / 1 | 479 / 4 | 480 / 10 | 480 / 12 |
+| 6 · Champion | 480 | 427 / 29 | 426 / 71 | 415 / 82 | 411 / 81 |
+
+Die Zahlenpaare bedeuten Siege / gefallene Figuren. In 1.200 Championkämpfen verbessert Meditation die Gesamtzahl der Siege von 1.078 auf 1.086 und senkt die Todesfälle von 135 auf 71. Es gibt zwölf zusätzliche Siege und vier verlorene Siege. In 59 Starts sterben weniger Figuren, in fünf mehr. Bei den Tanks sinkt die Zahl der Todesfälle von 84 auf 42. Die niedrigen Grundstufen 10 und 30 stellen 68 der 71 verbliebenen Todesfälle. Bei den Solomagiern sind es 245 Siege und zwei Todesfälle gegenüber 244 und fünf in 300 Fällen. Die regulären Gruppenkämpfe enden mit beiden Varianten bei 1.198 Siegen, zwei unter dem alten Netz. Keine zurückgewiesene Aktion beim Kandidaten. Alle 2.400 zusätzlichen taktischen Prüfaufträge gelangen. Vorgegebene Ziele, keine freie Entscheidung zum Rückzug.
+
+**Einordnung.** Die Verbesserung betrifft vor allem das Überleben in der Gruppe. Die Beobachtungen stammen aus einer künstlichen Arena mit denselben Gelände- und Zeitgrenzen. Die Standardgruppen und fortgeschrittenen Profile sind für Aussagen zur Spielstärke zu einfach. Kein Modell im Spiel einsetzen. Nächster Versuch ab Serie 7 mit Seitenschritten, Schutz durch Gelände und einer weiteren Karte, dabei die aktuellen Gewichte als Vergleich behalten. Die freiwillige Stabprobe aus der Spielwelt lässt sich getrennt mit dem früheren Stabmodell vergleichen. Sie enthält weder Teamrolle noch aktive Meditation und fließt nicht in diese GPU-Läufe ein.
+
+Auf dem GPU-System für neue Trainingsläufe `BATTLE_PLAN=mana BATTLE_SERIES=7 ./train` wählen. Die Pläne `classic` und `rescue` bleiben zum Wiederholen verfügbar. Für reine Prüfungen im Labor die Pfade der eingefrorenen Netze aus Serie 4 und 2 als `KANDIDAT` und `REFERENZ` setzen.
+
+```sh
+ROUNDS=1440 bash tools/lernarena/check-mana.sh 5 "$KANDIDAT" "$REFERENZ"
+LOW_MANA=1 ROUNDS=960 bash tools/lernarena/check-mana.sh 6 "$KANDIDAT" "$REFERENZ"
+```
+
+Die Prüfung sichert pro Vergleich einen eigenen Ordner mit Prüfsummen beider Modelle und dem Bericht. Sie verändert weder die Gewichte noch den Verweis auf den letzten Trainingslauf. `betterWins` und `worseWins` zählen bei jeder Vergleichssteuerung die Starts, in denen ausschließlich der Kandidat bzw. ausschließlich die Vergleichssteuerung gewinnt. `fewerLosses` und `moreLosses` zählen Starts mit weniger bzw. mehr Gefallenen beim Kandidaten. Die Teilgruppen der Magier und Stufen sind bereits in den Gesamtsummen enthalten.

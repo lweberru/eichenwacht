@@ -5,6 +5,7 @@ umask 077
 cd "$(dirname "$0")/../.."
 parts=${WORKERS:-8}
 [[ $parts =~ ^([1-9]|1[0-6])$ ]] || exit 2
+export BATTLE_PLAN=${BATTLE_PLAN:-classic}
 export BATTLE_SERIES=${BATTLE_SERIES:-0}
 [[ $BATTLE_SERIES =~ ^[0-9]{1,4}$ && 10#$BATTLE_SERIES -le 4000 ]] || exit 2
 mkdir -p .private/lernarena
@@ -15,7 +16,7 @@ if [[ " $* " != *" --cpu-only "* ]]; then
 fi
 out=$(mktemp -d .private/lernarena/batch.XXXXXXXX)
 echo "Laborordner $out"
-printf 'series=%s\nworkers=%s\nnode=%s\n' "$BATTLE_SERIES" "$parts" "$(node -v)" > "$out/run.info"
+printf 'series=%s\nplan=%s\nworkers=%s\nnode=%s\n' "$BATTLE_SERIES" "$BATTLE_PLAN" "$parts" "$(node -v)" > "$out/run.info"
 run_workers() {
   local start=$SECONDS
   seq 0 "$((parts-1))" | xargs -P "$parts" -I% node tools/lernarena/batch.mjs "$1" % "$parts" "$2" "$out"

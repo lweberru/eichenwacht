@@ -1,5 +1,6 @@
 """CUDA training. Optional CPU comparison uses the same synthetic batches."""
 import argparse
+import os
 import json
 from pathlib import Path
 from time import perf_counter
@@ -23,6 +24,8 @@ if not args.cpu_only:
     print("GPU", torch.cuda.get_device_name(), "PyTorch", torch.__version__, "CUDA", torch.version.cuda, flush=True)
 torch.set_num_threads(4)
 inputs, hidden, moves, actions = 132, 24, 5, 43
+if os.getenv('BATTLE_PLAN') == 'mana':
+    inputs, actions = 134, 44
 width = inputs + actions + 2
 data = torch.cat([torch.from_file(str(f), size=f.stat().st_size // 4).view(-1, width)
                   for f in (args.folder / f"batch-{i}" for i in range(args.parts))])

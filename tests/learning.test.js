@@ -272,3 +272,87 @@ test('Lernarena · Rückzug, Verstärkung und Tarnung werden am Ergebnis in der 
     assert.deepEqual(row.x.slice(87,90),[0,0,0])
   }
 })
+
+import { formationMove } from '../tools/lernarena/party.mjs'
+import { triage } from '../tools/lernarena/triage.mjs'
+import { withMeditation, withoutMeditation, manaNet, meditate } from '../tools/lernarena/mana.mjs'
+import { maxima } from '../client/progression.js'
+
+test('Lernarena · Tank verfolgen und tatsächliche Rettung messen, ohne die Simulation zu ändern', () => {
+  const at = { x: 0, z: 0 }
+  const tank = { x: 10, z: 0, hp: 1 }
+  assert.deepEqual(
+    [0, 1, 2, 3].map((n) => formationMove(at, tank, (n * Math.PI) / 2, 0)),
+    [2, 4, 3, 1],
+  )
+  assert.equal(formationMove(at, { ...tank, hp: 0 }, 0, 3), 3)
+  assert.equal(formationMove(at, { ...tank, x: 7 }, 0, 3), 3)
+  const { g, sessions } = battle(45)
+  const p = sessions[0].p,
+    q = sessions[3].p
+  const m = triage(g, sessions)
+  p.hp = 10
+  m.tick()
+  g.support(p, p, 10, true)
+  g.support(q, p, 1, false)
+  assert.equal(m.counts.helped, undefined)
+  g.now += 900
+  g.support(q, p, 10, true)
+  g.support(q, p, 5, true)
+  assert.equal(m.counts.prompt, 1)
+  assert.equal(m.counts.delayMs, 900)
+  assert.equal(m.counts.externalHP, 15)
+  p.hp = 0
+  m.tick()
+  m.tick()
+  assert.equal(m.counts.lost_tank, 1)
+  const { triage: metrics, ...observed } = encounter(960055, true, null, null, { measure: true })
+  assert.deepEqual(observed, encounter(960055, true))
+})
+
+test('Lernarena · Meditation gibt echtes Mana, kostet 2,4 Sekunden und bleibt vom v2-Format getrennt', () => {
+  const {
+    g,
+    sessions: [s],
+    add,
+  } = battle(88, ['magic'])
+  const foe = add(60, 64)
+  const { p } = s
+  p.skills.meditation = 75
+  p.mp = maxima(p).mp
+  const state = () => withMeditation(observeBattle(g, s, [foe]), g, s)
+  assert.equal(state().mask[meditate], false)
+  p.mp = 1
+  p.silencedUntil = g.now + 1
+  assert.equal(state().mask[meditate], false)
+  g.now++
+  const row = state()
+  assert.equal(row.x.length, 134)
+  assert.equal(row.x[90], 0.75)
+  assert.deepEqual(row.x.slice(91), row.mask.slice(1).map(Number))
+  const control = withoutMeditation((sample) => {
+    assert.equal(sample.x, row.x)
+    assert.equal(sample.mask[meditate], false)
+    assert.deepEqual(sample.mask.slice(0, meditate), row.mask.slice(0, meditate))
+  })
+  control(row)
+  assert.equal(row.mask[meditate], true)
+  g.handle(s, row.commands[meditate])
+  assert.equal(p.mp, 1 + 18 + 25 + Math.round((maxima(p).mp - 100) * 0.15))
+  assert.equal(s.next, g.now + 2400)
+  assert.equal(state().mask[meditate], false)
+  g.now = s.next
+  assert.equal(state().mask[meditate], true)
+  const rows = []
+  const result = encounter(960055, true, null, (r) => rows.push(r), {
+    ranks: true,
+    mana: true,
+    rescue: true,
+    lowMana: true,
+  })
+  assert.ok(result.recovered > 0 && !result.rejected)
+  assert.equal(result.meditations, rows.filter((r) => r.action === meditate).length)
+  assert.ok(rows.every((r) => r.mask[r.action] && r.mask.length === 44))
+  assert.notEqual(manaNet.size, battleNet.size)
+  assert.throws(() => battleNet.demonstrations({ format: 'lernarena-2', consent: true, rows }))
+})

@@ -7,6 +7,8 @@ import { arts } from '../../client/martial.js'
 import { gear, prepare, usable } from '../../client/gear.js'
 import { drinks, books, inputs, outputs, modes, observeBattle } from '../../server/battleObservation.js'
 import { network } from './net.mjs'
+import { withMeditation, meditate } from './mana.mjs'
+import { triage } from './triage.mjs'
 import { seeded } from './arena.mjs'
 
 export const battleNet = network(inputs, 24, outputs, 'lernarena-2')
@@ -143,9 +145,15 @@ function tactical(row, group) {
   return { ...row, mask }
 }
 
-// A reproducible teacher for imitation, not the live bot logic. Explore other
-// affordable moves on training seeds only. Every decision is adjudicated by Game.
-function teacher({ x, mask }, group, role, rng, explore) {
+// Distance to the tank is not part of v2. Keep formation outside the net.
+export function formationMove(p, tank, facing, move) {
+  if (!tank || tank.death || tank.hp <= 0 || dist(p, tank) <= 7) return move
+  const angle = Math.atan2(tank.x - p.x, tank.z - p.z) - facing
+  return [4, 2, 1, 3][(Math.round(angle / (Math.PI / 2)) + 4) % 4]
+}
+
+// Synthetic teacher for imitation. Explore affordable moves on training seeds only.
+function teacher({ x, mask }, group, role, rng, explore, rescue) {
   const melee = group === 'melee',
     healer = role === 'heal',
     d = x[4] * 34
@@ -153,13 +161,29 @@ function teacher({ x, mask }, group, role, rng, explore) {
   const cast = (...ids) =>
     ids.map((id) => (typeof id === 'string' ? 5 + books[group].indexOf(id) : id)).find((i) => mask[i])
   let action = cast(33)
+  if (rescue) {
+    if (x[0] < 0.62) action ??= cast(35, 41)
+    if (group === 'magic' && x[11] < (healer ? 0.78 : 0.49)) action ??= cast(30, 'chorus', 31, 32, 'spring')
+    if (healer && x[11] < 0.89) action ??= cast(31, 32)
+    if (healer && x[1] > 0.5) action ??= cast('aegis')
+    if (x[84]) action ??= cast(39)
+    if (role === 'tank' && x[0] < 0.8) action ??= cast('N20', 'N02', 39, 'N21')
+  }
   if (x[0] < 0.35) action ??= cast(35)
   if (group === 'magic' && x[1] < 0.28) action ??= cast(36)
   if (group !== 'magic' && x[2] < 0.25) action ??= cast(37)
   if (group === 'magic' && x[86]) action ??= cast('light')
-  if (healer && x[11] < 0.84) action ??= cast('chorus', 30, 31, 32, 'aegis')
+  if (!rescue && healer && x[11] < 0.84) action ??= cast('chorus', 30, 31, 32, 'aegis')
   if (group === 'magic' && x[0] < 0.53) action ??= cast('heal', 'ward', 'lifeflow', 'drain')
   if (role === 'tank' && x[0] < 0.72) action ??= cast('N02', 'N20', 'N21')
+  if (
+    mask[meditate] &&
+    x[1] < 0.28 &&
+    x[0] > 0.42 &&
+    (!x[84] || d > 7) &&
+    (!healer || x[11] > 0.66 || x[1] < 0.1)
+  )
+    action ??= cast(meditate)
   if (!action && explore && rng() < 0.24) {
     const choices = mask.flatMap((ok, i) => (ok && i > 0 ? [i] : []))
     action = choices[Math.floor(rng() * choices.length)]
@@ -167,6 +191,11 @@ function teacher({ x, mask }, group, role, rng, explore) {
   if (melee) action ??= cast('N03', 'N16', 'N22', 'N10', 'N01', 'N06', 2, 3, 4, 1)
   else if (group === 'ranged') action ??= cast('F24', 'F08', 'F16', 'F07', 'F06', 'F01', 2, 3, 4, 1)
   else {
+    if (healer && rescue) {
+      if (x[1] > 0.48) action ??= cast('chain', 'blizzard', 'bolt', 'ice', 'fire')
+      action ??= cast(1)
+      return { move, action: action || 0 }
+    }
     if (healer) action ??= cast(32, 'aegis')
     if (!healer || x[1] > 0.45) action ??= cast('chain', 'blizzard', 'bolt', 'ice', 'fire', 2, 3, 4, 1)
   }
@@ -212,7 +241,7 @@ export function scenario(seed, team) {
   }
 }
 
-export function encounter(seed, team, policy, collect) {
+export function encounter(seed, team, policy, collect, options = {}) {
   const rng = random(Math.imul(seed, 0x9e3779b1)),
     choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
   return seeded(rng, () => {
@@ -228,6 +257,7 @@ export function encounter(seed, team, policy, collect) {
       )
     const mobs = g.mobs.slice()
     const report = {
+      mage: roster[0] === 'magic',
       champion,
       level,
       family: family[0],
@@ -238,6 +268,21 @@ export function encounter(seed, team, policy, collect) {
       rejected: 0,
       ticks: 0,
       used: new Set(),
+    }
+    const rescue = team && options.rescue
+    const tank = rescue && sessions.find((s) => s.teamRole?.key === 'tank')?.p
+    const mana = options.mana
+    if (options.ranks) {
+      for (const [i, { p }] of sessions.entries())
+        if (p.weapon === 'magic') {
+          p.skills.meditation = Math.floor(profiles[i].rank * (0.25 + 0.75 * random(seed + i + 719)()))
+          if (options.lowMana) p.mp = Math.floor(p.mp * 0.22)
+        }
+    }
+    const monitor = options.measure && team ? triage(g, sessions) : null
+    if (monitor) {
+      report.triage = monitor.counts
+      monitor.tick()
     }
     const pending = new Map()
     for (const s of sessions)
@@ -265,14 +310,22 @@ export function encounter(seed, team, policy, collect) {
           const foe = foes.reduce((a, b) => (dist(p, a) < dist(p, b) ? a : b))
           const facing = Math.atan2(foe.x - p.x, foe.z - p.z)
           g.handle(s, { op: 'move', dx: 0, dz: 0, facing })
-          const row = observeBattle(g, s, foes, foe)
+          const raw = observeBattle(g, s, foes, foe)
+          const row = mana ? withMeditation(raw, g, s) : raw
+          if (group === 'magic' && !(s.next > g.now) && row.x[1] < 0.15)
+            report.lowManaChecks = (report.lowManaChecks || 0) + 1
+          monitor?.decision(s, row)
           const allowed = tactical(row, group)
           const decision = policy
             ? policy(allowed)
-            : teacher(allowed, group, s.teamRole?.key, choose, !!collect)
+            : teacher(allowed, group, s.teamRole?.key, choose, !!collect, rescue)
           const { action } = decision,
             cmd = row.commands[action]
-          const move = cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel) ? 0 : decision.move
+          const direction =
+            rescue && s.teamRole?.key === 'heal'
+              ? formationMove(p, tank, facing, decision.move)
+              : decision.move
+          const move = cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel) ? 0 : direction
           const angle = facing + [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0][move]
           if (move) g.handle(s, { op: 'move', dx: Math.sin(angle), dz: Math.cos(angle), facing })
           const sample = { x: row.x, mask: row.mask, move, action }
@@ -283,11 +336,20 @@ export function encounter(seed, team, policy, collect) {
           if (!allowed.mask[action]) throw Error('Gesperrte Aktion')
           pending.set(s, sample)
           const before = report.casts
+          const mp = p.mp
           g.handle(s, cmd)
+          if (action === meditate && p.mp > mp) {
+            report.meditations = (report.meditations || 0) + 1
+            report.recovered = (report.recovered || 0) + p.mp - mp
+            report.casts++
+            report.used.add('magic:meditation')
+            collect?.(sample)
+          }
           if (report.casts === before && !s.art) report.rejected++
           pending.delete(s)
         }
       g.tick(0.05, g.now + 50)
+      monitor?.tick()
     }
     report.deaths = sessions.filter((s) => !alive(s)).length
     report.won = mobs.every((m) => m.hp <= 0) && sessions.some(alive)
@@ -297,7 +359,7 @@ export function encounter(seed, team, policy, collect) {
 
 // Short orders from the tactical layer. Only the goal is given to the model.
 // Success is measured in world state and all legal alternatives stay available.
-export function assignment(seed, policy) {
+export function assignment(seed, policy, mana = false) {
   const rng = random(Math.imul(seed, 0x9e3779b1))
   return seeded(rng, () => {
     const order = seed % 3
@@ -312,7 +374,8 @@ export function assignment(seed, policy) {
     p.karma = -100
     p.hp = Math.floor(maxima(p).hp * (0.2 + 0.8 * rng()))
     const foe = add(60, 64 + 9 * rng(), ['orc', 'drake', 'skeleton'][Math.floor(rng() * 3)])
-    const row = observeBattle(g, s, [foe])
+    const raw = observeBattle(g, s, [foe])
+    const row = mana ? withMeditation(raw, g, s) : raw
     row.x[87 + order] = 1
     const selected = policy ? policy(row).action : 5 + books.magic.indexOf(spell)
     const cmd = row.commands[selected]

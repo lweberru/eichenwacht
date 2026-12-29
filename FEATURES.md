@@ -4,7 +4,11 @@
 
 ## Dauerhaftes GPU-Training · 29. Dezember 2026
 
-Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](docs/LERNARENA.md#wiederholung). Auf Serie 1 folgt für neue Startlagen Serie 2. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](docs/LERNARENA.md#wiederholung). Ab Serie 7 neue Startlagen verwenden. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+
+[Serien 2 bis 6](docs/LERNARENA.md#serien-2-bis-6--heilung-und-meditation) · Drei weitere Trainingsläufe mit je 10.000 Kämpfen und 5.000 Aufträgen. Der Plan `mana` erweitert die Formation und Nothilfe um aktive Meditation. In 1.200 neuen Championkämpfen sanken die Todesfälle von 135 bei gesperrter Aktion auf 71 mit Meditation. Das Netz aus Serie 4 bleibt der Kandidat für weitere Laborvergleiche. Erster rein statistischer Abgleich freiwilliger Stabbeispiele mit dem frühen Stabmodell im Arbeitsspeicher. Auffällig wenige Seitenschritte beim Modell. Keine Übernahme echter Daten ins GPU-Training. Nächster Vergleich mit Seitenschritten und Deckung auf weiteren Karten.
+
+Elf Lernarena-Tests bestanden. Im Gesamtlauf bestanden 1.768 von 1.769 Tests, der Netzwerktest überschritt 60 Sekunden. Beide Netzwerktests bestanden im separaten Lauf. Keine Änderung an der Spielwelt oder der Erfassung. Live bleibt 1.3.114.
 
 Serie 1 mit 10.000 Kämpfen und 5.000 Aufgaben abgeschlossen. 518.920 Entscheidungen, 24 Epochen, 11,841 Sekunden CUDA-Training. Alle 75 Buchfähigkeiten vertreten. Bei den normalen Viererteams gab es drei Todesfälle gegenüber einem beim Lehrer. Bei Champions lagen beide bei 25. Die neun Lernarena-Tests bestanden. Der Live-Stand bleibt 1.3.114.
 
