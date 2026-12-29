@@ -2,13 +2,12 @@
 import fs from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
-import { maxima } from '../client/progression.js'
 import { species } from '../client/depths.js'
 import { clearShot } from '../client/cover.js'
 import { samePlane } from './instances.js'
-import { observe, magic } from './combatObservation.js'
+import { allies, observeBattle, slot, support } from './battleObservation.js'
 
-const version = 1
+const version = 2
 const day = () => Math.floor(Date.now() / 86400000)
 const fileKey = id => createHash('sha256').update(id).digest('hex') + '.json'
 const limit = 512
@@ -16,35 +15,36 @@ const fresh = row => Number.isInteger(row.day) && row.day <= day() && day() - ro
 
 // Only accepted, manually directed actions and occasional movement in active PvE.
 // Record relative directions, never world positions or input packets.
-function example(g, s, action, target) {
+function example(g, s, action, target, point) {
   const { p } = s
-  if (s.away || s.match || s.goal || g.arena || p.automated || p.weapon !== 'magic' ||
+  if (s.away || s.match || s.goal || g.arena || p.automated ||
       p.hp <= 0 || p.room || p.trip || p.duelUntil > g.now || s.opponent?.until > g.now ||
       g.db.testProfiles?.[p.id] || g.online.get(p.id) !== s) return
-  if (typeof action === 'string') {
-    const index = magic.indexOf(action)
-    if (index < 0 || (action === 'heal' ? target !== p : !target)) return
-    action = index + 2
-    if (action === 4) target = null
-  }
   if (action === null) {
     if (s.movingAt !== g.now || !(s.dx || s.dz) || g.now < s.learnMoveAt) return
     s.learnMoveAt = g.now + 800
-  } else if (action !== 4 && !target) return
-  if (target && !g.mobs.includes(target)) return
-  const foes = g.mobs.filter(m => (m === target || m.target === p.id) && m.hp > 0 &&
-    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 20 && clearShot(g,p,m))
-  if (!foes.length || (target && !foes.includes(target))) return
-  const foe = target || foes.reduce((a,b) => dist(p,a) < dist(p,b) ? a : b)
-  // Successful commands have already set a short input lock. Snapshot before payment.
-  const state = {g, p, full:maxima(p), s:action === null ? s : {next:g.now}}
-  const {x,mask} = observe(state,foes,foe)
-  if (!x.every(Number.isFinite) || (action !== null && !mask[action])) return
+  }
+  const party = allies(g,p)
+  const friend = target === p || party.includes(target)
+  if (typeof action === 'number' && (!target || friend)) return
+  if (support.includes(action) && !friend) return
+  if (friend && target !== p) party.unshift(...party.splice(party.indexOf(target),1))
+  const aimed = !friend && target
+  const ids = new Set([p.id,...party.map(q=>q.id)])
+  const foes = g.mobs.filter(m => (m === aimed || ids.has(m.target)) && m.hp > 0 &&
+    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 34 && clearShot(g,p,m))
+  if (!foes.length || (aimed && !foes.includes(aimed))) return
+  const foe = aimed || foes.reduce((a,b) => dist(point||p,a) < dist(point||p,b) ? a : b)
+  const index = slot(p,action,target)
+  // Normal casts/attacks set the admission lock before reaching this hook.
+  const snapshot = action === null || action === 'will' || action === 'leap' ? s : {...s,next:g.now}
+  const {x,mask} = observeBattle(g,snapshot,foes,foe,party,point)
+  if (!x.every(Number.isFinite) || (index !== null && !mask[index])) return
   const dx = foe.x-p.x, dz = foe.z-p.z
   const along = s.dx*dx + s.dz*dz, across = s.dx*dz - s.dz*dx
   const move = !(s.dx || s.dz) || g.now - s.movingAt >= 1600 ? 0 : Math.abs(along) >= Math.abs(across) ?
     (along > 0 ? 4 : 1) : (across > 0 ? 2 : 3)
-  return {day:day(), x:x.map(v => Math.max(0, Math.min(1, Math.round(v*100)/100))), mask, move, action}
+  return {day:day(), x, mask, move, action:index}
 }
 
 // Separate from the world save and its backups. One bounded file per account.
@@ -91,7 +91,7 @@ export function learningStore(file, game) {
         const id = owners.get(name)
         if (!id) { fs.unlinkSync(dir+name); continue }
         const r = JSON.parse(fs.readFileSync(dir+name,'utf8'))
-        if (r.version !== version) { fs.unlinkSync(dir+name); continue }
+        if (![1,version].includes(r.version)) continue
         const rows = r.enabled === true ? r.rows.filter(fresh).slice(-limit) : []
         if (rows.length !== r.rows.length) dirty.add(id)
         records.set(id,{...r,rows})
@@ -101,19 +101,21 @@ export function learningStore(file, game) {
   }
   function view(a, paused) {
     let r = records.get(a.id)
-    const ask = !r && !paused
+    // A v1 grant covered staff combat only. Pause until a fresh affirmative choice.
+    const upgrade = r?.version === 1 && r.enabled && !r.prompted
+    const ask = (!r || upgrade) && !paused
     if (ask) {
-      r = {version, revision:randomUUID(), enabled:null, rows:[]}
+      r = upgrade ? {...r,prompted:true} : {version, revision:randomUUID(), enabled:null, rows:[]}
       try { write(a.id,r) } catch { warn(); return }
     }
-    return {version, revision:r?.revision, enabled:r?.enabled === true, ask, paused,
+    return {version, revision:r?.revision, enabled:r?.version === version && r.enabled === true, legacy:r?.version===1 && !!r.enabled, ask, paused,
       count:r?.rows.filter(fresh).length ?? 0}
   }
   function choose(a,m,paused) {
     const old = records.get(a.id)
     if (!old || m.version !== version || typeof m.enabled !== 'boolean' ||
         m.revision !== old.revision || game.db.accounts[a.id] !== a || a.blocked ||
-        (m.enabled && (old.enabled || paused || m.adult !== true))) return false
+        (m.enabled && ((old.enabled && old.version===version) || paused || m.adult !== true))) return false
     const next = {version,revision:randomUUID(),enabled:m.enabled,changedAt:Date.now(),rows:[]}
     try { write(a.id,next); return true } catch { warn(); return false }
   }
@@ -131,14 +133,15 @@ export function learningStore(file, game) {
     } catch { warn() }
   }
   function observer(a) {
-    return (s,action,target) => {
+    return (s,action,target,point) => {
       const r = records.get(a.id)
-      if (r?.enabled !== true || a.blocked || game.db.accounts[a.id] !== a) return
+      if (r?.version !== version || r.enabled !== true || a.blocked || game.db.accounts[a.id] !== a) return
       try {
-        const row = example(game,s,action,target)
+        const observer = s.demonstrate
+        const row = example(game,s,action,target,point)
         if (!row) return
         return () => {
-          if (records.get(a.id) !== r) return
+          if (s.demonstrate !== observer || records.get(a.id) !== r || a.blocked || game.online.get(s.p.id)!==s || s.away || s.match || s.opponent?.until>game.now) return
           if (r.rows.length >= limit) r.rows.shift()
           r.rows.push(row)
           dirty.add(a.id)

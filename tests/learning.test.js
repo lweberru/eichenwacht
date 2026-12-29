@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Game } from '../server/game.js'
 import { learningStore } from '../server/learning.js'
-import { demonstrations } from '../tools/lernarena/net.mjs'
+import { battleNet } from '../tools/lernarena/party.mjs'
+const { demonstrations } = battleNet
 import { learningPanel, learningPrivacy } from '../client/learningPanel.js'
 
 function setup(t) {
@@ -88,8 +89,8 @@ test('Lernarena · echte Aktionen vor Verbrauch, keine abgelehnten, automatische
   for(const value of [s.p.name,a.id,wolf.id,s.p.id]) assert.ok(!raw.includes(value))
   const data = JSON.parse(raw)
   for(const row of data.rows) assert.deepEqual(Object.keys(row).sort(),['action','day','mask','move','x'])
-  const rows = demonstrations({format:'lernarena-1',consent:true,rows:data.rows})
-  assert.deepEqual(rows.map(r=>r.action),[null,2,5,4])
+  const rows = demonstrations({format:'lernarena-2',consent:true,rows:data.rows})
+  assert.deepEqual(rows.map(r=>r.action),[null,5,2,6])
   assert.equal(rows[0].move,1)
   data.rows[0].day-=14
   writeFileSync(path(),JSON.stringify(data))
@@ -124,4 +125,150 @@ test('Lernarena · private Übergabe beschränkt Menge, prüft aktuelle Wahl und
   assert.deepEqual(Object.keys(data.rows[0]).sort(),['action','mask','move','x'])
   store.choose(a,{...store.view(a,false),enabled:false},false)
   assert.equal(read().rows.length,0)
+})
+
+import { setup as battle } from '../tools/lernarena/party.mjs'
+import { drinks, books, modes, observeBattle, inputs, outputs, slot } from '../server/battleObservation.js'
+import { spells } from '../client/world.js'
+import { weapons } from '../client/progression.js'
+import { arts } from '../client/martial.js'
+import { techniques } from '../client/combat.js'
+
+test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele vor der Aufnahme', t=>{
+  assert.deepEqual(new Set(books.magic),new Set(Object.keys(spells)))
+  assert.deepEqual(new Set([...books.melee,...books.ranged]),new Set(Object.keys(arts)))
+  assert.deepEqual(new Set(modes),new Set(Object.keys(weapons)))
+  const dir=mkdtempSync(join(tmpdir(),'ew-all-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const failures=[]
+  for(const mode of modes) {
+    assert.equal(techniques[mode].length,3)
+    const end=mode==='magic'?42:mode==='blade'||mode==='archery'?29:4
+    for(let i=1;i<=end;i++){
+      const {g,sessions:[s,q],add}=battle(4,[mode,'magic'])
+      const a={id:'private'}
+      g.db.accounts={[a.id]:a}
+      const file=join(dir,mode+i)
+      const store=learningStore(file,g)
+      store.choose(a,{...store.view(a,false),enabled:true,adult:true},false)
+      s.demonstrate=store.observer(a)
+      const m=add(60,i===7 && mode==='blade'?66:62)
+      m.hp=m.max=1000
+      m.attackAt=g.now+60000
+      q.p.hp=40
+      if(i>=35){s.p.bag[drinks[i-35]]=1;s.p.mp-=10}
+      if (mode==='blade' && i===8) s.p.sp=35
+      const {mask,commands,x}=observeBattle(g,s,[m])
+      assert.equal(x.length,inputs)
+      assert.equal(mask.length,outputs)
+      const cmd=commands[i]
+      assert.ok(mask[i] && cmd,mode+i)
+      g.handle(s,cmd)
+      for(let j=0;s.art && !s.art.paid && j<100;j++)g.tick(.05,g.now+50)
+      store.flush()
+      const path=file+'.learning/'
+      const {rows}=JSON.parse(readFileSync(path+readdirSync(path)[0]))
+      if(rows.length!==1 || rows[0].action!==i) failures.push([mode,i,cmd])
+      else {
+        assert.deepEqual(rows[0].mask,mask,mode+i)
+        battleNet.demonstrations({format:'lernarena-2',consent:true,rows})
+      }
+    }
+  }
+  assert.deepEqual(failures,[])
+})
+
+test('Lernarena · v1 bleibt pausiert, Ablehnung bleibt bestehen, v2 braucht neue Zustimmung', t=>{
+  const {store,a,file,g,path,go,s}=setup(t)
+  store.view(a,false)
+  const old=JSON.parse(readFileSync(path()))
+  writeFileSync(path(),JSON.stringify({...old,version:1,enabled:true}))
+  const next=learningStore(file,g)
+  s.demonstrate=next.observer(a)
+  go()
+  assert.equal(next.view(a,true).count,0)
+  const upgrade=next.view(a,false)
+  assert.ok(upgrade.ask && upgrade.legacy && !upgrade.enabled)
+  assert.equal(next.view(a,false).ask,false)
+  assert.equal(next.choose(a,{...upgrade,enabled:true,adult:true},false),true)
+  go()
+  assert.equal(next.view(a,false).count,1)
+  writeFileSync(path(),JSON.stringify({...old,version:1,enabled:false}))
+  assert.equal(learningStore(file,g).view(a,false).ask,false)
+})
+
+test('Lernarena · Zielwahl, Kosten, Status und unterbrochener Schuss',()=>{
+  const {g,sessions:[tank,hunter,,mage],add}=battle(2)
+  const m=add(60,62)
+  const state=s=>observeBattle(g,s,[m])
+  const p=mage.p
+  assert.equal(state(mage).commands[30].id,tank.p.id)
+  assert.equal(state(mage).commands[6].id,p.id)
+  tank.p.ward=g.now+1000
+  assert.notEqual(state(mage).commands[32]?.id,tank.p.id)
+  p.bag.emberSalt=0
+  assert.equal(state(mage).mask[5],false)
+  p.artSupplies.emberSalt=2
+  assert.equal(state(mage).mask[5],true)
+  p.cooldowns={fire:g.now+200}
+  assert.equal(state(mage).mask[5],false)
+  p.cooldowns={}
+  p.book=[]
+  assert.equal(state(mage).mask[5],false)
+  p.stunnedUntil=g.now+1000
+  assert.deepEqual(state(mage).mask.flatMap((v,i)=>v?[i]:[]),[0,33])
+  const i=slot(hunter.p,'F12')
+  let fired=0
+  hunter.demonstrate=(s,key)=>key==='F12'?()=>fired++:undefined
+  g.handle(hunter,state(hunter).commands[i])
+  assert.equal(hunter.art.id,'F12')
+  g.handle(hunter,{op:'move',dx:1,dz:0,facing:0})
+  assert.equal(hunter.art,undefined)
+  assert.equal(fired,0)
+  assert.equal(state(hunter).mask[i],false)
+  g.now+=3000
+  hunter.p.bag.arrow=0
+  assert.equal(state(hunter).mask[2],false)
+  assert.equal(state(hunter).mask[1],true)
+  tank.p.skills.blade=0
+  assert.equal(state(tank).mask[29],false)
+  tank.p.arts=[]
+  assert.equal(state(tank).mask[5],false)
+})
+
+import { scenario, encounter } from '../tools/lernarena/party.mjs'
+import { elixirs } from '../client/arcana.js'
+
+test('Lernarena · unterschiedliche Gegner, Charaktere, Teamrollen und wiederholbare Prüfungen',()=>{
+  const cases=Array.from({length:96},(_,i)=>scenario(960000+i,true))
+  assert.equal(new Set(cases.map(c=>c.family[0])).size,6)
+  assert.equal(new Set(cases.map(c=>c.level)).size,6)
+  assert.equal(cases.filter(c=>c.champion).length,48)
+  assert.deepEqual(new Set(drinks.slice(1)),new Set(Object.keys(elixirs)))
+  assert.ok(cases.some(c=>new Set(c.profiles.map(p=>p.rank)).size===4))
+  const rows=[]
+  const a=encounter(960003,true,null,r=>rows.push(r))
+  assert.deepEqual(a,encounter(960003,true,null,()=>{}))
+  assert.ok(rows.length && a.casts && !a.rejected)
+  battleNet.demonstrations({format:'lernarena-2',consent:true,rows})
+  const model=battleNet.controller(battleNet.imitate(battleNet.fresh(1),rows,1))
+  assert.ok(rows.every(r=>r.mask[model(r).action]))
+  assert.throws(()=>battleNet.demonstrations({format:'lernarena-1',consent:true,rows}))
+})
+
+import { assignment } from '../tools/lernarena/party.mjs'
+test('Lernarena · Rückzug, Verstärkung und Tarnung werden am Ergebnis in der Welt erkannt',()=>{
+  for (let i=0;i<3;i++){
+    const result=assignment(i)
+    assert.equal(result.success,true)
+    assert.equal(result.sample.x[87+i],1)
+    assert.equal(assignment(i,()=>({action:0})).success,false)
+    const {g,sessions:[s],add}=battle(i,['magic'])
+    const foe=add(60,64)
+    s.p.lastHit=g.now
+    const row=observeBattle(g,s,[foe])
+    assert.equal(row.mask[slot(s.p,'portal')],false)
+    assert.equal(row.mask[slot(s.p,'recall')],false)
+    assert.deepEqual(row.x.slice(87,90),[0,0,0])
+  }
 })

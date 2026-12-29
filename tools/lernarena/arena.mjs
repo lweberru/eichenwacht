@@ -32,7 +32,7 @@ const profile = {
 
 // Synchronous scope only, to cover legacy Math.random calls in game rules.
 // Attack, spell variance and decisions have independent streams.
-function seeded(rng, run) {
+export function seeded(rng, run) {
   const previous = Math.random
   try {
     Math.random = rng

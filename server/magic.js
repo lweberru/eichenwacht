@@ -65,7 +65,9 @@ export function drink(game, s, id, pay) {
   }
   if (stat ? p[stat] >= limit[stat] : p[id] > now)
     return game.note(p, 'Bereits voll oder Wirkung noch aktiv.', 'bad')
+  const record=s.demonstrate?.(s,id)
   if (!paySupplies(p, { [id]: 1 }, pay, now)) return game.note(p, 'Trank fehlt.', 'bad')
+  record?.()
   if (stat) {
     p[stat] = Math.min(limit[stat], p[stat] + potionPower(p, id, limit))
     recharge(p, 'drink:' + id, now, 12)

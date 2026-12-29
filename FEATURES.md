@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.114 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.115 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Lernarena · 1.3.115 · 29. Dezember 2026 · Entwicklung
+
+[Messwerte](docs/LERNARENA.md#dritte-versuchsreihe) · [Technik](docs/LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) · [Infrastruktur](docs/lernarena-infrastruktur.svg)
+
+Drei vollständige Kampfbücher, acht Waffenarten, Teamunterstützung, Tränke, Sprung und Willenskraft. Der neue freiwillige Beobachter prüft bekannte und aktuell mögliche Aktionen. Die alte Zustimmung für die Stabprobe reicht dafür nicht aus. Eine Ablehnung bleibt bestehen. Bisheriger Live-Stand bleibt 1.3.114. Weder der neue Beobachter noch die trainierte Steuerung sind eingespielt.
+
+Der GPU-Versuch mit 10.000 künstlichen Kämpfen und 5.000 taktischen Aufgaben erreichte alle 75 Buchfähigkeiten. Bei 240 Championprüfungen starben 28 Figuren gegenüber 21 beim Lehrer. Nächster Schritt ist die Auswertung nach Rolle und Zeitpunkt der Heilung. 1.767 Tests bestanden. Ablehnen, Zustimmen und Widerrufen im lokalen Touch-Browser geprüft, Sprachwechsel in vier Sprachen. Kein echter Lernbestand im GPU-Lauf. Die Gewichte und Messergebnisse liegen privat im Entwicklungslabor. Die für diesen Versuch freigegebene temporäre Kopie auf dem GPU-System wurde entfernt.
 
 ## Lernarena · 1.3.114 · 29. Dezember 2026 · Erfassung live, Training lokal
 

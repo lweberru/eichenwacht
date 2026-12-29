@@ -1,7 +1,7 @@
 const words = {
   de: {
     title:'Lernarena', ask:'Darf die Kampf-KI von dir lernen?', on:'An', off:'Aus', count:'Beispiele',
-    info:'Freiwillig für alle Figuren deines Kontos. Wir nutzen bei Kämpfen mit dem Zauberstab gegen Monster relative Bewegungen, ausgewählte Angriffe, Selbstheilung und Kampfwerte zur Entwicklung der KI in einer getrennten Testwelt. Keine Namen, Orte, Chats oder Stimmen in den Beispielen. Deine Wahl hat keinen Einfluss auf das Spiel.',
+    info:'Freiwillig für alle Figuren deines Kontos. Wir nutzen im Monsterkampf aller Klassen relative Bewegungen, Aktionen, Kampfwerte, Waffenart, gelernte und verfügbare Fähigkeiten, Vorräte in Stufen, Teamrolle und zusammengefasste Hilfsbedarfe zur Entwicklung der KI in einer getrennten Testwelt. Keine Namen, Orte, Chats oder Stimmen in den Beispielen. Deine Wahl hat keinen Einfluss auf das Spiel.',
     keep:'Bis zu 512 Beispiele je Konto für höchstens 14 Tage. Hier jederzeit widerrufbar. Dabei löschen wir die Beispiele.',
     agree:'Ich bin mindestens 18 und stimme zu', decline:'Nein danke', revoke:'Widerrufen und Beispiele löschen',
     paused:'Dein Browser meldet ein Datenschutzsignal. Hier werden keine Beispiele erfasst.',
@@ -10,7 +10,7 @@ const words = {
   },
   en: {
     title:'Training arena', ask:'May the combat AI learn from you?', on:'On', off:'Off', count:'Examples',
-    info:'Optional for all characters on your account. In staff combat against monsters, we use relative movements, selected attacks, self-healing and combat stats to develop AI in a separate test world. Examples contain no names, locations, chat or voice. Your choice does not affect gameplay.',
+    info:'Optional for all characters on your account. In monster battles across all classes we use relative movements, actions, combat stats, weapon type, learned and available abilities, supply levels, team role and overall support needs to develop AI in a separate test world. Examples contain no names, locations, chat or voice. Your choice does not affect gameplay.',
     keep:'Up to 512 examples per account for up to 14 days. Withdraw here at any time to delete them.',
     agree:'I am at least 18 and consent', decline:'No thanks', revoke:'Withdraw and delete examples',
     paused:'Your browser sends a privacy signal. No examples are collected here.',
@@ -19,7 +19,7 @@ const words = {
   },
   fr: {
     title:'Arène d’entraînement', ask:'L’IA de combat peut-elle apprendre de toi ?', on:'Oui', off:'Non', count:'Exemples',
-    info:'Participation facultative pour tous les personnages du compte. Nous utilisons les déplacements relatifs, certaines attaques, les soins personnels et les données de combat au bâton contre des monstres pour développer l’IA dans un monde de test distinct. Aucun nom, lieu, message ou enregistrement vocal dans les exemples. Ton choix ne change rien au jeu.',
+    info:'Participation facultative pour tous les personnages du compte. Nous utilisons les déplacements relatifs, actions, statistiques, armes, compétences acquises et disponibles, niveaux de réserves, rôles et besoins collectifs de soutien contre les monstres pour toutes les classes pour développer l’IA dans un monde de test distinct. Aucun nom, lieu, message ou enregistrement vocal dans les exemples. Ton choix ne change rien au jeu.',
     keep:'Jusqu’à 512 exemples par compte pendant 14 jours maximum. Retire ton accord ici à tout moment pour les supprimer.',
     agree:'J’ai au moins 18 ans et je consens', decline:'Non merci', revoke:'Retirer mon accord et effacer les exemples',
     paused:'Ton navigateur envoie un signal de confidentialité. Aucun exemple n’est recueilli ici.',
@@ -28,7 +28,7 @@ const words = {
   },
   es: {
     title:'Arena de entrenamiento', ask:'¿Puede aprender de ti la IA de combate?', on:'Sí', off:'No', count:'Ejemplos',
-    info:'Participación opcional para todos los personajes de tu cuenta. En las luchas con bastón contra monstruos usamos movimientos relativos, ciertos ataques, autocuración y datos de combate para desarrollar la IA en un mundo de pruebas separado. Los ejemplos no incluyen nombres, lugares, chat ni voz. Tu elección no afecta al juego.',
+    info:'Participación opcional para todos los personajes de tu cuenta. En combates contra monstruos de todas las clases usamos movimientos relativos, acciones, estadísticas, tipo de arma, habilidades aprendidas y disponibles, niveles de suministros, rol y necesidades colectivas de apoyo para desarrollar la IA en un mundo de pruebas separado. Los ejemplos no incluyen nombres, lugares, chat ni voz. Tu elección no afecta al juego.',
     keep:'Hasta 512 ejemplos por cuenta durante un máximo de 14 días. Puedes retirar tu permiso aquí cuando quieras para borrarlos.',
     agree:'Tengo al menos 18 años y doy mi consentimiento', decline:'No, gracias', revoke:'Retirar el permiso y borrar los ejemplos',
     paused:'Tu navegador envía una señal de privacidad. Aquí no se recogen ejemplos.',
@@ -47,11 +47,17 @@ export function learningPanel(state,lang) {
   if (!state) return ''
   const w = words[lang]
   const button = (action,text) => '<button type="button" data-do="learning" data-id="'+action+'">'+text+'</button>'
+  const upgrade = state.legacy ? {
+    de:'Die alte Stabprobe pausiert. Deine neue Wahl löscht die alten Beispiele. Nur mit erneuter Zustimmung beginnt die erweiterte Probe.',
+    en:'Staff sampling is paused. Your new choice deletes old examples. Expanded sampling requires new consent.',
+    fr:'La collecte au bâton est suspendue. Ton choix efface les anciens exemples. La collecte élargie exige un nouvel accord.',
+    es:'La muestra con bastón está en pausa. Tu elección borra los ejemplos anteriores. La recogida ampliada requiere un nuevo consentimiento.',
+  }[lang] : ''
   const actions = state.enabled ? button('withdraw',w.revoke) :
-    state.paused ? '' : button('decline',w.decline) + button('accept',w.agree)
+    state.paused ? (state.legacy ? button('withdraw',w.revoke) : '') : button('decline',state.legacy ? w.revoke : w.decline) + button('accept',w.agree)
   const status = state.enabled ? w.on+' · '+w.count+' '+state.count : w.off
   return '<details class="learning-panel" translate="no"'+(state.ask?' open':'')+'><summary>'+
     w.title+' · '+(state.ask?w.ask:status)+'</summary><p>'+w.info+' '+w.keep+
     ' <a href="/datenschutz?lang='+lang+'#lernarena" target="_blank" rel="noopener">'+w.privacy+'</a></p>'+
-    (state.paused?'<p>'+w.paused+'</p>':'')+'<div>'+actions+'</div></details>'
+    (upgrade?'<p>'+upgrade+'</p>':'')+(state.paused?'<p>'+w.paused+'</p>':'')+'<div>'+actions+'</div></details>'
 }

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="628" viewBox="0 0 1240 628" role="img" aria-labelledby="title sub">
+<title id="title">Wo die Kampf-KI von Eichenwacht lernt</title>
+<desc id="sub">Im Spiel arbeitet die Regel-KI auf der CPU. Auf einem separaten GPU-System erzeugen acht CPU-Prozesse künstliche Kämpfe. Die GPU trainiert das Netz. Die CPU prüft seine Entscheidungen in neuen Kämpfen. Der Entwicklungsrechner startet den Versuch und wertet die Ergebnisse aus.</desc>
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#142d34"/><stop offset="1" stop-color="#0b1525"/></linearGradient>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="none" stroke="#90decb" stroke-width="1.25"/></marker>
+ <style>
+ text{font:19px 'DejaVu Sans',sans-serif;fill:#dce7ec} .heading{font:bold 39px 'DejaVu Serif',serif;fill:#fff0d4}
+ .key{font-size:15px;font-weight:bold;letter-spacing:2px;fill:#90decb} .label{font-weight:bold;font-size:23px;fill:#fff0d4}
+ .dim{font-size:17px;fill:#afc6d1} .gold{fill:#f4c884} .line{stroke:#90decb;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="1240" height="628" fill="url(#sky)"/>
+<text x="42" y="46" class="key gold">EICHENWACHT   /   LERNARENA</text>
+<text x="42" y="100" class="heading">Wo die Kampf-KI lernt</text>
+<rect x="42" y="135" width="1156" height="293" rx="18" stroke="#477779" fill="#132c37"/>
+<text x="68" y="175" class="key">GETRENNTES GPU-SYSTEM   /   SYNTHETISCHER VERSUCH</text>
+<g transform="translate(68 198)">
+ <rect width="324" height="200" rx="12" fill="#192434" stroke="#507282"/>
+ <text x="22" y="36" class="key">01   /   CPU</text>
+ <text x="22" y="77" class="label">Kämpfe simulieren</text>
+ <text x="22" y="114">8 parallele Spielprozesse</text>
+ <text x="22" y="143">Solo und Viererteams</text>
+ <text x="22" y="172" class="dim">Node.js · echte Spielregeln</text>
+</g>
+<path d="M400 297H447" class="line"/>
+<g transform="translate(458 198)">
+ <rect width="324" height="200" rx="12" fill="#143d40" stroke="#82d8c0"/>
+ <text x="22" y="36" class="key">02   /   GPU</text>
+ <text x="22" y="77" class="label">Netz trainieren</text>
+ <text x="22" y="114">Entscheidungen bündeln</text>
+ <text x="22" y="143">Gewichte anpassen</text>
+ <text x="22" y="172" class="dim">PyTorch · CUDA · 1.024 je Paket</text>
+</g>
+<path d="M790 297H837" class="line"/>
+<g transform="translate(848 198)">
+ <rect width="324" height="200" rx="12" fill="#192434" stroke="#507282"/>
+ <text x="22" y="36" class="key">03   /   CPU</text>
+ <text x="22" y="77" class="label">Neue Kämpfe prüfen</text>
+ <text x="22" y="114">Lehrer und Netz vergleichen</text>
+ <text x="22" y="143">Siege, Verluste und Hilfe</text>
+ <text x="22" y="172" class="dim">Identische Ausgangslagen</text>
+</g>
+<rect x="42" y="456" width="564" height="137" rx="14" fill="#192434" stroke="#507282"/>
+<text x="66" y="491" class="key">ENTWICKLUNGSRECHNER</text>
+<text x="66" y="530">Startet den Versuch und liest die Messwerte.</text>
+<text x="66" y="561" class="dim">Die Ergebnisse werden vor jeder Freigabe geprüft.</text>
+<rect x="630" y="456" width="568" height="137" rx="14" fill="#28272c" stroke="#95754b"/>
+<text x="654" y="491" class="key gold">LIVE-SPIEL   /   CPU</text>
+<text x="654" y="530">Die bisherige Regel-KI steuert die Figuren.</text>
+<text x="654" y="561" class="dim">Keine Spielerbeispiele im GPU-Versuch. Kein Modellimport.</text>
+</svg>

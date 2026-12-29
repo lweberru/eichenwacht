@@ -4,7 +4,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
-**Lernarena ab 1.3.114** · In der Figurenauswahl kannst du freiwillig für dein Konto zustimmen, wenn du mindestens 18 bist. Du kannst direkt weiterspielen oder ablehnen. Mit Zauberstab gegen Monster werden ausgewählte manuelle Entscheidungen erfasst. Unter **Lernarena** siehst du die Zahl der gespeicherten Beispiele und kannst sie mit dem Widerruf löschen. Die Kampf-KI im Spiel bleibt gleich. [Funktionsweise und Grenzen](docs/LERNARENA.md)
+**Lernarena ab 1.3.114** · In der Figurenauswahl kannst du freiwillig für dein Konto zustimmen, wenn du mindestens 18 bist. Du kannst direkt weiterspielen oder ablehnen. Version 1.3.114 erfasst ausgewählte Entscheidungen am Zauberstab. Die Erweiterung in 1.3.115 berücksichtigt manuelle Monsterkämpfe aller drei Klassen, Teamhilfe und verfügbare Vorräte. Dafür ist eine neue Zustimmung nötig. Eine Ablehnung bleibt gültig. Unter **Lernarena** siehst du die Zahl der gespeicherten Beispiele und kannst sie mit dem Widerruf löschen. Die Kampf-KI im Spiel bleibt gleich. [Funktionsweise und Grenzen](docs/LERNARENA.md)
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 

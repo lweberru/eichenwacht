@@ -1088,6 +1088,7 @@ export class Game {
           (shooting && m.special !== undefined))) return err('Durch Störschuss gesperrt.')
       if (m.op === 'will') {
         if (!ready(this, p, 'will') || p.hp <= 0) return
+        s.demonstrate?.(s,'will')?.()
         this.war.release(p, true)
         recharge(p, 'will', now, 90)
         return this.note(p, 'Willenskraft · 2 s Schutz vor Kontrolle.')
@@ -1122,6 +1123,7 @@ export class Game {
         return err('Springen geht an Land auf festem Boden.')
       if (!ready(this, p, 'leap')) return
       if (p.sp < 7) return err('Zum Springen brauchst du 7 Ausdauer.')
+      s.demonstrate?.(s,'leap')?.()
       p.sp -= 7
       recharge(p, 'leap', now, p.mount ? mountLeapCooldown / 1000 : 1)
       s.exertedUntil = Math.max(s.exertedUntil || 0, now + (p.mount ? mountAirTime : airTime))
@@ -2051,7 +2053,9 @@ export class Game {
     if (key === 8) {
       if (!ready(this, p, 'potion')) return
       if (p.hp >= max.hp) return err('Du bist bereits vollständig geheilt.')
+      const record=s.demonstrate?.(s,'potion')
       if (!paySupplies(p, { potion: 1 }, pay, now)) return err('Keine Heiltränke mehr.')
+      record?.()
       recharge(p, 'potion', now, 10)
       const n = Math.min(max.hp - p.hp, this.healing(p, potionPower(p, 'potion', max)))
       battleNote(this,p,'healed',n)
@@ -2274,7 +2278,7 @@ export class Game {
     const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
-    const record = s.demonstrate?.(s, key, key === 'heal' ? patient : foe)
+    const record = s.demonstrate?.(s, key, singleSupport ? patient : foe, point)
     if (!freeCombat(this, p) && !paySupplies(p, spell.cost, pay, now)) {
       const missing = Object.entries(spell.cost)
         .filter(([id, n]) => availableSupply(p, id) < n)

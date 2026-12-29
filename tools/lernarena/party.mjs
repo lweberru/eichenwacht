@@ -1,0 +1,323 @@
+// Developer-only. Runs real Game instances with synthetic characters and no persistence.
+import { Game } from '../../server/game.js'
+import { strength } from '../../server/frontier.js'
+import { random, spells, dist } from '../../client/world.js'
+import { maxima, weapons } from '../../client/progression.js'
+import { arts } from '../../client/martial.js'
+import { gear, prepare, usable } from '../../client/gear.js'
+import { drinks, books, inputs, outputs, modes, observeBattle } from '../../server/battleObservation.js'
+import { network } from './net.mjs'
+import { seeded } from './arena.mjs'
+
+export const battleNet = network(inputs, 24, outputs, 'lernarena-2')
+export function setup(
+  seed,
+  roster = ['blade', 'archery', 'magic', 'magic'],
+  level = 100,
+  stock = 40,
+  champion = null,
+  profiles = null,
+) {
+  const base = { x: 60, z: 66 }
+  const rosterMobs = champion
+    ? [
+        {
+          ...base,
+          base,
+          id: 'chief',
+          type: champion,
+          elite: 'champion',
+          hp: 1,
+          max: 1,
+          until: Number.MAX_SAFE_INTEGER,
+        },
+      ]
+    : []
+  const g = new Game(
+    { spawns: [], hunts: { roster: rosterMobs } },
+    { martial: true, runecraft: true, weather: 'sun' },
+  )
+  g.now = 1800000720000
+  g.events.data.enabled = false
+  for (const [i, key] of ['attackRoll', 'damageRoll', 'critRoll', 'statusRoll'].entries())
+    g[key] = random(seed ^ Math.imul(i + 1, 0x73eddef))
+  const sessions = roster.map((mode, i) => {
+    const id = 'seat' + i
+    g.create(id, ['Bruno', 'Freya', 'Leona', 'Mira'][i])
+    const s = g.login(id, () => {}),
+      { p } = s
+    const profile = profiles?.[i]
+    const levelHere = profile?.rank ?? level
+    const primary = mode === 'magic' ? 'int' : weapons[mode].group === 'melee' ? 'str' : 'dex'
+    if (profile) {
+      for (const stat of ['str', 'dex', 'int', 'agi'])
+        p.stats[stat] = 25 + Math.round(levelHere * (stat === primary ? 0.68 : 0.27))
+      p.skills.armoring = levelHere
+      p.skills.anatomy = Math.floor(levelHere * 0.7)
+    }
+    p.skills[mode] = levelHere
+    p.skills.tactics = Math.floor(levelHere / 2)
+    p.skills.evaluate = Math.floor(levelHere / 2)
+    const known = (k, n) =>
+      n <= levelHere && (!profile || n < 10 || profile.complete || profile.roll() > 0.25)
+    p.book = books.magic.filter((k) => known(k, spells[k].level))
+    p.arts = Object.keys(arts).filter((k) => known(k, arts[k].rank))
+    p.artSupplies = {}
+    p.bag = { arrow: stock, herb: stock }
+    for (const rule of [...Object.values(spells), ...Object.values(arts)])
+      for (const k of Object.keys(rule.cost)) p.bag[k] = stock
+    if (profile) {
+      for (const k of Object.keys(p.bag)) p.bag[k] = Math.floor((stock + 1) * profile.roll())
+      for (const k of drinks) p.bag[k] = profile.roll() < 0.6 ? 1 : 0
+    }
+    const select = (slot) =>
+      Object.values(gear)
+        .filter((v) => v.slot === slot && !v.stone && v.tier <= (profile?.tier ?? 0) && usable(p, v))
+        .sort((a, b) => b.tier - a.tier)[0]
+    if (profile)
+      for (const key of i === 0 ? ['armor', 'shield'] : ['armor']) {
+        const piece = select(key)
+        if (piece) {
+          p.bag[piece.id] = 1
+          prepare(p, piece)
+        }
+      }
+    const item = select(mode)
+    if (item) {
+      p.bag[item.id] = 1
+      if (!prepare(p, item, true)) throw Error('Ausrüstung ' + mode)
+    } else p.weapon = mode
+    const full = maxima(p)
+    Object.assign(p, {
+      x: 60 + [0, 2, -2, 0][i],
+      z: 60 - [0, 6, 6, 7][i],
+      a: 0,
+      hp: Math.floor(full.hp * (profile?.health ?? (i === 0 ? 0.68 : 1))),
+      mp: Math.floor(full.mp * (profile?.mana ?? 1)),
+      sp: full.sp - 10,
+    })
+    if (roster.length > 1) {
+      p.team = 'party'
+      s.teamRole = { team: p.team, key: ['tank', 'damage', 'damage', 'heal'][i] }
+    }
+    return s
+  })
+  if (roster.length > 1) g.teams.groups.party = sessions.map((s) => s.p.id)
+  const add = (x, z, type = 'bear') => {
+    const base = { x, z },
+      stats = strength({ ...base, type })
+    const m = {
+      ...base,
+      base,
+      id: type + g.mobs.length,
+      type,
+      rangeId: 'pack',
+      ...stats,
+      hp: stats.max,
+      target: sessions[0].p.id,
+    }
+    g.mobs.push(m)
+    return m
+  }
+  g.mobs = rosterMobs.slice()
+  for (const m of g.mobs) m.target = sessions[0].p.id
+  return { g, sessions, add }
+}
+
+// These are scenario constraints, never applied to the recorded human mask.
+// Travelling out of the arena ends a drill, and there is no darkness or town here.
+function tactical(row, group) {
+  const { x } = row
+  const mask = row.mask.slice()
+  if (group === 'magic') {
+    if (!x[86]) mask[5 + books.magic.indexOf('light')] = false
+    for (const k of ['recall', 'portal', 'disguise']) mask[5 + books.magic.indexOf(k)] = false
+    if (x[0] >= 0.96) mask[6] = mask[12] = false
+    if (x[11] >= 0.96) mask[30] = mask[31] = false
+    if (x[13]) mask[31] = false
+  }
+  if (!x[15]) mask[33] = false
+  if (x[0] > 0.7) mask[35] = false
+  if (x[1] > 0.55) mask[36] = false
+  if (x[2] > 0.5) mask[37] = false
+  return { ...row, mask }
+}
+
+// A reproducible teacher for imitation, not the live bot logic. Explore other
+// affordable moves on training seeds only. Every decision is adjudicated by Game.
+function teacher({ x, mask }, group, role, rng, explore) {
+  const melee = group === 'melee',
+    healer = role === 'heal',
+    d = x[4] * 34
+  const move = melee ? (d > 1.8 ? 4 : 0) : d > (healer ? 8 : 10) ? 4 : d < 5 ? 1 : 0
+  const cast = (...ids) =>
+    ids.map((id) => (typeof id === 'string' ? 5 + books[group].indexOf(id) : id)).find((i) => mask[i])
+  let action = cast(33)
+  if (x[0] < 0.35) action ??= cast(35)
+  if (group === 'magic' && x[1] < 0.28) action ??= cast(36)
+  if (group !== 'magic' && x[2] < 0.25) action ??= cast(37)
+  if (group === 'magic' && x[86]) action ??= cast('light')
+  if (healer && x[11] < 0.84) action ??= cast('chorus', 30, 31, 32, 'aegis')
+  if (group === 'magic' && x[0] < 0.53) action ??= cast('heal', 'ward', 'lifeflow', 'drain')
+  if (role === 'tank' && x[0] < 0.72) action ??= cast('N02', 'N20', 'N21')
+  if (!action && explore && rng() < 0.24) {
+    const choices = mask.flatMap((ok, i) => (ok && i > 0 ? [i] : []))
+    action = choices[Math.floor(rng() * choices.length)]
+  }
+  if (melee) action ??= cast('N03', 'N16', 'N22', 'N10', 'N01', 'N06', 2, 3, 4, 1)
+  else if (group === 'ranged') action ??= cast('F24', 'F08', 'F16', 'F07', 'F06', 'F01', 2, 3, 4, 1)
+  else {
+    if (healer) action ??= cast(32, 'aegis')
+    if (!healer || x[1] > 0.45) action ??= cast('chain', 'blizzard', 'bolt', 'ice', 'fire', 2, 3, 4, 1)
+  }
+  return { move, action: action || 0 }
+}
+
+const families = [
+  ['wolf', 'bear', 'boar'],
+  ['orc', 'orcChief', 'orc'],
+  ['skeleton', 'wraith', 'spider'],
+  ['drowBlade', 'drowScout', 'drowMage'],
+  ['golem', 'drake', 'cultist'],
+  ['troll', 'harpy', 'treant'],
+]
+export function scenario(seed, team) {
+  const roll = random(Math.imul(seed ^ 0xbab81, 0x9e3779b1))
+  const roster = team
+    ? [
+        modes[seed % 5],
+        modes[5 + (seed % 2)],
+        roll() < 0.6 ? 'magic' : modes[5 + Math.floor(roll() * 2)],
+        'magic',
+      ]
+    : [modes[seed % 8]]
+  const family = families[Math.floor(roll() * families.length)]
+  const level = [10, 30, 50, 75, 90, 100][Math.floor(seed / 8) % 6]
+  const profiles = roster.map((mode, i) => ({
+    rank: Math.max(5, Math.min(100, level + Math.floor(roll() * 29) - 14)),
+    complete: roll() < 0.45,
+    tier: Math.floor(roll() * 5),
+    roll,
+    health: (i === 0 ? 0.55 : 0.75) + roll() * (i === 0 ? 0.45 : 0.25),
+    mana: 0.45 + 0.55 * roll(),
+  }))
+  return {
+    roster,
+    profiles,
+    level,
+    family,
+    night: roll() < 0.25,
+    stock: roll() < 0.3 ? 2 : 18,
+    champion: team && Math.floor(seed / 48) % 2 === 1,
+  }
+}
+
+export function encounter(seed, team, policy, collect) {
+  const rng = random(Math.imul(seed, 0x9e3779b1)),
+    choose = random(Math.imul(seed ^ 12241, 0x85ebca6b))
+  return seeded(rng, () => {
+    const { roster, profiles, level, family, night, stock, champion } = scenario(seed, team)
+    const { g, sessions, add } = setup(seed, roster, level, stock, champion ? family[0] : null, profiles)
+    if (night) g.now += 720000
+    const count = champion ? 2 : team ? 4 + Math.floor(rng() * 3) : 1 + Math.floor(rng() * 2)
+    for (let i = 0; i < count; i++)
+      add(
+        60 + ((i % 3) - 1) * 1.8,
+        64 + rng() * 5 + (i > 2 ? 2 : 0),
+        family[Math.floor(rng() * family.length)],
+      )
+    const mobs = g.mobs.slice()
+    const report = {
+      champion,
+      level,
+      family: family[0],
+      won: false,
+      deaths: 0,
+      casts: 0,
+      care: 0,
+      rejected: 0,
+      ticks: 0,
+      used: new Set(),
+    }
+    const pending = new Map()
+    for (const s of sessions)
+      s.demonstrate = (_s, key) => {
+        const sample = pending.get(s)
+        if (!sample || key === null) return
+        return () => {
+          report.casts++
+          report.used.add(s.p.weapon + ':' + key)
+          if ((sample.action >= 30 && sample.action <= 32) || ['chorus', 'aegis', 'N08', 'N15'].includes(key))
+            report.care++
+          collect?.(sample)
+        }
+      }
+    const alive = (s) => s.p.hp > 0 && !s.p.death
+    for (let tick = 0; tick < 600; tick++) {
+      const foes = mobs.filter((m) => m.hp > 0)
+      if (!foes.length || !sessions.some(alive)) break
+      report.ticks++
+      if (tick % 6 === 0)
+        for (const s of sessions) {
+          if (!alive(s) || s.art) continue
+          const { p } = s,
+            group = weapons[p.weapon].group
+          const foe = foes.reduce((a, b) => (dist(p, a) < dist(p, b) ? a : b))
+          const facing = Math.atan2(foe.x - p.x, foe.z - p.z)
+          g.handle(s, { op: 'move', dx: 0, dz: 0, facing })
+          const row = observeBattle(g, s, foes, foe)
+          const allowed = tactical(row, group)
+          const decision = policy
+            ? policy(allowed)
+            : teacher(allowed, group, s.teamRole?.key, choose, !!collect)
+          const { action } = decision,
+            cmd = row.commands[action]
+          const move = cmd?.art && (arts[cmd.art].stationary || arts[cmd.art].travel) ? 0 : decision.move
+          const angle = facing + [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0][move]
+          if (move) g.handle(s, { op: 'move', dx: Math.sin(angle), dz: Math.cos(angle), facing })
+          const sample = { x: row.x, mask: row.mask, move, action }
+          if (!action) {
+            if (move || allowed.mask.slice(1).some(Boolean)) collect?.(sample)
+            continue
+          }
+          if (!allowed.mask[action]) throw Error('Gesperrte Aktion')
+          pending.set(s, sample)
+          const before = report.casts
+          g.handle(s, cmd)
+          if (report.casts === before && !s.art) report.rejected++
+          pending.delete(s)
+        }
+      g.tick(0.05, g.now + 50)
+    }
+    report.deaths = sessions.filter((s) => !alive(s)).length
+    report.won = mobs.every((m) => m.hp <= 0) && sessions.some(alive)
+    return report
+  })
+}
+
+// Short orders from the tactical layer. Only the goal is given to the model.
+// Success is measured in world state and all legal alternatives stay available.
+export function assignment(seed, policy) {
+  const rng = random(Math.imul(seed, 0x9e3779b1))
+  return seeded(rng, () => {
+    const order = seed % 3
+    const spell = ['recall', 'portal', 'disguise'][order]
+    const {
+      g,
+      sessions: [s, q],
+      add,
+    } = setup(seed, ['magic', 'blade'], 50 + Math.floor(rng() * 51))
+    const { p } = s
+    q.p.z -= 40
+    p.karma = -100
+    p.hp = Math.floor(maxima(p).hp * (0.2 + 0.8 * rng()))
+    const foe = add(60, 64 + 9 * rng(), ['orc', 'drake', 'skeleton'][Math.floor(rng() * 3)])
+    const row = observeBattle(g, s, [foe])
+    row.x[87 + order] = 1
+    const selected = policy ? policy(row).action : 5 + books.magic.indexOf(spell)
+    const cmd = row.commands[selected]
+    if (cmd) g.handle(s, cmd)
+    const success = [p.x === 0 && p.z === 0, !!g.teams.portalFor(q.p), p.disguiseUntil > g.now][order]
+    return { spell, order, success, sample: { x: row.x, mask: row.mask, move: 0, action: selected } }
+  })
+}

@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Lernarena · 1.3.115 · 29. Dezember 2026 · Entwicklung
+
+[Messwerte](LERNARENA.md#dritte-versuchsreihe) · [Technik](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) · [Infrastruktur](lernarena-infrastruktur.svg)
+
+Drei vollständige Kampfbücher, acht Waffenarten, Teamunterstützung, Tränke, Sprung und Willenskraft. Der neue freiwillige Beobachter prüft bekannte und aktuell mögliche Aktionen. Die alte Zustimmung für die Stabprobe reicht dafür nicht aus. Eine Ablehnung bleibt bestehen. Bisheriger Live-Stand bleibt 1.3.114. Weder der neue Beobachter noch die trainierte Steuerung sind eingespielt.
+
+Der GPU-Versuch mit 10.000 künstlichen Kämpfen und 5.000 taktischen Aufgaben erreichte alle 75 Buchfähigkeiten. Bei 240 Championprüfungen starben 28 Figuren gegenüber 21 beim Lehrer. Nächster Schritt ist die Auswertung nach Rolle und Zeitpunkt der Heilung. 1.767 Tests bestanden. Ablehnen, Zustimmen und Widerrufen im lokalen Touch-Browser geprüft, Sprachwechsel in vier Sprachen. Kein echter Lernbestand im GPU-Lauf. Die Gewichte und Messergebnisse liegen privat im Entwicklungslabor. Die für diesen Versuch freigegebene temporäre Kopie auf dem GPU-System wurde entfernt.
+
 ## Lernarena · 1.3.114 · 29. Dezember 2026 · Erfassung live, Training lokal
 
 Ergänzung zur Dokumentation am 29. Dezember 2026. [Kampf-KI im Detail](LERNARENA-TECHNIK.md) enthält in Kapitel 5 die bevorzugte Architektur. Die [Netzgrafik](lernarena-netz.svg) zeigt den echten Laborfall 900000 mit RUN=3 bei 1.550 ms. Bei Änderungen am Beobachtungsformat oder Aktionsraum bitte Merkmaltabelle, Maske und Beispiel zusammen prüfen. Kein neues Release.

@@ -2,7 +2,7 @@
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Training und Modelle bleiben im Entwicklungslabor.
 
-**Wie trifft die KI eine Kampfentscheidung?** Die [technische Dokumentation](LERNARENA-TECHNIK.md) erklärt das Vorbild OpenAI Five, den JavaScript-Code, alle 14 Eingaben und 13 Ausgabewerte sowie beide Lernverfahren. [Kapitel 5](LERNARENA-TECHNIK.md#5-meine-bevorzugte-architektur-für-eichenwacht) beschreibt die bevorzugte Architektur für Eichenwacht.
+**Wie trifft die KI eine Kampfentscheidung?** Die [technische Dokumentation](LERNARENA-TECHNIK.md) erklärt das Vorbild OpenAI Five, den JavaScript-Code, das Rechenbeispiel des ersten Modells und den [Ausbau auf alle drei Klassen](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system). [Kapitel 5](LERNARENA-TECHNIK.md#5-meine-bevorzugte-architektur-für-eichenwacht) beschreibt die bevorzugte Architektur für Eichenwacht.
 
 ![Prozess und technische Trennung von Spielserver und Lernarena](lernarena-architektur.svg)
 
@@ -24,13 +24,14 @@ Das Sprachmodell bleibt für Gespräche, Absichten und Absprachen zuständig. Di
 - [ ] L04c Auswertung echter freigegebener Spielbeispiele. Bewegungs- und Aktionsentscheidungen aus Beobachtungen nachahmen. Gegenüberstellung von Nachahmung, Lernen durch Kampf und einer Kombination.
 - [x] L05a Zuschaueransicht, Leistungsprobe für den Netzaufruf und erster Fehlervergleich.
 - [ ] L05b Mehrere Karten und vollständige Kosten der Wahrnehmung im Spieltakt messen. Trainingsstände nach 100, 1.000, 10.000 und 100.000 Kämpfen nur bei entsprechend großem Trainingslauf ausweisen.
-- [ ] L06 Weitere Karten, Deckung, Nahkampf, Bogenschießen, Gruppenrollen, PvP mit wechselnden Gegnern und individuelle Stile. Belohnung für Rettung und Zielerfüllung, keine Belohnung für endloses Weglaufen.
+- [x] L06a Drei Schulen, acht Waffenarten, komplette Bücher, gemischte Viererteams und GPU-Training in der isolierten Testwelt.
+- [ ] L06b Weitere Karten, Deckung, flexiblere Rollen, PvP mit wechselnden Gegnern und individuelle Stile. Belohnung für Rettung und Zielerfüllung, keine Belohnung für endloses Weglaufen.
 - [ ] L07 Erst nach unabhängiger Prüfung über mehrere Trainingsläufe, menschlicher Spielprobe, Lastprobe, Sicherheitsprüfung und gesonderter Freigabe über einen Einsatz entscheiden. Dann zunächst stumm mitrechnen, Rückfall auf Regeln bei Fehler oder Zeitüberschreitung.
 
 - [x] L08 Drei Läufe mit je 10.000 Trainingskämpfen, ein weiterer gemischter Lauf und Warnungen bei großen Abweichungen zur Regel-KI.
 - [ ] L09 Regelmäßige, getrennte Auswertung für KI-Spieler und Monster, Freigabe und Rücknahme einzelner Modelle. Kein automatischer Einsatz.
 
-## Durchführung
+## Durchführung des ersten Modells
 
 Node.js 22, keine zusätzlichen Bibliotheken, kein Modellanbieter und keine GPU nötig. Alle Ausgaben liegen im ignorierten Verzeichnis `.private/lernarena/`. Das Labor importiert Spielregeln nur in Richtung vom Spiel in die Werkzeuge. Die Produktionsprozesse importieren das Labor nicht. Der Release enthält nur die Erfassung, keine Trainingsprogramme.
 
@@ -61,7 +62,7 @@ node tools/lernarena/experiment.mjs 10 .private/lernarena/Lernprobe.json
 
 Der Nachahmungslauf schreibt `report-demo.json` und eigene Gewichte. D enthält nur Nachahmung, B und C beginnen in diesem Lauf mit dem nachgeahmten Modell. Zum Vergleich den normalen Bericht mit gleicher Laufnummer heranziehen. Die statische Ansicht liest nur die Standardberichte. Menschliche Aufzeichnungen und daraus abgeleitete Modelle bleiben privat. Für eine belastbare Aussage unterschiedliche Spielende und getrennte Übungspartien für Training und Prüfung vorsehen. Keine normalen Spielsitzungen mitschneiden.
 
-## Was wird gelernt?
+## Was lernt das erste Modell?
 
 - `tools/lernarena/arena.mjs` erzeugt pro Kampf eine frische Game-Instanz, eine Magierin mit Magie 35, Stab und Verbrauchsmaterial, Sonne und eine Waldwolfbegegnung nahe X −90, Z 185. Die Entfernung variiert zwischen 2,4 und 14,4 m, der Anlaufwinkel etwas, Leben und Mana beginnen bei 50–99 %. Der Wolf hat 73 LP, der Champion 1.450 LP. Das Rudel besteht aus drei bereits angreifenden Wölfen. Der Aufbau prüft keine Alarmierung des Rudels. Zeitgrenzen 20 s und beim Champion 60 s.
 - A nutzt die vorhandene Steuerung mit festem Magierprofil. B wählt relativ zum nächsten Gegner eine von fünf Bewegungen sowie eine von acht Aktionen. Warten, Stab, Feuerkugel, Frostlanze, Heilung, Sternlanze, Eisblüte und Supernova stehen zur Wahl. Zielauswahl und Blickrichtung sind vorgegeben. C übernimmt die Aktionswahl von A und ersetzt die Bewegung am Entscheidungszeitpunkt durch B. Die bestehende Navigation kann zwischenzeitlich weiterwirken.
@@ -106,8 +107,8 @@ Das [Netzdiagramm](lernarena-netz.svg) zeigt die Werte einer einzelnen Entscheid
 
 1. **Auswahl.** `server/accounts.js` sendet mit der Figurenauswahl einen kleinen Status. `client/gate.js` und `client/learningPanel.js` zeigen die Frage in vier Sprachen. Beim ersten regulären Aufruf ist sie aufgeklappt. Ablehnen, ignorieren und einklappen lassen die Aufzeichnung aus. Ein automatischer Wiedereinstieg nach einem Update verbraucht die Frage nicht. Die Teilnahme ab 18 ist eine vorsichtige Produktentscheidung mit Selbstauskunft. Der Server erhält kein Geburtsdatum.
 2. **Änderung.** Nur die angemeldete, ungesperrte Besitzerin oder der Besitzer in der Figurenauswahl kann die Wahl ändern. Die Nachricht `learning` enthält Version, Revision, Aktivierung und Volljährigkeitsbestätigung. Keine frei wählbare Konto-ID. Die Revision verhindert das Wiedereinschalten über einen alten Dialog auf einem zweiten Gerät. Andere Geräte prüfen bei jedem Beispiel erneut den aktuellen Status. DNT und GPC unterbinden die Erfassung auf der betreffenden Verbindung. Ein Widerruf bleibt möglich.
-3. **Beobachtung.** Die Sitzung erhält einen optionalen Beobachter. `server/game.js` meldet angenommene Bewegungen und Zauber, `server/combat.js` manuell ausgelöste Stabaktionen. Die Beobachtung vor dem Verbrauch wird erst nach erfolgreicher Zahlung übernommen. Ein Fehlschuss trotz gültiger Ausführung ist auch eine Entscheidung. Laufbefehle werden höchstens alle 800 ms und nur bei aktivem Monsterangriff erfasst. Automatische Angriffe, Wegziele, KI-Figuren, Testprofile, Duelle, PvP-Ziele und Übungsziele fallen heraus.
-4. **Datenformat.** `server/combatObservation.js` erzeugt dieselben 14 Merkmale für Labor und Spiel. Anteile für Leben, Mana und Gegnerleben, Abstand bis 20 m, Gegnerzahl bis drei, Verlangsamung, verbleibende Aktionspause und sieben Verfügbarkeiten. Die Spielwerte werden auf Hundertstel gerundet. Die Maske schätzt die Auswahl ein, sie ersetzt keine serverseitige Prüfung. Bewegungsziel ist Halten, Zurück, Links, Rechts oder Vor relativ zum Gegner. Das Aktionsziel ist Stabangriff, Feuerkugel, Frostlanze, Selbstheilung, Sternlanze, Eisblüte oder Supernova. Bei reiner Bewegung bleibt es leer. Das Netz soll dabei kein untätiges Warten lernen.
+3. **Beobachtung.** In Version 2 erfassen die optionalen Beobachter die eigene Bewegung und manuelle PvE-Befehle aller Schulen. Bei Kampfkünsten bleibt die Beobachtung bis zur ersten Zahlung an der konkreten Aktion. Abbruch vor Verbrauch, ein Gerätewechsel oder Widerruf verwerfen sie. Autoangriffe erzeugen keine Labels. Ein Gegner, der einen Verbündeten verfolgt, ermöglicht auch Heilbeispiele aus der zweiten Reihe. Keine Aufzeichnung fremder Befehle.
+4. **Datenformat.** `server/battleObservation.js` erzeugt die [132 Eingaben und 43 Aktionsmöglichkeiten](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) von `lernarena-2`. Bei Bewegung ist die Aktion leer. Die alte Stabprobe bleibt getrennt. Ihre Zustimmung pausiert und die nächste reguläre Auswahl fragt einmal neu. Die neue Wahl verwirft die bisherigen Beispiele. Eine Ablehnung bleibt bestehen.
 5. **Speicher.** `server/learning.js` verwaltet je Konto eine private Datei unter `SAVE_FILE.learning/`. Der pseudonyme Dateiname leitet sich aus der Konto-ID ab. Nur auf dem Server zuordenbar, kein anonymes Archiv. Die Wahl bleibt bis zur Kontolöschung gespeichert. Pro Beispiel nur ganzzahliger UTC-Tag, Merkmale, Maske und Entscheidung. Maximal 512 Einträge, jeweils vom aktuellen und den 13 vorangegangenen UTC-Tagen. Bereinigung beim Start und Tageswechsel, Prüfung beim Lesen. Neue Beispiele werden mit dem Speicherzyklus getrennt und atomar geschrieben. Bei einem Absturz können die letzten Sekunden fehlen. Die Weltdatei und deren normale Sicherung enthalten diese Beispiele nicht.
 6. **Widerruf.** Der Server ersetzt den Datensatz unmittelbar durch die deaktivierte Wahl ohne Beispiele. Das Löschen einer Figur entfernt sämtliche Beispiele des Kontos, damit kein Figurenbezug gespeichert werden muss. Kontolöschung entfernt die Datei. Bei Schreibfehlern die Anzeige und die Serverwarnung prüfen. Kein erfolgreicher Widerruf wird vor der Speicherung quittiert.
 
@@ -115,7 +116,7 @@ Das [Netzdiagramm](lernarena-netz.svg) zeigt die Werte einer einzelnen Entscheid
 
 Auf dem autorisierten Entwicklungsrechner nach dem lokalen Simulationslauf manuell `bash tools/lernarena/compare.sh` starten. Kein öffentlicher Endpunkt, kein Zeitplan. Der Wartungszugang nutzt die vorhandene SSH-Verbindung aus der Infrastruktur. Das Skript `samples.mjs` läuft per Standardeingabe auf dem Spielserver. Es liest den aktuellen Kontobestand nur dort, prüft Sperre, Freigabe, Version und Alter und gibt ausschließlich die vier numerischen bzw. booleschen Lernfelder über eine Pipe weiter. Maximal 10.000 Zeilen, keine Zeitangabe und kein Kontoschlüssel. Bei sehr vielen Freigaben wäre vor der Nutzung eine faire Stichprobe über alle Konten nötig. Keinen Mitschnitt, keine Umleitung in eine Beispieldatei und keine Ausgabe im Terminal anlegen.
 
-`learn.mjs` prüft das Format über `net.mjs` und wartet auf mindestens 20 freigegebene Aktionen im gesamten Bestand. Das ist eine technische Mindestmenge, kein Nachweis guter Datenqualität. Es misst Regel-KI, Zufallsnetz, reine Nachahmung, Simulation und Nachtraining des Simulationsnetzes auf 40 identischen Starts pro Gegnerart. Ausgegeben werden nur Summen und Mittelwerte. Die Beispiele und davon beeinflussten Gewichte leben auf dem Arbeitsrechner nur für diesen Prozess. Ein bereits begonnener Durchlauf kann bis zum Ende mit seinem Lesestand rechnen. Jeder folgende Durchlauf lädt die dann gültigen Einwilligungen neu. Ohne Beispiele endet er ohne Training. Die Wiedergaben im Studio stammen ausschließlich aus der Simulation.
+`trainParty.mjs --human` wartet auf mindestens 20 bestätigte Aktionen im v2-Format. Die Schwelle ist ein technisches Minimum. Das lokale Netz lernt erst aus künstlichen Beispielen, dann werden Lehrer, Simulation und Kombination an getrennten Startfällen verglichen. Menschliche Beispiele und die so erzeugten Gewichte bleiben im Arbeitsspeicher. `learn.mjs` ist der frühere v1-Versuch. Der GPU-Vergleich erhält ausschließlich synthetische Beispiele.
 
 ### 3 · Überwachung und spätere Freigabe
 
@@ -152,3 +153,35 @@ node tools/lernarena/monitor.mjs
 In den drei reinen Läufen sind die ausgewählten Gewichte nach 1.000 und 10.000 Kämpfen jeweils identisch. Mehr Wiederholungen allein lösen das Problem der engen Auswahl auf 16 Wolfsstarts nicht. Bei 100 ms statt 300 ms erreichen die drei Netze 98, 95 und 92 Siege. Beim Champion bleiben alle auf 30 weiteren Starts ohne Sieg. Das gemischte Modell hat dort 16 Zeitabläufe. Die Warnungen sprechen für eine breitere Prüfung mit weiteren Ausrüstungen, begrenzten Vorräten und Rückzugszielen. Diese Zahlen sind keine Aussage zur Stärke gegenüber echten Menschen.
 
 Der Datenweg aus dem Spiel wurde mit einer isolierten Welt und künstlichen Eingaben geprüft, einschließlich Ablehnung, Wechsel der Sprache, Neustart, Begrenzung, Widerruf und Löschung. Die Ergebnisse dieser Tabelle enthalten keine menschlichen Daten.
+
+## Dritte Versuchsreihe
+
+**29. Dezember 2026 · 1.3.115 in Entwicklung.** [Infrastruktur](lernarena-infrastruktur.svg) und [technische Details](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system). Die erste Magierprobe und die bisherige Zuschaueransicht bleiben als Vergleich erhalten.
+
+### Gegner und Charaktere
+
+Die Arena zieht aus sechs Gruppen mit 17 unterschiedlichen Arten. Wölfe, Bären und Wildschweine bilden eine Gruppe. Daneben gibt es Orks und ihren Häuptling, Skelette mit Geistern und Spinnen, drei Dunkelelfentypen, Golems mit Drachenwesen und Kultisten sowie Trolle mit Harpyien und Baumwesen. Ein Teil der Vierergruppen trifft auf einen Champion mit zwei Begleitern. Die Simulation nutzt ein gemeinsames Testgelände und wechselt zwischen Tag und Nacht.
+
+Die sechs Ausgangsränge sind 10, 30, 50, 75, 90 und 100. Jede Figur variiert um bis zu 14 Ränge, begrenzt auf 5 bis 100. Attribute, Ausrüstung, Bücher mit Lücken, Vorrat und anfängliche Verletzung variieren. Im Team beginnt ein Nahkämpfer vorne. Dahinter stehen zwei Schadensrollen und eine Heilerin oder ein Heiler. Der zweite Schadensplatz wechselt zwischen Magie und Fernkampf. Die Rolle ist vorgegeben. Ein anderer Teilversuch muss noch klären, wie die Gruppe sie eigenständig neu verteilt.
+
+### Ergebnis des abschließenden Laufs
+
+5.000 Einzelkämpfe, 2.504 normale Teamkämpfe und 2.496 Championkämpfe für das Training. Weitere 5.000 taktische Aufträge üben Rückkehr, Teamportal und Verkleidung. In gewöhnlichen Gefechten sind diese drei strategischen Aktionen ausgeblendet. Alle 75 Buchfähigkeiten kommen im gesamten Trainingsmaterial vor. Ein Trainingsbeispiel belegt noch keine Beherrschung.
+
+| Neue Starts je Steuerung | Lehrer gewinnt | Netz gewinnt | Todesfälle Lehrer / Netz |
+| --- | ---: | ---: | ---: |
+| Einzelkampf | 445/480 | 446/480 | 6 / 6 |
+| Viererteam | 240/240 | 240/240 | 2 / 2 |
+| Viererteam mit Champion als Gegner | 221/240 | 220/240 | 21 / 28 |
+
+Gezählt werden gefallene Figuren, auch wenn der Rest des Teams gewinnt. Ein Kampf ohne Sieg endet spätestens nach 30 Sekunden. In den Championkämpfen setzte das Netz 842 Hilfsaktionen ein, der Lehrer 798. Die Zahl enthält auch Schutz und Gruppenfähigkeiten. Eine häufige Hilfe garantiert keine rechtzeitige Rettung. Das Netz erfüllte zudem 160 von 160 neuen Aufträgen je taktischem Ziel. Dabei war die Absicht vorgegeben. Die Wahl des richtigen Zeitpunkts für einen Rückzug war keine Prüfaufgabe.
+
+**Entscheidung** · Kein Einsatz der gelernten Steuerung im Spiel. Die normalen Gruppen sind als Vergleich zu leicht. Als Nächstes sollen wir Todesfälle nach Rolle und Stärke trennen, Entfernungen zur Heilung und Zeit bis zur Hilfe messen und die schwierigeren Fälle auf anderen Karten prüfen. Die Live-Regel-KI ist von dem hier verwendeten Lehrer zu unterscheiden.
+
+### Wiederholung
+
+Auf einem isolierten Entwicklungssystem mit Node.js, Python, PyTorch und CUDA im Projektordner `bash tools/lernarena/run-batch.sh` ausführen. Für CPU allein `--cpu-only` anhängen. Die Umgebungsvariablen `WORKERS` und `PYTHON` wählen Prozesszahl und Python-Laufzeit. Der Vergleich verwendete acht Prozesse, Node.js 24.21 und PyTorch 2.6.0 mit CUDA 12.4. Die erzeugten Dateien bleiben in einem neuen privaten Laborordner. Der Lauf überträgt keine Dateien selbstständig und hat keinen Zugang zu Konten nötig.
+
+[Simulation](../tools/lernarena/party.mjs) · [Datenpakete](../tools/lernarena/batch.mjs) · [Training](../tools/lernarena/accelerator.py) · [Warnungen und Ergebnisse](../tools/lernarena/report.mjs)
+
+Die Startnummern 210048 bis 215047 dienen dem Training. Beim Vergleich treten beide Steuerungen an den Starts 960000 bis 960479 an. Die getrennten Aufträge beginnen bei 310000 bzw. 980000. An früheren Durchläufen mit denselben Prüfstarts wurden die drei strategischen Aufgaben ergänzt. Für eine spätere Freigabe ist ein weiterer unabhängiger Test mit frischen Startnummern nötig.

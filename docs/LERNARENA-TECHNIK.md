@@ -1,6 +1,8 @@
 # Die Kampf-KI von Eichenwacht
 
-Technischer Entwurf und überprüfter Stand von Version 1.3.114 · 29. Dezember 2026
+**Aktueller Entwicklungsstand 1.3.115** · [Kapitel 7](#7-drei-klassen-und-das-gpu-system) erklärt die erweiterte Lernarena mit 132 Eingaben, 48 Ausgaben und dem gemessenen CPU/GPU-Vergleich. [Kleine Infrastrukturübersicht](lernarena-infrastruktur.svg)
+
+Die Kapitel 1 bis 6 dokumentieren das erste Modell von 1.3.114 und die ursprüngliche Zielarchitektur. Das Zahlenbeispiel gilt nur für diese erste Version.
 
 **Was passiert in einer Drittelsekunde Kampf?** In einem Versuch mit drei Wölfen weicht die Magierin zuerst zurück und wirkt Sternlanze. 300 Millisekunden später weicht sie weiter zurück, während ihre Waffe noch gesperrt ist. Nach 1,55 Sekunden bleibt sie stehen und wirft eine Feuerkugel. Hinter diesen drei Entscheidungen stecken acht künstliche Neuronen, zwei getrennte Auswahlen und die verbindlichen Regeln des Spiels.
 
@@ -221,3 +223,68 @@ JS
 ```
 
 [Zurück zu den Versuchen, dem Datenschutz und den offenen Schritten](LERNARENA.md)
+
+## 7. Drei Klassen und das GPU-System
+
+Stand der Entwicklung vom 29. Dezember 2026 für 1.3.115. Die technische Frage lautet jetzt, wie gut ein gemeinsames Netz eine vorgegebene Rolle mit wechselnden Mitteln ausfüllt. Der Versuch verwendet die Spielregeln des Servers in isolierten Welten. Die bisherige Live-KI bleibt unverändert.
+
+![Verteilung der Spielsimulation, des Lernens und der Prüfung auf CPU und GPU](lernarena-infrastruktur.svg)
+
+### Was genau berechnen wir?
+
+Ein Beispiel ist eine Magierin, die für die Heilung zuständig ist. Sie sieht den angegriffenen Krieger in sieben Metern Entfernung. Der Krieger hat nur noch ein Drittel seiner Lebenspunkte. Sie kennt Heilung und Mondschutz, hat aber das letzte Kraut für Heilung verbraucht. Im Eingang bleibt „Heilung gelernt“ gesetzt. Die Materialreserve dieser Fähigkeit fällt auf null. Die Maske sperrt die Selbst- und Teamvariante der Heilung. Ist der Krieger bereits geschützt, darf der Schild auf ihm ebenfalls nicht erneut ausgelöst werden. Ein anderes erreichbares Teammitglied ohne Schild kann weiterhin infrage kommen. Das Netz bewertet die verbleibenden Möglichkeiten. Die Spielregeln prüfen den Vorschlag bei der Ausführung erneut.
+
+Die Taktik wählt im Versuch den nächsten Gegner und für Hilfe grundsätzlich ein erreichbares Teammitglied mit niedrigem Lebensanteil. Ein Mensch kann beim Vormachen ein anderes gültiges Teammitglied wählen. Die Probe behält dann den Hilfsbedarf dieses Ziels. Weder Namen noch Ziel-IDs oder Ortskoordinaten gelangen in das Beispiel. Das Netz lernt die Art der Hilfe. Eine freie Wahl zwischen mehreren Verletzten muss separat geprüft werden.
+
+### Eingaben von lernarena-2
+
+Die Zahlen sind nullbasiert. [battleObservation.js](../server/battleObservation.js) begrenzt die Werte auf 0 bis 1 und rundet auf Hundertstel.
+
+| Index | Bedeutung |
+| --- | --- |
+| 0–4 | Eigene Anteile an Leben, Mana und Ausdauer, Lebensanteil des Gegners, Distanz relativ zu 34 m |
+| 5–9 | Gegnerzahl bis fünf, Verlangsamung des Gegners, Aktionspause bis 1,6 s, Waffenrang, Elitegegner |
+| 10–15 | Weitere erreichbare Teammitglieder bis drei, Leben, Schild und Lebensstrom beim Hilfsziel, eigener Schild, Kontrollverlust oder Stille |
+| 16–23 | Eine aktive Waffenart aus Klinge, Axt, Streitkolben, Fechtwaffe, Fäuste, Bogen, Armbrust und Stab |
+| 24–26 | Vereinbarte Rolle als Tank, Schaden oder Heilung. Unvergeben ergibt drei Nullen |
+| 27–51 | 25 erlernte Einträge des aktiven Buchs |
+| 52–76 | Material für jeweils null bis fünf Anwendungen. Die knappste Zutat bestimmt die Zahl. Mana, Ausdauer und Pausen wirken zusätzlich in der Maske |
+| 77–86 | Maximales Leben und Mana, Waffenschaden, Rüstung, Fernkampf des Gegners, Schlagstärke, logarithmisches Maximalleben des Gegners, sein Fokus auf die Figur, eigener Lebensstrom, Dunkelheit |
+| 87–89 | Nur in den Laboraufgaben vorgegebene Absicht für Heimkehr, Verstärkung oder Tarnung. In normalen Kämpfen und Spielproben immer null |
+| 90–131 | 42 Verfügbarkeiten neben der stets erlaubten Warteoption |
+
+### Ausgaben und Bezahlung
+
+Ein Netz mit **132 Eingaben, 24 tanh-Neuronen und 48 Ausgaben** hat einschließlich der Konstanten 4.392 Parameter. Die ersten fünf Ausgaben wählen Halten, Zurück, Links, Rechts oder Vor. Die anderen 43 bewerten die folgenden Alternativen. Der Waffenmodus gibt jedem wiederverwendeten Platz seine Bedeutung.
+
+| Aktionsindex | Befehl |
+| --- | --- |
+| 0–4 | Warten, Standardangriff und drei Waffenmanöver |
+| 5–29 | Einträge 1 bis 25 aus dem Krieger-, Jäger- oder Magierbuch. Reihenfolge in `books` |
+| 30–32 | Heilung, Lebensstrom und Mondschutz auf einem Teammitglied. Die Buchplätze bleiben für Selbsthilfe |
+| 33–34 | Willenskraft und Sprung |
+| 35–42 | Heil-, Mana-, Ausdauertrank, dann die fünf weiteren Elixiere gemäß `drinks` |
+
+Das Modell sieht 25 Buchplätze gleichzeitig. Eine Figur kann mit einem Bogen keine Stabmagie wählen. Die Maske prüft unter anderem Buch, Rang, Verbrauchsmaterial, Abklingzeit, Zustand, Ziel und Reichweite. Für Kampfkünste teilen sich Maske und Spiel die Prüfungen aus [martial.js](../server/martial.js). Eine vorbereitete Aktion liefert erst bei der ersten Zahlung ein Beispiel. Unterbrechungen davor entfallen. Eine Salve erzeugt eine Entscheidung. Ein bezahlter Fehlschuss bleibt ein gültiger Versuch. Die Maske ist eine Momentaufnahme. Der Server darf später etwa bei Zielverlust abbrechen.
+
+### Training und Infrastruktur
+
+1. **CPU auf dem GPU-System.** Acht Node.js-Prozesse simulieren je einen Teil der Starts. Pro 50 ms Spielzeit läuft ein normaler Tick. Eine freie Figur entscheidet alle 300 ms. Ein künstlicher Lehrer setzt rollenabhängige Prioritäten und probiert an Trainingsstarts gelegentlich andere zulässige Aktionen aus. In der Prüfung entfällt die Zufallsauswahl.
+2. **GPU auf demselben System.** [accelerator.py](../tools/lernarena/accelerator.py) nutzt PyTorch 2.6.0 mit CUDA 12.4. Eine NVIDIA L40S verarbeitet die Beispiele als Float32. Ein Paket umfasst bis zu 1.024 Entscheidungen. Zwei Kreuzentropieverluste für Bewegung und Aktion werden addiert. Gesperrte Aktionswerte erhalten vor der Berechnung minus unendlich. Adam optimiert 24 Epochen mit Lernrate 0,006. Dies ist überwachtes Nachahmungslernen. Die Siege verändern die Gewichte in diesem Versuch nicht unmittelbar.
+3. **CPU auf demselben System.** Der Export schreibt die Gewichte zeilenweise mit dem Bias am Zeilenende. [net.mjs](../tools/lernarena/net.mjs) berechnet daraus Vorschläge für neue Kämpfe. Die Vergleichsgruppe nutzt den künstlichen Lehrer. Die Produktions-KI war kein Teilnehmer dieses Vergleichs.
+4. **Entwicklungsrechner.** Er startet den Lauf und übernimmt nur Messwerte und synthetische Gewichte zur Prüfung. Der GPU-Versuch hat keinen Zugriff auf die laufende Welt nötig. Die temporären Quellcodekopien und Arbeitsdateien wurden nach dem Versuch entfernt.
+
+### Messung und Grenzen
+
+Der abschließende Lauf nutzte **10.000 Kämpfe und 5.000 kurze Aufträge**. Es entstanden 512.970 Entscheidungen. Für den Leistungsvergleich trainierten vier CPU-Threads und die GPU nacheinander dasselbe Netz mit gleicher Initialisierung und Paketfolge auf demselben Rechner.
+
+| Abschnitt | Messzeit |
+| --- | ---: |
+| Erzeugung der Beispiele auf acht CPU-Prozessen | 58 s |
+| Netztraining auf vier CPU-Threads als Referenz | 16,100 s |
+| Netztraining auf der GPU | 11,756 s |
+| Vergleichskämpfe und Prüfaufträge auf der CPU | 16 s |
+
+Die GPU verkürzte die reine Trainingszeit um rund 27 Prozent. Sie erreichte etwa den 1,37-fachen Durchsatz. Die Stoppuhr beim Lernen umfasst die Optimierung einschließlich abschließender Synchronisation. Sie schließt Start, Dateizugriff und Geräteübertragung aus. Über alle drei gemessenen Abschnitte ergibt das rechnerisch rund fünf Prozent weniger Zeit, wenn man den CPU-Referenzlauf durch den GPU-Lauf ersetzt. Die größte Einzelzeit entfällt auf die Simulation. Die beiden Netze wählten auf den Trainingsbeispielen bis zur gemessenen Genauigkeit dieselbe Aktion. Das ist eine Kontrolle der Rechenwege, keine Aussage über neue Kämpfe.
+
+Die [Ergebnistabelle](LERNARENA.md#dritte-versuchsreihe) zeigt das verbleibende Risiko bei Champions. Alle 75 Buchfähigkeiten kamen in den Beispielen vor. Das Netz bevorzugt viele davon selten. Für die spätere Entscheidung zählen deshalb Ergebnisse je Gegnergruppe, Rolle und Stärke, erfolgreiche Rettungen und selbstständige Zielwahl.

@@ -17,7 +17,7 @@
 </defs>
 <rect width="1460" height="940" fill="url(#sky)"/>
 <text x="54" y="46" class="k">EICHENWACHT   /   KAMPF-KI                                       </text>
-<text x="1406" y="46" class="k" text-anchor="end">1.3.114   ·   29.12.2026</text>
+<text x="1406" y="46" class="k" text-anchor="end">1.3.115   ·   29.12.2026</text>
 <text x="52" y="106" style="font: bold 46px DejaVu Serif, serif;fill:#fff0d4">Vom Kampf zur Lernarena</text>
 <path d="M54 132H1406" stroke="#647578"/>
 <g transform="translate(54 0)">
@@ -30,8 +30,8 @@
 <text x="238" y="364" class="s a">Zustimmung</text>
 <rect y="390" width="440" height="146" rx="14" class="live"/>
 <text x="24" y="428" class="h">Kampf gegen Monster</text>
-<text x="24" y="461">Bewegung und manuelle Stabmagie</text>
-<text x="24" y="490">14 Werte und gewählte Aktion</text>
+<text x="24" y="461">Bewegung und drei Kampfschulen</text>
+<text x="24" y="490">132 Werte und gewählte Aktion</text>
 <text x="24" y="518" class="a s">Ohne Namen, Position, Chat oder Stimme</text>
 <path class="edge" d="M220 536V584"/>
 <text x="238" y="566" class="s a">Nur gültige Beispiele</text>
@@ -41,11 +41,11 @@
 <text x="24" y="692">Höchstens 14 Tage</text>
 <text x="24" y="719" class="a s">Widerruf → Stopp und Löschung</text>
 </g>
-<text x="770" y="174" class="k b">02   /   ENTWICKLUNG AUF DEM ARBEITSRECHNER</text>
+<text x="770" y="174" class="k b">02   /   GETRENNTE ENTWICKLUNG</text>
 <rect x="770" y="198" width="636" height="132" rx="14" class="dev"/>
 <text x="796" y="235" class="h">Simulation mit echten Spielregeln</text>
 <text x="796" y="270">Künstliche Figuren trainieren mit wechselnden Startlagen.</text>
-<text x="796" y="301" class="b">Einzelwolf · Rudel · Champion als Härtetest</text>
+<text x="796" y="301" class="b">Solo · Viererteam · Champions und Begleiter</text>
 <path class="flow" d="M1088 330V385"/>
 <rect x="770" y="390" width="636" height="146" rx="14" class="dev"/>
 <text x="796" y="428" class="h">Lernen und vergleichen</text>

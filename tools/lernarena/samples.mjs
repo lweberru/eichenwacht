@@ -15,16 +15,16 @@ if (file && fs.existsSync(dir)) {
     const path = dir + createHash('sha256').update(id).digest('hex') + '.json'
     if (!fs.existsSync(path)) continue
     const r = JSON.parse(fs.readFileSync(path,'utf8'))
-    if (r.enabled !== true || r.version !== 1 || !Number.isFinite(r.changedAt)) continue
+    if (r.enabled !== true || r.version !== 2 || !Number.isFinite(r.changedAt)) continue
     for (const row of r.rows.slice(-Math.min(512,10000-rows.length))) {
       if (!Number.isInteger(row.day) || row.day < Math.floor(r.changedAt/86400000) ||
           day-row.day < 0 || day-row.day >= 14) continue
       const {x,mask,move,action} = row
-      if (Array.isArray(x) && x.length === 14 && x.every(Number.isFinite) &&
-          Array.isArray(mask) && mask.length === 8 && mask.every(v => typeof v === 'boolean') &&
+      if (Array.isArray(x) && x.length === 132 && x.slice(87,90).every(v=>v===0) && x.every(Number.isFinite) &&
+          Array.isArray(mask) && mask.length === 43 && mask.every(v => typeof v === 'boolean') &&
           Number.isInteger(move) && (action === null || Number.isInteger(action)))
         rows.push({x,mask,move,action})
     }
   }
 }
-process.stdout.write(JSON.stringify({format:'lernarena-1',consent:true,rows}))
+process.stdout.write(JSON.stringify({format:'lernarena-2',consent:true,rows}))

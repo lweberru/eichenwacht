@@ -116,6 +116,27 @@ function retreat(g, p) {
   return end
 }
 
+// Use the same admission checks for observations. Never reserve or consume a combo.
+export function possibleArt(g, s, id, target, point) {
+  const {p} = s
+  const combo = id === 'N03' ? g.war.combos.books.get(p)?.list.filter(c =>
+    c.id === id && c.until > g.now && (!c.target || c.target === target)) : null
+  const art = artCost(p, combo?.length ? g.war.combos.adjusted(arts[id], combo) : arts[id])
+  if (unavailable(g,s,id,art) || !valid(g,p,target,art) || dist(p,target) < (art.min || 0)) return false
+  if (point && !inFront(p,point)) return false
+  if (art.field && g.hunterFields.check(p,id,point)) return false
+  if (id === 'F09') return !!dist(p,retreat(g,p)) || p.slow > g.now || p.caltropsUntil > g.now
+  return !art.travel || openPath(g,p,travelEnd(p,target),!!target.name)
+}
+
+function travelEnd(p,target) {
+  const distance = dist(p, target)
+  const t = distance > 1.65 ? 1 - 1.65 / distance : 0
+  return { x: p.x + (target.x - p.x) * t, z: p.z + (target.z - p.z) * t }
+}
+
+const observations = new WeakMap()
+
 export function requestArt(g, s, m, pay, buffer) {
   const { p } = s
   const id = m.art
@@ -165,9 +186,7 @@ export function requestArt(g, s, m, pay, buffer) {
     end = retreat(g, p)
     if (!dist(p, end) && !(p.slow > g.now || p.caltropsUntil > g.now)) return fail('Der Weg ist versperrt.')
   } else if (art.travel && !empty) {
-    const distance = dist(p, target)
-    const t = distance > 1.65 ? 1 - 1.65 / distance : 0
-    end = { x: p.x + (target.x - p.x) * t, z: p.z + (target.z - p.z) * t }
+    end = travelEnd(p,target)
     if (!openPath(g, p, end, !!target.name)) return fail('Der Weg ist versperrt.')
   }
   if (s.next > g.now) {
@@ -178,6 +197,7 @@ export function requestArt(g, s, m, pay, buffer) {
   delete s.pendingCast
   delete s.bench
   delete s.innSeat
+  const record = !tree && !empty && s.demonstrate?.(s,id,target,point)
   const book = g.war.combos.current(p, true)
   const combo = g.war.combos.consume(book, selected)
   const hidden = concealed(g,p)
@@ -189,6 +209,7 @@ export function requestArt(g, s, m, pay, buffer) {
   const recovery = Math.round(art.recovery / speed * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
   s.art = { id, art, target, mode: p.weapon, key: weaponKey(p), start, end, at: g.now, release, finish,
     opening, hidden, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
+  if (record) observations.set(s.art,record)
   lock(s, finish + recovery)
   if (!art.windup) advanceArt(g, s, pay)
 }
@@ -364,6 +385,8 @@ export function advanceArt(g, s, pay) {
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
     if (!paySupplies(p, cost, pay, g.now)) return stop('Material fehlt.')
+    observations.get(a)?.()
+    observations.delete(a)
     p.sp -= art.sp
     if (id === 'N12') p.hp = Math.max(1, p.hp - Math.round(maxima(p).hp * 0.12))
     if (art.field || art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
