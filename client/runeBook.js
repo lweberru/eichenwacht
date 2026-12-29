@@ -59,16 +59,18 @@ export function wordLink(p) {
     : (en ? 'Rune book' : 'Runenbuch') + ' · ' + (p.knownWords?.length || 0) + ' / ' + words.length
 }
 
-function component(p, ids, kind, en) {
+function component(p, ids, kind, en, button) {
   const r = runeKinds[kind]
   const equipped = runeItems[ids[r.slot]]
   const ok = equipped?.kind === kind && equipped.tier >= 2
   const names = en ? gradeEN : grades
+  let loose
   let hint
   if (ok) hint = names[equipped.tier]
   else {
     const usable = (key) => runeItems[key]?.kind === kind && runeItems[key].tier >= 2
     const keys = Object.keys(p.bag).filter((id) => p.bag[id] > 0)
+    loose = keys.find(usable)
     if (keys.some((id) => usable(gear[id]?.stone)))
       hint = en ? 'Equip or draw the item' : 'Stück anlegen oder Waffe ziehen'
     else if (keys.some(usable)) hint = en ? 'Ready to socket' : 'Lose im Rucksack'
@@ -87,11 +89,17 @@ function component(p, ids, kind, en) {
     (en ? socketEN : sockets)[r.slot] +
     ' · ' +
     hint +
-    '</small></div></div>'
+    '</small></div>' +
+    (loose
+      ? button('component', loose, 'Einsetzen')
+      : !ok
+        ? '<button data-go="guidebook">Bestiarium</button>'
+        : '') +
+    '</div>'
   )
 }
 
-export function bookView(p, focus, tier, fighting, button) {
+export function bookView(p, focus, tier, fighting, button, canPractice = false) {
   const en = language() === 'en'
   const { active, matches, ids, ready } = runeWords(p)
   const known = p.knownWords || []
@@ -102,7 +110,6 @@ export function bookView(p, focus, tier, fighting, button) {
   const tierShown = current.tier < 2 ? (p.runeTrial ? tier : 2) : current.tier
   let html =
     '<div class="rune-shop rune-book">' +
-    button('forgeHome', '', 'Zur Werkstatt') +
     '<h3>' +
     (en ? 'Rune book' : 'Runenbuch') +
     ' · ' +
@@ -134,15 +141,16 @@ export function bookView(p, focus, tier, fighting, button) {
   if (fighting)
     html += '<small>' + (en ? 'Change words after combat.' : 'Wechsel nach Kampfende.') + '</small>'
   html +=
-    '<article><h3>' +
+    '<div class="rd-grid"><article class="rd-right"><h3>' +
     title(current) +
     ' · ' +
     names[tierShown] +
     '</h3>' +
-    current.kinds.map((k) => component(p, ids, k, en)).join('') +
+    current.kinds.map((k) => component(p, ids, k, en, button)).join('') +
     '<p>' +
     wordDetail(current, tierShown, en) +
     '</p>'
+  if (canPractice) html += button('dummy', current.id, 'An der Puppe testen', fighting)
   if (current.id === 'rock')
     html +=
       '<small>' +
@@ -163,7 +171,8 @@ export function bookView(p, focus, tier, fighting, button) {
       [2, 3, 4].map((t) => button('bookTier', t, names[t], false, tier === t)).join('') +
       '</div>' +
       button('tryWord', current.id, en ? 'Test this word' : 'Dieses Wort testen', fighting)
-  html += '</article><h3>' + (en ? 'All combinations' : 'Alle Kombinationen') + '</h3>'
+  html +=
+    '</article><section class="rd-left"><h3>' + (en ? 'All combinations' : 'Alle Kombinationen') + '</h3>'
   for (const w of ranked)
     html += button(
       'book',
@@ -177,5 +186,5 @@ export function bookView(p, focus, tier, fighting, button) {
       false,
       w === current,
     )
-  return html + '</div>'
+  return html + '</section></div></div>'
 }

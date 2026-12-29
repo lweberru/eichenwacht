@@ -19,7 +19,7 @@ import { practiceInfo } from './practiceGuide.js'
 import { recoveryLeft, warmup } from './recovery.js'
 import { bandDialogue, bandIntent } from './band.js'
 import { practiceNear } from './runePractice.js'
-import { previewDummy } from './runePreview.js'
+import { previewStone, previewDummy } from './runePreview.js'
 import { myths, ritual } from './mythic.js'
 import { fusion } from './runeFusion.js'
 import { runeItems, smiths, runeDummies } from './runeLore.js'
@@ -769,7 +769,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       forge.reset()
       if (runeDummies.some(d => d.id === shopID)) forge.click('dummy', '', state.me)
       if (shopID === 'wordBook') forge.click('book', '', state.me)
-      if (shopID && state.me.bag[shopID] > 0) forge.click('select', shopID, state.me, send)
+      if (shopID && state.me.bag[shopID] > 0) forge.click('pick', shopID, state.me, send)
     }
     if (page === 'bag') pack = freshPack()
     sheet =
@@ -910,8 +910,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       signature = ''
       render()
       if (['dummy','echoPreset','echoStone','echoTier','echoClear','select','lesson','practice','back','commit','insert','extract','gift','beta','trialOpen','trialClose','accept','intro','book','word','forgeHome'].includes(b.dataset.forge)) main.scrollTop = 0
+      if (['slot','pick','component','myths','inventory','mode'].includes(b.dataset.forge)) {
+        const target = main.querySelector('.rd-right')
+        if (target) target.scrollTop = 0
+        if (target && matchMedia('(max-width:790px)').matches && ['pick','component','myths'].includes(b.dataset.forge)) target.scrollIntoView({block:'start'})
+      }
+      if (b.dataset.forge==='book' && item && matchMedia('(max-width:790px)').matches)
+        main.querySelector('.rune-book article')?.scrollIntoView({block:'start'})
       if (['review','result'].includes(b.dataset.forge))
-        main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
+        main.querySelector('.rd-right .rune-bill')?.scrollIntoView({block:'nearest'})
       return
     }
     if(page==='battle' && b.dataset.report){
@@ -1517,7 +1524,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
+      page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.lockedRunes,p.preferredWord,p.trialWord,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='recap'?[!!recapBook,state.worldEvent?.id,state.boss?.title]:
       page==='battle'?[!!battleBook]:
@@ -2578,7 +2585,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         bandVoiceInput(text)
       }
     }
-    if (page === 'runeForge') previewDummy(main.querySelector('.rune-echo canvas'))
+    if (page === 'runeForge') {
+      forge.mount(main)
+      previewDummy(main.querySelector('.rune-echo canvas'))
+      previewStone(main.querySelector('canvas[data-gem]'))
+    }
     if (keepLessonsOpen) main.querySelector('.start-list').open = true
     if (page === 'guidebook') displayGuide(main.querySelector('.bestiary-grid'))
     showGuildMatches = page === 'guilds' ? bindGuildInvite(main, p.guild, send) : undefined

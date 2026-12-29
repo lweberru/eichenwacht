@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.126 · Live 1.3.126 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.127 · Live 1.3.126 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · im Repository
+
+[Werkstatt und Bedienung](docs/RUNENKUNST.md#runenwerkstatt--13127) mit fünf Ausrüstungsplätzen, kombinierter Suche und Gütefilter. Die drehbare Ansicht zeigt die gewählte Rune. Beim Einsetzen und Entnehmen werden auch Änderungen des aktiven Runenworts und der Bosskraft sichtbar. Eigene Bereiche führen zu den zwölf Wörtern, acht Ritualen und der magischen Übungspuppe. Kosten, Beute und Kampfregeln bleiben gleich.
+
+Alle 1.838 Tests bestanden. Browserproben mit simulierten Fingertipps, Maus und Tastatur decken sechs Breiten von 375 bis 1.450 Pixeln, kombinierte Filter, alle vier Bereiche, die Bestätigung der Werkstattaufträge und die 3D-Vorschau mit reduzierter Bewegung ab. Die Werkstatt zeigt bei fehlendem WebGL das Symbol an.
 
 ## 1.3.126 · Erinnerungen und Orientierung · 29. Dezember 2026 · live
 
@@ -1338,6 +1344,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- Die neue Werkstatt auf einem echten iPad mit großem Runenbestand und eingeblendeter Tastatur prüfen. Die automatisierten Touch-Tests laufen im Browser.
+
 - [ ] Persönliche Erinnerungen bei späteren Begegnungen und Wegweiser bei wechselndem Blickwinkel auf dem iPad im Alltag beurteilen. Rückmeldungen zur Gegnerdichte je Region sammeln.
 
 - [ ] K20 in einer gemischten Gruppe mit diktierten Beiträgen prüfen. Besonders auf Themenwechsel, unpassende Zusagen, Wiederholungen und die Rolle stiller Mitglieder achten.
@@ -1705,6 +1713,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.127** vom 29. Dezember 2026 ordnet die Werkstatt nach Ausrüstungsplatz und zeigt Runen in 3D, Wirkungsänderungen, Rituale und kostenlose Proben.
 
 - **1.3.126** vom 29. Dezember 2026 ergänzt persönliche Erinnerungen, Wegweiser, interaktive Kartendetails und neue Gegnergruppen in der Oberwelt.
 

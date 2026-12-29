@@ -382,3 +382,80 @@ test('Ein ausführbarer Auftrag geht vor einer einzelnen seltenen Rune, Kosten u
   click('mode', 'merge')
   assert.match(w.render(p), /Es fehlen 3 Runenstaub/)
 })
+
+test('Werkstatt zeigt die tatsächliche Wortänderung nur für die gezogene Waffe und verwirft veraltete Aufträge', () => {
+  const w = workshop()
+  const gem = stoneId('ember', 2)
+  const p = {
+    ...smiths[0],
+    skills: { blade: 100, resist: 100, armoring: 100, magic: 100 },
+    weapon: 'blade',
+    runeDust: 200,
+    forgeRevision: 4,
+    equipment: {
+      melee: 'sword2',
+      bracers: socketKey('bracers2', stoneId('hunt', 2)),
+      amulet: socketKey('amulet2', stoneId('focus', 2)),
+    },
+    bag: { gold: 500, sword2: 1, [gem]: 1 },
+  }
+  for (const key of Object.values(p.equipment)) p.bag[key] = 1
+  const click = (op, id) => w.click(op, id, p, () => assert.fail('Vorschau darf nichts buchen'))
+  const original = structuredClone(p)
+  click('pick', gem)
+  assert.match(w.render(p), /Aktiv nach Einsetzen/)
+  click('insert', 'sword2')
+  assert.match(w.render(p), /— → Asche und Glut · Selten/)
+  assert.deepEqual(p, original)
+  p.forgeRevision++
+  click('accept')
+  assert.doesNotMatch(w.render(p), /Verbindlich bestätigen/)
+  p.weapon = 'magic'
+  click('pick', gem)
+  click('insert', 'sword2')
+  assert.match(w.render(p), /Wirkt erst beim Anlegen/)
+  assert.doesNotMatch(w.render(p), /— → Asche/)
+  p.weapon = 'blade'
+  const bound = socketKey('sword2', gem)
+  p.equipment.melee = bound
+  p.bag = { [bound]: 1, [p.equipment.bracers]: 1, [p.equipment.amulet]: 1, gold: 500 }
+  click('slot', '0')
+  assert.match(w.render(p), /data-forge="extract"/)
+  click('extract', bound)
+  assert.match(w.render(p), /Asche und Glut · Selten → —/)
+  click('slot', '3')
+  assert.doesNotMatch(w.render(p), /Verbindlich bestätigen|data-forge="extract"/)
+})
+
+test('Werkstatt trennt Rituale, Leihsteine und eigene Runen, auch bei geschützten Stapeln', () => {
+  const w = workshop()
+  const p = {
+    ...smiths[0],
+    bag: { gold: 3000, glyph_life_4: 1 },
+    skills: {},
+    runeDust: 500,
+    fragments: { treant: 5 },
+  }
+  const click = (op, id) => w.click(op, id, p, () => assert.fail('Nur Vorschau'))
+  click('myths', 'glyph_life_5')
+  assert.match(w.render(p), /data-gem="glyph_life_5"/)
+  click('review')
+  assert.match(w.render(p), /data-forge="commit"/)
+  click('dummy', 'ashes')
+  assert.match(w.render(p), /Asche und Glut/)
+  click('inventory')
+  assert.doesNotMatch(w.render(p), /data-forge="commit"|Probekampf/)
+  p.lockedRunes = ['glyph_life_4']
+  click('myths', 'glyph_life_5')
+  assert.match(w.render(p), /Schutz aufheben/)
+  assert.doesNotMatch(w.render(p), /data-forge="review"/)
+  click('slot', '4')
+  assert.doesNotMatch(w.render(p), /data-gem="glyph_life_4"/)
+  for (const r of Object.values(runeItems)) {
+    p.bag = { [r.id]: 1 }
+    click('pick', r.id)
+    const html = w.render(p)
+    assert.ok(html.includes('data-gem="' + r.id + '"'))
+    assert.doesNotMatch(html, /undefined|NaN/)
+  }
+})

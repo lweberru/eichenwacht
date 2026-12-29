@@ -4,10 +4,26 @@ Weltweite Fundmeldungen erscheinen ab Selten für Runen und ab Episch für Ausr�
 
 Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanleitung](../HANDBUCH.md)
 
+## Runenwerkstatt · 1.3.127
+
+Öffne **Rucksack → Runenwerkstatt** oder besuche Sivra in Lichtfurt oder Tharion in Goldhain. Unterwegs kannst du planen und dir den Weg zeigen lassen. Änderungen bestätigt der Runenmeister vor Ort außerhalb des Kampfes.
+
+- **Meine Runen** zeigt die gezogene Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Ein Tipp auf einen Platz beschränkt die Liste auf dessen Runen. „Alle Plätze“ hebt diese Einschränkung auf. Suche nach Name oder Wirkung und die Auswahl der Güte lassen sich kombinieren. Die rechte Seite zeigt den gewählten Stein, die Anzahl und die möglichen Arbeiten. Ziehen dreht den Stein.
+- **Einsetzen prüfen** öffnet die Kosten und die Wirkung auf das getragene Set. Am belegten Platz findest du **Rune entnehmen**, auch für Gegenstände im Gepäck. In der Bestätigung siehst du die zurückkehrende Rune. Eine verstaute Zweitwaffe verändert die aktiven Boni erst beim Ziehen.
+- **Runenwörter** sortiert die zwölf Kombinationen nach fehlenden Steinen und Güte. Eine passende lose Rune führt direkt zur Auswahl des Gegenstands. Am Übungsplatz öffnet „An der Puppe testen“ die gewählte Kombination mit Leihsteinen.
+- **Mythische Rituale** zeigt alle acht Bosskräfte. Wähle eine Kraft für die Wirkung, die passende legendäre Rune, deinen Fragmentstand und deine Fehlversuche. Bei Tharion kannst du mit fünf passenden Fragmenten, 2.500 Gold und 500 Staub das Ritual prüfen und bestätigen. Nur eine Bosskraft wirkt. Die Reihenfolge der fünf Plätze entscheidet.
+- **Übungspuppe** öffnet vor Ort die kostenlose Probe. Die obere Reihe zeigt weiterhin deine Ausrüstung, die Plätze bei der Puppe sind Leihsteine. Außerhalb der Reichweite bietet das Spiel die Wegführung an.
+
+### Technische Umsetzung
+
+`client/runeWorkshop.js` verwaltet Auswahl und Bestätigung. `client/runeDesk.js` und `client/runeDesk.css` zeigen Plätze, Suche, Filter und Vergleich. Für die Vorschau ersetzt der Client das Stück in einer Kopie der Ausrüstung und wertet sie mit `runeWords` und `activeMyth` aus. Die Angebote kommen aus `socketPlan` und `forgePlan`. `server/runeForge.js` prüft weiterhin unter anderem Kosten, Bestand, Nähe und Revision. Ein Platz- oder Bereichswechsel verwirft die Bestätigung. An den gespeicherten Runen ändert sich durch das Update nichts.
+
+`client/runePreview.js` nutzt für die gewählte Rune ein 224 × 224 Pixel großes Bild und denselben 3D-Renderer wie die Gegenstandsansicht. Die automatische Bewegung ist auf rund 15 Bilder pro Sekunde begrenzt. Außerhalb der Ansicht ruht sie. Bei reduzierter Bewegung bleibt der Stein per Hand drehbar. Ohne 3D bleibt das Symbol sichtbar.
+
 ## Magische Übungspuppe · 1.3.58
 
 - [x] Tharion und Sivra bieten **Runen ausprobieren** an. Ein Tipp auf die Puppe öffnet dieselbe Ansicht. **Winterjäger** ist voreingestellt. **Leeren** beginnt eine freie Probe. Die fünf Plätze nehmen je einen Stein auf, dazu ist eine Bosskraft pro Probe möglich. Wortvorlagen füllen drei Plätze ab Selten. Die getrennte Rezeptübung zeigt das Aufwerten.
-- [x] **Vor Verarbeitung schützen** gilt für den ganzen Stapel einschließlich Einsetzen. Handel und Verlust bei Tod bleiben möglich. **Qualität verbessern** verbraucht drei identische Steine für die nächste Güte. **Runenart wechseln** nimmt drei Steine desselben Platzes und derselben Güte für eine andere Art gleicher Güte. **Runenstaub gewinnen** verbraucht einen Stein.
+- [x] **Vor Verarbeitung schützen** gilt für den ganzen Stapel einschließlich Einsetzen. Handel und Verlust bei Tod bleiben möglich. **Aufwerten** verbraucht drei identische Steine für die nächste Güte. **Umformen** nimmt drei Steine desselben Platzes und derselben Güte für eine andere Art gleicher Güte. **Zerlegen** verbraucht einen Stein.
 - [x] `server/runePractice.js` vergleicht unabhängige PvE-Proben mit und ohne Leihsteine über die Kampf-, Wort- und Bossfunktionen. Der Angreifer hat 30 Leben, das Ziel 20 % Leben, der Grundtreffer beträgt 100. Zufallseffekte lösen zu Anschauungszwecken sicher aus. Alle zwölf Wörter und acht Bosskräfte haben eigene Auslöser. Die Messwerte zeigen einen Vergleich unter festen Bedingungen. Sie sind keine persönliche Schadensprognose.
 - [x] Nur die eigene Sitzung sieht den Treffer. Die Probe ändert weder Ausrüstung noch Kosten, Abklingzeiten, Buch, Fertigkeiten oder Beute. Die regulären Übungsziele, Admin-Testprofile und Beta-Geschenke bleiben getrennt.
 

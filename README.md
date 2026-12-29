@@ -1447,6 +1447,8 @@ Die kurze Jagd beschränkt sich auf bereits sichtbare, gewöhnliche Gegner in h�
 
 **Teamportal.** Das violette Tor steht 90 Sekunden am Zauberort. Links zeigt die Taste das Ziel und die Restzeit. Im Kampf bleibt sie gesperrt. KI-Mitglieder nutzen ein offenes Tor automatisch einmal, wenn sie noch nicht vor Ort sind und keine Kampfsperre oder Bergung sie aufhält. Ein neues Tor ersetzt das bisherige.
 
+**[Runenwerkstatt ab 1.3.127](docs/RUNENKUNST.md#runenwerkstatt--13127).** Wähle im Rucksack oder beim Runenmeister einen der fünf Plätze. Suche nach einer Wirkung, drehe die Rune in 3D und prüfe Kosten und Änderungen vor der Bestätigung. Das Runenbuch führt direkt zur kostenlosen Probe der Kombination. Unter „Mythische Rituale“ siehst du, was dir für jede Bosskraft noch fehlt.
+
 **Persönliche Erinnerungen ab 1.3.126.** Wähle eine KI-Figur und **Ansprechen**. Wenn sie sich etwas merken möchte, hast du 90 Sekunden für **Chat → Erinnerungen → Merken**. Nur bestätigte Notizen bleiben bis zu 30 Tage für diese beiden Figuren erhalten. Du kannst sie dort einzeln vergessen lassen. [Ablauf und Datenschutz](docs/KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126).
 
 **Orientierung ab 1.3.126.** In der Nähe eines Wegweisers siehst du das nächste Ziel je Straßenrichtung mit Entfernung und Pfeil passend zum Kamerablick. Durch Antippen öffnest du die vollständige Zielliste. Tippe auf der großen Karte auf Symbole, Namen oder erkundetes Gelände. Bei mehreren Treffern blätterst du mit dem Zähler weiter. Reiserunen und Wege zu Haus, Boot oder Team wählst du in der Ortsinfo. In der offenen Landschaft gibt es mehr kleine Gegnergruppen abseits der Wege.

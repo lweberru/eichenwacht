@@ -1,0 +1,504 @@
+/* Runenwerkstatt */
+#panel.runeForge {
+  width: min(1130px, 96vw);
+  max-height: 96dvh;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse at 70% 8%, #183234, transparent 58%),
+    linear-gradient(135deg, #15191d, #081017 85%);
+  box-shadow:
+    0 12px 60px #010811bb,
+    inset 0 0 0 3px #b79b6018;
+}
+#panel.runeForge header {
+  height: 52px;
+}
+#panel.runeForge main {
+  max-height: calc(96dvh - 54px);
+  padding: 10px 18px;
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+#panel.runeForge main > .rune-shop:not(.rd) {
+  max-width: 680px;
+  margin: auto;
+}
+#panel .rd {
+  --line: #36484e;
+  --aqua: #99e5d0;
+  --h: clamp(330px, calc(96dvh - 264px), 640px);
+}
+#panel .rd button {
+  min-height: 42px;
+}
+#panel .rd button:not(:disabled):hover {
+  border-color: #e4c78d;
+}
+#panel .rd [hidden] {
+  display: none !important;
+}
+.rd-head,
+.rd-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rd-head {
+  justify-content: space-between;
+  color: #efcf90;
+  font-variant-numeric: tabular-nums;
+}
+.rd-head b,
+.rd-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #e8c585;
+  font-size: 12px;
+}
+.rd-head span span,
+.rd-kicker b {
+  color: #b4d7de;
+}
+.rd-kicker b {
+  margin-left: auto;
+}
+.rd-slots,
+.rd-tabs,
+.rd-modes {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 9px 0;
+}
+#panel .rd :is(.rd-slots, .rd-list, .rd-modes, .rd-tabs) button {
+  background: #16242be0;
+  color: #f5eee1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.32;
+}
+#panel .rd :is(.rd-slots, .rd-list) button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 65px;
+}
+#panel .rd :is(.rd-slots, .rd-list, .rd-modes) button.on {
+  color: #ffe3a8;
+  background: linear-gradient(115deg, #244543, #1c3032);
+  border-color: #d6b877;
+}
+#panel .rd :is(.rd-slots, .rd-list) button small {
+  color: #c3d6dd;
+  font-size: 12px;
+  margin-top: 3px;
+}
+#panel .rd-list button > b {
+  white-space: nowrap;
+  margin-left: auto;
+  color: #b4d7de;
+}
+.rd-badge,
+.rd-free {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 44px;
+}
+.rd-free {
+  font-size: 30px;
+  color: #9eb9bc;
+}
+#panel .rd-badge .art {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 5px #0008);
+}
+.rd-badge i {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  color: var(--ink);
+  font:
+    11px Georgia,
+    serif;
+  background: #091619;
+  border: 1px solid #576266;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.rd-tabs,
+.rd-modes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rd-modes {
+  display: flex;
+  flex-wrap: wrap;
+}
+.rd-modes button {
+  flex: 1 1 74px;
+}
+#panel .rd .rd-tabs {
+  border-bottom: 1px solid #957142;
+  gap: 3px;
+  margin: 0;
+}
+#panel .rd .rd-tabs button {
+  color: #b9cdd5;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+#panel .rd .rd-tabs button.on {
+  color: #ffdc94;
+  border-color: #efc985;
+  background: linear-gradient(0deg, #92744928, transparent);
+}
+.rd-grid {
+  display: grid;
+  grid-template-columns: 1.03fr 1fr;
+  border: 1px solid #997a48;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  background: #101c23;
+}
+.rd-left,
+.rd-right {
+  height: var(--h);
+  padding: 15px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #88774e55 transparent;
+}
+.rd-left {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rd-right {
+  background: #131c22;
+  border-left: 1px solid #94754b;
+}
+.rd-search {
+  display: flex;
+  gap: 8px;
+}
+.rd-search :is(input, select) {
+  min-height: 42px;
+  font-size: 14px;
+  background: #0b141a;
+  border: 1px solid var(--line);
+}
+.rd-search select {
+  max-width: 37%;
+  flex: 0 1 auto;
+}
+.rd-list {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
+  scrollbar-width: thin;
+}
+.rd-stone {
+  text-align: center;
+  background: radial-gradient(
+    circle at 50% 34%,
+    color-mix(in srgb, var(--ink) 19%, transparent),
+    transparent 58%
+  );
+  line-height: 1.45;
+}
+.rd-model {
+  width: clamp(85px, 14vh, 141px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  position: relative;
+}
+.rd-model canvas,
+.rd-model .rd-badge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.rd-model.rendered .rd-badge {
+  display: none;
+}
+#panel .rd-stone h3 {
+  margin: 0 0 4px;
+  font-size: 21px;
+}
+#panel .rd-right .rune-summary {
+  gap: 6px;
+  padding: 6px 0;
+}
+#panel .rd-right [data-forge='book'] {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 0;
+}
+.rd-bars {
+  display: flex;
+  gap: 5px;
+  margin: 7px 0;
+}
+.rd-bars i {
+  flex: 1;
+  height: 4px;
+  border-radius: 5px;
+  background: #435255;
+}
+.rd-bars .lit {
+  background: var(--aqua);
+}
+#panel .rd-right [data-forge='book'] small {
+  color: #c3d6dd;
+  font-size: 13px;
+}
+#panel .rd-right :is([data-forge='insert'], [data-forge='review'], [data-forge='commit']) {
+  color: #fff3dc;
+  background: #23554e;
+  border-color: #77b7a5;
+}
+#panel .rd-right [data-forge='review'] {
+  width: 100%;
+  margin-top: 8px;
+}
+.rd-protect {
+  text-align: right;
+}
+#panel .rd-protect button {
+  background: none;
+  border: none;
+  color: #b9cdd5;
+}
+.rd-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+#panel .rd-links button {
+  background: none;
+  border: none;
+  color: #d9c9ad;
+}
+#panel .rd-links details {
+  margin: 0 0 0 auto;
+}
+#panel .rd-links details[open] {
+  width: 100%;
+}
+#panel .rd .rune-book article {
+  order: 2;
+  border: none;
+  border-left: 1px solid #94754b;
+  border-radius: 0;
+  margin: 0;
+}
+#panel .rd .rune-book .rd-left button {
+  flex: none;
+  margin: 0;
+}
+#panel .rd .word-part button {
+  margin-left: auto;
+}
+#panel .rd .rune-book .rd-grid {
+  border-radius: 10px;
+  --h: clamp(340px, calc(96dvh - 380px), 600px);
+}
+#panel .rd .rune-echo {
+  max-width: 780px;
+  margin: auto;
+}
+.rd-delta {
+  padding-block: 10px;
+  color: #e8d7b3;
+}
+#panel .rd-delta strong {
+  color: #a6e9d8;
+}
+@media (max-width: 950px) {
+  #panel .rd .rd-slots button {
+    gap: 5px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  .rd-slots :is(.rd-badge, .rd-free) {
+    width: 32px;
+    height: 34px;
+  }
+  .rd-left,
+  .rd-right {
+    padding: 10px;
+  }
+  #panel.runeForge main {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 790px) {
+  .rd-grid {
+    display: block;
+  }
+  #panel .rd .rd-slots button {
+    flex-direction: column;
+    text-align: center;
+  }
+  #panel .rd .rd-slots button small {
+    display: none;
+  }
+  #panel .rd .rd-tabs button {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .rd-slots,
+  .rd-tabs {
+    gap: 3px;
+  }
+  .rd-left {
+    height: auto;
+    max-height: 40dvh;
+  }
+  .rd-right {
+    height: auto;
+    border-left: none;
+    border-top: 1px solid #94754b;
+  }
+  #panel .rd .rune-book article {
+    border-left: 0;
+  }
+  #panel .rd .rune-book .rd-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  #panel .rd .rd-search input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 530px) {
+  .rd-slots:lang(de) {
+    grid-template-columns: 0.84fr 1.1fr 1.24fr 0.86fr 0.96fr;
+  }
+  #panel .rd .rd-slots button {
+    hyphens: auto;
+    letter-spacing: -0.02em;
+    font-size: 10px;
+    padding: 4px 1px;
+  }
+  .rd-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rd-links {
+    gap: 2px;
+  }
+}
+
+#panel .rd-badge .rune-gem {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ink) 32%, #101817),
+    transparent
+  ) !important;
+  color: var(--ink) !important;
+  border: none;
+  box-shadow: none;
+}
+#panel .rd-badge .rune-gem b {
+  display: none;
+}
+#panel .rd-model canvas {
+  border: none;
+}
+#panel .rd .rune-book .rd-left button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+}
+.rd-base {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.rd-ready {
+  color: var(--aqua);
+  float: right;
+}
+#panel .rd .rd-search select {
+  max-width: 29%;
+  padding-inline: 6px;
+  flex: 0 1 105px;
+}
+#panel .rd .rd-search :is(input, select) {
+  min-width: 0;
+}
+#panel .rd .rd-search input {
+  flex: 1;
+}
+#panel .rd .rd-right details {
+  margin: 3px 0;
+}
+#panel .rd .rd-protect button {
+  min-height: 36px;
+}
+#panel .rd .rd-links {
+  align-items: center;
+}
+#panel .rd .rd-links button {
+  min-height: 40px;
+  padding-block: 4px;
+}
+#panel .rd .rd-links summary {
+  padding-block: 3px;
+}
+#panel .rd .rd-links details {
+  margin: 0 0 0 auto;
+}
+#panel .rd .rd-slots {
+  margin: 6px 0;
+}
+@media (max-width: 950px) {
+  .rd-search {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #panel .rd .rd-search input {
+    grid-column: span 2;
+  }
+  #panel .rd .rd-search select {
+    max-width: 100%;
+  }
+}
+@media (max-height: 700px) and (min-width: 791px) {
+  #panel .rd .rd-slots button {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+  #panel .rd .rd-model {
+    width: 83px;
+  }
+  #panel .rd-right {
+    padding-block: 8px;
+  }
+}
