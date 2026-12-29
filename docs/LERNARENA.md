@@ -345,3 +345,40 @@ In Serie 13 entschied der Kandidat drei zuvor verlorene Kämpfe für sich, verlo
 Die zusätzliche stumme Gegenprobe mit den Ständen 7 und 13 umfasste 728 Situationen in zwölf Kämpfen. Die Ergebnisse blieben identisch zur Ausführung ohne Beobachter. Die Rücknahme des neueren Modells funktionierte. Für 100 Figuren brauchte die Labor-CPU mit Wahrnehmung und Entscheidung im Median 9,31 ms, im 95. Perzentil 10,08 ms. Das schließt die übrige Spielsimulation aus.
 
 Im nachträglichen Weltbosstest der Serie 12 gab es bei 32 Kämpfen je Steuerung nur einen Sieg des Kandidaten, drei Siege des Elternnetzes und keinen der bisherigen Steuerung. Diese Stichprobe ist klein. Die Ausrüstung, Grundwerte, Vorräte und die starre Rollenverteilung müssen vor Aussagen zur Spielbalance mit echten Teams verglichen werden. Die feste Monsterstrecke ergab 710 von 900 erreichten Zielen, gegenüber 709 beim einfachen Netz und 696 mit Regeln. Das belegt bisher keinen belastbaren Vorteil des Gedächtnisses.
+
+## Private Spielprobe auf Basis von 1.3.117
+
+**Stand 29. Dezember 2026.** Die Lernwelt ist eine separate Momentaufnahme für die Sichtprüfung. In der öffentlichen Welt läuft weiterhin die bisherige Kampfsteuerung. Die Freigabe erfordert einen gemeinsam bewerteten Vorteil gegenüber der bisherigen KI und eine Balancingprüfung. Der Versuch mit vier Figuren pro Weltboss aus Serie 13 lässt keine Aussage über mehrere unabhängige Teams nach dem Beuteupdate zu.
+
+### Spielen und vergleichen
+
+1. Im privaten Netz mit dem separaten Testkonto anmelden und die kopierte Figur auswählen. Im Spiel steht über der unteren Leiste **Testwelt · Lernmodell**.
+2. **Übung starten** bringt die Figur auf eine freie Lichtung. Nach vier Sekunden verfolgen Wolf, Ork und Bär den Übungspartner Jorin. Die Verfolgung beginnt wie nach einem direkten Treffer, ohne Eröffnungsschaden. Die Blickrichtung bestimmt, wo die Gruppe erscheint. Zuschauen oder selbst eingreifen. In dieser Welt gelten Tod und Materialverbrauch.
+3. **Bisherige KI nutzen** und **Lernmodell nutzen** wechseln die Steuerung für die ganze Kopie. Für einen Vergleich jeweils eine neue Übung starten. Jorin beginnt mit derselben Ausrüstung und vollen Werten. Kritische Treffer, Wetter und eigene Eingriffe können den Ausgang beeinflussen. Bei einem Wechsel während des Kampfs steht im Ergebnis „Gemischt“.
+4. **Längere Übung** vervierfacht nur für diese drei Übungsgegner die Lebenspunkte. Sie erleichtert das Beobachten längerer Bewegungsfolgen. Für Balancingvergleiche die normale Übung verwenden. Nach Sieg, Niederlage oder spätestens 90 Sekunden endet die Szene. Das Menü nennt Ergebnis und Dauer. **Zum Ausgangsort** beendet auch eine laufende Übung und bringt die Figur zurück.
+
+### Was tatsächlich entscheidet
+
+- Die CPU berechnet mit festen Gewichten der Serie 7 Bewegungsrichtung und erlaubte Kampfaktion von KI-Figuren gegen Monster. Die reguläre Steuerung behält Zielwahl außerhalb der Übung, PvP, Wegfindung, Ausrüstung, Gefahrenreaktionen und Rollen. Das Netz kommt in geeigneten Kampfsituationen bis 18 m zum Zug. Aktionen laufen über die normale Prüfung im Spielserver.
+- Die Bewegungsvorhersage aus Serie 13 beeinflusst die Verfolgung durch gewöhnliche Wölfe, Bären und Orks mit Sichtkontakt. Champions, Ereignisgegner und Weltbosse behalten ihre bisherige Verfolgung. Die Anzeige zählt Modellentscheidungen und Kurskorrekturen der ganzen Lernwelt seit dem letzten Wechsel. Das sind keine Treffer oder Siege.
+- Fehler schalten auf die bisherige Steuerung zurück. Keine automatische Übernahme neuer Modelle, kein Lernen aus dieser Sitzung und kein Rückschreiben in die Hauptwelt.
+
+### Getrennte Kopie betreiben
+
+Unter `.private/lernarena/<Name>/` liegen die privaten Gewichte `7.json` und `memory.json`. Nur einen neuen Ordner mit eingeschränkten Rechten verwenden. Die Skripte kopieren aus einem lokal vorliegenden Sicherungsstand die ausgewählte Figur, KI-Profile, Weltpunkte und Hausfassaden. Menschliche Konten, alte Anmeldedaten, Gespräche, Teams, Handelsangebote und laufende Aufträge bleiben draußen. Die Registrierung ist gesperrt. Die Kopie erhält neue Kennungen und ein eigenes Konto. Die Ausgabe von `Zugang.txt` bleibt privat.
+
+```sh
+node tools/lernarena/preview/prepare.mjs "$NAME" "$SICHERUNG" "$FIGUR"
+node tools/lernarena/preview/wire.mjs "$NAME"
+node tools/lernarena/preview/smoke.mjs "$NAME"
+```
+
+Die Kopie verwendet den in `revision` festgehaltenen Git-Stand. Nur in ihrem Unterordner `app` werden die Versuchsmodule eingefügt. `start.json` bleibt der Ausgangsstand. Zum Start aus dem privaten Ordner ausschließlich `world.json` verwenden. Umgebung ohne Produktionszugänge, Exportziele oder externe Sprachdienste. `HOST` muss eine konkrete private IPv4-Adresse sein. VPN oder vertrauenswürdiges lokales Netz verwenden, da die Verbindung zum Spielserver selbst über HTTP läuft. Keine öffentliche Weiterleitung einrichten. Die Anwendung prüft zusätzlich Zieladresse, Herkunft der Spielverbindung und Quellnetz.
+
+```sh
+cd ".private/lernarena/$NAME"
+umask 077
+env -i HOME="$HOME" PATH=/usr/bin:/bin HOST="$PRIVATE_IP" PORT="$PORT" SAVE_FILE="$PWD/world.json" /usr/bin/node app/server/main.js
+```
+
+Der Server pausiert die Simulation ohne menschliche Sitzung. Die kopierten aktiven KI-Figuren bleiben während der Spielprobe wach. Jorin wird beim Übungsstart separat erzeugt und aus dem gespeicherten Figurenbestand ausgeschlossen. Der Test ohne Schreibzugriff auf Spielstände prüft Netzwerkgrenzen, Abweisung eines fremden Speicherpfads, beide Übungsvarianten, Modellaufrufe, Umschalten, Ergebnis und Rückkehr.

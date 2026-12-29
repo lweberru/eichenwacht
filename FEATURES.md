@@ -1,8 +1,16 @@
 # Eichenwacht · Funktionsstand
 
-**Live-Stand 1.3.116 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Live-Stand 1.3.117 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Weltbossjagd · 1.3.117 · 29. Dezember 2026 · vorbereitet
+## Private Lernwelt · 29. Dezember 2026
+
+Separate Spielprobe auf dem Stand von 1.3.117 mit einer ausgewählten Figurenkopie, sieben KI-Profilen und 684 Spawnpunkten. Über **Testwelt** zwischen der bisherigen Steuerung und den festen Modellen für KI-Figuren (Serie 7) und Verfolgung (Serie 13) wechseln. Jorin kämpft auf einer Lichtung gegen Wolf, Bär und Ork. Die längere Übung vervierfacht ausschließlich die Lebenspunkte der drei Übungsgegner. [Bedienung, Grenzen und Betrieb](docs/LERNARENA.md#private-spielprobe-auf-basis-von-13117).
+
+Anmeldung, gerenderte Szene, Modellaufrufe, beide Übungen, Wechsel und Rückkehr am Workserver geprüft. Der Weg vom persönlichen Gerät durch das VPN ist noch offen. Die öffentliche Spielwelt bleibt bei der bisherigen Steuerung. Eine spätere Freigabe erfordert einen gemeinsamen Vergleich von Leistung und Balancing.
+
+## Weltbossjagd · 1.3.117 · 29. Dezember 2026 · live
+
+Spielcode `6b91b12`, Build `93c48f6036f9`. 111 Nachprüfungen samt Sprachversionen, Start und Neuladen im Browser, HTTPS und WebSocket bestanden. Sicherungen vor und nach dem Wechsel mit Prüfsummen und Ladeprobe bestätigt. Konten, Karten und geprüfte menschliche Figuren unverändert. Unterschiede bei Rucksack und Aufträgen aktiver KI-Figuren. Dienste aktiv, abschließender OpenTofu-Plan ohne Änderungen.
 
 Mehrere unabhängige Teams können dieselbe Jagd bestreiten. Die persönliche Beuteschwelle beträgt 80 % geteilt durch vier bis 16 aktive Überlebende mit je mindestens 2 % Beitrag. Für den Weltboss gilt ein Zeitfenster von 90 Sekunden, sonst bleiben es 60. Das Team des letzten Treffers erhält bei voller individueller Beteiligung je eine zweite gebundene Marke und 100 Gold. Voraussetzung sind 2 % Beitrag des Schützen oder Angreifers und die Teamzugehörigkeit beim letzten eigenen Beitrag und beim Sieg. Andere Teams behalten ihre regulären Chancen. Kein zweiter Ausrüstungswurf und kein doppeltes Training.
 
