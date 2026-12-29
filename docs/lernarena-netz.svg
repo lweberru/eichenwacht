@@ -1,0 +1,374 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="960" viewBox="0 0 1460 960" role="img" aria-labelledby="t d">
+<title id="t">Kampfentscheidung nach 1550 ms</title>
+<desc id="d">Sternlanze hat den höchsten Rohwert, ist aber gesperrt. Die Feuerkugel gewinnt unter den erlaubten Aktionen.</desc>
+<rect x="0" y="0" width="1460" height="960" fill="#0c1825" rx="0"/>
+<text x="45" y="45" fill="#f5cb86" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start">E I C H E N W A C H T    /    L E R N A R E N A</text>
+<text x="1410" y="45" fill="#f5cb86" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="end">MAGIERIN   ·   WOLFSRUDEL   /   1,55 s</text>
+<text x="43" y="103" fill="#fff1d7" font-family="DejaVu Serif, sans-serif" font-size="42" font-weight="700" text-anchor="start">Wie das Netz eine Kampfentscheidung trifft</text>
+<rect x="40" y="138" width="353" height="652" fill="#142839" rx="20"/>
+<rect x="560" y="138" width="224" height="652" fill="#142839" rx="20"/>
+<rect x="955" y="138" width="465" height="652" fill="#142839" rx="20"/>
+<text x="65" y="180" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start">14 Eingaben</text>
+<text x="670" y="180" fill="#93c4fc" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="middle">8 Neuronen</text>
+<text x="986" y="180" fill="#f5cb86" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start">5 Bewegungen</text>
+<text x="986" y="440" fill="#f5cb86" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start">8 Aktionen</text>
+<text x="66" y="217" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Eigene LP</text>
+<text x="350" y="217" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,924</text>
+<path d="M393 211 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 211 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="211" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="258" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Mana</text>
+<text x="350" y="258" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,420</text>
+<path d="M393 252 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 252 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="252" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="299" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Ziel-LP</text>
+<text x="350" y="299" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1,000</text>
+<path d="M393 293 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 293 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="293" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="340" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Abstand / 20 m</text>
+<text x="350" y="340" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,363</text>
+<path d="M393 334 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 334 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="334" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="381" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Gegnerzahl / 3</text>
+<text x="350" y="381" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,667</text>
+<path d="M393 375 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 375 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="375" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="422" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Ziel verlangsamt</text>
+<text x="350" y="422" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,000</text>
+<path d="M393 416 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 416 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="416" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="463" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Aktionspause</text>
+<text x="350" y="463" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0,000</text>
+<path d="M393 457 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 457 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="457" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="500" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="700" text-anchor="start">VERFÜGBARKEIT</text>
+<text x="66" y="529" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Stab</text>
+<text x="350" y="529" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1</text>
+<path d="M393 523 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 523 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="523" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="570" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Feuerkugel</text>
+<text x="350" y="570" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1</text>
+<path d="M393 564 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 564 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="564" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="611" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Frostlanze</text>
+<text x="350" y="611" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1</text>
+<path d="M393 605 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 605 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="605" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="652" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Selbstheilung</text>
+<text x="350" y="652" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1</text>
+<path d="M393 646 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 646 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="646" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="693" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Sternlanze</text>
+<text x="350" y="693" fill="#ffaf99" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0</text>
+<path d="M393 687 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 687 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="687" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="734" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Eisblüte</text>
+<text x="350" y="734" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">1</text>
+<path d="M393 728 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 728 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="728" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="66" y="775" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Supernova</text>
+<text x="350" y="775" fill="#ffaf99" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">0</text>
+<path d="M393 769 L560 253" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 313" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 373" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 433" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 493" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 553" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 613" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M393 769 L560 673" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="393" cy="769" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<path d="M784 253 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 253 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="253" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="253" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="260" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h1</text>
+<text x="750" y="260" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">0,498</text>
+<path d="M784 313 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 313 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="313" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="313" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="320" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h2</text>
+<text x="750" y="320" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">0,032</text>
+<path d="M784 373 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 373 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="373" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="373" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="380" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h3</text>
+<text x="750" y="380" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">−0,445</text>
+<path d="M784 433 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 433 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="433" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="433" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="440" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h4</text>
+<text x="750" y="440" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">0,637</text>
+<path d="M784 493 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 493 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="493" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="493" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="500" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h5</text>
+<text x="750" y="500" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">−0,528</text>
+<path d="M784 553 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 553 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="553" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="553" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="560" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h6</text>
+<text x="750" y="560" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">0,833</text>
+<path d="M784 613 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 613 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="613" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="613" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="620" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h7</text>
+<text x="750" y="620" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">0,985</text>
+<path d="M784 673 L955 215" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 255" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 295" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 335" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 375" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 475" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 515" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 555" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 595" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 635" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 675" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 715" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<path d="M784 673 L955 755" stroke="#8bbecb" opacity=".19" stroke-width="1.45"/>
+<circle cx="560" cy="673" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<circle cx="784" cy="673" r="7" fill="#93c4fc" stroke="#11212b" stroke-width="2"/>
+<text x="595" y="680" fill="#a0b7cd" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">h8</text>
+<text x="750" y="680" fill="#93c4fc" font-family="DejaVu Sans Mono, sans-serif" font-size="20" font-weight="600" text-anchor="end">−0,991</text>
+<text x="672" y="744" fill="#93c4fc" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="600" text-anchor="middle">tanh</text>
+<text x="672" y="771" fill="#adbed0" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="middle">237 Parameter</text>
+<rect x="972" y="195" width="430" height="35" fill="#16504c" rx="7"/>
+<circle cx="955" cy="215" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="221" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start">Halten</text>
+<text x="1256" y="221" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">1,274</text>
+<text x="1386" y="221" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">gewählt</text>
+<circle cx="955" cy="255" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="261" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Zurück</text>
+<text x="1256" y="261" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">1,213</text>
+<text x="1386" y="261" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="295" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="301" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Links</text>
+<text x="1256" y="301" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−0,180</text>
+<text x="1386" y="301" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="335" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="341" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Rechts</text>
+<text x="1256" y="341" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">0,281</text>
+<text x="1386" y="341" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="375" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="381" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Vor</text>
+<text x="1256" y="381" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−0,195</text>
+<text x="1386" y="381" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="475" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="481" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Warten</text>
+<text x="1256" y="481" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−0,831</text>
+<text x="1386" y="481" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="515" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="521" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Stab</text>
+<text x="1256" y="521" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">0,197</text>
+<text x="1386" y="521" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<rect x="972" y="535" width="430" height="35" fill="#16504c" rx="7"/>
+<circle cx="955" cy="555" r="7" fill="#89efd1" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="561" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" text-anchor="start">Feuerkugel</text>
+<text x="1256" y="561" fill="#89efd1" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">0,562</text>
+<text x="1386" y="561" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">gewählt</text>
+<circle cx="955" cy="595" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="601" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Frostlanze</text>
+<text x="1256" y="601" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">0,276</text>
+<text x="1386" y="601" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="635" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="641" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Selbstheilung</text>
+<text x="1256" y="641" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−0,958</text>
+<text x="1386" y="641" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="675" r="7" fill="#ffaf99" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="681" fill="#ffaf99" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Sternlanze</text>
+<text x="1256" y="681" fill="#ffaf99" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">1,697</text>
+<text x="1386" y="681" fill="#ffaf99" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">gesperrt</text>
+<circle cx="955" cy="715" r="7" fill="#e6eef7" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="721" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Eisblüte</text>
+<text x="1256" y="721" fill="#e6eef7" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−1,578</text>
+<text x="1386" y="721" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">
+</text>
+<circle cx="955" cy="755" r="7" fill="#ffaf99" stroke="#11212b" stroke-width="2"/>
+<text x="986" y="761" fill="#ffaf99" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Supernova</text>
+<text x="1256" y="761" fill="#ffaf99" font-family="DejaVu Sans Mono, sans-serif" font-size="18" font-weight="600" text-anchor="end">−1,094</text>
+<text x="1386" y="761" fill="#ffaf99" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="end">gesperrt</text>
+<rect x="40" y="811" width="1380" height="118" fill="#20343e" rx="20"/>
+<text x="65" y="856" fill="#89efd1" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="700" text-anchor="start">Ergebnis    ·    Halten  +  Feuerkugel</text>
+<text x="1390" y="856" fill="#f5cb86" font-family="DejaVu Sans Mono, sans-serif" font-size="19" font-weight="600" text-anchor="end">move = 0     action = 2</text>
+<text x="65" y="898" fill="#e6eef7" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" text-anchor="start">Sternlanze hat den höchsten Rohwert, ist aber gesperrt. Die Feuerkugel gewinnt unter den erlaubten Aktionen.</text></svg>

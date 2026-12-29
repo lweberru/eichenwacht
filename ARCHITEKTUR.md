@@ -4,7 +4,7 @@ Diese Übersicht beantwortet die häufigste technische Grundfrage zum Projekt: *
 
 **Kurzfassung:** Eichenwacht basiert auf **keinem fertigen Spieleserver-Framework und keiner Standard-Game-Engine** (wie Unity, Unreal, Godot, Colyseus, Nakama, Photon oder einem bestehenden MMO-Emulator). Das Spiel ist eine **vollständige Eigenentwicklung in reinem JavaScript (ES-Module)** mit bewusst minimalen, direkt im Repository eingecheckten Bibliotheken.
 
-[Technische Architektur der Lernarena](docs/LERNARENA.md#technische-architektur) · [Datenfluss als Bild](docs/lernarena-architektur.svg)
+[Kampf-KI und neuronales Netz](docs/LERNARENA-TECHNIK.md) · [Zielarchitektur für Eichenwacht](docs/LERNARENA-TECHNIK.md#5-meine-bevorzugte-architektur-für-eichenwacht) · [Betrieb der Lernarena](docs/LERNARENA.md#technische-architektur) · [Datenfluss als Bild](docs/lernarena-architektur.svg)
 
 [Zur Spiel- und Entwickleranleitung](README.md) · [Funktionsstand](FEATURES.md) · [Projektübergabe](docs/UEBERGABE.md) · [Drittbestandteile & Lizenzen](THIRD_PARTY.md)
 

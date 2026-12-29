@@ -2,6 +2,8 @@
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Training und Modelle bleiben im Entwicklungslabor.
 
+**Wie trifft die KI eine Kampfentscheidung?** Die [technische Dokumentation](LERNARENA-TECHNIK.md) erklärt das Vorbild OpenAI Five, den JavaScript-Code, alle 14 Eingaben und 13 Ausgabewerte sowie beide Lernverfahren. [Kapitel 5](LERNARENA-TECHNIK.md#5-meine-bevorzugte-architektur-für-eichenwacht) beschreibt die bevorzugte Architektur für Eichenwacht.
+
 ![Prozess und technische Trennung von Spielserver und Lernarena](lernarena-architektur.svg)
 
 ## Fragestellung
@@ -95,6 +97,8 @@ Alle drei Trainingsläufe sahen ausschließlich einzelne Wölfe. Die Spalten zei
 **Nachahmung.** Tests mit künstlichem Lehrer und automatisierten Browserentscheidungen prüfen die technische Kette. Drei absichtlich sehr einseitige Browserbeispiele mit Bewegung und Warten führten zu keinem Sieg. Eine kleine Stichprobe kann passives Verhalten verstärken. Es liegen keine menschlichen Trainingsdaten vor. Weiterhin offen sind reale Demonstrationen, Training mit 100-ms-Takt, andere Gebiete, Hindernisse und unabhängige Bestätigung vor jedem Produktiveinsatz.
 
 ## Technische Architektur
+
+Das [Netzdiagramm](lernarena-netz.svg) zeigt die Werte einer einzelnen Entscheidung. Im [Rechenbeispiel](LERNARENA-TECHNIK.md#3-wie-das-netz-entscheidet) wird sichtbar, warum die Magierin trotz höherer Bewertung der Sternlanze eine Feuerkugel wirkt.
 
 [Diagramm in Originalgröße](lernarena-architektur.svg). Es gibt drei getrennte Prozesse. Der Spielserver trifft weiterhin jede Kampfentscheidung nach bisherigen Regeln. Der manuelle Leselauf übergibt freigegebene Beispiele einmalig. Die Entwicklungsumgebung trainiert und bewertet Kandidaten mit künstlichen Figuren und einer eigenen Welt im Arbeitsspeicher. Eine Kopie der Konten oder der Welt wird dafür nicht benötigt.
 

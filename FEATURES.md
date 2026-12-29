@@ -4,6 +4,8 @@
 
 ## Lernarena · 1.3.114 · 29. Dezember 2026 · Erfassung live, Training lokal
 
+[Technischer Hintergrund der Kampf-KI](docs/LERNARENA-TECHNIK.md) mit OpenAI Five als Forschungsvorbild, aktuellem JavaScript-Netz, [Entscheidungsdiagramm](docs/lernarena-netz.svg) und geplantem Zusammenspiel von Sprache, Taktik und Reflexen. Das Beispiel lässt sich mit dem Simulationsnetz aus Lauf 4 nachprüfen.
+
 [Architektur und Versuche](docs/LERNARENA.md). Die erste Figurenauswahl bietet einmalig freiwillige Teilnahme ab 18 für das Konto. Später dort einsehbar und widerrufbar. Nur manuelle Entscheidungen mit dem Zauberstab gegen Monster. Bis zu 512 Beispiele je Konto für höchstens 14 Tage, getrennt vom Spielstand. Training und Modelle bleiben auf dem Entwicklungsrechner. Kein geändertes Kampfverhalten.
 
 Drei Läufe mit je 10.000 Trainingskämpfen. Auf 100 neuen Rudelstarts 99, 97 und 91 Siege gegenüber 50 der Regel-KI. Kein Sieg gegen den Champion. Zusätzlicher Versuch mit gemischtem Training. Warnschwellen im Labor. Nächster Schritt ist der manuelle Vergleich mit freiwilligen Beispielen nach mindestens 20 Aktionen. Keine Übernahme ins Spiel. Private Daten und Netze bleiben außerhalb von Git. 1.762 Tests bestanden. Spielstart, Neuladen, WebSocket und Datenschutz in vier Sprachen live geprüft.

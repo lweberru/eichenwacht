@@ -8,6 +8,8 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Lernarena · 1.3.114 · 29. Dezember 2026 · Erfassung live, Training lokal
 
+Ergänzung zur Dokumentation am 29. Dezember 2026. [Kampf-KI im Detail](LERNARENA-TECHNIK.md) enthält in Kapitel 5 die bevorzugte Architektur. Die [Netzgrafik](lernarena-netz.svg) zeigt den echten Laborfall 900000 mit RUN=3 bei 1.550 ms. Bei Änderungen am Beobachtungsformat oder Aktionsraum bitte Merkmaltabelle, Maske und Beispiel zusammen prüfen. Kein neues Release.
+
 [Architektur und Versuche](LERNARENA.md). Die erste Figurenauswahl bietet einmalig freiwillige Teilnahme ab 18 für das Konto. Später dort einsehbar und widerrufbar. Nur manuelle Entscheidungen mit dem Zauberstab gegen Monster. Bis zu 512 Beispiele je Konto für höchstens 14 Tage, getrennt vom Spielstand. Training und Modelle bleiben auf dem Entwicklungsrechner. Kein geändertes Kampfverhalten.
 
 Drei Läufe mit je 10.000 Trainingskämpfen. Auf 100 neuen Rudelstarts 99, 97 und 91 Siege gegenüber 50 der Regel-KI. Kein Sieg gegen den Champion. Zusätzlicher Versuch mit gemischtem Training. Warnschwellen im Labor. Nächster Schritt ist der manuelle Vergleich mit freiwilligen Beispielen nach mindestens 20 Aktionen. Keine Übernahme ins Spiel. Private Daten und Netze bleiben außerhalb von Git.
