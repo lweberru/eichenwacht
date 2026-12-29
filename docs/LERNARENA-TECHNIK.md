@@ -1,5 +1,7 @@
 # Die Kampf-KI von Eichenwacht
 
+**Ergänzung zum Lernverfahren vom 29. Dezember 2026.** Der [private Paarvergleich](KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) baut auf dem synthetischen Spielernetz mit 140 Eingaben auf. Das GPU-Labor liefert den gemeinsamen Ausgangspunkt. Die CPU prüft einzelne Entscheidungen in wiederholbaren Kämpfen und trainiert im Arbeitsspeicher zwei Kopien mit denselben simulierten Beobachtungen. Die frühere direkte Nachahmung weiter unten dokumentiert den historischen Versuchsaufbau.
+
 **Spielbetrieb ab 1.3.118** · [Freigabe und Rückschalter](LERNARENA.md#freigegebener-kampfmodus-ab-13118). Die Spielwelt nutzt zwei feste, synthetisch trainierte Modelle auf der CPU. Beide werden einmal beim Start neben dem Spielstand geladen und vor der Aktivierung geprüft. Weitere Versuche im GPU-Labor haben keinen direkten Schreibzugriff auf diese Modelle.
 
 - [KI-Abenteurer](../server/decisions.js) wählen das Ziel und prüfen Annäherung und Sicht. [Serie 7](../server/combatAI.js) verarbeitet 140 Werte mit 24 tanh-Neuronen. Bei 4.609 Gewichten einschließlich Bias ergeben sich fünf Bewegungswerte und 44 Aktionswerte. Die größte zulässige Ausgabe je Gruppe bestimmt den Vorschlag. Der Server prüft jeden Befehl über die gewöhnliche Spielsteuerung.

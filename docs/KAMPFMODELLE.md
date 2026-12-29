@@ -75,10 +75,11 @@ Das Transportformat ist **eine JSON-Datei** mit genau fünf Feldern. `format` is
 ```mermaid
 flowchart TD
   A["Freiwillige PvE-Aktionen im Spiel"] --> B["Private Beispiele auf dem Spielserver"]
-  B --> C["Manuell gestarteter Vergleich"]
+  B --> C["Privater Vergleich"]
   D["Eigene synthetische Beispiele im Vergleich"] --> C
   C --> E["Auswertung mit und ohne Nachahmung endet hier"]
   F["Bester bisheriger KI-Spieler im Labor"] --> G["Simulierte Kämpfe und Training auf der GPU"]
+  F --> C
   G --> I["Bewertung des Kandidaten"]
   I -->|bestanden| F
   I --> J["Laborbericht"]
@@ -93,15 +94,65 @@ flowchart TD
 | Vorgang | Datenweg und Ergebnis |
 | --- | --- |
 | Spielbetrieb | [Erfassung](../server/learning.js) speichert erlaubte Zustände, Bewegungen und Aktionen getrennt von den Gewichten. Die Auswahl der Modelle bleibt unverändert. |
-| Manueller Versuch | [Vergleich](../tools/lernarena/trainParty.mjs) trainiert zuerst mit synthetischen Beispielen und übt dann mit der Kopie dieses Netzes an freigegebenen Aktionen. Ab 20 geeigneten Aktionen lässt sich die Wirkung vergleichen. Nur die Auswertung bleibt übrig. |
+| Privater Vergleich | [Paarversuch](../tools/lernarena/pairedRun.mjs) trainiert zwei Kopien derselben synthetischen Spielersteuerung mit und ohne geprüfte menschliche Ideen. Nur die Auswertung bleibt übrig. |
 | Regelmäßiger Laborlauf | [Zyklus](../tools/lernarena/cycle.sh) verwendet simulierte Kämpfe. Der [Index](../tools/lernarena/registry.mjs) wählt die Spielersteuerung für den nächsten Lauf. Die Bewegungsprognose kann auf dem vorherigen Prognosestand und simulierten Bewegungen aufbauen. Das Training der Monsterfamilien erfolgt separat. |
 | Freigabe | [Paketbau](../tools/models.mjs) fasst genau eine Spielersteuerung, eine Prognose und ein Monsternetz zusammen. Die öffentliche Verlaufsgrafik zeigt Messungen. Ein Laborbericht ändert keine Auswahl auf einem Server. |
 
 Beispiel mit einer Magierin, die während einer Kampfpause meditiert. Mit Zustimmung kann die Aktion ein Beispiel für den manuellen Vergleich liefern. Der folgende GPU-Lauf kann Meditation unabhängig davon in eigenen Kämpfen erproben. Auch wenn anschließend besseres Manamanagement messbar ist, lässt sich daraus kein Einfluss dieser Spielerin ableiten.
 
-### Geplanter gemeinsamer Kandidat
+### Gemeinsames Lernen im privaten Labor
 
-Beide Varianten starten beim gleichen geprüften Spielernetz. Eine Variante lernt nur aus Simulationen, die zweite übt zusätzlich an einem begrenzten Anteil freigegebener menschlicher Entscheidungen. Beide treten mit derselben Gegnersteuerung und denselben unabhängigen Prüfstarts an. Das macht sichtbar, ob das zusätzliche Lernen hilft und ob andere Fähigkeiten leiden. Die Bewertung muss auch Verhalten, Verbrauch und Spielbalance berücksichtigen. Die Gewichte beider Varianten werden dabei nicht gemittelt. Ohne geeignete Freigaben bleibt der rein synthetische Weg vollständig nutzbar. Neue Prüfungen zur zulässigen Datennutzung, zum Widerruf und zur Weitergabe gehen einer solchen Integration voraus.
+Die KI soll gute Ideen von Menschen übernehmen und sie gegen das beste bisherige synthetische Modell prüfen. Die vorhandenen Aufzeichnungen enthalten den Zustand vor einer erlaubten Handlung. Sie verraten weder deren tatsächlich verursachten Schaden noch den Ausgang des ursprünglichen Kampfs. Darum ist jede beobachtete Aktion zunächst ein Vorschlag. Das Verfahren bewertet ihre Übertragbarkeit in der Simulation. Es vergibt keine Noten an Menschen.
+
+```mermaid
+flowchart TD
+  H["Freiwillige Aktionen"] --> K["Gleiche Muster zusammenfassen"]
+  S["Synthetische Spielersteuerung aus dem GPU-Labor"] --> P["Paarweise Wiederholung"]
+  K --> P
+  P -->|Zweimal besser| G["Aktion in simulierter Situation"]
+  P -->|Unklar oder schlechter| X["Keine Übernahme"]
+  G -->|Ab 20 Mustern| B["B · 60 % Simulation, 25 % eigenes Spiel, 15 % geprüfte Vorschläge"]
+  S --> A["A · gleiche Situationen, 15 % bisherige Aktionen"]
+  S --> B
+  A --> T["384 gemeinsame Prüfstarts"]
+  B --> T
+  T --> R["Privater Vergleich der Summen"]
+```
+
+**1. Vorschläge prüfen.** Die [Übergabe](../tools/lernarena/samples.mjs) prüft Konto, Sperre, aktuelle Freigabe und Alter. Der [Vergleich](../tools/lernarena/paired.mjs) verwirft ungültige Masken und überspringt reine Bewegungen, Warten, laufende Abklingzeit des Angriffs und künstliche Übungsaufträge. Er fasst gleiche Aktionen nach Waffenart, Team, Rolle, Sichtlinie, Einschränkungen, Entfernung, Gegnerzahl und groben Bereichen für Leben, Hilfsbedarf, Mana und Ausdauer zusammen. Häufiges Drücken derselben Taste gibt einer Idee im gleichen Kontext kein zusätzliches Gewicht.
+
+**2. Den Unterschied einer einzelnen Aktion messen.** In den ersten beiden passenden, unterschiedlichen Startlagen muss die Aktion verfügbar sein und sich von der Wahl des Elternmodells unterscheiden. Wir wiederholen den Kampf mit demselben Zufallsstart. Nur an dieser Stelle ändern wir die gewählte Aktion, die Bewegungsentscheidung bleibt gleich. Danach handelt dasselbe Elternmodell in der veränderten Lage. Die normalen Spielregeln gelten weiterhin.
+
+- Der Simulator muss die Aktion bestätigen. Beide Läufe müssen ohne abgewiesene Befehle bleiben.
+- Die Variante muss gewinnen und darf keine zusätzlichen Todesfälle verursachen. Der Mehrverbrauch darf höchstens eine Einheit pro Gruppenmitglied im Mittel betragen.
+- Der [Kampfwert](../tools/lernarena/experience.mjs) muss sich je Versuch um mindestens 0,005 verbessern. Er gewichtet Sieg, Todesfälle, verbleibende Gesundheit, Verbrauch und Dauer. Das ist eine erste Versuchsschwelle, keine statistische Signifikanz.
+- Schon ein Fehlversuch beendet die Prüfung dieses Musters. Es gibt keine Suche nach zwei günstigen Ausnahmen. Ohne zwei Belege lernt das Netz nichts daraus. Die Suche ist auf 192 Solo- und 192 Teamstarts sowie insgesamt 2.048 Wiederholungen begrenzt.
+
+**3. Kontrolliert nachtrainieren.** Ab 20 verschiedenen bestätigten Mustern erhalten zwei Kopien derselben Spielergewichte gleich viele Lernschritte in gleicher Reihenfolge. Je Block dienen zwölf Aktionen des simulierten Lehrers und fünf aus eigenen erfolgreichen Kämpfen ohne Todesfälle als gemeinsame Übung. Für drei weitere identische simulierte Beobachtungen nutzt A die ursprüngliche Entscheidung und B die geprüfte Alternative. Pro Muster wird nur die erste bestätigte Simulation verwendet. Ganze Blöcke, maximal 64, zwei Durchgänge mit anfänglicher Lernrate 0,001. Das Verhältnis 60/25/15 gilt für diese zusätzliche Lernphase. Es beschreibt weder das gesamte GPU-Training noch Anteile an den Modellgewichten.
+
+Der Versuch trainiert nur die Aktionsauswahl. Er verwendet simulierte Eingaben und übernimmt weder die originalen Merkmale eines Menschen noch dessen Bewegungsrichtung als Trainingsziel. Wegen der gemeinsamen inneren Schicht können sich Bewegungen trotzdem indirekt ändern. Die Prognose und das separate Monsternetz werden hier nicht trainiert.
+
+**4. Vergleich lesen.** Die Prüfstarts überschneiden sich weder mit den Vorauswahlen noch mit der Übung. Es gibt 192 Solokämpfe, 96 normale Teamkämpfe und 96 Championkämpfe je Variante. Gemessen werden Siege, Todesfälle, Materialverbrauch, abgewiesene Befehle und Dauer in Spieltakten. `onlyA` und `onlyB` zählen Startlagen, in denen ausschließlich die jeweilige Variante gewinnt. `interventions` beschreibt die Prüfung einzelner Vorschläge einschließlich verworfener Ideen. Erst `results` vergleicht zwei trainierte Netze. Bei `insufficient` fehlt dieser Teil bewusst.
+
+**5. Grenzen der Freigabe.** Beide Versuchsnetze bleiben im Arbeitsspeicher. Weder der synthetische Modellindex noch das Spiel, die Homepage oder ein öffentliches Paket erhalten die Daten oder Gewichte. Jeder neue Versuch liest die aktuellen Freigaben neu ein. Die [Betreiberanleitung](SERVERBETRIEB.md#7-freiwillige-menschliche-spielbeispiele) beschreibt den Einzelaufruf und die optionale lokale Kopplung. Bei getrennten Rechnern wird nur das synthetische Elternmodell zum privaten Vergleich gebracht.
+
+Als Nächstes sollen mehrere unabhängige Serien, die Abdeckung verschiedener Spielweisen und die Auswirkungen auf seltene Situationen geprüft werden. Derzeit werden die ersten passenden Fälle verwendet. Eine breite, nach Rollen und Erfahrungsstufen ausgewogene Stichprobe ist damit noch nicht garantiert. Eine dauerhafte Übernahme setzt zusätzlich eine gesonderte Prüfung von Verwendungszweck und Widerruf sowie eine Freigabe der Spielbalance voraus.
+
+
+### Technische Probe mit künstlichen Vorschlägen
+
+Der Test am 29. Dezember 2026 ersetzte die menschliche Eingabe vollständig durch künstliche Beispiele. Ausgangspunkt war S7 über den lokalen Laborindex. 31 von 1.474 Mustern bestanden beide Prüfungen. Zehn vollständige Blöcke enthielten insgesamt 120 Lehreraktionen, 50 eigene Aktionen und 30 Vergleichsfälle.
+
+| Kontrollgröße | A mit bisherigen Aktionen | B mit künstlichen Alternativen |
+| --- | ---: | ---: |
+| Siege solo | 186 / 192 | 186 / 192 |
+| Siege Team | 96 / 96 | 96 / 96 |
+| Siege Champion | 86 / 96 | 88 / 96 |
+| Todesfälle | 5 | 4 |
+| Verbrauch | 4.304 | 4.178 |
+| Abgewiesene Befehle | 0 | 0 |
+
+Dieser Lauf prüft ausschließlich den technischen Weg durch beide Trainingszweige. Er erlaubt keine Aussage zum Nutzen menschlicher Erfahrung. Bei der ersten privaten Stichprobe fehlten ausreichend bestätigte Muster. Es gab daher keinen entsprechenden Modellvergleich mit echten Entscheidungen.
 
 ## Lernen und Freigabe
 

@@ -63,3 +63,11 @@ node "$lab/anchor.mjs" "$out/weights.json" > "$out/course.json"
 node "$lab/load.mjs" "$out"
 node "$lab/registry.mjs" finish
 publish "$out"
+
+# Optional private post-run on a co-located installation only. No human input
+# in registry, publication, GPU weights, shared reports or the deployable model.
+if [[ -n ${LAB_PAIR_WORLD:-} ]]; then
+  [[ -f "$LAB_PAIR_WORLD" ]] || { echo "Private Vergleichswelt fehlt" >&2; exit 1; }
+  node "$lab/samples.mjs" "$LAB_PAIR_WORLD" | node "$lab/pairedRun.mjs" --best > "$out/paired.tmp"
+  mv "$out/paired.tmp" "$out/paired.json"
+fi

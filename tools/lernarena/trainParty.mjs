@@ -1,19 +1,10 @@
-// No saves or model output. Use --human only with the private consent-filtered pipe.
-import { readFileSync } from 'node:fs'
+// Synthetic benchmark only. Private comparisons use pairedRun.mjs.
 import { fieldNet as battleNet } from './mana.mjs'
 import { encounter, assignment } from './party.mjs'
 import { books } from '../../server/battleObservation.js'
 
-const human = process.argv.includes('--human')
-const data = human ? JSON.parse(readFileSync(0, 'utf8')) : null
-if (human && data?.rows?.length === 0) {
-  console.log('Noch keine freigegebenen v3-Beispiele.')
-  process.exit(0)
-}
-const extra = human ? battleNet.demonstrations(data) : []
-if (human && extra.filter((r) => r.action !== null).length < 20) {
-  console.log('Noch keine 20 bestätigten Aktionen. Kein Vergleich.')
-  process.exit(0)
+if (process.argv.includes('--human')) {
+  throw Error('Für freigegebene Beispiele pairedRun.mjs über eine Pipe verwenden.')
 }
 const rounds = Number(process.env.ROUNDS || 256)
 if (!Number.isSafeInteger(rounds) || rounds < 64 || rounds > 10000) throw Error('64 bis 10000 Trainingspaare')
@@ -45,11 +36,6 @@ console.log({
 const initial = battleNet.fresh(74)
 const weights = battleNet.imitate(initial, samples, 8)
 const candidates = { Lehrer: null, Netz: battleNet.controller(weights) }
-if (human) {
-  if (extra.some((row) => row.x.slice(16, 24).filter((v) => v === 1).length !== 1))
-    throw Error('Fehlende Waffengruppe')
-  candidates.Kombination = battleNet.controller(battleNet.imitate(weights, extra, 3))
-}
 for (const [label, policy] of Object.entries(candidates)) {
   const result = {}
   for (let i = 0; i < 96; i++)

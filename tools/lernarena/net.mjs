@@ -42,7 +42,7 @@ export function network(inputs, hidden, count, format) {
     return p.map((z, i) => z / total - Number(i === label))
   }
 
-  function imitate(initial, rows, epochs = 12) {
+  function imitate(initial, rows, epochs = 12, learningRate = 0.05) {
     const w = initial.slice(),
       shuffled = rows.slice(),
       rand = random(8244)
@@ -56,7 +56,7 @@ export function network(inputs, hidden, count, format) {
         const delta = error(m, row.move).concat(error(a, row.action))
         const back = h.map(() => 0)
         let k = start
-        const rate = 0.05 / (1 + epoch / 5)
+        const rate = learningRate / (1 + epoch / 5)
         for (const d of delta) {
           for (let i = 0; i < hidden; i++) {
             back[i] += w[k] * d

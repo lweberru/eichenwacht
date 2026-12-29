@@ -159,10 +159,16 @@ Mit `LEARNING=off` wird die Erfassung gestoppt. Bestehende Teilnehmer können we
 Ein manueller, lokaler Vergleich erfolgt mit der bereits gefilterten Datenübergabe. Verwende den tatsächlichen Pfad deiner eigenen Welt. Leite den Datenstrom weder in eine Datei noch an ein Terminal oder einen fremden Dienst.
 
 ```sh
-node tools/lernarena/samples.mjs /pfad/zur/world.json | node tools/lernarena/trainParty.mjs --human
+node tools/lernarena/samples.mjs /pfad/zur/world.json | node tools/lernarena/pairedRun.mjs
 ```
 
-Der Versuch wartet auf mindestens 20 bestätigte Aktionen und gibt zusammengefasste Ergebnisse aus. Er installiert kein Modell. Für den normalen Betrieb und für synthetisches Training kannst du diesen Abschnitt vollständig überspringen.
+Der [Paarvergleich](KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) verwendet standardmäßig die mitgelieferte Spielersteuerung S7. Er gibt ausschließlich Summen und die Kennung der synthetischen Basis aus. Der Status `insufficient` bedeutet, dass weniger als 20 verschiedene Aktionsmuster beide Prüfungen bestanden haben. `compared` enthält zusätzlich die Ergebnisse für zwei trainierte Varianten. Der bisherige ungefilterte Aufruf über `trainParty.mjs --human` ist deaktiviert.
+
+- Mit `pairedRun.mjs --best` liest das Werkzeug die beste Spielersteuerung des lokalen Laborindex aus Abschnitt 6.
+- Bei getrennten Systemen kopierst du die geprüften synthetischen Spielergewichte zum Vergleichsrechner. Ersetze den letzten Befehl der Pipe beispielsweise durch `node tools/lernarena/pairedRun.mjs /pfad/zur/weights.json 10`. Verwende die tatsächliche Seriennummer. Die Vergleichsphase läuft auf der CPU. Der Trainingsrechner benötigt keinen Zugriff auf die Spieldaten.
+- Wenn ein privates Labor und die autorisierte Datenquelle auf demselben System liegen, kannst du vor dem Lauf von `cycle.sh` freiwillig `LAB_PAIR_WORLD` auf den absoluten Pfad der lokalen Welt setzen. Der zusätzliche Vergleich folgt auf den synthetischen Abschluss. Nur seine Zusammenfassung landet als `paired.json` im privaten Serienordner. Beachte die zusätzliche Laufzeit beim Zeitlimit von `watch.sh`. Ein fehlgeschlagener Zusatzlauf ändert den bereits abgeschlossenen synthetischen Lauf nicht. Ohne Variable bleibt die Kopplung aus.
+
+Keine der Varianten installiert ein Modell. Für das reguläre Spiel und für synthetisches Training kannst du diesen Abschnitt überspringen.
 
 ## 8. Weitere optionale Dienste
 

@@ -2,6 +2,12 @@
 
 **Repository 1.3.121 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Private Lernarena · 29. Dezember 2026 · Labor
+
+Der [Paarvergleich](docs/KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) prüft Handlungsvorschläge aus freigegebenen Beispielen einzeln gegen das synthetische Elternmodell. Erst nach zwei erfolgreichen Wiederholungen und ab 20 verschiedenen bestätigten Mustern beginnt der Vergleich mit und ohne Nachahmung auf 384 unabhängigen Startlagen. Die optionale Kopplung an das eigene GPU-Labor bleibt standardmäßig aus. Keine Änderungen an Spielwelt, veröffentlichten Modellen oder Einwilligung.
+
+Prüfstand mit vier neuen Tests. Im Gesamtlauf bestanden 1.811 Tests. Der Mehrspieler-Neustarttest erreichte bei parallelen Simulationen das Zeitlimit und bestand einzeln in 40 Sekunden. Ein vollständiger Versuch mit künstlichen Vorschlägen hat beide Trainingszweige und die Auswertung geprüft. Für die erste echte Stichprobe reichte die Zahl bestätigter Muster noch nicht aus.
+
 ## 1.3.121 · Eigenständiger Server und Kampfmodelle · 29. Dezember 2026 · im Repository
 
 [Betreiberanleitung](docs/SERVERBETRIEB.md) und [Konzept mit Datenwegen](docs/KAMPFMODELLE.md) erklären den CPU-Betrieb mit S7, S13 und M2, die Verwaltung eigener Pakete, lokale und getrennte Trainingsrechner sowie optionale Dienste. Mit `npm run models -- status` die Auswahl für das jeweilige `SAVE_FILE` prüfen. Ein Betreiber kann eine vollständige Kombination ohne Neustart laden und zurückwechseln. Neue Welten starten ohne Erfassung menschlicher Beispiele. Bestehende Lernverzeichnisse bleiben berücksichtigt.
@@ -1284,6 +1290,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Privaten Paarvergleich mit ausreichender Vielfalt wiederholen, Ergebnisse über mehrere Startserien und Rollen vergleichen. Bewegungsentscheidungen brauchen eine eigene Prüfung.
 - [ ] [Kampfmodelle P05–P08](docs/KAMPFMODELLE.md) mit signierten Quellen, Bedienung im Spiel, Freigabe und Aufbewahrung.
 - [ ] M2+ im Spiel beobachten, besonders Fluchtchancen, Todesfälle bei Wassergegnern und Weltbossen sowie die Lesbarkeit der Manöver. Auf dem iPad den Teleport nach Lichtfurt und das Lagerfeuer nach dem Absteigen erneut prüfen.
 
@@ -1645,6 +1652,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **29. Dezember 2026** · Separater Lernvergleich mit zweimal geprüften Aktionsvorschlägen, unveränderte Spielversion.
 - **1.3.121** vom 29. Dezember 2026 liefert eine feste Modellbasis, lokalen Paketwechsel und ein eigenständiges Trainingslabor im Repository.
 - **1.3.120** vom 29. Dezember 2026 aktiviert M2+ in beiden Welten. 39 Kampfarten reagieren auf wiederholte Taktiken. Der öffentliche Stand enthält auch die Lagerfeuer- und Grafikkorrekturen.
 - **1.3.119** vom 29. Dezember 2026 brachte den ersten privaten Vergleich der neun Verhaltensprofile mit der Standardverfolgung.

@@ -6,13 +6,19 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Privater Lernvergleich · 29. Dezember 2026 · Labor
+
+[Konzept und Qualitätsschwellen](KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) und [Aufruf](SERVERBETRIEB.md#7-freiwillige-menschliche-spielbeispiele) ergänzen 1.3.121. Auf dem autorisierten Entwicklungsrechner startet `bash tools/lernarena/compare.sh` den Vergleich mit S7. Für eine andere synthetische Basis absolute Gewichtsdatei und Seriennummer anhängen. Der freigegebene Datenstrom bleibt im privaten Vergleich. Der alte Direktaufruf mit `--human` ist deaktiviert. Kein Zeitplan auf unserer Infrastruktur geändert.
+
+Prüfstand mit 1.811 bestandenen Tests im Gesamtlauf und einem im Einzelaufruf bestandenen Mehrspieler-Neustarttest nach Zeitüberschreitung. Die erste echte Probe blieb unter der Mindestmenge. Bei `insufficient` keine Aussagen über einen Modellgewinn ableiten. Nächster Schritt ist eine erneute Auswertung mit mehr unterschiedlichen Kampfsituationen und mehreren Serien. Keine Gewichte, privaten Berichte oder Einzelfälle veröffentlichen. Die Spielversion und der letzte bestätigte Live-Stand bleiben unverändert.
+
 ## 1.3.121 · Eigenständiger Server und Kampfmodelle · 29. Dezember 2026 · im Repository
 
 [Betreiberanleitung](SERVERBETRIEB.md) und [Konzept mit Datenwegen](KAMPFMODELLE.md) erklären den CPU-Betrieb mit S7, S13 und M2, die Verwaltung eigener Pakete, lokale und getrennte Trainingsrechner sowie optionale Dienste. Mit `npm run models -- status` die Auswahl für das jeweilige `SAVE_FILE` prüfen. Ein Betreiber kann eine vollständige Kombination ohne Neustart laden und zurückwechseln. Neue Welten starten ohne Erfassung menschlicher Beispiele. Bestehende Lernverzeichnisse bleiben berücksichtigt.
 
 1.808 Tests bestanden. In einer frischen Installation blieben die Spielverbindung beim Paketwechsel und bei der Rücknahme erhalten. Die Prüfung wies eine falsche Prüfsumme ab. Ein isolierter GPU-Zyklus ohne private Beispiele und Berichtsschlüssel ergab in je 3.072 Kämpfen 2.973 Siege und 85 Todesfälle beim Kandidaten gegenüber 2.971 und 83 bei der Referenz. S7 blieb Trainingsbasis. Die bestehende GPU-Serie und die beiden Spielwelten blieben unverändert auf ihrem bisherigen Stand.
 
-Als Nächstes P05 für signierte, getrennt beziehbare Pakete vorbereiten. Menschliche Aktionen sind nur im separaten Vergleich enthalten. Die Integration in gemeinsame Kandidaten bleibt ein eigener Schritt. Zuletzt bestätigter Live-Stand ist 1.3.120.
+Weiter offen ist P05 für signierte, getrennt beziehbare Pakete. Zuletzt bestätigter Live-Stand ist 1.3.120.
 
 ## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026 · live
 

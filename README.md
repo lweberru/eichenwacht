@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 **[Eigener Server](docs/SERVERBETRIEB.md)** · [Kampfmodelle und Training](docs/KAMPFMODELLE.md) · Ab 1.3.121 enthält die Serverversion drei geprüfte Kampfmodelle für die CPU. Eine getrennte GPU ist nur eine Option für eigenes Training.
 
+[Wie wir menschliche Entscheidungen prüfen](docs/KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) · In der privaten Lernarena vergleichen wir zwei Kopien desselben Modells. Nur zweimal in der Simulation bestätigte Vorschläge kommen für das zusätzliche Training infrage. Die öffentliche Grafik zeigt weiterhin die synthetischen Versuche.
+
 **[Fortschritt der Lernarena](https://eichenwacht.klue.de/#lernarena)** · Die drei Linien zeigen die Ergebnisse verschiedener Modelle auf denselben 768 Prüfkämpfen. Tippe auf die Grafik oder nutze die Pfeiltasten, um eine ältere Serie anzusehen. Weitere Linien und die einzelnen Versuche lassen sich darunter aufklappen. Die Monster werden auf eigenen Fluchtwegen geprüft. Alle Werte stammen aus dem Labor.
 
 **Monster ab 1.3.120** · Ein Wolf kann nach längerem Rückzug weiter vorauslaufen und nach Finten wieder vorsichtiger werden. Das Gedächtnis reicht bis zu 20 Sekunden zurück. Unter **Weltverwaltung → Weltregeln → Standardverfolgung nutzen** schaltest du nur das Artverhalten ab. **Artverhalten nutzen** aktiviert es wieder.
