@@ -5,8 +5,9 @@ import { controller, fresh, imitate, demonstrations, size } from './net.mjs'
 
 const repetition = Number(process.env.RUN ?? 0)
 if (!Number.isInteger(repetition) || repetition < 0 || repetition > 20) throw Error('RUN 0–20')
+const mixed = process.env.MIXED === '1'
 const dir = new URL(
-  '../../.private/lernarena/' + (repetition ? 'run' + repetition + '/' : ''),
+  '../../.private/lernarena/' + (mixed ? 'mixed/' : '') + (repetition ? 'run' + repetition + '/' : ''),
   import.meta.url,
 )
 mkdirSync(dir, { recursive: true, mode: 0o700 })
@@ -29,7 +30,7 @@ const seeds = (first, n) => Array.from({ length: n }, (_, i) => Math.imul(first 
 const validation = seeds(200000, 16)
 function fitness(weights, pool) {
   const agent = controller(weights)
-  return mean(pool.map((seed) => fight(seed, 'wolf', 'B', agent).score))
+  return mean(pool.map((seed, i) => fight(seed, mixed && i % 2 ? 'pack' : 'wolf', 'B', agent).score))
 }
 
 // Cross-entropy method: rank complete trajectories, not individual hits.

@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**Lernarena ab 1.3.114** · In der Figurenauswahl kannst du freiwillig für dein Konto zustimmen, wenn du mindestens 18 bist. Du kannst direkt weiterspielen oder ablehnen. Mit Zauberstab gegen Monster werden ausgewählte manuelle Entscheidungen erfasst. Unter **Lernarena** siehst du die Zahl der gespeicherten Beispiele und kannst sie mit dem Widerruf löschen. Die Kampf-KI im Spiel bleibt gleich. [Funktionsweise und Grenzen](docs/LERNARENA.md)
+
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
 **Mühlbach · 1.3.87** · In [Lichtfurt](https://eichenwacht.klue.de/lichtfurt.html?lang=de) fließt ein kleiner Bach von der Nordmauer unter dem Rad der Zimmerei hindurch. Er verschwindet unter der Straße und tritt in der nächsten Gasse wieder hervor. Die Schutzzone erkennt ihr weiter an der Anzeige unter dem Ortsnamen. Die Kreise am Boden sind entfallen.

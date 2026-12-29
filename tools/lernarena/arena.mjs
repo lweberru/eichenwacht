@@ -2,9 +2,9 @@
 import { Game } from '../../server/game.js'
 import { strength } from '../../server/frontier.js'
 import { biases, traits } from '../../client/agents.js'
-import { random, spells, dist } from '../../client/world.js'
+import { random, dist } from '../../client/world.js'
 import { maxima } from '../../client/progression.js'
-import { attackCost, techniqueRange, techniques } from '../../client/combat.js'
+import { observe, magic } from '../../server/combatObservation.js'
 
 export const moves = ['Halten', 'Zurück', 'Links', 'Rechts', 'Vor']
 export const actions = [
@@ -17,7 +17,6 @@ export const actions = [
   'Eisblüte',
   'Supernova',
 ]
-const magic = ['fire', 'ice', 'heal']
 const profile = {
   action: 'agentSave',
   name: 'Liora',
@@ -98,45 +97,6 @@ function setup(seed, scene) {
   p.mp = Math.floor(full.mp * (0.5 + randomState() * 0.5))
   for (const m of mobs) m.target = p.id
   return { g, p, s, mobs, full }
-}
-
-function observe({ g, p, s, full }, foes, m) {
-  const d = dist(p, m),
-    ready = s.next <= g.now
-  const mask = [true]
-  const available = (key) => !(p.cooldowns?.[key] > g.now)
-  const attack = (i) => {
-    const t = techniques.magic[i]
-    return (
-      ready &&
-      d <= techniqueRange('magic', t) &&
-      p.mp >= attackCost(p, 'magic', t) &&
-      (i === undefined || (available('maneuver' + i) && p.bag.herb > 0))
-    )
-  }
-  mask.push(attack())
-  for (const key of magic) {
-    const spell = spells[key]
-    mask.push(
-      ready &&
-        available(key) &&
-        p.mp >= spell.mana &&
-        (key === 'heal' ? p.hp < full.hp : d <= spell.range) &&
-        Object.entries(spell.cost).every(([k, n]) => p.bag[k] >= n),
-    )
-  }
-  for (let i = 0; i < 3; i++) mask.push(attack(i))
-  const x = [
-    p.hp / full.hp,
-    p.mp / full.mp,
-    m.hp / m.max,
-    Math.min(1, d / 20),
-    Math.min(1, foes.length / 3),
-    Number(m.slow > g.now),
-    Math.min(1, Math.max(0, (s.next - g.now) / 1600)),
-    ...mask.slice(1).map(Number),
-  ]
-  return { x, mask }
 }
 
 function control({ g, p, s }, m, move, action) {

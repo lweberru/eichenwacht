@@ -1607,3 +1607,7 @@ main .meet {
 #community button, #community select { max-width:100%; margin:.35rem 0 }
 #community select { background:#10232b; color:#ffedc8; padding:.45rem; border:1px solid #786846 }
 #ref-status svg { display:block; margin:.6rem auto; max-width:100%; height:auto }
+#load .learning-panel { margin: 12px 0; font-size: 14px; line-height: 1.45 }
+#load .learning-panel summary, #load .learning-panel a { color: #f0d496 }
+#load .learning-panel div { display: flex; flex-wrap: wrap; gap: 8px }
+#load .learning-panel button { flex: 1 1 10rem; min-height: 44px; white-space: normal }

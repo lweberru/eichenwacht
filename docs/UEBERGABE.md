@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Lernarena · 29. Dezember 2026 · getrennt vom Spielbetrieb
+## Lernarena · 1.3.114 · 29. Dezember 2026 · vorbereitet
 
-[Versuch, Start und Auswertung](LERNARENA.md) unter tools/lernarena. Das Live-Spiel bleibt bei 1.3.113. Kein Deployment des Versuchs. Drei Läufe mit je 1.000 Trainingskämpfen nur gegen Einzelwölfe. Im Rudel 39, 28 und 35 Siege von 40 gegenüber 19 mit der heutigen KI und 30 mit einer festen Folge. Kein Championsieg. Alle 1.758 Tests bestanden. Nach Ergänzung des separaten 100-ms-Versuchs nochmals alle 128 Tests in tests/agents.test.js bestanden. Offline-Ansicht und lokaler Übungsmodus mit Browser und Touch geprüft.
+[Architektur und Versuche](LERNARENA.md). Die erste Figurenauswahl bietet einmalig freiwillige Teilnahme ab 18 für das Konto. Später dort einsehbar und widerrufbar. Nur manuelle Entscheidungen mit dem Zauberstab gegen Monster. Bis zu 512 Beispiele je Konto für höchstens 14 Tage, getrennt vom Spielstand. Training und Modelle bleiben auf dem Entwicklungsrechner. Kein geändertes Kampfverhalten.
 
-Als Nächstes freiwillige menschliche Beispiele getrennt auswerten, Zeitüberschreitungen untersuchen und neue Prüffälle festlegen. Ohne Freigabe weder Spielsitzungen erfassen noch die KI an das Live-Spiel anbinden. Berichte, Beispiele und Gewichte in .private/lernarena lassen.
+Drei Läufe mit je 10.000 Trainingskämpfen. Auf 100 neuen Rudelstarts 99, 97 und 91 Siege gegenüber 50 der Regel-KI. Kein Sieg gegen den Champion. Zusätzlicher Versuch mit gemischtem Training. Warnschwellen im Labor. Nächster Schritt ist der manuelle Vergleich mit freiwilligen Beispielen nach mindestens 20 Aktionen. Keine Übernahme ins Spiel. Private Daten und Netze bleiben außerhalb von Git.
+
+Lokal 1.762 Tests bestanden. Anmeldedialog mit Touch in Chromium, Sprachwechsel, Datenschutzseite in vier Sprachen und Offline-Wiedergabe geprüft. Reichweitentest für Ork-Gegenangriffe auf reale Abstände statt feste Wegpunkte umgestellt. Keine Änderung der Kampfregeln. Übernahme aus der Produktion über tools/lernarena/compare.sh nur zur autorisierten Auswertung, keine Rohdaten ablegen. Keine Live-Modelle.
 
 ## Pflanzenmodelle · 1.3.113 · 28. Dezember 2026 · live
 

@@ -32,7 +32,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ rewards, feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ learning, rewards, feedback, pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -170,7 +170,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
     c.refreshRoster = () => {
       if (!session && !busy && !c.adminView && !c.feedbackOnly && !c.dashboard) roster()
     }
-    function roster(asleep = false, recoveryCode, rememberToken) {
+    function roster(asleep = false, recoveryCode, rememberToken, resuming = false) {
       const a = c.acc
       offered.clear()
       for (const key of a.chars) {
@@ -181,6 +181,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       deletion = { ticket: randomUUID(), roster: deletionRoster(db, a) }
       send({
         roster: true,
+        learning: resuming ? undefined : learning?.view(a,noStats),
         community: rewards?.view(a),
         knowledgeEnabled: !!feed,
         deletionTicket: deletion.ticket,
@@ -296,6 +297,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       }
       const prefs = syncPreferences()
       if (c.browserLang) send({ preferences: prefs })
+      session.demonstrate = noStats ? undefined : learning?.observer(a)
       game.adventureStats?.entry(session, noStats, resumed || switching)
       c.inputAt = Date.now()
       controllers.set(session, { mark: Symbol(), account: a.id, detach })
@@ -349,6 +351,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
       if (!timingSafeEqual(check, Buffer.from(stored, 'hex'))) return fail('Aktuelles Passwort ungültig.')
       const problem = deleteOwned(game, owner, input, save)
       if (problem) return fail(problem)
+      learning?.forget(owner, input.op === 'deleteAccount')
       deletion = undefined
       if (input.op === 'deleteAccount') {
         rewards?.forget(owner)
@@ -462,7 +465,7 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         if (!owner || owner.blocked || !owner.chars.some((k) => db.players[k]?.id === ticket.character))
           return fail('Der Server wurde aktualisiert. Bitte melde dich erneut an.')
         c.acc = owner
-        roster()
+        roster(false, undefined, undefined, true)
         return select(ticket.character, input.proof, false, true)
       }
       if (input.op === 'resetPassword') {
@@ -808,6 +811,12 @@ export function accounts({ rewards, feedback, pulse, feed, stats, game, file, sa
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'learning' && learning && !session && db.accounts[a.id] === a) {
+          const saved = learning.choose(a,m,noStats)
+          roster()
+          if (!saved) return fail('Bitte versuche es erneut.')
+          return
+        }
         if (m.op === 'community' && rewards && !session && db.accounts[a.id] === a) {
           if (m.action === 'claim' || m.action === 'title') {
             const title = m.action === 'title' ? (typeof m.title === 'string' ? m.title : null) : undefined

@@ -5,6 +5,7 @@ import { requestLanguage } from './language.js'
 import { reference } from './reference.js'
 import { martialGuide } from './martialGuide.js'
 import { languages } from '../client/languages.js'
+import { learningPrivacy } from '../client/learningPanel.js'
 import { pageTemplate } from './siteEnglish.js'
 
 const esc = (s) =>
@@ -127,6 +128,7 @@ export function createPages({ root, release, env = process.env, martial = false 
       const current = canonical + (lang === 'de' ? '' : '?lang=' + lang)
       let html = pageTemplate(source, lang)
         .replace('["de", "en"]', JSON.stringify(Object.keys(languages)))
+      if (key === 'datenschutz') html = html.replace('<!-- learning -->', () => learningPrivacy(lang))
       if (key === 'handbuch') {
         const guide = martial ? martialGuide(lang) : null
         const chapter = guide ? '<h3 id="kampfprobe">' + esc(guide.title) + '</h3>' +

@@ -1,6 +1,8 @@
 # Lernarena für die Kampf-KI
 
-Begonnen am 29. Dezember 2026. Reiner Entwicklungsversuch. Keine Aktivierung in der Spielwelt.
+Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Training und Modelle bleiben im Entwicklungslabor.
+
+![Prozess und technische Trennung von Spielserver und Lernarena](lernarena-architektur.svg)
 
 ## Fragestellung
 
@@ -16,17 +18,19 @@ Das Sprachmodell bleibt für Gespräche, Absichten und Absprachen zuständig. Di
 - [x] L02 A heutige Regel-KI, B gelerntes Aktions- und Bewegungsverhalten, C Regel-KI mit gelernter Bewegung. Gleiche Startlagen, getrennte Trainings-, Auswahl- und Prüffälle. Zufälliges Ausgangsnetz als zusätzliche Kontrolle.
 - [x] L03 Magier gegen Waldwolf. Erfolg vor Restleben, Zeit und Ressourcen. Flucht und Zeitablauf sind keine Siege. Danach Transfer auf drei Wölfe und einen Champion ohne Nachtraining.
 - [x] L04a Freiwilliges Vormachen, Export und Nachahmung mit künstlichem Lehrer technisch geprüft.
-- [ ] L04b Gesonderte freiwillige menschliche Demonstrationen. Bewegungs- und Aktionsentscheidungen aus Beobachtungen nachahmen. Gegenüberstellung von Nachahmung, Lernen durch Kampf und einer Kombination.
+- [x] L04b Freiwilliges Vormachen im Spiel, Widerruf, begrenzte Speicherung und privater Einwegvergleich mit künstlichen Beispielen getestet.
+- [ ] L04c Auswertung echter freigegebener Spielbeispiele. Bewegungs- und Aktionsentscheidungen aus Beobachtungen nachahmen. Gegenüberstellung von Nachahmung, Lernen durch Kampf und einer Kombination.
 - [x] L05a Zuschaueransicht, Leistungsprobe für den Netzaufruf und erster Fehlervergleich.
 - [ ] L05b Mehrere Karten und vollständige Kosten der Wahrnehmung im Spieltakt messen. Trainingsstände nach 100, 1.000, 10.000 und 100.000 Kämpfen nur bei entsprechend großem Trainingslauf ausweisen.
 - [ ] L06 Weitere Karten, Deckung, Nahkampf, Bogenschießen, Gruppenrollen, PvP mit wechselnden Gegnern und individuelle Stile. Belohnung für Rettung und Zielerfüllung, keine Belohnung für endloses Weglaufen.
 - [ ] L07 Erst nach unabhängiger Prüfung über mehrere Trainingsläufe, menschlicher Spielprobe, Lastprobe, Sicherheitsprüfung und gesonderter Freigabe über einen Einsatz entscheiden. Dann zunächst stumm mitrechnen, Rückfall auf Regeln bei Fehler oder Zeitüberschreitung.
 
-Die Arena liest keine Produktionsdaten. Keine Aufzeichnung regulärer Spieler. Gewichte und Demonstrationen bleiben lokal. Keine automatische Übernahme in die laufende Welt.
+- [x] L08 Drei Läufe mit je 10.000 Trainingskämpfen, ein weiterer gemischter Lauf und Warnungen bei großen Abweichungen zur Regel-KI.
+- [ ] L09 Regelmäßige, getrennte Auswertung für KI-Spieler und Monster, Freigabe und Rücknahme einzelner Modelle. Kein automatischer Einsatz.
 
 ## Durchführung
 
-Node.js 22, keine zusätzlichen Bibliotheken, kein Modellanbieter und keine GPU nötig. Alle Ausgaben liegen im ignorierten Verzeichnis `.private/lernarena/`. Das Labor importiert Spielregeln nur in Richtung vom Spiel in die Werkzeuge. Die Produktionsprozesse importieren das Labor nicht. Keine Änderung der Spielversion, kein Deployment.
+Node.js 22, keine zusätzlichen Bibliotheken, kein Modellanbieter und keine GPU nötig. Alle Ausgaben liegen im ignorierten Verzeichnis `.private/lernarena/`. Das Labor importiert Spielregeln nur in Richtung vom Spiel in die Werkzeuge. Die Produktionsprozesse importieren das Labor nicht. Der Release enthält nur die Erfassung, keine Trainingsprogramme.
 
 ```sh
 node tools/lernarena/experiment.mjs 10
@@ -89,3 +93,58 @@ Alle drei Trainingsläufe sahen ausschließlich einzelne Wölfe. Die Spalten zei
 **Kosten.** Auf dem Entwicklungsrechner brauchten 95 % der gemessenen Serien von 50 aufeinanderfolgenden Modellentscheidungen höchstens rund 0,073 ms. 10.000 Serien nach 2.000 zum Aufwärmen. Nur der Netzaufruf auf der CPU. Wahrnehmung, Wegfindung, Kollision, Kampfregeln, Netzverkehr und Serverlast sind darin nicht enthalten.
 
 **Nachahmung.** Tests mit künstlichem Lehrer und automatisierten Browserentscheidungen prüfen die technische Kette. Drei absichtlich sehr einseitige Browserbeispiele mit Bewegung und Warten führten zu keinem Sieg. Eine kleine Stichprobe kann passives Verhalten verstärken. Es liegen keine menschlichen Trainingsdaten vor. Weiterhin offen sind reale Demonstrationen, Training mit 100-ms-Takt, andere Gebiete, Hindernisse und unabhängige Bestätigung vor jedem Produktiveinsatz.
+
+## Technische Architektur
+
+[Diagramm in Originalgröße](lernarena-architektur.svg). Es gibt drei getrennte Prozesse. Der Spielserver trifft weiterhin jede Kampfentscheidung nach bisherigen Regeln. Der manuelle Leselauf übergibt freigegebene Beispiele einmalig. Die Entwicklungsumgebung trainiert und bewertet Kandidaten mit künstlichen Figuren und einer eigenen Welt im Arbeitsspeicher. Eine Kopie der Konten oder der Welt wird dafür nicht benötigt.
+
+### 1 · Vom Konto zum Beispiel
+
+1. **Auswahl.** `server/accounts.js` sendet mit der Figurenauswahl einen kleinen Status. `client/gate.js` und `client/learningPanel.js` zeigen die Frage in vier Sprachen. Beim ersten regulären Aufruf ist sie aufgeklappt. Ablehnen, ignorieren und einklappen lassen die Aufzeichnung aus. Ein automatischer Wiedereinstieg nach einem Update verbraucht die Frage nicht. Die Teilnahme ab 18 ist eine vorsichtige Produktentscheidung mit Selbstauskunft. Der Server erhält kein Geburtsdatum.
+2. **Änderung.** Nur die angemeldete, ungesperrte Besitzerin oder der Besitzer in der Figurenauswahl kann die Wahl ändern. Die Nachricht `learning` enthält Version, Revision, Aktivierung und Volljährigkeitsbestätigung. Keine frei wählbare Konto-ID. Die Revision verhindert das Wiedereinschalten über einen alten Dialog auf einem zweiten Gerät. Andere Geräte prüfen bei jedem Beispiel erneut den aktuellen Status. DNT und GPC unterbinden die Erfassung auf der betreffenden Verbindung. Ein Widerruf bleibt möglich.
+3. **Beobachtung.** Die Sitzung erhält einen optionalen Beobachter. `server/game.js` meldet angenommene Bewegungen und Zauber, `server/combat.js` manuell ausgelöste Stabaktionen. Die Beobachtung vor dem Verbrauch wird erst nach erfolgreicher Zahlung übernommen. Ein Fehlschuss trotz gültiger Ausführung ist auch eine Entscheidung. Laufbefehle werden höchstens alle 800 ms und nur bei aktivem Monsterangriff erfasst. Automatische Angriffe, Wegziele, KI-Figuren, Testprofile, Duelle, PvP-Ziele und Übungsziele fallen heraus.
+4. **Datenformat.** `server/combatObservation.js` erzeugt dieselben 14 Merkmale für Labor und Spiel. Anteile für Leben, Mana und Gegnerleben, Abstand bis 20 m, Gegnerzahl bis drei, Verlangsamung, verbleibende Aktionspause und sieben Verfügbarkeiten. Die Spielwerte werden auf Hundertstel gerundet. Die Maske schätzt die Auswahl ein, sie ersetzt keine serverseitige Prüfung. Bewegungsziel ist Halten, Zurück, Links, Rechts oder Vor relativ zum Gegner. Das Aktionsziel ist Stabangriff, Feuerkugel, Frostlanze, Selbstheilung, Sternlanze, Eisblüte oder Supernova. Bei reiner Bewegung bleibt es leer. Das Netz soll dabei kein untätiges Warten lernen.
+5. **Speicher.** `server/learning.js` verwaltet je Konto eine private Datei unter `SAVE_FILE.learning/`. Der pseudonyme Dateiname leitet sich aus der Konto-ID ab. Nur auf dem Server zuordenbar, kein anonymes Archiv. Die Wahl bleibt bis zur Kontolöschung gespeichert. Pro Beispiel nur ganzzahliger UTC-Tag, Merkmale, Maske und Entscheidung. Maximal 512 Einträge, jeweils vom aktuellen und den 13 vorangegangenen UTC-Tagen. Bereinigung beim Start und Tageswechsel, Prüfung beim Lesen. Neue Beispiele werden mit dem Speicherzyklus getrennt und atomar geschrieben. Bei einem Absturz können die letzten Sekunden fehlen. Die Weltdatei und deren normale Sicherung enthalten diese Beispiele nicht.
+6. **Widerruf.** Der Server ersetzt den Datensatz unmittelbar durch die deaktivierte Wahl ohne Beispiele. Das Löschen einer Figur entfernt sämtliche Beispiele des Kontos, damit kein Figurenbezug gespeichert werden muss. Kontolöschung entfernt die Datei. Bei Schreibfehlern die Anzeige und die Serverwarnung prüfen. Kein erfolgreicher Widerruf wird vor der Speicherung quittiert.
+
+### 2 · Private Übergabe und Nachahmung
+
+Auf dem autorisierten Entwicklungsrechner nach dem lokalen Simulationslauf manuell `bash tools/lernarena/compare.sh` starten. Kein öffentlicher Endpunkt, kein Zeitplan. Der Wartungszugang nutzt die vorhandene SSH-Verbindung aus der Infrastruktur. Das Skript `samples.mjs` läuft per Standardeingabe auf dem Spielserver. Es liest den aktuellen Kontobestand nur dort, prüft Sperre, Freigabe, Version und Alter und gibt ausschließlich die vier numerischen bzw. booleschen Lernfelder über eine Pipe weiter. Maximal 10.000 Zeilen, keine Zeitangabe und kein Kontoschlüssel. Bei sehr vielen Freigaben wäre vor der Nutzung eine faire Stichprobe über alle Konten nötig. Keinen Mitschnitt, keine Umleitung in eine Beispieldatei und keine Ausgabe im Terminal anlegen.
+
+`learn.mjs` prüft das Format über `net.mjs` und wartet auf mindestens 20 freigegebene Aktionen im gesamten Bestand. Das ist eine technische Mindestmenge, kein Nachweis guter Datenqualität. Es misst Regel-KI, Zufallsnetz, reine Nachahmung, Simulation und Nachtraining des Simulationsnetzes auf 40 identischen Starts pro Gegnerart. Ausgegeben werden nur Summen und Mittelwerte. Die Beispiele und davon beeinflussten Gewichte leben auf dem Arbeitsrechner nur für diesen Prozess. Ein bereits begonnener Durchlauf kann bis zum Ende mit seinem Lesestand rechnen. Jeder folgende Durchlauf lädt die dann gültigen Einwilligungen neu. Ohne Beispiele endet er ohne Training. Die Wiedergaben im Studio stammen ausschließlich aus der Simulation.
+
+### 3 · Überwachung und spätere Freigabe
+
+`monitor.mjs` vergleicht die Simulationsstände paarweise auf frischen Fällen. `alerts.mjs` prüft auch den Nachahmungsvergleich. Vorläufige Laborwarnungen je Gegnerart gelten bei mehr als zehn Prozentpunkten Abweichung der Siegquote, weniger als halbem Lebensverlust bei gleich guter oder besserer Quote, mehr als 30 % zusätzlichem Manaverbrauch, über 10 % Zeitabläufen, null Siegen oder Entscheidungen schneller als alle 300 ms. Keine Warnung bedeutet lediglich weiterprüfen. Kein automatischer Rückkanal, kein Modell im Release.
+
+Später wiederkehrend in begrenzten Durchläufen neu trainieren. Nur Simulationsstände dauerhaft fortführen, menschliche Beispiele bei jedem Lauf frisch freigeben lassen und neu einlesen. Vor einer dauerhaften Nutzung daraus abgeleiteter Modelle müssen Einwilligung, Herkunft, Löschung und Neutraining gesondert geklärt sein. Für jede Version Spielregeln, Trainingsverfahren, Startwerte und aggregierte Ergebnisse protokollieren. Neue verdeckte Prüffälle reservieren und Training von der Auswahl und der letzten Prüfung trennen.
+
+- **KI-Spieler** nach Rolle, Ausrüstung, Erfahrungsstufe und Gruppenstärke mit vergleichbaren Spielern messen. Auf Rettungen, Zielerfüllung, unnatürlich schnelle Reaktionen und abrupte Richtungswechsel achten. Bei Überlegenheit längere Entscheidungsintervalle, begrenzte Präzision und feste Schwierigkeitsprofile in der Arena testen.
+- **Monster** separat gegen Einsteiger und erfahrene Gruppen prüfen. Todesrate der Spieler, Fluchtchancen, Vorwarnzeit und Kampfdauer je Gebiet beobachten. Bei zu hoher Schwierigkeit zuerst Verfolgung, Angriffspausen und Rudelkoordination begrenzen. Keine automatische Aufrüstung passend zum einzelnen Menschen.
+- **Betrieb** erst nach ausreichend großen Stichproben, wiederholter Prüfung und menschlichen Spieltests. Zuerst ohne Einfluss mitrechnen, danach nur ausdrücklich freigegebene Versionen. Bei schlechteren Ergebnissen den Kandidaten sperren und auf die letzte geprüfte Version oder die Regel-KI zurückgehen. Diese Schalter sind geplant. Derzeit kann nur die Regel-KI live kämpfen.
+
+## Zweite Versuchsreihe · 29. Dezember 2026
+
+Drei weitere Läufe mit jeweils 100 Generationen, 20 Kandidaten und fünf gemeinsamen Trainingsstarts je Generation ergeben 30.000 Trainingskämpfe. Zusätzlich 10.000 Kämpfe mit gemischtem Training aus drei Einzel- und zwei Rudelstarts je Generation. Auswahl- und Testkämpfe kommen jeweils hinzu. Das Studio bezeichnet die drei reinen Läufe als Lauf 4 bis 6. Die zugehörigen internen Nummern beginnen bei 3.
+
+```sh
+for i in 3 4 5; do RUN=$i node tools/lernarena/experiment.mjs 100; done
+MIXED=1 RUN=3 node tools/lernarena/experiment.mjs 100
+START_RUN=3 node tools/lernarena/studio.mjs
+node tools/lernarena/monitor.mjs
+```
+
+100 gemeinsame zusätzliche Rudelstarts ab Fall 900000. Entscheidungen im Vergleich alle 300 ms. Lebensverlust und Mana sind Mittelwerte pro Versuch, auch bei Niederlagen.
+
+| Verfahren | Siege | Tode | Zeitabläufe | Lebensverlust | Mana |
+|---|---:|---:|---:|---:|---:|
+| Heutige Regeln | 50 | 50 | 0 | 57,99 | 41,48 |
+| Feste Eröffnung | 80 | 20 | 0 | 46,38 | 46,47 |
+| Lauf 4 | 99 | 0 | 1 | 4,54 | 63,87 |
+| Lauf 5 | 97 | 2 | 1 | 27,51 | 76,85 |
+| Lauf 6 | 91 | 9 | 0 | 33,65 | 69,00 |
+| Gemischtes Training | 95 | 0 | 5 | 3,35 | 71,32 |
+
+In den drei reinen Läufen sind die ausgewählten Gewichte nach 1.000 und 10.000 Kämpfen jeweils identisch. Mehr Wiederholungen allein lösen das Problem der engen Auswahl auf 16 Wolfsstarts nicht. Bei 100 ms statt 300 ms erreichen die drei Netze 98, 95 und 92 Siege. Beim Champion bleiben alle auf 30 weiteren Starts ohne Sieg. Das gemischte Modell hat dort 16 Zeitabläufe. Die Warnungen sprechen für eine breitere Prüfung mit weiteren Ausrüstungen, begrenzten Vorräten und Rückzugszielen. Diese Zahlen sind keine Aussage zur Stärke gegenüber echten Menschen.
+
+Der Datenweg aus dem Spiel wurde mit einer isolierten Welt und künstlichen Eingaben geprüft, einschließlich Ablehnung, Wechsel der Sprache, Neustart, Begrenzung, Widerruf und Löschung. Die Ergebnisse dieser Tabelle enthalten keine menschlichen Daten.

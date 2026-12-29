@@ -7,11 +7,13 @@ import { arena, moves, actions } from './arena.mjs'
 const file = new URL('../../.private/lernarena/', import.meta.url)
 const dev = process.argv.includes('--dev')
 const runs = []
-for (let i = 0; i < 3; i++) {
+const first = Number(process.env.START_RUN ?? 0)
+if (!Number.isInteger(first) || first < 0 || first > 20) throw Error('START_RUN 0–20')
+for (let i = first; i < first + 3; i++) {
   try {
     runs.push(JSON.parse(readFileSync(new URL((i ? 'run' + i + '/' : '') + 'report.json', file))))
   } catch (e) {
-    if (!i || e.code !== 'ENOENT') throw e
+    if (i === first || e.code !== 'ENOENT') throw e
   }
 }
 const html = readFileSync(new URL('studio.html', import.meta.url), 'utf8')

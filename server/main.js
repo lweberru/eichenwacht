@@ -17,6 +17,7 @@ import { createDirectory, startHeartbeat } from './directory.js'
 import { createPages, resolveOrigin } from './pages.js'
 import { adventureStats } from './adventureStats.js'
 import { traffic, shortcuts } from './traffic.js'
+import { learningStore } from './learning.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -370,7 +371,8 @@ const rewards = community(game, feedback)
 const feed = process.env.MCP_EXPORT ? infoFeed({ rewards, feedback, file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
 const pulse = opsPulse(process.env.OPS_PULSE, release.version)
 setInterval(() => attach.sampleRewards(), 1000).unref()
-const attach = accounts({ rewards, feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+const learning = learningStore(file, game)
+const attach = accounts({ learning, rewards, feedback, pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
@@ -427,6 +429,7 @@ ws.on('connection', (sock, req) => {
   sock.on('error', () => sock.terminate())
 })
 function save() {
+  learning.flush()
   stats.flush()
   fs.writeFileSync(file + '.tmp', JSON.stringify(game.db), { mode: 0o600 })
   fs.renameSync(file + '.tmp', file)

@@ -1,0 +1,150 @@
+// Private, optional demonstrations. No policy, inference, training or public export.
+import fs from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { dist } from '../client/world.js'
+import { maxima } from '../client/progression.js'
+import { species } from '../client/depths.js'
+import { clearShot } from '../client/cover.js'
+import { samePlane } from './instances.js'
+import { observe, magic } from './combatObservation.js'
+
+const version = 1
+const day = () => Math.floor(Date.now() / 86400000)
+const fileKey = id => createHash('sha256').update(id).digest('hex') + '.json'
+const limit = 512
+const fresh = row => Number.isInteger(row.day) && row.day <= day() && day() - row.day < 14
+
+// Only accepted, manually directed actions and occasional movement in active PvE.
+// Record relative directions, never world positions or input packets.
+function example(g, s, action, target) {
+  const { p } = s
+  if (s.away || s.match || s.goal || g.arena || p.automated || p.weapon !== 'magic' ||
+      p.hp <= 0 || p.room || p.trip || p.duelUntil > g.now || s.opponent?.until > g.now ||
+      g.db.testProfiles?.[p.id] || g.online.get(p.id) !== s) return
+  if (typeof action === 'string') {
+    const index = magic.indexOf(action)
+    if (index < 0 || (action === 'heal' ? target !== p : !target)) return
+    action = index + 2
+    if (action === 4) target = null
+  }
+  if (action === null) {
+    if (s.movingAt !== g.now || !(s.dx || s.dz) || g.now < s.learnMoveAt) return
+    s.learnMoveAt = g.now + 800
+  } else if (action !== 4 && !target) return
+  if (target && !g.mobs.includes(target)) return
+  const foes = g.mobs.filter(m => (m === target || m.target === p.id) && m.hp > 0 &&
+    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 20 && clearShot(g,p,m))
+  if (!foes.length || (target && !foes.includes(target))) return
+  const foe = target || foes.reduce((a,b) => dist(p,a) < dist(p,b) ? a : b)
+  // Successful commands have already set a short input lock. Snapshot before payment.
+  const state = {g, p, full:maxima(p), s:action === null ? s : {next:g.now}}
+  const {x,mask} = observe(state,foes,foe)
+  if (!x.every(Number.isFinite) || (action !== null && !mask[action])) return
+  const dx = foe.x-p.x, dz = foe.z-p.z
+  const along = s.dx*dx + s.dz*dz, across = s.dx*dz - s.dz*dx
+  const move = !(s.dx || s.dz) || g.now - s.movingAt >= 1600 ? 0 : Math.abs(along) >= Math.abs(across) ?
+    (along > 0 ? 4 : 1) : (across > 0 ? 2 : 3)
+  return {day:day(), x:x.map(v => Math.max(0, Math.min(1, Math.round(v*100)/100))), mask, move, action}
+}
+
+// Separate from the world save and its backups. One bounded file per account.
+// A choice and its examples are replaced atomically, including on withdrawal.
+export function learningStore(file, game) {
+  const dir = file + '.learning/'
+  const records = new Map(), dirty = new Set()
+  let lastDay = day()
+  const write = (id, value) => {
+    fs.mkdirSync(dir,{recursive:true, mode:0o700})
+    const path = dir + fileKey(id)
+    fs.writeFileSync(path+'.tmp',JSON.stringify(value),{mode:0o600})
+    fs.renameSync(path+'.tmp',path)
+    dirty.delete(id)
+    records.set(id,value)
+  }
+  const warn = () => console.warn('Lernarena · private Speicherung prüfen.')
+  function flush() {
+    if (lastDay !== day()) {
+      lastDay = day()
+      for (const [id,r] of records) {
+        const kept = r.rows.filter(fresh)
+        if (kept.length !== r.rows.length) {
+          r.rows = kept
+          dirty.add(id)
+        }
+      }
+    }
+    for (const id of dirty) {
+      try {
+        if (records.has(id)) write(id,records.get(id))
+        else {
+          fs.rmSync(dir+fileKey(id),{force:true})
+          dirty.delete(id)
+        }
+      } catch { warn() }
+    }
+  }
+  if (fs.existsSync(dir)) {
+    const owners = new Map(Object.keys(game.db.accounts).map(id => [fileKey(id),id]))
+    for (const name of fs.readdirSync(dir)) {
+      if (!/^[a-f0-9]{64}\.json(\.tmp)?$/.test(name)) continue
+      try {
+        const id = owners.get(name)
+        if (!id) { fs.unlinkSync(dir+name); continue }
+        const r = JSON.parse(fs.readFileSync(dir+name,'utf8'))
+        if (r.version !== version) { fs.unlinkSync(dir+name); continue }
+        const rows = r.enabled === true ? r.rows.filter(fresh).slice(-limit) : []
+        if (rows.length !== r.rows.length) dirty.add(id)
+        records.set(id,{...r,rows})
+      } catch { warn() }
+    }
+    flush()
+  }
+  function view(a, paused) {
+    let r = records.get(a.id)
+    const ask = !r && !paused
+    if (ask) {
+      r = {version, revision:randomUUID(), enabled:null, rows:[]}
+      try { write(a.id,r) } catch { warn(); return }
+    }
+    return {version, revision:r?.revision, enabled:r?.enabled === true, ask, paused,
+      count:r?.rows.filter(fresh).length ?? 0}
+  }
+  function choose(a,m,paused) {
+    const old = records.get(a.id)
+    if (!old || m.version !== version || typeof m.enabled !== 'boolean' ||
+        m.revision !== old.revision || game.db.accounts[a.id] !== a || a.blocked ||
+        (m.enabled && (old.enabled || paused || m.adult !== true))) return false
+    const next = {version,revision:randomUUID(),enabled:m.enabled,changedAt:Date.now(),rows:[]}
+    try { write(a.id,next); return true } catch { warn(); return false }
+  }
+  function forget(a,all) {
+    const r = records.get(a.id)
+    if (!r) return
+    r.rows = []
+    dirty.add(a.id)
+    if (all) records.delete(a.id)
+    try {
+      if (all) {
+        fs.rmSync(dir+fileKey(a.id),{force:true})
+        dirty.delete(a.id)
+      } else write(a.id,r)
+    } catch { warn() }
+  }
+  function observer(a) {
+    return (s,action,target) => {
+      const r = records.get(a.id)
+      if (r?.enabled !== true || a.blocked || game.db.accounts[a.id] !== a) return
+      try {
+        const row = example(game,s,action,target)
+        if (!row) return
+        return () => {
+          if (records.get(a.id) !== r) return
+          if (r.rows.length >= limit) r.rows.shift()
+          r.rows.push(row)
+          dirty.add(a.id)
+        }
+      } catch { warn() }
+    }
+  }
+  return {view,choose,observer,forget,flush}
+}

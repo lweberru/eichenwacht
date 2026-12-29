@@ -15,6 +15,7 @@ import {
 import { seatPhase, seatHeight, saddleTime } from '../client/mounts.js'
 import { hero } from '../client/models.js'
 import { objects, dist } from '../client/world.js'
+import { longestShot } from '../client/combat.js'
 import { species } from '../client/depths.js'
 
 function setup() {
@@ -280,14 +281,16 @@ test('A marked response to long range hits can be dodged and the whole group sha
   const { g, p } = setup()
   g.events.start('orcs')
   const e = g.events.data.active
-  Object.assign(p, e.route[56])
   const m = e.members[0]
-  assert.ok(dist(p, m) > 12)
+  // Random roads bend. Both shots must originate inside the actual counter range.
+  Object.assign(p, e.route.find(point => dist(point, m) >= 14))
+  assert.ok(dist(p, m) > 12 && dist(p,m) <= longestShot)
   g.hit(p, m, 1)
   g.hit(p, m, 1)
   assert.equal(g.hazards.zones.length, 1)
   const z = g.hazards.zones[0]
-  Object.assign(p, e.route[70])
+  Object.assign(p, e.route.find(point => dist(point, m) >= 18 && dist(point,p) > z.r))
+  assert.ok(dist(p,m) <= longestShot && dist(p,z) > z.r)
   step(g, z.delay)
   assert.equal(p.hp, 100)
   step(g, 5000)

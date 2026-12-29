@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="940" viewBox="0 0 1460 940" role="img" aria-labelledby="tit desc">
+<title id="tit">Eichenwacht – Kampfentscheidungen in der Lernarena</title>
+<desc id="desc">Nur mit freiwilliger Zustimmung fließen begrenzte Beispiele aus dem Spiel über eine private Einwegverbindung in die Entwicklung. Dort vergleichen wir die Regel-KI, Nachahmung und Simulation. Kein Modell gelangt zurück ins Spiel.</desc>
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#132d36"/><stop offset="1" stop-color="#0b1525"/></linearGradient>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#80d6bc"/></marker>
+ <marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#86bdea"/></marker>
+ <style>
+ text{font-family:DejaVu Sans,sans-serif;fill:#d6e5ec;font-size:18px}
+ .k{font-size:15px;letter-spacing:2px;fill:#e9c88d;font-weight:bold}
+ .h{font-size:23px;font-weight:bold;fill:white}
+ .a{fill:#8de1c6}.b{fill:#9acbff}.g{fill:#e9c88d}.s{font-size:16px}
+ .live{fill:#183942;stroke:#377569}.dev{fill:#192f48;stroke:#44698f}
+ .edge{stroke:#80d6bc;stroke-width:3;fill:none;marker-end:url(#arrow)}
+ .flow{stroke:#86bdea;stroke-width:3;fill:none;marker-end:url(#blue)}
+ </style>
+</defs>
+<rect width="1460" height="940" fill="url(#sky)"/>
+<text x="54" y="46" class="k">EICHENWACHT   /   KAMPF-KI                                       </text>
+<text x="1406" y="46" class="k" text-anchor="end">1.3.114   ·   29.12.2026</text>
+<text x="52" y="106" style="font: bold 46px DejaVu Serif, serif;fill:#fff0d4">Vom Kampf zur Lernarena</text>
+<path d="M54 132H1406" stroke="#647578"/>
+<g transform="translate(54 0)">
+<text y="174" class="k a">01   /   SPIELSERVER</text>
+<rect y="198" width="440" height="132" rx="14" class="live"/>
+<text x="24" y="235" class="h">Einmal pro Konto</text>
+<text x="24" y="271">Figurenauswahl · freiwillig ab 18</text>
+<text x="24" y="302" class="a">Nein oder übersprungen → keine Probe</text>
+<path class="edge" d="M220 330V386"/>
+<text x="238" y="364" class="s a">Zustimmung</text>
+<rect y="390" width="440" height="146" rx="14" class="live"/>
+<text x="24" y="428" class="h">Kampf gegen Monster</text>
+<text x="24" y="461">Bewegung und manuelle Stabmagie</text>
+<text x="24" y="490">14 Werte und gewählte Aktion</text>
+<text x="24" y="518" class="a s">Ohne Namen, Position, Chat oder Stimme</text>
+<path class="edge" d="M220 536V584"/>
+<text x="238" y="566" class="s a">Nur gültige Beispiele</text>
+<rect y="589" width="440" height="146" rx="14" class="live"/>
+<text x="24" y="628" class="h">Getrennter Speicher</text>
+<text x="24" y="662">Bis zu 512 Beispiele je Konto</text>
+<text x="24" y="692">Höchstens 14 Tage</text>
+<text x="24" y="719" class="a s">Widerruf → Stopp und Löschung</text>
+</g>
+<text x="770" y="174" class="k b">02   /   ENTWICKLUNG AUF DEM ARBEITSRECHNER</text>
+<rect x="770" y="198" width="636" height="132" rx="14" class="dev"/>
+<text x="796" y="235" class="h">Simulation mit echten Spielregeln</text>
+<text x="796" y="270">Künstliche Figuren trainieren mit wechselnden Startlagen.</text>
+<text x="796" y="301" class="b">Einzelwolf · Rudel · Champion als Härtetest</text>
+<path class="flow" d="M1088 330V385"/>
+<rect x="770" y="390" width="636" height="146" rx="14" class="dev"/>
+<text x="796" y="428" class="h">Lernen und vergleichen</text>
+<text x="796" y="461">Regel-KI · Simulation · Nachahmung · Kombination</text>
+<text x="796" y="490">Alle treten in denselben neuen Situationen an.</text>
+<text x="796" y="518" class="s b">Menschliche Beispiele und daraus gelernte Gewichte nur im RAM</text>
+<path class="flow" d="M1088 536V584"/>
+<rect x="770" y="589" width="636" height="146" rx="14" class="dev"/>
+<text x="796" y="628" class="h">Stärke und Schwächen prüfen</text>
+<text x="796" y="662">Siege · Tode · Zeitabläufe · Lebensverlust · Mana</text>
+<text x="796" y="692">Auffällige Abweichungen lösen Warnungen aus.</text>
+<text x="796" y="719" class="b s">Die Auswertung bleibt in der Entwicklung.</text>
+<path class="edge" d="M494 665H546Q566 665 566 645V495Q566 463 598 463H763"/>
+<text x="632" y="284" text-anchor="middle" class="k a">EINWEG</text>
+<text x="632" y="320" text-anchor="middle">Manueller Start</text>
+<text x="632" y="350" text-anchor="middle">Freigabe prüfen</text>
+<text x="632" y="380" text-anchor="middle">Kontobezug und</text>
+<text x="632" y="410" text-anchor="middle">Tag entfernen</text>
+<text x="662" y="493" text-anchor="middle" class="s a">Privater Kanal</text>
+<rect x="54" y="771" width="1352" height="122" fill="#322e30" stroke="#b89969" rx="16"/>
+<g transform="translate(100 832)" stroke="#efcf98" fill="none" stroke-width="3">
+<rect x="-16" y="-6" width="32" height="27" rx="5"/><path d="M-10 -6V-14A10 10 0 0 1 10 -14V-6M0 5V13"/></g>
+<text x="148" y="816" class="h g">Kein Rückweg ins Live-Spiel</text>
+<text x="148" y="852">Geplant sind getrennte Grenzen für KI-Spieler und Monster, menschliche Spieltests und eine manuelle Freigabe.</text>
+<text x="148" y="879" class="s g">Im Spiel entscheidet weiterhin die bisherige Kampf-KI.</text>
+</svg>

@@ -1,6 +1,7 @@
 import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
-import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
+import { learningPanel } from './learningPanel.js'
+import { language, languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
 import { adminShell, markPage, adminContent } from './admin.js'
 import { agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
@@ -274,6 +275,7 @@ export function gate(transmit, leave, audio, gm, icon) {
         button('Code kopieren', 'copyRecovery') +
         button('Sicher notiert', 'dismissRecovery') +
         '</div></div>'
+    html += learningPanel(a.learning,language())
     html +=
       '<h2>Deine Figuren <small>' +
       a.chars.length +
@@ -479,10 +481,20 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (!remember) saveRememberToken(null)
     secret({ op: mode, name: values.user.trim(), password: values.password, remember, legacy, invite: values.invite?.trim().toUpperCase() })
   }
+  document.addEventListener('ew-language', () => {
+    const panel = root.querySelector('.learning-panel')
+    if (panel && account?.learning) panel.outerHTML = learningPanel({...account.learning,ask:panel.open && account.learning.ask},language())
+  })
   root.onclick = (e) => {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (op === 'learning' && account?.learning) {
+      const {version,revision} = account.learning
+      const enabled = id === 'accept'
+      busy = true
+      return transmit({op,version,revision,enabled,adult:enabled})
+    }
     if (op.startsWith('reward-')) {
       const action = op.slice(7)
       if (['qr','copy','share'].includes(action)) return shareLink(action)

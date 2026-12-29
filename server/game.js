@@ -1154,6 +1154,7 @@ export class Game {
       if (!Number.isFinite(m.facing) && (s.dx || s.dz) && !p.boat) p.a = Math.atan2(s.dx, s.dz)
       s.run = m.run === true
       s.cruise = 1
+      s.demonstrate?.(s, null)?.()
       if (s.dx || s.dz || s.goal) {
         if (s.art?.art.stationary) interruptArt(this, s, 'Bewegung.')
         if (s.innSeat) standInInn(s)
@@ -2273,12 +2274,14 @@ export class Game {
     const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
+    const record = s.demonstrate?.(s, key, key === 'heal' ? patient : foe)
     if (!freeCombat(this, p) && !paySupplies(p, spell.cost, pay, now)) {
       const missing = Object.entries(spell.cost)
         .filter(([id, n]) => availableSupply(p, id) < n)
         .map(([id, n]) => n + ' × ' + (names[id] || id))
       return err(spell.name + ': Fehlt ' + (missing.join(', ') || 'Zutaten') + '.')
     }
+    record?.()
     if (spell.power || lasting) reveal(this, p)
     p.mp -= manaCost
     this.completeOnboarding(p, 'magic')
