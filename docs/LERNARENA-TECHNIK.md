@@ -272,11 +272,11 @@ Das Modell sieht 25 Buchplätze gleichzeitig. Eine Figur kann mit einem Bogen ke
 1. **CPU auf dem GPU-System.** Acht Node.js-Prozesse simulieren je einen Teil der Starts. Pro 50 ms Spielzeit läuft ein normaler Tick. Eine freie Figur entscheidet alle 300 ms. Ein künstlicher Lehrer setzt rollenabhängige Prioritäten und probiert an Trainingsstarts gelegentlich andere zulässige Aktionen aus. In der Prüfung entfällt die Zufallsauswahl.
 2. **GPU auf demselben System.** [accelerator.py](../tools/lernarena/accelerator.py) nutzt PyTorch 2.6.0 mit CUDA 12.4. Eine NVIDIA L40S verarbeitet die Beispiele als Float32. Ein Paket umfasst bis zu 1.024 Entscheidungen. Zwei Kreuzentropieverluste für Bewegung und Aktion werden addiert. Gesperrte Aktionswerte erhalten vor der Berechnung minus unendlich. Adam optimiert 24 Epochen mit Lernrate 0,006. Dies ist überwachtes Nachahmungslernen. Die Siege verändern die Gewichte in diesem Versuch nicht unmittelbar.
 3. **CPU auf demselben System.** Der Export schreibt die Gewichte zeilenweise mit dem Bias am Zeilenende. [net.mjs](../tools/lernarena/net.mjs) berechnet daraus Vorschläge für neue Kämpfe. Die Vergleichsgruppe nutzt den künstlichen Lehrer. Die Produktions-KI war kein Teilnehmer dieses Vergleichs.
-4. **Entwicklungsrechner.** Er startet den Lauf und übernimmt nur Messwerte und synthetische Gewichte zur Prüfung. Der GPU-Versuch hat keinen Zugriff auf die laufende Welt nötig. Die temporären Quellcodekopien und Arbeitsdateien wurden nach dem Versuch entfernt.
+4. **Entwicklungsrechner.** Er startet den Lauf und übernimmt nur Messwerte und synthetische Gewichte zur Prüfung. Der GPU-Versuch hat keinen Zugriff auf die laufende Welt nötig. Nach dem ersten Vergleich wurde aus dem temporären Aufbau eine dauerhafte Installation auf dem GPU-System. Dort bleiben die benötigten Simulationsmodule, Modellgewichte und Messwerte für weitere Läufe erhalten. Die Freigabe zur Sammlung von Spielerbeispielen ist davon getrennt.
 
 ### Messung und Grenzen
 
-Der abschließende Lauf nutzte **10.000 Kämpfe und 5.000 kurze Aufträge**. Es entstanden 512.970 Entscheidungen. Für den Leistungsvergleich trainierten vier CPU-Threads und die GPU nacheinander dasselbe Netz mit gleicher Initialisierung und Paketfolge auf demselben Rechner.
+Der abschließende Lauf nutzte **10.000 Kämpfe und 5.000 kurze Aufträge**. Es entstanden 512.970 Entscheidungen. Für den Leistungsvergleich trainierten vier CPU-Threads und die GPU nacheinander dasselbe Netz mit gleicher Initialisierung und Paketfolge auf demselben Rechner. Der zusätzliche CPU-Lauf ist jetzt nur über `--compare-cpu` aktiv.
 
 | Abschnitt | Messzeit |
 | --- | ---: |

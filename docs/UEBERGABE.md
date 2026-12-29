@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Dauerhaftes GPU-Training · 29. Dezember 2026
+
+Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](LERNARENA.md#wiederholung). Auf Serie 1 folgt für neue Startlagen Serie 2. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+
+Serie 1 mit 10.000 Kämpfen und 5.000 Aufgaben abgeschlossen. 518.920 Entscheidungen, 24 Epochen, 11,841 Sekunden CUDA-Training. Alle 75 Buchfähigkeiten vertreten. Bei den normalen Viererteams gab es drei Todesfälle gegenüber einem beim Lehrer. Bei Champions lagen beide bei 25. Die neun Lernarena-Tests bestanden. Der Live-Stand bleibt 1.3.114.
+
 ## Lernarena · 1.3.115 · 29. Dezember 2026 · Entwicklung
 
 [Messwerte](LERNARENA.md#dritte-versuchsreihe) · [Technik](LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) · [Infrastruktur](lernarena-infrastruktur.svg)

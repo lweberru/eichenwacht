@@ -3,6 +3,10 @@ import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { battleNet, encounter, assignment } from './party.mjs'
 import { inputs, outputs, books } from '../../server/battleObservation.js'
 const [job, part, parts, rounds, path] = process.argv.slice(2)
+// Each series keeps the same class/level grid but uses disjoint scenario seeds.
+const series = Number(process.env.BATTLE_SERIES ?? 0)
+if (!Number.isSafeInteger(series) || series < 0 || series > 4000) throw Error('Ungültige Versuchsreihe')
+const offset = series * 1000032
 const count = Number(rounds),
   step = Number(parts),
   start = Number(part)
@@ -41,7 +45,7 @@ const collect = ({ x, mask, move, action }) => {
 for (let i = start; i < count; i += step)
   for (const team of [false, true])
     for (const [name, policy] of Object.entries(policies)) {
-      const r = encounter((training ? 210048 : 960000) + i, team, policy, training ? collect : null)
+      const r = encounter(offset + (training ? 210048 : 960000) + i, team, policy, training ? collect : null)
       const key = name + '-' + (team ? (r.champion ? 'champion' : 'group') : 'solo')
       const stats = (results[key] ??= { n: 0, won: 0, care: 0, casts: 0, deaths: 0, rejected: 0, ticks: 0 })
       stats.n++
@@ -50,7 +54,7 @@ for (let i = start; i < count; i += step)
       families.add(r.family)
     }
 for (let i = start; i < count; i += step) {
-  const result = assignment((training ? 310000 : 980000) + i, training ? null : policies.net)
+  const result = assignment(offset + (training ? 310000 : 980000) + i, training ? null : policies.net)
   const key = 'task-' + result.order
   const stats = (results[key] ??= { n: 0, correct: 0 })
   stats.n++

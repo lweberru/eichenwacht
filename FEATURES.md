@@ -2,6 +2,12 @@
 
 **Entwicklungsstand 1.3.115 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Dauerhaftes GPU-Training · 29. Dezember 2026
+
+Alle synthetischen Trainingsläufe der erweiterten Lernarena auf dem dafür eingerichteten GPU-System ausführen. Die Installation bleibt dort erhalten. [Betrieb und Messwerte](docs/LERNARENA.md#wiederholung). Auf Serie 1 folgt für neue Startlagen Serie 2. Die CPU desselben Systems simuliert und prüft, die GPU trainiert. Der zusätzliche CPU-Vergleich ist optional. Kein automatischer Zeitplan oder Live-Einsatz.
+
+Serie 1 mit 10.000 Kämpfen und 5.000 Aufgaben abgeschlossen. 518.920 Entscheidungen, 24 Epochen, 11,841 Sekunden CUDA-Training. Alle 75 Buchfähigkeiten vertreten. Bei den normalen Viererteams gab es drei Todesfälle gegenüber einem beim Lehrer. Bei Champions lagen beide bei 25. Die neun Lernarena-Tests bestanden. Der Live-Stand bleibt 1.3.114.
+
 ## Lernarena · 1.3.115 · 29. Dezember 2026 · Entwicklung
 
 [Messwerte](docs/LERNARENA.md#dritte-versuchsreihe) · [Technik](docs/LERNARENA-TECHNIK.md#7-drei-klassen-und-das-gpu-system) · [Infrastruktur](docs/lernarena-infrastruktur.svg)

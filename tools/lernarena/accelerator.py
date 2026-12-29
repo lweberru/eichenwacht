@@ -1,4 +1,4 @@
-"""Matched CPU / CUDA training benchmark. Synthetic float batches only."""
+"""CUDA training. Optional CPU comparison uses the same synthetic batches."""
 import argparse
 import json
 from pathlib import Path
@@ -11,8 +11,16 @@ cli = argparse.ArgumentParser()
 cli.add_argument("folder", type=Path)
 cli.add_argument("--parts", type=int, default=4)
 cli.add_argument("--epochs", type=int, default=24)
-cli.add_argument("--cpu-only", action="store_true")
+mode = cli.add_mutually_exclusive_group()
+mode.add_argument("--cpu-only", action="store_true")
+mode.add_argument("--compare-cpu", action="store_true")
 args = cli.parse_args()
+if args.epochs < 1:
+    cli.error("Mindestens eine Epoche erforderlich")
+if not args.cpu_only:
+    if not torch.cuda.is_available():
+        cli.error("CUDA ist nicht verfügbar. GPU-Training abgebrochen.")
+    print("GPU", torch.cuda.get_device_name(), "PyTorch", torch.__version__, "CUDA", torch.version.cuda, flush=True)
 torch.set_num_threads(4)
 inputs, hidden, moves, actions = 132, 24, 5, 43
 width = inputs + actions + 2
@@ -61,8 +69,10 @@ def train(device):
     return packed.cpu().tolist(), pred.cpu()
 
 
-weights, ref = train("cpu")
+if args.cpu_only or args.compare_cpu:
+    weights, ref = train("cpu")
 if not args.cpu_only:
     weights, pred = train("cuda")
-    print("action_agreement", round(float((pred == ref).float().mean()), 5))
+    if args.compare_cpu:
+        print("action_agreement", round(float((pred == ref).float().mean()), 5))
 (args.folder / "weights.json").write_text(json.dumps(weights, allow_nan=False))

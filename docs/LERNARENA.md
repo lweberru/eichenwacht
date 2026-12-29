@@ -180,7 +180,19 @@ Gezählt werden gefallene Figuren, auch wenn der Rest des Teams gewinnt. Ein Kam
 
 ### Wiederholung
 
-Auf einem isolierten Entwicklungssystem mit Node.js, Python, PyTorch und CUDA im Projektordner `bash tools/lernarena/run-batch.sh` ausführen. Für CPU allein `--cpu-only` anhängen. Die Umgebungsvariablen `WORKERS` und `PYTHON` wählen Prozesszahl und Python-Laufzeit. Der Vergleich verwendete acht Prozesse, Node.js 24.21 und PyTorch 2.6.0 mit CUDA 12.4. Die erzeugten Dateien bleiben in einem neuen privaten Laborordner. Der Lauf überträgt keine Dateien selbstständig und hat keinen Zugang zu Konten nötig.
+**Serie 1 auf dem dauerhaft eingerichteten GPU-System.** Der Lauf mit neuen Startlagen erzeugte in 58 Sekunden 518.920 Entscheidungen. Das Netz trainierte über 24 Epochen in 11,841 Sekunden auf der L40S. Die anschließende Simulation zum Vergleich dauerte 15 Sekunden. Die Installation und alle 4.392 Gewichte blieben nach dem Trennen der Verbindung lesbar. Ein vollständiger Lauf belegte rund 351 MiB.
+
+| Prüfung | Siege Lehrer / Netz | Todesfälle Lehrer / Netz |
+| --- | ---: | ---: |
+| 480 Einzelkämpfe | 443 / 442 | 12 / 12 |
+| 240 Viererteams | 240 / 240 | 1 / 3 |
+| 240 Championkämpfe | 220 / 221 | 25 / 25 |
+
+Das Netz erreichte alle 480 vorgegebenen taktischen Ziele. Die unterschiedlichen Verlustzahlen der beiden Serien sprechen für weitere unabhängige Vergleiche. Für neue Startlagen als Nächstes Serie 2 wählen.
+
+Das GPU-System ist der dauerhafte Trainingsort. Dort startet `BATTLE_SERIES=1 ~/eichenwacht-lernarena/train` einen vollständigen Lauf. Für weitere unabhängige Startlagen die Seriennummer erhöhen. Ohne Angabe wird die ursprüngliche Serie 0 wiederholt. Pro Serie verschieben sich alle Startnummern um 1.000.032. Die Trainings- und Prüfbereiche bleiben getrennt. Jeder Lauf lernt frisch. Er überschreibt keine früheren Gewichte.
+
+Der Einstieg ruft `bash tools/lernarena/run-batch.sh` mit der installierten Node-Laufzeit und der PyTorch-Umgebung auf. Im Standardlauf trainiert nur die GPU. Fehlendes CUDA stoppt den Lauf. `--compare-cpu` startet zusätzlich den Vergleich auf der CPU. `--cpu-only` ist für einen ausdrücklichen CPU-Test vorgesehen. Die Umgebungsvariablen `WORKERS` und `PYTHON` wählen Prozesszahl und Python-Laufzeit. Der Vergleich verwendete acht Prozesse, Node.js 24.21 und PyTorch 2.6.0 mit CUDA 12.4. Die erzeugten Dateien bleiben in einem neuen privaten Laborordner. `.private/lernarena/latest` verweist nach erfolgreicher Prüfung auf das jüngste Ergebnis. Dort liegen die Parameter des Versuchs in `run.info`, die GPU-Messung in `timing.log`, das Netz in `weights.json` und der Vergleich in `results.json`. Die Sperre verhindert gleichzeitige Läufe im selben Labor. Die Anlage eines neuen Laufs ist manuell. Ein Trainingslauf erzeugt auch Rohmatrizen. Vor längeren Versuchsreihen den freien Speicher prüfen. Der Lauf überträgt keine Dateien selbstständig und hat keinen Zugang zu Konten nötig.
 
 [Simulation](../tools/lernarena/party.mjs) · [Datenpakete](../tools/lernarena/batch.mjs) · [Training](../tools/lernarena/accelerator.py) · [Warnungen und Ergebnisse](../tools/lernarena/report.mjs)
 
