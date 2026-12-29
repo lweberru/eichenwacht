@@ -122,3 +122,38 @@ test('Falkenfels paving follows the mountain in play and the flat plinth in the 
     mesh.geometry.dispose()
   }
 })
+
+test('Zunftschilder tragen die sieben richtigen Wirtsnamen und teilen sich die Beschriftung je Beruf', async () => {
+  const { taverns, trades } = await import('../client/provinces.js')
+  const inns=new Set()
+  let count=0
+  for(const o of buildings) {
+    const trade=o.type==='tailor'?'tailor':o.kind
+    if(!trade || trade==='council') continue
+    const trim=make(o).fittings
+    const b=trim.board
+    assert.ok(b, o.id)
+    assert.ok(b.y+trim.position.y-b.h/2>2.35)
+    if(trade==='inn') inns.add(b.label)
+    assert.equal(b.label,trade==='inn'?taverns[o.parcel.city]:trade==='tailor'?'Schneiderei':trades[trade][0])
+    count++
+  }
+  assert.deepEqual(inns,new Set(taverns))
+  assert.ok(count>=60)
+})
+test('Ortsschilder schauen Ankommenden entgegen und stehen neben trockenen Kutschwegen',async()=>{
+  const {approaches}=await import('../client/woodSigns.js')
+  const {bank,road}=await import('../client/land.js')
+  const towns=[...settlements,...ports.slice(1)]
+  assert.equal(approaches.length,towns.length)
+  for(const [i,town] of towns.entries()){
+    assert.ok(approaches[i].length)
+    for(const [x,z,a] of approaches[i]){
+      assert.ok(Math.sin(a)*(x-town.x)+Math.cos(a)*(z-town.z)>0,town.name)
+      for(const d of [-1.71,0,1.71]){
+        const u=x+d*Math.cos(a),v=z-d*Math.sin(a)
+        assert.ok(bank(u,v)>0 && road(u,v)>0,town.name)
+      }
+    }
+  }
+})

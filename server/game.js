@@ -69,6 +69,7 @@ import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
 import { attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { bossDamage } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -546,7 +547,7 @@ export class Game {
       arcana: 1,
       trainingVersion: 1,
       activeMs: 0,
-      vitalsVersion: 1,
+      vitalsVersion: 2,
       loadoutVersion: 1,
       equipment: {},
       skills: {},
@@ -934,6 +935,11 @@ export class Game {
   }
   receive(p, damage, killer, defense, raw=damage, magic=false) {
     damage = mythDefense(this,p,absorb(this, p, damage, killer),killer)
+    if (this.martial && killer?.elite === 'boss' && damage > 0) {
+      const limited = bossDamage(p, killer, damage, this.now)
+      raw -= damage - limited // Reaction time is not a defensive achievement.
+      damage = limited
+    }
     const dealt = Math.max(0, Math.min(p.hp, damage))
     if (damage > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
@@ -3037,8 +3043,8 @@ export class Game {
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)
           }
           if (m.chase?.tier && m.chase.id === q.id) m.chase.shots = 0
-          this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce, !!kind.range))
-          this.hurt(q, strike, m, kind.magic, pierce, !!kind.range)
+          const dealt = this.hurt(q, strike, m, kind.magic, pierce, !!kind.range)
+          this.event(m, kind.range ? 'impact' : 'bite', q, dealt)
         }
         if (kind.range)
           this.projectiles.launch(m, m.type === 'dragon' && (!m.power || m.power==='fire') ? 'fire' : 'bolt', q, undefined, attack)

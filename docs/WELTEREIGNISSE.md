@@ -2,6 +2,37 @@
 
 Konzept vom 28. Dezember 2026. Die Erweiterung geht als ein gemeinsames Update live. Die Spielwelt bleibt offen, auch für Einzelspieler und für Helfer außerhalb des eigenen Fünferteams.
 
+## Kampfdauer und Reaktionszeit in 1.3.129
+
+Die Schwierigkeit steuert, wie lange eine gegnerische Gruppe standhält. Neue Ereignisgegner bekommen in Grad I und II 30 % mehr Leben, in Grad III 35 % und in Grad IV und V 40 %. Die Erhöhung gilt einmal zusätzlich zu Welle, Rolle und Elite. Schaden je Treffer, Zeitlimit und Missionsobjekte bleiben gleich. Bereits gespeicherte Kämpfer einer laufenden Welle behalten ihre Werte. Beim nächsten Erscheinen gelten die neuen Werte.
+
+Ein Orkkrieger der ersten Welle hat jetzt 212 statt 163 Leben, sein Häuptling 611 statt 470. Beim eisigen Marsch hat der Golem 713 statt 548 Leben. Auch außerhalb der Ereignisse halten gewöhnliche Gegner auf der Oberfläche ab Gefahr Mittel rund 8 % mehr aus. Im Startgebiet, in Dungeons und bei Champions und Weltbossen bleiben die bisherigen Lebenspunkte der Gegner erhalten.
+
+Für Spieler und KI-Figuren steigt das maximale Leben um zusätzliche 0,4 Punkte je Stärkepunkt über 25. Der Zuschlag wird auf ganze Punkte gerundet, dann zählen die Lebensrunen. Beim ersten Laden bleibt der Füllstand anteilig erhalten. Ein halber Balken bleibt halb voll. Tote bleiben tot. Das gilt auch für alte Figuren und nach der Rückkehr aus einem Admin-Test.
+
+| Stärke | Bisher | Jetzt | Erstes Beben ohne Bindung¹ | Höchstes Beben ohne Bindung¹ |
+|---|---:|---:|---:|---:|
+| 25 | 100 | 100 | 35 | 50 |
+| 50 | 144 | 154 | 54 | 77 |
+| 75 | 228 | 248 | 87 | 124 |
+| 100 | 350 | 380 | 133 | 190 |
+
+¹ Ohne Lebensrunen, vor Abwehr. Die erste Spalte zum Beben gilt für Phase eins ohne Zeitdruck. Die 2,2 Sekunden Warnzeit, der Radius von 32 Metern und die Entlastung durch die Front um 30 % bleiben erhalten.
+
+Das Beben kostete früher 60 bis 82 % des maximalen Lebens. Jetzt beginnt es bei 35 % und steigt um 2,5 Prozentpunkte je weiterer Phase sowie um 3,5 Prozentpunkte je zwölf Sekunden bis zur vierten Zeitstufe. Es erreicht höchstens 50 %. Innerhalb von 1,5 Sekunden kann derselbe Weltboss insgesamt höchstens 75 % des maximalen Lebens abziehen. Es zählen tatsächliche Verluste nach Schutz und Umleitung. Das Zeitfenster läuft pro Figur und Treffer. Andere Gegner können weiter Schaden anrichten. Ein angeschlagener Spieler kann weiterhin sterben. Die Regel gilt mit dem erweiterten Kampfsystem.
+
+### Lokale Vergleichsprobe
+
+Je zwölf Einzelkämpfe mit denselben Zufallsfolgen pro Waffe, Rang und Version. Die Kampfarena verwendet einen einzelnen Gegner mit Leben und Schlagkraft des Orkhäuptlings der ersten Welle. Die Tabelle zeigt den Median in Sekunden. Laufwege der Gruppe und weitere Ereignisgegner sind hier ausgeklammert.
+
+| Rang | Schwert vorher → jetzt | Bogen vorher → jetzt | Magie vorher → jetzt |
+|---|---:|---:|---:|
+| 50 | 2,95 → 5,68 | 4,38 → 7,07 | 2,85 → 5,00 |
+| 75 | 2,75 → 2,75 | 2,98 → 4,38 | 2,80 → 2,80 |
+| 100 | 1,60 → 2,50 | 2,98 → 2,98 | 1,73 → 2,70 |
+
+Starke Eröffnungen reichen teilweise weiterhin für dieselbe Anzahl Angriffe. Bei einem zweiten Vergleich im Szenario `pvp-100-bow-retreat` mit Startwert 290 gewann das Schwert vorher und mit 380 Leben jeweils 15 von 20 Duellen. Bei 425 Leben waren es 19. Diese kleine Stichprobe dient als Warnsignal für Verschiebungen. Offen bleiben die tatsächliche Dauer vollständiger Wellen und die Überlebenschancen mehrerer Teams am Weltboss.
+
 ## Phasen
 
 - [x] W01 Bestand und Entwurf

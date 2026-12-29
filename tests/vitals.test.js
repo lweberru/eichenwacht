@@ -43,11 +43,11 @@ test('All agreed scale points, admin ranges and dry movement use the same comple
   const { p } = realm()
   for (const [level, hp, sp, mp, pace] of [
     [25, 100, 100, 100, 5.6],
-    [38, 118, 115, 115, 5.75],
-    [50, 144, 131, 133, 5.91],
-    [75, 228, 172, 183, 6.28],
-    [90, 296, 203, 221, 6.54],
-    [100, 350, 225, 250, 6.72],
+    [38, 123, 115, 115, 5.75],
+    [50, 154, 131, 133, 5.91],
+    [75, 248, 172, 183, 6.28],
+    [90, 322, 203, 221, 6.54],
+    [100, 380, 225, 250, 6.72],
   ]) {
     p.stats = stats(level)
     assert.deepEqual(maxima(p), { hp, sp, mp })
@@ -57,7 +57,7 @@ test('All agreed scale points, admin ranges and dry movement use the same comple
   assert.equal(+travelSpeed(p, false, true, 0).toFixed(2), 10.48)
   assert.equal(travelSpeed(p, true, true, 0), 2.35)
   p.stats = { str: 38, dex: 75, int: 90, agi: 25 }
-  assert.deepEqual(maxima(p), { hp: 118, sp: 172, mp: 221 })
+  assert.deepEqual(maxima(p), { hp: 123, sp: 172, mp: 221 })
   assert.equal(travelSpeed(p, false, false, 0), 5.6)
 })
 
@@ -101,11 +101,11 @@ test('Old saves preserve resource fractions once, including sleepers, pending de
   profile.hp = 113
   const next = new Game(structuredClone(g.db))
   const { one, dead: ghost, gm } = next.db.players
-  assert.deepEqual([one.hp, one.sp, one.mp], [175, 225, 0])
+  assert.deepEqual([one.hp, one.sp, one.mp], [190, 225, 0])
   assert.equal(one.training.str, 425)
   assert.equal(ghost.hp, 0)
   assert.equal(ghost.death.bag.wood, 7)
-  assert.equal(gm.hp, 118)
+  assert.equal(gm.hp, 123)
   assert.equal(gm.stats.str, 38)
   assert.deepEqual(new Game(structuredClone(next.db)).db.players, next.db.players)
 })
@@ -120,12 +120,12 @@ test('Regeneration scales per second, retains the eight second injury timer and 
   close(p.sp, 18.5 + 100 / 18)
   p.renewal = g.now + 60000
   g.tick(1, g.now + 1000)
-  close(p.hp, 54.5)
+  close(p.hp, 54.8)
   g.tick(1, g.now + 7000)
-  close(p.hp, 63.6)
-  Object.assign(p, { hp: 349, mp: 249, sp: 224 })
+  close(p.hp, 64.56)
+  Object.assign(p, { hp: 379, mp: 249, sp: 224 })
   g.tick(1, g.now + 1000)
-  assert.deepEqual([p.hp, p.mp, p.sp], [350, 250, 225])
+  assert.deepEqual([p.hp, p.mp, p.sp], [380, 250, 225])
 })
 
 test('Healing uses the actual patient for individual and team casts, without overhealing', () => {
@@ -137,20 +137,21 @@ test('Healing uses the actual patient for individual and team casts, without ove
   g.login('two', () => {})
   q.stats.str = 100
   p.team = q.team = 'same'
-  q.hp = p.hp = 5
+  q.hp = 15
+  p.hp = 5
   act({ op: 'cast', spell: 'heal', id: q.id })
-  assert.equal(q.hp, 93)
+  assert.equal(q.hp, 107)
   assert.equal(p.hp, 5)
   act({ op: 'cast', spell: 'chorus' })
-  assert.equal(q.hp, 180)
+  assert.equal(q.hp, 197)
   assert.equal(p.hp, 67)
   q.sp = 1
   act({ op: 'cast', spell: 'spring' })
-  assert.equal(q.hp, 270)
+  assert.equal(q.hp, 289)
   assert.equal(p.hp, 100)
   assert.equal(q.sp, 100)
   act({ op: 'cast', spell: 'heal', id: q.id })
-  assert.equal(q.hp, 350)
+  assert.equal(q.hp, 380)
   assert.match(spellText(p, 'heal', spells.heal, g.now), /58 Leben/)
 })
 
@@ -162,8 +163,8 @@ test('Scaled consumables respect stock, limits, duration and the healing cooldow
   assert.equal(p.bag.potion, 3)
   p.hp = p.mp = p.sp = 10
   act({ op: 'act', key: 8 })
-  assert.equal(p.hp, 130)
-  assert.match(potionText(p, 'potion'), /120 Leben/)
+  assert.equal(p.hp, 136)
+  assert.match(potionText(p, 'potion'), /126 Leben/)
   g.now += 1000
   g.handle(s, { op: 'act', key: 8 })
   assert.equal(p.bag.potion, 2)
@@ -183,7 +184,7 @@ test('Scaled consumables respect stock, limits, duration and the healing cooldow
     if (key === 'might') assert.equal(armament(p, g.now).damage - armament(p, g.now + 90000).damage, 12)
     if (key === 'ironhide') assert.equal(g.damage(p, 20), 12)
     if (key === 'swiftness') close(travelSpeed(p, false, false, g.now), 8.4)
-    if (key === 'renewal') assert.equal(potionPower(p, key), 4.5)
+    if (key === 'renewal') close(potionPower(p, key), 4.8)
   }
 })
 
@@ -201,7 +202,7 @@ test('Direct spells, drain and field pulses use intelligence and active elixir w
   const drainHit = spellDamage(p, spells.drain, g.now)
   act({ op: 'cast', spell: 'drain', id: m.id })
   assert.equal(m.hp, 1000 - fireHit - drainHit)
-  assert.equal(p.hp, 64)
+  assert.equal(p.hp, 66)
   const wallHit = fieldDamage(p, zonesOfMagic.firewall, g.now)
   act({ op: 'cast', spell: 'firewall', point: { x: m.x, z: m.z } })
   assert.equal(m.hp, 1000 - fireHit - drainHit - wallHit)
@@ -215,11 +216,11 @@ test('Progressive health changes the lethal hit, while early mistakes still cost
   const { g, p } = realm(25)
   for (const [level, lethal] of [
     [25, 4],
-    [38, 4],
-    [50, 5],
-    [75, 8],
-    [90, 10],
-    [100, 12],
+    [38, 5],
+    [50, 6],
+    [75, 9],
+    [90, 11],
+    [100, 13],
   ]) {
     p.stats = stats(level)
     p.hp = maxima(p).hp
@@ -475,13 +476,13 @@ test('A healthy mage can prepare Lebensstrom for 20 s, with no overheal or saved
   cast()
   assert.equal(p.lifeflow.until, start + 20000)
   g.tick(0.05, start + 16000)
-  assert.equal(p.hp, 350)
+  assert.equal(p.hp, 380)
   p.hp -= 80
   p.lastHit = g.now
   g.tick(0.05, start + 17000)
-  assert.equal(p.hp, 280)
-  g.tick(0.05, start + 20000)
   assert.equal(p.hp, 310)
+  g.tick(0.05, start + 20000)
+  assert.equal(p.hp, 340)
   assert.equal(p.lifeflow, undefined)
   // Cooldown is 3 s, so immediately casting again after 20 s succeeds
   cast()
@@ -682,10 +683,10 @@ test('Only a recent PvP wound limits instant self healing. Healing a teammate an
     g.now += delay
   }
   g.hurt(p, 5, q)
-  cast(ally, 88, 4000)
-  cast(p, 63, 9000)
+  cast(ally, 92, 4000)
+  cast(p, 67, 9000)
   g.hurt(p, 5, { type: 'wolf' })
-  cast(p, 88, 4000)
+  cast(p, 92, 4000)
 })
 
 test('Mobile trials follow both sides through real movement and keep the original reporting order', () => {
@@ -735,4 +736,13 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   act({ op: 'cast', spell: 'meteor', id: m.id })
   assert.equal(600 - m.hp, expectedMeteor)
   assert.equal(p.mp, 208)
+})
+
+test('Spielstand vor 1.3.129 · Leben anteilig einmal umstellen, Mana und Ausdauer unverändert', () => {
+  const { g, p } = realm(75)
+  Object.assign(p, { vitalsVersion: 1, hp: 114, mp: 33.25, sp: 46 })
+  const next = new Game(structuredClone(g.db))
+  const one = next.db.players.one
+  assert.deepEqual([one.vitalsVersion, one.hp, one.mp, one.sp], [2, 124, 33.25, 46])
+  assert.equal(new Game(structuredClone(next.db)).db.players.one.hp, 124)
 })

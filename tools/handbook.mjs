@@ -2,6 +2,8 @@ import { gateways } from '../client/lichtfurtPlan.js'
 import { instructors, ranges, practiceTargets } from '../client/martialGrounds.js'
 import { runeItems, sockets, grades, fee, words, runeKinds, wordDetail } from '../client/runeLore.js'
 import { practiceRate, practiceTip } from '../client/practiceGuide.js'
+import { recommendations } from '../client/keyProfiles.js'
+import { schoolIds } from '../client/martialRack.js'
 import { martialGuide } from '../server/martialGuide.js'
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
@@ -315,8 +317,9 @@ table('Runen auf legendärer Stufe', ['Platz','Rune','Wirkung'],
   Object.values(runeItems).filter(o=>o.tier===4).map(o=>[sockets[o.slot],o.name,o.effect]))
 table('Runenwörter ab seltener Güte', ['Wort','Kombination','Wirkung für Selten / Episch / Legendär'],
   words.map(o=>[o.name,o.kinds.map(k=>runeKinds[k].name).join(' · '),wordDetail(o)]))
-for (const { intro, lesson, rows } of trial.books) {
-  table(intro, trial.headers, rows)
+out.push('**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)', '')
+for (const { group, intro, lesson, rows } of trial.books) {
+  table(intro, ['Taste', ...trial.headers], rows.map((row,i)=>[recommendations[group][schoolIds[group][i]],...row]))
   out.push('**Übungsfolge** · ' + lesson, '')
 }
 table(
@@ -325,7 +328,7 @@ table(
   Object.entries(spells)
     .sort(([, a], [, b]) => a.level - b.level)
     .map(([id, s]) => [
-      s.shortcut,
+      recommendations.magic[id],
       s.name,
       s.level,
       s.scroll ? 'Rolle · ' + s.source : s.fee ? s.fee + ' Gold' : 'Bei Spielbeginn',
@@ -463,7 +466,7 @@ table(
   ]),
 )
 out.push(
-  'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',
+  'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',
   '',
 )
 out.push(

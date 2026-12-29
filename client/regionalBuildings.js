@@ -3,7 +3,7 @@ import { study } from './architectureKit.js'
 import { architecture, arch, windowBay, gable } from './architectureStyles.js'
 import { regions, featureFit } from './regionalPlans.js'
 import { doorway, facadeDetails, model } from './models.js'
-import { workshop, guild } from './workshops.js'
+import { workshop, guild, hangName } from './workshops.js'
 
 const wood = 0x613823,
   oak = 0xa06534,
@@ -307,6 +307,7 @@ function details(lot, trade, dim, feature) {
     }
     workshop(draw, trade, coast === 8 ? blue : wood, signFront)
   })
+  hangName(trim,trade,lot.city,signFront)
   trim.name = name
   trim.castShadow = false
   if (feature) {

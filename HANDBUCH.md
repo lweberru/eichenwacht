@@ -24,11 +24,11 @@ Alle drei Balken starten mit 100 Punkten. Jeder Rang darüber gibt einen Punkt u
 | Rang | Leben | Ausdauer | Mana | Tempobonus | Waffenbonus | Zauberbonus | Leben/s in Ruhe |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25 | 100 | 100 | 100 | 0 % | 0 | 0 | 1,6 |
-| 38 | 118 | 115 | 115 | 2,8 % | 2 | 2 | 1,816 |
-| 50 | 144 | 131 | 133 | 5,6 % | 6 | 5 | 2,128 |
-| 75 | 228 | 172 | 183 | 12,2 % | 14 | 11 | 3,136 |
-| 90 | 296 | 203 | 221 | 16,8 % | 19 | 16 | 3,952 |
-| 100 | 350 | 225 | 250 | 20 % | 24 | 20 | 4,6 |
+| 38 | 123 | 115 | 115 | 2,8 % | 2 | 2 | 1,876 |
+| 50 | 154 | 131 | 133 | 5,6 % | 6 | 5 | 2,248 |
+| 75 | 248 | 172 | 183 | 12,2 % | 14 | 11 | 3,376 |
+| 90 | 322 | 203 | 221 | 16,8 % | 19 | 16 | 4,264 |
+| 100 | 380 | 225 | 250 | 20 % | 24 | 20 | 4,96 |
 
 Die natürliche Heilung beginnt nach acht Sekunden ohne Treffer. Konzentration und Meditation verstärken die Erholung von Ausdauer und Mana. Unter **K** siehst du die Werte deiner Figur. **B** zeigt die Wirkung deiner Zauber, **I** die Wirkung der Tränke.
 
@@ -39,11 +39,11 @@ Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grun
 | Grundwert | Heilung | Lebensstrom je Sekunde | Quellsegen | Chor des Lebens | Heiltrank | Mondtrank | Ausdauertrank |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25 | 48 | 7 | 60 | 52 | 70 | 88 | 95 |
-| 38 | 50 | 7 | 61 | 54 | 74 | 93 | 100 |
-| 50 | 54 | 7 | 65 | 57 | 79 | 98 | 104 |
-| 75 | 67 | 8 | 74 | 69 | 96 | 113 | 117 |
-| 90 | 80 | 9 | 84 | 80 | 109 | 124 | 126 |
-| 100 | 88 | 10 | 90 | 87 | 120 | 133 | 133 |
+| 38 | 51 | 7 | 62 | 54 | 75 | 93 | 100 |
+| 50 | 55 | 8 | 65 | 58 | 81 | 98 | 104 |
+| 75 | 70 | 9 | 76 | 71 | 100 | 113 | 117 |
+| 90 | 83 | 10 | 86 | 82 | 114 | 124 | 126 |
+| 100 | 92 | 10 | 92 | 90 | 126 | 133 | 133 |
 
 ## Übungen pro Rang
 
@@ -251,7 +251,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 ## Kampfkünste in Lichtfurt
 
-B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben den Angriffstasten. Effekte und Warnungen erscheinen unter deinem Profil.
+Das Sternsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit × oder Esc. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben den Angriffstasten. Effekte und Warnungen erscheinen unter deinem Profil.
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe liegen über dem Standardangriff.
 
@@ -384,67 +384,69 @@ Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen 
 | Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Wächter erlischt, regenerierst du über 5 s insgesamt 3 / 5 / 7 % deines maximalen Lebens. |
 | Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Nach einem kritischen Treffer gegen ein gepanzertes Monster trifft der nächste direkte Angriff auf dasselbe Ziel innerhalb von 6 s um 10 / 15 / 20 % stärker. |
 
+**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)
+
 ## Kriegerbuch · Garrik · Übungsplatz am Nordtor · Übungspuppe
 
-| Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Blutiger Schnitt | Kampfkunst | 0 | Start | 9 | 1 × Waffenöl | 7 | 120 % Schaden und weitere 90 % als Blutung über 6 s. |
-| Eiserne Haut | Verteidigung | 0 | Start | 12 | 1 × Lederwickel | 22 | 6 s lang 30 % Schutz, mit Schild 35 %. |
-| Ansturm | Beherrschung | 4 | Garrik · 12 Gold | 14 | 1 × Kraftsalbe | 14 | Stürme zum Gegner, triff für 130 % und bremse ihn 1 s. Im PvP bis 10 m. |
-| Durchatmen | Verteidigung | 6 | Garrik · 16 Gold | 0 | 1 × Kraftsalbe | 40 | 2 s stillstehen und 30 % der maximalen Ausdauer zurückgewinnen. |
-| Finte | Kampfkunst | 8 | Garrik · 20 Gold | 10 | 1 × Waffenöl | 14 | 100 % Schaden. Senkt die Verteidigung 6 s um 25 %. |
-| Doppelschlag | Kampfkunst | 10 | Garrik · 32 Gold | 14 | 1 × Waffenöl | 8 | Nach 0,25 und 0,65 s je ein Hieb mit 125 % Schaden. |
-| Schildstoß | Beherrschung | 12 | Garrik · 28 Gold | 12 | 1 × Lederwickel | 12 | 110 % Schaden und bis zu 4 m Rückstoß. Mit Schild 25 % mehr Schaden. |
-| Leibwache | Verteidigung | 14 | Garrik · 45 Gold | 16 | 1 × Lederwickel | 30 | 8 s lang 35 % des Schadens eines Teammitglieds übernehmen, mit Schild 40 %. |
-| Befreiung | Beherrschung | 14 | Garrik · 40 Gold | 14 | 1 × Kraftsalbe | 30 | Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung. |
-| Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 20 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
-| Verwunden | Kampfkunst | 18 | Garrik · 65 Gold | 15 | 1 × Blutessenz | 18 | 175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung. |
-| Blutrausch | Kampfkunst | 20 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Blutessenz | 24 | Opfere 12 % des maximalen Lebens für 480 % Schaden. Erfordert mehr als 25 % Leben. |
-| Schlachtruf | Kriegskunst | 20 | Garrik · 55 Gold | 16 | 1 × Kraftsalbe | 40 | Verbündete im Umkreis von 10 m verursachen 12 s lang 12 % mehr physischen Schaden. |
-| Kampftanz | Verteidigung | 22 | Garrik · 70 Gold | 20 | 1 × Lederwickel | 32 | 5 s lang 70 % Chance, Geschossen auszuweichen, und 35 % im Nahkampf. |
-| Rettungssprung | Kriegskunst | 24 | Garrik · 75 Gold | 17 | 1 × Kraftsalbe | 25 | Springe zum Teammitglied und schütze es 4 s um 35 %, mit Schild um 40 %. |
-| Klingensturm | Kampfkunst | 25 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Kampfpulver | 22 | 3 s beweglicher Rundumangriff. Bis zu sechs Gegner in 3 m erleiden je bis zu 360 % Schaden. |
-| Kriegskette | Beherrschung | 26 | Buch I · Welttruhen und starke Gegner | 20 | 1 × Lederwickel | 25 | Ziehe einen Gegner auf freier Strecke zu dir. Im PvP bis 6 m. |
-| Schildfestung | Verteidigung | 28 | Garrik · 95 Gold | 22 | 1 × Lederwickel | 45 | 5 s lang 65 % Schutz, mit Schild 70 %. Du bist 60 % langsamer und kannst nicht angreifen. |
-| Furchtgebrüll | Kriegskunst | 30 | Garrik · 85 Gold | 20 | 1 × Blutessenz | 35 | Bis zu fünf gewöhnliche Gegner in 8 m fliehen 3 s. Im PvP 2 s Verlangsamung. |
-| Lebensentzug | Kampfkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Blutessenz | 22 | 240 % Schaden. Heilt dich um 40 % des Lebensverlustes, höchstens 18 % deines Lebens. |
-| Letzter Widerstand | Verteidigung | 38 | Buch II · Dungeontruhen, Champions und Bosse | 28 | 2 × Kraftsalbe | 120 | Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben. |
-| Bodenbrecher | Beherrschung | 40 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Runenstahl | 32 | 200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um. |
-| Hinrichtung | Kampfkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 24 | 1 × Runenstahl | 25 | 300 % Schaden. Unter 25 % Zielleben sind es 550 % ohne kritischen Treffer. |
-| Banner der Standhaftigkeit | Kriegskunst | 55 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 1 × Runenstahl | 75 | 15 s lang 20 % Schutz und schnellere Ausdauerregeneration für Verbündete in 7 m. |
-| Avatar des Krieges | Kriegskunst | 65 | Meisterlehrbuch vom Kronenwächter | 38 | 2 × Runenstahl | 120 | 10 s lang 30 % mehr Waffenschaden, 25 % Schutz und 20 % mehr Lauftempo. |
+| Taste | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F | Blutiger Schnitt | Kampfkunst | 0 | Start | 9 | 1 × Waffenöl | 7 | 120 % Schaden und weitere 90 % als Blutung über 6 s. |
+| Q | Eiserne Haut | Verteidigung | 0 | Start | 12 | 1 × Lederwickel | 22 | 6 s lang 30 % Schutz, mit Schild 35 %. |
+| T | Ansturm | Beherrschung | 4 | Garrik · 12 Gold | 14 | 1 × Kraftsalbe | 14 | Stürme zum Gegner, triff für 130 % und bremse ihn 1 s. Im PvP bis 10 m. |
+| R | Durchatmen | Verteidigung | 6 | Garrik · 16 Gold | 0 | 1 × Kraftsalbe | 40 | 2 s stillstehen und 30 % der maximalen Ausdauer zurückgewinnen. |
+| K | Finte | Kampfkunst | 8 | Garrik · 20 Gold | 10 | 1 × Waffenöl | 14 | 100 % Schaden. Senkt die Verteidigung 6 s um 25 %. |
+| N | Doppelschlag | Kampfkunst | 10 | Garrik · 32 Gold | 14 | 1 × Waffenöl | 8 | Nach 0,25 und 0,65 s je ein Hieb mit 125 % Schaden. |
+| C | Schildstoß | Beherrschung | 12 | Garrik · 28 Gold | 12 | 1 × Lederwickel | 12 | 110 % Schaden und bis zu 4 m Rückstoß. Mit Schild 25 % mehr Schaden. |
+| H | Leibwache | Verteidigung | 14 | Garrik · 45 Gold | 16 | 1 × Lederwickel | 30 | 8 s lang 35 % des Schadens eines Teammitglieds übernehmen, mit Schild 40 %. |
+| B | Befreiung | Beherrschung | 14 | Garrik · 40 Gold | 14 | 1 × Kraftsalbe | 30 | Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung. |
+| U | Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 20 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
+| Ü | Verwunden | Kampfkunst | 18 | Garrik · 65 Gold | 15 | 1 × Blutessenz | 18 | 175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung. |
+| J | Blutrausch | Kampfkunst | 20 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Blutessenz | 24 | Opfere 12 % des maximalen Lebens für 480 % Schaden. Erfordert mehr als 25 % Leben. |
+| Ä | Schlachtruf | Kriegskunst | 20 | Garrik · 55 Gold | 16 | 1 × Kraftsalbe | 40 | Verbündete im Umkreis von 10 m verursachen 12 s lang 12 % mehr physischen Schaden. |
+| + | Kampftanz | Verteidigung | 22 | Garrik · 70 Gold | 20 | 1 × Lederwickel | 32 | 5 s lang 70 % Chance, Geschossen auszuweichen, und 35 % im Nahkampf. |
+| ß | Rettungssprung | Kriegskunst | 24 | Garrik · 75 Gold | 17 | 1 × Kraftsalbe | 25 | Springe zum Teammitglied und schütze es 4 s um 35 %, mit Schild um 40 %. |
+| G | Klingensturm | Kampfkunst | 25 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Kampfpulver | 22 | 3 s beweglicher Rundumangriff. Bis zu sechs Gegner in 3 m erleiden je bis zu 360 % Schaden. |
+| < | Kriegskette | Beherrschung | 26 | Buch I · Welttruhen und starke Gegner | 20 | 1 × Lederwickel | 25 | Ziehe einen Gegner auf freier Strecke zu dir. Im PvP bis 6 m. |
+| O | Schildfestung | Verteidigung | 28 | Garrik · 95 Gold | 22 | 1 × Lederwickel | 45 | 5 s lang 65 % Schutz, mit Schild 70 %. Du bist 60 % langsamer und kannst nicht angreifen. |
+| M | Furchtgebrüll | Kriegskunst | 30 | Garrik · 85 Gold | 20 | 1 × Blutessenz | 35 | Bis zu fünf gewöhnliche Gegner in 8 m fliehen 3 s. Im PvP 2 s Verlangsamung. |
+| Ö | Lebensentzug | Kampfkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Blutessenz | 22 | 240 % Schaden. Heilt dich um 40 % des Lebensverlustes, höchstens 18 % deines Lebens. |
+| I | Letzter Widerstand | Verteidigung | 38 | Buch II · Dungeontruhen, Champions und Bosse | 28 | 2 × Kraftsalbe | 120 | Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben. |
+| P | Bodenbrecher | Beherrschung | 40 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Runenstahl | 32 | 200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um. |
+| Y | Hinrichtung | Kampfkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 24 | 1 × Runenstahl | 25 | 300 % Schaden. Unter 25 % Zielleben sind es 550 % ohne kritischen Treffer. |
+| L | Banner der Standhaftigkeit | Kriegskunst | 55 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 1 × Runenstahl | 75 | 15 s lang 20 % Schutz und schnellere Ausdauerregeneration für Verbündete in 7 m. |
+| Z | Avatar des Krieges | Kriegskunst | 65 | Meisterlehrbuch vom Kronenwächter | 38 | 2 × Runenstahl | 120 | 10 s lang 30 % mehr Waffenschaden, 25 % Schutz und 20 % mehr Lauftempo. |
 
 **Übungsfolge** · Eiserne Haut → Blutiger Schnitt → Ansturm
 
 ## Jägerbuch · Elara · Schießstand am Nordtor · Zielscheibe
 
-| Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Schnellschuss | Schießkunst | 0 | Start | 8 | 1 × Pfeil | 4 | Nach 0,2 s ein schneller Schuss mit 140 % Schaden. |
-| Windlauf | Waldläufer | 0 | Start | 12 | 1 × Jagdschnur | 22 | 5 s lang 35 % schneller laufen, im PvP 22 %. |
-| Brandpfeil | Spezialmunition | 4 | Elara · 12 Gold | 12 | 1 × Brandspitze | 10 | 145 % Schaden. 75 % Chance auf 120 % Brand über 6 s. Baumbrände kosten Karma. |
-| Fangschlinge | Jagdtechnik | 6 | Elara · 16 Gold | 12 | 1 × Jagdschnur | 16 | Lege 45 s lang eine Schlinge an deinem Standort. Fesselt den ersten Gegner für 4 s. |
-| Jägermal | Schießkunst | 8 | Elara · 20 Gold | 10 | 1 × Jagdschnur | 20 | 12 s lang 15 % mehr Schaden mit eigenen Fernkampftreffern gegen das markierte Ziel. |
-| Doppelschuss | Schießkunst | 10 | Elara · 32 Gold | 13 | 2 × Pfeil | 8 | Zwei Pfeile mit je 125 % Schaden nach 0,25 und 0,65 s. |
-| Giftpfeil | Spezialmunition | 12 | Elara · 28 Gold | 13 | 1 × Giftessenz | 15 | 100 % Schaden und 180 % Gift über 12 s. |
-| Festpinnen | Jagdtechnik | 14 | Elara · 45 Gold | 15 | 1 × Jagdschnur | 18 | 100 % Schaden. Fesselt 3 s am Ort. Angriffe im Stand bleiben möglich. |
-| Ausweichsprung | Waldläufer | 14 | Elara · 40 Gold | 14 | 1 × Jagdschnur | 18 | Springe bis zu 5 m zurück und löse Verlangsamungen. |
-| Dauerbeschuss | Schießkunst | 16 | Buch I · Welttruhen und starke Gegner | 24 | 5 × Pfeil | 18 | Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo. |
-| Rüstungsbrecher | Spezialmunition | 18 | Elara · 65 Gold | 16 | 1 × Meisterspitze | 18 | 180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung. |
-| Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab. |
-| Erschütterungsschuss | Jagdtechnik | 20 | Elara · 55 Gold | 16 | 1 × Brandspitze | 20 | 130 % Schaden und bis zu 5 m Rückstoß. |
-| Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Jagdschnur | 22 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
-| Späherblick | Waldläufer | 24 | Elara · 75 Gold | 15 | 1 × Schattenpulver | 45 | 15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite. |
-| Explosivpfeil | Spezialmunition | 25 | Buch I · Welttruhen und starke Gegner | 21 | 1 × Brandspitze | 18 | 230 % Schaden am Ziel und 140 % an bis zu fünf weiteren Gegnern in 4 m. |
-| Rauchfalle | Jagdtechnik | 26 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Schattenpulver | 30 | Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance. |
-| Deckungsfeuer | Waldläufer | 28 | Elara · 95 Gold | 22 | 4 × Pfeil | 30 | Vier Pfeile über 5 s. Insgesamt 175 % Schaden. Betroffene verursachen 25 % weniger Schaden. |
-| Schattenmantel | Waldläufer | 30 | Elara · 85 Gold | 23 | 2 × Schattenpulver | 75 | 15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %. |
-| Herzsucher | Schießkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Meisterspitze | 18 | 270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance. |
-| Seuchenschuss | Spezialmunition | 38 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Giftessenz | 28 | 8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung. |
-| Krähenfüße | Jagdtechnik | 40 | Buch II · Dungeontruhen, Champions und Bosse | 22 | 1 × Jagdschnur | 28 | 10 s lang 50 % langsamer. Je selbst gelaufenem Meter 18 % Schaden, höchstens 180 %. |
-| Tödliche Serie | Schießkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 3 × Pfeil | 32 | Drei Schüsse in 2 s. Treffer verstärken den Folgeschuss, insgesamt bis zu 540 % Schaden. |
-| Feuerregen | Spezialmunition | 55 | Buch II · Dungeontruhen, Champions und Bosse | 32 | 2 × Brandspitze | 45 | 8 s lang brennende Pfeile im Radius von 5 m. Insgesamt 420 % Schaden pro Gegner. |
-| Geist des Falken | Waldläufer | 65 | Meisterlehrbuch vom Kronenwächter | 36 | 2 × Schattenpulver | 120 | 10 s lang 30 % schneller angreifen, 15 Prozentpunkte mehr kritische Treffer und 15 % mehr Lauftempo. |
+| Taste | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F | Schnellschuss | Schießkunst | 0 | Start | 8 | 1 × Pfeil | 4 | Nach 0,2 s ein schneller Schuss mit 140 % Schaden. |
+| Q | Windlauf | Waldläufer | 0 | Start | 12 | 1 × Jagdschnur | 22 | 5 s lang 35 % schneller laufen, im PvP 22 %. |
+| T | Brandpfeil | Spezialmunition | 4 | Elara · 12 Gold | 12 | 1 × Brandspitze | 10 | 145 % Schaden. 75 % Chance auf 120 % Brand über 6 s. Baumbrände kosten Karma. |
+| K | Fangschlinge | Jagdtechnik | 6 | Elara · 16 Gold | 12 | 1 × Jagdschnur | 16 | Lege 45 s lang eine Schlinge an deinem Standort. Fesselt den ersten Gegner für 4 s. |
+| I | Jägermal | Schießkunst | 8 | Elara · 20 Gold | 10 | 1 × Jagdschnur | 20 | 12 s lang 15 % mehr Schaden mit eigenen Fernkampftreffern gegen das markierte Ziel. |
+| N | Doppelschuss | Schießkunst | 10 | Elara · 32 Gold | 13 | 2 × Pfeil | 8 | Zwei Pfeile mit je 125 % Schaden nach 0,25 und 0,65 s. |
+| Ö | Giftpfeil | Spezialmunition | 12 | Elara · 28 Gold | 13 | 1 × Giftessenz | 15 | 100 % Schaden und 180 % Gift über 12 s. |
+| C | Festpinnen | Jagdtechnik | 14 | Elara · 45 Gold | 15 | 1 × Jagdschnur | 18 | 100 % Schaden. Fesselt 3 s am Ort. Angriffe im Stand bleiben möglich. |
+| R | Ausweichsprung | Waldläufer | 14 | Elara · 40 Gold | 14 | 1 × Jagdschnur | 18 | Springe bis zu 5 m zurück und löse Verlangsamungen. |
+| J | Dauerbeschuss | Schießkunst | 16 | Buch I · Welttruhen und starke Gegner | 24 | 5 × Pfeil | 18 | Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo. |
+| Ü | Rüstungsbrecher | Spezialmunition | 18 | Elara · 65 Gold | 16 | 1 × Meisterspitze | 18 | 180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung. |
+| Y | Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab. |
+| U | Erschütterungsschuss | Jagdtechnik | 20 | Elara · 55 Gold | 16 | 1 × Brandspitze | 20 | 130 % Schaden und bis zu 5 m Rückstoß. |
+| B | Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Jagdschnur | 22 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
+| Ä | Späherblick | Waldläufer | 24 | Elara · 75 Gold | 15 | 1 × Schattenpulver | 45 | 15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite. |
+| G | Explosivpfeil | Spezialmunition | 25 | Buch I · Welttruhen und starke Gegner | 21 | 1 × Brandspitze | 18 | 230 % Schaden am Ziel und 140 % an bis zu fünf weiteren Gegnern in 4 m. |
+| + | Rauchfalle | Jagdtechnik | 26 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Schattenpulver | 30 | Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance. |
+| H | Deckungsfeuer | Waldläufer | 28 | Elara · 95 Gold | 22 | 4 × Pfeil | 30 | Vier Pfeile über 5 s. Insgesamt 175 % Schaden. Betroffene verursachen 25 % weniger Schaden. |
+| O | Schattenmantel | Waldläufer | 30 | Elara · 85 Gold | 23 | 2 × Schattenpulver | 75 | 15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %. |
+| M | Herzsucher | Schießkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Meisterspitze | 18 | 270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance. |
+| ß | Seuchenschuss | Spezialmunition | 38 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Giftessenz | 28 | 8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung. |
+| < | Krähenfüße | Jagdtechnik | 40 | Buch II · Dungeontruhen, Champions und Bosse | 22 | 1 × Jagdschnur | 28 | 10 s lang 50 % langsamer. Je selbst gelaufenem Meter 18 % Schaden, höchstens 180 %. |
+| P | Tödliche Serie | Schießkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 3 × Pfeil | 32 | Drei Schüsse in 2 s. Treffer verstärken den Folgeschuss, insgesamt bis zu 540 % Schaden. |
+| Z | Feuerregen | Spezialmunition | 55 | Buch II · Dungeontruhen, Champions und Bosse | 32 | 2 × Brandspitze | 45 | 8 s lang brennende Pfeile im Radius von 5 m. Insgesamt 420 % Schaden pro Gegner. |
+| L | Geist des Falken | Waldläufer | 65 | Meisterlehrbuch vom Kronenwächter | 36 | 2 × Schattenpulver | 120 | 10 s lang 30 % schneller angreifen, 15 Prozentpunkte mehr kritische Treffer und 15 % mehr Lauftempo. |
 
 **Übungsfolge** · Windlauf → Schnellschuss → Brandpfeil
 
@@ -452,31 +454,31 @@ Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen 
 
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| – | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. |
-| – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
-| F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
-| – | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. |
+| F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. |
+| R | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
+| C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
+| < | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
-| – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
-| Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| – | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. |
-| – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
-| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
-| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
-| R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. |
-| – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
-| – | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Sturmsalz | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
-| – | Teamportal | 24 | 75 Gold | 40 | 90 s | 2 × Sturmsalz | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. |
-| X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutsalz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
-| – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutsalz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. |
-| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 2 × Lebensessenz | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. |
-| – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Lebensessenz | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
-| Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Lebensessenz | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
-| – | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |
+| G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
+| ß | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
+| K | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. |
+| M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
+| H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
+| L | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
+| T | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. |
+| Ä | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
+| U | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Sturmsalz | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
+| + | Teamportal | 24 | 75 Gold | 40 | 90 s | 2 × Sturmsalz | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. |
+| B | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutsalz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
+| Ü | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutsalz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. |
+| O | Sternenwall | 28 | 95 Gold | 38 | 32 s | 2 × Lebensessenz | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. |
+| I | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Lebensessenz | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
+| Ö | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Lebensessenz | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
+| J | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Sturmsalz | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. |
-| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. |
-| – | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. |
-| P | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. |
+| Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. |
+| P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. |
+| Y | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. |
 
 ## Kräuter
 
@@ -758,7 +760,7 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 | Steppenfalbe | Steppe | 30 | 15 | 5 × Brot | 3 | 177 % |
 | Frostschimmel | Schneefelder | 55 | 35 | 2 × Feuerherz | 1 | 198 % |
 
-Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
+Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
 
 ### Kampfvorrat auffüllen
 

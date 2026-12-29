@@ -1,3 +1,4 @@
+import { welcomeSigns } from './woodSigns.js'
 import { streetBatch } from './streetBatches.js'
 import { masonry } from './lichtfurtMauer.js'
 import * as T from './vendor/three.module.min.js'
@@ -367,6 +368,7 @@ export function streets(scene, plan, city = 0, focus = null) {
       m.customProgramCacheKey = () => 'town' + (m === mat ? 'Wood' : 'Stone')
     }
   }
+  if (!preview) welcomeSigns(scene,city,[...settlements,...ports.slice(1)][city].name,piece,ground)
   const passes = []
   for (const [shape, rows] of batches) {
     const material = rampart.shapes.includes(shape) ? rampart.material : mat

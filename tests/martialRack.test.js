@@ -275,7 +275,8 @@ test('Direct keys cover every spell and art per character and school, without hi
   const { schoolIds } = await import('../client/martialRack.js')
   const p = { ...player(), id:'keys-test', book:schoolIds.magic, weapon:'magic' }
   const old = globalThis.localStorage
-  const saved = new Map()
+  // Existing custom layouts continue to use their historical defaults.
+  const saved = new Map(['keys-test','other'].map(id=>['eichenwacht.abilityKeys.'+id+'.magic','{}']))
   globalThis.localStorage = { getItem:k => saved.get(k), setItem:(k,v) => saved.set(k,v) }
   try {
     assert.equal(abilityKey(p,'ice'),'F')
@@ -302,7 +303,7 @@ test('Direct keys cover every spell and art per character and school, without hi
         assert.equal(pressedAbility(p,{key:key.at(-1),shiftKey:key.startsWith('⇧')}),id)
       }
     }
-    assert.equal(saved.size,3)
+    assert.equal(saved.size,4)
     const reload = await import('../client/abilityKeys.js?reload')
     assert.equal(reload.abilityKey(p,'fire'),abilityKey(p,'fire'))
     assert.equal(reload.abilityKey(p,'N01'),abilityKey(p,'N01'))
@@ -319,7 +320,7 @@ test('Direkttasten · eine bewusste Übernahme verdrängt nur das angezeigte Zie
   const { primaryButton } = await import('../client/strikepad.js')
   const p = { ...player(), id: 'key-override', book: ['fire', 'heal', 'ice', 'burst'], weapon: 'magic' }
   const original = globalThis.localStorage
-  const saved = new Map()
+  const saved = new Map(['key-override','other'].map(id=>['eichenwacht.abilityKeys.'+id+'.magic','{}']))
   globalThis.localStorage = { getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v) }
   const owner = key => keyChoices(p,'heal').taken.find(row => row.key === key)?.owner
   try {
@@ -338,7 +339,7 @@ test('Direkttasten · eine bewusste Übernahme verdrängt nur das angezeigte Zie
     assert.ok(!bindAbility(p,'lifeflow','H','home'))
     assert.ok(bindAbility(p,'heal','H','home'))
     assert.equal(pressedAbility(p,{key:'h'}),'heal')
-    assert.equal(pressedAbility({...p,weapon:'archery'},{key:'h'}),undefined)
+    assert.equal(pressedAbility({...p,weapon:'archery'},{key:'h'}),'F18')
     assert.equal(pressedAbility({...p,book:['fire']},{key:'h'}),undefined)
     assert.equal(pressedAbility({...p,id:'other'},{key:'h'}),undefined)
     assert.ok(bindAbility(p,'fire','⇧H'))
@@ -384,5 +385,67 @@ test('Direkttasten · eine bewusste Übernahme verdrängt nur das angezeigte Zie
     reserveSpeechKey(false)
     if (original === undefined) delete globalThis.localStorage
     else globalThis.localStorage = original
+  }
+})
+
+test('Kampfprofil · 75 feste Einzelgriffe, gemeinsame Eröffnungen, keine Überraschung beim Sprint', async () => {
+  const { recommendations, coreKeys, combatKeys, setAdventure, profileToggle } = await import('../client/keyProfiles.js')
+  const { abilityKey, pressedAbility, reservedCombatKey } = await import('../client/abilityKeys.js')
+  const { schoolIds } = await import('../client/martialRack.js')
+  const p = {...player(),id:'start-grip',book:schoolIds.magic}
+  assert.equal(new Set(combatKeys).size,25)
+  for(const [school,weapon] of [['magic','magic'],['melee','blade'],['ranged','archery']]){
+    p.weapon=weapon
+    setAdventure(p,false)
+    const keys = schoolIds[school].map(id=>abilityKey(p,id))
+    assert.deepEqual(new Set(keys),new Set(combatKeys))
+    assert.ok(keys.every(k=>k.length===1 && !'WASDEXV'.includes(k)))
+    for (const id of schoolIds[school]) {
+      const key=recommendations[school][id]
+      assert.equal(pressedAbility(p,{key}),id)
+      assert.equal(pressedAbility(p,{key,shiftKey:true}),id)
+      assert.equal(pressedAbility({...p,book:[],arts:[]},{key}),undefined)
+    }
+    assert.ok(reservedCombatKey({...p,book:[],arts:[]},'T'))
+    setAdventure(p,true)
+    for (const [id,key] of Object.entries(recommendations[school])){
+      const shared=coreKeys.includes(key)
+      assert.equal(abilityKey(p,id),shared?key:'')
+      assert.equal(pressedAbility(p,{key}),shared?id:undefined)
+    }
+    assert.ok(pressedAbility(p,{key:'Y'}))
+    assert.ok(pressedAbility(p,{key:'Z'}))
+  }
+  assert.equal(profileToggle({key:'Tab'},''),true)
+  for (const page of ['map','dialogue','magic','shortcuts']) assert.equal(profileToggle({key:'Tab'},page),false)
+  for(const flag of ['ctrlKey','metaKey','altKey','repeat','shiftKey','isComposing'])
+    assert.equal(profileToggle({key:'Tab',[flag]:true},''),false)
+})
+test('Tastenwechsel · Spätzauber tauschen, Empfehlung zurücknehmen, Gerät und Figur getrennt halten', async () => {
+  const { swapKeys, useRecommended, undoRecommended, pressedAbility }=await import('../client/abilityKeys.js')
+  const { setAdventure }=await import('../client/keyProfiles.js')
+  const p={...player(),id:'late-swap',book:['firewall','meteors'],weapon:'magic'}
+  const old=globalThis.localStorage
+  const saved=new Map()
+  globalThis.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}
+  try {
+    assert.ok(swapKeys(p,'magic','G','P'))
+    assert.equal(pressedAbility(p,{key:'g'}),'meteors')
+    assert.equal(pressedAbility(p,{key:'p'}),'firewall')
+    assert.equal(pressedAbility({...p,id:'other-hero'},{key:'g'}),'firewall')
+    setAdventure(p,true)
+    assert.equal(pressedAbility(p,{key:'g'}),'meteors')
+    assert.equal(pressedAbility(p,{key:'p'}),undefined)
+    assert.ok(useRecommended(p,'magic'))
+    assert.ok(useRecommended(p,'magic'))
+    assert.equal(pressedAbility(p,{key:'g'}),'firewall')
+    assert.ok(undoRecommended(p,'magic'))
+    assert.equal(pressedAbility(p,{key:'g'}),'meteors')
+    globalThis.localStorage.setItem=()=>{throw new Error('full')}
+    assert.ok(!swapKeys(p,'magic','G','P'))
+    assert.equal(pressedAbility(p,{key:'g'}),'meteors')
+  }finally{
+    if(old===undefined)delete globalThis.localStorage
+    else globalThis.localStorage=old
   }
 })

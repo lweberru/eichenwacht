@@ -163,7 +163,7 @@ test('High-level test is temporary and does not inflate skills in rankings or re
   apply('/test 75')
   apply('/test 100')
   assert.ok(Object.keys(skills).every((k) => p.skills[k] === 100))
-  assert.deepEqual(maxima(p), { hp: 350, sp: 225, mp: 250 })
+  assert.deepEqual(maxima(p), { hp: 380, sp: 225, mp: 250 })
   assert.equal(p.book.length, Object.keys(spells).length)
   assert.equal(g.snapshot(s).testing, true)
   assert.deepEqual(ranking(g), score)

@@ -164,7 +164,7 @@ Auf Tablets liegen die drei Spezialangriffe nebeneinander über Sprung und Haupt
 
 **Seit 1.3.4** · Magier, Krieger und Jäger haben dieselbe Buchansicht. Die 16 Favoritenplätze je Buch verteilen sich in der Standardbelegung gleichmäßig auf die Gruppen mit erlernten Fähigkeiten. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Über **Ordnen** kannst du die Plätze frei auf die Gruppen verteilen. **✓** bedeutet erlernt. **★** kennzeichnet die Favoriten rechts. Tippe in einer leeren Gruppe auf **+**. Wähle im Buch eine erlernte Fähigkeit und tippe auf **☆ Favorit**. Bei voller Leiste wählst du unter **Favorit ersetzen** den bisherigen Favoriten aus. Ändere die Belegung außerhalb des Kampfes. **Ordnen → ↺** setzt die eigene Sortierung des aktiven Buchs zurück.
 
-**Kampfleiste** · Rechts löst du deine Favoriten aus. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. **B** oder der Stern an der Minikarte öffnet das Buch deiner Kampfschule. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt zwischen Sprung und Standardangriff und leuchtet bei Kontrolleffekten auf. Die verbleibende Wartezeit siehst du auf der Taste.
+**Kampfleiste** · Rechts löst du deine Favoriten aus. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Der Stern an der Minikarte öffnet das Buch deiner Kampfschule. Im Abenteuerprofil geht das auch mit **B**. Mit **×** oder **Esc** schließt du es. **Willenskraft** liegt zwischen Sprung und Standardangriff und leuchtet bei Kontrolleffekten auf. Die verbleibende Wartezeit siehst du auf der Taste.
 
 **Seit 1.3.1** · Auf jeder Ebene warten acht [Verlieszellen](HANDBUCH.md#verlieszellen). Lies den Aushang im Vorraum, öffne ein Gitter mit **E** oder der Aktionstaste und einem Dietrich und erkunde die Zelle. Schätze, Hinterhalte und neun persönliche Rettungsaufträge warten auf dich.
 
@@ -370,23 +370,22 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
 | 9, F2, F3 | Team, serverweite Rangliste, Gilden |
 | F1 oder Porträt | Charakter und Ausrüstung |
-| O | Rasten, Sprachausgabe, Kamera und Einstellungen |
+| O im Abenteuerprofil | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | Leertaste | Mit der gewählten Waffe angreifen |
 | 1, 2, 3 (nur bei klassischer Belegung Komma, Punkt, Minus) | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
-| F, Q, R, G, Z | Vorbelegt mit Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
-| X, Y, N, U, P | Vorbelegt mit Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
+| Tab | Im freien Spiel das Profil Kampf oder Abenteuer wählen. Die neun goldenen Plätze bleiben gleich. |
+| Q, R, F, C, G, H, T, Y, Z | Beim Magier Mondschutz, Heilung, Feuerkugel, Frostlanze, Feuerwand, Quellsegen, Donnerkeil, Sternenfall und Eissturm |
+| U, N, P im Abenteuerprofil | Kräuter aufspüren, Feuer machen und schleichen |
 | Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
-| L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
+| L im Abenteuerprofil, V in beiden | Fackel entzünden oder löschen, aufsteigen oder absteigen |
 | Alt + 1, Alt + 2, Alt + 3 | Vorbereitete Nahkampfwaffe, Fernwaffe und Zauberstab ziehen |
 | 4, 5, 6, 7, 8 | Anfangs Heiltrank, Mondtrank für Mana, Verband, Brot und Fackel |
-| I, K, C, B | Rucksack, Fertigkeiten, Handwerk, Bücher für Magier, Krieger und Jäger |
-| J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
-| H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
+| I, K, B, J, M, O im Abenteuerprofil | Rucksack, Fertigkeiten, Buch, Aufträge, Karte, Einstellungen. Handwerk und Heim über die Symbole öffnen. |
 | Enter, Esc | Aktiven Chat öffnen oder senden, Fenster schließen oder Ziel lösen |
-| Spieler anklicken, dann Leertaste, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+| Spieler anklicken, dann Leertaste oder Angriffszauber | Bei aktivem PvP außerhalb von Schutzzonen angreifen. Diebstahl über Skills. |
 
 Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du beim Loslassen. Halten aktiviert den Sprint. Umschalt zusammen mit einem Mausklick oder einem Befehl löst keinen zusätzlichen Sprung aus. Mit **#** kannst du auch während des Sprints abspringen. Im Belegungsfenster **0** wählst du die Positionen weiterhin direkt mit **1–8**. Wenn du die bisherige Belegung bevorzugst, wähle **O → PC-Tastatur → Klassische Belegung verwenden**. Diese Einstellung gilt pro Gerät.
 
@@ -671,7 +670,7 @@ In den Reihen triffst du auf dieselben Auftraggeber wie in den persönlichen Abe
 
 Unter **K** siehst du je Fertigkeit die Punkte pro Einsatz und wie viele Einsätze bis zum nächsten Rang ungefähr fehlen. Die Schätzung gilt für den beschriebenen Standardfall. Bei Sonderaktionen oder vorübergehenden Abschlägen kann sie abweichen. [Alle 47 Werte und Spielzeitmodelle](docs/FERTIGKEITEN.md) Jede Fertigkeit wächst von **0,0 bis 100,0**, jeder Grundwert von **25,0 bis 100,0**. Der gesamte Weg kostet pro Fertigkeit **100.000 Punkte**. Von 0 auf 1 brauchst du 21 Punkte, von 50 auf 51 schon 348 und von 99 auf 100 genau 5.500. Die Hauptwaffen erhalten ab 50 mehr Punkte. Ein Einsatz bringt höchstens die Kosten eines ganzen aktuellen Rangs. Bruchteile und Überschüsse bleiben erhalten. Die Grundwerte steigen weiterhin mit je einer Übung. Die Anzeige nennt auch die Übungen zwischen zwei Zehnteln. Für Ausrüstung, Zauber und Boni zählt der volle Rang. Ein Nahkampftreffer übt Waffe, Taktik und Anatomie. Für denselben Grundwert zählt er einmal. [Übungen pro Rang](HANDBUCH.md#übungen-pro-rang)
 
-**Was bringt ein höherer Grundwert?** Bei Rang 25 startest du mit je 100 Leben, Ausdauer und Mana. Mit Stärke 38 hast du 118 Leben, mit 75 schon 228 und mit 100 dann 350. Stärke erhöht auch den Waffenschaden. Geschick bringt bis zu 225 Ausdauer, verbessert die Trefferchance und verkürzt die Grundpause deiner Waffe um bis zu 20 %. Intelligenz bringt bis zu 250 Mana und verstärkt Stab, Zauber und Heilung. Mit Tempo 100 bist du an Land zu Fuß und auf dem Reittier 20 % schneller. [Vergleich der Grundwerte](HANDBUCH.md#wirkung-der-grundwerte)
+**Was bringt ein höherer Grundwert?** Bei Rang 25 startest du mit je 100 Leben, Ausdauer und Mana. Mit Stärke 38 hast du 123 Leben, mit 75 schon 248 und mit 100 dann 380. Stärke erhöht auch den Waffenschaden. Geschick bringt bis zu 225 Ausdauer, verbessert die Trefferchance und verkürzt die Grundpause deiner Waffe um bis zu 20 %. Intelligenz bringt bis zu 250 Mana und verstärkt Stab, Zauber und Heilung. Mit Tempo 100 bist du an Land zu Fuß und auf dem Reittier 20 % schneller. [Vergleich der Grundwerte](HANDBUCH.md#wirkung-der-grundwerte)
 
 **Erholung und Heilung.** Unter **K** siehst du, wie schnell sich die drei Balken deiner Figur erholen. Acht Sekunden nach dem letzten Treffer beginnt die natürliche Heilung mit 1,6 bis 4,6 Leben pro Sekunde. **Lebensquell** wirkt auch im Kampf. Unter **I** siehst du die Wirkung deiner Tränke und unter **B** die deiner Zauber. Heilzauber berücksichtigen das maximale Leben jeder geheilten Figur einzeln. Bei voll ausgebildeten Figuren heilt **Heilung** bis zu 88 Leben, **Quellsegen** bis zu 90 und **Chor des Lebens** bis zu 87 pro Person. Ein Heiltrank bringt bis zu 120 Leben. Bei voller Gesundheit bleibt er im Rucksack. [Heilung und Tränke im Vergleich](HANDBUCH.md#heilung-und-tränke-bei-voll-ausgebildeten-fertigkeiten)
 
@@ -699,7 +698,9 @@ Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bek
 
 ![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
 
-**Direkttasten auf PC und Mac.** Öffne das Buch über den Stern oder die Standardtaste **B** und wähle einen erlernten Zauber oder eine Kampfkunst. Unter **Taste wählen** erscheinen freie Tasten zuerst grün, darunter belegte Tasten mit ihrer Funktion. Wähle zum Beispiel **H · Heim & Tiere** und bestätige mit **Taste übernehmen**, um damit Heilung zu wirken. Über **Taste entfernen** oder beim Wechsel auf eine andere Taste bekommt Heim & Tiere sein H zurück. Verdrängte Fähigkeiten kannst du im jeweiligen Buch wieder belegen. WASD und Leertaste bleiben fest. **⇧** bedeutet Umschalt. Die Taste steht im Buch und auf dem Favoritensymbol rechts. Sie funktioniert auch ohne Favoritenplatz. Beim Waffenwechsel gilt die Belegung der jeweiligen Schule. Die Einstellungen liegen pro Figur in diesem Browser. Die acht Schnellplätze unten gelten für alle Waffen. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
+**[Tastenprofile auf PC und Mac](docs/TASTATUR.md).** Mit **0 → Tastenbelegung** oder über das Zahnrad siehst du die Tasten aller drei Bücher. Alle 75 Fähigkeiten haben einen vorgesehenen Platz. Zwei Symbole anklicken oder aufeinander ziehen tauscht die Tasten. **Tab** wechselt im freien Spiel zwischen Kampf und Abenteuer. Die goldenen Tasten bleiben gleich. So ist ein starker Eröffnungszauber vor dem ersten Treffer sofort verfügbar. **Shift** bleibt in der Empfehlung für die Bewegung frei.
+
+**Eigene Belegung.** Im Buch über den Stern kannst du einzelne Tasten weiterhin auswählen und bewusst übernehmen. Die Empfehlung lässt sich je Buch mit Sicherung der vorherigen Belegung aktivieren. Vorhandene Belegungen bleiben pro Figur, Schule und Browser erhalten. Das Profil beeinflusst weder die acht Schnellplätze noch die Fertigkeitsprüfung. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
@@ -810,12 +811,12 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Magie im PvP** folgt eigenen Schadenswerten. Die Werte im Zauberbuch gelten vor Abwehr und auf kurze Entfernung. Ab 5 m sinkt die Wirkung direkter Magie und der Stabangriffe allmählich, ab 11 m um 9 %. Pro direktem Treffer gilt dieselbe 35-%-Grenze wie bei Waffen. Triffst du eine andere Figur mit einem direkten Buchzauber, bekommst du die Hälfte der Manakosten über 5 Mana aufgerundet zurück. Für Sternenfall brauchst du 42 Mana und erhältst beim Treffer 19 zurück. Bei Fehlschüssen und Feldern gibt es keine Erstattung.
 
-Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** auf dich selbst höchstens 21 plus 12 % deines maximalen Lebens, gerundet. Bei 350 Leben sind das 63. Dann hat der Spruch 9 statt 4 Sekunden Abklingzeit. Beim Heilen von Verbündeten gelten die normalen Werte. Lebensstrom und Gruppenheilung bleiben unverändert.
+Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** auf dich selbst höchstens 21 plus 12 % deines maximalen Lebens, gerundet. Bei 380 Leben sind das 67. Dann hat der Spruch 9 statt 4 Sekunden Abklingzeit. Beim Heilen von Verbündeten gelten die normalen Werte. Lebensstrom und Gruppenheilung bleiben unverändert.
 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
 
 - **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen insgesamt 363 bis 1.182 Gold, ein Versorgungspaket nach Beuteanteilen, einen Wächterkern und weitere Beute.
-- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Empfohlen sind ein Nahkämpfer, zwei Angreifer und ein Heiler. Jede Besetzung darf antreten. Das Weltenbeben trifft nach 2,2 Sekunden Warnung Beteiligte und ihre Teammitglieder im Umkreis von 32 m. Wer den Boss im Nahkampf bindet, schwächt das Beben um 30 % für alle. Nach dem Sieg gibt es insgesamt 4.063 bis 6.563 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Empfohlen sind ein Nahkämpfer, zwei Angreifer und ein Heiler. Jede Besetzung darf antreten. Das Weltenbeben trifft nach 2,2 Sekunden Warnung Beteiligte und ihre Teammitglieder im Umkreis von 32 m. Ein Beben kostet vor Abwehr 35 bis 50 % des maximalen Lebens. Alle Treffer desselben Weltbosses zusammen kosten innerhalb von 1,5 Sekunden höchstens 75 % des maximalen Lebens. Wer den Boss im Nahkampf bindet, schwächt das Beben um 30 % für alle. Nach dem Sieg gibt es insgesamt 4.063 bis 6.563 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Freie Angriffe und Treffsicherheit
@@ -1069,7 +1070,7 @@ Eine Forelle sättigt das aktive Tier eine Minute und bringt je nach Tierpflege 
 
 ## Gefahrenstufen und Orklager
 
-In Lichtfurt bist du vor PvP und Monstern geschützt. Bei negativem Karma musst du auf die Stadtwache achten. Außerhalb der Stadt sind reguläre Gegner bis 85 m vom Startpunkt leicht. Ab **85 m** ist die Gefahr mittel, ab **210 m** schwer, ab **300 m** extrem. Der Ortsname zeigt die aktuelle Stufe. Die Werte eines Monsters richten sich nach seinem Spawnpunkt. Ein Waldwolf hat in diesen Gebieten der Reihe nach 31, 56, 74 oder 95 Lebenspunkte. Gefährlichere Gegner aus der Umgebung verfolgen dich nicht in das Startgebiet. Dungeons und Weltereignisse haben eigene Gegnerstärken.
+In Lichtfurt bist du vor PvP und Monstern geschützt. Bei negativem Karma musst du auf die Stadtwache achten. Außerhalb der Stadt sind reguläre Gegner bis 85 m vom Startpunkt leicht. Ab **85 m** ist die Gefahr mittel, ab **210 m** schwer, ab **300 m** extrem. Der Ortsname zeigt die aktuelle Stufe. Die Werte eines Monsters richten sich nach seinem Spawnpunkt. Ein Waldwolf hat in diesen Gebieten der Reihe nach 50, 79, 118 oder 166 Lebenspunkte. Gefährlichere Gegner aus der Umgebung verfolgen dich nicht in das Startgebiet. Dungeons und Weltereignisse haben eigene Gegnerstärken.
 
 | Lager | X / Z | Gefahr | Standardbesatzung |
 | --- | --- | --- | --- |
@@ -1105,7 +1106,7 @@ Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp So
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
 
-Ein Weltereignis dauert höchstens **20 Minuten**. Die Karte zeigt für alle **17 Ereignisse** die Aufgabe, empfohlene Gruppengröße, Beteiligung und Belohnung. Es gibt fünf Grade von leicht bis extrem. Zwischen Wellen bleiben 30 bis 60 Sekunden. Extreme Einsätze kündigen sich drei Minuten vorher an. Alle können teilnehmen.
+Ein Weltereignis dauert höchstens **20 Minuten**. Die Karte zeigt für alle **17 Ereignisse** die Aufgabe, empfohlene Gruppengröße, Beteiligung und Belohnung. Es gibt fünf Grade von leicht bis extrem. Die Gegner halten mit steigendem Grad und in späteren Wellen mehr aus. Ein Orkkrieger der gewöhnlichen Orkbande beginnt mit 212 Leben, sein Häuptling mit 611. Zwischen Wellen bleiben 30 bis 60 Sekunden. Extreme Einsätze kündigen sich drei Minuten vorher an. Alle können teilnehmen.
 
 Mit **E** oder durch Antippen löst ihr die markierten Aufgaben aus. Schützt Tiere, zerstört Kokons, feuert Geschütze ab oder haltet vier Sekunden an einem Ritualstein die Stellung. Bei der Belagerung kosten Reparaturen am Tor zwei Holz. Gegen die drei Drachen hilft es, sie zu trennen. Im Winter wärmt ein brennendes Feuer, bei der Seuche helfen Heilzauber. [Alle Ziele und Belohnungen](HANDBUCH.md#weltereignisse).
 
@@ -1451,6 +1452,8 @@ Die kurze Jagd beschränkt sich auf bereits sichtbare, gewöhnliche Gegner in h�
 
 **Persönliche Erinnerungen ab 1.3.126.** Wähle eine KI-Figur und **Ansprechen**. Wenn sie sich etwas merken möchte, hast du 90 Sekunden für **Chat → Erinnerungen → Merken**. Nur bestätigte Notizen bleiben bis zu 30 Tage für diese beiden Figuren erhalten. Du kannst sie dort einzeln vergessen lassen. [Ablauf und Datenschutz](docs/KI-SPIELER.md#k21--persönliches-gesprächsgedächtnis--13126).
 
+**Orte ab 1.3.129.** An 19 Zufahrten begrüßen dich hölzerne Ortsschilder. In allen zehn Orten erkennst du Betriebe am Zunftzeichen und der Schrift auf dem Holz. Die sieben Wirtshäuser tragen ihren eigenen Namen.
+
 **Orientierung ab 1.3.128.** Jedes Holzbrett zeigt entlang einer abzweigenden Straße. Auf seiner Vorderseite stehen das nächste Ziel und die Weglänge. Ein Anker kennzeichnet einen Hafen. Um die Schrift zu lesen, geh auf die beschriftete Seite. Durch Antippen öffnest du die vollständige Zielliste. Tippe auf der großen Karte auf Symbole, Namen oder erkundetes Gelände. Bei mehreren Treffern blätterst du mit dem Zähler weiter. Reiserunen und Wege zu Haus, Boot oder Team wählst du in der Ortsinfo. In der offenen Landschaft gibt es mehr kleine Gegnergruppen abseits der Wege.
 
 **Freie Gespräche ab 1.3.125.** Frag etwa im Team „Merle, was würdest du mit einem freien Tag anfangen?“ und hake mit „Warum gerade das?“ nach. Solange dieselben Leute zuhören, musst du den Namen für eine direkte Nachfrage nicht wiederholen. Mit „Was meint ihr alle dazu?“ kannst du die anderen einbeziehen. Die Figuren antworten aus ihrer eigenen Geschichte heraus und dürfen sich uneinig sein. Eine Frage über einen möglichen Plan löst für sich genommen keine Aktion aus. [So funktionieren die Gespräche](docs/KI-SPIELER.md#k20--freie-gespräche-in-der-rolle--13125).
@@ -1485,7 +1488,7 @@ Als Admin öffnest du in der Weltverwaltung **Figuren bearbeiten**. Im Spiel fü
 
 ![Figurenverwaltung mit Testprofil in der Testwelt](docs/Figurenverwaltung.jpg)
 
-**Maximales Leben ändern.** Mit `/wert Leben` setzt du den aktuellen Füllstand bis zur Obergrenze. Für dauerhaft 350 maximale Lebenspunkte gib zuerst `/wert Stärke 100` und dann `/heilen` ein. Auch bei Ausdauer und Mana bestimmen die Grundwerte die Obergrenze.
+**Maximales Leben ändern.** Mit `/wert Leben` setzt du den aktuellen Füllstand bis zur Obergrenze. Für dauerhaft 380 maximale Lebenspunkte gib zuerst `/wert Stärke 100` und dann `/heilen` ein. Auch bei Ausdauer und Mana bestimmen die Grundwerte die Obergrenze.
 
 **Dauerhafter Beta-Start.** Wähle in der Figurenverwaltung unter **Figur** die richtige Figur, auch offline. Bestätige **Beta 50** oder **Beta 75**. Alternativ funktioniert im privaten Adminbefehl etwa `/für Ada von See /beta 50`. Ohne Namenszusatz gilt `/beta 75` für die eigene Figur. Die Vergabe bleibt nach Abmeldung, Tod und Neustart erhalten. Vergib sie außerhalb eines Kampfes und beende vorher ein temporäres Testprofil.
 

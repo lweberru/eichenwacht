@@ -212,14 +212,9 @@ export class Hazards {
           z: z.z,
           instance: z.instance || null,
         }
-        game.event(
-          p,
-          z.ice ? 'blizzard' : z.tech && z.tech !== 'fire' ? 'splash' : 'burst',
-          p,
-          game.damage(p, damage, true, 0.5),
-        )
         if (z.ice && !(p.willUntil > now)) p.slow = now + hinder(p,1700,false)
-        game.hurt(p, damage, source, true, 0.5)
+        const dealt = game.hurt(p, damage, source, true, 0.5)
+        game.event(p, z.ice ? 'blizzard' : z.tech && z.tech !== 'fire' ? 'splash' : 'burst', p, dealt)
       }
       if (attacker) {
         const impactFx =

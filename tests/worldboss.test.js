@@ -200,3 +200,37 @@ test('Grimmfaust lässt PvP zu und respektiert eine abgeschaltete Weltregel', ()
   g.hunts.remove(boss,'victory')
   assert.ok(!g.hunts.truce(hero))
 })
+
+test('Weltboss · Beben und Folgetreffer lassen ein Reaktionsfenster, kein dauerhafter Schutz', () => {
+  for (const first of ['wave', 'strike']) {
+    const { g, hero, boss, tick } = encounter()
+    tick(4800)
+    if (first === 'strike') {
+      tick(1600)
+      g.hurt(hero, 65, boss, false, 1)
+      tick(600)
+    } else {
+      tick(2200)
+      assert.equal(hero.hp, 100 - g.damage(hero, 35, true, 0.9))
+      g.hurt(hero, 65, boss, false, 1)
+    }
+    assert.equal(hero.hp, 25)
+    assert.equal(g.teams.contributions.fights.get(boss).get(hero.id).taken, 75)
+    g.now += first === 'strike' ? 899 : 1499
+    assert.equal(g.hurt(hero, 90, boss, true, 1), 0)
+    assert.equal(g.hurt(hero, 5, { type: 'wolf', hp: 50 }, false, 1), 5)
+    g.now++
+    assert.equal(g.hurt(hero, 7, boss, false, 1), 7)
+  }
+})
+
+test('Weltboss · auch spät im Kampf höchstens ein halber Lebensbalken pro Beben', () => {
+  const { g, hero, boss, tick } = encounter()
+  hero.stats.str = 75
+  hero.hp = 248
+  tick(4800)
+  boss.hp = 200
+  tick(50000)
+  assert.equal(hero.hp, 248 - g.damage(hero, 124, true, 0.9))
+  assert.equal(boss.max, 1000)
+})

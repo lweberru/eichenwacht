@@ -4,12 +4,12 @@ import { runePower } from './gear.js'
 export * from './skillCatalog.js'
 
 // Only completed ranks count. Keep the starter values and add a quadratic
-// bonus to the original point per rank. These rules also drive the admin UI.
+// bonus. Five strength ranks now add two extra HP. These rules also drive the admin UI.
 export const growth = (level) => ((level - 25) / 75) ** 2
 export function maxima(p) {
   const { str, dex, int } = p.stats
   return {
-    hp: Math.round((75 + str + Math.round(175 * growth(str))) * (1 + runePower(p, 'life'))),
+    hp: Math.round((75 + str + Math.round(Math.max(0, str - 25) * 0.4) + Math.round(175 * growth(str))) * (1 + runePower(p, 'life'))),
     sp: Math.round((75 + dex + Math.round(50 * growth(dex))) * (1 + runePower(p, 'stamina'))),
     mp: Math.round((75 + int + Math.round(75 * growth(int))) * (1 + runePower(p, 'mind'))),
   }

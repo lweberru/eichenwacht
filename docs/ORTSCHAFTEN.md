@@ -1,6 +1,14 @@
 # Architektur und Ortschaften
 
-Stand vom 28. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+Stand vom 29. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+
+## Schrift im Ortsbild · 1.3.129
+
+19 hölzerne Ortsschilder stehen an den Zufahrten der zehn Orte. Die Vorderseite ist Ankommenden zugewandt. Der Abstand zur Straße und zum Wasser wird an beiden Enden und in der Mitte geprüft. Neue Ortspläne müssen auch die vermessenen Standorte in `client/woodSigns.js` prüfen.
+
+Die Betriebe tragen unter ihrem Zunftzeichen den Beruf, die sieben bespielbaren Wirtshäuser ihren Namen. Die alten Schlafhäuser erhalten kein Wirtshausschild. Die Bretter gehören zur 3D-Fassade. Alle gerade sichtbaren Ladennamen werden in einem einzigen Zeichenvorgang dargestellt. Bei ausgeblendeter Fassade verschwindet auch die Schrift. Für Beschriftungen gelten weiterhin die Entfernungsgrenzen der Fassadendetails.
+
+Als nächste Vorschläge stehen windabhängiger Kaminrauch, bewegte Markisen, kleine Schmiedefunken und Licht in bewohnten Fenstern zur Diskussion.
 
 ## Parkbänke mit 1.3.108
 

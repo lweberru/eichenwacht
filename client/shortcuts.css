@@ -347,3 +347,59 @@
     scroll-padding-top: 0;
   }
 }
+
+#key-mode {
+  position: absolute;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  font-size: 11px;
+  background: #101e28;
+  color: #ffdc97;
+  border: 1px solid #ae9260;
+  border-radius: 12px;
+}
+#key-mode[data-road=true] { color:#b5edcd; border-color:#579e8f }
+.touch #key-mode { display:none }
+#key-desk {
+  width: min(1120px,96vw);
+  max-height: 92dvh;
+  box-sizing:border-box;
+  padding:clamp(10px,2vw,24px);
+  border:1px solid #b79661;
+  border-radius:14px;
+  background:linear-gradient(130deg,#243138,#101922 75%);
+  color:#f5ebd6;
+  font:15px/1.35 system-ui,sans-serif;
+  overflow:auto;
+}
+#key-desk::backdrop { background:#02090ebf }
+#key-desk :is(header,nav,footer) { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+#key-desk header { justify-content:space-between; color:#ffdc99; font: bold 24px Georgia,serif; margin-bottom:12px }
+#key-desk header button { font-size:22px; padding:2px 12px }
+#key-desk footer { justify-content:flex-end }
+#key-desk nav i { flex:1 }
+#key-desk button { background:#14212c; border:1px solid #78694f; border-radius:7px; color:inherit; font-size:14px; padding:9px 13px; cursor:pointer }
+#key-desk button:is([aria-pressed=true],:enabled:hover,:focus-visible) { background:#23584e; border-color:#ffdc99; box-shadow:inset 0 0 0 1px #ffdc99 }
+#key-desk section { overflow:auto; padding:6px; background:#0a141b88; border-radius:9px }
+#key-desk section div { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; min-width:840px }
+#key-desk section div+div { margin-top:5px; transform:translateX(2%) }
+#key-desk section button { display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; padding:5px 2px; min-height:92px; border-color:#688ba0; cursor:grab; overflow:hidden }
+#key-desk section button > * { pointer-events:none }
+#key-desk section .common { border-color:#d0a669 }
+#key-desk section kbd { position:absolute; top:3px; left:5px; font:bold 15px monospace; color:#bce4fc }
+#key-desk .common kbd, #key-desk .key-guide b { color:#ffda8b }
+#key-desk .future .art { opacity:.5; filter:grayscale(.55) }
+#key-desk .future:after { content:'◇'; position:absolute; top:2px; right:4px; color:#c7d2d3 }
+#key-desk section button:disabled { cursor:default; opacity:1 }
+#key-desk section .fixed { background:#25323a; border-color:#34434a; color:#bdcccc }
+#key-desk section .art { width:32px; height:32px; flex:none; margin-bottom:5px }
+#key-desk section span:not(.art) { font-size:12px; line-height:1.16; max-width:100%; white-space:normal; overflow-wrap:anywhere; hyphens:auto }
+#key-desk p { color:#c3d3d5; margin:11px 0 }
+#key-desk [role=status] { color:#f5ebd6 }
+@media(max-width:740px) {
+  #key-desk nav i { flex-basis:100% }
+  #key-desk section div { min-width:0; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #key-desk section div+div { transform:none }
+}

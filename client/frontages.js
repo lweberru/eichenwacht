@@ -3,7 +3,7 @@ import { winter } from './climate.js'
 import * as T from './vendor/three.module.min.js'
 import { facadeDetails } from './models.js'
 import { lightWindows } from './windowLights.js'
-import { workshop } from './workshops.js'
+import { workshop, hangName } from './workshops.js'
 
 const timber = 0x663925,
   oak = 0x92502a,
@@ -256,6 +256,7 @@ export function dressFront(group, model, key, o) {
       for (const x of [-3.34, 3.34]) flowers(draw, x, 4.35, 3.52, 1.67, 0xd95148)
     } else workshop(draw, trade, paint)
   })
+  hangName(trim,trade,city)
   trim.name = id
   trim.castShadow = false
   group.add(trim)

@@ -1,3 +1,5 @@
+import { trades, taverns } from './provinces.js'
+
 // Coordinates refer to the fitted +Z frontage in metres. The counters stay
 // within the existing footprint. Signs and awnings hang above walking height.
 const wood = 0x663925,
@@ -20,12 +22,30 @@ const signs = {
   inn: [0, 4.38, 4.09, 0x513122],
 }
 
+function board(trade,front) {
+  const [x,y,z] = signs[trade]
+  return {x,y:Math.max(2.94,y-1.11),z:(front ?? z)+(trade==='wood' ? .13 : .48),w:trade==='inn'?3.74:2.86}
+}
+export function hangName(trim,trade,city,front) {
+  if (!Object.hasOwn(signs,trade)) return
+  const label = trade==='inn' ? taverns[city] : trade==='tailor' ? 'Schneiderei' : trades[trade][0]
+  const b = board(trade,front)
+  trim.board = {label,x:b.x,y:b.y,z:b.z+.095,w:b.w,h:.65}
+}
+
 export function guild({ box, cyl, lump, beam }, trade, signFront) {
   const [x, y, depth, paint] = signs[trade]
   const z = signFront ?? depth
   const line = (a, b, u, v, t = 0.085, c = gold) => beam(c, x + a, y + b, z + 0.14, x + u, y + v, z + 0.14, t)
   const plate = (r, d, c) => cyl(c, x, y, z + d, r, 0.08, 1, 12, Math.PI / 2)
   for (const s of [-1, 1]) box(wood, x + s * 0.42, y, z - 0.88, 0.12, 0.17, 1.82)
+  const b = board(trade,signFront)
+  box(dark,b.x,b.y,b.z,b.w+.09,.72,.18)
+  for (const s of [-1,1]) {
+    const u = x + s*.42
+    beam(iron,u,y-.4,z+.04,u,b.y+.33,b.z,.065)
+    box(oak,b.x,b.y+s*.36,b.z,b.w+.16,.065,.22)
+  }
   plate(0.77, -0.07, dark)
   plate(0.71, 0, gold)
   plate(0.63, 0.055, paint)

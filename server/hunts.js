@@ -13,7 +13,7 @@ const contested = m => m.type === 'orcChief'
 const minutes = (min, max) => Math.round((min + Math.random() * (max - min)) * 60000)
 const coords = (m) => zone(m) + ' · X ' + Math.round(m.x) + ' / Z ' + Math.round(m.z)
 function eliteStats(base, type, boss) {
-  const stats = strength({ ...base, type })
+  const stats = strength({ ...base, type }, { hunt: true })
   return {
     level: stats.level,
     max: boss

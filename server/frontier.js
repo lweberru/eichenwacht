@@ -4,7 +4,7 @@ import { clear, nearby, dist } from '../client/world.js'
 
 // Strength is fixed for the lifetime of a spawn. Chasing a player across a
 // boundary must not heal a creature or change the value of its loot.
-export function strength(point) {
+export function strength(point, { hunt = false } = {}) {
   const kind = species[point.type]
   const { hp, dmg } = kind
   if (!dmg) return { max: hp }
@@ -25,7 +25,7 @@ export function strength(point) {
   const hpFactor = [0, 0.55, 1.3, 1.95, 2.75][level]
   const dmgFactor = [0, 0.55, 1.22, 1.65, 2.15][level]
   return {
-    max: level === 1 ? Math.min(68, Math.round(hp * 0.9)) : Math.round(hp * hpFactor),
+    max: level === 1 ? Math.min(68, Math.round(hp * 0.9)) : Math.round(hp * hpFactor * (hunt ? 1 : 1.08)),
     strike: Math.min(level === 1 ? 5 : Infinity, Math.round(dmg * dmgFactor)),
     level,
   }

@@ -104,7 +104,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   function cancelChange() {
     pending = null
     change.hidden = true
-    direct.value = abilityKey(current.me,selected)
+    direct.value = abilityKey(current.me,selected,true)
   }
   function save(key,owner) {
     if (!bindAbility(current.me,selected,key,owner))
@@ -149,7 +149,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     cancelChange()
     direct.title = t('Direkttaste')
     direct.setAttribute('aria-label',direct.title)
-    const key = abilityKey(p,selected)
+    const key = abilityKey(p,selected,true)
     const restore = key && defaultAction(key)
     direct.replaceChildren(new Option(key ? t('Taste entfernen') + (restore ? ' → ' + ownerName(restore) : '') : t('Taste wählen'), ''))
     if (key) direct.add(new Option(t('Taste') + ' · ' + key, key))

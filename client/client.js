@@ -1,7 +1,8 @@
 import { boardHit } from './wayfinding.js'
 import { memoryBook } from './personalMemory.js'
 import { clearShot } from './cover.js'
-import { assignedAbility, pressedAbility, reserveSpeechKey } from './abilityKeys.js'
+import { adventuring, fieldKeys, profileToggle } from './keyProfiles.js'
+import { assignedAbility, pressedAbility, reserveSpeechKey, eventLetter, reservedCombatKey } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
@@ -485,7 +486,7 @@ function connect() {
             ? 'Tippe auf eine Figur zum Einladen. Chat und Skills findest du rechts unten.'
             : ['WASD · Laufen', 'Pfeiltasten · Kamera', 'E · Interagieren', 'B · Zauberbuch',
                 'J · Auftragsbuch', 'K · Fertigkeiten', 'M · Weltkarte']
-                .filter(row => !assignedAbility(m.me,row.split(' ')[0])).join('   '),
+                .filter(row => !reservedCombatKey(m.me,row.split(' ')[0])).join('   '),
         )
       }
       if (
@@ -789,6 +790,13 @@ window.addEventListener('keydown', (e) => {
     else if (line.value !== '/') line.select()
     return
   }
+  if (k === 'tab') {
+    if (!document.querySelector('dialog[open]') && profileToggle(e,ui.page)) {
+      e.preventDefault()
+      ui.changeMode()
+    } else if (e.repeat && !ui.page) e.preventDefault()
+    return
+  }
   if (k === 'enter' && ui.page === 'dialogue') {
     if (!e.target.matches('button')) {
       release()
@@ -848,10 +856,21 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat) stt.setPttHeld(true)
     return
   }
+  if (e.isComposing) return
+  const letter = eventLetter(e)
+  if (adventuring(state?.me) && fieldKeys[letter]) {
+    e.preventDefault()
+    if (!ui.page) ui.fieldKey(letter)
+    return
+  }
   const ability = pressedAbility(state?.me,e)
   if (ability) {
     e.preventDefault()
     return cast(ability)
+  }
+  if (reservedCombatKey(state?.me,letter)) {
+    e.preventDefault()
+    return notice(t('Noch zu lernen'))
   }
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
@@ -1158,7 +1177,7 @@ function choose(e) {
           ' Leben · ' +
           (!actionsForPlayer(state, o).canFight
             ? 'Geschützt'
-            : 'Leertaste · Angriff' + (assignedAbility(state.me,'T') ? '' : ' · T Diebstahl')),
+            : 'Leertaste · Angriff' + (reservedCombatKey(state.me,'T') ? '' : ' · T Diebstahl')),
       )
     return
   }

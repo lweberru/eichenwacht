@@ -4,6 +4,7 @@ import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire, combatTime, canHide } from './survival.js'
 import { remaining, cooldownDial, taunt } from './combat.js'
+import { adventuring, fieldKeys } from './keyProfiles.js'
 import { fishing } from './land.js'
 
 // Mirror the sleep destinations accepted by the server, including guest beds.
@@ -95,6 +96,15 @@ export function opportunities(s) {
   return items
 }
 
+function fieldAction(item) {
+  return item.op === 'skill' ? item.item : item.op === 'act' && item.item === 6 ? 'fish' : item.op
+}
+const hints = new Map(Object.entries(fieldKeys).map(([k,[op]])=>[op,k]))
+export function fieldChoice(s,key) {
+  if (!fieldKeys[key] || !adventuring(s.me)) return
+  return opportunities(s).find(item => fieldAction(item) === fieldKeys[key][0])
+}
+
 export function skillMenu(send, act, open, art, icon) {
   const root = document.querySelector('#local-skills'),
     toggle = root.firstElementChild,
@@ -159,7 +169,8 @@ export function skillMenu(send, act, open, art, icon) {
         }))
       : choices
     if (page * 5 >= rows.length) page = 0
-    const key = JSON.stringify([rows, page])
+    const adventure = adventuring(state.me)
+    const key = JSON.stringify([rows, page, adventure])
     if (signature === key) return
     signature = key
     shown = rows.slice(page * 5, page * 5 + 5)
@@ -170,7 +181,7 @@ export function skillMenu(send, act, open, art, icon) {
           (v, i) =>
             '<button data-local="' + i + '"' +
             (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
-            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + v.name +
+            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + (adventure && hints.has(fieldAction(v)) ? '<kbd>' + hints.get(fieldAction(v)) + '</kbd> ' : '') + v.name +
             (v.op === 'camp' ? '<small class="camp-hint"><span>Holz</span> ' + v.wood + '/2' +
               (v.issue ? ' · <span>' + v.issue + '</span>' : '') + '</small>' : '') +
             (v.hint ? '<small class="camp-hint">' + v.hint + '</small>' : '') + '</span></button>',
@@ -210,7 +221,9 @@ export function skillMenu(send, act, open, art, icon) {
       close()
       return open('skills')
     }
-    const action = shown[+b.dataset.local]
+    execute(shown[+b.dataset.local])
+  })
+  function execute(action) {
     if (!action || action.disabled) return
     const { op, item, id } = action
     if (op === 'theft') {
@@ -224,14 +237,14 @@ export function skillMenu(send, act, open, art, icon) {
     if (op === 'act') return act(item, id)
     if (op === 'skill') return send({ op, skill: item })
     send({ op, item, id })
-  })
+  }
   document.addEventListener('pointerdown', (e) => {
     if (!root.contains(e.target) && !e.target.closest('#stick')) close()
   })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close()
   })
-  return (next) => {
+  function update(next) {
     if (state?.me.id !== next.me.id || state?.duel?.id !== next.duel?.id) close()
     state = next
     const p = state.me
@@ -247,4 +260,6 @@ export function skillMenu(send, act, open, art, icon) {
       if (dial) cooldownDial(dial, p, taunt.key, state.now)
     }
   }
+  update.execute = execute
+  return update
 }

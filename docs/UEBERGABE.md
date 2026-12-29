@@ -6,6 +6,16 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.129 · Tastenprofile, Holzschilder und Kampfdauer · 29. Dezember 2026 · lokal
+
+Letzter bestätigter Live-Stand ist 1.3.128. Für die [Tastenprofile](TASTATUR.md) sind `client/keyProfiles.js`, `abilityKeys.js`, `keyDesk.js`, `client.js`, `ui.js` und `skillMenu.js` maßgeblich. Profilwahl und individuelle Belegung bleiben lokal je Figur. Beim Start einer neuen Belegung gilt Kampf, Tab wechselt von Hand. Die grafische Tastatur lässt sich über 0 oder die Einstellungen öffnen. Browserproben in Chromium prüften den Tausch, Rücknahme, Sprint, Eröffnung und das Abenteuerprofil.
+
+[Ortsbild](ORTSCHAFTEN.md) mit Schildern in `client/woodSigns.js`, `workshops.js`, `regionalBuildings.js`, `frontages.js`, `lichtfurtStreet.js` und `view.js`. Die Ladenaufschriften teilen sich eine Textur und einen Zeichenaufruf. 3D-Proben der Modelle und Zufahrten liegen vor. Vorschläge für bewegte Details bleiben offen.
+
+[Kampfvergleich und Regeln](WELTEREIGNISSE.md) in `client/progression.js`, `server/training.js` (vitalsVersion 2), `events.js`, `frontier.js`, `hunts.js`, `battleObservation.js`, `game.js`, `dungeons.js` und `worldboss.js`. Ereignisgegner werden erst bei ihrer Erzeugung angepasst. Die Begrenzung auf 75 % pro 1,5 Sekunden zählt nur tatsächliche Verluste durch denselben Weltboss im erweiterten Kampfsystem. Beim Sichern und Prüfen des Spielstands die anteilige Umrechnung der Leben berücksichtigen. Keine Modellgewichte geändert.
+
+1.847 Tests bestanden. Die acht Weltbossarten behalten im Extremgebiet jeweils den bisherigen Maximalwert. Vor Veröffentlichung Git-Stand und Sicherung prüfen. Nach Veröffentlichung Rückmeldung zu ganzen Wellen und Bosskämpfen mit mehreren Teams sowie iPad-Bedienung einholen.
+
 ## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · live
 
 Die Schilder in `client/models.js` richten ihre Bretter nach dem ersten Straßenabschnitt aus. `client/wayfinding.js` bestimmt die feste Vorderseite und prüft Klicks auf die Bretter. `client/signBoards.js` zeichnet alle Inschriften eines Wegweisers auf eine gemeinsame Textur. `client/view.js` gibt sie beim Entfernen frei und erneuert sie bei Sprachwechsel. Die Karte, das Lesen und die Routenwahl bleiben erhalten. Keine Änderung der Spielstände.

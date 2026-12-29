@@ -120,6 +120,7 @@ test('Vorlagen · lokale Tastenkürzel nur für dieselbe Figur und Version, Spra
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)||null}})
   try{
     const p={id:'keyboard',book:['heal'],weapon:'magic'}
+    data.set('eichenwacht.abilityKeys.keyboard.magic','{}')
     assert.ok(bindAbility(p,'heal','X','burst'))
     assert.ok(rememberKeys(p,0,1))
     assert.ok(bindAbility(p,'heal',''))

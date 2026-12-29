@@ -35,7 +35,7 @@ test('Four surface bands change spawn health and actual incoming damage, with no
     assert.ok(m)
     assert.equal(danger({ x: r, z: 0 }), i + 1)
     assert.equal(m.max, stats.max)
-    assert.equal(m.hp, [50, 73, 109, 154][i])
+    assert.equal(m.hp, [50, 79, 118, 166][i])
     g.mobs = [m]
     Object.assign(p, { x: m.x, z: m.z, hp: 100 })
     g.tick(0.05, g.now + 100)
@@ -194,8 +194,8 @@ test('Hotkeys persist per character. Reserved spells and equipment still require
   assert.equal(p.bag.shard, 1)
   bind(8, 'heal')
   assert.match(editor(p), /Regenläufer/)
-  assert.equal(spellKeys(p, 'fire'), '')
-  assert.equal(spellKeys(p, 'heal'), ' · 8')
+  assert.equal(spellKeys(p, 'fire'), ' · F')
+  assert.equal(spellKeys(p, 'heal'), ' · R / 8')
   const r = new Game(structuredClone(g.db)).db.players.one
   assert.equal(binding(q, 2), 'ranged')
   assert.equal(binding(r, 2), 'ward')

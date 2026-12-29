@@ -1,23 +1,27 @@
-import { catalog, attributes, maxima, exercises, statExercises } from '../client/progression.js'
-import { reconcile } from '../client/equipment.js'
+import { catalog, attributes, growth, maxima, exercises, statExercises } from '../client/progression.js'
+import { runePower, reconcile } from '../client/equipment.js'
 import { mounts, ridingLimit } from '../client/mounts.js'
 
 // Run once, after restoring any interrupted admin test. Never refill a
 // partially spent bar on login or during normal attribute progression.
 export function migrateVitals(p) {
-  if (p.vitalsVersion >= 1) return
+  if (p.vitalsVersion >= 2) return
   const max = maxima(p)
   for (const [key, stat] of [
     ['hp', 'str'],
     ['sp', 'dex'],
     ['mp', 'int'],
   ]) {
-    const old = 75 + p.stats[stat]
+    if (p.vitalsVersion === 1 && key !== 'hp') continue
+    const base = 75 + p.stats[stat]
+    const old = p.vitalsVersion === 1
+      ? Math.round((base + Math.round(175 * growth(p.stats.str))) * (1 + runePower(p, 'life')))
+      : base
     const value = Math.max(0, Math.min(old, p[key]))
-    p[key] = value === old ? max[key] : value * (max[key] / old)
+    p[key] = value === old ? max[key] : (value / old) * max[key]
   }
   if (p.death) p.hp = 0
-  p.vitalsVersion = 1
+  p.vitalsVersion = 2
 }
 
 // Version 0.17 stored completed ranks plus individual attempts, not lifetime totals.

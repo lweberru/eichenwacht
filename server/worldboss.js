@@ -8,6 +8,24 @@ import { concealed } from './karma.js'
 const warning = 2200
 const radius = 32
 
+// Count actual health loss after shields, including redirected guard damage.
+// Only attacks from the same world boss share the rolling reaction window.
+const bursts = new WeakMap()
+export function bossDamage(p, boss, damage, now) {
+  let burst = bursts.get(p)
+  if (burst?.boss !== boss) {
+    burst = { boss, hits: [] }
+    bursts.set(p, burst)
+  }
+  const hits = burst.hits
+  while (hits.length && hits[0].at <= now - 1500) hits.shift()
+  const spent = hits.reduce((sum, hit) => sum + hit.amount, 0)
+  const remaining = Math.floor(maxima(p).hp * 0.75) - spent
+  const amount = Math.max(0, Math.min(remaining, damage))
+  if (amount > 0) hits.push({ at: now, amount: Math.min(p.hp, amount) })
+  return amount
+}
+
 // A recent melee exchange keeps the boss on the front line. Empty space,
 // cover and changing weapon all break the hold. Taunt still takes priority.
 export function holdsBoss(g, m) {
@@ -75,12 +93,12 @@ export class WorldQuakes {
     const elapsed = now - this.start
     const phase = boss.hp <= boss.max * 0.3 ? 3 : boss.hp <= boss.max * 0.65 ? 2 : 1
     const pressure = Math.min(4, Math.floor(elapsed / 12000))
-    const strength = Math.min(0.82, 0.60 + 0.04 * (phase - 1) + 0.09 * pressure) * (holdsBoss(g, boss) ? 0.70 : 1)
+    const strength = Math.min(0.50, 0.35 + 0.025 * (phase - 1) + 0.035 * pressure) * (holdsBoss(g, boss) ? 0.70 : 1)
     for (const p of participants(g, boss)) {
       if (!this.warned.has(p.id) || dist(p, { x, z }) > r) continue
       const raw = Math.round(maxima(p).hp * strength)
-      g.event(boss, 'splash', p, g.damage(p, raw, true, 0.9))
-      g.hurt(p, raw, boss, true, 0.9, false, true)
+      const dealt = g.hurt(p, raw, boss, true, 0.9, false, true)
+      g.event(boss, 'splash', p, dealt)
     }
     this.wave = this.warned = null
     this.earliest = now + 2300

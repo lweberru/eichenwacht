@@ -197,3 +197,19 @@ test('Cancellation and offline expiry clean up temporary objects only and award 
   assert.equal(g.mobs.length, 0)
   assert.equal(sessions[0].p.bag.gold, 10)
 })
+
+test('Ereigniswellen · mehr Leben pro Grad, unveränderte Schlagkraft und keine Heilung beim Neustart', () => {
+  const { g } = setup()
+  for (const [grade, factor] of [[1,1.30],[2,1.30],[3,1.35],[4,1.40],[5,1.40]]) {
+    const e = { kind:'orcs', wave:2, grade, members:[] }
+    const m = g.events.add(e, { type:'orc' })
+    assert.equal(m.hp, Math.round(3.4 * 48 * 1.25 ** grade * factor))
+    assert.equal(m.strike, Math.round(13 * 1.12 * 1.085 ** (grade - 1)))
+  }
+  g.events.start('orcs')
+  const e = g.events.data.active
+  e.members[0].hp = 0
+  e.members[1].hp -= 17
+  const vitals = ({ members }) => members.map(m => [m.hp, m.max, m.strike])
+  assert.deepEqual(vitals(reload(g).events.data.active), vitals(e))
+})

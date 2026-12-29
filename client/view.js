@@ -1,3 +1,4 @@
+import { shopSigns } from './woodSigns.js'
 import { language } from './i18n.js'
 import { outdoorLights } from './outdoorLights.js'
 import { encounterProp } from './encounterProps.js'
@@ -267,6 +268,7 @@ export function createView(canvas) {
       sprite.visible = false
       return { o, sprite, x: gx, y: gy, z: gz }
     })
+  const namesOnWood = shopSigns(scene)
   const shopkeepers = new Map()
   for (const { x, z, id, color } of traders) {
     const n = hero('npc', color, undefined, id)
@@ -749,6 +751,7 @@ export function createView(canvas) {
       if (tree || o.type === 'rock') resources.add(m, cut)
       m.updateGate?.(t)
       m.updateCell?.(t, state.spent.includes(o.id))
+      if (m.visible && m.fittings?.visible && m.fittings.board) namesOnWood.add(m.fittings)
       if (m.door) resources.addDoor(m)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {
@@ -756,6 +759,7 @@ export function createView(canvas) {
         contact.setMatrixAt(contact.count++, placement)
       }
     }
+    namesOnWood.finish()
     pets(outside ? p : null, t, contact, placement)
     contact.instanceMatrix.needsUpdate = true
     for (const [k, m] of props)

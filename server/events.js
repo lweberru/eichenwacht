@@ -60,7 +60,9 @@ function prepareRaider(m, wave, e) {
   const grade = e.grade - events[e.kind].grade
   const heavy = ['orcChief','dragon','golem','drake'].includes(m.type)
   const life = (m.life || (heavy ? 1.28 : 1)) * (e.elite ? 1.18 : 1) * 1.25**grade
-  const max = Math.round(Math.max(150, 3.4 * base.hp) * (1 + 0.25 * (wave - 1)) * life)
+  // Extend combat without increasing strike damage or changing mission objects.
+  const endurance = e.grade <= 2 ? 1.30 : e.grade === 3 ? 1.35 : 1.40
+  const max = Math.round(Math.max(150, 3.4 * base.hp) * (1 + 0.25 * (wave - 1)) * life * endurance)
   const strike = Math.round(Math.max(13, 1.5 * base.dmg + 2) * (1 + 0.12 * (wave - 1)) * 1.085**grade)
   // A pre-update wave keeps its casualties, positions and relative injuries.
   const hp = m.max ? Math.ceil((Math.max(0, m.hp) * max) / m.max) : max

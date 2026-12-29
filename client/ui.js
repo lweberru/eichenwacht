@@ -36,7 +36,10 @@ import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
 import { setupChat, chatHistory } from './hudChat.js'
-import { assignedAbility } from './abilityKeys.js'
+import { openKeyDesk } from './keyDesk.js'
+import { adventuring, setAdventure, fieldKeys } from './keyProfiles.js'
+import { fieldChoice } from './skillMenu.js'
+import { assignedAbility, reservedCombatKey } from './abilityKeys.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
@@ -591,6 +594,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const rack = spellRack(send, cast, notice, icon, book, () => trial?.target(), restock)
   const bar = $('#bar'),
     menu = $('#menu')
+  const modeButton = $('#key-mode')
+  function changeMode() {
+    setAdventure(state.me,!adventuring(state.me))
+    syncKeyHints(state.me)
+    localSkills(state)
+    modeButton.blur()
+  }
+  modeButton.onclick = changeMode
   let sheet
   function selectGear(filter, item) {
     if (sheet.filter !== filter) sheet.top = 0
@@ -667,11 +678,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const menuKeys = [...menu.querySelectorAll('.shortcut kbd')]
   let lastKeys
   function syncKeyHints(p) {
-    const hidden = [...'BIKCHOMJV'].filter(k => assignedAbility(p,k)).join('')
+    const hidden = [...'BIKCHOMJV'].filter(k => reservedCombatKey(p,k)).join('')
     const book = schools[activeSchool(p) || 'magic']
-    const sig = [hidden,book,language(),state.guided].join('|')
+    const sig = [hidden,book,language(),state.guided,adventuring(p),bar.hidden].join('|')
     if (lastKeys === sig) return
     lastKeys = sig
+    modeButton.hidden = bar.hidden
+    modeButton.dataset.road = String(adventuring(p))
+    modeButton.textContent = 'Tab · ' + t(adventuring(p) ? 'Abenteuer' : 'Kampf')
+    modeButton.title = t('Tastenprofil wechseln')
     for (const badge of menuKeys) badge.hidden = hidden.includes(badge.textContent)
     const trigger = menu.querySelector('[data-go=magic]')
     trigger.setAttribute('aria-label', book)
@@ -1197,6 +1212,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       windows.reset()
       return rack.resetPosition()
     }
+    if (op === 'keyDesk') return openKeyDesk(state.me, () => {
+      signature = ''
+      syncKeyHints(state.me)
+      render()
+    })
     if (op === 'layoutKeys') {
       useClassic(!classic)
       signature = ''
@@ -1722,7 +1742,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html = crownLink(p) + html
     }
     if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
-    if (page === 'shortcuts') html = editor(p, slot, category, icon)
+    if (page === 'shortcuts') html = '<button data-op="keyDesk">Tastenbelegung</button>' + editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
       const gains = attributeText(p)
@@ -2517,7 +2537,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 ['Enter / Esc', 'Chat · Schließen'],
               ]
                 .map(([key, text]) => row('', text, '<strong>' +
-                  key.split(' / ').map(k => assignedAbility(p,k) ? '–' : k).join(' / ') + '</strong>'))
+                  key.split(' / ').map(k => reservedCombatKey(p,k) ? '–' : k).join(' / ') + '</strong>'))
                 .join('')) +
           '<small class="muted-hint">Alle Details zu Steuerung und Regeln findest du im Handbuch.</small></details>' +
           '<h3>Kontoschutz (Wiederherstellungscode)</h3><div id="account-recovery"></div>'
@@ -2539,7 +2559,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         (page === 'team' ? 'Lager & Einstellungen' : 'Team<span class="key-hint"> · 9</span>') +
         '</button>' +
         (page === 'settings'
-          ? '<button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button>'
+          ? '<button data-op="keyDesk">Tastenbelegung</button><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button>'
           : '') +
         '</div>' +
         html
@@ -2999,6 +3019,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       render()
     },
     chooseSlot,
+    changeMode,
+    fieldKey(key) {
+      const row = fieldChoice(state,key)
+      if (!row || row.disabled)
+        return notice(t(fieldKeys[key][1]) + ' · ' + (row?.wood < 2 ? t('Holz') + ' ' + row.wood + '/2' : t(row?.issue || 'Hier nicht verfügbar.')))
+      localSkills.execute(row)
+    },
     openScroll(key) {
       if (Object.hasOwn(spells, key)) book('magic', key)
     },
