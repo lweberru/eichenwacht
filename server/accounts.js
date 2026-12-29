@@ -81,6 +81,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       rules: game.rules,
       combatAI: game.combatAI?.status(),
       worldExperience: game.experience?.status(),
+      modelStore: game.modelStore?.status(),
       monsterAI: game.monsterAI?.status(),
       weather: game.weather,
       users: list().map((u) => ({
@@ -702,6 +703,13 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         if (!game.events.data.active || m.id !== game.events.data.active.id)
           return fail('Dieses Ereignis ist bereits beendet. Bitte aktualisieren.')
         game.events.finish('stopped')
+      } else if (m.action === 'modelSelect' || m.action === 'modelFreeze') {
+        if (!game.modelStore) return fail('Modellverwaltung nicht verfügbar.')
+        try {
+          game.modelStore.change(m.action, m.id, m.revision)
+        } catch {
+          return fail('Wechsel nicht möglich. Auswahl und Sperre prüfen und Ansicht aktualisieren.')
+        }
       } else if (m.action === 'worldLearning') {
         if (!game.experience?.switch(m.id)) return fail('Ungültige Einstellung.')
       } else if (m.action === 'monsterMode') {
@@ -793,7 +801,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
               m.action,
             )
               ? m.id

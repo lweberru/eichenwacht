@@ -6,6 +6,16 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.124 · P05 bis P08 · 29. Dezember 2026 · im Repository
+
+Bestätigte Produktion bleibt 1.3.122 mit „Anwenden“. Keine Änderungen an Testwelt oder Trainingsrechner. Kein öffentlicher Modellschlüssel und kein Release-Paket veröffentlicht. [Technik und Kontrollserie](KAMPFMODELLE.md#freigabe-und-betrieb-ab-13124) und [Betriebsanleitung](SERVERBETRIEB.md#modellpakete-verwalten).
+
+`server/modelStore.js` verwaltet Auswahl und Rücknahme. `tools/catalog.mjs` prüft signierte Veröffentlichungen. `tools/lernarena/packageTrial.mjs` vergleicht die ausgewählte Kombination mit einem bereitgestellten Paket. Nur explizites `--apply` erlaubt bei bestandener Prüfung eines stabilen Kandidaten einen Wechsel durch das Labor. Die Auswahl ist von der lokalen Erfahrung unabhängig. Die Speicherbereinigung bleibt zunächst aus.
+
+1.826 Tests bestanden. Chromium mit Testdaten und Touch prüfte Freigabe und Sperre sowie die bisherige Regionalauswahl. Der Kontrolllauf mit neu verpackter Basis zeigte 320 gleiche Ergebnisse. Die gesonderte signierte Freigabeprobe wechselte nur in einer Wegwerfkopie. Das absichtlich untaugliche Spielernetz führte zu 19 Auffälligkeiten. `node tools/lernarena/roads.mjs` lieferte zweimal identische Planvergleiche.
+
+Als Nächstes einen echten Kandidaten im Vergleich ohne Freigabe prüfen und Unterschiede nach Rollen und Erfahrungsstufen betrachten. Die 1.3.123-Wegwahl auf mehreren echten Abenden beobachten, sobald diese Version oder eine neuere eingespielt ist. Vor Laborbereinigung die Vorschau am Ziel prüfen. Bei Grafikaufträgen die gemeinsame Sperre verwenden.
+
 ## 1.3.123 · W02 und W03 · 29. Dezember 2026 · im Repository
 
 Produktion bleibt auf 1.3.122 mit „Anwenden“. [Konzept](KAMPFMODELLE.md#w02--wandel-über-sieben-tage) und [Betriebsanleitung](SERVERBETRIEB.md#5-kampfmodelle-auswählen). `server/worldHistory.js` verwaltet Tagesstände und die letzten 48 Hinterhaltsorte öffentlicher Wagen. `server/regionalRecovery.js` meldet entschiedene Geleite, `server/navigation.js` berücksichtigt die Erfahrungen bei der freien Wegwahl. Keine neue Modellversion nötig. Die lokale Wahl bleibt beim Update erhalten. Alte Erfahrungswerte behalten ihr Gewicht. Die Tagesansicht beginnt mit den ersten neuen Beobachtungen.

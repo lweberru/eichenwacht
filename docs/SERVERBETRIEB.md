@@ -1,6 +1,6 @@
 # Einen eigenen Eichenwacht-Server betreiben
 
-Stand 1.3.122 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
+Stand 1.3.124 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
 
 Du brauchst für das Spiel eine vollständige Projektkopie, Node.js ab 22 und einen Browser mit WebGL 2. Die CPU des Servers führt die drei mitgelieferten Kampfmodelle aus. Du kannst alle folgenden Optionen unabhängig wählen. Ein Entwicklungsrechner, ein GPU-Dienst und eine Verbindung zum Projekt sind für laufende Kämpfe entbehrlich. Beachte die [Lizenz](../LICENSE.md) und die [Hinweise zu Drittanbietern](../THIRD_PARTY.md).
 
@@ -92,7 +92,48 @@ Der laufende Server prüft die Auswahl etwa alle drei Sekunden. `status` zeigt d
 - `npm run models -- default` wählt die mit der jeweiligen Spielversion gelieferte Kombination.
 - `npm run models -- pack Fest-1 /privater/pfad/fest-1.json` erstellt eine feste Kopie der mitgelieferten Kombination. Wähle sie anschließend mit `install`, wenn du die Gewichte über kompatible Spielupdates hinweg beibehalten möchtest. Der Zielordner muss existieren und die Datei neu sein. Bei eigenen Paketen ergänzt der Befehl ausgelassene Komponenten oder `-` immer aus dem Basismodell.
 
-Die automatische Abfrage externer Modellquellen ist geplant. Derzeit kannst du Dateien manuell beziehen oder eigene Pakete bauen. Die [Architektur](KAMPFMODELLE.md) erklärt Paketformat, Rückfall und geplante Kanäle.
+### Modellpakete verwalten
+
+Ab 1.3.124 gibt es unter **Admin → Weltregeln → Kampf-KI → Modellpakete** den ausgewählten Stand, bis zu fünf Vorgänger und die acht zuletzt bereitgestellten Pakete. Die Modellkennung oben zeigt den geladenen Stand. Eine Warnung weist auf Abweichungen hin. Das Paket wird mit **Freigeben** nach Bestätigung für die ganze Welt ausgewählt. **Zurückwechseln** ruft den Vorgänger auf. **Einfrieren** sperrt weitere Wechsel, auch über die Kommandozeile. Laufzeitfehler können weiterhin zur automatischen Rücknahme führen. Auch während der Sperre darfst du neue Pakete bereitstellen. Die örtlichen Gewohnheiten behalten ihren eigenen Schalter.
+
+```sh
+npm run models -- stage /pfad/zum/paket.json ERWARTETE_SHA256
+npm run models -- freeze
+npm run models -- unfreeze
+```
+
+`stage` kopiert und prüft das Paket. `install` wählt es zusätzlich sofort aus. Wer die mitgelieferte Version `default` einfriert, behält die Auswahl „mitgeliefert“. Für unveränderte Gewichte über mehrere Spielversionen hinweg zuerst ein eigenes Paket packen und auswählen. Ein offener Verwaltungsdialog kann veraltet sein. Dann neu öffnen, die aktuelle Fassung prüfen und die gewünschte Änderung erneut bestätigen.
+
+### Signierte Quellen und Vergleich
+
+Der Spielprozess braucht weder Netzwerkzugriff auf Modellquellen noch einen Schlüssel. Das getrennte Werkzeug akzeptiert ein lokales Verzeichnis oder eine HTTPS-Basisadresse. Beschaffe den **öffentlichen** Ed25519-Schlüssel im SPKI-PEM-Format auf einem unabhängigen, vertrauenswürdigen Weg. Trage die gewählte Quelle ein. Für eine GitHub-Veröffentlichung eignet sich der Ordner `https://github.com/OWNER/REPO/releases/download/TAG/` einer festen Version. Es ist keine Quelle voreingestellt.
+
+```sh
+export SAVE_FILE=/pfad/zur/world.json
+npm run catalog -- stage experimental /pfad/zur/quelle /pfad/zum/anbieter.pub
+npm run catalog -- stage stable /pfad/zur/quelle /pfad/zum/anbieter.pub
+node tools/lernarena/packageTrial.mjs SHA256 64
+```
+
+Jeder Aufruf von `catalog stage` gilt einer Veröffentlichung. Wähle den gewünschten Kanal. Prüfe Kennung, Herkunft, Bezugsmodell und Prüfumfang in der Ausgabe. Eine alte, gültig signierte Veröffentlichung bleibt gültig. Nutze eine bekannte Version und prüfe vor dem Wechsel den Stand. Der Kanal ist eine Aussage des Herausgebers.
+
+Der Vergleich braucht CPU-Zeit, keine GPU. Für den Vergleich auf einem separaten Rechner genügt eine Kopie von `<SAVE_FILE>.models/` samt ggf. bisherigem `combat-s7-s13/`. Die Weltdatei selbst bleibt auf dem Spielserver. Der Test bezieht sich auf die ausgewählte Modellkombination auf der Platte, ohne regionale Erfahrung und mit eingeschalteten Modellen. Kontrolliere vorab die geladene Fassung. Der Bericht zeigt je Gruppe Summen für beide Versionen. Rückgabewert 2 bedeutet auffällige Abweichungen. [Grenzen und Rücknahme](KAMPFMODELLE.md#prüfung-und-rücknahme).
+
+Nur für die **ausdrücklich gewünschte automatische Freigabe** eines konkreten Pakets kann der Betreiber im Zielsystem `node tools/lernarena/packageTrial.mjs SHA256 64 --apply` ausführen. Der Befehl prüft selbst und wechselt bei bestandener Prüfung sofort. Das funktioniert ausschließlich bei einem als stabil bereitgestellten Paket, ab 64 Paaren pro Gruppe und unveränderter, entsperrter Auswahl. Die letzten Vorgänger und das zuletzt gescheiterte Paket benötigen eine manuelle Entscheidung. Ein Vergleich auf einer Kopie ändert nur die Kopie. Weder ein Zeitplan noch ein regelmäßiger Abruf wird eingerichtet.
+
+### Eigenes Verzeichnis erzeugen
+
+Als Herausgeber nutze einen eigenen privaten Ed25519-Schlüssel außerhalb des Projekts, getrennt vom Schlüssel für Trainingsberichte. Prüfe das Paket und seine Herkunft vorab. Der Prüfbericht enthält den Vorgänger (`default`, `legacy` oder SHA-256), die Datenherkunft (`synthetic`, `mixed` oder `human`), eine positive Testanzahl und null Fehler. Diese Angaben bestätigt der Herausgeber selbst. Das Werkzeug führt die angegebenen Tests beim Signieren nicht durch.
+
+```json
+{"parent":"default","source":"synthetic","tests":320,"failed":0}
+```
+
+```sh
+npm run catalog -- make stable paket.json pruefung.json /privat/verteilung.pem ausgabe
+```
+
+Stelle ausschließlich `stable.json` oder `experimental.json` und die zugehörige Datei `<SHA256>.json` im selben Ordner bereit. Pro Veröffentlichung ein neues Verzeichnis verwenden. Nur freigegebene Gewichte weitergeben. Bei menschlichen Beispielen ist vor jeder Veröffentlichung die gesonderte Prüfung des Verwendungszwecks erforderlich.
 
 ## 6. Selbst trainieren, lokal oder auf einem anderen Rechner
 
@@ -148,7 +189,15 @@ Ein möglicher Eintrag in der persönlichen Crontab des Labordienstkontos ist un
 
 `watch.sh` begrenzt den Lauf auf 75 Minuten und protokolliert nach Abschluss in `watch.log` und `last-exit` unter dem Trainingsordner. Ein laufender Zyklus derselben Kopie wird durch eine Sperre geschützt. Andere Programme und andere Kopien beachten diese Sperre nicht automatisch.
 
-Vor einem Rendering im Laborordner mit `touch .private/lernarena/continuous/PAUSE` pausieren. Die laufende Stufe darf noch zu Ende arbeiten. Prüfe, dass die GPU frei ist. Entferne danach die selbst angelegte Datei `PAUSE` und starte den nächsten Zyklus. Eine automatische GPU-Zuteilung ist geplant. Bei einem kombinierten Rechner prüfe zusätzlich die Taktzeiten des Spielservers.
+Ab 1.3.124 teilen sich die GPU-Trainingsskripte und ein über `bash tools/lernarena/render.sh PROGRAMM ARGUMENTE` gestarteter Grafikauftrag die Sperre `.private/lernarena/gpu.lock`. Der Grafikauftrag muss im Vordergrund laufen. Er wartet auf einen laufenden Trainingszyklus. Bei belegter GPU vertagt `cycle.sh` den Versuch auf den nächsten Start. Andere Kopien auf demselben Rechner können über `LAB_GPU_LOCK` denselben absoluten Dateipfad nutzen. Die Absprache setzt voraus, dass alle beteiligten Programme diese Sperre beachten. Bei Bedarf pausiert die Datei `.private/lernarena/continuous/PAUSE` vor der nächsten Stufe. Die Prüfung vor jeder Stufe verlangt mehr als 5 GiB freien Speicher.
+
+### Speicher des Labors
+
+`node tools/lernarena/retention.mjs` listet geeignete Dateien und die Summe ihrer Größen in Bytes auf. Prüfe diese Vorschau. Lege zum dauerhaften Schutz einer Serie eine Datei `KEEP` im jeweiligen Serienordner ab. Nur wenn du anschließend `LAB_RETENTION=1` für den Trainingszyklus setzt, bereinigt er den Laborordner beim Start unter der Trainingssperre. Standardmäßig bleibt das aus.
+
+- Berücksichtigt werden ausschließlich abgeschlossene Serien mit passendem Plan, Prüfung und fertigem Bericht oder lokaler Vorschau. Die letzten fünf Serien, das führende Modell und seine fünf direkten Vorgänger sind geschützt.
+- Nach 14 Tagen kommen bekannte synthetische Rohdaten wie `paths`, `opponents` und `motion-0` bis `motion-7` infrage. Nach 90 Tagen zusätzlich `weights.json`, `memory.json`, `parent.json` und `inherited.json`. Es zählt jeweils der spätere Zeitpunkt aus Prüfung und letzter Dateiänderung.
+- Berichte, unbekannte Dateien, symbolische Links, private Paarvergleiche und laufende Welten einschließlich installierter Pakete bleiben unberührt. Ein unvollständiger Stammbaum bricht die Bereinigung ab. Vorgaben für die Aufbewahrung freiwilliger Spielbeispiele gelten unabhängig davon.
 
 ### Separates Training der Monster
 

@@ -37,9 +37,9 @@ Der Entwicklungsrechner dient dem Erstellen und Testen von Versionen. Auf unsere
 | Mitgeliefert | Standard nach dem Entpacken | Mit der Spielversion |
 | Festes Paket | Kopie pro Welt, anhand ihrer Prüfsumme ausgewählt | Nur durch explizite Auswahl |
 | Manuell | Paket aus eigener Quelle oder vom Projekt | Prüfen, installieren, bei Bedarf zurückwechseln |
-| Stabil, geplant | Freigegebener öffentlicher Kanal | Nur signierte, passende und geprüfte Veröffentlichungen |
-| Experimentell, geplant | Private Testwelt | Kandidaten nach technischer Prüfung |
-| Eigene Quelle, geplant | Frei konfigurierter Kanal mit eigenem Vertrauensschlüssel | Gleiche Prüfung wie beim Projektkanal |
+| Stabil | Vom Betreiber gewählte signierte Quelle | Nur signierte, passende und geprüfte Veröffentlichungen |
+| Experimentell | Private Testwelt | Kandidaten nach technischer Prüfung |
+| Eigene Quelle | Frei konfigurierter Kanal mit eigenem Vertrauensschlüssel | Gleiche Prüfung wie beim Projektkanal |
 
 Die Modellauswahl legt die Gewichte fest. Die Schalter für Kampf-KI und Artverhalten in den Weltregeln bleiben davon unabhängig. Die Trainingsart ist eine dritte Entscheidung. Niemand muss Trainingsdaten bereitstellen, um Modelle zu beziehen.
 
@@ -97,7 +97,7 @@ Beispiel mit `SAVE_FILE=/var/lib/eichenwacht/world.json`. Bei einem lokalen Star
 │   └── worldExperience.roads              Versorgungswege ab 1.3.123
 ├── combat-s7-s13/                         bisherige Installation, falls vorhanden
 ├── world.json.models/                     optionaler Paketspeicher
-│   ├── active.json                        ausgewähltes und vorheriges Paket
+│   ├── active.json                        Auswahl, Verlauf, Sperre und bereitgestellte Pakete
 │   └── <Prüfsumme>.json                   geprüfte Kombination aller drei Netze
 └── world.json.learning/                   freiwillige Beispiele, falls aktiviert
 
@@ -132,10 +132,10 @@ Das Transportformat ist **eine JSON-Datei** mit genau fünf Feldern. `format` is
 
 1. Der Betreiber prüft ein Paket in einer eigenen Testwelt. Die Trainingsausgabe allein bewirkt keine Freigabe.
 2. Die Installation schreibt unter `<SAVE_FILE>.models/` eine vollständige Kopie mit Prüfsumme als Dateinamen. Eine lokale Sperre verhindert zwei gleichzeitige Schreibvorgänge.
-3. Erst nach der Prüfung ersetzt das Werkzeug die kleine Datei `active.json` per Umbenennung. Sie nennt die aktuelle und die vorherige Auswahl. Mehrere Welten dürfen sich einen Elternordner teilen.
+3. Erst nach der Prüfung ersetzt das Werkzeug die kleine Datei `active.json` per Umbenennung. Sie enthält die aktuelle Auswahl, den Verlauf und die bereitgestellten Pakete. Mehrere Welten dürfen sich einen Elternordner teilen.
 4. Der Spielprozess überwacht nur die lokale Auswahldatei. Er prüft das Paket erneut, baut beide Steuerungen vollständig auf und tauscht sie zwischen zwei Simulationstakten gemeinsam aus. Offene Verbindungen bleiben erhalten.
 5. Scheitert das Nachladen, läuft die bisherige Kombination weiter. Beim Kaltstart versucht der Server den gespeicherten Vorgänger und anschließend das Basismodell. Bei Ausfall aller geeigneten Modelle bleiben die klassischen Regeln verfügbar. Laufzeitfehler der Steuerung lösen den bestehenden Rückfall auf die einfachere Steuerung aus.
-6. Ein manueller Rückwechsel ist sofort möglich. Das Verfahren ändert keine Figur und trainiert kein Modell. Ein übergangsweise genutzter Rückfall überschreibt die Auswahl auf der Platte nicht.
+6. Ein manueller Rückwechsel ist sofort möglich. Das Verfahren ändert keine Figur und trainiert kein Modell. Ein Rückfall beim Laden lässt die Auswahl auf der Platte bestehen. Bei einem Laufzeitfehler eines Wechselpakets greift die gesonderte Rücknahme.
 
 ## Wie die Spielwelt eigene Erfahrungen sammelt
 
@@ -295,11 +295,70 @@ Dieser Lauf prüft ausschließlich den technischen Weg durch beide Trainingszwei
 
 Unser Labor sieht einen Versuch alle sechs Stunden vor. Ein Kandidat muss sich am Vorgänger, den festen Prüfstarts und der Regelsteuerung messen. Erfolg umfasst erreichbare Fluchtwege, typische Artmerkmale, Verbrauch, Todesfälle, Dauer, korrekte Befehle und CPU-Aufwand. Die gesamte Kombination muss der Betreiber auch dann prüfen, wenn nur ein Netz gewechselt hat. Eigene Prüfungen für Anfänger, Champions, Wasser, Weltbosse und mehrere Teams bleiben wichtig. Eine höhere Siegquote der Monster ist kein Freigabeziel.
 
-## Geplanter Lebenszyklus
+## Freigabe und Betrieb ab 1.3.124
 
-Rohdaten synthetischer Versuche nach Möglichkeit nach 14 Tagen entfernen, geprüfte Kandidaten 90 Tage behalten, laufende Version, fünf Vorgänger und manuell gesperrte Stände vor Bereinigung schützen. Anonyme Messreihen langfristig erhalten. Verfallsfristen freiwilliger Beispiele gelten unabhängig davon. Erst nach Prüfung des Speicherbestands automatisch bereinigen. Im ersten Stand bleiben manuell installierte Pakete lokal erhalten.
+```mermaid
+flowchart LR
+  A["GPU-Labor oder Basismodell"] --> B["Paket mit drei Netzen"]
+  B --> C["Herausgeber signiert Kanal und Prüfangaben"]
+  C --> D["Dateiordner oder HTTPS"]
+  D --> E["Betreiber prüft Signatur und Paket"]
+  B --> F["Lokale Prüfung mit bekannter Prüfsumme"]
+  E --> G["Bereitgestellt je Welt"]
+  F --> G
+  G --> H["Vergleich mit gewähltem Paket auf der CPU"]
+  G --> I["Manuelle Entscheidung im Adminbereich"]
+  H --> I
+  H --> J["Optional bei expliziter Freigabe und stabiler Quelle"]
+  I --> K["active.json"]
+  J --> K
+  K --> L["Spielserver tauscht drei Netze zusammen aus"]
+  L --> M["Fehler oder wiederholt zu langsam"]
+  M --> N["Vorgänger wählen und Auswahl sperren"]
+  N --> K
+  W["world.json mit örtlichen Erfahrungen"] --> L
+```
 
-Bei einer stabilen Verbesserung höchstens wöchentlich ein eigenständig beziehbares Paket auf GitHub Releases veröffentlichen. Ein signiertes Verzeichnis soll Prüfsummen, Modellabstammung, Komponentenstände, Format, Kompatibilität, Datenherkunft und Testergebnisse enthalten. Das mitgelieferte Basismodell bleibt Bestandteil der Spielversion. Auch im automatischen Modus ist kein Kontakt zu einer Modellquelle während eines Kampftakts vorgesehen.
+Der [Katalog](../tools/catalog.mjs) erzeugt je Veröffentlichung einen signierten Eintrag pro Kanal. Der Ed25519-Schlüssel des Herausgebers bestätigt die exakten UTF-8-Bytes des Felds `body`. Die Signatur liegt separat in `signature` als Base64. Der Inhalt nennt Format, Version, Kanal, SHA-256 der Datei und ihrer drei JSON-Zahlenfelder, Vorgänger, Herkunft und Prüfzahlen. Die Formatnummer bestimmt die Kompatibilität. Die Signatur bietet keinen Schutz gegen das erneute Anbieten einer älteren gültigen Veröffentlichung. Deshalb ist die Quelle eine ausdrückliche Betreiberwahl mit separatem Vertrauensschlüssel. Der Server selbst fragt keine Quelle ab.
+
+In `<SAVE_FILE>.models/active.json` stehen `generation`, `current`, `previous`, bis zu fünf verschiedene Vorgänger unter `history`, bis zu acht zuletzt bereitgestellte Pakete samt Kanal unter `staged`, `frozen` und ggf. `failed`. Die alten zwei Felder reichen zum Einlesen. Die Auswahl ist je Welt gesperrt, solange ein Schreibvorgang läuft. Die Verwaltung prüft beim Bestätigen, ob sich die Ansicht zwischenzeitlich geändert hat. Die eigentlichen Pakete bleiben als `<SHA256>.json` erhalten. Nur die Auswahlliste ist begrenzt.
+
+### Prüfung und Rücknahme
+
+[Der Vergleich](../tools/lernarena/packageTrial.mjs) setzt beide vollständigen Pakete auf dieselben synthetischen Starts an. Er verwendet Solo-, Team-, Champion-, Boots- und Weltbosskämpfe mit zwei Teams beim Boss. Die Abweichungen werden je Gruppe beurteilt. Die folgenden Grenzen sind erste technische Leitplanken für die optionale automatische Freigabe.
+
+| Messwert | Auffällig bei |
+| --- | --- |
+| Siege oder verbleibender Boss-Lebensanteil | mehr als 8 Prozentpunkten Unterschied in beide Richtungen |
+| Todesfälle | mehr als 0,15 Unterschied pro Kampf |
+| Kampfdauer | über 20 % Unterschied |
+| Verbrauch | über 120 % des Vergleichswerts plus eine Einheit pro Kampf |
+| Zurückgewiesene Aktionen | über 0,05 zusätzlichen Fällen pro Kampf |
+| Ausgeführte Aktionen | unter 80 % des Vergleichswerts |
+
+Seitenschritte und Meditationen stehen im Bericht, haben aber keine Sollzahl. Andere Entscheidungen bei vergleichbarer Schwierigkeit sind erwünscht. Fehler brechen die Prüfung ab. Bei einer geänderten Auswahl während des Laufs verfällt die Freigabe. Die Prüfung deckt weder PvP noch alle seltenen Situationen ab. Ein gleichwertiger Messwert belegt keine höhere Spielqualität.
+
+Bei einem geladenen Wechselpaket zählt der Spielprozess die Aufrufe des Spieler- und Monsternetzes und misst die Dauer der beiden Funktionen. Die Zahl schließt Wegsuche, Vorhersage und den übrigen Spieltakt aus. Ein Modellfehler oder fünf aufeinanderfolgende Aufrufe über je 5 ms lösen bei der nächsten Kontrolle nach höchstens ungefähr drei Sekunden eine Rücknahme aus. Der Server versucht den Vorgänger und bei fehlerhafter Datei die mitgelieferte Basis. Er speichert die Sperre und die fehlerhafte Kennung. Das gilt auch bei eingefrorener Auswahl. Bei Basis und Altbestand bleibt der bestehende Rückfall auf die Regelsteuerung bestehen.
+
+[Bedienung, Dateipfade und Laborspeicher](SERVERBETRIEB.md#modellpakete-verwalten)
+
+### Kontrollserie vom 29. Dezember 2026
+
+Je 64 Paare pro Gruppe mit demselben Startwert auf beiden Seiten. Die Kontrolle nutzte die mitgelieferte Kombination und ihre neu verpackte Kopie. Alle berichteten Zahlen waren identisch. Eine zweite, separat signierte Testkopie bestand die Freigabe mit `--apply` in einem isolierten Verzeichnis. In der Gegenprobe enthielt das Spielernetz ausschließlich Nullen. Das gezielt defekte Modell löste in jeder Gruppe Warnungen aus.
+
+| Gruppe | Siege Referenz | Siege Kontrolle | Siege Gegenprobe |
+| --- | ---: | ---: | ---: |
+| Solo | 61 | 61 | 0 |
+| Team | 64 | 64 | 0 |
+| Champions | 39 | 39 | 0 |
+| Boote | 30 | 30 | 0 |
+| Weltbosse | 48 | 48 | 0 |
+
+Die Gegenprobe lieferte 19 Auffälligkeiten, obwohl sie keine einzige unerlaubte Aktion versuchte. Das erklärt den Wert der zusätzlichen Messungen. Ein neu trainiertes Modell oder die Spielbalance in Produktion lässt sich aus dieser Kontrolle noch nicht beurteilen.
+
+### Wegprobe über sieben simulierte Abende
+
+`node tools/lernarena/roads.mjs` erzeugt 56 Versorgungsstrecken in einer isolierten Welt. 32 verschiedene Rasterorte beim ausgewählten Streckenpunkt ergeben 24 Wiederholungen. Pro Strecke werden drei Mutwerte verglichen. Nach dem simulierten Verlust eines Wagens änderten sich 161 von 168 Plänen. In 138 Fällen stieg der kleinste Abstand der geplanten Wegpunkte zur Gefahrenstelle um mehr als einen Meter. Kein vorhandener Plan verschwand. Nach zwei sicheren Lieferungen entsprachen alle 168 wieder den ursprünglichen Wegen. Das ist eine kontrollierte Probe der Planung mit beschleunigter Uhr. Ob die Reisenden auch ankommen und freie Fluchtwege behalten, bleibt in der laufenden Welt zu beobachten.
 
 ## Umsetzung
 
@@ -307,7 +366,7 @@ Bei einer stabilen Verbesserung höchstens wöchentlich ein eigenständig bezieh
 - [x] P02 Paketbau, Prüfung, manuelle Auswahl je Welt, Wechsel ohne Neustart und Rücknahme.
 - [x] P03 Eigenständigen Trainingsstart und lokale Berichte ohne Projektzugang ermöglichen.
 - [x] P04 Betreiberanleitung für lokale und öffentliche Welten, optionale Dienste und eigene Trainingsrechner.
-- [ ] P05 Signiertes Veröffentlichungsverzeichnis, getrennte stabile und experimentelle Kanäle, GitHub Releases und eigene Quelle.
-- [ ] P06 Modellauswahl, Paketverlauf, manuelle Freigabe und Einfrieren vollständig im Adminbereich.
-- [ ] P07 Neue Kombinationen gegen die aktuelle Weltsteuerung im Labor prüfen, automatische Freigabe nur nach ausdrücklicher Aktivierung. Leistungsüberwachung und automatische Rücknahme nach Fehlerschwellen.
-- [ ] P08 Automatische Aufbewahrung, Platzüberwachung und Abstimmung von Grafikaufträgen mit Training auf geteilten GPUs.
+- [x] P05 Signierte Verzeichnisse mit zwei Kanälen für lokale Ordner, eigene HTTPS-Server oder GitHub-Release-Dateien. Die erste offizielle Veröffentlichung steht aus.
+- [x] P06 Auswahl, Verlauf, Freigabe und Sperre in der Verwaltung.
+- [x] P07 Paarvergleich und optionale automatische Freigabe für ein bestimmtes stabiles Paket. Messung und automatische Rücknahme bei Laufzeitproblemen.
+- [x] P08 Optionale Aufbewahrungsregeln, Platzkontrolle und gemeinsame GPU-Sperre. Die Einrichtung auf einem konkreten Trainingssystem bleibt eine Betriebsentscheidung.

@@ -3,6 +3,9 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
+mkdir -p .private/lernarena
+exec 7>>"${LAB_GPU_LOCK:-.private/lernarena/gpu.lock}"
+flock -n 7 || { echo "GPU belegt" >&2; exit 1; }
 python="${PYTHON:-python3}"
 workers=8
 run() {

@@ -591,6 +591,14 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.ok((await peer.sendSecret({ op: 'login', name, password: currentPassword })).some(m => m.accountError))
   assert.ok((await peer.sendSecret({ op: 'login', name, password })).some(m => m.roster))
   game.experience = worldExperience(game)
+  let frozen=false
+  game.modelStore = {status:()=>({frozen}),change(action,id){
+    if(action!=='modelFreeze' || id!=='on')throw Error()
+    frozen=true
+  }}
+  const freeze=()=>c.send({op:'admin',action:'modelFreeze',id:'on'})
+  assert.ok(freeze().some(m=>m.accountError))
+  assert.equal(frozen,false)
   const learningMode = id => c.send({ op: 'admin', action: 'worldLearning', id })
   assert.ok(learningMode('active').some(m => m.accountError))
   assert.equal(game.experience.status().mode, 'observe')
@@ -603,6 +611,7 @@ test('Passwortwechsel prüft das aktuelle Passwort und beendet andere Sitzungen.
   assert.ok(!game.monsterAI.enabled)
   assert.ok(toggle('off').some(m => m.accountError))
   account.admin = true
+  assert.ok(freeze().find(m=>m.adminState).modelStore.frozen)
   assert.ok(learningMode('bad').some(m => m.accountError))
   assert.equal(learningMode('active').find(m => m.adminState).worldExperience.mode, 'active')
   assert.equal(game.db.settings.worldLearning, 'active')

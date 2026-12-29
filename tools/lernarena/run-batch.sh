@@ -12,6 +12,8 @@ mkdir -p .private/lernarena
 exec 9>.private/lernarena/training.lock
 flock -n 9 || { echo "Ein Trainingslauf ist bereits aktiv." >&2; exit 1; }
 if [[ " $* " != *" --cpu-only "* ]]; then
+  exec 7>>"${LAB_GPU_LOCK:-.private/lernarena/gpu.lock}"
+  flock -n 7 || { echo "GPU belegt" >&2; exit 1; }
   "${PYTHON:-python3}" -c 'import torch, sys; torch.cuda.is_available() or sys.exit("CUDA fehlt. Training gestoppt.")'
 fi
 out=$(mktemp -d .private/lernarena/batch.XXXXXXXX)

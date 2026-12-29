@@ -9,6 +9,9 @@ mkdir -p "$root"
 exec 9>.private/lernarena/training.lock
 flock -n 9 || exit 0
 [[ -f "$root/PAUSE" ]] && exit 0
+exec 7>>"${LAB_GPU_LOCK:-.private/lernarena/gpu.lock}"
+flock -n 7 || { echo "GPU belegt. Versuch vertagt."; exit 0; }
+if [[ ${LAB_RETENTION:-0} == 1 ]]; then node "$lab/retention.mjs" --apply; fi
 export PATH="$PWD/bin:$PATH"
 if [[ -z ${PYTHON:-} && -z ${VIRTUAL_ENV:-} && -x "$HOME/studio/venv/bin/python" ]]; then PYTHON="$HOME/studio/venv/bin/python"; fi
 export PYTHON="${PYTHON:-python3}"
@@ -29,7 +32,12 @@ for review in "$root"/*/review.json; do
   dir=${review%/*}
   if [[ -f "$review" && ! -f "$dir/published" && ! -f "$dir/preview.json" ]]; then publish "$dir" || exit 1; fi
 done
-[[ $(df -Pk . | awk 'END{print $4}') -gt 5242880 ]] || exit 1
+space(){
+  local free
+  free=$(df -Pk . | awk 'END{print $4}')
+  [[ $free -gt 5242880 ]] || { echo "Labor hat weniger als 5 GiB frei ($free KiB)" >&2; exit 1; }
+}
+space
 "$PYTHON" -c 'import torch; assert torch.cuda.is_available()'
 BATTLE_SERIES=$(node "$lab/registry.mjs" prepare)
 export BATTLE_SERIES
@@ -38,6 +46,7 @@ export REFERENCE="$out/parent.json"
 stage(){
   [[ ! -f "$out/$1.ok" ]] || return 0
   [[ ! -f "$root/PAUSE" ]] || exit 0
+  space
   local name=$1
   shift
   "$@"

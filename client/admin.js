@@ -92,6 +92,30 @@ function localHabits(state, button, selected) {
     <details id="road-history"><summary>Versorgungswege</summary>${roads || '<p>Noch kein Geleit mit Hinterhalt entschieden.</p>'}</details>`
 }
 
+function packages(state, button) {
+  if (!state) return ''
+  const { current, active, failed, frozen, metrics } = state
+  const channel = {stable:'stabil',experimental:'experimentell',local:'lokal'}
+  const lines = state.packages.map(p => {
+    const chosen = p.id === current
+    const source = p.id === 'default' ? 'Mitgeliefert' : channel[p.channel] || 'Bestand'
+    const role = chosen ? 'Ausgewählt' : p.previous ? 'Vorgänger ' + p.previous : 'Bereit'
+    const act = p.previous === 1 ? 'Zurückwechseln' : 'Freigeben'
+    return `<div class="topline"><span style="overflow-wrap:anywhere">${role} · ${source}<br>
+      <b>${p.label || 'Nicht lesbar'}</b></span>
+      ${!chosen && !frozen && p.label ? button(act, 'modelSelect', p.id) : ''}</div>`
+  }).join('')
+  return `<details id="combat-packages" data-revision="${state.revision}"><summary>Modellpakete · ${frozen ? 'Wechsel gesperrt' : 'Manuelle Auswahl'}</summary>
+    ${current !== active ? '<p>Auswahl nicht geladen. Aktiver Stand siehe oben.</p>' : ''}
+    ${failed ? '<p>Automatisch zurückgenommen · ' + failed.slice(0,10) + '</p>' : ''}
+    ${metrics?.calls ? '<p>' + metrics.calls + ' Entscheidungen · Ø ' + (metrics.ms / metrics.calls).toFixed(3) + ' ms</p>' : ''}
+    <p>Ein Wechsel gilt sofort für diese Welt. Regionale Erfahrungen bleiben erhalten.
+    Einfrieren sperrt die Auswahl. Die automatische Rücknahme bei Fehlern bleibt aktiv.</p>
+    ${button(frozen ? 'Wechsel erlauben' : 'Einfrieren','modelFreeze',frozen ? 'off' : 'on')}
+    ${lines}</details>`
+}
+
+
 export function combatMode(ai, button, monsters, experience, selected) {
   if (!ai) return '<p>Lernmodell nicht verfügbar</p>'
   const tactics = !monsters || !ai.enabled ? '' : `
@@ -147,6 +171,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
       '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const check = (v) => v ? 'checked' : ''
     return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)}</div>
+    ${packages(m.modelStore, button)}
     <form id="rules"><div class="options admin-rules">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>

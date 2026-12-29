@@ -611,6 +611,14 @@ export function gate(transmit, leave, audio, gm, icon) {
       )
     )
       return
+    if (op === 'modelSelect' || op === 'modelFreeze') {
+      const revision = b.closest('#combat-packages')?.dataset.revision
+      const title = b.closest('.topline')?.querySelector('b')?.textContent
+      const prompt = op === 'modelSelect' ? 'Für die ganze Welt zu ' + title + ' wechseln?' :
+        id === 'on' ? 'Modellwechsel für diese Welt sperren?' : 'Modellwechsel wieder erlauben?'
+      if (!revision || !confirm(prompt)) return
+      return transmit({ op:'admin', action:op, id, revision })
+    }
     if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
       return deletionForm(op === 'removeAccount', id)
@@ -816,7 +824,7 @@ export function gate(transmit, leave, audio, gm, icon) {
         if (creating && saved === 'agents') selected = m.agents.find(a => a.name === creating)?.id
         if (saved) creating = null
         const selectedArea = page === 'rules' && q('#habit-region')?.value
-        const opened = page === 'rules' ? ['local-history','road-history'].filter(id => q('#'+id)?.open) : []
+        const opened = page === 'rules' ? ['local-history','road-history','combat-packages'].filter(id => q('#'+id)?.open) : []
         const update = saved === page && !dirty()
         saved = null
         if (!['figures','spawns'].includes(page) &&

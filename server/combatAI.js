@@ -89,7 +89,7 @@ export function combatController(g, models) {
     errors = 0
   let predict = pursuit(g, models.gru, () => leads++)
   function fallback() {
-    if (g.monsterAI?.enabled) g.monsterAI.switch(false)
+    if (g.monsterAI?.enabled) g.monsterAI.switch(false, false)
     enabled = false
     g.experience?.resetContacts()
     errors++

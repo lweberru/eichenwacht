@@ -301,12 +301,13 @@ export function monsterController(g, decide, gru) {
     },
     forget: (m) => states.delete(m),
     status: () => ({ enabled, calls, errors }),
-    switch(on) {
+    switch(on, persist = true) {
       enabled = on
       states = new WeakMap()
       groups.clear()
       at = undefined
       calls = 0
+      if (!persist) return
       g.rules.monsterTactics = on
       g.db.settings = { ...g.rules }
     },

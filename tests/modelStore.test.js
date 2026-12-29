@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from 'node:crypto'
+import { publish, stage } from '../tools/catalog.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -6,6 +8,7 @@ import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { baseline, defaultDir, memory } from '../server/combatModels.js'
 import {
+  changeModel,
   compile,
   digest,
   format,
@@ -111,4 +114,100 @@ test('Weltbezogener Wechsel ohne Neustart und Rückfall auf geprüftes Vorgänge
   fs.writeFileSync(paths.pointer, JSON.stringify({ current: '../outside', previous: null }))
   assert.throws(() => selection(paths))
   assert.throws(() => loadPackage(paths, '../outside'))
+})
+
+function localStage(paths, version = 'Test') {
+  const raw = Buffer.from(JSON.stringify({ ...candidate(), version }))
+  const id = digest(raw)
+  changeModel(paths, 'stage', { raw, id })
+  return id
+}
+
+test('Modellwahl schützt vor veralteten Tabs, Fremdpaketen und unbeabsichtigtem Freigeben', (t) => {
+  const file = temporary(t),
+    paths = modelPaths(file),
+    g = world()
+  const id = localStage(paths)
+  t.after(startModels(g, file))
+  const { status, change } = g.modelStore
+  assert.equal(status().active, 'default')
+  assert.throws(() => change('modelSelect', 'a'.repeat(64), status().revision))
+  assert.throws(() => change('modelSelect', '../bad', status().revision))
+  assert.throws(() => change('modelSelect', id))
+  const { revision } = status()
+  change('modelFreeze', 'on', revision)
+  assert.throws(() => change('modelSelect', id, status().revision))
+  assert.throws(() => changeModel(paths, 'select', { id }))
+  change('modelFreeze', 'off', status().revision)
+  change('modelSelect', id, status().revision)
+  assert.equal(status().active, id)
+  assert.throws(() => change('modelFreeze', 'on', revision))
+  assert.equal(status().packages.find((p) => p.previous === 1).id, 'default')
+  change('modelSelect', 'default', status().revision)
+  assert.equal(status().active, 'default')
+  localStage(paths, 'Concurrent')
+  assert.throws(() => change('modelSelect', id, status().revision))
+})
+
+test('Gescheitertes Modell auch bei Sperre zurücknehmen, Neustart bleibt auf Vorgänger', (t) => {
+  const file = temporary(t),
+    paths = modelPaths(file),
+    g = world()
+  for (let i = 0; i < 9; i++) changeModel(paths, 'select', { id: localStage(paths, 'Version' + i) })
+  const { current, previous, history, staged } = selection(paths)
+  assert.equal(history.length, 5)
+  assert.equal(staged.length, 8)
+  changeModel(paths, 'freeze')
+  t.after(startModels(g, file))
+  const { status, check } = g.modelStore
+  check()
+  assert.equal(status().active, current)
+  g.monsterAI.status = () => ({ errors: 1 })
+  check()
+  assert.equal(status().active, previous)
+  assert.equal(status().failed, current)
+  assert.ok(status().frozen)
+  const b = world()
+  t.after(startModels(b, file))
+  assert.deepEqual(b.modelStore.status(), status())
+})
+
+test('Signierte Kanäle sind getrennt und stellen ausschließlich geprüfte Pakete bereit', async (t) => {
+  const file = temporary(t),
+    paths = modelPaths(file)
+  const raw = Buffer.from(JSON.stringify(candidate()))
+  fs.writeFileSync(file + '.pkg', raw)
+  const report = { parent: 'default', source: 'synthetic', tests: 15, failed: 0 }
+  const keys = generateKeyPairSync('ed25519')
+  fs.writeFileSync(file + '.private', keys.privateKey.export({ type: 'pkcs8', format: 'pem' }))
+  fs.writeFileSync(file + '.pub', keys.publicKey.export({ type: 'spki', format: 'pem' }))
+  fs.writeFileSync(
+    file + '.wrong',
+    generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }),
+  )
+  const out = file + '.release'
+  const make = () => publish('stable', file + '.pkg', file + '.report', file + '.private', out)
+  fs.writeFileSync(file + '.report', JSON.stringify({ ...report, failed: 1 }))
+  assert.throws(make)
+  fs.writeFileSync(file + '.report', JSON.stringify(report))
+  const entry = make()
+  const stable = join(out, 'stable.json')
+  fs.copyFileSync(stable, join(out, 'experimental.json'))
+  await assert.rejects(stage(paths, 'experimental', out, file + '.pub'))
+  await assert.rejects(stage(paths, 'stable', out, file + '.wrong'))
+  await assert.rejects(stage(paths, 'stable', 'http://test.invalid', file + '.pub'))
+  const pkg = join(out, entry.sha256 + '.json')
+  fs.appendFileSync(pkg, ' ')
+  await assert.rejects(stage(paths, 'stable', out, file + '.pub'))
+  assert.ok(!fs.existsSync(paths.pointer))
+  fs.writeFileSync(pkg, raw)
+  const index = fs.readFileSync(stable, 'utf8')
+  fs.writeFileSync(stable, index.replace('synthetic', 'mixed'))
+  await assert.rejects(stage(paths, 'stable', out, file + '.pub'))
+  fs.writeFileSync(stable, index)
+  t.mock.method(globalThis, 'fetch', async (url) => new Response(fs.readFileSync(join(out, url.pathname))))
+  assert.deepEqual(await stage(paths, 'stable', 'https://test.invalid', file + '.pub'), entry)
+  assert.equal(selection(paths).current, 'default')
+  assert.deepEqual(selection(paths).staged, [{ id: digest(raw), channel: 'stable' }])
+  assert.ok(!fs.existsSync(file))
 })

@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.123 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.124 · Live 1.3.122 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.124 · Modellwahl und Vergleich · 29. Dezember 2026 · im Repository
+
+Unter **Admin → Weltregeln → Kampf-KI → Modellpakete** können Betreiber Pakete freigeben, die Auswahl einfrieren und zu einem der fünf Vorgänger zurückkehren. Die automatische Rücknahme reagiert auf Fehler und wiederholt langsame Entscheidungen. Die örtlichen Erfahrungen bleiben erhalten.
+
+[Signierte Kanäle, optionale Freigabe und Laborspeicher](docs/SERVERBETRIEB.md#modellpakete-verwalten) und [Architektur mit Messergebnissen](docs/KAMPFMODELLE.md#freigabe-und-betrieb-ab-13124). Die GPU-Sperre koordiniert beteiligte Trainings- und Grafikaufträge.
+
+1.826 Tests bestanden. Isolierter Touch-Test in Chromium, wiederholbare Wegprobe, Kontrolle mit 320 identischen Kampfpaaren und Gegenprobe mit 19 Auffälligkeiten. Produktion und private Spielwelt unverändert.
 
 ## 1.3.123 · Wochenverlauf und Versorgungswege · 29. Dezember 2026 · im Repository
 
@@ -38,7 +46,7 @@ Prüfstand mit vier neuen Tests. Im Gesamtlauf bestanden 1.811 Tests. Der Mehrsp
 
 1.808 Tests bestanden. In einer frischen Installation blieben die Spielverbindung beim Paketwechsel und bei der Rücknahme erhalten. Die Prüfung wies eine falsche Prüfsumme ab. Ein isolierter GPU-Zyklus ohne private Beispiele und Berichtsschlüssel ergab in je 3.072 Kämpfen 2.973 Siege und 85 Todesfälle beim Kandidaten gegenüber 2.971 und 83 bei der Referenz. S7 blieb Trainingsbasis. Die bestehende GPU-Serie und die beiden Spielwelten blieben unverändert auf ihrem bisherigen Stand.
 
-Als Nächstes P05 für signierte, getrennt beziehbare Pakete vorbereiten. Menschliche Aktionen sind nur im separaten Vergleich enthalten. Die Integration in gemeinsame Kandidaten bleibt ein eigener Schritt. Zuletzt bestätigter Live-Stand ist 1.3.120.
+Der damalige nächste Schritt P05 ist in 1.3.124 umgesetzt. Menschliche Aktionen sind nur im separaten Vergleich enthalten. Die Integration in gemeinsame Kandidaten bleibt ein eigener Schritt. Zuletzt bestätigter Live-Stand ist 1.3.120.
 
 ## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026 · live
 
@@ -1314,10 +1322,10 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] W02 und W03 über mehrere Abende mit den Beobachtungen aus W01 vergleichen. Wie oft führen Geleite über dieselben Abschnitte? Bleiben Umwege im freien Spiel sinnvoll, Fluchtwege offen und der Schwierigkeitsgrad fair?
+- [ ] W02 und W03 nach der synthetischen Wegprobe über mehrere echte Abende mit den Beobachtungen aus W01 vergleichen. Wie oft führen Geleite über dieselben Abschnitte? Bleiben Umwege im freien Spiel sinnvoll, Fluchtwege offen und der Schwierigkeitsgrad fair?
 
 - [ ] Privaten Paarvergleich mit ausreichender Vielfalt wiederholen, Ergebnisse über mehrere Startserien und Rollen vergleichen. Bewegungsentscheidungen brauchen eine eigene Prüfung.
-- [ ] [Kampfmodelle P05–P08](docs/KAMPFMODELLE.md) mit signierten Quellen, Bedienung im Spiel, Freigabe und Aufbewahrung.
+- [ ] Erste [signierte Veröffentlichung](docs/KAMPFMODELLE.md) mit eigenem Vertrauensschlüssel vorbereiten. Schwellen mit unterschiedlichen, tatsächlich trainierten Paketen prüfen. GPU-Sperre und Speichervorschau im geteilten Labor abnehmen.
 - [ ] M2+ im Spiel beobachten, besonders Fluchtchancen, Todesfälle bei Wassergegnern und Weltbossen sowie die Lesbarkeit der Manöver. Auf dem iPad den Teleport nach Lichtfurt und das Lagerfeuer nach dem Absteigen erneut prüfen.
 
 - [ ] [Praxisprüfung der Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · Vierergruppe gegen Nachtzahn, Rangunterschiede im PvP, Jagddauer, Materialverbrauch und T08 auf dem iPad Air.
@@ -1677,6 +1685,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.124** vom 29. Dezember 2026 ergänzt signierte Modellquellen, Auswahl und Rücknahme in der Verwaltung, Paarvergleich und optionale Laborbereinigung.
 
 - **1.3.123** vom 29. Dezember 2026 ergänzt Tagesstände und regionale Erfahrungen mit Versorgungswagen im Repository.
 - **1.3.122** vom 29. Dezember 2026 ergänzt regionale, mit der Zeit verblassende Erfahrungen im Spielstand und drei Betriebsarten in der Verwaltung. Produktion läuft mit „Anwenden“.

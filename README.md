@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 **[Erfahrungen der Spielwelt](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt)** · Ab 1.3.122 kann jede Welt aus Begegnungen in der Wildnis regionale Gewohnheiten entwickeln. Unter [Weltregeln](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet die Funktion mit „Beobachten“. „Anwenden“ lässt die Erfahrungen in neue Entscheidungen einfließen. Ab 1.3.123 zeigt die Verwaltung den Verlauf über sieben Tage und die Folgen von Überfällen auf Versorgungswagen. Der [Dateibaum](docs/KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen) erklärt die Trennung von Modellen, Spielstand und freiwilligen Beispielen.
 
+**[Kampfmodelle verwalten](docs/SERVERBETRIEB.md#modellpakete-verwalten)** · Ab 1.3.124 kannst du vorbereitete Pakete in den Weltregeln freigeben, einfrieren und zurücknehmen. Der optionale [Paarvergleich](docs/KAMPFMODELLE.md#prüfung-und-rücknahme) prüft fünf Kampfgruppen mit identischen Ausgangslagen.
+
 **[Eigener Server](docs/SERVERBETRIEB.md)** · [Kampfmodelle und Training](docs/KAMPFMODELLE.md) · Ab 1.3.121 enthält die Serverversion drei geprüfte Kampfmodelle für die CPU. Eine getrennte GPU ist nur eine Option für eigenes Training.
 
 [Wie wir menschliche Entscheidungen prüfen](docs/KAMPFMODELLE.md#gemeinsames-lernen-im-privaten-labor) · In der privaten Lernarena vergleichen wir zwei Kopien desselben Modells. Nur zweimal in der Simulation bestätigte Vorschläge kommen für das zusätzliche Training infrage. Die öffentliche Grafik zeigt weiterhin die synthetischen Versuche.
