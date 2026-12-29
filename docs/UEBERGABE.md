@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Lernarena · 1.3.114 · 29. Dezember 2026 · vorbereitet
+## Lernarena · 1.3.114 · 29. Dezember 2026 · Erfassung live, Training lokal
 
 [Architektur und Versuche](LERNARENA.md). Die erste Figurenauswahl bietet einmalig freiwillige Teilnahme ab 18 für das Konto. Später dort einsehbar und widerrufbar. Nur manuelle Entscheidungen mit dem Zauberstab gegen Monster. Bis zu 512 Beispiele je Konto für höchstens 14 Tage, getrennt vom Spielstand. Training und Modelle bleiben auf dem Entwicklungsrechner. Kein geändertes Kampfverhalten.
 
@@ -645,6 +645,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **29. Dezember 2026** ging **1.3.114** aus [91d19fc](https://github.com/lweberru/eichenwacht/commit/91d19fc9a54df3f8cd52b63643298c98250800a1) mit Build ca57ff85f949 live. Nur die freiwillige Erfassung und der Dialog für die Lernarena. 1.762 Tests bestanden. OpenTofu vor und nach dem Update geprüft. Private Sicherungen mit stabilen Ladeproben. Konten und Figuren vollständig erhalten. Keine Änderungen an den geprüften menschlichen Spielfeldern, der Karte, Häusern oder den 684 Spawnpunkten. Zwischen den Sicherungen änderten sich ein Anmeldevermerk und ein KI-Inventar. Spielstart und Neuladen im Browser, öffentliche Dateien, HTTPS, WSS, Serverstatus sowie Datenschutz in vier Sprachen bestätigt. Keine Trainingsdaten aus der Live-Welt abgerufen. Kein Modell in Produktion.
+
+## Frühere Veröffentlichung 1.3.113
 
 Am **28. Dezember 2026** ging **1.3.113** aus [bf5dd3a](https://github.com/lweberru/eichenwacht/commit/bf5dd3aa99a30470d24647bdfa24c171306dedde) mit Build bcaf604cf651 live. Alle 1.755 Tests bestanden. Lokale WebGL-Proben aus drei Richtungen, beide Detailstufen und Steppe bei X 189, Z 20 geprüft. Alle 207 Standorte mit 1.3.112 verglichen. Kein Gerätetest am iPad. Alle Konten und Figuren erhalten, geprüfte Inventare, Ausrüstung, Fertigkeiten, Aufträge und Karten unverändert. Ladeprobe vor und nach dem Update, vier Sprachen, Handbuch, öffentliche Spielmodule, WebSocket, Browserstart und Neuladen geprüft. Abschließender Plan ohne Änderungen.
 
