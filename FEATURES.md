@@ -1,10 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Live-Stand 1.3.118 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026
+## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026 · live
 
 [Monster-KI M13–M16](docs/MONSTER-KI.md) ergänzt 39 Kampfarten um bis zu 20 Sekunden taktische Erfahrung je Ziel. Rückzüge, Finten, wiederholte Schadensflächen und entkommene Beute beeinflussen die nächsten Schritte. Bewegungsvorlieben bleiben für ein Manöver stabil. Die bisherige Steuerung steht unter Weltverwaltung → Weltregeln weiter zur Verfügung. Der Stand enthält auch die Lagerfeuer- und Grafikänderungen aus 1.3.119.
+
+1.803 Tests und private Spielprobe bestanden. Spielcode `7b461a1`, öffentlicher Build `2234f5b541f9`, private Lernwelt `eeb724910e0c`. Beide Welten melden S7, S13 und M2+ aktiv. Öffentliche Verbindung und vier Sprachen geprüft.
 
 Je 1.682 Spielersiege in 2.000 gepaarten Startlagen. Todesfälle insgesamt 667 → 670, bei Weltbossen 358 → 368. 73.008 Planungen in Bewegungsproben ohne Fehler. 0,61 ms im 95. Perzentil für 100 gleichzeitig aktive Monster. Weltbosse, Wassergegner und iPad-Teleports weiter beobachten.
 
@@ -19,7 +21,7 @@ Spielcode `2371091` für die private Probe. Die öffentliche Welt blieb damals a
 - Browserprobe mit simuliertem Ortswechsel von Nordfrost nach Lichtfurt bei Dämmerung. 39 → 13 Aufrufe von `linkProgram` in den ersten beiden Bildern, beim Lichtwechsel in Lichtfurt 39 → 6. Messung mit unterdrückten Zeichenaufrufen im lokalen Chromium. Keine Messung der tatsächlichen GPU-Dauer in Safari. Auf dem iPad stand zuvor bei einem Bild 4.087 ms im WebGL-Abschnitt. Persönliche Nachprüfung offen.
 - 1.799 Tests bestanden. Private Spielprobe mit vier zusätzlichen Gruppen, Wechsel zwischen den Modi und Rückkehr bestanden. VPN-Stand `e84aff30fc61` mit bisherigem privaten Spielstand. Anmeldung und beide Schalter im Browser bestätigt.
 
-## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026 · live
+## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026
 
 Spielcode `ede6b36`, Produktionsbuild `b0b2752edb6b`. Alle 1.786 Tests, Modellvergleich und Spielprobe bestanden. Im isolierten Browser beide Modi, Wechsel im Kampf, Passwortfehler und erfolgreicher Passwortwechsel samt Rückwechsel geprüft. Beide Welten melden die freigegebenen Modelle als aktiv. HTTPS, WebSocket, acht Clientdateien, vier Sprachen und abschließender OpenTofu-Plan geprüft. Sicherungen vor und nach dem Wechsel geladen. Konten, Karten, Häuser, Spawnpunkte und die geprüften Ausrüstungs- und Fortschrittsfelder menschlicher Figuren unverändert. Zwischen den Sicherungen veränderte sich der Spielstand zweier KI-Figuren.
 
@@ -1274,6 +1276,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] M2+ im Spiel beobachten, besonders Fluchtchancen, Todesfälle bei Wassergegnern und Weltbossen sowie die Lesbarkeit der Manöver. Auf dem iPad den Teleport nach Lichtfurt und das Lagerfeuer nach dem Absteigen erneut prüfen.
+
 - [ ] [Praxisprüfung der Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · Vierergruppe gegen Nachtzahn, Rangunterschiede im PvP, Jagddauer, Materialverbrauch und T08 auf dem iPad Air.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
@@ -1631,6 +1635,10 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.120** vom 29. Dezember 2026 aktiviert M2+ in beiden Welten. 39 Kampfarten reagieren auf wiederholte Taktiken. Der öffentliche Stand enthält auch die Lagerfeuer- und Grafikkorrekturen.
+- **1.3.119** vom 29. Dezember 2026 brachte den ersten privaten Vergleich der neun Verhaltensprofile mit der Standardverfolgung.
+- **1.3.118** vom 29. Dezember 2026 aktivierte S7 und S13 und ergänzte Teamschutz und Passwortwechsel.
 
 - **1.3.107** vom 28. Dezember 2026 ergänzt freie Gespräche mit KI-Spielern und erklärt persönliche Aufträge in Kapitelketten.
 - **1.3.106** vom 28. Dezember 2026 kennzeichnet Abgaben bei Auftragsreihen, nennt zu jedem Ortsziel das Weltereignis und ermöglicht Bitten um Teameinladung im Regionschat.

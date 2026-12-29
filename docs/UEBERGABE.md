@@ -6,9 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026
+## 1.3.120 · Monster mit Kurzzeitgedächtnis · 29. Dezember 2026 · live
 
 [Monster-KI M13–M16](MONSTER-KI.md) ergänzt 39 Kampfarten um bis zu 20 Sekunden taktische Erfahrung je Ziel. Rückzüge, Finten, wiederholte Schadensflächen und entkommene Beute beeinflussen die nächsten Schritte. Bewegungsvorlieben bleiben für ein Manöver stabil. Die bisherige Steuerung steht unter Weltverwaltung → Weltregeln weiter zur Verfügung. Der Stand enthält auch die Lagerfeuer- und Grafikänderungen aus 1.3.119.
+
+1.803 Tests und private Spielprobe bestanden. Spielcode `7b461a1`, öffentlicher Build `2234f5b541f9`, private Lernwelt `eeb724910e0c`. Beide Welten melden S7, S13 und M2+ aktiv. Öffentliche Verbindung und vier Sprachen geprüft.
 
 Je 1.682 Spielersiege in 2.000 gepaarten Startlagen. Todesfälle insgesamt 667 → 670, bei Weltbossen 358 → 368. 73.008 Planungen in Bewegungsproben ohne Fehler. 0,61 ms im 95. Perzentil für 100 gleichzeitig aktive Monster. Weltbosse, Wassergegner und iPad-Teleports weiter beobachten.
 
@@ -23,7 +25,7 @@ Spielcode `2371091` für die private Probe. Die öffentliche Welt blieb damals a
 - Browserprobe mit simuliertem Ortswechsel von Nordfrost nach Lichtfurt bei Dämmerung. 39 → 13 Aufrufe von `linkProgram` in den ersten beiden Bildern, beim Lichtwechsel in Lichtfurt 39 → 6. Messung mit unterdrückten Zeichenaufrufen im lokalen Chromium. Keine Messung der tatsächlichen GPU-Dauer in Safari. Auf dem iPad stand zuvor bei einem Bild 4.087 ms im WebGL-Abschnitt. Persönliche Nachprüfung offen.
 - 1.799 Tests bestanden. Private Spielprobe mit vier zusätzlichen Gruppen, Wechsel zwischen den Modi und Rückkehr bestanden. VPN-Stand `e84aff30fc61` mit bisherigem privaten Spielstand. Anmeldung und beide Schalter im Browser bestätigt.
 
-## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026 · live
+## 1.3.118 · Kampfmodus, Teams und Kontoschutz · 29. Dezember 2026
 
 Spielcode `ede6b36`, Produktionsbuild `b0b2752edb6b`. Alle 1.786 Tests, Modellvergleich und Spielprobe bestanden. Im isolierten Browser beide Modi, Wechsel im Kampf, Passwortfehler und erfolgreicher Passwortwechsel samt Rückwechsel geprüft. Beide Welten melden die freigegebenen Modelle als aktiv. HTTPS, WebSocket, acht Clientdateien, vier Sprachen und abschließender OpenTofu-Plan geprüft. Sicherungen vor und nach dem Wechsel geladen. Konten, Karten, Häuser, Spawnpunkte und die geprüften Ausrüstungs- und Fortschrittsfelder menschlicher Figuren unverändert. Zwischen den Sicherungen veränderte sich der Spielstand zweier KI-Figuren.
 
@@ -33,7 +35,7 @@ Teamfarbe und gegenseitiger Schutz vor Angriff und Diebstahl haben Vorrang vor K
 
 ## Private Lernwelt · 29. Dezember 2026
 
-Aktuell 1.3.119 aus `2371091` unter `.private/lernarena/preview119/`. Dieselben Zugangsdaten und derselbe Dienst wie bisher. Die Modellauswahl ist im privaten Spielstand gespeichert. Nächster Schritt ist die persönliche Sichtprüfung einschließlich der Weltbosse sowie der Teleport- und Lagerfeuertest auf dem iPad. Die öffentliche Welt hat weiterhin S7/S13. Die Vorschau enthält zusätzliche lokale Testfunktionen und darf nicht als öffentliches Paket verteilt werden.
+Aktuell 1.3.120 aus `7b461a1` unter `.private/lernarena/preview120/`. Dieselben Zugangsdaten und derselbe Dienst wie bisher. Die Modellauswahl ist im privaten Spielstand gespeichert. Nächster Schritt ist die persönliche Sichtprüfung einschließlich der Weltbosse sowie der Teleport- und Lagerfeuertest auf dem iPad. Die öffentliche Welt verwendet ebenfalls M2+. Die Vorschau enthält zusätzliche lokale Testfunktionen und darf nicht als öffentliches Paket verteilt werden.
 
 ### Vorgängerstand 1.3.118
 
@@ -732,6 +734,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **29. Dezember 2026** ging **1.3.120** aus [7b461a1](https://github.com/lweberru/eichenwacht/commit/7b461a14d387214b1ef8622778e02d69822afefc) mit Build `2234f5b541f9` live. M2+ für Monster, S7 und S13 aktiv. 1.803 Tests bestanden. Vor und nach dem Update Sicherung, Prüfsummen und Ladeprobe erfolgreich. Alle Konten und Figuren vorhanden, geprüfte Werte der menschlichen Figuren unverändert. Änderungen an Gepäck, Fertigkeiten und Aufträgen bei KI-Figuren. Keine verlorenen Erkundungsdaten. Zehn Clientdateien, vier Sprachen, HTTPS und WebSocket geprüft. OpenTofu meldet keine ausstehenden Änderungen. Bei einem Serverumzug alle drei geprüften Modelldateien separat übernehmen. Die private Vorschau hat zusätzliche Testfunktionen.
+
+## Frühere Veröffentlichung 1.3.114
 
 Am **29. Dezember 2026** ging **1.3.114** aus [91d19fc](https://github.com/lweberru/eichenwacht/commit/91d19fc9a54df3f8cd52b63643298c98250800a1) mit Build ca57ff85f949 live. Nur die freiwillige Erfassung und der Dialog für die Lernarena. 1.762 Tests bestanden. OpenTofu vor und nach dem Update geprüft. Private Sicherungen mit stabilen Ladeproben. Konten und Figuren vollständig erhalten. Keine Änderungen an den geprüften menschlichen Spielfeldern, der Karte, Häusern oder den 684 Spawnpunkten. Zwischen den Sicherungen änderten sich ein Anmeldevermerk und ein KI-Inventar. Spielstart und Neuladen im Browser, öffentliche Dateien, HTTPS, WSS, Serverstatus sowie Datenschutz in vier Sprachen bestätigt. Keine Trainingsdaten aus der Live-Welt abgerufen. Kein Modell in Produktion.
 
