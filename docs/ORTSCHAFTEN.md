@@ -2,6 +2,14 @@
 
 Stand vom 29. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
 
+## Straßengefälle in den Außenvierteln · 1.3.132
+
+Am südlichen Ende von Goldhain stieg der mittlere Weg bei X −120 zwischen Z 255 und 263 von 10 m auf über 16 m. Die drei parallelen Zugänge zu den Häusern lagen außerhalb des alten Marktradius. Auch an einzelnen Hauseingängen in Falkenfels und Hochquell blieben Hügel stehen.
+
+`client/relief.js` berücksichtigt die Grundstücke und gepflasterten Zugänge aus `client/townParcels.js` nach dem Platzieren der Ressourcen und vor dem Anheben der regionalen Plateaus. Ein Übergang über neun Meter verbindet die geglätteten Bereiche mit dem Umland. Dadurch bleibt Goldhain auf 10 m Höhe. Server und Browser berechnen die Höhen jeweils einmal beim Weltaufbau nach denselben Regeln.
+
+`tests/townAudit.test.js` prüft alle drei Zugänge einschließlich ihrer Ränder auf Stadthöhe und misst das Gefälle entlang der Mittellinien aller Ortswege in Abständen von höchstens 50 cm. Die Grenze von 30 % dient dazu, abrupte Ausreißer im Gelände zu finden.
+
 ## Schrift im Ortsbild · 1.3.129
 
 19 hölzerne Ortsschilder stehen an den Zufahrten der zehn Orte. Die Vorderseite ist Ankommenden zugewandt. Der Abstand zur Straße und zum Wasser wird an beiden Enden und in der Mitte geprüft. Neue Ortspläne müssen auch die vermessenen Standorte in `client/woodSigns.js` prüfen.

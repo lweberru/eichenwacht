@@ -5,7 +5,7 @@ import { objects, nearby, clear } from '../client/world.js'
 import { settlements, ports } from '../client/provinces.js'
 import { bank } from '../client/land.js'
 import { ground } from '../client/relief.js'
-import { pavingAt } from '../client/streets.js'
+import { lanes, pavingAt } from '../client/streets.js'
 import { inYard, overlaps, districts } from '../client/townPlans.js'
 import { sight } from '../client/depths.js'
 import { footprint } from '../client/townMap.js'
@@ -13,6 +13,23 @@ import { townScenery } from '../client/lichtfurtStreet.js'
 import { streetBatch } from '../client/streetBatches.js'
 import { orientation, framing } from '../client/camera.js'
 import * as T from '../client/vendor/three.module.min.js'
+
+test('Goldhains drei südliche Zugänge bleiben auf dem Plateau und Ortswege haben keine Geländeabsätze', () => {
+  for (const x of [-126, -120, -114])
+    for (let z = 245; z <= 267; z += 0.5)
+      for (const dx of [-1, 0, 1]) assert.equal(ground(x + dx, z), 10, [x + dx, z].join('/'))
+
+  for (const lane of lanes) {
+    const steps = Math.ceil(lane.length * 2)
+    for (let i = 0; i <= steps; i++) {
+      const x = lane.x + (lane.u - lane.x) * i / steps
+      const z = lane.z + (lane.v - lane.z) * i / steps
+      const dx = ground(x + 0.5, z) - ground(x - 0.5, z)
+      const dz = ground(x, z + 0.5) - ground(x, z - 0.5)
+      assert.ok(Math.hypot(dx, dz) < 0.3, `Stadt ${lane.city}, ${lane.kind} bei ${x}/${z}`)
+    }
+  }
+})
 
 test('Ortsumbau erhält Sammelstellen, Pflanzenarten und Zuordnung verbrauchter Vorräte', () => {
   const expected = { tree: 7586, rock: 5452, herb: 3944, wheat: 54, cache: 308 }

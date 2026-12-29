@@ -1,3 +1,4 @@
+import { parcels, links } from './townParcels.js'
 import { raiseHighlands } from './springs.js'
 import { undergroundHeight } from './deepWings.js'
 import { bank, road, ORIGIN, SIZE, westWall, northWall, east, south } from './land.js'
@@ -83,15 +84,30 @@ export function shapeLand(objects, zones, random) {
   }
 }
 export function finishRelief(objects) {
+  // The newer outskirts extend beyond the original town radii. Clear local
+  // hills under the surveyed lots and paving before adding regional height.
+  // This preserves the plateau, streams and the original resource placement.
+  for (const [, , , x, z] of parcels) gradeSite(x, z, 6, 6, 0, 9)
+  for (const [, x, z, u, v, r] of links) {
+    gradeSite((x + u) / 2, (z + v) / 2, Math.abs(u - x) / 2 + r + 2, Math.abs(v - z) / 2 + r + 2, 0, 9)
+  }
   raiseHighlands(data, edge, stride, bank, stamp, ground, objects)
 }
 // Grade the parcel once, before the terrain buffers are built. Keep the
 // resulting pad and its transition identical on the server and in the browser.
-export function gradeSite(x,z,hx,hz,y,blend=3) {
-  stamp(x,z,Math.hypot(hx,hz)+blend+2,(i,d,u,v)=>{
-    const edge=Math.max(Math.abs(x-u)-hx,Math.abs(z-v)-hz)
-    data[i]+= (y-data[i])*smooth(1-edge/blend)
-  })
+export function gradeSite(x, z, hx, hz, y, blend = 3) {
+  const x0 = Math.max(edge, Math.ceil(x - hx - blend))
+  const x1 = Math.min(edge + stride - 1, Math.floor(x + hx + blend))
+  const z0 = Math.max(edge, Math.ceil(z - hz - blend))
+  const z1 = Math.min(edge + stride - 1, Math.floor(z + hz + blend))
+  for (let v = z0; v <= z1; v++) {
+    const dz = Math.abs(z - v) - hz
+    for (let u = x0, i = (v - edge) * stride + x0 - edge; u <= x1; u++, i++) {
+      if (data[i] === y) continue
+      const gap = Math.max(Math.abs(x - u) - hx, dz)
+      data[i] += (y - data[i]) * smooth(1 - gap / blend)
+    }
+  }
 }
 export function ground(x, z) {
   if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)

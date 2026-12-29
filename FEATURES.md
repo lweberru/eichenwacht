@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.131 · Live 1.3.131 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.132 · Live 1.3.131 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.132 · Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+
+- Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
+- Die Höhenberechnung berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
+- 1.862 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 

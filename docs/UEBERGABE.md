@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.132 · Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+
+- Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
+- [Ortsplanung](ORTSCHAFTEN.md). Produktion bleibt auf 1.3.131. Die Höhenberechnung in `client/relief.js` berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
+- 1.862 Tests bestanden. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 
 Am **29. Dezember 2026** ging **1.3.131** mit [6f43fba](https://github.com/lweberru/eichenwacht/commit/6f43fba2f48e25b3fa85c71d3cac6c957e9b33df) und Build `cff4fd939b90` in Produktion. Sicherungen vor und nach dem Wechsel mit Prüfsummen und Ladeproben bestätigt. Alle Konten, Figuren, Häuser, Karten und bisherigen Spawnpunkte erhalten, sechs Weideplätze ergänzt. Geprüfte Werte menschlicher Figuren unverändert. Bei einer KI änderten sich Inventar, Ausrüstung, eine Fertigkeit und Staub. Mount, Dienste, Timer, HTTPS, WebSocket, 29 Clientdateien, vier Sprachen und MCP-Abfrage zur Spaltrune geprüft. Folgeplan leer. Die Erfassung beginnt mit der Aktivierung. Keine Hochrechnung aus früheren Sicherungen und keine Änderung am Balancing.
