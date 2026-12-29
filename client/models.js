@@ -1,3 +1,5 @@
+import { signBoards } from './wayfinding.js'
+import { signLetters } from './signBoards.js'
 import { keepsakeModel, dressMount } from './keepsakeModels.js'
 import { mantleColors } from './keepsakes.js'
 import { drawInscription } from './avatarRegalia.js'
@@ -992,17 +994,18 @@ function monument(kind) {
     cyl(0x4a898d, 0, 3.75, 0, 0.73, 1, 0.05)
   }
 }
-function waypost() {
+function waypost(boards) {
   cyl(oak, 0, 1.52, 0, 0.112, 3.05, 0.86)
-  for (const [j, s] of [1, -1, 1].entries()) {
-    const y = 2.7 - j * 0.47
-    box(timber, s * 0.41, y, 0.12, 1.84, 0.39, 0.115)
-    box(cut, s * 0.41, y, 0.19, 1.74, 0.312, 0.045)
-    box(cut, s * 1.29, y, 0.17, 0.265, 0.265, 0.125, 0, 0, 0.785)
-    for (let k = 0; k < 2; k++)
-      box(dark, s * 0.89, y + (k - 0.5) * 0.11, 0.22, 0.19, 0.052, 0.04, 0, 0, (k ? -0.69 : 0.69) * s)
-    for (let i = 0; i < 5; i++)
-      box(oak, s * (0.55 - i * 0.142), y, 0.22, 0.062, 0.16 - (i % 2) * 0.069, 0.04)
+  for (const { point, y, side, yaw } of boards) {
+    const plank = (color, along, up, depth, width, height, thickness, tilt = 0) => {
+      const {x,z} = point(along, depth)
+      box(color, x, y + up, z, width, height, thickness, 0, yaw, side * tilt)
+    }
+    plank(timber, 0.55, 0, 0.125, 2.22, 0.44, 0.105)
+    plank(cut, 0.55, 0, 0.19, 2.14, 0.37, 0.03)
+    plank(cut, 1.64, 0, 0.145, 0.31, 0.31, 0.124, PI / 4)
+    for (const sign of [-1, 1])
+      plank(dark, 1.49, sign * 0.056, 0.212, 0.18, 0.044, 0.022, -sign * 0.69)
   }
   cyl(iron, 0, 0.26, 0, 0.18, 0.48)
   cyl(gold, 0, 3.07, 0, 0.189, 0.23, 0.24)
@@ -1029,6 +1032,8 @@ export function model(o) {
   let t = o.type,
     kind = o.style || 0
   if (t === 'rock') kind = (Number(o.id?.slice(1)) || 0) % 4 + (o.depleted ? 4 : 0)
+  const boards = t === 'sign' && signBoards(o.id)
+  if (boards) kind = o.id
   if (t === 'wheat') kind = fieldKey(o)
   if (t === 'herb') kind = o.plant || 'herb'
   const tree = t === 'tree' && treeForm(o)
@@ -1045,7 +1050,7 @@ export function model(o) {
         monument(kind)
         break
       case 'sign':
-        waypost()
+        waypost(boards)
         break
       case 'peak':
         mountain(kind)
@@ -1656,6 +1661,10 @@ export function model(o) {
     }
   }
   if (entrance) gateLights(m, kind, { part, lump, cyl })
+  if (boards?.length && typeof document !== 'undefined') {
+    m.letters = signLetters(boards)
+    m.add(m.letters)
+  }
   if (t === 'mill') m.rotor = part(m, 0, 5.35, 2.04, 'sails', sails)
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0

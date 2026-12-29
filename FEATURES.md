@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.127 · Live 1.3.127 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.128 · Live 1.3.127 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · im Repository
+
+An den 29 Wegweisern stehen Ziele und Weglängen direkt auf der Vorderseite der Holzbretter. Jede Spitze zeigt entlang des ersten Straßenabschnitts. Ein Anker kennzeichnet Häfen. Die schwebende Zielanzeige entfällt. Ein Tipp auf Pfosten oder Brett öffnet wie „Lesen“ die vollständige Routenwahl. Die Karte behält ihre Richtungsangaben.
+
+Alle 1.839 Tests bestanden. Die 29 Modelle wurden im Browser von vorn und hinten mit und ohne Schrift gerendert. Auf der Rückseite waren die Bilder jeweils pixelgleich. Der Geometrietest prüft jede Straßenrichtung, die Beschriftungsseite und die antippbaren Spitzen.
 
 ## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · live
 
@@ -1228,7 +1234,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Neue Viertel | Elf Viertel, zwei zusätzliche Dörfer und 62 begehbare Geschäfte, Poststellen, Hafenämter und Wirtshäuser. Eigene Sortimente, Ankauf, Reparaturen, Eintopf und Übernachtung | E, Eintreten, Tresen |
 | Reisen | Neun Kutschlinien und drei Schiffsverbindungen jeweils in beiden Richtungen. Vier geschützte Häfen, versetzte Fahrpläne, bezahlter Einstieg, animierte Fahrt und Wiederaufnahme nach Verbindungsabbruch | Poststation, Hafenamt |
 | Linienkarte | Interaktive Karte im Fahrplan aller sieben Poststationen und vier Häfen. Standort, direkte Ziele, Strecke, Himmelsrichtung, Länge, Fahrzeit, Preis und Countdown. Auswahl auch ohne Gold und außerhalb der Einstiegszeit. Die Vorschau verändert die Erkundung nicht. | Ortsname oder Fahrplanzeile, dann Einsteigen |
-| Wegweiser und Fundorte | 29 Schilder mit Weglänge und Abzweigung. Wegführung auf der Karte, 14 Geschichten mit einmalig je 12 Gold pro Figur | E, Lesen, M |
+| Wegweiser und Fundorte | 29 einseitig beschriftete Holzwegweiser mit Weglänge und Abzweigung. Wegführung auf der Karte, 14 Geschichten mit einmalig je 12 Gold pro Figur | E, Lesen, M |
 | Reviere | Weniger Oberflächengegner, nach Lebensraum gruppiert. Gewöhnliche Wildnisgruppen kehren nach 180 bis 360 Sekunden zurück und meiden die Straße. Angekündigte Überfälle bleiben möglich | Wald, Küste, Moor, Steppe, Obstwiesen, Schneefelder |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, Auswerfen oder E |
 | Angeln | Angelrute in beiden Perspektiven, Pose, Wartezeit, Biss mit Ton und goldenem Zeitring. Rang verkürzt die Wartezeit, verlängert das Zeitfenster und erhöht den Ertrag. Abbruch bei Kampf und Ortswechsel. | Auswerfen und Einholen, E |
@@ -1346,7 +1352,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 - Die neue Werkstatt auf einem echten iPad mit großem Runenbestand und eingeblendeter Tastatur prüfen. Die automatisierten Touch-Tests laufen im Browser.
 
-- [ ] Persönliche Erinnerungen bei späteren Begegnungen und Wegweiser bei wechselndem Blickwinkel auf dem iPad im Alltag beurteilen. Rückmeldungen zur Gegnerdichte je Region sammeln.
+- [ ] Persönliche Erinnerungen bei späteren Begegnungen und die Lesbarkeit der Holzschrift bei schrägem Blickwinkel auf dem iPad im Alltag beurteilen. Rückmeldungen zur Gegnerdichte je Region sammeln.
 
 - [ ] K20 in einer gemischten Gruppe mit diktierten Beiträgen prüfen. Besonders auf Themenwechsel, unpassende Zusagen, Wiederholungen und die Rolle stiller Mitglieder achten.
 
@@ -1713,6 +1719,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **1.3.128** vom 29. Dezember 2026 ersetzt die schwebenden Ziele durch einseitige Holzbeschriftungen mit echten Straßenrichtungen.
 
 - **1.3.127** vom 29. Dezember 2026 ordnet die Werkstatt nach Ausrüstungsplatz und zeigt Runen in 3D, Wirkungsänderungen, Rituale und kostenlose Proben.
 

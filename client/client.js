@@ -1,4 +1,4 @@
-import { signText } from './wayfinding.js'
+import { boardHit } from './wayfinding.js'
 import { memoryBook } from './personalMemory.js'
 import { clearShot } from './cover.js'
 import { assignedAbility, pressedAbility, reserveSpeechKey } from './abilityKeys.js'
@@ -1025,6 +1025,10 @@ function pick(x, y, touchLabel) {
       s = v.scale
     if (!s) continue
     let w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
+    if (t === 'sign' && !aiming) {
+      const base = ground(o.x, o.z)
+      w = Math.min(w, boardHit(o, x, y, (px, pz, h) => view.local(px, pz, h + base - ground(px, pz))))
+    }
     // Include a creature's head or rump outside its usual silhouette, still
     // respecting terrain and wall occlusion when it leans or turns.
     if (actor?.beastTargets) {
@@ -1389,7 +1393,6 @@ function overlays(arr, now) {
       text = '◆ ' + text
     }
     const textNode = el.querySelector('span')
-    if (style === 'wayfinding') textNode.translate = false
     if ((String(id).startsWith('chat') && style !== 'greeting') || ['outlaw','other','deliver'].includes(style) && bar)
       textNode.translate = false
     setText(textNode, text)
@@ -1414,13 +1417,6 @@ function overlays(arr, now) {
   for (const o of arr) {
     const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
     if (!o.id || dist(o, player) > limit) continue
-    if (o.type === 'sign' && dist(o, player) <= 16) {
-      const board = signText(o.id, camera.forward)
-      if (board) {
-        tag(o.id, o.x, o.z, 3.2, board, 'wayfinding')
-        continue
-      }
-    }
     if (o.type === 'player')
       tag(
         o.id,
@@ -1487,7 +1483,7 @@ function overlays(arr, now) {
         o.hostile || o.hp < o.max ? { hp: o.hp, max: o.max } : null,
       )
     else if (
-      ['venue', 'hall', 'sign', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
+      ['venue', 'hall', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
     )
       tag(
         o.id,
@@ -1497,13 +1493,11 @@ function overlays(arr, now) {
           ? 4.7
           : o.type === 'counter'
             ? 4.25
-            : o.type === 'sign'
-              ? 3.1
-              : o.type === 'exit'
-                ? 1.5
-                : o.type === 'palace'
-                  ? 5.15
-                  : 4.15,
+            : o.type === 'exit'
+              ? 1.5
+              : o.type === 'palace'
+                ? 5.15
+                : 4.15,
         (isTurnIn(o) ? '✓ ' : '') + (o.type === 'counter' && state.me.room?.kind === 'council'
           ? mayors[state.me.room.station].name + ' · Ratstisch' : o.title) + useHint,
         isTurnIn(o) ? 'deliver turn-in' : 'deliver',

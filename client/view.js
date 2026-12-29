@@ -1,3 +1,4 @@
+import { language } from './i18n.js'
 import { outdoorLights } from './outdoorLights.js'
 import { encounterProp } from './encounterProps.js'
 import { encounterModel, encounterRevision } from './encounterModels.js'
@@ -321,6 +322,7 @@ export function createView(canvas) {
     scene.remove(m)
     m.flame?.material.dispose()
     m.grain?.dispose()
+    m.letters?.dispose()
   }
   // Keep the merchant in place as their body, clothing and props arrive.
   function refreshStaff(previous, id) {
@@ -617,6 +619,7 @@ export function createView(canvas) {
       if (
         !m ||
         m.style !== style ||
+        (o.type === 'sign' && m.signLanguage !== language()) ||
         m.depleted !== depleted ||
         m.decor !== o.decor ||
         m.wear !== o.wear ||
@@ -646,6 +649,7 @@ export function createView(canvas) {
         m.wear = o.wear
         m.size = o.size
         m.style = style
+        if (o.type === 'sign') m.signLanguage = language()
         m.r3dTag = r3dTag
         m.position.y += altitude(o)
         props.set(o.id, m)

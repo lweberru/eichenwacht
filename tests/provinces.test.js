@@ -793,3 +793,41 @@ test('Kartendetails treffen versetzte Symbole, Namen und 3D-Bauten getrennt und 
   beginDetails(c,x=>x,z=>z,false,()=>undefined)
   assert.deepEqual(placesAt(c,125,203,12),[])
 })
+
+test('Holzwegweiser haben pro Straßenrichtung ein Brett, einseitige Schrift und antippbare Spitzen', async () => {
+  const { exits, signBoards, boardHit } = await import('../client/wayfinding.js')
+  const { letteringGeometry } = await import('../client/signBoards.js')
+  const T = await import('../client/vendor/three.module.min.js')
+  const material = new T.MeshBasicMaterial()
+  for (const post of signs) {
+    const rows = exits(post.id)
+    const boards = signBoards(post.id)
+    assert.equal(boards.length, rows.length)
+    const ink = new T.Mesh(letteringGeometry(boards), material)
+    const wood = model(post)
+    assert.equal(model(post).geometry, wood.geometry)
+    for (const [i, board] of boards.entries()) {
+      const row = rows[i]
+      assert.equal(board.name + (board.port ? ' · Hafen' : ''), row.name)
+      assert.equal(board.distance, row.distance)
+      const tip = board.point(1, 0)
+      assert.ok(Math.abs(tip.x - Math.sin(row.bearing)) < 1e-6)
+      assert.ok(Math.abs(tip.z - Math.cos(row.bearing)) < 1e-6)
+      const front = new T.Vector3(Math.sin(board.yaw), 0, Math.cos(board.yaw))
+      const face = board.point(0.39, 0.207)
+      const center = new T.Vector3(face.x, board.y, face.z)
+      const ray = new T.Raycaster(center.clone().add(front), front.clone().negate())
+      const textHit = ray.intersectObject(ink)[0]
+      assert.ok(textHit)
+      assert.ok(ray.intersectObject(wood)[0].distance > textHit.distance)
+      ray.set(center.clone().sub(front), front)
+      assert.equal(ray.intersectObject(ink).length, 0)
+      const project = (x, z, y) => ({ x: (x - post.x) * 100, y: y * 100, scale: 100 })
+      const end = board.point(1.86, 0.15)
+      assert.ok(boardHit(post, end.x * 100, board.y * 100, project) < 1)
+      assert.ok(boardHit(post, 400, board.y * 100, project) > 1)
+    }
+    ink.geometry.dispose()
+  }
+  material.dispose()
+})

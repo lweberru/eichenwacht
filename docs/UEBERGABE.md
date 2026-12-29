@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.128 · Holzwegweiser · 29. Dezember 2026 · im Repository
+
+Die Schilder in `client/models.js` richten ihre Bretter nach dem ersten Straßenabschnitt aus. `client/wayfinding.js` bestimmt die feste Vorderseite und prüft Klicks auf die Bretter. `client/signBoards.js` zeichnet alle Inschriften eines Wegweisers auf eine gemeinsame Textur. `client/view.js` gibt sie beim Entfernen frei und erneuert sie bei Sprachwechsel. Die Karte, das Lesen und die Routenwahl bleiben erhalten. Keine Änderung der Spielstände.
+
+1.839 Tests bestanden. Der WebGL-Vergleich für alle 29 Schilder zeigt die Beschriftung nur von der Vorderseite. Die Prüfung auf echter iPad-Hardware steht aus.
+
 ## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · live
 
 [Werkstatt](RUNENKUNST.md#runenwerkstatt--13127) mit fünf Plätzen, Suche, Gütefilter, animierter 3D-Ansicht und getrennten Bereichen für Runenwörter, mythische Rituale und Übungspuppe. Einstieg über `client/runeWorkshop.js`, `client/runeDesk.js`, `client/runePreview.js`, `client/runeBook.js` und `client/ui.js`. Die vorhandenen Serverprüfungen und Spielstände gelten unverändert.
