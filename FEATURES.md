@@ -1,12 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.127 · Live 1.3.126 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.127 · Live 1.3.127 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · im Repository
+## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · live
 
 [Werkstatt und Bedienung](docs/RUNENKUNST.md#runenwerkstatt--13127) mit fünf Ausrüstungsplätzen, kombinierter Suche und Gütefilter. Die drehbare Ansicht zeigt die gewählte Rune. Beim Einsetzen und Entnehmen werden auch Änderungen des aktiven Runenworts und der Bosskraft sichtbar. Eigene Bereiche führen zu den zwölf Wörtern, acht Ritualen und der magischen Übungspuppe. Kosten, Beute und Kampfregeln bleiben gleich.
 
-Alle 1.838 Tests bestanden. Browserproben mit simulierten Fingertipps, Maus und Tastatur decken sechs Breiten von 375 bis 1.450 Pixeln, kombinierte Filter, alle vier Bereiche, die Bestätigung der Werkstattaufträge und die 3D-Vorschau mit reduzierter Bewegung ab. Die Werkstatt zeigt bei fehlendem WebGL das Symbol an.
+Alle 1.838 Tests bestanden. Browserproben mit simulierten Fingertipps, Maus und Tastatur decken sechs Breiten von 375 bis 1.450 Pixeln, kombinierte Filter, alle vier Bereiche, die Bestätigung der Werkstattaufträge und die 3D-Vorschau mit reduzierter Bewegung ab. Die Werkstatt zeigt bei fehlendem WebGL das Symbol an. In Produktion sind der Build `cf1d7b71181e`, die ausgelieferten Werkstattdateien, vier Sprachfassungen, HTTPS und WebSocket bestätigt. Die Sicherungen vor und nach dem Update ließen sich isoliert laden. Die Runenbestände blieben erhalten.
 
 ## 1.3.126 · Erinnerungen und Orientierung · 29. Dezember 2026 · live
 

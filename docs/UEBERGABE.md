@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · im Repository
+## 1.3.127 · Runenwerkstatt · 29. Dezember 2026 · live
 
 [Werkstatt](RUNENKUNST.md#runenwerkstatt--13127) mit fünf Plätzen, Suche, Gütefilter, animierter 3D-Ansicht und getrennten Bereichen für Runenwörter, mythische Rituale und Übungspuppe. Einstieg über `client/runeWorkshop.js`, `client/runeDesk.js`, `client/runePreview.js`, `client/runeBook.js` und `client/ui.js`. Die vorhandenen Serverprüfungen und Spielstände gelten unverändert.
 
@@ -804,6 +804,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **29. Dezember 2026** ging **1.3.127** mit [fb152f2](https://github.com/lweberru/eichenwacht/commit/fb152f29a857736b22fae519395456a47a5ad5e7) und Build `cf1d7b71181e` in Produktion. 1.838 Tests bestanden. HTTPS, WebSocket, sieben Werkstattdateien und die Spiel- und Handbuchseiten in vier Sprachen geprüft. OpenTofu meldet nach dem Wechsel keine ausstehenden Änderungen. Lernmodus „Anwenden“ blieb erhalten.
+
+Private Sicherungen mit Prüfsumme und Ladeprobe vor und nach dem Wechsel. Alle Figuren vorhanden, Konten, Häuser, Karten und Gegnerstandorte identisch. Keine Unterschiede bei Runen, Ausrüstung, Fragmenten und Runenwörtern. Zwischen den Sicherungen änderten sich Gold und Verbrauchsmaterialien in einem Inventar. Das isolierte Laden der vorherigen Sicherung veränderte keinen Rucksack.
+
+## Frühere Veröffentlichung 1.3.126
 
 Am **29. Dezember 2026** ging **1.3.126** mit [8165ee1](https://github.com/lweberru/eichenwacht/commit/8165ee122615c89976cd300694603f40d475124e) und Build `77b4e5b03a19` in Produktion. Lernmodus „Anwenden“ blieb erhalten. Spieldienst, Sicherungstimer, HTTPS, WebSocket, ausgelieferte Dateien und vier Sprachfassungen einschließlich der neuen Datenschutzhinweise bestätigt. Die Runenwerkstatt ist ein separater Bedienentwurf und kein Teil des Releases.
 
