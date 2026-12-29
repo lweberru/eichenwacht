@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026
+## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 
 Bei der OpenTofu-Aktivierung erzeugt `infra/knowledge.sh` das öffentliche Regelwissen aus dem geprüften Spielbuild. `wissensstand` und die drei Suchwerkzeuge zeigen beiden Rollen die Versionen und `aktuell`. Bei einem fehlerhaften Wechsel bleibt der letzte gültige Stand mit Warnung lesbar. [Betrieb und Nachlieferung](../infra/README.md#mcp-dienst).
 
 Geprüft mit 1.808 Spieltests, vier zusätzlichen Labortests und vier MCP-Tests. Der lokale Wechsel 1.3.120 → 1.3.121 → 1.3.120 gelang ohne MCP-Neustart.
+
+Live bestätigt mit [f46067d](https://github.com/lweberru/eichenwacht/commit/f46067dc41b5f8aefc7ae4aa5cdaffed1454a255) ohne Spielneustart. Wissen und Spiel melden 1.3.120, 1.068 Einträge und 318 Gegenstände. Die Suche nach „Kräuterbuch“ liefert drei Treffer. Nach dem nächsten Spielrelease den automatischen Wechsel mit `wissensstand` prüfen.
 
 ## Privater Lernvergleich · 29. Dezember 2026 · Labor
 

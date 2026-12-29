@@ -2,11 +2,13 @@
 
 **Repository 1.3.121 · Live 1.3.120 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026
+## MCP 1.10.0 · Regelwissen zum Spielbuild · 29. Dezember 2026 · live
 
 Bei der OpenTofu-Aktivierung erzeugt `infra/knowledge.sh` das öffentliche Regelwissen aus dem geprüften Spielbuild. `wissensstand` und die drei Suchwerkzeuge zeigen beiden Rollen die Versionen und `aktuell`. Bei einem fehlerhaften Wechsel bleibt der letzte gültige Stand mit Warnung lesbar. [Betrieb und Nachlieferung](infra/README.md#mcp-dienst).
 
 Geprüft mit 1.808 Spieltests, vier zusätzlichen Labortests und vier MCP-Tests. Der lokale Wechsel 1.3.120 → 1.3.121 → 1.3.120 gelang ohne MCP-Neustart.
+
+Live bestätigt mit [f46067d](https://github.com/lweberru/eichenwacht/commit/f46067dc41b5f8aefc7ae4aa5cdaffed1454a255) ohne Spielneustart. Wissen und Spiel melden 1.3.120, 1.068 Einträge und 318 Gegenstände. Die Suche nach „Kräuterbuch“ liefert drei Treffer. Nach dem nächsten Spielrelease den automatischen Wechsel mit `wissensstand` prüfen.
 
 ## Private Lernarena · 29. Dezember 2026 · Labor
 
