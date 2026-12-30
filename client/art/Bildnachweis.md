@@ -49,6 +49,10 @@ ROW 6: iron-plated gray potion bottle | orange potion in a horn flask | pink hea
 Precisely 6 by 6. Every tile is separate.
 ```
 
+### Meisterzauber
+
+[Meisterzauber](meisterzauber.webp) ist ein mit dem integrierten OpenAI-Bildgenerator Imagegen erstellter Atlas. Die obere Reihe zeigt Lichtlanze, Funkenstoß, Eissplitter und Sturmschritt. Darunter folgen Aderstich, Blutmal, Bluternte und Blutschleier. Unterschiedliche Silhouetten ersetzen die früheren Farbvarianten.
+
 ### Zauber und Aktionen
 
 ```text

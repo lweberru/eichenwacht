@@ -103,8 +103,15 @@ for (const key of Object.keys(martialItems)) {
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
 artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')
-for(const [id,k] of Object.entries({arcspark:'bolt',sting:'drain',splinter:'ice',ray:'heal',bloodmark:'drain',bloodreap:'drain',veil:'ward',gust:'vortex'}))
-  artwork.set(id,artwork.get(k)+';filter:hue-rotate('+(id==='bloodmark'?298:id==='bloodreap'?45:26)+'deg) brightness(1.2)')
+register(
+  'meisterzauber.webp',
+  4,
+  `
+  ray arcspark splinter gust
+  sting bloodmark bloodreap veil
+  `,
+  2,
+)
 const weaponAtlasRows = ['sword', 'axe', 'mace', 'rapier', 'bow', 'crossbow', 'wand', 'shield']
 weaponAtlasRows.forEach((base, row) => {
   for (let tier = 0; tier < 5; tier++) {

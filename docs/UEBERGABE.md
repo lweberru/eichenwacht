@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Zaubersymbole · 30. Dezember 2026 · für das nächste Update vorbereitet
+
+Die acht neuen Zauber nutzen eigene Motive aus `client/art/meisterzauber.webp` über `client/itemArt.js`. Alle 83 Aktionen in Chromium bei 42 Pixeln geprüft. 73 Tests in martialIcons, masteries, martial und graphics bestanden. Der neue Test in `tests/martialIcons.test.js` erkennt mehrfach genutzte Bildzellen auch bei abweichenden Farbfiltern. Der nächste reguläre Spielbuild übernimmt den Atlas. Produktion bleibt bei 1.3.147.
+
 ## 1.3.147 · 30. Dezember 2026 · live
 
 [Spezialisierung](SPEZIALISIERUNGEN.md) über Stern oder Charakter. Nur freie Übung und Beratung brauchen einen Lehrer. Die Umschulung läuft in jeder Schutzzone. `client/specializations.js` liefert die 16 Vorlagen, `client/masteryPanel.js` verwaltet Entwurf, Vorschau und Bestätigung. `server/masteryAdvice.js` fragt das Dialogmodell ausschließlich nach einer zulässigen Vorlage und einer Begründung. Änderungen prüft `server/masteries.js`. Die Vergleichsfigur in `tools/lernarena/arena.mjs` erhält ihre Wegwahl aus dem Startwert.

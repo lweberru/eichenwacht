@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { art, martialIcon } from '../client/itemArt.js'
+import { spells } from '../client/world.js'
 import { arts, martialItems } from '../client/martial.js'
 
 function checkAtlas(suffix, width, height) {
@@ -54,4 +55,24 @@ test('Martial inventory, instructors and will have dedicated artwork, with six m
   const materials = Object.keys(martialItems).filter(id => !manuals.has(id))
   assert.equal(materials.length, 12)
   for (const key of [...materials, 'will', 'garrik', 'elara']) assert.ok(ids.includes(key), key)
+})
+
+test('Every spell and combat art has its own image or atlas cell, even without color filters', () => {
+  const motifs = new Map()
+  for (const id of [...Object.keys(spells), ...Object.keys(arts)]) {
+    const markup = art(id)
+    const file = markup.match(/background-image:url\(art\/([^)]+)\)/)?.[1]
+    assert.ok(file, id)
+    const cell = markup.match(/background-position:([^;"]+)/)?.[1] || 'full'
+    const key = file + '/' + cell
+    assert.ok(!motifs.has(key), id + ' reuses the artwork of ' + motifs.get(key))
+    motifs.set(key, id)
+  }
+  for (const id of ['heal', 'ice']) assert.match(art(id), /art\/zauber\.webp/)
+  const atlas = readFileSync(new URL('../client/art/meisterzauber.webp', import.meta.url))
+  assert.equal(atlas.toString('ascii', 8, 12), 'WEBP')
+  for (const id of ['ray', 'arcspark', 'splinter', 'gust', 'sting', 'bloodmark', 'bloodreap', 'veil']) {
+    assert.match(art(id), /meisterzauber\.webp.*background-size:400% 200%/)
+    assert.doesNotMatch(art(id), /hue-rotate/)
+  }
 })
