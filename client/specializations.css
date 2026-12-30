@@ -100,6 +100,16 @@
   padding: 8px 0;
   justify-content: space-between;
 }
+.path-progress {
+  margin-bottom: 10px;
+}
+.path-progress strong {
+  color: #8ce8ce;
+  white-space: nowrap;
+}
+.path-progress small {
+  margin-top: 3px;
+}
 .path-points strong {
   color: #ffe0a2;
 }

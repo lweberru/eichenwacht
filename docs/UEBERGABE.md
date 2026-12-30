@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Zauberbuch und Symbole · 30. Dezember 2026 · für das nächste Update vorbereitet
+## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · vorbereitet
+
+`rankPoints` in `client/masteries.js` rundet volle Fertigkeitsränge ab 10 auf das nächste Vielfache von fünf auf. `limits` berücksichtigt die gespeicherten Obergrenzen. `mastery` begrenzt Boni anhand der tatsächlich ausgerüsteten Waffe. `nextUnlock` liefert die nächste Schwelle für Gesamtvorrat und Gruppen. Vorhandene Pläne und laufende Prüfungen bleiben gültig. Tests decken die Grenzen 9/10 und 95/96 sowie eine freie Ergänzung bei Rang 78 über zwei Anmeldungen ab.
 
 Die Buchansicht nutzt die Kernaktionen aus `client/masteries.js` über `pathForAction` in `client/specializations.js`. Die Zuordnung ist unabhängig von aktiven Komboboni. Der Link in den Details öffnet Weg und Aktion über `inspect` und behält den Entwurf. 75 Tests bestanden, Touch-Bedienung sowie Sprachwechsel in Chromium geprüft. Ein physisches iPad wurde nicht getestet.
 
-Die acht neuen Zauber nutzen eigene Motive aus `client/art/meisterzauber.webp` über `client/itemArt.js`. Alle 83 Aktionen in Chromium bei 42 Pixeln geprüft. 73 Tests in martialIcons, masteries, martial und graphics bestanden. Der neue Test in `tests/martialIcons.test.js` erkennt mehrfach genutzte Bildzellen auch bei abweichenden Farbfiltern. Der nächste reguläre Spielbuild übernimmt den Atlas. Produktion bleibt bei 1.3.147.
+Die acht neuen Zauber nutzen eigene Motive aus `client/art/meisterzauber.webp` über `client/itemArt.js`. Alle 83 Aktionen in Chromium bei 42 Pixeln geprüft. 73 Tests in martialIcons, masteries, martial und graphics bestanden. Der neue Test in `tests/martialIcons.test.js` erkennt mehrfach genutzte Bildzellen auch bei abweichenden Farbfiltern. Der Atlas gehört zum Spielbuild 1.3.148.
 
 ## 1.3.147 · 30. Dezember 2026 · live
 

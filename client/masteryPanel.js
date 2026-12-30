@@ -1,5 +1,8 @@
 import {
   paths,
+  pathsBySkill,
+  rankPoints,
+  nextUnlock,
   steps,
   bonuses,
   budget,
@@ -12,6 +15,7 @@ import {
   trainedArt,
 } from './masteries.js'
 import { builds, buildName, schoolOfBuild, template, rankedPaths, applies, pathForAction, themes } from './specializations.js'
+import { catalog } from './skillCatalog.js'
 import { arts } from './martial.js'
 import { spells, dist, safe } from './world.js'
 import { art } from './itemArt.js'
@@ -38,6 +42,21 @@ const near = (state) =>
   !state.me.room &&
   !state.me.instance &&
   state.entities?.find((o) => Object.hasOwn(mentors, o.id) && dist(o, state.me) <= 2.6)?.id
+function progress(p, available) {
+  const ranks = (key) => p.skills?.[key] || 0
+  const best = Object.values(pathsBySkill).flat().reduce((a, b) => ranks(a) >= ranks(b) ? a : b)
+  const source = rankPoints(ranks(best)) < available
+    ? t('Bisher freigeschaltet')
+    : t(catalog[best][0]) + ' ' + ranks(best)
+  const next = nextUnlock(available)
+  const milestone = next ? '+' + next.gain + ' ' + t('ab Rang') + ' ' + next.rank : t('Maximum erreicht')
+  return (
+    '<div class="path-progress"><b>' + source + ' → ' + available + ' ' + t('Punkte') +
+    '</b> · <strong>' + milestone + '</strong><small>' +
+    t('Ab Rang 10 zählt dein höchster Kampfrang, aufgerundet auf ein Vielfaches von fünf. Jede Gruppe hat ein eigenes Limit.') +
+    '</small></div>'
+  )
+}
 export function teacherLinks(id) {
   if (!Object.hasOwn(mentors, id)) return ''
   return (
@@ -233,7 +252,7 @@ export function masteryPanel() {
       n +
       '</h3>' +
       '<small>' +
-      t('Wirksam mit passender Waffe bis zum aktuellen Rang.') +
+      t('Für Boni zählt der aufgerundete Rang der ausgerüsteten Waffe. Die letzte Stufe wirkt ab Rang 96.') +
       '</small>' +
       steps
         .map(
@@ -316,7 +335,7 @@ export function masteryPanel() {
       ' · ' +
       summary(draft) +
       '</span></div>'
-    if (!available) html += '<p>' + t('Erreiche Rang 10 in Magie, Nahkampf oder Fernkampf.') + '</p>'
+    html += progress(p, available)
     if (!order)
       html +=
         '<div class="path-tools">' +
@@ -418,6 +437,7 @@ export function masteryPanel() {
         '</small>'
       for (const [g, label] of Object.entries(groups)) {
         const ids = Object.keys(paths).filter((k) => paths[k][1] === g)
+        const next = nextUnlock(cap[g])
         html +=
           '<h3>' +
           t(label) +
@@ -426,6 +446,8 @@ export function masteryPanel() {
           ' / ' +
           cap[g] +
           '</h3>' +
+          (next ? '<small>' + t('Nächstes Gruppenlimit') + ' · ' + (cap[g] + next.gain) + ' ' +
+            t('ab Rang') + ' ' + next.rank + '</small>' : '') +
           ids
             .map(
               (id) =>

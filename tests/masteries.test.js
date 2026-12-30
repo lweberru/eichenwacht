@@ -8,10 +8,13 @@ import {
   steps,
   bonuses,
   budget,
+  rankPoints,
+  nextUnlock,
   mastery,
   resetCost,
   newMagic,
 } from '../client/masteries.js'
+import { prime, spend } from '../server/masteryEffects.js'
 import { spells } from '../client/world.js'
 import { arts } from '../client/martial.js'
 import { spread, footprint, insideField } from '../client/elements.js'
@@ -41,7 +44,7 @@ test('Nine paths with five distinct core actions and five thresholds, no extra p
   assert.equal(new Set(keys).size, 45)
   for (const id of keys) assert.ok(arts[id] || spells[id], id)
   for (const k in paths) assert.equal(bonuses[k].length, steps.length)
-  const p = { skills: { magic: 82, archery: 42 }, weapon: 'magic' }
+  const p = { skills: { magic: 80, archery: 40 }, weapon: 'magic' }
   assert.equal(budget(p), 80)
   assert.equal(limits(p).ranged, 40)
   assert.ok(validPlan(p, { frost: 25, flame: 25, sniper: 30 }))
@@ -61,7 +64,7 @@ test('Nine paths with five distinct core actions and five thresholds, no extra p
   p.mastery.plan = { frost: 80 }
   p.skills.magic = 51
   assert.equal(budget(p), 80)
-  assert.equal(mastery(p, 'frost'), 51)
+  assert.equal(mastery(p, 'frost'), 55)
   p.weapon = 'archery'
   assert.equal(mastery(p, 'frost'), 0)
   p.automated = true
@@ -69,6 +72,53 @@ test('Nine paths with five distinct core actions and five thresholds, no extra p
   p.mastery.plan = {}
   chooseAgent(p)
   assert.equal(Object.values(p.mastery.plan)[0], 80)
+})
+test('Earned points, next unlock and combat thresholds agree for every rank and weapon group', () => {
+  for (const [rank, cap] of [[0, 0], [9, 0], [10, 10], [10.9, 10], [11, 15], [49, 50], [78, 80], [95, 95], [96, 100], [100, 100]])
+    assert.equal(rankPoints(rank), cap)
+  for (let rank = 0; rank <= 100; rank++) {
+    const cap = rankPoints(rank)
+    const next = nextUnlock(cap)
+    if (rank >= 96) assert.equal(next, null)
+    else {
+      assert.ok(next.rank > rank)
+      assert.equal(rankPoints(next.rank - 1), cap)
+      assert.equal(rankPoints(next.rank), cap + next.gain)
+    }
+    for (const [weapon, path] of [['magic', 'flame'], ['axe', 'guard'], ['crossbow', 'sniper']]) {
+      const p = { weapon, skills: { [weapon]: rank }, mastery: { plan: { [path]: 100 } } }
+      assert.equal(budget(p), cap)
+      assert.equal(mastery(p, path), cap)
+      prime(p, path, 1)
+      assert.equal(spend(p, path, 2), rank >= 96)
+    }
+  }
+})
+test('Legacy allocations survive login, free points can be added without retraining and persist', () => {
+  const { g, p } = world()
+  Object.assign(p.skills, { magic: 78, blade: 49, archery: 49 })
+  p.mastery = { high: { magic: 75, melee: 45, ranged: 45 }, plan: { frost: 75 }, revision: 1 }
+  const login = (db) => {
+    const game = new Game(structuredClone(db), { martial: true, runecraft: true })
+    const s = game.login('one', () => {})
+    return { game, s, p: s.p }
+  }
+  const a = login(g.db)
+  assert.deepEqual(a.p.mastery.high, { magic: 80, melee: 50, ranged: 50 })
+  assert.deepEqual(a.p.mastery.plan, { frost: 75 })
+  assert.ok(!validPlan(a.p, { frost: 85 }))
+  assert.ok(!validPlan(a.p, { sniper: 55 }))
+  const html = masteryPanel().view(a.game.snapshot(a.s))
+  assert.match(html, /Frei 5 \/ 80/)
+  assert.match(html, /Magie 78 → 80 Punkte/)
+  assert.match(html, /[+]5 ab Rang 81/)
+  a.game.handle(a.s, { op: 'mastery', action: 'choose', revision: 1, plan: { frost: 80 } })
+  const b = login(a.game.db)
+  assert.equal(b.p.bag.gold, p.bag.gold)
+  assert.deepEqual(b.p.mastery.plan, { frost: 80 })
+  assert.equal(b.p.mastery.order, undefined)
+  b.p.skills.magic = 96
+  assert.match(masteryPanel().view(b.game.snapshot(b.s)), /Maximum erreicht/)
 })
 test('Reset keeps the old plan across login, charges once after the trials and rejects stale or early commits', () => {
   const a = world()
@@ -226,7 +276,7 @@ import { safe } from '../client/world.js'
 import { instructors } from '../client/martialGrounds.js'
 test('Templates respect every rank and preview never changes active effects', () => {
   const { p, s, g } = world()
-  for (let n = 10; n <= 100; n += 5) {
+  for (let n = 10; n <= 100; n++) {
     const figure = { skills: { magic: n, blade: n, archery: n } }
     for (const id in builds) assert.ok(validPlan(figure, template(figure, id)))
   }

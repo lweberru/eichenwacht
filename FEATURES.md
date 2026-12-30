@@ -2,7 +2,10 @@
 
 **Version 1.3.147 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Zauberbuch und Symbole · 30. Dezember 2026 · für das nächste Update vorbereitet
+## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · vorbereitet
+
+- Ab Rang 10 zählt der höchste Kampfrang aufgerundet in Fünferschritten. Ab 96 sind alle 100 Punkte erreichbar. Die Boni folgen derselben Rundung mit der ausgerüsteten Waffe.
+- Die Spezialisierung zeigt die Berechnung, den nächsten Punktegewinn und die Grenzen jeder Gruppe. Bestehende Verteilungen bleiben erhalten. Kostenlose Ergänzung und erneute Anmeldung mit einem alten Spielstand im Test geprüft.
 
 - Zauberbuch und Kampfkünste zeigen den Weg unter jedem Namen. Der Weg in den Details öffnet die passende Vorschau und erhält den Entwurf. Universelle Aktionen sind gekennzeichnet.
 - Lichtlanze und Eissplitter haben eigene Motive. Heilung und Frostlanze behalten ihre vertrauten Bilder. Auch Funkenstoß, Sturmschritt, Aderstich, Blutmal, Bluternte und Blutschleier erhalten eigene Symbole in Buch, Leiste und Spezialisierung.

@@ -1,8 +1,10 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Spielversion 1.3.147 · live am 30. Dezember 2026 · Build `5b42b3eb0b13`**
+**Spielversion 1.3.148 · 30. Dezember 2026**
 
-## Für das nächste Update vorbereitet
+## Punkte und Zauberbuch ab 1.3.148
+
+Unter **Stern → Spezialisierung** siehst du die stärkste Kampffertigkeit, deinen Vorrat und den nächsten Zuwachs. Bei Magie 78 steht dort „Magie 78 → 80 Punkte · +5 ab Rang 81“. Der höchste freigeschaltete Vorrat bleibt erhalten. Die Gruppen zeigen zusätzlich ihre nächste Obergrenze. Ab Rang 96 sind 100 Punkte verfügbar. Der letzte Bonus braucht alle 100 Punkte auf einem Weg und eine passende Waffe mit mindestens Rang 96. Die Rundung verändert weder Grundwerte noch Lernkosten.
 
 Im Zauberbuch und bei den Kampfkünsten steht der Weg in seiner Farbe unter dem Namen, auch bei ungelernten Aktionen. **Universell** bedeutet, dass die Aktion zu keinem der neun Wege gehört. Das ist bei acht Zaubern und 30 Kampfkünsten der Fall. Der Eintrag **Spezialisierung · Frost** öffnet beispielsweise den Frostweg mit der gewählten Aktion, ohne den Entwurf oder die aktiven Punkte zu ändern.
 
@@ -15,7 +17,7 @@ Die Zuordnung folgt den fünf Kernaktionen jedes Weges. Ein zusätzlicher Kombob
 Ab Rang 10 einer Kampffertigkeit erscheint ein einmaliger Hinweis. Das gilt auch für bestehende Figuren mit freien Punkten. Die goldene Zahl am Stern zeigt die noch freien Punkte der aktiven Verteilung. Über **Stern → Spezialisierung** und **Charakter → Spezialisierung** gelangst du zum selben Entwurf. Die anderen Reiter am Stern heißen Zauber, Kampfkünste und Fertigkeiten. Unter Kampfkünste wechselst du zwischen Krieger und Jäger.
 
 1. Wähle **Wege** für die freie Verteilung oder **Vorlagen** für einen Vorschlag. Die neun Karten zeigen Spielstil, gewählte Punkte und fünf Stufen. Tippe auf eine Stufe, um sie direkt zu wählen. Mit Plus beginnst du bei zehn und erhöhst danach um fünf. Minus nimmt die letzten zehn zusammen zurück.
-2. Tippe auf ein Symbol, um gelernte Aktionen, Rang, Grundkosten und den jeweiligen Bonus zu vergleichen. Auf dem Telefon erscheinen Details unter der ausgewählten Karte, auf breiteren Geräten daneben. Die Vorschau zeigt das Potenzial mit passender Waffe. Im Kampf begrenzen Waffe und aktueller Rang den wirksamen Bonus. Die Einträge im Buch und die Hinweise in der Leiste zeigen aktive Verbesserungen.
+2. Tippe auf ein Symbol, um gelernte Aktionen, Rang, Grundkosten und den jeweiligen Bonus zu vergleichen. Auf dem Telefon erscheinen Details unter der ausgewählten Karte, auf breiteren Geräten daneben. Die Vorschau zeigt das Potenzial mit passender Waffe. Im Kampf begrenzen Waffe und aufgerundeter aktueller Rang den wirksamen Bonus. Die Einträge im Buch und die Hinweise in der Leiste zeigen aktive Verbesserungen.
 3. **Entwurf speichern** und **Entwurf laden** gelten für die Figur in diesem Browser. **Verwerfen** stellt den aktuellen Stand wieder her. Du kannst im Kampf planen. Die erste Wahl und zusätzliche Punkte übernimmst du außerhalb von Kampf, fortwirkenden Kampfeffekten und Warteschlange kostenlos, auch auf einem Reittier. Prüfe die Verteilung und bestätige ein zweites Mal. Dazu brauchst du keinen Lehrer.
 4. Sobald du bereits vergebene Punkte zurücknimmst, gilt die Umschulung in Abschnitt 7. Du kannst sie in jeder Schutzzone beginnen, die drei Prüfungen dort aufrufen und nach Ablauf der Frist bestätigen. Die aktive Verteilung und der Prüfauftrag gehören zum Spielstand.
 
@@ -184,7 +186,7 @@ Die Werte sind für die erste isolierte Probe vorgesehen. Schadensspannen sind P
 
 ## 5. Fortschritt und Mischungen
 
-Die Meisterschaft wächst aus den vorhandenen Fertigkeiten. Es gibt keine 48. Fertigkeit und keinen zweiten Erfahrungsbalken. Ab Rang 10 einer Kampffertigkeit winken die ersten zehn Punkte. Danach kommen je fünf volle Ränge fünf Punkte hinzu. Die Obergrenze ist 100.
+Die Meisterschaft wächst aus den vorhandenen Fertigkeiten. Es gibt keine 48. Fertigkeit und keinen zweiten Erfahrungsbalken. Ab Rang 10 einer Kampffertigkeit winken die ersten zehn Punkte. Danach wird der höchste volle Rang auf das nächste Vielfache von fünf aufgerundet. Magie 78 ergibt 80 Punkte, Rang 81 bringt fünf weitere. Ab Rang 96 sind alle 100 Punkte verfügbar. In der Übersicht stehen der aktuelle Vorrat, die nächste Schwelle und je Gruppe das nächste Limit. Bestehende Verteilungen bleiben erhalten. Neue Punkte kannst du kostenlos ergänzen.
 
 - **Magier** zählen den höchsten dauerhaft erreichten Rang in Magie.
 - **Krieger** zählen den höchsten dauerhaft erreichten Rang aus Schwertkampf, Axtkampf, Keulenkampf, Fechten und Ringen.
@@ -202,7 +204,7 @@ Pro gewähltem Weg werden mindestens zehn Punkte, dann weitere in Fünferschritt
 | 75 Verteidigung / 25 Angriff | Den Vorstoß abfangen und kontern | Weniger Druck bei der Verfolgung |
 | 50 Fallensteller / 25 Scharfschütze / 25 Frost | Im Gelände jagen und bei Stabwechsel auf Magie ausweichen | Im reinen Bogenkampf bleiben die Frostpunkte ungenutzt |
 
-Der erreichte Vorrat bleibt bei Tod und Verlernen erhalten. Beim Einsatz gilt für jede Stufe zusätzlich der aktuelle ungebuffte Rang der passenden Waffe bzw. Magie. Bei Schwert 100 und Axt 20 wirkt mit der Axt höchstens die Zehnerstufe. Geschwächte Stufen erscheinen grau mit Begründung und werden beim Wiedererlernen automatisch aktiv. Die normale Zulassung der einzelnen Fähigkeit bleibt maßgeblich. Eine andere Waffe verschiebt keine Punkte. In der Liga bleibt der Waffenwechsel auf die Startbox beschränkt.
+Der erreichte Vorrat bleibt bei Tod und Verlernen erhalten. Beim Einsatz gilt für jede Stufe zusätzlich der nach derselben Regel aufgerundete aktuelle Grundrang der passenden Waffe bzw. Magie. Bei voller Verteilung auf einen Weg wirkt die letzte Stufe ab Rang 96. Die eigentliche Fertigkeit steigt weiterhin bis 100. Bei Schwert 100 und Axt 20 wirkt mit der Axt höchstens die Zehnerstufe. Geschwächte Stufen erscheinen grau mit Begründung und werden beim Wiedererlernen automatisch aktiv. Die normale Zulassung der einzelnen Fähigkeit bleibt maßgeblich. Eine andere Waffe verschiebt keine Punkte. In der Liga bleibt der Waffenwechsel auf die Startbox beschränkt.
 
 ## 6. Was die fünf Stufen konkret bringen
 

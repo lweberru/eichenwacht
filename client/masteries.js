@@ -17,11 +17,20 @@ export const pathsBySkill = {
   ranged: ['archery', 'crossbow'],
 }
 export const points = (plan) => Object.values(plan || {}).reduce((a, b) => a + b, 0)
+// Both the earned pool and the equipped weapon use completed skill ranks.
+export function rankPoints(rank) {
+  return rank >= 10 ? Math.min(100, 5 * Math.ceil(Math.floor(rank) / 5)) : 0
+}
+export function nextUnlock(cap) {
+  if (cap >= 100) return null
+  const rank = cap ? cap + 1 : 10
+  return { rank, gain: rankPoints(rank) - cap }
+}
 export function limits(p) {
   const high = {}
   for (const [group, keys] of Object.entries(pathsBySkill)) {
     const value = Math.max(p.mastery?.high?.[group] || 0, ...keys.map((k) => p.skills?.[k] || 0))
-    high[group] = value < 10 ? 0 : Math.min(100, 5 * Math.floor(value / 5))
+    high[group] = rankPoints(value)
   }
   return high
 }
@@ -43,7 +52,7 @@ export const resetCost = (p, now) =>
   (p.mastery?.changed != null && now - p.mastery.changed < 72 * 3600000 ? 2 : 1)
 export function mastery(p, id) {
   const n = p.mastery?.plan?.[id]
-  return n && pathsBySkill[paths[id][1]].includes(p.weapon) ? Math.min(n, p.skills?.[p.weapon] || 0) : 0
+  return n && pathsBySkill[paths[id][1]].includes(p.weapon) ? Math.min(n, rankPoints(p.skills?.[p.weapon])) : 0
 }
 export const bonuses = {
   flame: [
