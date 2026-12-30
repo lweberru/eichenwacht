@@ -217,32 +217,32 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 
 ## Spezialangriffe
 
-| Waffe | Taste | Angriff | Rang | Schaden gegen Monster | Einsatz | Dauer | Pause | Effekt |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schwertkampf | 1 | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Ausfallschritt bis 4,6 m auf das Ziel zu mit wuchtigem Einzeltreffer · 4,6 m · Einzelziel |
-| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP, löst Verlangsamung & halbiert neue Bremsen · 3,6 m · 120° · bis 3 Ziele |
-| Schwertkampf | 3 | Wirbel | 25 | 295 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
-| Axtkampf | 1 | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
-| Axtkampf | 2 | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
-| Axtkampf | 3 | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 2,9 m · Einzelziel |
-| Keulenkampf | 1 | Brecher | 0 | 260 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
-| Keulenkampf | 2 | Knieschlag | 10 | 230 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
-| Keulenkampf | 3 | Erdbeben | 25 | 205 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
-| Fechten | 1 | Ausfall | 0 | 295 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
-| Fechten | 2 | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
-| Fechten | 3 | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 3,5 m · Einzelziel |
-| Bogenschießen | 1 | Adlerauge | 0 | 395 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 33 m · Einzelziel |
-| Bogenschießen | 2 | Fesselpfeil | 10 | 215 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 24 m · Einzelziel |
-| Bogenschießen | 3 | Salve | 25 | 205 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 23 m · 72° · bis 5 Ziele |
-| Armbrustschießen | 1 | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
-| Armbrustschießen | 2 | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
-| Armbrustschießen | 3 | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
-| Magie | 1 | Sternlanze | 0 | 355 % | 16 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
-| Magie | 2 | Eisblüte | 10 | 220 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern · 21 m · Radius 4.8 m · bis 6 Ziele |
-| Magie | 3 | Supernova | 25 | 285 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern · 6,5 m · Rundum · bis 8 Ziele |
-| Ringen | 1 | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
-| Ringen | 2 | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
-| Ringen | 3 | Donnerfaust | 25 | 300 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
+| Waffe | Taste | Angriff | Rang | Schaden gegen Monster | PvP-Angriffsbonus vor Begrenzung | Einsatz | Dauer | Pause | Effekt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Schwertkampf | 1 | Wuchthieb | 0 | 285 % | +18,525 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Ausfallschritt bis 4,6 m auf das Ziel zu mit wuchtigem Einzeltreffer · 4,6 m · Einzelziel |
+| Schwertkampf | 2 | Klingenwall | 10 | 210 % | – | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP, löst Verlangsamung & halbiert neue Bremsen · 3,6 m · 120° · bis 3 Ziele |
+| Schwertkampf | 3 | Wirbel | 25 | 295 % | +19,175 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
+| Axtkampf | 1 | Spalter | 0 | 220 % | +14,3 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
+| Axtkampf | 2 | Bluternte | 10 | 240 % | +15,6 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
+| Axtkampf | 3 | Richtbeil | 25 | 280 % | +18,2 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 2,9 m · Einzelziel |
+| Keulenkampf | 1 | Brecher | 0 | 260 % | +16,9 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
+| Keulenkampf | 2 | Knieschlag | 10 | 230 % | +14,95 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
+| Keulenkampf | 3 | Erdbeben | 25 | 205 % | +13,325 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
+| Fechten | 1 | Ausfall | 0 | 295 % | +19,175 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
+| Fechten | 2 | Riposte | 10 | 290 % | – | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
+| Fechten | 3 | Herzstich | 25 | 365 % | +23,725 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 3,5 m · Einzelziel |
+| Bogenschießen | 1 | Adlerauge | 0 | 395 % | +25,675 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 33 m · Einzelziel |
+| Bogenschießen | 2 | Fesselpfeil | 10 | 215 % | +13,975 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 24 m · Einzelziel |
+| Bogenschießen | 3 | Salve | 25 | 205 % | +13,325 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 23 m · 72° · bis 5 Ziele |
+| Armbrustschießen | 1 | Durchschuss | 0 | 220 % | +14,3 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
+| Armbrustschießen | 2 | Widerhaken | 10 | 245 % | +15,925 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
+| Armbrustschießen | 3 | Splitterhagel | 25 | 225 % | +14,625 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
+| Magie | 1 | Sternlanze | 0 | 355 % | +23,075 % | 16 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
+| Magie | 2 | Eisblüte | 10 | 220 % | +14,3 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern · 21 m · Radius 4.8 m · bis 6 Ziele |
+| Magie | 3 | Supernova | 25 | 285 % | +18,525 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern · 6,5 m · Rundum · bis 8 Ziele |
+| Ringen | 1 | Haken | 0 | 300 % | +19,5 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
+| Ringen | 2 | Griff | 10 | 245 % | +15,925 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
+| Ringen | 3 | Donnerfaust | 25 | 300 % | +19,5 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
 
 Im PvP zählt bei Waffen die gesamte Angriffsdauer. Offensive Spezialangriffe erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Mit Bogen und Armbrust gegen Spieler triffst du härter, wenn du vor dem Schuss eine Viertelsekunde stillstehst. Beim Schießen bewegst du dich kurz langsamer.
 
@@ -477,33 +477,72 @@ Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenst
 
 ## Zauber
 
-| Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. |
-| R | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
-| C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
-| < | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. |
-| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
-| G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
-| ß | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| K | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. |
-| M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
-| H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
-| L | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
-| T | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. |
-| Ä | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
-| U | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Sturmsalz | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
-| + | Teamportal | 24 | 75 Gold | 40 | 90 s | 2 × Sturmsalz | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. |
-| B | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutsalz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
-| Ü | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutsalz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. |
-| O | Sternenwall | 28 | 95 Gold | 38 | 32 s | 2 × Lebensessenz | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. |
-| I | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Lebensessenz | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
-| Ö | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Lebensessenz | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
-| J | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |
-| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Sturmsalz | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. |
-| Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. |
-| P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. |
-| Y | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. |
+| Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch außerhalb der Liga | Grundwirkung im PvE | Gegen Spieler |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. | 17–27 vor Boni |
+| R | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. | – |
+| C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. | 12–19 vor Boni |
+| < | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. | – |
+| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. | – |
+| G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. | Siehe PvP-Felder |
+| ß | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. | – |
+| K | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. | – |
+| M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. | Siehe PvP-Felder |
+| H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. | – |
+| L | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. | – |
+| T | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. | 34–44 vor Boni |
+| Ä | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. | – |
+| U | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Sturmsalz | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. | Siehe PvP-Felder |
+| + | Teamportal | 24 | 75 Gold | 40 | 90 s | 2 × Sturmsalz | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. | – |
+| B | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutsalz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. | 28–42 vor Boni |
+| Ü | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutsalz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. | Siehe PvP-Felder |
+| O | Sternenwall | 28 | 95 Gold | 38 | 32 s | 2 × Lebensessenz | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. | – |
+| I | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Lebensessenz | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. | – |
+| Ö | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Lebensessenz | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. | 29–33 vor Boni |
+| J | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. | Siehe PvP-Felder |
+| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Sturmsalz | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. | 23–37 vor Boni |
+| Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. | 17–26 vor Boni |
+| P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. | Siehe PvP-Felder |
+| Y | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. | 37–50 vor Boni |
+
+## Magier im PvP · Arena und Duelle
+
+PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). Supernova 49 · Sternenfall 43 · Eisblüte 41 · Sternlanze 40 · Donnerkeil 39 · Feuerring 35 · Blutpakt 31 · Kettenblitz 30 · Feuerkugel 22 · Eissturm 21 · Frostlanze 15. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.
+
+## PvP-Arena · Magierangriffe im Vergleich
+
+| Angriff | PvP-Regel | Beispielschaden vor Abwehr bei 5 / 11 m (Rang 75 mit Sternenast) | Mana | Pause | Kontrolle |
+| --- | --- | --- | --- | --- | --- |
+| Feuerkugel | Buch · 17–27 vor Boni · Vorbereitung 0 s | 22 / 20 | 9 (Treffer erstattet 2) | 1,6 s | – |
+| Frostlanze | Buch · 12–19 vor Boni · Vorbereitung 0 s | 15 / 14 | 15 (Treffer erstattet 5) | 6 s | 1,9 s langsam |
+| Donnerkeil | Buch · 34–44 vor Boni · Vorbereitung 0 s | 39 / 35 | 18 (Treffer erstattet 7) | 4,5 s | – |
+| Feuerring | Buch · 28–42 vor Boni · Vorbereitung 0 s | 35 / 32 | 24 (Treffer erstattet 10) | 7 s | – |
+| Blutpakt | Buch · 29–33 vor Boni · Vorbereitung 0,45 s | 31 / 28 | 23 (Treffer erstattet 9) | 10 s | – |
+| Kettenblitz | Buch · 23–37 vor Boni · Vorbereitung 0,5 s | 30 / 27 | 28 (Treffer erstattet 12) | 12 s | – |
+| Eissturm | Buch · 17–26 vor Boni · Vorbereitung 0,65 s | 21 / 19 | 30 (Treffer erstattet 13) | 16 s | 2,4 s langsam |
+| Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 43 / 39 | 42 (Treffer erstattet 19) | 22 s | – |
+| Sternlanze | Zauberstab · +23,075 % auf zeitabhängigen Schaden vor Begrenzung | 40 / 37 | 16 | 6 s | – |
+| Eisblüte | Zauberstab · +14,3 % auf zeitabhängigen Schaden vor Begrenzung | 41 / 37 | 14 | 10 s | 1,6 s langsam |
+| Supernova | Zauberstab · +18,525 % auf zeitabhängigen Schaden vor Begrenzung | 49 / außer Reichweite | 20 | 14 s | – |
+
+Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.
+
+Sternlanze, Eisblüte und Supernova haben im PvP keinen festen Faktor zum normalen Stabtreffer. Die Rate beträgt höchstens 35 und ergibt sich aus 20 plus 62,5 mal Waffenschaden geteilt durch die Grundpause in Millisekunden. Der Server multipliziert mit der tatsächlichen Aktionssperre in Sekunden und dem Angriffsbonus. Nach der Begrenzung auf 58 folgen Magierang, Entfernung, Streuung, Runen und kritische Treffer. Die Prozentwerte gegen Monster gelten hier nicht.
+
+Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.
+
+## PvP-Felder · Magier in der Arena
+
+| PvP-Feld | Erster Impuls vor Abwehr (Rang 75 mit Sternenast) | Weitere Impulse | Summe bei voller Dauer | Kontrolle je Treffer |
+| --- | --- | --- | --- | --- |
+| Feuerwand | 18 | 9 × 8 | 90 | – |
+| Eisfläche | 4 | 9 × 4 | 40 | 0,95 s langsam |
+| Windwirbel | 5 | 5 × 5 | 30 | Rückstoß |
+| Meteoritenschauer | 22 | 5 × 16 | 102 | – |
+| Eisregen | 6 | 7 × 6 | 48 | 0,7 s langsam |
+| Sprengfalle | 34 | einmalig | 34 | – |
+
+Bei Feuerwand und Meteoritenschauer trifft der erste Impuls der Fläche besonders hart. Späteres Betreten löst ihn nicht erneut aus. Die Summe setzt voraus, dass das Ziel bei jedem Impuls in der Fläche bleibt. Eisfläche und Eisregen bremsen bei jedem Treffer. Für die Sprengfalle zählt nur die Auslösung.
 
 ## Kräuter
 

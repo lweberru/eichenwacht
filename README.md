@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[PvP-Magie ab 1.3.146](HANDBUCH.md#magier-im-pvp--arena-und-duelle)** · Verschaffe dir mit Frostlanze Abstand, bremse Gruppen mit Eissturm und nutze kurze Lücken mit Feuerring oder Feuerkugel. Feuerwand und Meteoritenschauer treffen beim ersten Impuls am härtesten. Im Handbuch kannst du die PvP-Wirkung von Stab und Buch bei 5 und 11 Metern vergleichen.
+
 **[Neu in 1.3.145](ARENA.md#rundenende-ab-13145)** · Nach einem Ligakampf siehst du beide Teams, den Ausgang, deine Wertung und Kronenmarken. Nach drei Sekunden zählt die Arena von fünf herunter und bringt dich zurück. Auf „Arena 2v2?“ im Weltchat können sich jetzt mehrere interessierte KI-Figuren kurz mit dem Modus melden. Wer beschäftigt ist oder keine Lust hat, bleibt still.
 
 **[Neu in 1.3.144](ARENA.md#eigenständige-ligaspiele-ab-13144)** · Ruf im Welt- oder Regionschat „Wer hat Lust auf 2 gegen 2?“ und melde dich unter **Krone → Antreten → 2 vs 2 → Mit KI → Partner suchen** an. Eine Antwort zeigt Interesse, die Paarung bestätigt erst die Arena. Unter **Admin → Arena** steuerst du eigene KI-Runden und die Hilfe bei der Spielersuche getrennt.

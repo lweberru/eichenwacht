@@ -1043,3 +1043,24 @@ test('Arena · Zeitlimit erklärt Entscheidung nach Restleben bei gleicher Zahl 
   assert.ok(result.sides[result.side].health < 51)
   assert.ok(result.group < 0)
 })
+
+test('Eissturm bremst beide Gegner gleich, stapelt nicht und respektiert Block und Willenskraft', () => {
+  const { begin } = setup(2)
+  const { arena, fighters } = begin()
+  const [p, ally, a, b] = fighters.map((s) => s.p)
+  const { x, z } = arena.leagueRoom
+  for (const q of [a, b, ally]) Object.assign(q, { x: x + 7, z: z + 6 })
+  Object.assign(p, { x: x + 6, z: z + 6 })
+  const hit = () => arena.spellImpact(p, 'blizzard', a, 5, 5)
+  hit()
+  assert.equal(a.slow, arena.now + 2400)
+  assert.equal(b.slow, a.slow)
+  assert.ok(!ally.slow)
+  arena.spellImpact(p, 'ice', a, 5, 5)
+  assert.equal(a.slow, arena.now + 2400)
+  a.slow = b.slow = 0
+  b.brace = a.willUntil = arena.now + 5000
+  hit()
+  assert.equal(a.slow, 0)
+  assert.equal(b.slow, arena.now + 1200)
+})

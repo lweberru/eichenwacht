@@ -1,3 +1,4 @@
+import { pvpFrostMs } from '../client/pvpMagic.js'
 import { spareAnimal } from './taming.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
@@ -25,6 +26,14 @@ export function boostDuration(p, q, ms) {
 }
 export function hinder(m, ms, pvp = true) {
   return ms * (1 - runePower(m, 'freedom') * (pvp ? 0.5 : 1))
+}
+
+// Shared by the main target, nearby enemies and field pulses. A shorter
+// effect must never cancel a longer slow. Durations don't stack.
+export function frostSlow(m, key, now, monsterMs) {
+  if (m.willUntil > now) return
+  const ms = m.name ? pvpFrostMs[key] * (m.brace > now ? 0.5 : 1) : monsterMs
+  m.slow = Math.max(m.slow || 0, now + hinder(m, ms))
 }
 
 function trigger(g, p, key, ms) {

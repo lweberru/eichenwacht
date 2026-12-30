@@ -1,6 +1,6 @@
 import { fits } from '../client/arenaRooms.js'
 import { clearShot } from '../client/cover.js'
-import { attackFactor, hinder } from './runeCombat.js'
+import { attackFactor, frostSlow } from './runeCombat.js'
 import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
 import { species, sight, depthAt, floorAt } from '../client/depths.js'
 import { outside, swimming } from '../client/land.js'
@@ -11,7 +11,8 @@ import { allied } from './teams.js'
 import { train, maxima } from '../client/progression.js'
 import { fieldDamage } from '../client/vitals.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
-import { freePoint, versusPlayer } from './combat.js'
+import { fieldPvp } from '../client/pvpMagic.js'
+import { freePoint } from './combat.js'
 import { samePlane } from './instances.js'
 
 // Only the field geometry goes over the wire. Attribution, rolls, targets
@@ -216,14 +217,10 @@ export class Fields {
       const elem = spellElement[o.key] || null
       const baseRaw = Math.round(fieldDamage(p, def, g.now, !!m.name) * attackFactor(p,m))
       const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.aspect || m.type, elem, false))) : baseRaw
-      const damage = m.name ? versusPlayer(raw, 0, true) : raw
+      const damage = m.name ? fieldPvp(raw, def, g.now - o.start) : raw
       const value = m.name ? g.duelDamage(m, damage, true) : g.mobDamage(m, damage)
       hits.push({ x: m.x, z: m.z, to: m.id, value })
-      if (def.slow && !(m.willUntil > g.now))
-        m.slow = Math.max(
-          m.slow || 0,
-          g.now + hinder(m,m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),
-        )
+      if (def.slow) frostSlow(m, o.key, g.now, m.elite ? Math.round(def.slow * 0.6) : def.slow)
       if (def.wind) this.push(o, m)
       g.hit(p, m, damage, true, false, true, 'magic')
       if (!m.name && m.hp > 0 && elem && !(elem === 'ice' && def.slow)) {

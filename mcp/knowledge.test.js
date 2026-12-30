@@ -61,3 +61,16 @@ test('Hot swap, damaged or premature packages, restart and rollback with the sam
   assert.equal(status().aktuell, true)
   assert.equal(find('gegenstand_details').gesamt, 0)
 })
+
+test('PvP-Suche liefert Magiervergleich, Stabbonus und Feldimpulse aus dem veröffentlichten Handbuch', () => {
+  const store = knowledgeStore('/nonexistent/arena-guide')
+  const tools = {}
+  knowledge({ registerTool(name, _, handler) { tools[name] = handler } }, {}, () => store(base.version))
+  const search = suche => tools.spielregeln({ suche, offset: 0, limit: 8 }).structuredContent.treffer.map(r => r.inhalt).join('\n')
+  assert.match(search('beste PvP Angriffe als Magier'), /Supernova \d+ .*Sternlanze \d+/)
+  for (const name of ['Sternlanze', 'Eisblüte', 'Supernova']) {
+    assert.match(search(name + ' PvP'), /zeitabhängigen Schaden.*Beispielschaden vor Abwehr/)
+  }
+  assert.match(search('Frostlanze PvP'), /1,9 s langsam/)
+  assert.match(search('Feuerwand PvP'), /Erster Impuls vor Abwehr/)
+})

@@ -173,3 +173,41 @@ Willenskraft löst Betäubung, Fesseln und Verlangsamungen und schützt zwei Sek
 Bei gezielten Einzelgeschossen prüft der Server neben Deckung auch den tatsächlichen Versatz quer zur ursprünglichen Schusslinie. Er misst die mittlere Quergeschwindigkeit vom Start des Angriffs bis zum vorgesehenen Einschlag. Aus Entfernung geteilt durch angenommene Geschossgeschwindigkeit ergibt sich eine geschätzte freie Flugzeit. Sie dient nur zur Berechnung der Ausweichchance. Die Dauer der Waffenanimation einschließlich Ausholen und die Anzeige des Einschlags bleiben synchron.
 
 Für den Spielabgleich rechnen wir mit 45 m/s beim Pfeil, 60 beim Bolzen, 34 beim Feuerball, 40 bei Stab, Eis und Blutpakt sowie 100 beim Blitz. Das sind Spielwerte. Bis 2 m Abstand oder 18 cm Querweg gibt es keinen Bonus. Die Quergeschwindigkeit ist auf 9 m/s begrenzt. Von ihrem Produkt mit der geschätzten Flugzeit gehen 30 cm für den Körper ab. Jeder verbleibende Meter ergibt zehn Prozentpunkte zusätzliche Ausweichchance, maximal 20 %. Diese Probe gilt für sonst treffende Einzelgeschosse. Deckung kann den Treffer weiterhin ganz verhindern. Bodenfelder, Flächentechniken, Folgesprünge eines Kettenblitzes und Nahkampftreffer erhalten keine weitere Probe.
+
+## PvP-Magie ab 1.3.146
+
+Feuer eignet sich für ein kurzes Angriffsfenster. Frost verschafft Abstand oder hält mehrere Ziele kurz in der Gefahrenzone. Die Regeln gelten im freien PvP, im Übungsduell und in der Liga. Die Grundwerte gegen Monster bleiben gleich.
+
+| Angriff | PvP bis 1.3.145 | PvP ab 1.3.146 |
+| --- | --- | --- |
+| Feuerkugel | 13–23 | 17–27 |
+| Feuerring | 20–31 | 28–42 |
+| Frostlanze | 15–24 und 1,5 s langsam | 12–19 und 1,9 s langsam |
+| Eissturm | 22–32 und 2 s langsam, auf Nebenzielen fälschlich 6 s | 17–26 und 2,4 s langsam auf allen Zielen |
+| Eisblüte | 1,3 s langsam | 1,6 s langsam |
+| Eisfläche | 0,75 s langsam je Impuls | 0,95 s langsam je Impuls |
+| Eisregen | 0,51 s langsam je Impuls | 0,7 s langsam je Impuls |
+
+Die Spannen gelten vor Ausrüstungsboni, Distanz, Streuung und Abwehr. Feuerwand und Meteoritenschauer ziehen bei gleichbleibenden Werten je einen Schadenspunkt aus Folgeimpulsen in den ersten Impuls vor, höchstens bis zur Grenze von 34. Der Zeitpunkt gehört zur Fläche. Hineinlaufen löst keinen zweiten Anfangstreffer aus. Eisfläche und Eisregen verursachen pro Impuls 75 % ihres bisherigen PvP-Schadens, auf ganze Punkte gerundet. Bei mehreren Bremsen gilt der späteste Ablaufzeitpunkt. Willenskraft verhindert die Bremse, Blocken halbiert ihre Dauer. Die KI bevorzugt bei ausreichend Mana einen Feuerring, wenn mehrere Gegner eng stehen.
+
+Im [Handbuch](HANDBUCH.md#magier-im-pvp--arena-und-duelle) und im MCP stehen die Trefferbeispiele für einen Magier mit Sternenast und 75 in den relevanten Fertigkeiten und Grundwerten. Die Werte für Stabangriffe verwenden die tatsächlich berechnete Aktionssperre. Die hohen Monsterprozente eignen sich nicht zum Vergleich mit Buchzaubern. Die Tabelle zeigt Treffer vor Abwehr und Lebensgrenze. Ein einzelner Treffer sagt wenig über die Erfolgsquote einer Kombination aus.
+
+### Vergleich der Kampfvarianten
+
+Nach vier Abstimmungsvarianten mit je 512 Runden und einem gleich großen Kontrolllauf folgten 992 zusätzliche Paarungen je Stand. Für die Vergleichsserie nutzte [die Simulation](tools/leagueBalance.mjs) Beta 75, alle vier Arenen und beide Startseiten. Pro Paarung und Raum beginnt der Durchlauf bei i = 0, der Startwert ist 928317 + 4951 × i + 379 × Raum-ID. Im Einzel gibt es 32 Durchläufe, im Doppel 8 und im Vierer 4. K steht für Krieger, J für Jäger und M für Magier. Angegeben ist der Anteil gewonnener Runden der linken Seite mit einem halben Punkt je Unentschieden.
+
+| Begegnung | Runden je Stand | 1.3.145 | 1.3.146 |
+| --- | ---: | ---: | ---: |
+| M gegen J | 256 | 64,5 % | 60,5 % |
+| M gegen K | 256 | 54,3 % | 54,7 % |
+| KM gegen KJ | 64 | 68,8 % | 51,6 % |
+| JM gegen KJ | 64 | 65,6 % | 62,5 % |
+| JM gegen KM | 64 | 53,1 % | 43,8 % |
+| MM gegen KJ | 64 | 53,1 % | 37,5 % |
+| MM gegen KM | 64 | 42,2 % | 32,8 % |
+| MM gegen JM | 64 | 28,1 % | 21,9 % |
+| KJMM gegen KKJJ | 32 | 87,5 % | 87,5 % |
+| KKJM gegen KJJM | 32 | 59,4 % | 53,1 % |
+| KJMM gegen KJJM | 32 | 78,1 % | 50,0 % |
+
+Gegen Jäger gewann der Magier 155 statt 165 von 256 Einzelrunden, gegen Krieger 140 statt 139. Zwei Magier im Doppel waren gegen gemischte Teams häufig im Nachteil. Im Vierer konnte eine Gruppe mit zwei Magiern stark abschneiden. Bei 32 Runden pro Viererpaarung entspricht ein Sieg bereits gut drei Prozentpunkten. Diese Stichproben gelten für die getestete KI und Ausrüstung, menschliche Spielweisen können deutlich abweichen.

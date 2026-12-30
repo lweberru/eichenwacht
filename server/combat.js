@@ -1,8 +1,9 @@
+import { offensiveBonus, pvpTick } from '../client/pvpMagic.js'
 import { rememberEnemy, startAutoRecovery } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { activeStone } from '../client/gear.js'
-import { attackFactor, boostDuration, hinder } from './runeCombat.js'
+import { attackFactor, boostDuration, frostSlow, hinder } from './runeCombat.js'
 import {
   accuracy, attackCost, maneuverSeconds,
   impactTime,
@@ -45,15 +46,22 @@ export function ready(g, p, key) {
   g.note(p, 'Noch nicht bereit.', 'bad')
   return false
 }
+export function weaponLock(t, ms, delay) {
+  if (!t) return Math.round(delay)
+  return Math.max(Math.round(ms * 0.76), Math.min(ms, Math.round(delay * (t.lockFactor ?? t.factor) * 0.88)))
+}
+
+export const staffPower = (p) => 0.96 + 0.09 * (rank(p, 'magic') / 100) ** 4
+
 // Budget damage by the time the action actually locks, including the wind-up.
 // Heavy hits get a premium. A block already buys four seconds of protection.
 export function versusPlayer(damage, delay, spell = false, lock = delay, technique, execute = false) {
-  if (spell) return Math.min(34, Math.round(damage * 0.72))
+  if (spell) return pvpTick(damage)
   const rate = Math.min(35, 20 + (damage * 62.5) / delay)
   let multiplier = 1
   if (technique) {
     const defensive = ['guard', 'riposte'].includes(technique.effect)
-    multiplier = defensive ? 1 : 1 + 0.065 * technique.factor
+    multiplier = defensive ? 1 : offensiveBonus(technique)
     if (execute) multiplier *= 1.25
   }
   return Math.min(58, (rate * lock * multiplier) / 1000)
@@ -192,14 +200,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   const speed = falcon ? 1.3 : 1
   const ms = Math.round(timing(mode, i, delay) / speed)
   // A fast weapon may cancel the follow-through after contact. Never truncate the wind-up.
-  s.next =
-    now +
-    (t
-      ? Math.max(
-          Math.round(ms * 0.76),
-          Math.min(ms, Math.round(delay / speed * (t.lockFactor ?? t.factor) * 0.88)),
-        )
-      : Math.round(delay / speed))
+  s.next = now + weaponLock(t, ms, delay / speed)
   if (p.coldUntil>now) s.next+=240
   if (!t) startAutoRecovery(s, target, now)
   if (target && species[target.type]?.dmg > 0 && !target.pet) g.completeOnboarding(p, t ? 'special' : 'basic')
@@ -268,7 +269,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
         ? 1.11 + 0.07 * (rank(p, mode) / 100) ** 4
         : 0.89 + 0.0007 * rank(p, mode)
     const spread = 0.82 + 0.36 * g.attackRoll()
-    const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
+    const power = magic ? staffPower(p) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
     const rolled = rollDamage(base * power * spread * (1 + focus / 100) * boost * attackFactor(p,m), p, mode, {
@@ -292,7 +293,8 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   const rangedHit = bow || magic
   const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit,p) : g.mobDamage(m, d))
   function apply(m, d) {
-    if (['snare', 'quake', 'freeze'].includes(kind) && !(m.willUntil > g.now)) {
+    if (kind === 'freeze') frostSlow(m, kind, g.now, m.elite ? 1500 : 3000)
+    if (['snare', 'quake'].includes(kind) && !(m.willUntil > g.now)) {
       const baseSlow = m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000
       const dur = m.name && m.brace > g.now ? Math.round(baseSlow * 0.5) : baseSlow
       m.slow = Math.max(m.slow || 0, g.now + hinder(m,dur))

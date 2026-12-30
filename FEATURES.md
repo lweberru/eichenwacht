@@ -2,6 +2,13 @@
 
 **Version 1.3.145 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
+
+- [Feuer und Frost](ARENA.md#pvp-magie-ab-13146) mit mehr Anfangsschaden für Feuer, längerer Kontrolle für Frost und gleicher Eissturmdauer auf Haupt- und Nebenzielen. Angepasste Arena-Hinweise und Feuerring-Auswahl der Magier-KI.
+- [Magiervergleich](HANDBUCH.md#magier-im-pvp--arena-und-duelle) mit generierten PvP-Beispielen für Buch, Stab und Felder. Das öffentliche MCP-Wissen wechselt zusammen mit dem Spielrelease.
+- Vier Abstimmungsvarianten und ein Kontrolllauf mit je 512 Runden, anschließend je 992 weitere Runden pro Vergleichsstand. In der Einzelprobe bleibt der Magier gegen den Jäger im Vorteil. Mehr Spielerdaten für Doppel und Vierer abwarten.
+- 1.982 Spieltests und fünf MCP-Tests bestanden. Arena-Beschreibungen aller 25 Buchzauber und drei Stabangriffe in vier Sprachen geprüft. Noch nicht eingespielt.
+
 ## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · live
 
 - [Rundenende](ARENA.md#rundenende-ab-13145) in allen drei Ligaformaten mit Krone, Aufstellungen, Dauer, entscheidendem Vergleich, Wertungsänderungen und Kronenmarken. Die Arena bleibt drei Sekunden im Hintergrund stehen, dann folgt der gemeinsame Fünf-Sekunden-Countdown. Auch bei einer Wiederanmeldung bleibt der Rückkehrzeitpunkt gleich.

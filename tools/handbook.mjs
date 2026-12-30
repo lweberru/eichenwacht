@@ -1,3 +1,5 @@
+import { duelRange, staffPower, versusPlayer, weaponLock } from '../server/combat.js'
+import { fieldPvp, offensiveBonus, pvpFrostMs } from '../client/pvpMagic.js'
 import { gateways } from '../client/lichtfurtPlan.js'
 import { instructors, ranges, practiceTargets } from '../client/martialGrounds.js'
 import { runeItems, sockets, grades, fee, words, runeKinds, wordDetail } from '../client/runeLore.js'
@@ -6,7 +8,7 @@ import { recommendations } from '../client/keyProfiles.js'
 import { schoolIds } from '../client/martialRack.js'
 import { martialGuide } from '../server/martialGuide.js'
 import { help as adminHelp } from '../client/gmData.js'
-import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
+import { spellDamage, fieldDamage, duelRefund, healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
 import { plazas } from '../client/streets.js'
 import { mayors } from '../client/council.js'
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
@@ -17,6 +19,8 @@ import { guildRanks, stoneCost, charges, tinctures } from '../client/heraldry.js
 import { furniture, blueprints, maxHomes } from '../client/estate.js'
 import { boatPlans, maxBoats, sailColors, sailPatterns } from '../client/boats.js'
 import {
+  attackCost,
+  castTime,
   techniques,
   techniqueRange,
   costText,
@@ -27,7 +31,7 @@ import {
   thresholds,
 } from '../client/combat.js'
 import { outfits, boutiques } from '../client/appearance.js'
-import { fieldMagic } from '../client/elements.js'
+import { zonesOfMagic, fieldMagic } from '../client/elements.js'
 import { odds } from '../client/taming.js'
 import { habitat, preferences } from '../client/fieldguide.js'
 import {
@@ -48,7 +52,7 @@ import { events, grades as eventGrades, recommendedParty } from '../client/event
 import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { camps, bastions, frontier } from '../client/frontier.js'
-import { gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
+import { armament, gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
 import {
@@ -278,7 +282,7 @@ out.push(
 )
 table(
   'Spezialangriffe',
-  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden gegen Monster', 'Einsatz', 'Dauer', 'Pause', 'Effekt'],
+  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden gegen Monster', 'PvP-Angriffsbonus vor Begrenzung', 'Einsatz', 'Dauer', 'Pause', 'Effekt'],
   Object.entries(techniques).flatMap(([k, list]) =>
     list.map((t, i) => [
       skills[k],
@@ -286,6 +290,7 @@ table(
       t.name,
       thresholds[i],
       Math.round(t.factor * 100) + ' %',
+      ['guard', 'riposte'].includes(t.effect) ? '–' : '+' + number((offensiveBonus(t) - 1) * 100) + ' %',
       costText(k, t),
       (t.ms / 1000).toFixed(2).replace('.', ',') + ' s',
       t.seconds + ' s',
@@ -348,7 +353,7 @@ for (const { group, intro, lesson, rows } of trial.books) {
 }
 table(
   'Zauber',
-  ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Abklingzeit', 'Verbrauch', 'Grundwirkung'],
+  ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Abklingzeit', 'Verbrauch außerhalb der Liga', 'Grundwirkung im PvE', 'Gegen Spieler'],
   Object.entries(spells)
     .sort(([, a], [, b]) => a.level - b.level)
     .map(([id, s]) => [
@@ -360,7 +365,84 @@ table(
       recoverySeconds[id] + ' s',
       costs(s.cost),
       (s.range ? 'Reichweite ' + s.range + ' m · ' : '') + s.desc,
+      s.duel ? s.duel.join('–') + ' vor Boni' : zonesOfMagic[id] ? 'Siehe PvP-Felder' : '–',
     ]),
+)
+// Use the same calculations as the server. Keep each row understandable in a single search result.
+const mage = {
+  ...examples.find((p) => p.stats.int === 75),
+  skills: { magic: 75, evaluate: 75, tactics: 75, inscription: 75 },
+  weapon: 'magic',
+  equipment: { magic: 'wand2' },
+  bag: { wand2: 1 },
+}
+const staff = armament(mage)
+const example = 'Rang 75 mit ' + staff.weapon.name
+const slow = (key) => pvpFrostMs[key] ? number(pvpFrostMs[key] / 1000) + ' s langsam' : '–'
+const atRange = (value, range) => [5, 11].map((x) =>
+  range < x ? 'außer Reichweite' : Math.round(value * duelRange({ x: 0, z: 0 }, { x, z: 0 }))).join(' / ')
+const directSpells = Object.entries(spells).filter(([, s]) => s.duel)
+const staffHits = techniques.magic.map((t) => {
+  const lock = weaponLock(t, t.ms, staff.delay)
+  const base = versusPlayer(staff.damage, staff.delay, false, lock, t) * staffPower(mage)
+  return { t, base }
+})
+out.push(
+  '## Magier im PvP · Arena und Duelle', '',
+  'PvP-Angriffe als Magier in der Arena bei 5 m (' + example + ', ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). ' +
+    [...staffHits.map(({ t, base }) => [t.name, Math.round(base)]),
+     ...directSpells.map(([, s]) => [s.name, spellDamage(mage, s, 0, staff.weapon.tier, true)])]
+      .sort((a,b) => b[1] - a[1]).map(([name,value]) => name + ' ' + value).join(' · ') +
+    '. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.', '',
+)
+table(
+  'PvP-Arena · Magierangriffe im Vergleich',
+  ['Angriff', 'PvP-Regel', 'Beispielschaden vor Abwehr bei 5 / 11 m (' + example + ')', 'Mana', 'Pause', 'Kontrolle'],
+  [
+    ...directSpells.map(([id, s]) => [
+      s.name,
+      'Buch · ' + s.duel.join('–') + ' vor Boni · Vorbereitung ' + number(castTime(mage, id) / 1000) + ' s',
+      atRange(spellDamage(mage, s, 0, staff.weapon.tier, true), s.range),
+      s.mana + ' (Treffer erstattet ' + duelRefund(s) + ')',
+      number(recoverySeconds[id]) + ' s',
+      slow(id),
+    ]),
+    ...staffHits.map(({ t, base }) => [
+      t.name,
+      'Zauberstab · +' + number((offensiveBonus(t) - 1) * 100) + ' % auf zeitabhängigen Schaden vor Begrenzung',
+      atRange(base, techniqueRange('magic', t)),
+      attackCost(mage, 'magic', t),
+      number(t.seconds) + ' s',
+      slow(t.effect),
+    ]),
+  ],
+)
+out.push(
+  'Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.',
+  '',
+  'Sternlanze, Eisblüte und Supernova haben im PvP keinen festen Faktor zum normalen Stabtreffer. Die Rate beträgt höchstens 35 und ergibt sich aus 20 plus 62,5 mal Waffenschaden geteilt durch die Grundpause in Millisekunden. Der Server multipliziert mit der tatsächlichen Aktionssperre in Sekunden und dem Angriffsbonus. Nach der Begrenzung auf 58 folgen Magierang, Entfernung, Streuung, Runen und kritische Treffer. Die Prozentwerte gegen Monster gelten hier nicht.',
+  '',
+  'Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.',
+  '',
+)
+table(
+  'PvP-Felder · Magier in der Arena',
+  ['PvP-Feld', 'Erster Impuls vor Abwehr (' + example + ')', 'Weitere Impulse', 'Summe bei voller Dauer', 'Kontrolle je Treffer'],
+  Object.entries(zonesOfMagic).map(([id, def]) => {
+    const raw = fieldDamage(mage, def, 0, true)
+    const pulses = Array.from({ length: def.trigger ? 1 : def.duration }, (_, i) => fieldPvp(raw, def, i * 1000))
+    return [
+      spells[id].name,
+      pulses[0],
+      pulses.length > 1 ? (pulses.length - 1) + ' × ' + pulses[1] : 'einmalig',
+      pulses.reduce((sum, damage) => sum + damage, 0),
+      def.wind ? 'Rückstoß' : slow(id),
+    ]
+  }),
+)
+out.push(
+  'Bei Feuerwand und Meteoritenschauer trifft der erste Impuls der Fläche besonders hart. Späteres Betreten löst ihn nicht erneut aus. Die Summe setzt voraus, dass das Ziel bei jedem Impuls in der Fläche bleibt. Eisfläche und Eisregen bremsen bei jedem Treffer. Für die Sprengfalle zählt nur die Auslösung.',
+  '',
 )
 table(
   'Kräuter',

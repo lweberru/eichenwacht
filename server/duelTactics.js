@@ -52,7 +52,7 @@ function magicScores(c) {
     drain: hp < 0.84 ? 94 + guard : 60,
     meteor: clustered ? 107 : 83,
     chain: clustered ? 102 : 68,
-    burst: clustered ? 85 : 55,
+    burst: clustered && !low ? 108 : 55,
     blizzard: !pinned && (clustered || melee) ? 95 + control : 61,
     meteors: archer && p.mp >= 76 ? 92 + control : field ? 96 + control : 49,
     hail: archer && p.mp >= 64 ? 89 + control : field ? 83 + control : 45,

@@ -1,3 +1,4 @@
+import { pvpFrostMs, offensiveBonus } from './pvpMagic.js'
 import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
 import { healingPower } from './vitals.js'
@@ -245,10 +246,14 @@ export function techniqueInfo(mode, i, freeCombat = false, p) {
   return [
     t.name,
     'Rang ' + thresholds[i],
-    Math.round(t.factor * 100) + ' %',
+    p?.leagueFighter && mode === 'magic'
+      ? 'PvP +' + ((offensiveBonus(t) - 1) * 100).toLocaleString(uiLanguage()) + ' %'
+      : Math.round(t.factor * 100) + ' %',
     shapeText(t),
     techniqueRange(mode, t).toLocaleString(uiLanguage()) + ' m',
-    effectText[t.effect],
+    p?.leagueFighter && mode === 'magic' && t.area
+      ? t.effect === 'freeze' ? '−55 % · ' + (pvpFrostMs.freeze / 1000).toLocaleString(uiLanguage()) + ' s' : '360°'
+      : effectText[t.effect],
     costText(mode, t, freeCombat, p),
     'Pause ' + maneuverSeconds(p, t) + ' s',
   ].join(' · ')

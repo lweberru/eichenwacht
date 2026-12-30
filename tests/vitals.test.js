@@ -1,3 +1,4 @@
+import { fieldPvp, pvpTick } from '../client/pvpMagic.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -6,7 +7,7 @@ import { versusPlayer } from '../server/combat.js'
 import { bounds } from '../client/gmData.js'
 import { maxima, catalog } from '../client/progression.js'
 import { travelSpeed, spells } from '../client/world.js'
-import { accuracy } from '../client/combat.js'
+import { accuracy, techniqueInfo } from '../client/combat.js'
 import { armament } from '../client/equipment.js'
 import { healingPower, regeneration, potionPower, spellDamage, fieldDamage } from '../client/vitals.js'
 import { zonesOfMagic } from '../client/elements.js'
@@ -721,7 +722,10 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
     act({ op: 'cast', spell, id: target.id })
     return 350 - target.hp
   }
-  assert.equal(cast('fire', 4), 23)
+  assert.equal(cast('fire', 4), 27)
+  assert.equal(cast('ice', 4), 19)
+  assert.equal(cast('burst', 4), 42)
+  assert.equal(cast('blizzard', 4), 26)
   assert.equal(cast('bolt', 4), 44)
   assert.deepEqual(
     [5, 8, 11, 15].map((d) => cast('meteor', d)),
@@ -745,4 +749,30 @@ test('Spielstand vor 1.3.129 · Leben anteilig einmal umstellen, Mana und Ausdau
   const one = next.db.players.one
   assert.deepEqual([one.vitalsVersion, one.hp, one.mp, one.sp], [2, 124, 33.25, 46])
   assert.equal(new Game(structuredClone(next.db)).db.players.one.hp, 124)
+})
+
+test('Feuerflächen verlagern PvP-Schaden nur in den ersten Impuls der Fläche', () => {
+  for (const key of ['firewall', 'meteors']) {
+    const field = zonesOfMagic[key]
+    for (const raw of [field.damage, 20, 45, 80]) {
+      const pulses = Array.from({ length: field.duration }, (_, i) => fieldPvp(raw, field, i * 1000))
+      assert.equal(pulses.reduce((sum, d) => sum + d), pvpTick(raw) * field.duration)
+      assert.ok(pulses[0] <= 34)
+      assert.ok(pulses.slice(1).every(d => d <= pvpTick(raw)))
+      if (pvpTick(raw) < 34) assert.ok(pulses[0] > pvpTick(raw))
+    }
+  }
+  assert.equal(fieldPvp(55, zonesOfMagic.trap, 5010), 34)
+  assert.equal(fieldPvp(11, zonesOfMagic.hail, 0), 6)
+})
+
+test('Arena zeigt PvP-Werte statt des Monsterschadens und der längeren Monsterbremse', () => {
+  const { p, g } = realm()
+  mage(p)
+  p.leagueFighter = true
+  assert.match(spellText(p, 'ice', spells.ice, g.now), /1,9 s/)
+  assert.doesNotMatch(spellText(p, 'blizzard', spells.blizzard, g.now), /6 Sekunden/)
+  assert.match(spellText(p, 'firewall', spells.firewall, g.now), /\+ 9 ×/)
+  assert.match(techniqueInfo('magic', 0, true, p), /23,075/)
+  assert.match(techniqueInfo('magic', 1, true, p), /1,6 s/)
 })

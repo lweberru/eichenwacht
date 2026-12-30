@@ -25,7 +25,7 @@ import { mythDefense, mythTick, mythBlow, mythStrike } from './mythicCombat.js'
 import { buyFragment } from './fragments.js'
 import { syncWords, mitigatedMagic, wordDefense, assistWord, spreadEmbers, wordTick, wordSprint, rockDamage } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
-import { absorb, attackFactor, boostDuration, hinder, onStrike, reflect } from './runeCombat.js'
+import { absorb, attackFactor, boostDuration, frostSlow, hinder, onStrike, reflect } from './runeCombat.js'
 import { convertEngravings } from './runeMigration.js'
 import { clampGearEffects, transferDetails, updateLoadout } from './gearTransfer.js'
 import { forge, runeDrop } from './runeForge.js'
@@ -2511,7 +2511,7 @@ export class Game {
   spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false) {
     const now = this.now,
       spell = spells[key]
-    if (key === 'ice' && !(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name || foe.elite ? 1500 : 4500)
+    if (key === 'ice') frostSlow(foe, key, now, foe.elite ? 1500 : 4500)
     const rangedSpell = ['fire', 'ice', 'bolt', 'chain'].includes(key)
     this.event(
       p,
@@ -2521,10 +2521,7 @@ export class Game {
       crit ? { crit: true } : undefined,
     )
     const center = { x: foe.x, z: foe.z }
-    if (key === 'blizzard') {
-      const baseSlow = foe.name || foe.elite ? 2000 : 6000
-      if (!(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
-    }
+    if (key === 'blizzard') frostSlow(foe, key, now, foe.elite ? 2000 : 6000)
     if (key === 'drain') {
       const before=p.hp
       p.hp = Math.min(
@@ -2566,7 +2563,7 @@ export class Game {
           critRoll: this.critRoll(),
         })
         const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
-        if (key === 'blizzard' && !(m.willUntil > now)) m.slow = now + hinder(m,m.elite ? 2000 : 6000)
+        if (key === 'blizzard') frostSlow(m, key, now, m.elite ? 2000 : 6000)
         if (key === 'chain') {
           this.projectiles.launch(
             p,

@@ -1,3 +1,5 @@
+import { language } from './i18n.js'
+import { fieldPvp, pvpFrostMs } from './pvpMagic.js'
 import { leagueLock } from './arenaRooms.js'
 import { duelHealSeconds } from './combat.js'
 import { equipped } from './equipment.js'
@@ -64,7 +66,31 @@ export function spellText(p, key, spell, now) {
   }
   const field = zonesOfMagic[key]
   if(p.leagueFighter && key==='invisible') return '12 s vor Gegnern verborgen. Angriffe beenden die Tarnung. Flächen können dich treffen.'
-  if(p.leagueFighter && field) return spell.desc.replace(' Entwurzelt Kräuter.','')
+  if (p.leagueFighter && (field || spell.power)) {
+    const lang = language()
+    const n = (value) => value.toLocaleString(lang)
+    const [damage, hit, push, trap, drain, extra] = {
+      de: ['Schaden vor Abwehr', 'Treffer', 'Rückstoß', 'scharf nach', 'Lebensentzug', 'weitere Ziele'],
+      en: ['damage before defense', 'hit', 'knockback', 'arms after', 'life steal', 'additional targets'],
+      fr: ['dégâts avant défense', 'touche', 'recul', 'armée après', 'vol de vie', 'cibles supplémentaires'],
+      es: ['daño antes de defensa', 'impacto', 'empuje', 'se activa en', 'robo de vida', 'objetivos adicionales'],
+    }[lang]
+    const slow = pvpFrostMs[key] ? ' · −55 % / ' + n(pvpFrostMs[key] / 1000) + ' s' : ''
+    if (field) {
+      const raw = fieldDamage(p, field, now, true)
+      const first = fieldPvp(raw, field, 0)
+      const next = fieldPvp(raw, field, 1000)
+      const total = field.trigger ? first : first === next ? field.duration + ' × ' + first
+        : first + ' + ' + (field.duration - 1) + ' × ' + next
+      const area = field.width ? n(2 * field.r) + ' × ' + n(2 * field.width) : 'r = ' + n(field.r)
+      const effect = field.wind ? ' · ' + push : field.trigger ? ' · ' + trap + ' ' + n(0.55) + ' s · ' + n(field.trigger) + ' m' : slow
+      return 'PvP · ' + total + ' ' + damage + ' · ' + field.duration + ' s · ' + area + ' m' + effect
+    }
+    const value = spellDamage(p, spell, now, equipped(p, 'magic')?.tier || 0, true)
+    const area = spell.radius ? ' · ' + (key === 'chain' ? '≤3 ' : '≤8 ') + extra + ' · 75 % / ' + n(spell.radius) + ' m' : ''
+    const life = key === 'drain' ? ' · ' + drain + ' 50 % (≤' + drainLimit(p) + ')' : ''
+    return 'PvP · ≈' + value + ' ' + damage + ' · ' + hit + ' +' + duelRefund(spell) + ' Mana' + area + life + slow
+  }
   if (!spell.power && !field) return spell.desc
   const tier = equipped(p, 'magic')?.tier || 0
   const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now, tier)
@@ -80,7 +106,6 @@ export function spellText(p, key, spell, now) {
     key === 'drain'
       ? 'Entzieht die Hälfte des Schadens, bis zu ' + drainLimit(p) + ' Leben.'
       : 'Grundwirkung · ' + spell.desc
-  if(p.leagueFighter) return duel.trim()+' '+description.replace('weiteren Monstern','weiteren Gegnern').replace('weitere Monster','weitere Gegner')
   return 'Gegen Monster · ' + amount + suffix + '.' + duel + ' ' + description
 }
 
