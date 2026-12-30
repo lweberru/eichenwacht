@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.132 · Waldtümpel, Brandung, Berge, Weltbosse und belebte Orte · 30. Dezember 2026 · vorbereitet
+## 1.3.132 · Waldtümpel, Brandung, Berge, Weltbosse und belebte Orte · 30. Dezember 2026 · live
 
 - An zehn Waldlichtungen wachsen Schilf und Seerosen am Wasser. Eine Libelle fliegt über den Tümpel, ein Frosch springt mit einem leisen Platschen hinein und hinterlässt Wasserringe.
 - An Süd- und Ostküste brechen Wellen mit Schaumkronen. Bei Sturm steigt die Brandung, an Stegen bleibt sie ruhiger. Felsgrate zeigen Schichten, Risse, Geröll und unregelmäßige Schneekappen. Wege, Schwimmgrenzen und Kollisionen bleiben unverändert.
@@ -22,8 +22,12 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 - Lokale Browserprüfung der Heilung mit einem simulierten Wurzelkönig vor und nach einem Treffer sowie 3D-Sichtprüfung von Läden, Hafen und Sondergebäuden. Die Spielhilfe und das Webhandbuch erklären die Erholung in vier Sprachen. Ein Gerätetest auf dem iPad steht aus.
 
 - Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
-- [Ortsplanung](ORTSCHAFTEN.md). Produktion bleibt auf 1.3.131. Die Höhenberechnung in `client/relief.js` berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
+- [Ortsplanung](ORTSCHAFTEN.md). Die Höhenberechnung in `client/relief.js` berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
 - 1.878 Tests im Gesamtlauf und vier separate MCP-Tests bestanden. Lokale 3D-Prüfung der Waldlichtung mit Spielfigur sowie von Froschsprung, Küste und Bergkämmen. Die 35 Landschaftstests prüfen unter anderem beide Grafikstufen. Der Kameraschwenk zeigt die vier Auslagen im lokalen WebGL-Spielrenderer. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+
+Am **30. Dezember 2026** ging **1.3.132** mit [b16948e](https://github.com/lweberru/eichenwacht/commit/b16948e8cc6621b34156b5ec77cc0957baba2852) und Build `de78811cd000` in Produktion. Geprüft wurden Mount, Dienste, Timer, HTTPS und WebSocket, 28 Clientdateien und vier Sprachfassungen. Der Folgeplan ist leer.
+
+Die Sicherungen vor und nach dem Wechsel bestanden Prüfsummenvergleich und zweimaliges Laden. Alle Konten, Figuren, Häuser, Spawnpunkte und erkundeten Kartenfelder blieben erhalten. Ein Kartenfeld kam hinzu. Bei einer menschlichen Figur änderte sich der Rucksack zusammen mit Bewegung, Kampf und Fertigkeiteneinsatz. Bei zwei KI-Figuren änderten sich Rucksack und Aufträge. Die Ladeprobe mit jeder der beiden Sicherungen ließ sämtliche Rucksäcke unverändert.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 
