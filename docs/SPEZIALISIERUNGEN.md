@@ -1,0 +1,267 @@
+# Meisterschaften und Spezialisierungen in Eichenwacht
+
+**Konzept zur Abstimmung · 30. Dezember 2026 · Noch keine Spielmechanik**
+
+Bezugsstand ist die vorbereitete Version 1.3.146. In Produktion läuft 1.3.145. Insbesondere die neuen PvP-Werte von Feuer und Frost gehören zum Vergleichsstand. Alle neuen Zahlen in diesem Entwurf sind Startwerte für den Test.
+
+## 1. Die Entscheidung für den Spieler
+
+Saline kann eine Feuermeisterin sein, die alles auf ein günstiges Angriffsfenster setzt. Sie kann auch 50 Punkte in Feuer, 25 in Frost und 25 in Licht investieren. Dann kann sie einen Gegner bremsen, einen Feuerring platzieren und ihrem Partner helfen. Welcher Weg besser ist, hängt von Gegner, Gelände und Spielweise ab.
+
+| Frage | Vorschlag |
+| --- | --- |
+| Wie viele Wege gibt es? | Fünf für Magier, zwei für Krieger und zwei für Jäger. |
+| Was bekomme ich pro Weg? | Fünf prägende Buchfähigkeiten, fünf Meisterschaftsstufen und eine erkennbare Spielweise. Alle fünf Fähigkeiten funktionieren auch allein. |
+| Was bleibt frei? | Alle gelernten Fähigkeiten, Waffen, Schnellleisten, Teamrollen und Ausrüstung. Die normale Waffen- und Rangprüfung gilt weiter. |
+| Wie weit kann ich mich spezialisieren? | Eine Figur verdient insgesamt bis zu 100 Meisterschaftspunkte und verteilt sie auf höchstens drei Wege. Eine volle Schule oder mehrere Teilmeisterschaften sind möglich. |
+| Wie probiere ich etwas aus? | Kostenlose Vorschau inklusive Ausrüstung und Gegnern auf einem privaten Übungsplatz. Der echte Charakter bleibt unverändert. |
+| Wie ändere ich meine Wahl? | Vollständiger Reset beim Lehrmeister gegen Gold und eine persönliche Prüfung. Sechs Stunden Vorbereitung, bei erneutem Reset binnen 72 Stunden doppelter Preis. Die alte Verteilung gilt bis zur Bestätigung. |
+| Was soll gleich stark sein? | Jede reine Ausrichtung muss solo, in der Gruppe und im PvP nützlich sein. Der Vergleich misst auch konkrete Ergebnisse wie Überleben, gewonnene Ziele und gerettete Mitspieler. |
+
+Für den ersten Test empfehle ich, die neun Wege mit gleichwertiger Ausrüstung zu vergleichen. Sobald diese Grundlage trägt, kommen Mischungen, besondere Gegenstände und Runensynergien dazu. So lässt sich bei einem Ausreißer erkennen, welcher Teil ihn verursacht.
+
+## 2. Ausgangslage und Umfang
+
+Die drei Bücher enthalten heute jeweils 25 Einträge. Davon unabhängig besitzt jede Waffenart drei Spezialangriffe. Für Angriffe gegen Monster gibt es Feuer, Eis, Luft und Erde. Das [Elementarsystem](../client/affinity.js) ordnet Sternenfall dem Feuer, Donnerkeil der Luft und Blutpakt der Erde zu. Die Schule beschreibt, was eine Figur trainiert. Das Schadenselement beschreibt, wie das Ziel auf einen Treffer reagiert. Beide bleiben getrennt.
+
+Die 25 Magierzauber verteilen sich auf sechs Feuerangriffe, vier Frostangriffe, drei Luftangriffe, Blutpakt sowie elf Hilfs-, Heil- und Schutzzauber. Ein Glutstein kann heute auch eine Frostlanze verstärken. Die bisherigen Werte für Magie, Magiekunde, Intelligenz, Meditation, Ausrüstung und Runen bleiben Grundlage.
+
+**Die Zähleinheit ist eine eigenständig einsetzbare Buchfähigkeit.** Varianten, Ausrüstungseffekte, passive Boni und spontane Folgeaktionen zählen nicht als zusätzliche Zauber. Die fünf Kernaktionen jedes Weges sollen auch im Einzelduell sinnvoll sein. Eine Unterstützungsaktion muss dafür auch ein sinnvolles Eigenziel haben. Alle Kernaktionen sind auch ohne Meisterschaft erlernbar. Im ersten Test bleiben vorhandene Rang- und Fundvoraussetzungen bestehen. Eine Stufe mit noch fehlendem Buch zeigt vor der Vergabe den Lernweg. Falls einzelne Wege im normalen Spiel wegen seltener Rollen deutlich später funktionieren, soll der jeweilige Lehrer nach Erreichen des Ranges eine gleichwertige persönliche Lernaufgabe anbieten.
+
+| Buch | Heute | Bestehende Kernaktionen | Neue Kernaktionen | Gemeinsam nutzbarer Rest | Ziel |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Magier | 25 | 17 | 8 | 8 | 33 |
+| Krieger | 25 | 10 | 0 | 15 | 25 |
+| Jäger | 25 | 10 | 0 | 15 | 25 |
+
+Das Magierbuch wächst stärker, weil es fünf Richtungen trägt. Die fünf Kernaktionen pro Weg sind gleich verteilt. Die Gesamtzahl der Buchseiten bleibt verschieden. Damit daraus im Kampf kein Vorteil durch acht weitere Abklingzeiten entsteht, teilen sich verwandte neue und alte Zauber gezielt ihre Erholung. Die Oberfläche zeigt je Weg zunächst fünf Kernaktionen und passende Ergänzungen. Die bestehende Favoritenleiste bleibt bei 16 Plätzen.
+
+Im 1 gegen 1 sind nach den heutigen [Ligabeschränkungen](../client/arenaRooms.js) mit den Ergänzungen grundsätzlich 27 Magier-, 23 Krieger- und 25 Jägeraktionen zulässig. Diese Differenz prüfen wir ausdrücklich auch bei freier Wahl aus dem ganzen Buch. Falls vor allem die zusätzlichen Optionen siegentscheidend werden, testen wir zuerst weitere gemeinsame Erholungszeiten oder ersetzen je einen neuen Zauber durch eine wählbare Variante. Die Buchgröße allein rechtfertigt keine pauschale Schadenssenkung.
+
+## 3. Die neun Wege
+
+Jede Kernaktion ist genau einem Weg zugeordnet. **Fett** gesetzte Magierzauber sind neu. Die Kürzel bei Kriegern und Jägern entsprechen den bestehenden Einträgen in [Kampfkünste](KAMPFKUENSTE.md).
+
+### Magier
+
+| Weg | Fünf Kernaktionen | Was den Weg ausmacht | Wie der Gegner antwortet |
+| --- | --- | --- | --- |
+| Feuer | Feuerkugel, Feuerwand, Feuerring, Meteoritenschauer, Sternenfall | Kurze Schadensspitzen. Die Position für den ersten Flächenimpuls zählt. | Flächen sofort verlassen, Schutz für die Salve aufheben, während der Vorbereitung Deckung suchen. |
+| Frost | Frostlanze, Eisfläche, **Eissplitter**, Eisregen, Eissturm | Abstand gewinnen, Laufwege einengen und die Verlangsamung für einen gezielten Treffer nutzen. | Willenskraft, Befreiung, Blocken und seitliches Ausweichen für den richtigen Moment aufheben. |
+| Sturm | **Funkenstoß**, Donnerkeil, Windwirbel, Kettenblitz, **Sturmschritt** | Kurze Angriffe, Richtungswechsel und Störung vorbereiteter Aktionen durch Verdrängung. | Mit Abstand zueinander stehen, Bewegung erzwingen und die Störmöglichkeit herauslocken. |
+| Blut | **Aderstich**, **Blutmal**, **Blutschleier**, Blutpakt, **Bluternte** | Einen Gegner markieren, Leben riskieren und die Investition mit tatsächlichen Treffern zurückgewinnen. | Kontakt unterbrechen, das Mal auslaufen lassen, Heilung verringern oder nach dem Lebensopfer Druck aufbauen. |
+| Licht | Heilung, **Lichtlanze**, Mondschutz, Lebensstrom, Quellsegen | Schutz rechtzeitig einsetzen, aktiv angreifen und einen sicheren Platz zum Heilen finden. | Schild abwarten, echte Heilvorbereitungen unterbrechen, Heiler und Partner trennen. |
+
+**Gemeinsam** bleiben Heimkehr, Laternenlicht, Teamportal, Verkleidung, Unsichtbarkeit, Sprengfalle, Chor des Lebens und Sternenwall. Die Sprengfalle behält Feuerschaden. Chor und Sternenwall bleiben wertvolle Teamwerkzeuge. Keine dieser drei Aktionen ist Voraussetzung für die fünf Kernaktionen einer Schule.
+
+Sternlanze, Eisblüte und Supernova bleiben die drei Stabangriffe für alle Magier. Eisblüte behält ihre Frostwirkung, Sternlanze ihre Luftzuordnung und Supernova ihre bisherige Grundzuordnung. Eine Waffenrune kann das Element eines Stabangriffs weiterhin beeinflussen. Sie verschiebt keine Fähigkeit in eine andere Meisterschaft.
+
+### Krieger
+
+| Weg | Fünf Kernaktionen | Was den Weg ausmacht | Wie der Gegner antwortet |
+| --- | --- | --- | --- |
+| Angriff | N01 Blutiger Schnitt, N05 Finte, N06 Doppelschlag, N11 Verwunden, N23 Hinrichtung | Eine Öffnung erkennen, Abwehr schwächen und angeschlagene Gegner unter Druck setzen. | Ersten Kontakt abfangen, Abstand schaffen, Finte auslaufen lassen, bevor der zweite Treffer sitzt. |
+| Verteidigung | N02 Eiserne Haut, N07 Schildstoß, N18 Schildfestung, N21 Letzter Widerstand, N24 Banner der Standhaftigkeit | Einen Ort halten, Gegner abdrängen und nach rechtzeitigem Schutz kontern. | Aus dem Bannerradius ziehen, den Konter abwarten und während der Schildfestung ein anderes Ziel wählen. |
+
+Ansturm, Durchatmen und Befreiung bleiben beiden Wegen erhalten. Leibwache und Rettungssprung ergänzen die Verteidigung in Gruppen. N24 muss auch dem eigenen Kämpfer zugutekommen. Bei der Abnahme prüfen wir den Alleineinsatz ausdrücklich. Schildstoß bleibt mit und ohne Schild verwendbar. Eine Axt oder Ringen schließen Verteidigung nicht aus. Zusätzliche Schildboni werden bei der Messung gesondert ausgewiesen.
+
+### Jäger
+
+| Weg | Fünf Kernaktionen | Was den Weg ausmacht | Wie der Gegner antwortet |
+| --- | --- | --- | --- |
+| Scharfschütze | F01 Schnellschuss, F05 Jägermal, F12 Meisterschuss, F19 Schattenmantel, F20 Herzsucher | Position wählen, ungesehen zielen und ein kurzes freies Schussfeld nutzen. | Deckung, Querbewegung, Aufdecken und ein Treffer während des Zielens. |
+| Fallensteller | F04 Fangschlinge, F13 Erschütterungsschuss, F17 Rauchfalle, F21 Seuchenschuss, F22 Krähenfüße | Wege vorbereiten, Gegner umlenken und den Raum um einen Zugang kontrollieren. | Fallen aufdecken, über einen anderen Zugang gehen oder den Jäger aus dem vorbereiteten Bereich locken. |
+
+Windlauf, Ausweichsprung und Störschuss bleiben für beide Richtungen verfügbar. Bogen und Armbrust funktionieren in beiden. Der Fallensteller kann mit dem Erschütterungsschuss einen Gegner zum Umweg zwingen. Erzwungene Bewegung verursacht keinen zusätzlichen metergestützten Schaden durch Krähenfüße. Der Scharfschütze muss beim Meisterschuss weiterhin stillstehen. Schaden und Bewegung brechen ihn ab.
+
+## 4. Acht gezielte Ergänzungen zum Magierbuch
+
+Die Werte sind für die erste isolierte Probe vorgesehen. Schadensspannen sind PvP-Grundwerte vor Boni, Streuung, Entfernung und Abwehr. Die Spalte PvE nennt die Grundstärke vor Skalierung. Bei Unterstützung steht dort ein Strich. Werte aus der [PvP-Tabelle](../HANDBUCH.md#magier-im-pvp--arena-und-duelle) bleiben die Vergleichsgrundlage.
+
+| Neuer Spruch | Rang in Magie | Mana | Vorbereitung / Pause | Reichweite | PvE / PvP | Funktion |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| Funkenstoß | 4 | 9 | sofort / 3 s | 16 m | 23 / 15–23 | Schneller Lufttreffer. Bei Bewegung einsetzbar, ohne Stille oder Betäubung. |
+| Aderstich | 4 | 8 | sofort / 4 s | 16 m | 24 / 16–24 | Kostet zusätzlich 2 % des maximalen Lebens. Gegen ein eigenes Blutmal erhält man bei Schaden höchstens den eigenen Einsatz zurück. |
+| Lichtlanze | 4 | 12 | 0,35 s / 4 s | 18 m | 28 / 20–29 | Neutraler Einzelangriff. Ein Treffer lädt einen Lichtfunken für die nächste wirksame Heilung auf. |
+| Blutmal | 12 | 12 | sofort / 12 s | 18 m | – / – | Markiert sechs Sekunden lang ein sichtbares feindliches Ziel. Keine Aufdeckung durch Wände. |
+| Eissplitter | 20 | 12 | sofort / 5 s | 18 m | 22 / 14–21 | Bis zu 15 % mehr Schaden gegen ein bereits verlangsamtes Ziel. Verlängert die Bremse nicht. |
+| Blutschleier | 22 | 16 | sofort / 20 s | selbst | – / – | Tauscht 4 % maximales Leben gegen einen Schild von 10 % für vier Sekunden. |
+| Sturmschritt | 35 | 18 | sofort / 16 s | selbst | – / – | Zwei Sekunden lang 20 % mehr Lauftempo. Keine Teleportation, keine Befreiung aus Fesseln. |
+| Bluternte | 50 | 26 | 0,65 s / 14 s | 17 m | 38 / 24–34 | Verbraucht eigenes Blutmal am getroffenen Ziel. Heilt 30 % des dem Ziel tatsächlich entzogenen Lebens, maximal 6 % des eigenen Maximums. Ohne Mal nur Schaden. |
+
+**Erwerb und Ressourcen.** Alrik bietet die neuen Zauber in der Lernansicht an. Für die Versuchsphase gilt normaler Unterricht nach Rang für alle acht, ohne seltenen Zufallsfund als Eintrittsbedingung. Die jeweils erste neue Fähigkeit einer Schule ist nach Erreichen des Ranges kostenlos. Weitere kosten als Startwert zweimal den benötigten Rang in Gold. Pro Einsatz draußen kostet Eissplitter ein Frostsalz, jeder andere neue Zauber ein Sternkraut. Im Ligakampf gelten die bisherigen kostenlosen Reagenzien. Mana, Lebensopfer und Erholungszeiten bleiben wirksam. Der [Kampfvorrat](KAMPFVORRAT.md) muss neue Kombinationen berücksichtigen. Ziel bleibt ungefähr drei Minuten Beschaffung für zehn Minuten aktiven Kampf.
+
+**Gemeinsame Grenzen.** Funkenstoß, Aderstich, Lichtlanze, Eissplitter und Feuerkugel teilen eine Mindestpause von 1,6 Sekunden ab erfolgreicher Auslösung. Individuelle längere Pausen laufen zusätzlich. Mondschutz und Blutschleier ersetzen einander und sperren einander nach Einsatz für acht Sekunden. Blutpakt und Bluternte haben eine gemeinsame Mindestpause von sechs Sekunden. Alle normalen Aktionssperren gelten weiter.
+
+**Schutz vor Endlosschleifen.** Ein Ziel trägt höchstens ein Blutmal pro Angreifer. Der Angreifer kann nur ein eigenes Mal gleichzeitig halten. Lebensopfer scheitern, wenn danach weniger als 15 % Eigenleben übrig wären. Sie zählen weder als Treffer noch für Unterbrechungen, Runen, Kampferfahrung oder Selbstheilung. Entzug zählt nur verlorenes Ziel-Leben nach Schutz, niemals Überschaden, Schildverlust, Attrappen oder weitere Entzugseffekte. Alle Heilungen unterliegen den geltenden Reduktionen einschließlich der Ligadämpfung. Ein Lichtfunke hält sechs Sekunden, ist nicht stapelbar und erhöht die nächste wirksame Heilung einmalig um 5 %. Bei Gruppenheilung gilt das nur für das am stärksten verletzte Ziel, bei Lebensstrom nur für den ersten wirksamen Impuls.
+
+**Technik der Elemente.** Aderstich und Bluternte nutzen zunächst wie Blutpakt die bestehende Erdzuordnung für Monster. Lichtlanze ist neutral. Eine neue Monsterresistenz, neue Reagenzien und ein zusätzliches Element sind für den ersten Versuch entbehrlich. Die neuen Fähigkeiten fügen keine weitere Betäubung hinzu.
+
+## 5. Fortschritt und Mischungen
+
+Die Meisterschaft wächst aus den vorhandenen Fertigkeiten. Es gibt keine 48. Fertigkeit und keinen zweiten Erfahrungsbalken. Ab Rang 10 einer Kampffertigkeit winken die ersten zehn Punkte. Danach kommen je fünf volle Ränge fünf Punkte hinzu. Die Obergrenze ist 100.
+
+- **Magier** zählen den höchsten dauerhaft erreichten Rang in Magie.
+- **Krieger** zählen den höchsten dauerhaft erreichten Rang aus Schwertkampf, Axtkampf, Keulenkampf, Fechten und Ringen.
+- **Jäger** zählen den höheren dauerhaft erreichten Rang aus Bogenschießen und Armbrustschießen.
+
+Das höchste dieser drei Ergebnisse ist der Vorrat der Figur. Die Summe der Punkte in einer Gruppe darf deren eigenen freigeschalteten Vorrat nicht überschreiten. Bei Magie 80 und Bogen 40 stehen insgesamt 80 Punkte zur Verfügung, davon höchstens 40 für beide Jägerwege zusammen. Weitere Waffenfertigkeiten vervielfachen den Vorrat also nicht. Leihwerte, Tränke und Gegenstände bringen keine Punkte.
+
+Pro gewähltem Weg werden mindestens zehn Punkte, dann weitere in Fünferschritten vergeben. Die Schwellen bei 10, 25, 50, 75 und 100 schalten die untenstehenden Vorteile frei. Zwischenstufen sind als Fortschritt zur nächsten Schwelle gekennzeichnet und geben keinen versteckten Bonus. Die Vorschau zeigt gleichwertige Verteilungen und bietet an, überzählige Punkte vorerst frei zu lassen. Beispielsweise erreicht Saline mit 50/25/10 dieselben Stufen wie mit 55/30/15 und kann 15 Punkte zurückhalten.
+
+| Beispiel | Spielweise | Bewusster Verzicht |
+| --- | --- | --- |
+| 100 Feuer | Einen offenen Gegner in einem kurzen Zeitfenster treffen | Kein spezialisierter Schutz und keine stärkere Bremse |
+| 75 Frost / 25 Sturm | Abstand halten und nach dem Bremsen die Seite wechseln | Keine letzte Froststufe |
+| 50 Blut / 50 Licht | Zwischen Lebensopfer und Schutz wechseln | Keine der beiden starken Abschlussstufen |
+| 75 Verteidigung / 25 Angriff | Den Vorstoß abfangen und kontern | Weniger Druck bei der Verfolgung |
+| 50 Fallensteller / 25 Scharfschütze / 25 Frost | Im Gelände jagen und bei Stabwechsel auf Magie ausweichen | Im reinen Bogenkampf bleiben die Frostpunkte ungenutzt |
+
+Der erreichte Vorrat bleibt bei Tod und Verlernen erhalten. Beim Einsatz gilt für jede Stufe zusätzlich der aktuelle ungebuffte Rang der passenden Waffe bzw. Magie. Bei Schwert 100 und Axt 20 wirkt mit der Axt höchstens die Zehnerstufe. Geschwächte Stufen erscheinen grau mit Begründung und werden beim Wiedererlernen automatisch aktiv. Die normale Zulassung der einzelnen Fähigkeit bleibt maßgeblich. Eine andere Waffe verschiebt keine Punkte. In der Liga bleibt der Waffenwechsel auf die Startbox beschränkt.
+
+## 6. Was die fünf Stufen konkret bringen
+
+Jede Zeile baut von links nach rechts aufeinander auf. Alle Angaben sind Vorschläge für den ersten Test. Die letzte Stufe verändert eine vorhandene Aktion und braucht keine weitere Taste. Die Auslöser gelten nur für eigene erfolgreiche Aktionen gegen gültige Gegner oder für tatsächlich geleistete Hilfe.
+
+| Weg | 10 | 25 | 50 | 75 | 100 |
+| --- | --- | --- | --- | --- | --- |
+| Feuer | Feuerkugel +3 % Schaden | Erster Impuls der Feuerwand +5 % | Feuerring kostet 2 Mana weniger | Sternenfall bereitet sich 0,1 s schneller vor | **Inferno** · Zwei verschiedene Feuerkernaktionen treffen dasselbe Ziel binnen 5 s. Der nächste direkte Feuerkernzauber trifft dieses Ziel um 10 % stärker. |
+| Frost | Frostlanze bremst 0,1 s länger | Eisfläche +0,3 m Radius | Eissplitter kostet 2 Mana weniger | Eisregen hält den letzten Bremseffekt 0,15 s länger | **Eiszeit** · Nach Eissplitter gegen ein gebremstes Ziel vergrößert sich der nächste Eissturm um 0,75 m. |
+| Sturm | Funkenstoß +3 % Schaden | Windwirbel kostet 2 Mana weniger | Sturmschritt hält 0,25 s länger | Kettenblitz +5 % auf Folgezielen | **Gewitterlauf** · Nach mindestens 4 m Eigenbewegung im Sturmschritt trifft der nächste Donnerkeil um 8 % stärker und gibt bei Treffer 3 Mana zurück. |
+| Blut | Aderstich +3 % Schaden | Blutmal hält 1 s länger | Blutschleier kostet 1 Prozentpunkt weniger Leben | Blutpakt gibt bei wirksamem Entzug 2 Mana zurück | **Blutbund** · Nach Lebensopfer und erfolgreicher Bluternte am markierten Ziel entsteht einmal ein Schild über 4 % des eigenen Maximallebens für 3 s. |
+| Licht | Lichtlanze +3 % Schaden | Lebensstrom +4 % wirksame Heilung | Mondschutz kostet 2 Mana weniger | Heilung bereitet sich 0,08 s schneller vor | **Morgenlicht** · Wer mit einem Lichtfunken wirksam heilt, verstärkt die nächste Lichtlanze um 10 % und erhält bei Treffer 3 Mana zurück. |
+| Angriff | Blutiger Schnitt +3 % beim ersten Hieb | Finte kostet 2 Ausdauer weniger | Zweiter Doppelschlag +5 % bei getroffenem ersten Hieb | Verwunden gibt bei Treffer 3 Ausdauer zurück | **Durchbruch** · Nach Finte und zwei Treffern mit Doppelschlag gegen dasselbe Ziel trifft der nächste Blutige Schnitt oder die nächste Hinrichtung dort um 10 % stärker. |
+| Verteidigung | Eiserne Haut hält 0,3 s länger | Schildstoß kostet 2 Ausdauer weniger | Schildfestung gibt nach abgefangenem Schaden einmal 4 Ausdauer zurück | Banner +0,5 m Radius | **Gegenstoß** · Nach abgefangenem Schaden durch Eiserne Haut oder Schildfestung verursacht der nächste Schildstoß zusätzlich 60 % eines normalen Waffentreffers ohne zusätzlichen Rückstoß. |
+| Scharfschütze | Schnellschuss +3 % Schaden | Jägermal hält 1 s länger | Meisterschuss benötigt 0,15 s weniger Zielen | Herzsucher gegen markierte Ziele kostet 3 Ausdauer weniger | **Ruhige Hand** · Nach 2 s Stillstand mit Sicht auf das eigene markierte Ziel treffen Meisterschuss oder Herzsucher dort einmal um 8 % stärker. Bewegung und Sichtverlust lösen die Vorbereitung. |
+| Fallensteller | Fangschlinge kostet 2 Ausdauer weniger | Erschütterungsschuss gibt bei Treffer 3 Ausdauer zurück | Rauchfalle +0,3 m Radius | Erster Impuls des Seuchenschusses +5 % | **Hinterhalt** · Löst ein Feind Schlinge, Rauchfalle oder Krähenfüße aus, trifft der nächste direkte Schuss auf ihn um 10 % stärker. |
+
+### Grenzen und Gegenmittel
+
+- Die letzte Stufe hat je Figur 45 Sekunden Erholung ab Verbrauch. Eine vorbereitete Verstärkung verfällt nach sechs Sekunden, ist einmalig und kann sich nicht selbst auslösen. Eine Fläche zählt einmal je Einsatz. Ein Mehrfachangriff verstärkt nur den ersten passenden Treffer. Gegenstoß zählt als Teil des Schildstoßes. Es gibt keinen zweiten Runenwurf.
+- Zusätzlicher direkter Schaden aus der Meisterschaft wird pro Treffer auf 12 % des Ausgangsschadens begrenzt. Für den Schildstoß gilt stattdessen der genannte feste Konterzuschlag. Alle bestehenden PvP-Grenzen werden danach angewandt. Insbesondere bleiben 35 % des maximalen Ziellebens bei direkten Buchzaubern vor Abwehr und die bestehende Grenze für Feldimpulse erhalten.
+- Feuer gewinnt vor allem in den ersten Sekunden. Frost gewinnt Zeit zum Ausweichen oder Neuplatzieren. Eine Bremse verlängert sich höchstens um 0,2 s je Anwendung. Überlagerungen verwenden das späteste Ende, Willenskraft und Blocken greifen weiter. Gegen kontrollimmune Bosse darf Eissplitter für den Schadensbonus einen eigenen Frosttreffer der letzten zwei Sekunden anrechnen. Die Immunität bleibt erhalten.
+- Sturm folgt den bestehenden Regeln für Unterbrechungen. Rückstoß allein bricht keine geschützte Zaubervorbereitung ab. Schild und Lebensstrom bleiben sofortig. Die Einzelheilung bleibt mindestens 0,5 s lang und die Gruppenheilung länger. Meisterschuss bleibt im Stand und durch Treffer unterbrechbar. Zeitboni gelten nur für tatsächlich vorhandene Vorbereitung.
+- Manarückgabe und Ausdauererstattung zusammen bleiben unter den realen Kosten. Schilde aus Blutbund und Blutschleier können sich nicht addieren. Es gilt der größere Restschutz ohne Verlängerung des stärkeren Schildes. Schutz durch Überheilung und zusätzliche Kettenreaktionen entfallen.
+- Jede Wirkung gehört zur auslösenden Aktion. Beim Waffenwechsel laufen bereits bezahlte Felder und Fallen mit ihren ursprünglichen Werten aus. Offene Verstärkungen für den nächsten Treffer erlöschen. Die Erholung läuft weiter. Ein Wechsel darf keine zusätzliche Auslösung ermöglichen.
+
+## 7. Der Reset beim Lehrmeister
+
+**Die Entscheidung ist umkehrbar.** Der Aufwand entsteht beim Umschulen. Die Erstverteilung, das Ausprobieren und das Verteilen neu verdienter oder zurückgehaltener Punkte sind kostenlos. Wer auch nur fünf bereits vergebene Punkte zurücknimmt, braucht einen Reset. Ein Reset gibt sämtliche Punkte zur Neuverteilung frei. Fertigkeiten, freigeschaltete Bücher, Ausrüstung, Runen und Tastenbelegung bleiben erhalten.
+
+### Erst ausprobieren, dann entscheiden
+
+Alrik, Garrik und Elara bieten in Lichtfurt alle drei denselben Zugang zur Meisterschaft. Saline kann bei Alrik auch einen Wechsel von Feuer zu Fallensteller planen. Der Lehrer zeigt sofort, ob die bisher erreichten Ränge dafür genügen. Entwürfe lassen sich frei speichern und vergleichen. Ein gespeicherter Entwurf kann niemals per Taste oder Ausrüstungswechsel aktiviert werden.
+
+Auf dem privaten Übungsplatz kämpft eine zeitweilige Kopie der Figur gegen eine Puppe, einen beweglichen Gegner oder einen Übungspartner. Zwei Einstellungen zeigen den Unterschied zwischen der heutigen Ausrüstung und einer voll ausgebildeten Figur mit gleichwertigen Leihwaffen. Die Vorschau kennzeichnet fehlende Fähigkeiten sowie geliehene Ränge. Es entstehen keine Kosten, Beute, Erfahrung, Statistik, Ligawertung oder Trainingsdaten. Beim Verlassen verfallen alle Leihwerte und Effekte. Eine erste echte Verteilung braucht eine Vorschau der Änderungen und eine ausdrückliche Bestätigung.
+
+### Was ein Wechsel kostet
+
+Der Lehrmeister prüft zu Beginn den insgesamt freigeschalteten Vorrat der Figur. Der Grundpreis beträgt **20 Gold je freigeschaltetem Punkt, mindestens 200 Gold**. Beim zweiten und jedem weiteren Reset innerhalb von 72 realen Stunden seit der letzten erfolgreichen Umschulung verdoppelt sich der Grundpreis einmalig. Die erste kostenlose Wahl löst keinen Aufschlag aus. Der Lehrer zeigt beide Preise und den Zeitpunkt, ab dem wieder der Grundpreis gilt.
+
+| Freigeschaltet | Normaler Reset | Schneller erneuter Reset |
+| ---: | ---: | ---: |
+| 10 | 200 Gold | 400 Gold |
+| 50 | 1.000 Gold | 2.000 Gold |
+| 75 | 1.500 Gold | 3.000 Gold |
+| 100 | 2.000 Gold | 4.000 Gold |
+
+Dazu kommen pro Reset **eine persönliche Meisterprüfung und sechs Stunden Vorbereitung**. Beide laufen parallel. Auch wer viel Gold besitzt, muss die Prüfung selbst ablegen. Es gibt keine käufliche Abkürzung, keinen Verlust von Fertigkeitsrängen und keine dauerhafte Preisspirale. Als Richtwert soll der Grundpreis bei Rang 75 bis 100 etwa dem frei verfügbaren Gold aus 45 bis 90 Minuten üblicher Abenteuer entsprechen. Die Beträge sind vor Freigabe mit dem tatsächlichen Goldzufluss nach Verbrauchskosten abzugleichen.
+
+### So läuft die Meisterprüfung ab
+
+1. **Auftrag annehmen.** Der Lehrer zeigt vorher den vollständigen Entwurf, Preis, frühesten Zeitpunkt und Anforderungen. Mit Annahme starten sechs Stunden nach Serverzeit. Die alte Verteilung bleibt vollständig spielbar. Während ein Auftrag läuft, bleiben neu verdiente Punkte frei und können nach dem Abschluss vergeben werden.
+2. **Den neuen Weg erproben.** Zwei persönliche Begegnungen und eine Abschlussprobe sollen zusammen etwa 20 bis 30 aktive Minuten dauern. Der Schwerpunkt mit den meisten neu zugeteilten Punkten bestimmt die Aufgabe. Bei Gleichstand wählt der Spieler einen der gleichauf liegenden Wege. Der Lehrer stellt die benötigten Übungsaktionen und die geplante Verteilung ausschließlich für diese Prüfung bereit.
+3. **Zurückkehren.** Nach bestandener Prüfung und Ablauf der Zeit zeigt der Lehrer die endgültige Änderung. Die alte Verteilung bleibt bis zur Zustimmung bestehen, auch über Nacht und nach einem Neustart. Gold wird erst hier abgezogen. Der Grundpreis ist bei Annahme festgelegt, der Aufschlag richtet sich nach dem Zeitpunkt der Übernahme und kann während der Vorbereitung entfallen.
+4. **Alles zusammen übernehmen.** Der Server prüft den Auftrag, die Verteilung und das Gold erneut und speichert Abbuchung, neuen Plan, Abschlusszeit und Verbrauch der Prüfung gemeinsam. Bei fehlendem Gold bleibt die bestandene Prüfung erhalten. Ein Doppelklick oder eine unterbrochene Verbindung darf niemals doppelt kosten.
+
+| Zielrichtung | Beispiel für die letzte Probe |
+| --- | --- |
+| Feuer | In zwei kurzen Öffnungen die Schutzkristalle eines Wächters zerstören. |
+| Frost | Zwei Verfolger durch Bremsen und Stellungswechsel vom Boten fernhalten. |
+| Sturm | Zwischen Deckungen wechseln und mit Windwirbel einen Angreifer aus dem Zielbereich drängen. |
+| Blut | Einen markierten Gegner überwinden und nach eigenem Lebensopfer wieder stabil stehen. |
+| Licht | Einen Verwundeten retten und gleichzeitig selbst den Angreifer abwehren. |
+| Angriff | Eine Deckung mit Finte öffnen und die Lücke mit einem Folgeangriff nutzen. |
+| Verteidigung | Einen Durchgang halten und nach abgefangenem Schaden gezielt kontern. |
+| Scharfschütze | Ein bewegliches Ziel aus zwei sicheren Positionen treffen, ohne beim Zielen getroffen zu werden. |
+| Fallensteller | Zwei Angreifer über unterschiedliche Wege in vorbereitete Fallen lenken. |
+
+Die Prüfungen sind solo lösbar, skalieren mit dem verfügbaren Rang und verlangen weder seltene Beute noch anwesende Mitspieler. Wiederholungen starten beim letzten bestandenen Teil. Eine Niederlage kostet keine weiteren Gebühren. Die neue Verteilung weist mindestens so viele Punkte zu wie die alte. Damit gilt die Prüfung für den tatsächlich gewählten Weg. Schon vorher freie oder später verdiente Punkte dürfen frei bleiben. Hat jemand etwa 100 Feuerpunkte, kann er alle 100 nach Belieben neu aufteilen. Er kann keinen leeren Plan für eine spontane Wahl nach Bekanntgabe der Gegner vorbereiten.
+
+**Beispiel für Saline.** Montag um 18 Uhr beantragt sie bei 100 Punkten den Wechsel von Feuer zu Frost. Um 18.25 Uhr hat sie die Probe bestanden und kann bis Mitternacht mit Feuer spielen. Am Dienstag um 8 Uhr bestätigt sie für 2.000 Gold. Beantragt sie sofort den Rückweg, ist dieser nach einer neuen Prüfung frühestens um 14 Uhr für 4.000 Gold möglich. Wartet sie mit der Bestätigung bis Freitag 8 Uhr, kostet er wieder 2.000 Gold.
+
+### Schutz vor Fehlbedienung und Umgehung
+
+- Nur ein Auftrag je Figur. Abbruch ist kostenlos. Eine Änderung am beantragten Zielplan startet Zeit und Prüfung neu. Entwürfe lassen sich unabhängig davon bearbeiten. Ein Auftrag kann weder auf Vorrat abgeschlossen noch übertragen werden.
+- Verteilung und Reset erfolgen beim Lehrer, lebend und außerhalb von Kampf, Arena-Anmeldung, laufendem Duell oder aktiver Prüfung. Laufende eigene Felder, Fallen und anhaltende Kampfeffekte müssen abgeklungen sein. Abklingzeiten bleiben erhalten. Die Oberfläche nennt den konkreten Hinderungsgrund.
+- Ein Serverneustart, Ausloggen, Tod, Verlernen, Waffenwechsel, Teamwechsel oder Gildenwechsel ändert weder Preise noch Fristen. Die Prüfung speichert bestandene Abschnitte. Der Spieler kann eine unterbrochene Probe wieder aufnehmen.
+- Wenn ein Update einen Weg grundlegend verändert, erhalten betroffene Figuren einmal eine kostenlose Neuverteilung ohne Prüfung und Wartezeit. Die Ausnahme ist an die Änderung und die bisherige Verteilung gebunden. Sie verfällt nach der ersten Nutzung und lässt sich nicht ansparen.
+
+## 8. Darstellung, Ausrüstung und Gegenstände
+
+Im Charakterfenster öffnet **Meisterschaft** eine Übersicht mit freien Punkten, aktiven Stufen und einem kurzen Satz zum Spielstil. Ein Klick zeigt die fünf Kernaktionen mit Lernort, Rang, Wirkung im PvE und PvP sowie den nächsten erreichbaren Vorteil. Die Vorschau vergleicht jetzige und geplante Werte bei identischer Ausrüstung. Sie zeigt auch genau, welche Stufen bei der aktuellen Waffe ruhen. Auf dem iPad funktionieren alle Erklärungen per Antippen. Eine zusätzliche dauerhafte Leiste im Kampf entfällt.
+
+Eine kleine Markierung am betroffenen Symbol signalisiert den vorbereiteten Abschlussbonus. Ein heller Umriss und die verbleibende Zeit machen ihn auch ohne Farberkennung lesbar. Im Team kann man eine freiwillige Rollenempfehlung anzeigen. Licht legt niemanden auf die Rolle des Heilers fest. Gegner sehen ausgelöste Effekte, keine geheime Punkteverteilung.
+
+**Ausrüstung folgt nach der Grundbalance.** Ein Gegenstand darf später eine bestehende Nebenwirkung gegen eine gleichwertige Spezialisierung tauschen, etwa einen kleinen Vorteil für den ersten Feuerimpuls. Es gilt höchstens ein aktiver solcher Gegenstandsbonus mit maximal 3 % für eine Kernaktion ab 25 investierten Punkten. Er zählt in die Schadensobergrenze der Meisterschaft hinein. Bestehende Ausrüstung bleibt nutzbar. Eine Glutrune auf dem Stab kann weiterhin einen Frostmagier unterstützen. Weder Ausrüstung noch Runen geben Meisterschaftspunkte oder umgehen den Reset.
+
+Die Abschlussaktion erhält ein kurzes Erkennungszeichen am vorhandenen 3D-Effekt. Vorgesehen sind Glutbogen, Eiskristalle, Blitzfäden, dunkelroter Ring, Lichtkranz, Hiebspur, Schildkante, kurzer Lichtreflex am Pfeil und eine aufspringende Schlinge. Keine dauerhaften Partikelsysteme pro Figur. Effekte nutzen vorhandene Materialien und Entfernungsgrenzen, bleiben bei Tarnung verborgen und lassen sich auf schwächeren Geräten reduzieren. Akustische Hinweise verwenden den Effektregler. Deutsche, englische, französische und spanische Texte, Handbuch und MCP beziehen ihre Werte aus derselben Tabelle.
+
+## 9. KI-Spieler und technische Umsetzung
+
+### Die Figur entscheidet langfristig
+
+KI-Spieler wählen nach persönlicher Vorliebe, gelernten Fähigkeiten, bisheriger Spielweise und wiederkehrenden Aufgaben. Eine Figur, die häufig andere schützt, erwägt Verteidigung oder Licht. Ein Jäger, der geduldig Deckung nutzt, neigt zum Scharfschützen. Mehrere Wege bleiben möglich. Neue Figuren bekommen unterschiedliche Neigungen. Bereits vorhandene KI-Figuren bewerten ihre bisherige Erfahrung und lernen fehlende Fähigkeiten beim Lehrer.
+
+Ein einzelnes verlorenes Duell löst keine Umschulung aus. Frühestens nach zehn relevanten Begegnungen an mindestens drei Spieltagen bewertet die KI, wie oft ihr eine andere Spielweise geholfen hätte. Vor einem Auftrag prüft sie Alternativen, Goldreserve für die üblichen Verbrauchsmittel und die Erreichbarkeit der Prüfung. Auch sie zahlt, wartet und absolviert die Begegnungen mit den normalen Aktionen. Sie kann eine Teamrolle ablehnen oder sich ohne Umschulung mit dem Team abstimmen. Persönliche Ziele und Erfahrungen bleiben erhalten. Im Gespräch kann sie in eigenen Worten erklären, welchen Weg sie gewählt hat und warum.
+
+### Daten und Kampfmodell
+
+- Der Server speichert je Figur eine Versionsnummer, die erreichten Ränge, die neun Punktwerte, den letzten erfolgreichen Reset, höchstens einen Prüfauftrag mit Zielplan, Preisgrundlage, Zeitstempel und Fortschritt sowie gegebenenfalls eine einmalige Ausgleichsberechtigung. Freie Punkte werden berechnet. Veraltete Anfragen und wiederholte Bestätigungen werden über Revisionsnummer und Auftragskennung erkannt.
+- Für bestehende Figuren zählen bei Einführung die nachweisbaren dauerhaften Ränge. Ältere, nicht belegbare Höchststände werden nicht geschätzt. Menschen beginnen mit freien Punkten und können ohne Zeitdruck wählen. Auf separaten Testfiguren stehen reproduzierbare Varianten für 50, 75 und 100 bereit. Temporäre Adminwerte werden nie als Fortschritt gespeichert.
+- Ein gemeinsamer Katalog beschreibt IDs, Kosten, Schwellen, zulässige Ziele und Wirkungen. Der Server prüft jede Aktion inklusive Rang, Waffe, Blickrichtung, Sichtlinie, Bewegung, Schwimmen, Mana, Leben, Ausdauer, Vorrat und Erholung. Bei Feldern und Fallen speichert er die maßgeblichen Werte beim Auslösen. Boni werden bei Zustandsänderungen berechnet. Es gibt keine zusätzliche Suche über alle Spieler pro Bild.
+- [Kampfbeobachtung](../server/battleObservation.js) verwendet derzeit 132 Eingaben und 43 Ausgaben. Die bisherigen Buchplätze 5–29 sind vollständig belegt. Acht weitere Zauber einfach anzuhängen würde mit Teamhilfe, Willenskraft, Sprung und Tränken kollidieren. Für Version 3 bleiben die Ausgaben 0–42 stabil. Neue Zauber erhalten explizit 43–50, insgesamt 51 Ausgaben. Die zusätzlichen Eingaben beschreiben aktive Stufen, eigene Male, Lichtfunken, Lebensopfergrenze, vorbereitete Boni und gemeinsame Erholungen.
+- Alte Aufzeichnungen behalten ihre Versionskennung. Zulässige Aktionen werden vor der Auswahl gefiltert, verdeckte Gegnerinformationen bleiben verborgen. [Duelltaktik](../server/duelTactics.js), [Teamrollen](../server/teamRoles.js) und [Lernarena](LERNARENA.md) müssen dieselben Regeln kennen. Ein inkompatibles Modell löst den Wechsel zur getesteten regelbasierten Taktik aus. Ein Spielserver braucht weiterhin keine GPU. Übungskopien und Prüfungen sind vom Lernen aus echten Spielern ausgeschlossen.
+- Vor der Freigabe müssen Simulation, Beobachtung, Aktionsauswahl, Modellimport und Wiederholung mit allen neun Wegen übereinstimmen. Bei Abschaltung des Systems ruhen Boni, Aufträge und neue Fähigkeiten gemeinsam. Punktestand und Zahlungen bleiben erhalten. Bereits gestartete Ligapartien enden mit ihrer ursprünglichen Regelversion.
+
+## 10. Faire Stärke nachweisen
+
+**Gleiche Chancen messen wir am Ergebnis einer Begegnung.** Feuer darf den höchsten Schaden in den ersten drei Sekunden erreichen und Frost den Gegner länger auf Abstand halten. Beide sollen unter vergleichbaren Bedingungen ähnlich häufig gewinnen können. In der Einzelprobe für 1.3.146 hat der Magier bereits einen Vorteil gegen den Jäger. Darum wird zuerst die Ausgangslage ohne Meisterschaften, dann mit den acht neuen Fähigkeiten und erst danach mit den Stufen gemessen.
+
+### Vergleichsplan
+
+| Versuch | Durchführung | Entscheidung |
+| --- | --- | --- |
+| Einzelduell | Alle neun reinen Wege, vier Arenen, beide Startseiten, gleiche Zufallsfolgen. Je Rang nur erreichbare Stufen. | Sieg, Unentschieden, Dauer, erste 3 s, Schaden nach 15 s, Zeit bis zur ersten wirksamen Antwort, Mana und Ausdauer |
+| 2 gegen 2 | Alle 45 möglichen Paare einschließlich doppelter Wege. Gegner gleichmäßig über Klassen und Karten verteilen. Vorgefertigte und zufällige Teams getrennt auswerten. | Partner gerettet, Unterbrechungen, Druck auf den Heiler, Zeit bis zum ersten Ausfall, Erfolg ohne Licht |
+| 4 gegen 4 | Alle 495 Zusammensetzungen mit Wiederholung mindestens einmal gegen jede von mehreren festen Referenzgruppen. Auffällige Paarungen mit Seitenwechsel wiederholen. | Rolle von Verteidigung und Heilung, Mehrfachkontrolle, gestapelte Flächen, erreichbare Gegenstrategien |
+| Offene Welt | Duelle mit Gelände, Deckung, Wasser und verschiedenen Entfernungen. Zusätzlich Solo-Aufträge, Rudel, Fernkämpfer, Champions, Dungeons und Weltbosse in Gruppen. | Erfolg, Zeit, verbrauchte Mittel, Ruhepausen, Meditation, verhinderter Schaden, Beitrag bei immunen Gegnern |
+| Mischungen | 75/25, 50/50 und 50/25/25 sowie freie Verteilungen mit mehreren Waffen. Mit und ohne Runen, anschließend mit seltenen und legendären Gegenständen. | Überstarke Kombinationen, Wechseltricks und wirkungslose Stufen erkennen |
+
+Für die Einzelduelle ergeben sich 36 unterschiedliche Paarungen plus neun Spiegelduelle. Bei 32 Startwerten je Arena und Seitenverteilung sind das **45 × 4 × 2 × 32 = 11.520 Duelle pro Rangstufe**. Für 50, 75 und 100 sind es 34.560 pro vollständigem Durchlauf. Die Zahlen beschreiben den geplanten Umfang. Bei Rang 50 und 75 werden fehlende Fähigkeiten nicht künstlich freigeschaltet. Zusätzlich prüfen wir den Einstieg bei 10 und 25 mit normal erhältlicher Ausrüstung.
+
+**Zielwerte für die Abnahme**
+
+1. Bei gleicher Erfahrung und gleichwertiger Ausrüstung streben wir für jeden Weg im Mittel 47–53 % an. Unentschieden zählen halb und werden zusätzlich getrennt ausgewiesen. Spiegelduelle prüfen den Startvorteil und bleiben aus der Stärkewertung heraus. Je Weg werden die Ergebnisse zunächst nach gegnerischer Klasse und danach insgesamt gleich gewichtet, damit fünf Magierwege das Ergebnis nicht dominieren.
+2. Einzelne Paarungen dürfen leichte Vorteile haben. 45–55 % sind eine gute Orientierung. Wiederholbare Ergebnisse jenseits von 40–60 % verlangen eine Korrektur oder eine verständliche, praktisch wirksame Gegenstrategie und eine erneute Messung. Bei auffälligen Ergebnissen folgen mindestens 1.000 Begegnungen der betreffenden Paarung mit neuen Startwerten. Unsicherheit wird mit einem 95-%-Intervall über zusammengehörige Seitenwechsel ausgewiesen. Eine kleine Stichprobe gilt nicht als Nachweis.
+3. In Gruppen sollen gute Kombinationen belohnt werden. Wir untersuchen besonders, ob ein Weg in fast allen erfolgreichen Teams erforderlich ist, ob sich doppelte Heiler endlos am Leben halten oder ob mehrere Fallen jede Antwort verhindern. Spiegelduelle und überlange Kämpfe werden separat betrachtet. Auch erfahrene Menschen müssen gegen die KI eine erkennbare Antwortmöglichkeit haben.
+4. Eine reine Ausrichtung muss normale Solo-Begegnungen bei passender Ausrüstung bewältigen können. Weicht die mittlere Zeit einschließlich Erholung um mehr als 20 % vom Median der Wege ab, vergleichen wir Verluste, Aufwand und Sicherheit. Ein sicherer Verteidiger darf langsamer sein. Bei Weltbossen zählt der Beitrag zur Gruppe.
+5. Die Auswertung protokolliert wirksame Heilung ohne Überheilung, aufgenommenen Schildschaden, verhinderte Treffer, gewonnene Distanz, durch Fallen erzwungene Umwege sowie erfolgreiche und gescheiterte Vorbereitungen. Getrennte Berichte für Regel-KI, gelerntes Modell und freiwillige Spieltests helfen, fehlerhafte Taktik von einer zu schwachen Fähigkeit zu unterscheiden.
+
+### Korrekturen in dieser Reihenfolge
+
+Zuerst prüfen wir, ob Fähigkeiten erreichbar sind und korrekt eingesetzt werden. Danach ändern wir jeweils nur einen Faktor wie Kosten, Vorbereitung, Radius oder Dauer und spielen dieselben Situationen erneut. Erst am Schluss folgen Schaden oder Heilmenge. Jede Änderung bekommt einen Vergleich mit der Ausgangslage und einen unabhängigen Kontrolllauf. Ein Problem im PvP soll die Spielweise gegen Monster möglichst unberührt lassen.
+
+## 11. Umsetzung und Freigabe
+
+| Phase | Ergebnis und Bedingung für den nächsten Schritt |
+| --- | --- |
+| S01 · Bestandsaufnahme | Katalog, erreichbare Lernwege und heutige Kampfwerte prüfen. Eintrittskosten und Zeit der Meisterprüfung anhand des tatsächlichen Spielfortschritts kalibrieren. |
+| S02 · Grundfähigkeiten | Acht Ergänzungen, gemeinsame Pausen und Gegenmittel in einer isolierten Welt. Jede Kernaktion hat einen sinnvollen Solo-Einsatz. |
+| S03 · Meisterschaften | Neun Wege mit je fünf Stufen, Vorschau, freie Punkte und Übungsplatz. Vergleich mit dem unveränderten Grundspiel. |
+| S04 · Umschulung | Lehrer, persönliche Prüfungen, Gold, Zeit und Wiederaufnahme. Abbruch, Doppelklick, Geldmangel, gleichzeitige Anmeldungen, Neustart und Ausgleich nach Regeländerungen testen. |
+| S05 · KI und Lernarena | KI-Wahl, Rollen, Nutzung, neues Beobachtungsformat und Modellsicherung. Duelle und Teamvergleiche nach Abschnitt 10. |
+| S06 · Darstellung | Effekte, Audio, Bedienung per Tastatur und Touch, vier Sprachen, Handbuch und MCP. Prüfen, ob Einsatz, Rechenzeit und Bildrate im 4 gegen 4 auf dem iPad im bisherigen Rahmen bleiben. |
+| S07 · Erprobung | Freiwilliger Test mit vorhandenen Figurenkopien und mehreren Erfahrungsstufen. Gegenstandsvarianten gesondert testen. Werte korrigieren, Bericht vorlegen und erst danach über den gemeinsamen Start entscheiden. |
+
+Zum Start bleiben alle bisherigen Figuren spielbar. Ein kleiner Spielerkreis erlaubt frühe Korrekturen. Er ist zugleich ein Grund, Quoten aus wenigen Live-Kämpfen zurückhaltend zu bewerten. Kosten, Zeiten und Kampfwerte erhalten eine gemeinsame Regelversion. Die aktuelle Fassung ist ein Entwurf. Sie verändert weder Spielstände noch das laufende Spiel.

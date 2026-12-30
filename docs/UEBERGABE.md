@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Spezialisierungen · 30. Dezember 2026 · nur Konzept
+
+[Entwurf und Prüfplan](SPEZIALISIERUNGEN.md) für fünf Magierwege, Angriff und Verteidigung beim Krieger sowie Scharfschütze und Fallensteller beim Jäger. Der Nutzer möchte eine vollständige, aufwendige Neuverteilung ermöglichen. Gold, persönliche Prüfung, sechs Stunden Vorbereitung und ein Preisaufschlag bei kurzer Folge sind Vorschläge. Der alte Plan bleibt bis zur Übernahme aktiv.
+
+Bei Umsetzungsauftrag mit S01 beginnen. Zuerst Lernwege und Kosten gegen den vorbereiteten Stand 1.3.146 prüfen und die Ausgangswerte messen. Die acht neuen Zauber benötigen bei der Lernarena eigene Aktionsplätze ohne Kollision mit den bisherigen Ausgaben 30–42. Keine Umsetzung, Simulation oder Freigabe mit diesem Dokument. Der Stand von 1.3.146 bleibt unverändert.
+
 ## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
 
 - [Feuer und Frost](ARENA.md#pvp-magie-ab-13146) mit mehr Anfangsschaden für Feuer, längerer Kontrolle für Frost und gleicher Eissturmdauer auf Haupt- und Nebenzielen. Angepasste Arena-Hinweise und Feuerring-Auswahl der Magier-KI.

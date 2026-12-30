@@ -2,6 +2,12 @@
 
 **Version 1.3.145 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Spezialisierungen · 30. Dezember 2026 · Konzept
+
+- [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit je fünf Kernaktionen, fünf Stufen und einem gemeinsamen Vorrat von bis zu 100 Punkten je Figur. Acht zusätzliche Magierzauber sind vorgeschlagen.
+- Kostenlos erproben und neue Punkte vergeben. Für die Neuverteilung sind eine persönliche Prüfung, Gold und sechs Stunden Vorbereitung vorgesehen.
+- Die Zuordnungen wurden mit den Büchern und Ligaregeln abgeglichen. Umsetzung, Wirtschaftstest und Vergleichskämpfe stehen aus. Keine Änderung am Spielbetrieb.
+
 ## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
 
 - [Feuer und Frost](ARENA.md#pvp-magie-ab-13146) mit mehr Anfangsschaden für Feuer, längerer Kontrolle für Frost und gleicher Eissturmdauer auf Haupt- und Nebenzielen. Angepasste Arena-Hinweise und Feuerring-Auswahl der Magier-KI.
