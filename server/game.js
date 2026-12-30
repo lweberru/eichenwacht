@@ -2039,7 +2039,8 @@ export class Game {
           rollScroll(items, underground ? 'depth' : 'chest')
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
           martialLoot(this, items, underground ? 'depthChest' : 'chest')
-          grant(this, p, items, o.vault ? 'Kronenschatz' : underground ? 'Dungeontruhe' : 'Schatztruhe')
+          if (underground) this.teams.dungeonChest(p, o, items, o.vault ? 'Kronenschatz' : 'Dungeontruhe')
+          else grant(this, p, items, 'Schatztruhe')
           this.instances.markSpent(p, o, now + recovery.cache)
           this.event(p, 'craft', p, undefined, { activity: 'locks' })
           return
@@ -3090,7 +3091,7 @@ export class Game {
       t.zone !== depthAt(s.p)?.x ||
       depthAt(o)?.x !== t.zone ||
       this.now >= t.until ||
-      (t.cache && this.spent[t.id])
+      (t.cache && this.instances.isSpent(s.p, t))
     ) {
       delete s.trail
       return

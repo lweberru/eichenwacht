@@ -118,7 +118,7 @@ Unter **Team** findest du freie Figuren und Teams im Umkreis des Regionschats. B
 
 **Neu in 1.3.45** · Bekannte KI-Figuren treffen sich im Wirtshaus. Bitte im Team eine befreundete Figur mit „Merle, schreib mir“ um einen privaten Brief beim nächsten Login. Verwende den tatsächlichen Namen. „Merle, keine Post“ widerruft die Bitte.
 
-**Neu in 1.3.44** · In der Nähe eines Eingangs kann dir dein KI-Team in dieselbe Dungeoninstanz folgen. Halte an einem Siegel und gehe nach der Freischaltung zur Treppe.
+**Dungeonteam ab 1.3.139** · In der Nähe eines Eingangs kann dir dein KI-Team in dieselbe Dungeoninstanz folgen. KI-Gefährten helfen bei Siegeln und öffnen mit eigenen Dietrichen Truhen und Zellentore, wenn du kurz dort wartest. Hinter einem Tor kann ein Hinterhalt lauern. Bei Dungeontruhen, Zellenschätzen und Kronenschätzen teilen sich lebende Teammitglieder im Umkreis von 18 m auf derselben Ebene und in derselben Instanz das Gold. Einzelne Funde gehen reihum. Die Person am Schloss übt Schlösserknacken. Nur sie verbraucht einen Dietrich. Fehlt der KI ein Dietrich, kann sie aus eigenem Eisenerz welche herstellen. Die Truhe hinter einem geöffneten Gitter braucht keinen weiteren Dietrich.
 
 **Neu in 1.3.43** · Unter **KI-Abenteurer** siehst du das aktuelle Vorhaben einer Figur. Sie kann über mehrere Spielphasen auf ein Trainingsziel, Reittier oder einen Begleiter hinarbeiten.
 

@@ -155,12 +155,14 @@ export function ability(game, s, k, pay, wanted) {
   } else if (k === 'map') {
     const tile = Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40)
     const cache = localObjects(p, 50 + bonus)
-      .filter((o) => o.type === 'cache' && !game.spent[o.id] && dist(p, o) <= 50 + bonus)
+      .filter((o) => o.type === 'cache' && depthAt(o) === depthAt(p) &&
+        !game.instances.isSpent(p, o) && dist(p, o) <= 50 + bonus)
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
     game.note(
       p,
       cache ? 'Truhe · ' + direction(p, cache) : 'Keine Truhe im Umkreis von ' + (50 + bonus) + ' m.',
     )
+    if (!cache && s.trail?.cache) delete s.trail
     if (cache)
       s.trail = {
         id: cache.id,

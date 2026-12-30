@@ -525,6 +525,35 @@ export class Teams {
     }
     summarize(g,monster,from,recipients,rows)
   }
+  dungeonChest(p, chest, items, from) {
+    const g = this.game
+    const run = g.instances.active.get(p.instance)
+    const party = p.team && run && p.instance === g.instances.keyFor(p)
+      ? this.members(p).filter(q => allied(p,q) && g.connected(q.id) && !q.death && q.hp > 0 &&
+          samePlane(q,p) && dist(q,chest) <= 18)
+      : []
+    if (party.length < 2 || !party.includes(p)) return grant(g,p,items,from)
+    const rows = party.map(q => ({p:q, weight:1, items:{}}))
+    // One roll per chest. Gold is shared equally, the next find goes to the
+    // next person, even across chests. The cursor lives only for this run.
+    share({gold:items.gold}, rows, g.shareRoll)
+    let next = party.findIndex(q => q.id === run.nextTreasure)
+    if (next < 0) next = Math.floor((g.shareRoll ?? Math.random)() * rows.length) % rows.length
+    const first = next
+    for (const [id,count] of Object.entries(items)) {
+      if (id === 'gold') continue
+      for (let i=0; i<count; i++) {
+        const bag = rows[next].items
+        bag[id] = (bag[id] || 0) + 1
+        next = (next + 1) % rows.length
+      }
+    }
+    run.nextTreasure = party[next === first ? (next + 1) % party.length : next].id
+    for (const row of rows) {
+      if (chest.vault && row.p !== p) found(g,row.p,'vaults',depthAt(chest).x)
+      grant(g,row.p,row.items,from,'Teambeute · ' + from + ' · ' + p.name)
+    }
+  }
   splitGold(p, bag, party) {
     const share = Math.floor((bag.gold || 0) / party.length)
     if (!share) return

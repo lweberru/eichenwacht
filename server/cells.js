@@ -83,7 +83,7 @@ export function cellAction(g, p, o, pay) {
     rollScroll(items, 'depth')
     treasure(items, 'depthChest', g.lootRoll)
     martialLoot(g, items, 'depthChest')
-    grant(g, p, items, 'Schatz der Tiefe')
+    g.teams.dungeonChest(p, o, items, 'Schatz der Tiefe')
     return
   }
   p.rescues ??= {}

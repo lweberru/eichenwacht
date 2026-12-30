@@ -4,6 +4,16 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## K26 · Dungeon-Expeditionen und gemeinsame Truhen · 1.3.139
+
+**Aufbruch.** Wer Kartographie oder Schlösserknacken verfolgt, kann ein passendes Verlies im Umkreis von 135 m ansteuern. Eine reine KI-Gruppe erkennt auch unterwegs Eingänge bis 30 m. Die Leitung prüft Gesundheit, Ausdauer, Mana oder Pfeile, Kampfruhe und Abstand der Mitglieder. Als Richtwert gilt die beste Waffenfertigkeit der Leitung ab 15 Punkten je Gefahrengrad über dem ersten. Allein braucht die Figur weitere 15 Punkte und bleibt auf der Einstiegsebene. Die selbst gewählte Expedition hat pro Ebene sechs Minuten Zeit und nach dem Ausstieg fünf Minuten Pause. Eine menschliche Gruppe führt selbst. KI-Gefährten können ihr am passenden Eingang bis 45 m Entfernung folgen und fehlende Siegel auf dem Weg nachholen.
+
+**Im Verlies.** Die Entscheidungen in `server/agentDepths.js` laufen nach der Gefahrenabwehr. Eine selbst geführte Erkundung kann die reguläre Kartographie und ihre zeitlich begrenzte Schatzspur nutzen. Mit menschlicher Führung bleibt die KI in der Nähe. Bei sichtbaren Truhen oder Zellentoren gibt sie Menschen kurz den Vortritt. Ein Tor öffnet sie nur bis fünf Meter von der führenden Figur entfernt. Bei Kämpfen oder schwer verletzten Gruppenmitgliedern riskiert sie keinen neuen Hinterhalt. Andere KI-Figuren erkennen über eine kurzlebige Reservierung, wer bereits zum Schloss geht. Menschen können jederzeit selbst öffnen.
+
+**Werkzeug und Inhalt.** Die KI kann vor einer eigenen Tour direkt am Markt einen Dietrich kaufen und unterwegs eigenes Erz verarbeiten. Für Öffnen, Verbrauch, Schlösserknacken, Wächter, Siegel und Hinterhalte gelten die üblichen Spielaktionen. Das Ziel wird vor dem Öffnen ohne Kenntnis des Zelleninhalts ausgewählt. Persönliche Rettungsaufträge und zurückgelassene Rucksäcke bleiben bei den bisherigen Regeln.
+
+**Gemeinsame Funde.** `Teams.dungeonChest` verteilt den einmal ausgewürfelten Inhalt von Dungeontruhen, geöffneten Zellenschätzen und Kronenschätzen direkt. Berechtigt sind verbundene, lebende Mitglieder des aktuellen Teams bis 18 m von der Truhe auf derselben Ebene der gemeinsamen Instanz. Gold wird gleichmäßig mit zufälliger Restverteilung geteilt. Einzelstücke gehen reihum. Die erste Position wird ausgelost und wechselt auch nach vollständig verteilten Runden. Die nächste Position gilt für die laufende Instanz und wird bei einem Serverneustart neu ermittelt. Beteiligte erhalten ihren eigenen Fundhinweis und beim Kronenschatz den Entdeckungsfortschritt. Die Solowertung bleibt Solo-Instanzen vorbehalten. Für Monster zählt weiter die Kampfbeteiligung.
+
 ## K25 · Übungsduelle · 1.3.138
 
 Eine freie KI bestätigt unter **Team → Übungsduell** die Einladung direkt. Im Umkreis von 18 m gelten Sicht, Kampfruhe, Fußweg und die bisherigen Sperren. Bei Gefahr oder zu großer Entfernung verlässt sie die Lobby. Die Anmeldefrist beträgt 90 Sekunden. Geänderte Besetzung erfordert erneut die Zustimmung menschlicher Gäste.

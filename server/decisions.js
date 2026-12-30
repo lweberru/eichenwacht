@@ -425,7 +425,7 @@ export function decide(controller, r, a) {
   }
   r.reason = order ? 'Teamabsprache' : call ? 'Öffentlicher Ruf' : ''
   if (!order && followToInn(g,r,leader)) return
-  if (!order && !a.retrieval && (!call || depthAt(party[0] || p)) && joinExpedition(g,r,party)) return
+  if (!order && !a.retrieval && joinExpedition(g,r,party,!call)) return
   if (a.retrieval) {
     if (a.retrieval.escort || r.guarded)
       recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
@@ -630,6 +630,9 @@ export function decide(controller, r, a) {
     r.rethink = now + 70000
     r.path = null
     r.shore = null
+    // A survey otherwise finishes in this tick, before the next route check.
+    if ((r.intent === 'map' || r.intent === 'locks') && !call && !order && !a.retrieval &&
+        joinExpedition(g,r,party)) return
   }
   const intent = r.intent
   r.reason = r.guided ? 'Modellvorschlag' : intent === 'prepare' ? 'Eigener Ausrüstungsbedarf' :
@@ -713,7 +716,7 @@ export function decide(controller, r, a) {
     halt(g, r)
     send('craft', { item })
     r.equipAt = 0
-    if (intent !== 'quest') finish()
+    if (intent !== 'quest' && !(intent === 'locks' && item === 'lockpick')) finish()
   }
   function fire() {
     if (!(p.bag.wood >= 2)) return work('wood', true)

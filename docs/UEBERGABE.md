@@ -6,6 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.139 · KI-Expeditionen und Dungeonbeute · 30. Dezember 2026 · vorbereitet
+
+- [KI-Gefährten](KI-SPIELER.md#k26--dungeon-expeditionen-und-gemeinsame-truhen--13139) setzen eigene Dietriche und eigenes Erz ein. Kurz an einem Zellentor stehen bleiben, damit sie helfen können. Die KI kennt den Inhalt vorher nicht. Auch eigene Erkundungen und Ausflüge reiner KI-Gruppen sind möglich.
+- Bei Dungeontruhen, Zellenschätzen und Kronenschätzen wird Gold geteilt. Gegenstände gehen reihum an lebende, verbundene Teammitglieder bis 18 m auf derselben Ebene der gemeinsamen Instanz. Der Inhalt wird einmal erzeugt. Monsterbeute, Rettungsaufträge und Rucksäcke behalten ihre Regeln.
+- Kartographie überspringt geleerte Truhen der eigenen Instanz und beendet die Spur, wenn jemand die Truhe öffnet. Handbuch in allen vier Sprachen ergänzt.
+- Lokale Simulation aller 72 Tore auf neun Ebenen mit einer Testfigur und zwei KI-Gefährten. Der feste Testwurf ergab 45 geteilte Zellenschätze, 18 Hinterhalte und neun Rettungszellen. Im separaten Kampftest besiegten die KI-Gefährten den Hinterhalt der ersten Ebene. Die Solo-Wegprobe ohne reguläre Monster führte in allen vier Dungeons zu beiden Eingangssiegeln und wieder hinaus. Der Praxistest in der Spielwelt steht aus.
+- 1.922 Spieltests und vier MCP-Tests bestanden. Der Anmelde- und Neustarttest überschritt im ersten Durchlauf bei paralleler Last sein Zeitlimit. Im abschließenden vollständigen Lauf bestand er nach 42 Sekunden.
+- Auf Wunsch für das nächste Update zurückgestellt. Produktion bleibt auf 1.3.138.
+
 ## 1.3.138 · Kampfsteuerung und KI-Duelle · 30. Dezember 2026 · live
 
 - Unter **Zahnrad → Steuerung & Konto → Kampfsteuerung** wechselt der Spieler sofort zwischen **Tastenblock** und **Daumenbogen**. Die Auswahl bleibt im Browser gespeichert. Der Tastenblock ist voreingestellt. Der Standardangriff ist in beiden Anordnungen die größte Taste, der Sprung liegt links daneben oder darüber. Willenskraft bleibt neben den Fertigkeiten und leuchtet bei Kontrolleffekten auf.

@@ -490,6 +490,7 @@ test('Parties share the chest and gate, but every nearby quest holder gets a sin
   g.handleOnboarding(b, { action: 'dismiss' })
   const d = floors[0], chest = d.cells[0], c = d.rescue
   p.team = q.team = 'celltest'
+  g.teams.groups.celltest = [p.id, q.id]
   const board = objects.find(o => o.type === 'rescueOrder' && o.level === d.x)
   for (const s of [a, b]) {
     g.instances.enter(s.p, d)
@@ -506,10 +507,14 @@ test('Parties share the chest and gate, but every nearby quest holder gets a sin
   const gold = p.bag.gold
   const other = q.bag.gold
   interact(g, a, chest.content.id)
-  assert.ok(p.bag.gold >= gold + 32 && p.bag.ruby >= 1 && p.bag.rune >= 1)
+  assert.equal(p.bag.gold, gold + 16)
+  assert.equal(q.bag.gold, other + 16)
+  assert.equal((p.bag.ruby || 0) + (q.bag.ruby || 0), 1)
+  assert.equal((p.bag.rune || 0) + (q.bag.rune || 0), 1)
+  assert.notEqual(!!p.bag.ruby, !!p.bag.rune)
   assert.equal(p.bag.lockpick, 2)
   interact(g, b, chest.content.id)
-  assert.equal(q.bag.gold, other)
+  assert.equal(q.bag.gold, other + 16)
   atCell(p, c, 5)
   interact(g, a, c.content.id)
   assert.equal(p.rescues[d.x], 'active')
@@ -520,7 +525,7 @@ test('Parties share the chest and gate, but every nearby quest holder gets a sin
   interact(g, b, c.content.id)
   interact(g, a, c.content.id)
   assert.equal(p.bag.gold, before + 50)
-  assert.equal(q.bag.gold, other + 50)
+  assert.equal(q.bag.gold, other + 16 + 50)
   assert.equal(p.bag.lockpick, 3)
   assert.equal(q.bag.lockpick, 5)
   for (const s of [a,b]) assert.equal(s.p.rescues[d.x], 'done')

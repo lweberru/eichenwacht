@@ -1,12 +1,12 @@
 import { experience } from '../server/agentBonds.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { depths, depthAt } from '../client/depths.js'
+import { depths, depthAt, floors } from '../client/depths.js'
 import { Game } from '../server/game.js'
 import { biases, storyLimit, agentPanel, agentInput, traits } from '../client/agents.js'
 import { catalog, skillValue } from '../client/progression.js'
 import { approach, followRoute, travelPlan } from '../server/navigation.js'
-import { river, markets, price, recipes, dist } from '../client/world.js'
+import { localObjects, river, markets, price, recipes, dist } from '../client/world.js'
 import { lakeEdge, swimming, bank } from '../client/land.js'
 import { biographer, parseBiography } from '../server/biography.js'
 import { chooseWeapon, outfit, nextProject, maneuver, shortages } from '../server/agentGear.js'
@@ -3269,4 +3269,155 @@ test('Hausbesuch · Teamzusage führt nur bei weiter bestehendem Team ins Haus',
       assert.ok(!p.room)
     }
   }
+})
+
+function dungeonParty(index=0) {
+  const group=calledParty({martial:true,runecraft:true,adventures:true})
+  const {g,p,caller}=group
+  const floor=depths[0], cell=floor.cells[index]
+  g.lootRoll=()=>0.99
+  for (const q of [caller.p,p]) {
+    g.instances.enter(q,floor)
+    Object.assign(q,{x:cell.x-cell.dx*2,z:cell.z-cell.dz*2})
+  }
+  return {...group,cell,floor}
+}
+
+test('KI fertigt eigene Dietriche, öffnet das Tor und holt den geteilten Zellenschatz',()=>{
+  const {g,p,caller,cell}=dungeonParty()
+  const gold=[p.bag.gold,caller.p.bag.gold]
+  p.bag.ore=1
+  caller.p.bag.lockpick=3
+  for (let i=0;i<240;i++) {
+    g.tick(.05,g.now+50)
+    if (i===24) assert.ok(!g.instances.isSpent(p,cell))
+    if (g.instances.isSpent(p,cell.content)) break
+  }
+  assert.ok(g.instances.isSpent(p,cell))
+  assert.ok(g.instances.isSpent(p,cell.content))
+  assert.equal(p.bag.ore || 0,0)
+  // One ore gives two picks. The nearby ordinary chest and the gate cost
+  // one each. The treasure behind the gate is unlocked.
+  assert.ok(!p.bag.lockpick)
+  assert.equal(caller.p.bag.lockpick,3)
+  assert.equal(p.bag.gold,gold[0]+23)
+  assert.equal(caller.p.bag.gold,gold[1]+23)
+  assert.ok(caller.messages.some(m=>m.pickup?.from==='Dungeontruhe'))
+  assert.ok(caller.messages.some(m=>m.pickup?.from==='Schatz der Tiefe' && m.log.includes('Teambeute')))
+})
+
+test('KI folgt einem weitergehenden Menschen und lässt das Tor ohne eigenes Werkzeug zu',()=>{
+  const {p,caller,step,g,cell}=dungeonParty(6)
+  caller.p.bag.lockpick=2
+  for(let i=0;i<12;i++) step(350)
+  assert.ok(!g.instances.isSpent(p,cell))
+  p.bag.lockpick=2
+  step(350)
+  caller.p.x-=7
+  for(let i=0;i<12;i++) step(350)
+  assert.ok(!g.instances.isSpent(p,cell))
+  assert.equal(p.bag.lockpick,2)
+})
+
+test('KI kann am Zellentor in einen echten Hinterhalt geraten',()=>{
+  const {g,p,step,cell}=dungeonParty(1)
+  const chest=localObjects(p,6).find(o=>o.type==='cache')
+  g.instances.markSpent(p,chest,g.now+30000)
+  p.bag.lockpick=1
+  for(let i=0;i<10;i++) step(350)
+  assert.equal(g.mobs.filter(m=>m.cellGuard && m.instance===p.instance).length,1)
+  assert.ok(!p.bag.lockpick && !p.bag.ruby)
+  assert.ok(g.instances.isSpent(p,cell.content))
+})
+
+test('Erfahrene KI sucht zur Erkundung selbst den Eingang und geht in eine eigene Instanz',()=>{
+  const {g,r,p,step}=setup()
+  Object.assign(p,{x:0,z:0})
+  r.turn=1
+  r.profile.goal={skill:'map',target:50,best:0,stalls:0}
+  p.skills.blade=40
+  step()
+  assert.match(r.task,/Aschengruft/)
+  for(let i=0;i<400 && !p.instance;i++) g.tick(.05,g.now+50)
+  assert.equal(p.instance,'solo:'+p.id)
+  step()
+  assert.ok(!r.returning)
+  assert.ok(r.s.trail?.cache)
+})
+
+test('Kronenschatz im Team bleibt gesperrt, bis Siegel und Wächter erledigt sind',()=>{
+  const {g,p,caller,step}=dungeonParty()
+  const floor=floors.find(d=>d.x===900)
+  const vault=localObjects(floor,80).find(o=>o.vault)
+  for(const q of [p,caller.p]) {
+    Object.assign(q,{x:vault.x+1,z:vault.z})
+    g.instances.enter(q,floor)
+  }
+  p.bag.lockpick=1
+  for(let i=0;i<5;i++) step(350)
+  assert.equal(p.bag.lockpick,1)
+  p.seals={[floor.x]:255}
+  const guard={type:'warden',hp:100,x:floor.x,z:24,instance:p.instance}
+  g.mobs.push(guard)
+  for(let i=0;i<5;i++) step(350)
+  assert.equal(p.bag.lockpick,1)
+  guard.hp=0
+  const total=p.bag.gold+caller.p.bag.gold
+  for(let i=0;i<5;i++) step(350)
+  assert.ok(g.instances.isSpent(p,vault))
+  assert.equal(p.bag.gold+caller.p.bag.gold,total+floor.grade*50)
+  assert.ok(caller.p.deeds.vaults[floor.x])
+  assert.equal((p.bag.core||0)+(caller.p.bag.core||0),1)
+})
+
+test('Dungeonbeute rotiert und bleibt bei anwesenden Teammitgliedern derselben Instanz und Ebene',()=>{
+  const {g,p,caller,other,cell,floor}=dungeonParty()
+  const q=caller.p, out=other.p
+  out.team=q.team
+  g.teams.groups[q.team].push(out.id)
+  g.instances.enter(out,floor)
+  const original=out.bag.gold, before=p.bag.gold+q.bag.gold
+  const chest=cell.content
+  const share=()=>g.teams.dungeonChest(q,chest,{gold:15,ruby:1},'Dungeontruhe')
+  const outside=()=>Object.assign(out,{x:chest.x+19,z:chest.z})
+  outside()
+  share()
+  Object.assign(out,{x:p.x,z:p.z,instance:'solo:'+out.id})
+  share()
+  assert.equal(p.bag.ruby,1)
+  assert.equal(q.bag.ruby,1)
+  Object.assign(out,{instance:q.instance,x:900})
+  share()
+  Object.assign(out,{x:p.x,death:{}})
+  share()
+  delete out.death
+  other.away=true
+  share()
+  assert.equal(out.bag.gold,original)
+  assert.ok(!out.bag.ruby)
+  assert.equal(p.bag.gold+q.bag.gold,before+75)
+  assert.equal(p.bag.ruby+q.bag.ruby,5)
+  other.away=false
+  share()
+  assert.equal(out.bag.gold,original+5)
+  assert.equal(p.bag.gold+q.bag.gold,before+85)
+  assert.equal(p.bag.ruby+q.bag.ruby+(out.bag.ruby||0),6)
+})
+
+test('Dungeontruhe verschwindet nach dem Öffnen nur aus den Schatzspuren der eigenen Instanz',()=>{
+  const {g,p,s,caller,other,floor}=dungeonParty()
+  Object.assign(other.p,{x:p.x,z:p.z})
+  g.instances.enter(other.p,floor)
+  const survey=session=>g.handle(session,{op:'skill',skill:'map'})
+  survey(caller)
+  survey(other)
+  const id=caller.trail.id
+  assert.equal(id,other.trail.id)
+  p.bag.lockpick=1
+  g.handle(s,{op:'act',key:0,id})
+  assert.equal(g.trail(caller),undefined)
+  assert.ok(g.trail(other))
+  g.now+=5000
+  survey(caller)
+  assert.notEqual(caller.trail?.id,id)
 })
