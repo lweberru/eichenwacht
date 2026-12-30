@@ -52,7 +52,7 @@ Eine Saison dauert 56 Tage. Ergebnis, Historie und Marken werden einmalig abgere
 
 Im Spiel und auf der Homepage sollen Ligen, Aufstellungen, Ergebnisse und Statistiken sichtbar sein. Öffentlich nur Spielnamen und sportliche Daten. Keine internen IDs, Kontodaten oder Koordinaten. Administration für Betrieb und Pausen, Schutz vor wiederholtem Absprechen von Ergebnissen, Doppelanmeldungen und Testprofilen. Eine öffentliche zeitversetzte Zuschauerübertragung ist eine spätere Erweiterung.
 
-Alle Phasen gehören zu einem gemeinsamen Release. Vorher bleiben die Änderungen außerhalb der Produktion.
+Die Phasen A01 bis A10 sind mit 1.3.140 am 30. Dezember 2026 gemeinsam live gegangen.
 
 ## Grundriss und technische Umsetzung in 1.3.140
 

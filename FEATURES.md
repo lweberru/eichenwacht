@@ -1,22 +1,23 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.139 und Live 1.3.138 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository und Live 1.3.140 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.140 · Arena der Krone · 30. Dezember 2026 · vorbereitet
+## 1.3.140 · Arena der Krone · 30. Dezember 2026 · live
 
 - [Arenakonzept](ARENA.md) mit vier instanzierten Räumen, 1 gegen 1, 2 gegen 2 und 4 gegen 4. Anmeldung über Team. Wahlweise nur menschliche Gegner. Kein Verbrauch des eigenen Materials. Getrennte Saisonwertungen für Personen und Aufstellungen, Kronenmarken und kosmetische Titel.
 - Admin → Weltereignisse pausiert neue Anmeldungen, laufende Kämpfe enden regulär. Öffentliche Rangliste über die Homepage und `/api/league`. Die Simulation `node tools/leaguePractice.mjs` läuft lokal und ändert weder die Welt noch die Kampfmodelle.
 - Enthält die zurückgestellten Dungeonänderungen von 1.3.139. Die vier Plätze haben je zwei außen angesetzte, quadratische Startkammern mit eigenen Gittern. Bereichszauber können innerhalb der Arenageometrie platziert werden. Reisemagie bleibt gesperrt, die Gilde hat auf Heilung und Schutz keinen Einfluss.
 - 1.933 Spieltests und vier MCP-Tests bestanden. Der erste Neustarttest erkannte während der laufenden Änderungen unterschiedliche Builds. Der vollständige Durchlauf auf dem fertigen Stand war grün. Zwölf KI-Partien, je eine pro Raum und Modus, und lokaler Browsertest mit Touchsimulation bei 1280 × 790 von Anmeldung bis Rückkehr. Pro leerem Raum 10.356 bis 10.656 Dreiecke und zwei Zeichenaufrufe einschließlich Gitter. Klassenbalance und Bildrate im 4 gegen 4 auf dem iPad im Betrieb prüfen.
+- Produktionsstand `8a1d461`, Build `ce5d91267b92`. Die Sicherung vor dem Wechsel und der erneute Ladetest bestätigten den Erhalt der menschlichen Charaktere, Aufträge und Rufwerte. HTTPS, WSS, alle drei Ligagrößen, alle vier Sprachen und Browserstart mit Neuladen geprüft. OpenTofu meldet keine ausstehenden Änderungen.
 
-## 1.3.139 · KI-Expeditionen und Dungeonbeute · 30. Dezember 2026 · vorbereitet
+## 1.3.139 · KI-Expeditionen und Dungeonbeute · 30. Dezember 2026 · mit 1.3.140 live
 
 - [KI-Gefährten](docs/KI-SPIELER.md#k26--dungeon-expeditionen-und-gemeinsame-truhen--13139) setzen eigene Dietriche und eigenes Erz ein. Kurz an einem Zellentor stehen bleiben, damit sie helfen können. Die KI kennt den Inhalt vorher nicht. Auch eigene Erkundungen und Ausflüge reiner KI-Gruppen sind möglich.
 - Bei Dungeontruhen, Zellenschätzen und Kronenschätzen wird Gold geteilt. Gegenstände gehen reihum an lebende, verbundene Teammitglieder bis 18 m auf derselben Ebene der gemeinsamen Instanz. Der Inhalt wird einmal erzeugt. Monsterbeute, Rettungsaufträge und Rucksäcke behalten ihre Regeln.
 - Kartographie überspringt geleerte Truhen der eigenen Instanz und beendet die Spur, wenn jemand die Truhe öffnet. Handbuch in allen vier Sprachen ergänzt.
 - Lokale Simulation aller 72 Tore auf neun Ebenen mit einer Testfigur und zwei KI-Gefährten. Der feste Testwurf ergab 45 geteilte Zellenschätze, 18 Hinterhalte und neun Rettungszellen. Im separaten Kampftest besiegten die KI-Gefährten den Hinterhalt der ersten Ebene. Die Solo-Wegprobe ohne reguläre Monster führte in allen vier Dungeons zu beiden Eingangssiegeln und wieder hinaus. Der Praxistest in der Spielwelt steht aus.
 - 1.922 Spieltests und vier MCP-Tests bestanden. Der Anmelde- und Neustarttest überschritt im ersten Durchlauf bei paralleler Last sein Zeitlimit. Im abschließenden vollständigen Lauf bestand er nach 42 Sekunden.
-- Auf Wunsch für das nächste Update zurückgestellt. Produktion bleibt auf 1.3.138.
+- Zunächst zurückgestellt, gemeinsam mit 1.3.140 in Produktion aktiviert.
 
 ## 1.3.138 · Kampfsteuerung und KI-Duelle · 30. Dezember 2026 · live
 
