@@ -6,13 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.143 · Arena und PvP · 30. Dezember 2026 · vorbereitet
+## 1.3.143 · Arena und PvP · 30. Dezember 2026 · live
 
 - Acht Knöpfe im Spielmenü. Die Krone führt zu Antreten, Rangliste und Belohnungen. Über das Gruppensymbol sind Team und Gilden erreichbar, mit **9** und **F3** direkt. Team, Gilden und Rangliste entfallen im Zahnradmenü.
 - Im 2 vs 2 können Einzelspieler einen Partner für eine Runde suchen. Nach zehn Sekunden kann eine KI aushelfen, sofern zugelassen. Abbruch und Zusagen erfolgen pro Einzelanmeldung. Auswertung und Kronenmarken folgen den Zweierregeln. [Arenaregeln](../ARENA.md)
 - Gewöhnliche Treffer mit Lebenspunktverlust unterbrechen Heilung, Quellsegen, Chor des Lebens und Meisterschuss. Angriffszauber brauchen einen gezielten Konter wie Störschuss oder Betäubung. Das Zauberbuch nennt die Anfälligkeit. Im Vergleich über 96 Duelle je Paarung gewannen Magier gegen Jäger 56 statt 41 und gegen Krieger 48 statt 52. Die Stichprobe gilt für die getesteten KI-Aufstellungen.
 - Die Homepage erklärt freies PvP, Übungsduelle und Liga in vier Sprachen. Sie zeigt die Grundrisse aus dem Spiel und die Saisonwertung. Die Charakterauswahl erzeugt Passwortfelder erst beim Öffnen des Kontoschutzes oder der Servereinrichtung. Wegweiser innerhalb einer Ortschaft nennen das eigene Ziel „Zentrum“. Ankommende sehen weiterhin den Ortsnamen.
-- Lokale Prüfungen umfassen die Suche mit Menschen und KI, vorzeitigen Abbruch, Fristablauf, Sperrliste, Teamwechsel, Touchbedienung und die Charakterauswahl mit und ohne Wiederherstellungscode. Die bisher bestätigte Produktion läuft mit 1.3.142.
+- Lokale Prüfungen umfassen die Suche mit Menschen und KI, vorzeitigen Abbruch, Fristablauf, Sperrliste, Teamwechsel, Touchbedienung und die Charakterauswahl mit und ohne Wiederherstellungscode. 1.965 Spieltests und vier MCP-Tests bestanden. Nach dem letzten Textabgleich bestanden alle 90 gezielt wiederholten Tests einschließlich Neustart.
+- Produktion am 30. Dezember 2026 mit Commit `dde9c0be2c1ce1a0269f659d1ce27ad32a17684c` und Build `04c51e110e67` bestätigt. Sicherungen vor und nach dem Wechsel stabil geladen, alle Konten und Figuren vorhanden. HTTPS, Spielverbindung, Liga in allen drei Formaten, alle vier Sprachen sowie Browserstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
 
 ## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · live
 
