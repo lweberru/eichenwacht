@@ -1,12 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.135 und Live 1.3.134 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository und Live 1.3.135 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · vorbereitet
+## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · live
 
 - [Regionales Wetter](docs/REGIONALWETTER.md) mit sechs Klimaprofilen. Unter **Admin → Wetter** sind Zeitanteile, Ereigniskopplung, Dauer, Gewichtung, Sichtabzug und Windwirkung direkt veränderbar. Lokale, regionale und weltweite Tests haben eine eigene Laufzeit und eine Stopptaste.
 - Gewitter, Schnee, Bodennebel, Steppenläufer und Staubwirbel in 3D. Serverprüfung für Sicht, Zielwahl und Wind bei der Annäherung. Lokales Wetter an Feuerstellen und Booten. KI-Abenteurer wählen situativ den Modus ihres aktiven Begleiters.
-- Geprüft mit simulierten Wetterprofilen und lokalem WebGL. Der Vergleich auf einem echten iPad bleibt offen. Letzter bestätigter Live-Stand ist 1.3.134.
+- Live mit [809c5cd](https://github.com/lweberru/eichenwacht/commit/809c5cd31fb46f9526b91fb7d25eac0317dc56f2), Build `7be492ba649b`. 1.903 Spieltests und vier MCP-Tests bestanden. Alle 16 geänderten Clientdateien, HTTPS, WSS, vier Sprachen, Spielstart und Neuladen geprüft. Der abschließende Infrastrukturplan ist leer.
+- Sicherungen vor und nach dem Update ließen sich wiederholt laden. Alle Figuren vorhanden, Konten, Häuser, Spawnpunkte, Karten und geprüfte Felder menschlicher Figuren unverändert. Unterschiede bei KI-Figuren betreffen Tierfortschritt, Inventar, Fertigkeiten, Aufträge und Runenstaub.
+- Die bisherige Einstellung von 10 % Niederschlag begrenzt die reguläre Niederschlagszeit. Sechs Minuten Dauer und 30 % Kopplung sind aktiv. 100 simulierte Stunden je Landschaft mit der gespeicherten Konfiguration ergaben rund 1–3 % starke Wetterzeit.
+- Lokaler Vergleich mit zwölf Spielfiguren und 942 Wesen, je 300 Serverdurchläufe einschließlich der Zustandsmeldungen. Ohne Wetterprüfung lagen Median und 95. Perzentil bei 2,05 und 2,45 ms, bei dichtem Nebel und Starkwind bei 2,16 und 3,15 ms. Sichtprüfung in WebGL mit Touchsimulation. Der Vergleich auf einem echten iPad bleibt offen.
 
 ## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 
