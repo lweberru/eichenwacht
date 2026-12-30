@@ -221,30 +221,49 @@ export class LeagueAgents {
     return matches.length >= this.settings.parallel
   }
   waiting() {
-    return this.settings.fill>0 && [...this.l.queue].some((t) => !t.auto && !t.human && !t.pair)
+    return this.settings.fill > 0 && [...this.l.queue].some((t) => !t.auto && !t.human && !t.pair)
   }
   hear(sender, text, channel, allowed = () => true) {
-    const g = this.g,
-      t = sender.ticket
-    if (sender.p.automated || sender.away || t?.human || t?.pair || !season(g).enabled || !this.settings.fill)
-      return false
+    if (sender.p.automated || sender.away) return false
     const requested = arenaCall(text)
     if (requested === undefined) return false
-    const n =
-      requested ||
-      (t?.randomPartner ? 2 : t?.members.length) ||
-      (sender.p.team ? g.teams.members(sender.p).length : 2)
-    if (!formats.includes(n) || (t && (t.randomPartner ? 2 : t.members.length) !== n)) return false
+    // A recognised invitation owns the chat turn, even if nobody volunteers.
+    // Otherwise an unavailable nearby agent can answer through general conversation.
+    const g = this.g,
+      t = sender.ticket
+    if (t?.human || t?.pair || !season(g).enabled || !this.settings.fill) return true
     if (this.call || sender.arenaCallAt > g.now || this.callAt > g.now) return true
-    const candidates = this.pool(true).filter(
-      (q) => allowed(q) && !blocked(sender.p, q.p) && !(q.callRest > g.now),
+    const partySize = t?.members.length || (sender.p.team ? g.teams.members(sender.p).length : 1)
+    const enrolled = t && (t.randomPartner ? 2 : partySize)
+    const n = requested || enrolled || (sender.p.team ? partySize : 2)
+    if (!formats.includes(n) || (enrolled && enrolled !== n) || partySize > n) return true
+    const until = g.now + 60000
+    const candidates = this.pool(true).filter((q) => {
+      if (!allowed(q) || blocked(sender.p, q.p) || q.callRest > g.now) return false
+      const agent = g.agents.active.get(q.p.id)
+      if (agent?.onMission) return false
+      // Decide just once for this invitation. A quiet adventurer can still be
+      // interested close to promotion, especially in a team format.
+      return !(agent?.profile?.until < until) && drive(g, q.p, n).weight >= 35 + randomInt(26)
+    })
+    const members = choose(candidates, (q) => drive(g, q.p, n).weight + randomInt(40)).slice(
+      0,
+      2 * n - partySize,
     )
-    const needed=2*n-(t?.members.length || (sender.p.team?g.teams.members(sender.p).length:1))
-    if(needed<1)return false
-    const members = choose(candidates, (q) => drive(g, q.p, n).weight + randomInt(40)).slice(0,needed)
-    if (!members.length) return false
+    if (!members.length) return true
     for (const q of members) q.callRest = g.now + 90000
-    this.call = { n, sender, members, allowed, channel, joined: !!t, at: g.now, until: g.now + 60000 }
+    this.call = {
+      n,
+      sender,
+      members,
+      allowed,
+      channel,
+      joined: !!t,
+      at: g.now,
+      until,
+      nextReply: g.now + 1000,
+      answered: new Set(),
+    }
     this.callAt = g.now + 30000
     sender.arenaCallAt = g.now + 90000
     this.defer()
@@ -257,7 +276,9 @@ export class LeagueAgents {
     const { g } = this,
       s = c.sender,
       t = s.ticket
-    c.members = c.members.filter((q) => this.free(q, true) && !blocked(q.p, s.p))
+    c.members = c.members.filter(
+      (q) => this.free(q, true) && !g.agents.active.get(q.p.id)?.onMission && !blocked(q.p, s.p),
+    )
     if (
       g.now >= c.until ||
       g.online.get(s.p.id) !== s ||
@@ -273,10 +294,7 @@ export class LeagueAgents {
       return
     }
     if (t) c.joined = true
-    if (!c.answered && g.now >= c.at + 1000) {
-      c.answered = true
-      acknowledge(g, c)
-    }
+    acknowledge(g, c)
     // Leave the caller time to sign up. Without a human entry, only a
     // normally enabled, balanced AI round is allowed to follow the call.
     if (

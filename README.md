@@ -4,7 +4,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
-**[Neu in 1.3.144](ARENA.md#eigenständige-ligaspiele-ab-13144)** · Ruf im Welt- oder Regionschat „Wer hat Lust auf 2 gegen 2?“ und melde dich unter **Krone → Antreten → 2 vs 2 → Mit KI → Partner suchen** an. Freie KI-Figuren können auf den Aufruf antworten und zur nächsten Ortschaft laufen. Unter **Admin → Arena** steuerst du eigene KI-Runden und die Hilfe bei der Spielersuche getrennt.
+**[Neu in 1.3.144](ARENA.md#eigenständige-ligaspiele-ab-13144)** · Ruf im Welt- oder Regionschat „Wer hat Lust auf 2 gegen 2?“ und melde dich unter **Krone → Antreten → 2 vs 2 → Mit KI → Partner suchen** an. Im Weltchat genügt auch „Arena 2v2?“. Interessierte KI-Figuren melden sich kurz mit dem Modus und können zur nächsten Ortschaft laufen. Eine Antwort zeigt Interesse, die Paarung bestätigt erst die Arena. Unter **Admin → Arena** steuerst du eigene KI-Runden und die Hilfe bei der Spielersuche getrennt.
 
 **[Neu in 1.3.143](ARENA.md#a04--suche)** · Über die Krone im Spielmenü öffnest du die Arena. Im 2 vs 2 kannst du ohne festes Team einen Partner für eine Runde suchen. Team und Gilden teilen sich das Gruppensymbol. Das [PvP-Kapitel](https://eichenwacht.klue.de/#pvp) erklärt die drei Spielformen und zeigt die vier Arenen und die Liga.
 

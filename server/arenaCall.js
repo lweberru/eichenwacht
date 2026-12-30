@@ -21,34 +21,39 @@ export function arenaCall(text) {
     /\b(wer|jemand|auf in|alle in|geht in|traut|mitstreiter|wart[e]?|lasst|lass|los|kommt?|mitkommen|lust|bock|suche[n]?|auf gehts|brauche[n]?|will|wollen|meldet|ab in|queue|join|anyone|who|wants?|let[’']?s|come|looking|need|up for|qui|viens|venez|cherche|envie|allons|quien|alguien|vamos|busco|venid|apunta)\b/.test(
       clean,
     )
-  if (
-    !invitation &&
-    !/^(?:arena|arene|[124]\s*(?:vs?|x|gegen|on|contre|contra)\s*[124])\s*[?!]+$/.test(digits)
-  )
-    return
+  // The format alone can be a question, as in "Arena 2v2?".
+  const short = format ? digits.replace(format[0], '').trim() : digits
+  if (!invitation && !/^(?:arena|arene)?[\s,·-]*[?!]+$/.test(short)) return
   return format ? Number(format[1]) : 0
 }
 
 const answers = {
-  de: ['Ich bin bereit. Meldet euch an!', 'Ich mache mich auf den Weg zur Arena.'],
-  en: ['I’m ready. Join the queue!', 'I’m on my way to the arena.'],
-  fr: ['Je suis prêt. Inscrivez-vous !', 'Je pars pour l’arène.'],
-  es: ['¡Ya estoy! ¡Apuntaos!', 'Voy de camino a la arena.'],
+  de: ['Bin dabei!', 'Ich hätte Lust!', 'Zählt auf mich!', 'Bin unterwegs!'],
+  en: ['Count me in!', 'I’m up for it!', 'I’m ready!', 'On my way!'],
+  fr: ['Je suis de la partie !', 'Ça me tente !', 'Comptez sur moi !', 'En route !'],
+  es: ['¡Me apunto!', '¡Me apetece!', '¡Contad conmigo!', '¡Voy de camino!'],
 }
+
+// One voice at a time. A delayed or muted speaker never prevents a different volunteer from answering.
 export function acknowledge(g, call) {
-  const { sender, allowed, channel, n } = call
-  const speaker = call.members.find((q) => allowed(q) && !(q.chatAt > g.now) && !blocked(q.p, sender.p))
-  if (!speaker) return
+  const { sender, allowed, channel, n, answered } = call
+  if (g.now < call.nextReply || g.now - call.at > 15000 || (channel === 'region' && answered.size)) return
   const lang = Object.hasOwn(answers, sender.lang) ? sender.lang : 'de'
-  const { p } = speaker
-  const chat = n + ' vs ' + n + ' · ' + answers[lang][p.exposed ? 1 : 0]
-  if (!g.checkChat(speaker, chat)) return
-  speaker.chatAt = g.now + 1500
-  sendChat(
-    g,
-    { p, lang },
-    g.online.values(),
-    { chat, name: p.name, id: p.id, channel, voiceId: 'agent:' + p.id },
-    (q) => allowed(q) && !blocked(p, q.p),
-  )
+  for (const speaker of call.members) {
+    const { p } = speaker
+    if (answered.has(p.id) || !allowed(speaker) || speaker.chatAt > g.now || blocked(p, sender.p)) continue
+    const chat = n + ' vs ' + n + ' · ' + answers[lang][p.exposed ? 3 : answered.size % 3]
+    if (!g.checkChat(speaker, chat)) continue
+    answered.add(p.id)
+    call.nextReply = g.now + 2000
+    speaker.chatAt = g.now + 1500
+    sendChat(
+      g,
+      { p, lang },
+      g.online.values(),
+      { chat, name: p.name, id: p.id, channel, voiceId: 'agent:' + p.id },
+      (q) => allowed(q) && !blocked(p, q.p),
+    )
+    return
+  }
 }

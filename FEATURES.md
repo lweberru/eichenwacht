@@ -2,6 +2,11 @@
 
 **Version 1.3.144 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Arena-Aufrufe im Weltchat · 30. Dezember 2026 · lokal vorbereitet
+
+- „Arena 2v2?“ genügt als Aufruf. Verfügbare KI-Figuren entscheiden einmal pro Aufruf anhand von Neigung, Ligaziel, Format und Wachzeit. Sie antworten zeitversetzt mit dem Modus. Bei fehlendem Interesse oder einer neuen Verpflichtung bleibt eine Antwort aus. Für erkannte Aufrufe entfällt die allgemeine Gesprächsantwort.
+- 228 Tests zu Arena, KI, Sprache, Übersetzungen und Spielinstanzen bestanden. Für das nächste Release vorgesehen. Produktion bleibt auf 1.3.144.
+
 ## 1.3.144 · KI in der Arena · 30. Dezember 2026 · live
 
 - [Arenakonzept](ARENA.md) und [KI-Auswahl](server/leagueAgents.js) mit persönlichen Ligazielen, privaten Partneranfragen, erfolgreichen Duos und Rivalitäten. Laufwege in die Schutzzone nutzen die normale Navigation. Menschen haben Vorrang bei der Suche mit KI.

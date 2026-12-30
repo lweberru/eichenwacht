@@ -812,6 +812,9 @@ test('Arena · Einladungen im Weltchat in vier Sprachen und Abgrenzung zu Gespr�
     ['Qui vient dans l’arène pour du 2 contre 2 ?', 2],
     ['¿Quién viene a la arena para 4 contra 4?', 4],
     ['Arena?', 0],
+    ['Arena 2v2?', 2],
+    ['1 vs 1 Arena?', 1],
+    ['Wie funktioniert die Arena 2v2?', undefined],
     ['Warum ist die Arena leer?', undefined],
     ['Kein Bock auf 2 vs 2.', undefined],
     ['Wer hat die Arena gewonnen?', undefined],
@@ -821,7 +824,18 @@ test('Arena · Einladungen im Weltchat in vier Sprachen und Abgrenzung zu Gespr�
   ])
     assert.equal(arenaCall(msg), n, msg)
 })
-test('Arena · Weltaufruf weckt Interesse, genau eine Antwort, keine Anmeldung ohne Klick', () => {
+function arenaMood(g, q, level = 5, remaining = 120000) {
+  const traits = {
+    ambition: level,
+    courage: level,
+    risk: level,
+    social: level,
+    loyalty: level,
+    grudge: level,
+  }
+  g.agents.active.set(q.p.id, { s: q, profile: { traits, until: g.now + remaining } })
+}
+test('Arena · Interessierte antworten zeitversetzt mit Modus, keine Anmeldung ohne Klick', () => {
   const {
     g,
     ai,
@@ -831,7 +845,10 @@ test('Arena · Weltaufruf weckt Interesse, genau eine Antwort, keine Anmeldung o
     all: [s, ...bots],
   } = freeAgents(2)
   s.p.automated = false
-  for (const b of bots) b.p.x += 240
+  for (const b of bots) {
+    b.p.x += 240
+    arenaMood(g, b)
+  }
   g.handle(s, { op: 'chat', channel: 'world', text: 'Wer mag mit in die Arena zum 2vs2?' })
   assert.equal(ai.call.members.length, 3)
   assert.ok(!s.ticket)
@@ -840,7 +857,15 @@ test('Arena · Weltaufruf weckt Interesse, genau eine Antwort, keine Anmeldung o
   step(1200)
   g.handle(s, { op: 'chat', channel: 'world', text: 'Kommt in die Arena!' })
   step(1100)
-  assert.equal(s.out.filter((m) => m.chat && m.id !== s.p.id).length, 1)
+  const replies = () => s.out.filter((m) => m.chat && m.id !== s.p.id)
+  assert.equal(replies().length, 1)
+  step(1200)
+  step(2000)
+  step(2000)
+  assert.equal(replies().length, 3)
+  assert.equal(new Set(replies().map((m) => m.id)).size, 3)
+  assert.ok(replies().every((m) => m.chat.startsWith('2 vs 2 · ') && !m.channel && m.voiceId))
+
   assert.ok(!s.ticket)
   send(s, 'join', { randomPartner: true })
   step(10000)
@@ -861,6 +886,7 @@ test('Arena · regionale Aufrufe, Sperrliste, Nur Menschen und Ligapause', () =>
   s.p.automated = false
   b.p.contacts = { blocked: [s.p.id] }
   c.p.x = 320
+  for (const q of [b, c, d]) arenaMood(g, q)
   const msg = { op: 'chat', text: 'Wer will in die Arena?', channel: 'region' }
   g.handle(s, msg)
   assert.deepEqual(
@@ -873,6 +899,91 @@ test('Arena · regionale Aufrufe, Sperrliste, Nur Menschen und Ligapause', () =>
   step(1000)
   assert.ok(!ai.call && !s.ticket.pair)
   l.setEnabled(false)
-  assert.equal(ai.hear(s, msg.text), false)
+  assert.equal(ai.hear(s, msg.text), true)
+  assert.ok(!ai.call)
   assert.ok(!ai.pending)
+})
+
+test('Arena · Unlust, Arbeit und nahende Schlafzeit bleiben auch im allgemeinen Chat still', () => {
+  const {
+    g,
+    ai,
+    step,
+    all: [s, b, c, d],
+  } = freeAgents(2)
+  s.p.automated = false
+  arenaMood(g, b, 1)
+  arenaMood(g, c)
+  c.work = { until: g.now + 20000 }
+  arenaMood(g, d, 5, 30000)
+  let general = 0
+  g.agents.overhear = () => general++
+  g.handle(s, { op: 'chat', text: 'Arena 2v2?' })
+  step(6000)
+  assert.equal(general, 0)
+  assert.ok(!ai.call)
+  assert.ok(!s.out.some((m) => m.chat && m.id !== s.p.id))
+  g.handle(s, { op: 'chat', text: 'Wie funktioniert die Arena?' })
+  assert.equal(general, 1)
+})
+
+test('Arena · Gesprächspause, neue Verpflichtung und Absage vor der Rückmeldung', () => {
+  const {
+    g,
+    ai,
+    step,
+    send,
+    all: [s, ...bots],
+  } = freeAgents(2)
+  s.p.automated = false
+  bots.forEach((q) => arenaMood(g, q))
+  g.handle(s, { op: 'chat', text: 'Wer kommt in die Arena?' })
+  const [a, b, c] = ai.call.members
+  a.chatAt = g.now + 2500
+  b.escort = 'cart'
+  step(1100)
+  assert.equal(s.out.at(-1).id, c.p.id)
+  assert.match(s.out.at(-1).chat, /^2 vs 2/)
+  send(s, 'join', { randomPartner: true, human: true })
+  step(2500)
+  assert.ok(!ai.call)
+  assert.equal(s.out.filter((m) => m.chat && m.id !== s.p.id).length, 1)
+})
+
+test('Arena · Weltantwort nennt das angefragte Format auch auf dem Weg zum Ort', () => {
+  for (const [lang, n] of [
+    ['de', 1],
+    ['en', 2],
+    ['fr', 4],
+    ['es', 2],
+  ]) {
+    const {
+      g,
+      step,
+      all: [s, q],
+    } = freeAgents(1)
+    s.p.automated = false
+    s.lang = lang
+    arenaMood(g, q)
+    q.p.exposed = true
+    q.p.karma = 20
+    g.handle(s, { op: 'chat', text: 'Arena ' + n + 'v' + n + '?' })
+    step(1000)
+    assert.equal(s.out.at(-1).id, q.p.id)
+    assert.ok(s.out.at(-1).chat.startsWith(n + ' vs ' + n + ' · '))
+    if (lang === 'de') assert.match(s.out.at(-1).chat, /unterwegs/)
+    assert.ok(!s.ticket)
+  }
+})
+
+test('Arena · Wer inzwischen zu einem Weltereignis aufgebrochen ist, antwortet nicht mehr', () => {
+  const { g, ai, step, all: [s, q] } = freeAgents(1)
+  s.p.automated = false
+  arenaMood(g, q)
+  g.handle(s, { op: 'chat', text: '1v1?' })
+  assert.ok(ai.call)
+  g.agents.active.get(q.p.id).onMission = true
+  step(1200)
+  assert.ok(!ai.call)
+  assert.ok(!s.out.some((m) => m.chat && m.id === q.p.id))
 })

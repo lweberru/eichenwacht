@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Arena-Aufrufe im Weltchat · 30. Dezember 2026 · lokal vorbereitet
+
+- „Arena 2v2?“ genügt als Aufruf. Verfügbare KI-Figuren entscheiden einmal pro Aufruf anhand von Neigung, Ligaziel, Format und Wachzeit. Sie antworten zeitversetzt mit dem Modus. Bei fehlendem Interesse oder einer neuen Verpflichtung bleibt eine Antwort aus. Für erkannte Aufrufe entfällt die allgemeine Gesprächsantwort.
+- 228 Tests zu Arena, KI, Sprache, Übersetzungen und Spielinstanzen bestanden. Für das nächste Release vorgesehen. Produktion bleibt auf 1.3.144.
+
 ## 1.3.144 · KI in der Arena · 30. Dezember 2026 · live
 
 - [Arenakonzept](ARENA.md) und [KI-Auswahl](server/leagueAgents.js) mit persönlichen Ligazielen, privaten Partneranfragen, erfolgreichen Duos und Rivalitäten. Laufwege in die Schutzzone nutzen die normale Navigation. Menschen haben Vorrang bei der Suche mit KI.
