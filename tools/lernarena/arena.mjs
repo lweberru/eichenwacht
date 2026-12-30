@@ -1,4 +1,5 @@
 // Standalone experiments only. No imports from main, persistence or model services.
+import { awaken, chooseAgent } from '../../server/masteries.js'
 import { Game } from '../../server/game.js'
 import { strength } from '../../server/frontier.js'
 import { biases, traits } from '../../client/agents.js'
@@ -92,6 +93,10 @@ function setup(seed, scene) {
   })
   p.skills.magic = 35
   p.skills.evaluate = 25
+  // The account ID is random. The same training seed must always roll the same path.
+  delete p.mastery
+  awaken(p)
+  chooseAgent({ ...p, id: 'lernarena-' + seed })
   const full = maxima(p)
   p.hp = Math.floor(full.hp * (0.5 + randomState() * 0.5))
   p.mp = Math.floor(full.mp * (0.5 + randomState() * 0.5))

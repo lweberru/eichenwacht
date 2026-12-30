@@ -1,4 +1,5 @@
-import { dist, spells } from '../client/world.js'
+import { consult } from './masteryAdvice.js'
+import { dist, spells, safe } from '../client/world.js'
 import { instructors } from '../client/martialGrounds.js'
 import { combatTime } from '../client/survival.js'
 import { budget, limits, paths, validPlan, needsReset, points, resetCost } from '../client/masteries.js'
@@ -12,41 +13,28 @@ export function awaken(p) {
   p.mastery ??= { plan: {}, revision: 0 }
   p.mastery.high = high
 }
-export function nearMentor(g, p) {
+export function nearMentor(g, p, id) {
   return (
     !p.room &&
     !p.instance &&
-    (instructors.some((i) => dist(p, i) <= 2.6) ||
-      g.quests.people.some((i) => i.id === 'alrik' && dist(p, i) <= 2.6))
+    (instructors.some((i) => (!id || id === i.id) && dist(p, i) <= 2.6) ||
+      g.quests.people.some((i) => i.id === 'alrik' && (!id || id === i.id) && dist(p, i) <= 2.6))
   )
 }
 const mainPath = (plan, prior = {}) =>
   Object.keys(plan).sort((a, b) => plan[b] - (prior[b] || 0) - (plan[a] - (prior[a] || 0)))[0]
 
-export function handleMastery(g, s, m) {
+export function blocked(g, s) {
   const { p } = s,
     now = g.now
-  const fail = (text) => g.note(p, text, 'bad')
-  if (!g.martial || g.arena || !nearMentor(g, p))
-    return fail('Besuche Alrik, Garrik oder Elara in Lichtfurt.')
+  if (s.ticket || s.match || s.lobby) return 'Verlasse zuerst Arena, Duell oder Warteschlange.'
+  if (p.death || p.hp <= 0 || p.jail || s.away) return 'Deine Figur ist gerade nicht verfügbar.'
+  if (p.trip || p.boat || s.saddle) return 'Beende zuerst deine Reise.'
+  if (s.pendingCast || s.art || combatTime(p, now)) return 'Warte bis zum Kampfende.'
+  if (g.db.testProfiles?.[p.id]) return 'Im Testprofil nicht verfügbar.'
   if (
-    p.death ||
-    p.hp <= 0 ||
-    s.away ||
-    s.ticket ||
-    s.match ||
-    s.lobby ||
-    s.art ||
-    s.pendingCast ||
-    p.trip ||
-    p.jail ||
-    p.mount ||
-    p.boat ||
-    s.saddle ||
     p.invisibleUntil > now ||
     p.cloakUntil > now ||
-    combatTime(p, now) ||
-    g.db.testProfiles?.[p.id] ||
     g.fields.active.some((f) => f.owner === p) ||
     g.hunterFields.active.some((f) => f.owner === p) ||
     g.war.list.some((e) => e.source === p && e.until > now) ||
@@ -55,9 +43,30 @@ export function handleMastery(g, s, m) {
     p.finish?.until > now ||
     p.lifeflow?.until > now
   )
-    return fail(
-      'Erst zu Fuß, ohne Kampfeffekte und außerhalb von Kampf, Warteschlange und Testprofil möglich.',
-    )
+    return 'Warte, bis deine Kampfeffekte abgelaufen sind.'
+}
+export function handleMastery(g, s, m) {
+  const { p } = s,
+    now = g.now
+  const fail = (text) => g.note(p, text, 'bad')
+  if (!g.martial || g.arena || g.db.testProfiles?.[p.id]) return fail('Im Testprofil nicht verfügbar.')
+  if (m.action === 'seen' && p.mastery) {
+    p.mastery.seen = true
+    return
+  }
+  if (
+    m.action === 'advice' &&
+    p.mastery &&
+    ['alrik', 'garrik', 'elara'].includes(m.teacher) &&
+    nearMentor(g, p, m.teacher)
+  )
+    return consult(g, s, m.teacher)
+  if (m.action === 'advice') return fail('Besuche Alrik, Garrik oder Elara in Lichtfurt.')
+  if (m.action === 'practice' && !nearMentor(g, p))
+    return fail('Besuche Alrik, Garrik oder Elara in Lichtfurt.')
+  if ((m.action === 'practice' || m.action === 'exam') && p.mount) return fail('Steige zum Üben ab.')
+  const reason = blocked(g, s)
+  if (reason) return fail(reason)
   awaken(p)
   const data = p.mastery
   if (!data) return fail('Erreiche zuerst Rang 10.')
@@ -68,6 +77,8 @@ export function handleMastery(g, s, m) {
     data.revision++
     return g.note(p, 'Meisterprüfung abgebrochen. Kein Gold abgezogen.')
   }
+  if ((m.action === 'apply' || m.action === 'exam') && !safe(p))
+    return fail('Zum Umverteilen eine Schutzzone aufsuchen.')
   if (m.action === 'apply' && order) {
     if (order.stage < 3 || order.ready > now) return fail('Prüfung oder Vorbereitung noch offen.')
     const price = resetCost(p, now)
@@ -88,6 +99,7 @@ export function handleMastery(g, s, m) {
   if (order || m.action !== 'choose' || points(plan) < points(data.plan))
     return fail('Verteile alle bisher eingesetzten Punkte.')
   if (needsReset(data.plan, plan)) {
+    if (!safe(p)) return fail('Zum Umverteilen eine Schutzzone aufsuchen.')
     const delta = (id) => (plan[id] || 0) - (data.plan[id] || 0)
     const best = mainPath(plan, data.plan)
     const path =

@@ -1,0 +1,320 @@
+#panel.mastery {
+  width: min(940px, calc(100vw - 18px));
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  max-height: calc(100dvh - 16px);
+  background: linear-gradient(125deg, #24353a, #101922 55%, #1d262e);
+}
+#panel.mastery main {
+  max-height: calc(100dvh - 87px);
+  padding: 0 14px;
+  scrollbar-width: thin;
+}
+#panel .skill-tabs {
+  grid-template-columns: 0.8fr 1.15fr 1.45fr 1fr;
+}
+#panel .portrait-tabs {
+  grid-template-columns: 1fr 1fr;
+}
+#panel .book-tabs button {
+  font-weight: 600;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#panel .book-tabs button[aria-pressed='true'] {
+  opacity: 1;
+}
+#panel .teacher-links,
+.path-tools,
+.path-points,
+.path-icons,
+.path-desk footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#panel .teacher-links {
+  margin: 4px 0 10px;
+}
+#panel .teacher-links button,
+.path-tools button {
+  flex: auto;
+}
+#panel .teacher-links button:last-child {
+  color: #b4ffe1;
+  border-color: #629a90;
+}
+.shortcut .free-points {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  padding: 1px 5px;
+  font: bold 13px/18px sans-serif;
+  background: #ffd887;
+  color: #28180b;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #000b;
+}
+.path-welcome {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  top: 19%;
+  transform: translateX(-50%);
+  display: flex;
+  border: 1px solid #d5ab60;
+  background: #14232afa;
+  box-shadow: 0 5px 25px #0009;
+  border-radius: 10px;
+  width: max-content;
+  max-width: 96vw;
+}
+.path-welcome[hidden],
+.shortcut .free-points[hidden] {
+  display: none;
+}
+.path-welcome button {
+  font: 600 15px/1.3 sans-serif;
+  color: #ffe4ae;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+}
+#panel .path-boost {
+  border-color: #f6cb70;
+  box-shadow: inset 0 0 0 2px #f2bf57;
+}
+.path-desk {
+  font-size: 15px;
+  line-height: 1.35;
+  container-type: inline-size;
+}
+.path-points {
+  padding: 8px 0;
+  justify-content: space-between;
+}
+.path-points strong {
+  color: #ffe0a2;
+}
+.path-points span:last-child,
+.path-desk aside p:last-child {
+  color: #8ce8ce;
+}
+.path-desk small {
+  display: block;
+  color: #bbcbd0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+#panel .path-desk button {
+  min-width: 0;
+  min-height: 39px;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+#panel .path-desk .chosen {
+  background: linear-gradient(#2c655a, #184339);
+  border-color: #d6b16b;
+  color: #fff4d2;
+}
+.path-layout {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  gap: 14px;
+  padding-bottom: 10px;
+}
+.path-inline {
+  display: none;
+}
+.path-side aside {
+  position: sticky;
+  top: 66px;
+}
+.path-desk aside {
+  background: #0d171fc9;
+  border-radius: 12px;
+  border: 1px solid #ffffff24;
+  padding: 12px;
+}
+#panel .path-desk h3 {
+  margin: 12px 0 6px;
+  color: var(--path, #ffe3a3);
+  font-size: 18px;
+}
+#panel .path-desk aside h3 {
+  margin-top: 0;
+}
+.path-layout {
+  margin-top: 10px;
+}
+.path-card {
+  margin-bottom: 6px;
+  border-radius: 10px;
+  padding: 6px;
+  display: grid;
+  gap: 5px;
+  align-items: center;
+  grid-template-columns: 1fr 39px auto 39px;
+  background: #101a23a6;
+  border: 1px solid #ffffff18;
+  border-left: 3px solid var(--path);
+}
+.path-card.picked {
+  border-color: var(--path);
+  background: linear-gradient(105deg, #38434b, #1a242e);
+}
+#panel .path-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--path);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.path-desk .art {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 7px;
+}
+.path-card strong {
+  min-width: 27px;
+  text-align: center;
+  font-size: 15px;
+}
+.path-steps {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: linear-gradient(90deg, var(--path) var(--progress), #56616b var(--progress)) center / 100% 3px
+    no-repeat;
+}
+#panel .path-steps button {
+  position: relative;
+  min-height: 32px;
+  background: transparent;
+  border: 0;
+  color: #e8eff3;
+  font-size: 12px;
+  isolation: isolate;
+}
+.path-steps button:before {
+  content: '';
+  position: absolute;
+  inset: 1px calc(50% - 15px);
+  border: 1px solid #798594;
+  border-radius: 50%;
+  background: #172129;
+  z-index: -1;
+}
+.path-steps .lit:before {
+  background: var(--path);
+  border-color: var(--path);
+}
+#panel .path-steps button.lit {
+  color: #142029;
+  font-weight: bold;
+}
+.path-perk {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff14;
+  font-size: 14px;
+}
+.path-perk.earned,
+.path-perk.earned small {
+  color: #94edc0;
+}
+.path-perk.planned,
+.path-perk.planned small {
+  color: var(--path);
+}
+.path-icons {
+  margin: 12px 0;
+}
+#panel .path-icons button {
+  padding: 3px;
+  display: flex;
+}
+.path-templates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#panel .path-templates button {
+  width: 100%;
+  margin-bottom: 5px;
+  text-align: left;
+}
+.path-desk footer {
+  position: sticky;
+  bottom: -1px;
+  margin-top: 12px;
+  padding: 10px 0;
+  justify-content: flex-end;
+  z-index: 3;
+  background: #142029;
+  border-top: 1px solid #a48b56;
+}
+.path-desk footer small:not(:empty) {
+  flex: 1 1 190px;
+}
+.path-desk footer small:empty {
+  display: none;
+}
+@container (max-width:690px) {
+  .path-layout,
+  .path-inline,
+  .path-templates {
+    display: block;
+  }
+  .path-side {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  #panel .skill-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  #panel .book-tabs button {
+    font-size: 13px;
+    min-height: 34px;
+  }
+  #panel.mastery main {
+    padding: 0 7px;
+  }
+  .path-desk .art {
+    width: 32px;
+    height: 32px;
+  }
+  .path-desk footer {
+    gap: 3px;
+  }
+  #panel .path-desk button {
+    padding: 5px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 550px) {
+  #panel.mastery .book-tabs,
+  .path-side aside,
+  .path-desk footer {
+    position: static;
+  }
+}

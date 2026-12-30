@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.147 · 30. Dezember 2026 · vorbereitet
+
+[Spezialisierung](SPEZIALISIERUNGEN.md) über Stern oder Charakter. Nur freie Übung und Beratung brauchen einen Lehrer. Die Umschulung läuft in jeder Schutzzone. `client/specializations.js` liefert die 16 Vorlagen, `client/masteryPanel.js` verwaltet Entwurf, Vorschau und Bestätigung. `server/masteryAdvice.js` fragt das Dialogmodell ausschließlich nach einer zulässigen Vorlage und einer Begründung. Änderungen prüft `server/masteries.js`. Die Vergleichsfigur in `tools/lernarena/arena.mjs` erhält ihre Wegwahl aus dem Startwert.
+
 ## Spezialisierungen · 30. Dezember 2026 · live
 
 [Spielbarer Stand und Messreihe](SPEZIALISIERUNGEN.md) für 1.3.146. Neun Wege, acht Zauber, freie Übung, Reset mit drei privaten Proben und wachsendes Gelände. Charakter → Meisterschaft bei Alrik, Garrik oder Elara. Regeln in `client/masteries.js`, Lehrer und Prüfungen in `server/masteries.js`, Kampf in `server/masteryEffects.js`. Die persönlichen Duellproben sind kürzer als die im Entwurf genannten Abenteuer. Es gibt noch keine automatischen kostenpflichtigen KI-Wechsel und keine neuen Live-Gewichte. Schema 3 ist vom aktiven v2-Modell getrennt.

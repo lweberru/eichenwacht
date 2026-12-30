@@ -1,3 +1,4 @@
+import {activeBonuses} from './specializations.js'
 import { finishers } from './masteries.js'
 import {tuned} from './spellBalance.js'
 import { abilityKey } from './abilityKeys.js'
@@ -286,7 +287,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget, restock
         (!next.target || !getTarget() || next.target===getTarget()) && finishers[next.id]?.includes(k)))
       const mode = selecting ? 'sort' : wait ? 'wait' : reason ? 'spent' : 'ready'
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
-      const desc = school ? s.description : spellText(p, k, s, state.now)
+      const desc = [school ? s.description : spellText(p, k, s, state.now),...activeBonuses(p,k).map(v=>'✦ '+t(v))].join(' · ')
       const key = abilityKey(p,k)
       const count = usesLeft(p, s.cost, !school && p.freeCombat)
       const sig = [mode, key, count, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')

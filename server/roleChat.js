@@ -1,3 +1,4 @@
+import { mastery } from '../client/masteries.js'
 import { intentBody } from './intentLanguage.js'
 import { modelLanguages, languageOrDefault } from '../client/languages.js'
 import { rank } from '../client/progression.js'
@@ -106,7 +107,7 @@ async function negotiate(g,sender,requests,roster,text,en,current,reply) {
       if (model) entry.result = await askCompanion(model,{
         rollenfrage:true, kanal:'team', sprache:modelLanguages[languageOrDefault(sender.lang)], teamnachricht:text,
         name:q.name, geschichte:r.profile.story, persönlichkeit:r.profile.traits, rolle:r.profile.profile,
-        waffe:q.weapon, rang:rank(q,q.weapon), mana:Math.floor(q.mp), heilkräuter:q.bag.herb || 0,
+        spezialisierung:q.mastery?.plan, waffe:q.weapon, rang:rank(q,q.weapon), mana:Math.floor(q.mp), heilkräuter:q.bag.herb || 0,
         team:roster.map((p,i)=>({name:p.name,waffe:p.weapon,vereinbart:before[i]})),
         erlaubt:['none',...allowed],
       })
@@ -118,7 +119,8 @@ async function negotiate(g,sender,requests,roster,text,en,current,reply) {
     let heard = false
     for (const key of roles) {
       const volunteers = offers.filter(({q,result})=>result?.vote === key && qualified(q,key))
-      volunteers.sort((a,b)=>rank(b.q,b.q.weapon)-rank(a.q,a.q.weapon))
+      const value=q=>rank(q,q.weapon)+(key==='damage'?0:mastery(q,key==='heal'?'light':'guard')/4)
+      volunteers.sort((a,b)=>value(b.q)-value(a.q))
       for (const {r,result} of key === 'damage' ? volunteers : volunteers.slice(0,1)) {
         if (key !== 'damage') {
           const prior = roster.find(p => p !== r.s.p && teamRole(g,p) === key)

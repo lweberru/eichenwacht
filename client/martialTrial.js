@@ -1,3 +1,4 @@
+import {activeBonuses} from './specializations.js'
 import { abilityKey, bindAbility, defaultAction, keyChoices } from './abilityKeys.js'
 import { pages } from './bindings.js'
 import { runeNames } from './runeLore.js'
@@ -394,6 +395,9 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       b.classList.toggle('favorite', favorites.includes(id))
       if (known && equipped) b.dataset.drag = id
       else delete b.dataset.drag
+      const bonus=activeBonuses(p,id)
+      b.classList.toggle('path-boost',!!bonus.length)
+      b.title=bonus.map(v=>t(v)).join(' · ')
       const marker = !known ? 'R' + (entries[id].rank ?? entries[id].level) : favorites.includes(id) ? '★' : '✓'
       const key = known && abilityKey(p,id)
       text(b.lastElementChild, known && wait ? timer(wait * 1000) : key ? marker + ' ' + key : marker)
@@ -420,7 +424,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     }
     const entry = spellEntry(state, selected, document.body.classList.contains('touch'))
     text(title, entry.title)
-    text(info, entry.description)
+    text(info, [entry.description,...activeBonuses(p,selected).map(v=>'✦ '+t(v))].join(' · '))
     text(timing, entry.timing)
     text(supplies, entry.supplies)
     text(source, entry.source)
@@ -460,7 +464,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
     const reach = range ? ' · ' + (art.min ? art.min + '–' : '') + range + ' m' : ''
     text(title, art.name + ' · Rang ' + art.rank)
-    text(info, art.description)
+    text(info, [art.description,...activeBonuses(p,selected).map(v=>'✦ '+t(v))].join(' · '))
     text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
       seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
     const items = learned ? cost : [...cost, ...Object.entries(art.cost)]

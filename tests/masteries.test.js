@@ -98,8 +98,8 @@ test('Reset keeps the old plan across login, charges once after the trials and r
     assert.equal(used.size, 0)
     for (const key of ['ice', 'splinter', 'hail'].slice(0, i + 1)) m.arena.recordTrial(actor, key)
     const frame = g.snapshot(s)
-    assert.equal(frame.duel.court,undefined)
-    assert.deepEqual(frame.duel.training,{path:'frost',stage:i,used:i+1})
+    assert.equal(frame.duel.court, undefined)
+    assert.deepEqual(frame.duel.training, { path: 'frost', stage: i, used: i + 1 })
     foe.hp = 0
     g.now += 50
     g.duels.tick(0.05)
@@ -219,4 +219,94 @@ test('Tuning rejects stale, unknown and unsafe values and resets per spell', () 
   assert.ok(editBalance(r, { id: 'hail', revision: 1, reset: true }))
   assert.equal(zone({}, 'hail', r.spellBalance).r, 6)
   assert.equal(Object.keys(newMagic).length, 8)
+})
+
+import { builds, template, specialty, activeBonuses } from '../client/specializations.js'
+import { safe } from '../client/world.js'
+import { instructors } from '../client/martialGrounds.js'
+test('Templates respect every rank and preview never changes active effects', () => {
+  const { p, s, g } = world()
+  for (let n = 10; n <= 100; n += 5) {
+    const figure = { skills: { magic: n, blade: n, archery: n } }
+    for (const id in builds) assert.ok(validPlan(figure, template(figure, id)))
+  }
+  assert.deepEqual(template(p, 'healer'), { light: 75, frost: 25 })
+  assert.equal(
+    specialty({ ...p, look: { gender: 1 }, mastery: { plan: template(p, 'healer') } }),
+    'Eisheilerin',
+  )
+  assert.deepEqual(activeBonuses({ ...p, mastery: { plan: { light: 75 } } }, 'heal'), ['Heilung −80 ms'])
+  const panel = masteryPanel(),
+    state = g.snapshot(s),
+    sent = []
+  const click = (k) => panel.click(state, k, (m) => sent.push(m))
+  click('build.healer')
+  assert.match(panel.view(state), /Licht 75 · Frost 25/)
+  click('choose')
+  assert.equal(sent.length, 0)
+  click('choose')
+  assert.deepEqual(sent[0].plan, { light: 75, frost: 25 })
+  assert.deepEqual(p.mastery.plan, {})
+})
+test('Assign in the wild, reset only in safety, no spending in combat or queue', () => {
+  const { p, g, s, act } = world()
+  Object.assign(p, { x: 110, z: -110 })
+  assert.ok(!safe(p))
+  act('seen')
+  assert.ok(p.mastery.seen)
+  p.lastHit = g.now
+  act('choose', { flame: 25 })
+  assert.deepEqual(p.mastery.plan, {})
+  g.now += 13000
+  s.ticket = {}
+  act('choose', { flame: 25 })
+  assert.deepEqual(p.mastery.plan, {})
+  delete s.ticket
+  act('choose', { flame: 25 })
+  act('choose', { flame: 50 })
+  assert.deepEqual(p.mastery.plan, { flame: 50 })
+  act('choose', { light: 50 })
+  assert.ok(!p.mastery.order)
+  act('practice', { flame: 50 }, { mode: 'dummy' })
+  assert.ok(!s.match)
+  Object.assign(p, { x: 0, z: 0 })
+  assert.ok(safe(p))
+  act('choose', { light: 50 })
+  assert.ok(p.mastery.order)
+})
+test('Real teacher prompt, fallback, locality, privacy and draft-only suggestion', async () => {
+  const { p, g, s, act, messages } = world()
+  let prompts = []
+  g.dialogue.reply = async (m) => {
+    prompts.push(m)
+    return JSON.stringify({ id: 'healer', reason: 'Deine Heilung ergänzt die Frostlanze.' })
+  }
+  const ask = async (teacher) => {
+    g.now += 13000
+    act('advice', undefined, { teacher })
+    await new Promise((resolve) => setImmediate(resolve))
+    return messages.at(-1)?.masteryAdvice
+  }
+  const result = await ask('alrik')
+  assert.equal(result?.id, 'healer')
+  assert.ok(result.reason)
+  assert.doesNotMatch(JSON.stringify(prompts), /Saline/)
+  assert.ok(JSON.parse(prompts[0][1].content).info.light.known.includes('Heilung'))
+  const panel = masteryPanel(),
+    frame = g.snapshot(s)
+  panel.click(frame, 'ask.alrik', () => {})
+  assert.ok(panel.receive(frame, result))
+  assert.match(panel.view(frame), /Vorschlag übernehmen/)
+  assert.deepEqual(p.mastery.plan, {})
+  await ask('elara')
+  assert.equal(prompts.length, 1)
+  g.dialogue.reply = async () => JSON.stringify({ id: '__proto__', reason: '<img onerror=abc>' })
+  p.skills.blade = p.skills.archery = 100
+  for (const i of instructors) {
+    Object.assign(p, { x: i.x, z: i.z })
+    const next = await ask(i.id)
+    assert.ok(template(p, next.id))
+    assert.equal(next.reason, undefined)
+    assert.equal(paths[Object.keys(template(p, next.id))[0]][1], i.group)
+  }
 })

@@ -1,3 +1,5 @@
+import {sigils} from './specializations.js'
+const symbols=q=>q.specialties?.length?' '+q.specialties.map(k=>sigils[k]).join(''):''
 import { lastSeconds } from './battleReview.js'
 import { recoveryOffer } from './recovery.js'
 import { showBadges } from './effectBadges.js'
@@ -35,7 +37,7 @@ export function partyKey(state) {
     state.party?.portal?.id,
     state.party?.portal && Math.ceil((state.party.portal.until - state.now) / 1000),
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
-    mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
+    mates(state).map(({ id, name, online, away, position, specialties }) => [id, name, online, away, !!position, specialties]),
     nearby(state).map((o) => [o.id, o.name, o.invited]),
   ]
 }
@@ -116,7 +118,7 @@ export function partyPanel(state) {
     for (const [i, q] of team.entries()) {
       html +=
         '<div class="row"><div><strong>' +
-        q.name +
+        q.name + symbols(q) +
         '</strong><small>' +
         (i ? 'Mitglied' : 'Leitung') +
         ' · ' +
@@ -405,7 +407,7 @@ export function cooperation(send, select, action) {
       btn.classList.toggle('aimed', aimed)
       btn.setAttribute('aria-pressed', String(aimed))
       const num = mates(state).indexOf(q) + 1
-      btn.querySelector('strong').textContent = (aimed ? '◆ ' : '') + num + ' · ' + q.name
+      btn.querySelector('strong').textContent = (aimed ? '◆ ' : '') + num + ' · ' + symbols(q) + ' ' + q.name
       btn.querySelector('span').textContent = !q.online
         ? 'Offline'
         : !q.hp

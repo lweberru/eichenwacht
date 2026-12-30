@@ -797,9 +797,9 @@ Gold, Materialien, Schriftrollen und feste Gegenstände werden einmal erzeugt un
 
 **Wie hole ich die Königsgabe ab?** Nach dem Finale öffnest du **J → Die achte Glocke → Königsgabe wählen**. Entscheide dich für eines von 18 epischen Stücken und bestätige die Wahl. Du kannst dir Zeit lassen und später wiederkommen. Jede Figur kann die Gabe einmal abholen, auch wenn sie das Finale vor Version 0.34.0 abgeschlossen hat.
 
-### Meisterschaften und Zauberwerte im Teststand
+### Spezialisierung und Zauberwerte
 
-Unter **Charakter → Meisterschaft** planst du bis zu drei Wege. Besuche Alrik, Garrik oder Elara in Lichtfurt zu Fuß und außerhalb des Kampfes, um deine Aufteilung zu erproben oder zu übernehmen. Erstvergabe und neue Punkte sind kostenlos. Eine Umschulung kostet 20 Gold pro freigeschaltetem Punkt und verlangt drei persönliche Prüfungen sowie sechs Stunden Vorbereitung. Bei erneutem Wechsel binnen 72 Stunden fällt der doppelte Preis an. Du kannst bis zur letzten Bestätigung kostenlos abbrechen.
+Öffne **Stern → Spezialisierung** oder **Charakter → Spezialisierung**. Die Zahl am Stern zeigt freie Punkte. Wähle bis zu drei Wege oder passe eine der 16 Vorlagen an. Die erste Verteilung und zusätzliche Punkte kannst du außerhalb von Kampf und Warteschlange kostenlos ohne Lehrer übernehmen. Bei Alrik, Garrik oder Elara in Lichtfurt kannst du einen Entwurf zu Fuß ausprobieren oder dich über **KI-Beratung** beraten lassen. **Vorschlag übernehmen** füllt nur den Entwurf. Um bereits vergebene Punkte umzuschichten, öffne die Spezialisierung in einer beliebigen Schutzzone. Eine Umschulung kostet 20 Gold pro freigeschaltetem Punkt und verlangt drei persönliche Prüfungen sowie sechs Stunden Vorbereitung. Bei erneutem Wechsel binnen 72 Stunden fällt der doppelte Preis an. Du kannst bis zur letzten Bestätigung kostenlos abbrechen.
 
 **Admin → Weltregeln → Zauberwerte** bietet für jeden Buchzauber passende Eingabefelder und eine Rückkehr zu den Standardwerten. Speichere einen Zauber nach dem anderen. Bereits aktive Flächen und laufende Duelle behalten ihre Werte. Alle Details, Messreihen und die noch offenen Prüfungen stehen in [Spezialisierungen](docs/SPEZIALISIERUNGEN.md).
 

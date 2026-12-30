@@ -660,6 +660,8 @@ function connect() {
         view.speak(m.conversation, m.thanks.length)
         speech.speak('npc', m.thanks, m.conversation)
       }
+    } else if(m.masteryAdvice){
+      ui.masteryAdvice(m.masteryAdvice)
     } else if (m.instructor && trial) {
       trial.teach(m.instructor)
     } else if (m.bandResult) {

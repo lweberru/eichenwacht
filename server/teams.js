@@ -1,3 +1,4 @@
+import { rankedPaths } from '../client/specializations.js'
 import { summarize } from './battleNotes.js'
 import { blocked } from './contacts.js'
 import { found, advanceDeed } from './deeds.js'
@@ -333,6 +334,7 @@ export class Teams {
       members: this.members(p).map((q) => ({
         id: q.id,
         name: q.name,
+        ...(q.mastery?.plan && {specialties:rankedPaths(q.mastery.plan)}),
         online: this.game.connected(q.id),
         ...(q.automated && { automated: true }),
         effects: q !== p && this.game.connected(q.id) && !this.game.online.get(q.id)?.match ? this.effects(q) : undefined,

@@ -1,5 +1,5 @@
 import { leagueLock } from '../client/arenaRooms.js'
-import { awaken as learnMastery, chooseAgent, handleMastery } from './masteries.js'
+import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
 import { mastery as attuned, sacrifice } from '../client/masteries.js'
 import { tuned } from '../client/spellBalance.js'
 import { releaseMagic, spellFactor, afterMagic, absorbBlood, walking, lightHeal, spend, prime } from './masteryEffects.js'
@@ -3409,6 +3409,7 @@ export class Game {
       scout: this.scout(p),
       artCombos: this.martial ? this.war.comboView(p) : undefined,
       marks: this.martial && attuned(p,'sniper')>=75 ? this.war.list.filter(e=>e.id==='F05'&&e.source===p&&e.until>this.now).map(e=>e.target.id) : undefined,
+      masteryLocked: this.martial && p.mastery && !this.arena && masteryBlocked(this,s) || undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
       campError: s.campFailure?.until > this.now ? s.campFailure.text : undefined,
       autoRecovery: s.autoLock === s.next && s.next > this.now || undefined,

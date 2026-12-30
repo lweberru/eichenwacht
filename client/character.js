@@ -1,3 +1,5 @@
+import {specialty} from './specializations.js'
+
 import { comparison } from './comparison.js'
 import { wordLink } from './runeBook.js'
 import { runeItems } from './runeLore.js'
@@ -354,7 +356,8 @@ export function characterSheet(p, now, view) {
   )
 }
 export function showFigure(main, p, view) {
-  main.querySelector('[data-hero-name]').textContent = p.name
+  const pathTitle=specialty(p)
+  main.querySelector('[data-hero-name]').textContent = p.name+(pathTitle?' · '+displayName(pathTitle):'')
   const el = main.querySelector('.kit-model')
   const kind = p.look?.gender === 1 ? 'female' : 'male'
   const kit = equipmentView(p)

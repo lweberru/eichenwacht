@@ -33,7 +33,8 @@ import { supplyPanel } from './supplyPanel.js'
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
 import { paths as masteryPaths } from './masteries.js'
-import {masteryPanel} from './masteryPanel.js'
+import {budget,points} from './masteries.js'
+import {masteryPanel,teacherLinks} from './masteryPanel.js'
 import { characterSheet, equipmentAction, showFigure } from './character.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
@@ -185,7 +186,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
-  mastery:'Meisterschaft',
+  mastery:'Spezialisierung',
   voyage: 'Der leere Stuhl',
   cups: 'Hirschwurf',
   venue: 'Zu Besuch',
@@ -631,12 +632,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!group && page === 'magic') return open('')
     open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic', lesson })
   }
+  let fromPortrait=false
+  function portraitTabs(){
+    return '<div class="book-tabs portrait-tabs"><button data-go="armory" aria-pressed="'+(page==='armory')+'">'+t('Charakter & Ausrüstung')+'</button><button data-go="mastery" aria-pressed="'+(page==='mastery')+'">'+t('Spezialisierung')+'</button></div>'
+  }
   function bookTabs() {
     if (!state.me.arts) return ''
-    const labels = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
-    return '<div class="book-tabs">' + Object.entries(labels).map(([group, name]) =>
-      '<button data-read-school="' + group + '" aria-pressed="' + (bookGroup === group) + '">' + name + '</button>'
-    ).join('') + '</div>'
+    const tab=(data,label,active)=>'<button data-'+data+' aria-pressed="'+active+'"'+(active?' disabled':'')+'>'+t(label)+'</button>'
+    const arts=page==='magic'&&bookGroup!=='magic'
+    return '<div class="book-tabs skill-tabs">'+tab('read-school="magic"','Zauber',page==='magic'&&!arts)+
+      tab('read-school="'+(arts?bookGroup:'melee')+'"','Kampfkünste',arts)+
+      tab('go="mastery"','Spezialisierung',page==='mastery')+tab('go="skills"','Fertigkeiten',page==='skills')+'</div>'+
+      (arts?'<div class="teacher-links">'+tab('read-school="melee"','Krieger',bookGroup==='melee')+tab('read-school="ranged"','Jäger',bookGroup==='ranged')+'</div>':'')
   }
   const stockPanel = supplyPanel(send, target => {
     if (!target) return notice('Keine Fundstelle in Reichweite.', 'bad')
@@ -738,10 +745,32 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   })
   // Only the active weapon school shadows the standard letter commands.
   const menuKeys = [...menu.querySelectorAll('.shortcut kbd')]
+  const pointBadge=document.createElement('span')
+  pointBadge.className='free-points'
+  pointBadge.hidden=true
+  menu.querySelector('[data-go=magic]').append(pointBadge)
+  const intro=document.createElement('div')
+  intro.className='path-welcome'
+  intro.hidden=true
+  document.body.append(intro)
+  let greeted
+  function seen(p){
+    intro.hidden=true
+    if(p.mastery && !p.mastery.seen && greeted!==p.id && !state.duel && !state.testing){
+      greeted=p.id
+      send({op:'mastery',action:'seen'})
+    }
+  }
   let lastKeys
   function syncKeyHints(p) {
     const hidden = [...'BIKCHOMJV'].filter(k => reservedCombatKey(p,k)).join('')
-    const book = schools[activeSchool(p) || 'magic']
+    const book = p.arts?t('Fähigkeiten & Spezialisierung'):schools[activeSchool(p) || 'magic']
+    const free=p.arts&&p.mastery&&!state.duel&&!state.testing?budget(p)-points(p.mastery.plan):0
+    pointBadge.hidden=!(free>0)
+    if(free>0&&pointBadge.textContent!==String(free))pointBadge.textContent=free
+    const visible=free>0&&!p.mastery.seen&&greeted!==p.id&&!page&&!state.combat&&!p.death&&!state.guided&&!state.lobby
+    if(visible && intro.hidden)intro.innerHTML='<button data-go="mastery">✦ '+t('Spezialisierung')+' · '+free+' '+t('Punkte frei')+' ›</button><button data-dismiss-spec aria-label="'+t('Schließen')+'">×</button>'
+    intro.hidden=!visible
     const sig = [hidden,book,language(),state.guided,adventuring(p),bar.hidden].join('|')
     if (lastKeys === sig) return
     lastKeys = sig
@@ -841,6 +870,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
     league=null
+    if(k==='mastery'){
+      fromPortrait=page==='armory'
+      seen(state.me)
+      specialization.click(state,section||'edit',send)
+    }
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
@@ -937,8 +971,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'arena' && !state.duel && !state.lobby) leagueAction('open')
     if (page === 'ranking') board = openRanking(main, state.me.name, send)
     if (page === 'magic' && trial) {
-      $('h2').textContent = schools[bookGroup]
-      main.innerHTML = bookTabs()
+      $('h2').textContent = state.me.arts?t('Fähigkeiten & Spezialisierung'):schools[bookGroup]
+      main.innerHTML = bookTabs()+(instructor&&state.me.arts?teacherLinks(instructor):'')
       trial.show(main, bookGroup, instructor, lesson)
     }
     render()
@@ -949,6 +983,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(b.hasAttribute('data-dismiss-spec'))return seen(state.me)
+    if(b.dataset.mentor)return open('mastery',undefined,null,{section:b.dataset.start==='ask'?'ask.'+b.dataset.mentor:b.dataset.start})
     if(op==='league') return leagueAction(b.dataset.action,item)
     if(b.dataset.contract){
       const action=b.dataset.contract
@@ -1027,7 +1063,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'skills' && b.dataset.path !== undefined) return send({ op: 'trainingPath', id: b.dataset.path })
     if (['course','resume'].includes(b.dataset.guide) && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
-      if (b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
+      if (page!=='magic'||b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
       return
     }
     if (trial && go === 'magic' && menu.contains(b)) return book()
@@ -1147,6 +1183,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (b.dataset.lootGuide) return open('guidebook', 'finds')
     if(page==='mastery' && b.dataset.mastery){
       specialization.click(state,b.dataset.mastery,send,()=>open(''))
+      if(page!=='mastery')return
+      if(/^(build|templates|test|edit|ask|load)/.test(b.dataset.mastery))main.scrollTop=0
       signature=null
       render()
       return
@@ -1632,7 +1670,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'mastery' ? [p.mastery,p.skills,p.bag.gold,!!state.combat,!!state.duel,p.mount,specialization.near(state),Math.floor(state.now/60000)] :
+      page === 'mastery' ? [p.mastery,p.skills,p.bag.gold,!!state.combat,!!state.duel,!!state.lobby,state.masteryLocked,state.testing,p.weapon,p.mount,safe(p),specialization.near(state),specialization.wait(state),Math.floor(state.now/60000)] :
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.lockedRunes,p.preferredWord,p.trialWord,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='recap'?[!!recapBook,state.worldEvent?.id,state.boss?.title]:
@@ -1819,8 +1857,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
-    if (page === 'mastery') html=specialization.view(state)
-    if (page === 'armory') html = (state.artActions && !state.duel?'<button data-go="mastery">✦ Meisterschaft</button>':'')+characterSheet(p, state.now, sheet)
+    if (page === 'mastery') html=(fromPortrait?portraitTabs():bookTabs())+specialization.view(state)
+    if (page === 'armory') html = (p.arts?portraitTabs():'')+characterSheet(p, state.now, sheet)
     const trail = page === 'quests' && onboardingView(p, state.homes, state.boats)
     if (page === 'quests') {
       if (!state.guided && !dialog)
@@ -1831,6 +1869,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           reputationPanel(state,undefined,undefined,reading.line) +
           (p.crown?.gift ? '' : crownLink(p, stories ? undefined : reading.line)) +
           municipalJournal(p) + innJournal(p, button, true) + '<h3>Nebenaufträge</h3>'
+      if (p.arts && dialog?.conversation==='alrik') html+=teacherLinks('alrik')
       html += journal(state, dialog, art, stories, reading.line, advanced)
       if (!state.guided && !dialog) html += questHistory(state)
     }
@@ -2695,10 +2734,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     const draft = inBand() && main.querySelector('.band-chat input')
     const typing = draft && draft===document.activeElement
-    const bookOpen = page === 'quests' || page === 'deeds'
+    const bookOpen = page === 'quests' || page === 'deeds'||page==='mastery'
     const journalScroll = bookOpen ? main.scrollTop : 0
     const openFame = bookOpen && new Set([...main.querySelectorAll('details[data-fame][open]')].map(e=>e.dataset.fame))
-    main.innerHTML = html
+    main.innerHTML = (page==='skills'?bookTabs():'')+html
     if(openFame?.size) for(const entry of main.querySelectorAll('details[data-fame]')) entry.open = openFame.has(entry.dataset.fame)
     if (journalScroll) main.scrollTop = journalScroll
     const form = inBand() && main.querySelector('.band-chat')
@@ -3136,6 +3175,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
   }
   return {
+    masteryAdvice(result){
+      if(page!=='mastery'||!specialization.receive(state,result))return
+      signature=''
+      render()
+    },
     runeResult(data) {
       if (page !== 'runeForge' || !forge.result(data)) return
       signature = ''

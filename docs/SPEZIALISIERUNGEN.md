@@ -1,12 +1,37 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Spielversion 1.3.146 · Live am 30. Dezember 2026**
-
-Spiel und Regelwissen laufen mit Build `df751101a467`. Die folgenden Abschnitte halten den Entwurf und die angestrebten Prüfungen fest. Dieser erste Abschnitt beschreibt, was in der Spielwelt zur Verfügung steht.
+**Spielversion 1.3.147 · 30. Dezember 2026**
 
 ## Spielbarer Stand
 
-Unter **Charakter → Meisterschaft** stehen neun Wege mit je fünf Kernaktionen und fünf Schwellen zur Auswahl. Die Figur kann bis zu drei Wege kombinieren. Die Vorschau zeigt erlernte und noch fehlende Aktionen. Bei den Lehrern in Lichtfurt kann man einen Entwurf üben, freie Punkte vergeben oder die Neuverteilung starten. Der Entwurfsspeicher liegt im Browser. Der aktive Plan und ein laufender Prüfauftrag gehören zum Spielstand. Die acht neuen Zauber sind für alle Magier bei Alrik erlernbar. Vorhandene Tasten und Favoriten bleiben erhalten.
+### Vom ersten Punkt zur Entscheidung
+
+Ab Rang 10 einer Kampffertigkeit erscheint ein einmaliger Hinweis. Das gilt auch für bestehende Figuren mit freien Punkten. Die goldene Zahl am Stern zeigt die noch freien Punkte der aktiven Verteilung. Über **Stern → Spezialisierung** und **Charakter → Spezialisierung** gelangst du zum selben Entwurf. Die anderen Reiter am Stern heißen Zauber, Kampfkünste und Fertigkeiten. Unter Kampfkünste wechselst du zwischen Krieger und Jäger.
+
+1. Wähle **Wege** für die freie Verteilung oder **Vorlagen** für einen Vorschlag. Die neun Karten zeigen Spielstil, gewählte Punkte und fünf Stufen. Tippe auf eine Stufe, um sie direkt zu wählen. Mit Plus beginnst du bei zehn und erhöhst danach um fünf. Minus nimmt die letzten zehn zusammen zurück.
+2. Tippe auf ein Symbol, um gelernte Aktionen, Rang, Grundkosten und den jeweiligen Bonus zu vergleichen. Auf dem Telefon erscheinen Details unter der ausgewählten Karte, auf breiteren Geräten daneben. Die Vorschau zeigt das Potenzial mit passender Waffe. Im Kampf begrenzen Waffe und aktueller Rang den wirksamen Bonus. Die Einträge im Buch und die Hinweise in der Leiste zeigen aktive Verbesserungen.
+3. **Entwurf speichern** und **Entwurf laden** gelten für die Figur in diesem Browser. **Verwerfen** stellt den aktuellen Stand wieder her. Du kannst im Kampf planen. Die erste Wahl und zusätzliche Punkte übernimmst du außerhalb von Kampf, fortwirkenden Kampfeffekten und Warteschlange kostenlos, auch auf einem Reittier. Prüfe die Verteilung und bestätige ein zweites Mal. Dazu brauchst du keinen Lehrer.
+4. Sobald du bereits vergebene Punkte zurücknimmst, gilt die Umschulung in Abschnitt 7. Du kannst sie in jeder Schutzzone beginnen, die drei Prüfungen dort aufrufen und nach Ablauf der Frist bestätigen. Die aktive Verteilung und der Prüfauftrag gehören zum Spielstand.
+
+### Vorlagen und persönliche Beratung
+
+| Gruppe | Reine Wege | Mischungen bei 100 Punkten |
+| --- | --- | --- |
+| Magier | Feuermeister, Frostmeister, Erzheiler, Blutmagier, Sturmrufer | Eisheiler mit Licht 75 und Frost 25, Frostwächter mit Frost 75 und Licht 25, Kampfmagier mit Feuer 50 und Frost 50 |
+| Krieger | Berserker, Bollwerk | Vorhut mit Angriff 75 und Verteidigung 25, Schildwache mit umgekehrten Anteilen |
+| Jäger | Scharfschütze, Fallensteller | Späher mit Scharfschütze 75 und Fallensteller 25, Waldläufer mit umgekehrten Anteilen |
+
+Die 16 Vorlagen richten sich nach dem freigeschalteten Gruppenrang. Unter 20 Punkten beginnt eine Mischung nur mit dem Hauptweg. Auch danach gelten die Mindestkosten von zehn Punkten je Weg und die Fünferschritte. Die Spieler können jede Vorlage ändern oder bis zu drei Wege frei kombinieren. Die Anzeige im Charakterfenster folgt der Verteilung. Teammitglieder sehen kleine Wegsymbole. Bei freiwilligen Rollenabsprachen zählen Licht und Verteidigung mit, wenn mehrere geeignete KI-Figuren dieselbe Rolle anbieten.
+
+**Alrik, Garrik und Elara** bieten in Lichtfurt neben dem Unterricht den Einstieg zur Spezialisierung, zum Ausprobieren und zur KI-Beratung. Beim Testen zu Fuß stehen Übungspuppe, Übungsduell und Leihfigur mit Rang 100 bereit. Die acht zusätzlichen Zauber lernst du bei Alrik. Die Verteilung verändert keine Favoriten oder Tasten.
+
+Der Server erstellt zulässige Vorlagen für den jeweiligen Lehrer. Das Sprachmodell erhält die erlaubten Optionen, Spielsprache, Waffe, Ausrüstung, gelernte Aktionen, Favoriten der Wege, Ränge, Verteilung und die Rollen und Schwerpunkte anwesender Teammitglieder. Namen von Spielern, Konten und Chatverläufe fehlen in der Anfrage. Der Lehrer darf eine angebotene Kennung und eine kurze Begründung liefern. Bei Ausfall oder ungültiger Antwort erscheint eine gekennzeichnete Empfehlung aus Spielwerten. **Vorschlag übernehmen** füllt nur den Entwurf. Punkte, Gold und Prüfungen bleiben bis zur eigenen Bestätigung unverändert.
+
+### Technische Aufteilung
+
+- [Wege und Regeln](../client/masteries.js) definieren die Grenzen. [Vorlagen](../client/specializations.js) sind gemeinsame Daten für Server, Charakteransicht und Buch. [Bedienung](../client/masteryPanel.js) hält den Entwurf während der Sitzung. Die Einführung merkt sich die Figur über `mastery.seen`.
+- [Beratung](../server/masteryAdvice.js) verwendet den Gesprächsdienst mit Zeitlimit und Anfragesperre. [Vergabe und Prüfungen](../server/masteries.js) prüfen Standort, Status, Revision, Verteilung, Frist und Kosten unabhängig vom Modell. [Tests](../tests/masteries.test.js) decken auch ungültige Antworten, Gruppenlimits, Freischaltung und die Wiederaufnahme einer Prüfung ab.
+- Die eigenständige Lernarena leitet die Wegwahl der Vergleichsfigur aus dem Startwert des Versuchs ab. Eine zufällige Konto-ID konnte bisher identische Wiederholungen durch verschiedene Boni verfälschen. In der Spielwelt wählt die KI weiterhin pro Figur.
 
 Die drei praktischen Prüfungen verwenden derzeit private Duellkopien mit Leihfähigkeiten. Auf ein ruhendes Ziel folgen ein bewegliches Ziel und ein kämpfender Gegner. Zum Bestehen muss man jeweils gewinnen und mindestens eine, zwei und zuletzt drei verschiedene Kernaktionen des neuen Schwerpunkts auslösen. Das Spielfenster zeigt den Weg, die Aufgabe und die Zahl der eingesetzten Kernaktionen. Gemeinsame Abklingzeiten zählen dabei nicht als Einsatz. Die persönlichen Szenen aus Abschnitt 7 und ihre angestrebte Spielzeit bleiben ein Ausbauschritt. Der Preis, die sechs Stunden Vorbereitung, der Aufschlag für raschen erneuten Wechsel und die Bestätigung gelten bereits.
 
@@ -69,7 +94,7 @@ Saline kann eine Feuermeisterin sein, die alles auf ein günstiges Angriffsfenst
 | Was bleibt frei? | Alle gelernten Fähigkeiten, Waffen, Schnellleisten, Teamrollen und Ausrüstung. Die normale Waffen- und Rangprüfung gilt weiter. |
 | Wie weit kann ich mich spezialisieren? | Eine Figur verdient insgesamt bis zu 100 Meisterschaftspunkte und verteilt sie auf höchstens drei Wege. Eine volle Schule oder mehrere Teilmeisterschaften sind möglich. |
 | Wie probiere ich etwas aus? | Kostenlose Vorschau inklusive Ausrüstung und Gegnern auf einem privaten Übungsplatz. Der echte Charakter bleibt unverändert. |
-| Wie ändere ich meine Wahl? | Vollständiger Reset beim Lehrmeister gegen Gold und eine persönliche Prüfung. Sechs Stunden Vorbereitung, bei erneutem Reset binnen 72 Stunden doppelter Preis. Die alte Verteilung gilt bis zur Bestätigung. |
+| Wie ändere ich meine Wahl? | Neuverteilung in jeder Schutzzone gegen Gold und eine persönliche Prüfung. Sechs Stunden Vorbereitung, bei erneutem Reset binnen 72 Stunden doppelter Preis. Die alte Verteilung gilt bis zur Bestätigung. |
 | Was soll gleich stark sein? | Jede reine Ausrichtung muss solo, in der Gruppe und im PvP nützlich sein. Der Vergleich misst auch konkrete Ergebnisse wie Überleben, gewonnene Ziele und gerettete Mitspieler. |
 
 Für den ersten Test empfehle ich, die neun Wege mit gleichwertiger Ausrüstung zu vergleichen. Sobald diese Grundlage trägt, kommen Mischungen, besondere Gegenstände und Runensynergien dazu. So lässt sich bei einem Ausreißer erkennen, welcher Teil ihn verursacht.
@@ -198,7 +223,7 @@ Jede Zeile baut von links nach rechts aufeinander auf. Alle Angaben sind Vorschl
 - Manarückgabe und Ausdauererstattung zusammen bleiben unter den realen Kosten. Schilde aus Blutbund und Blutschleier können sich nicht addieren. Es gilt der größere Restschutz ohne Verlängerung des stärkeren Schildes. Schutz durch Überheilung und zusätzliche Kettenreaktionen entfallen.
 - Jede Wirkung gehört zur auslösenden Aktion. Beim Waffenwechsel laufen bereits bezahlte Felder und Fallen mit ihren ursprünglichen Werten aus. Offene Verstärkungen für den nächsten Treffer erlöschen. Die Erholung läuft weiter. Ein Wechsel darf keine zusätzliche Auslösung ermöglichen.
 
-## 7. Der Reset beim Lehrmeister
+## 7. Die Umschulung in der Schutzzone
 
 **Die Entscheidung ist umkehrbar.** Der Aufwand entsteht beim Umschulen. Die Erstverteilung, das Ausprobieren und das Verteilen neu verdienter oder zurückgehaltener Punkte sind kostenlos. Wer auch nur fünf bereits vergebene Punkte zurücknimmt, braucht einen Reset. Ein Reset gibt sämtliche Punkte zur Neuverteilung frei. Fertigkeiten, freigeschaltete Bücher, Ausrüstung, Runen und Tastenbelegung bleiben erhalten.
 
@@ -210,7 +235,7 @@ Auf dem privaten Übungsplatz kämpft eine zeitweilige Kopie der Figur gegen ein
 
 ### Was ein Wechsel kostet
 
-Der Lehrmeister prüft zu Beginn den insgesamt freigeschalteten Vorrat der Figur. Der Grundpreis beträgt **20 Gold je freigeschaltetem Punkt, mindestens 200 Gold**. Beim zweiten und jedem weiteren Reset innerhalb von 72 realen Stunden seit der letzten erfolgreichen Umschulung verdoppelt sich der Grundpreis einmalig. Die erste kostenlose Wahl löst keinen Aufschlag aus. Der Lehrer zeigt beide Preise und den Zeitpunkt, ab dem wieder der Grundpreis gilt.
+Der Server prüft zu Beginn den insgesamt freigeschalteten Vorrat der Figur. Der Grundpreis beträgt **20 Gold je freigeschaltetem Punkt, mindestens 200 Gold**. Beim zweiten und jedem weiteren Reset innerhalb von 72 realen Stunden seit der letzten erfolgreichen Umschulung verdoppelt sich der Grundpreis einmalig. Die erste kostenlose Wahl löst keinen Aufschlag aus. Die Ansicht zeigt den aktuell geltenden Preis.
 
 | Freigeschaltet | Normaler Reset | Schneller erneuter Reset |
 | ---: | ---: | ---: |
@@ -223,9 +248,9 @@ Dazu kommen pro Reset **eine persönliche Meisterprüfung und sechs Stunden Vorb
 
 ### So läuft die Meisterprüfung ab
 
-1. **Auftrag annehmen.** Der Lehrer zeigt vorher den vollständigen Entwurf, Preis, frühesten Zeitpunkt und Anforderungen. Mit Annahme starten sechs Stunden nach Serverzeit. Die alte Verteilung bleibt vollständig spielbar. Während ein Auftrag läuft, bleiben neu verdiente Punkte frei und können nach dem Abschluss vergeben werden.
+1. **Auftrag annehmen.** Die Ansicht zeigt vorher den vollständigen Entwurf, Preis, frühesten Zeitpunkt und Anforderungen. Mit Annahme starten sechs Stunden nach Serverzeit. Die alte Verteilung bleibt vollständig spielbar. Während ein Auftrag läuft, bleiben neu verdiente Punkte frei und können nach dem Abschluss vergeben werden.
 2. **Den neuen Weg erproben.** Zwei persönliche Begegnungen und eine Abschlussprobe sollen zusammen etwa 20 bis 30 aktive Minuten dauern. Der Schwerpunkt mit den meisten neu zugeteilten Punkten bestimmt die Aufgabe. Bei Gleichstand wählt der Spieler einen der gleichauf liegenden Wege. Der Lehrer stellt die benötigten Übungsaktionen und die geplante Verteilung ausschließlich für diese Prüfung bereit.
-3. **Zurückkehren.** Nach bestandener Prüfung und Ablauf der Zeit zeigt der Lehrer die endgültige Änderung. Die alte Verteilung bleibt bis zur Zustimmung bestehen, auch über Nacht und nach einem Neustart. Gold wird erst hier abgezogen. Der Grundpreis ist bei Annahme festgelegt, der Aufschlag richtet sich nach dem Zeitpunkt der Übernahme und kann während der Vorbereitung entfallen.
+3. **Zurückkehren.** Nach bestandener Prüfung und Ablauf der Zeit zeigt die Ansicht die endgültige Änderung. Die alte Verteilung bleibt bis zur Zustimmung bestehen, auch über Nacht und nach einem Neustart. Gold wird erst hier abgezogen. Der Grundpreis ist bei Annahme festgelegt, der Aufschlag richtet sich nach dem Zeitpunkt der Übernahme und kann während der Vorbereitung entfallen.
 4. **Alles zusammen übernehmen.** Der Server prüft den Auftrag, die Verteilung und das Gold erneut und speichert Abbuchung, neuen Plan, Abschlusszeit und Verbrauch der Prüfung gemeinsam. Bei fehlendem Gold bleibt die bestandene Prüfung erhalten. Ein Doppelklick oder eine unterbrochene Verbindung darf niemals doppelt kosten.
 
 | Zielrichtung | Beispiel für die letzte Probe |
@@ -247,13 +272,13 @@ Die Prüfungen sind solo lösbar, skalieren mit dem verfügbaren Rang und verlan
 ### Schutz vor Fehlbedienung und Umgehung
 
 - Nur ein Auftrag je Figur. Abbruch ist kostenlos. Eine Änderung am beantragten Zielplan startet Zeit und Prüfung neu. Entwürfe lassen sich unabhängig davon bearbeiten. Ein Auftrag kann weder auf Vorrat abgeschlossen noch übertragen werden.
-- Verteilung und Reset erfolgen beim Lehrer, lebend und außerhalb von Kampf, Arena-Anmeldung, laufendem Duell oder aktiver Prüfung. Laufende eigene Felder, Fallen und anhaltende Kampfeffekte müssen abgeklungen sein. Abklingzeiten bleiben erhalten. Die Oberfläche nennt den konkreten Hinderungsgrund.
+- Die Verteilung erfolgt ortsunabhängig, der Reset in einer Schutzzone. Beides geht nur lebend und außerhalb von Kampf, Arena-Anmeldung, laufendem Duell oder aktiver Prüfung. Laufende eigene Felder, Fallen und anhaltende Kampfeffekte müssen abgeklungen sein. Abklingzeiten bleiben erhalten. Die Oberfläche nennt den konkreten Hinderungsgrund.
 - Ein Serverneustart, Ausloggen, Tod, Verlernen, Waffenwechsel, Teamwechsel oder Gildenwechsel ändert weder Preise noch Fristen. Die Prüfung speichert bestandene Abschnitte. Der Spieler kann eine unterbrochene Probe wieder aufnehmen.
 - Wenn ein Update einen Weg grundlegend verändert, erhalten betroffene Figuren einmal eine kostenlose Neuverteilung ohne Prüfung und Wartezeit. Die Ausnahme ist an die Änderung und die bisherige Verteilung gebunden. Sie verfällt nach der ersten Nutzung und lässt sich nicht ansparen.
 
 ## 8. Darstellung, Ausrüstung und Gegenstände
 
-Im Charakterfenster öffnet **Meisterschaft** eine Übersicht mit freien Punkten, aktiven Stufen und einem kurzen Satz zum Spielstil. Ein Klick zeigt die fünf Kernaktionen mit Lernort, Rang, Wirkung im PvE und PvP sowie den nächsten erreichbaren Vorteil. Die Vorschau vergleicht jetzige und geplante Werte bei identischer Ausrüstung. Sie zeigt auch genau, welche Stufen bei der aktuellen Waffe ruhen. Auf dem iPad funktionieren alle Erklärungen per Antippen. Eine zusätzliche dauerhafte Leiste im Kampf entfällt.
+Im Charakterfenster öffnet **Spezialisierung** eine Übersicht mit freien Punkten, aktiven Stufen und einem kurzen Satz zum Spielstil. Ein Klick zeigt die fünf Kernaktionen mit Lernort, Rang, Wirkung im PvE und PvP sowie den nächsten erreichbaren Vorteil. Die Vorschau vergleicht jetzige und geplante Werte bei identischer Ausrüstung. Sie zeigt auch genau, welche Stufen bei der aktuellen Waffe ruhen. Auf dem iPad funktionieren alle Erklärungen per Antippen. Eine zusätzliche dauerhafte Leiste im Kampf entfällt.
 
 Eine kleine Markierung am betroffenen Symbol signalisiert den vorbereiteten Abschlussbonus. Ein heller Umriss und die verbleibende Zeit machen ihn auch ohne Farberkennung lesbar. Im Team kann man eine freiwillige Rollenempfehlung anzeigen. Licht legt niemanden auf die Rolle des Heilers fest. Gegner sehen ausgelöste Effekte, keine geheime Punkteverteilung.
 
@@ -313,7 +338,7 @@ Zuerst prüfen wir, ob Fähigkeiten erreichbar sind und korrekt eingesetzt werde
 | S01 · Bestandsaufnahme | Katalog, erreichbare Lernwege und heutige Kampfwerte prüfen. Eintrittskosten und Zeit der Meisterprüfung anhand des tatsächlichen Spielfortschritts kalibrieren. |
 | S02 · Grundfähigkeiten | Acht Ergänzungen, gemeinsame Pausen und Gegenmittel in einer isolierten Welt. Jede Kernaktion hat einen sinnvollen Solo-Einsatz. |
 | S03 · Meisterschaften | Neun Wege mit je fünf Stufen, Vorschau, freie Punkte und Übungsplatz. Vergleich mit dem unveränderten Grundspiel. |
-| S04 · Umschulung | Lehrer, persönliche Prüfungen, Gold, Zeit und Wiederaufnahme. Abbruch, Doppelklick, Geldmangel, gleichzeitige Anmeldungen, Neustart und Ausgleich nach Regeländerungen testen. |
+| S04 · Umschulung | Schutzzone, persönliche Prüfungen, Gold, Zeit und Wiederaufnahme. Abbruch, Doppelklick, Geldmangel, gleichzeitige Anmeldungen, Neustart und Ausgleich nach Regeländerungen testen. |
 | S05 · KI und Lernarena | KI-Wahl, Rollen, Nutzung, neues Beobachtungsformat und Modellsicherung. Duelle und Teamvergleiche nach Abschnitt 10. |
 | S06 · Darstellung | Effekte, Audio, Bedienung per Tastatur und Touch, vier Sprachen, Handbuch und MCP. Prüfen, ob Einsatz, Rechenzeit und Bildrate im 4 gegen 4 auf dem iPad im bisherigen Rahmen bleiben. |
 | S07 · Erprobung | Freiwilliger Test mit vorhandenen Figurenkopien und mehreren Erfahrungsstufen. Gegenstandsvarianten gesondert testen. Werte korrigieren, Bericht vorlegen und erst danach über den gemeinsamen Start entscheiden. |

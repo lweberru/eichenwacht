@@ -1,3 +1,4 @@
+import {teacherLinks} from './masteryPanel.js'
 import { confirmText as confirm, t } from './i18n.js'
 import { speech } from './speech.js'
 import { residents } from './quests.js'
@@ -27,7 +28,7 @@ export function beginDialogue(main, id, send, reading) {
     </form>
     <small>Dein Text und bis zu sechs gespeicherte Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte keine privaten Daten eingeben. Die KI kann sich irren.</small>
     <div class="options">
-      ${n.id === 'alrik' ? '<button data-go="magic">Unterricht</button>' : ''}
+      ${n.id === 'alrik' ? '<button data-go="magic">Unterricht</button>'+teacherLinks(n.id) : ''}
       ${n.venue ? '<button data-go="venue">Ortsaufträge</button>' : n.market ? '<button data-go="market">Zum Handel</button>' : '<button data-op="talk" data-item="' + id + '">Aufträge</button>'}
       <button class="forget" disabled>Verlauf löschen</button>
     </div>`

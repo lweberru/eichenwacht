@@ -8,47 +8,130 @@ import {
   validPlan,
   needsReset,
   resetCost,
+  mastery,
+  trainedArt,
 } from './masteries.js'
+import { builds, buildName, schoolOfBuild, template, rankedPaths, applies } from './specializations.js'
 import { arts } from './martial.js'
-import { spells, dist } from './world.js'
+import { spells, dist, safe } from './world.js'
+import { art } from './itemArt.js'
+import { tuned } from './spellBalance.js'
 import { t } from './i18n.js'
 
-const button = (action, label, off = false) =>
-  '<button data-mastery="' + action + '"' + (off ? ' disabled' : '') + '>' + t(label) + '</button>'
+const mentors = { alrik: 'Alrik', garrik: 'Garrik', elara: 'Elara' }
+const groups = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
+const themes = {
+  flame: ['#ff9b61', 'Schnelle Schadensspitzen', 'fire'],
+  frost: ['#78dfff', 'Flächen und Kontrolle', 'blizzard'],
+  storm: ['#c9acff', 'Blitze und Bewegung', 'chain'],
+  blood: ['#ff8197', 'Lebenskraft und Entzug', 'drain'],
+  light: ['#fff1a1', 'Heilung und Schutz', 'heal'],
+  assault: ['#ffb27b', 'Kombos und Durchbruch', 'N01'],
+  guard: ['#8cbcff', 'Schutz und Konter', 'N02'],
+  sniper: ['#b8e889', 'Präzision auf Distanz', 'F12'],
+  trapper: ['#64e4ca', 'Fallen und Hinterhalte', 'F04'],
+}
+const button = (action, label, off = false, cls = '') =>
+  '<button class="' +
+  cls +
+  '" data-mastery="' +
+  action +
+  '"' +
+  (off ? ' disabled' : '') +
+  '>' +
+  label +
+  '</button>'
 const summary = (plan) =>
-  Object.entries(plan)
-    .filter(([id]) => Object.hasOwn(paths, id))
-    .map(([id, n]) => t(paths[id][0]) + ' ' + n)
+  rankedPaths(plan)
+    .map((id) => t(paths[id][0]) + ' ' + plan[id])
     .join(' · ') || '–'
 const near = (state) =>
-  state.entities.some((o) => ['alrik', 'garrik', 'elara'].includes(o.id) && dist(o, state.me) <= 2.6)
+  !state.me.room &&
+  !state.me.instance &&
+  state.entities?.find((o) => Object.hasOwn(mentors, o.id) && dist(o, state.me) <= 2.6)?.id
+export function teacherLinks(id) {
+  if (!Object.hasOwn(mentors, id)) return ''
+  return (
+    '<div class="teacher-links">' +
+    ['Spezialisierung', 'Ausprobieren', 'KI-Beratung']
+      .map(
+        (l, i) =>
+          '<button data-mentor="' +
+          id +
+          '" data-start="' +
+          ['edit', 'test', 'ask'][i] +
+          '">' +
+          t(l) +
+          '</button>',
+      )
+      .join('') +
+    '</div>'
+  )
+}
 export function masteryPanel() {
-  let selected = 'flame',
-    draft = {},
-    key,
-    confirming
+  let draft, key, selected, confirming, skill, advice, section, warning
   function sync(p) {
     const token = p.id + '-' + (p.mastery?.revision || 0)
     if (token === key) return
     key = token
     draft = { ...(p.mastery?.order?.plan || p.mastery?.plan) }
-    selected = Object.keys(draft)[0] || 'flame'
-    confirming = null
+    selected = rankedPaths(draft)[0] || Object.keys(paths).find((id) => limits(p)[paths[id][1]] === budget(p))
+    skill = advice = confirming = warning = null
+    section = 'edit'
   }
-  function change(p, step) {
-    const copy = { ...draft }
-    const value = (copy[selected] || 0) + step
-    if (value > 0) copy[selected] = value
-    else delete copy[selected]
+  function change(p, id, n) {
+    const copy = { ...draft, [id]: n }
+    if (!n) delete copy[id]
     return !points(copy) || validPlan(p, copy) ? copy : null
+  }
+  function receive(state, result) {
+    sync(state.me)
+    if (advice?.pending !== result.teacher || result.revision !== state.me.mastery?.revision) return false
+    advice = result
+    return true
   }
   function click(state, action, send, close) {
     const p = state.me
     sync(p)
     const verify = confirming === action
-    confirming = null
-    if (Object.hasOwn(paths, action)) {
-      selected = action
+    confirming = warning = null
+    const [op, id, num] = action.split('.')
+    if (op === 'ask') {
+      if (advice?.pending && advice.until > state.now) {
+        section = 'ask'
+        return
+      }
+      advice = null
+      section = 'ask'
+      const teacher = near(state)
+      if (id && id !== teacher) return
+      if (!teacher || !budget(p) || state.testing || state.duel) return
+      advice = { pending: teacher, until: state.now + 11000 }
+      send({ op: 'mastery', action: 'advice', teacher })
+      return
+    }
+    if (['templates', 'edit', 'test'].includes(action)) {
+      section = action
+      return
+    }
+    if (op === 'skill') {
+      skill = id
+      return
+    }
+    if (op === 'select' || op === 'set') {
+      selected = id
+      skill = null
+      if (op === 'set') draft = change(p, id, +num) || draft
+      return
+    }
+    if (op === 'build') {
+      const next = template(p, id)
+      if (next) {
+        draft = next
+        selected = rankedPaths(next)[0]
+        skill = null
+        section = 'edit'
+      }
       return
     }
     if (action === 'undo') {
@@ -60,25 +143,24 @@ export function masteryPanel() {
       draft = {}
       return
     }
-    if (action === 'more' || action === 'less') {
-      draft =
-        change(
-          p,
-          action === 'more' ? (draft[selected] ? 5 : 10) : -((draft[selected] || 0) <= 10 ? 10 : 5),
-        ) || draft
-      return
-    }
-    if (action === 'save') {
+    if (action === 'save' || action === 'load') {
       try {
-        localStorage.setItem('ew.plan.' + p.id, JSON.stringify(draft))
+        const name = 'ew.plan.' + p.id
+        if (action === 'save') {
+          localStorage.setItem(name, JSON.stringify(draft))
+          warning = 'Entwurf gespeichert.'
+          return
+        }
+        const v = JSON.parse(localStorage.getItem(name))
+        if (validPlan(p, v)) {
+          draft = v
+          selected = rankedPaths(v)[0]
+          skill = null
+          section = 'edit'
+          return
+        }
       } catch {}
-      return
-    }
-    if (action === 'load') {
-      try {
-        const v = JSON.parse(localStorage.getItem('ew.plan.' + p.id))
-        if (validPlan(p, v)) draft = v
-      } catch {}
+      warning = 'Kein gültiger Entwurf verfügbar.'
       return
     }
     if (!verify && ['apply', 'choose', 'cancel'].includes(action)) {
@@ -97,144 +179,367 @@ export function masteryPanel() {
     })
     if (practice || action === 'exam') close()
   }
+  function card(p, id, locked) {
+    const [color, hint, icon] = themes[id],
+      n = draft[id] || 0,
+      prev = p.mastery?.plan?.[id] || 0
+    const set = (v, label, cls = '') => button('set.' + id + '.' + v, label, locked || !change(p, id, v), cls)
+    return (
+      '<article style="--path:' +
+      color +
+      '" class="path-card ' +
+      (id === selected ? 'picked' : '') +
+      '">' +
+      button(
+        'select.' + id,
+        art(icon) + '<span><b>' + t(paths[id][0]) + '</b><small>' + t(hint) + '</small></span>',
+        false,
+        'path-name',
+      ) +
+      set(n <= 10 ? 0 : n - 5, '−') +
+      '<strong>' +
+      (prev !== n ? '<small>' + prev + ' → </small>' : '') +
+      n +
+      '</strong>' +
+      set(n ? n + 5 : 10, '+') +
+      '<div class="path-steps" style="--progress:' +
+      n +
+      '%">' +
+      steps.map((v) => set(v, v, v <= n ? 'lit' : '')).join('') +
+      '</div></article>'
+    )
+  }
+  function detail(p) {
+    const [name, group, list] = paths[selected],
+      keys = list.split(' ')
+    const n = draft[selected] || 0,
+      active = mastery(p, selected)
+    const action = skill && keys.includes(skill) ? skill : keys[0]
+    const data = spells[action] || arts[action]
+    const preview = {
+      ...p,
+      weapon: group === 'magic' ? 'magic' : group === 'melee' ? 'blade' : 'archery',
+      mastery: { plan: draft },
+      skills: { magic: n, blade: n, archery: n },
+    }
+    const cost = (q) =>
+      spells[action] ? tuned(q, action).mana + ' MP' : trainedArt(q, action, data).sp + ' ' + t('AU')
+    const impact = (value) =>
+      bonuses[selected]
+        .filter((_, i) => steps[i] <= value && applies(selected, i, action))
+        .map((v) => t(v))
+        .join(' · ') || '–'
+    return (
+      '<aside style="--path:' +
+      themes[selected][0] +
+      '"><h3>' +
+      t(name) +
+      ' · ' +
+      n +
+      '</h3>' +
+      '<small>' +
+      t('Wirksam mit passender Waffe bis zum aktuellen Rang.') +
+      '</small>' +
+      steps
+        .map(
+          (v, i) =>
+            '<div class="path-perk ' +
+            (active >= v ? 'earned' : n >= v ? 'planned' : '') +
+            '"><b>' +
+            v +
+            '</b><span>' +
+            t(bonuses[selected][i]) +
+            '</span><small>' +
+            (n < v ? '+' + (v - n) : active >= v ? '✓' : t('Plan')) +
+            '</small></div>',
+        )
+        .join('') +
+      '<div class="path-icons">' +
+      keys
+        .map((k) =>
+          button('skill.' + k, art(k) || t((spells[k] || arts[k]).name), false, k === action ? 'chosen' : ''),
+        )
+        .join('') +
+      '</div>' +
+      '<b>' +
+      t(data.name) +
+      ' · ' +
+      t('Rang') +
+      ' ' +
+      (data.level ?? data.rank) +
+      ' · ' +
+      { magic: 'Alrik', melee: 'Garrik', ranged: 'Elara' }[group] +
+      '</b> · ' +
+      t(p.book?.includes(action) || p.arts?.includes(action) ? 'Gelernt' : 'Noch nicht gelernt') +
+      '<p>' +
+      t('Aktiv') +
+      ' · ' +
+      cost(p) +
+      ' · ' +
+      impact(active) +
+      '</p><p>' +
+      t('Entwurf') +
+      ' · ' +
+      cost(preview) +
+      ' · ' +
+      impact(n) +
+      '</p></aside>'
+    )
+  }
   function view(state) {
     const p = state.me
     sync(p)
-    const { plan = {}, order } = p.mastery || {}
-    const price = resetCost(p, state.now),
+    const { plan = {}, order } = p.mastery || {},
+      cap = limits(p),
       available = budget(p),
-      left = available - points(draft)
-    const [name, group, keys] = paths[selected]
-    const can = near(state) && !state.combat && !state.duel && !p.mount
-    const reset = needsReset(plan, draft)
-    const active = draft[selected] || 0
-    const missing = Math.max(0, points(plan) - points(draft))
-    const blocked = !can || !validPlan(p, draft)
+      used = points(draft),
+      price = resetCost(p, state.now),
+      reset = needsReset(plan, draft)
+    const mentor = near(state)
+    const locked = state.testing
+      ? 'Im Testprofil nicht verfügbar.'
+      : state.masteryLocked ||
+        (state.duel || state.lobby
+          ? 'Verlasse zuerst Arena, Duell oder Warteschlange.'
+          : state.combat
+            ? 'Warte bis zum Kampfende.'
+            : '')
+    const invalid = !validPlan(p, draft)
     let html =
-      '<button data-go="armory">‹ Charakter</button><h3>' +
-      t('Meisterschaft') +
-      ' · ' +
-      points(draft) +
+      '<div class="path-desk"><div class="path-points"><strong>' +
+      t('Frei') +
+      ' ' +
+      (available - used) +
       ' / ' +
       available +
-      '</h3>' +
-      '<p>Aktiv · ' +
-      summary(plan) +
-      '</p><strong>Entwurf · ' +
-      summary(draft) +
-      '</strong><p>' +
-      (available ? 'Frei · ' + left + ' · Max. 3' : 'Ab Rang 10') +
-      '</p>'
-    for (const [id, title] of [
-      ['magic', 'Magier'],
-      ['melee', 'Krieger'],
-      ['ranged', 'Jäger'],
-    ]) {
-      html +=
-        '<div class="row"><strong>' +
-        title +
-        ' · ' +
-        limits(p)[id] +
-        '</strong><div>' +
-        Object.entries(paths)
-          .filter(([, v]) => v[1] === id)
-          .map(([k, v]) => button(k, (k === selected ? '◆ ' : '') + t(v[0]) + ' ' + (draft[k] || 0)))
-          .join(' ') +
-        '</div></div>'
-    }
-    html +=
-      '<h3>' +
-      t(name) +
+      '</strong><span>' +
+      t('Aktiv') +
       ' · ' +
-      active +
-      '</h3>' +
-      keys
-        .split(' ')
-        .map((k) => {
-          const a = arts[k] || spells[k]
-          return (
-            (p.book?.includes(k) || p.arts?.includes(k) ? '✓ ' : '') +
-            t(a.name) +
-            ' (' +
-            (a.rank ?? a.level) +
-            ')'
-          )
-        })
-        .join(' · ') +
-      '<p>' +
-      steps.map((v, i) => (active >= v ? '✓ ' : '◇ ') + v + ' · ' + t(bonuses[selected][i])).join('<br>') +
-      '</p>'
+      summary(plan) +
+      '</span><span>' +
+      t('Entwurf') +
+      ' · ' +
+      summary(draft) +
+      '</span></div>'
+    if (!available) html += '<p>' + t('Erreiche Rang 10 in Magie, Nahkampf oder Fernkampf.') + '</p>'
     if (!order)
       html +=
-        button('less', active === 10 ? '−10' : '−5', !active) +
-        button('more', active ? '+5' : '+10', !change(p, active ? 5 : 10)) +
-        button('clear', 'Leeren') +
-        button('undo', 'Zurück') +
-        button('save', 'Entwurf speichern', !validPlan(p, draft)) +
-        button('load', 'Entwurf laden')
-    html +=
-      '<p>Alrik · Garrik · Elara · Lichtfurt · ' + (can ? '✓' : 'Zu Fuß und kampffrei beim Lehrer') + '</p>'
-    html +=
-      button('dummy', 'Übungspuppe', blocked) +
-      button('moving', 'Übungsduell', blocked) +
-      button('loan', 'Leihfigur · 100', blocked)
-    if (order) {
-      const minutes = Math.max(0, Math.ceil((order.ready - state.now) / 60000))
+        '<div class="path-tools">' +
+        Object.entries({ edit: 'Wege', templates: 'Vorlagen', ask: 'KI-Beratung', test: 'Ausprobieren' })
+          .map(([k, l]) => button(k, t(l), false, k === section ? 'chosen' : ''))
+          .join('') +
+        '</div>'
+    if (section === 'templates' && !order) {
       html +=
-        '<h3>Meisterprüfung · ' +
-        order.stage +
-        '/3</h3><p>' +
-        summary(order.plan) +
-        ' · ' +
-        minutes +
-        ' min · ' +
-        price +
-        ' Gold</p>'
-      if (order.stage < 3)
+        '<p>' +
+        t('Vorlagen ersetzen nur den Entwurf. Die Punkte passen sich deinem Rang an.') +
+        '</p><div class="path-templates">' +
+        Object.keys(groups)
+          .map(
+            (g) =>
+              '<div><h3>' +
+              t(groups[g]) +
+              '</h3>' +
+              Object.keys(builds)
+                .filter((id) => schoolOfBuild(id) === g)
+                .map((id) => {
+                  const sample = template(p, id)
+                  return button(
+                    'build.' + id,
+                    t(buildName(p, id)) + '<small>' + summary(sample || builds[id][2]) + '</small>',
+                    !sample,
+                  )
+                })
+                .join('') +
+              '</div>',
+          )
+          .join('') +
+        '</div>'
+    } else if (section === 'ask' && !order) {
+      if (advice?.pending && advice.until <= state.now) advice = { error: 'Bitte erneut versuchen.' }
+      const suggestion = advice?.id && template(p, advice.id)
+      if (suggestion) {
+        const main = rankedPaths(suggestion)[0],
+          keys = paths[main][2].split(' ').filter((k) => p.book?.includes(k) || p.arts?.includes(k))
+        html +=
+          '<h3>' +
+          mentors[advice.teacher] +
+          ' · ' +
+          t(buildName(p, advice.id)) +
+          '</h3><p translate="no">' +
+          (advice.reason
+            ? advice.reason.replace(/[<>&]/g, (c) => '&#' + c.charCodeAt(0) + ';')
+            : t('Automatische Empfehlung nach Waffe, Fähigkeiten und Team.') +
+              ' ' +
+              keys.map((k) => t((spells[k] || arts[k]).name)).join(' · ')) +
+          '</p><p>' +
+          summary(suggestion) +
+          '</p>' +
+          button('build.' + advice.id, t('Vorschlag übernehmen'), false, 'chosen') +
+          ' <small>' +
+          t('Nur als Entwurf') +
+          '</small>'
+      } else
         html +=
           '<p>' +
-          t(paths[order.path][0]) +
-          ' · ' +
-          ['Übungspuppe', 'Bewegliches Ziel', 'Übungsduell'][order.stage] +
-          ' · Besiege das Ziel mit ' +
-          (order.stage + 1) +
-          ' verschiedenen Kernaktionen.</p>' +
-          button('exam', 'Prüfung starten', !can)
-      else
-        html += button(
-          'apply',
-          confirming === 'apply' ? 'Bestätigen · −' + price + ' Gold' : 'Übernehmen',
-          !can || minutes > 0 || !(p.bag.gold >= price),
-        )
-      html += button('cancel', confirming === 'cancel' ? 'Abbruch bestätigen' : 'Abbrechen', !can)
-    } else {
-      if (reset && !missing) {
-        const delta = (id) => draft[id] - (plan[id] || 0)
-        const best = Math.max(...Object.keys(draft).map(delta))
-        const choices = Object.keys(draft).filter((id) => delta(id) === best)
-        const exam = choices.includes(selected) ? selected : choices[0]
-        html +=
-          '<p>Meisterprüfung · ' +
-          t(paths[exam][0]) +
-          (choices.length > 1 ? ' · Bei Gleichstand oben den Prüfungsweg wählen.' : '') +
+          t(
+            advice?.error ||
+              (advice?.pending
+                ? 'Dein Lehrer überlegt …'
+                : !mentor
+                  ? 'Besuche Alrik, Garrik oder Elara in Lichtfurt.'
+                  : locked || 'Erreiche zuerst Rang 10.'),
+          ) +
           '</p>'
-      }
-      if (missing) html += '<p>Mindestens ' + points(plan) + ' Punkte verteilen.</p>'
+    } else if (section === 'test' && !order) {
+      const reason =
+        locked ||
+        (!mentor
+          ? 'Besuche Alrik, Garrik oder Elara in Lichtfurt.'
+          : p.mount
+            ? 'Steige zum Üben ab.'
+            : invalid
+              ? 'Wähle zuerst einen Weg.'
+              : '')
       html +=
-        '<p>Reset · ' +
+        '<p>' +
+        t('Freies Üben · keine Kosten, keine Wertung') +
+        '</p><p>' +
+        t(reason) +
+        '</p>' +
+        ['dummy', 'moving', 'loan']
+          .map((k, i) =>
+            button(
+              k,
+              t(['Übungspuppe', 'Übungsduell', 'Leihfigur'][i]) + (i === 2 ? ' · 100' : ''),
+              !!reason,
+            ),
+          )
+          .join('')
+    } else {
+      html +=
+        '<div class="path-layout"><div><small>' +
+        t('Bis zu drei Wege. Tippe auf eine Stufe oder nutze + und −.') +
+        '</small>'
+      for (const [g, label] of Object.entries(groups)) {
+        const ids = Object.keys(paths).filter((k) => paths[k][1] === g)
+        html +=
+          '<h3>' +
+          t(label) +
+          ' · ' +
+          ids.reduce((sum, k) => sum + (draft[k] || 0), 0) +
+          ' / ' +
+          cap[g] +
+          '</h3>' +
+          ids
+            .map(
+              (id) =>
+                card(p, id, !!order) +
+                (selected === id ? '<div class="path-inline">' + detail(p) + '</div>' : ''),
+            )
+            .join('')
+      }
+      html += '</div><div class="path-side">' + detail(p) + '</div></div>'
+      if (!order)
+        html +=
+          button('save', t('Entwurf speichern'), invalid) +
+          button('load', t('Entwurf laden')) +
+          button('clear', t('Leeren'))
+    }
+    html += '<footer aria-live="polite">'
+    if (warning) html += '<small>' + t(warning) + '</small>'
+    if (order) {
+      const min = Math.max(0, Math.ceil((order.ready - state.now) / 60000)),
+        trial = order.stage < 3
+      const reason =
+        locked ||
+        (!safe(p)
+          ? 'Zum Umverteilen eine Schutzzone aufsuchen.'
+          : trial && p.mount
+            ? 'Steige zum Üben ab.'
+            : !trial && !(p.bag.gold >= price)
+              ? 'Nicht genug Gold.'
+              : '')
+      html +=
+        '<strong>' +
+        t('Meisterprüfung') +
+        ' · ' +
+        t(paths[order.path][0]) +
+        ' · ' +
+        order.stage +
+        '/3 · ' +
+        min +
+        ' min · ' +
         price +
-        ' Gold · 6 h · 3 Prüfungen. Binnen 72 h doppelter Preis. Bis zur Übernahme bleibt deine Wahl aktiv.</p>' +
+        ' ' +
+        t('Gold') +
+        '</strong>'
+      if (trial)
+        html +=
+          '<small>' +
+          t(['Übungspuppe', 'Bewegliches Ziel', 'Übungsduell'][order.stage]) +
+          ' · ' +
+          t('Besiege das Ziel mit verschiedenen Kernaktionen.') +
+          ' × ' +
+          (order.stage + 1) +
+          '</small>'
+      html +=
+        '<small>' +
+        t(reason) +
+        '</small>' +
+        button('cancel', t(confirming === 'cancel' ? 'Abbruch bestätigen' : 'Abbrechen'), !!locked) +
+        (trial
+          ? button('exam', t('Prüfung starten'), !!reason, 'chosen')
+          : button(
+              'apply',
+              t(confirming === 'apply' ? 'Bestätigen' : 'Übernehmen') + ' · −' + price,
+              !!reason || min > 0,
+              'chosen',
+            ))
+    } else {
+      const missing = used < points(plan),
+        same = !reset && used === points(plan)
+      const reason =
+        locked ||
+        (missing
+          ? 'Verteile alle bisher eingesetzten Punkte.'
+          : reset && !safe(p)
+            ? 'Zum Umverteilen eine Schutzzone aufsuchen.'
+            : !used
+              ? 'Wähle zuerst einen Weg.'
+              : '')
+      if (reset && !missing) {
+        const exam = rankedPaths(draft)
+          .sort((a, b) => Number(b === selected) - Number(a === selected))
+          .sort((a, b) => draft[b] - (plan[b] || 0) - draft[a] + (plan[a] || 0))[0]
+        html +=
+          '<small>' +
+          t('Meisterprüfung') +
+          ' · ' +
+          t(paths[exam][0]) +
+          ' · ' +
+          price +
+          ' ' +
+          t('Gold') +
+          ' · ' +
+          t('6 h und drei Prüfungen. Binnen 72 h doppelter Preis. Die bisherige Wahl bleibt aktiv.') +
+          '</small>'
+      }
+      html +=
+        '<small>' +
+        t(reason) +
+        '</small>' +
+        button('undo', t('Verwerfen'), same) +
         button(
           'choose',
           confirming === 'choose'
-            ? 'Bestätigen · ' + summary(draft)
-            : reset
-              ? 'Reset vorbereiten'
-              : 'Kostenlos zuweisen',
-          blocked || missing || (!reset && points(draft) === points(plan)),
+            ? t('Bestätigen') + ' · ' + summary(draft)
+            : t(reset ? 'Reset vorbereiten' : 'Kostenlos zuweisen'),
+          !!reason || invalid || same,
+          'chosen',
         )
     }
-    return html
+    return html + '</footer></div>'
   }
-  return { view, click, near }
+  return { view, click, near, receive, wait: (state) => !!advice?.pending && advice.until > state.now }
 }

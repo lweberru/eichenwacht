@@ -2,9 +2,15 @@
 
 **Version 1.3.146 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.147 · Spezialisierung und Lehrerberatung · 30. Dezember 2026 · vorbereitet
+
+- [Spezialisierung](docs/SPEZIALISIERUNGEN.md) am Stern und im Charakterfenster mit freien Punkten, neun Wegen, 16 anpassbaren Vorlagen und direktem Vergleich. Freie Vergabe ohne Lehrer, Umschulung in jeder Schutzzone.
+- KI-Beratung und Probekämpfe bei Alrik, Garrik und Elara. Vorschläge bleiben Entwürfe. Aktive Boni im Buch, Wegsymbole im Team und Berücksichtigung bei freiwilligen KI-Rollen.
+- Der Startwert der Lernarena bestimmt nun auch die Spezialisierung der Vergleichsfigur. Die Kampfwerte und produktiven Modellgewichte bleiben unverändert.
+
 ## Spezialisierungen · 30. Dezember 2026 · live
 
-- [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit 45 Kernaktionen, fünf Schwellen pro Weg, acht neuen Zaubern und bis zu 100 Punkten je Figur. Charakter → Meisterschaft zeigt Entwurf und aktive Verteilung. Übung und Erstvergabe sind kostenlos. Zur Neuverteilung gehören Gold, drei praktische Prüfungen und sechs Stunden Vorbereitung.
+- [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit 45 Kernaktionen, fünf Schwellen pro Weg, acht neuen Zaubern und bis zu 100 Punkten je Figur. Charakter → Spezialisierung zeigt Entwurf und aktive Verteilung. Übung und Erstvergabe sind kostenlos. Zur Neuverteilung gehören Gold, drei praktische Prüfungen und sechs Stunden Vorbereitung.
 - Feuerwand, Eisfläche, Eisregen, Meteoritenschauer und Windwirbel wachsen in 350–450 ms. Admin → Weltregeln → Zauberwerte steuert die Buchzauber zur Laufzeit. Bestehende Felder und Duellkopien behalten ihre Werte.
 - Geprüft mit 1.989 bestandenen Spieltests, drei MCP-Wissenstests, WebGL und dem Übergang in die Meisterprüfung in Chromium und 1.684 simulierten Kämpfen einschließlich Gegenprobe zur Selbstheilung. Magierduelle endeten am Zeitlimit. Anschließend 10.390 Zweierkämpfe und fünf MCP-Tests. Weiter offen sind Geräteprüfung, vollständiger Vierervergleich, individuelle Prüfungsabenteuer und Wirtschaftstest.
 - [Lernarena](docs/LERNARENA.md#meisterschaften-ab-13146--labor) mit 21.600 synthetischen Trainingskämpfen, 7.680 Kontrollkämpfen gegen Monster und 2.520 Ligakämpfen zur Abstimmung der Duellprioritäten. 90 gezielte Tests bestanden. Neue Gewichte verbleiben im Labor. Die bisherigen Modelle und die lokalen Erfahrungen sind weiter aktiv.
