@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository und Live 1.3.140 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.141 und Live 1.3.140 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.141 · Individuelle Arenen · 30. Dezember 2026 · vorbereitet
+
+- Der Königshof erhält einen runden Brunnen. In der Frostfeste führen zwei breite Brücken über einen Bach zwischen vier Bäumen. Vier kurze Rampen verbinden die große abgesenkte Mitte der Sonnengrube mit dem äußeren Weg. Das Gebrochene Siegel behält die vier Mauerwinkel.
+- Admins können mit `/tp arena 1` bis `/tp arena 4` oder über Teleport eine leere Arena betreten und mit `/tp arena aus` zurückkehren. Die Besichtigung ist von laufenden Partien und der Wertung getrennt.
+- Die KI findet Wege um die neuen Hindernisse und kann an der Reichweitengrenze zuverlässig vom Laufen zum Angriff wechseln.
+- 1.938 Spieltests und vier MCP-Tests bestanden. Nach dem Wechsel von Pfeilern auf Bäume in der Frostfeste erneut alle 31 Arena- und Admin-Tests, zwölf KI-Partien und die 3D-Ansicht im Browser geprüft. Messung auf echter iPad-Hardware steht aus.
+- `node tools/leagueBalance.mjs 0 1 2` simuliert alle Klassenaufstellungen auf Beta 75 in 3.504 isolierten Partien. Diese Ergebnisse beschreiben die aktuelle Duell-KI und ihre Waffenwahl. Keine Änderung der Klassenwerte.
 
 ## 1.3.140 · Arena der Krone · 30. Dezember 2026 · live
 

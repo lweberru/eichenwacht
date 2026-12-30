@@ -1560,6 +1560,8 @@ Alle Fertigkeiten und Grundwerte steigen mindestens auf den Zielrang. Die Figur 
 
 Der letzte Befehl führt zu einem möglichen Bauplatz. Ist er belegt, gehe bis zur grünen Vorschau weiter. Wähle **H → Waldhütte → Haus errichten** und **Aufschließen & eintreten**. Baue unter **H → Einrichtung** ein Bett und einen Steinofen. Wähle im eigenen Haus **Gilde gründen → Gründen**, gib den Namen ein und wähle das Wappen. Bestätige mit **Gildenstein einbauen & gründen**. Haus, Möbel, Gilde und Inventar bleiben nach `/test aus` bestehen.
 
+**Arenen besichtigen.** Als Admin öffnest du über **Teleport** oder `/tp arena 1` bis `/tp arena 4` eine leere Arena mit offenen Gittern. Die Reihenfolge ist Königshof, Frostfeste, Sonnengrube und Gebrochenes Siegel. `/tp arena aus` oder **Team → Besichtigung beenden** bringt dich zurück. Siehe [Gelände und Deckung](ARENA.md).
+
 **Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte. Zum Wasserfall bei Falkenfels führt im Chat `/tp -255 13`. Im Koordinatenfeld reichen `-255 13` oder `-255 / 13`. Auch das typografische Minus (−), mehrere Leerzeichen, Dezimalpunkt und Dezimalkomma funktionieren.
 
 ### Bauernhöfe und Ernte

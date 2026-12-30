@@ -1,3 +1,4 @@
+import { pitHeight, rooms } from './arenaRooms.js'
 import { parcels, links } from './townParcels.js'
 import { raiseHighlands } from './springs.js'
 import { undergroundHeight } from './deepWings.js'
@@ -110,6 +111,7 @@ export function gradeSite(x, z, hx, hz, y, blend = 3) {
   }
 }
 export function ground(x, z) {
+  if (x > 3900) return pitHeight(x-rooms[2].x, z-rooms[2].z)
   if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)
   if (x > ORIGIN + SIZE + 48 || x < ORIGIN - SIZE - 48 || z > ORIGIN + SIZE + 48 || z < ORIGIN - SIZE - 48)
     return 0
@@ -153,6 +155,7 @@ export function leap(p, now) {
   return p?.mount ? arc * 1.55 : arc
 }
 export function slope(p, dx, dz) {
+  if (p.leagueFighter) return 0 // Arena ramps are walkways, never climbing terrain.
   const len = Math.hypot(dx, dz)
   return len > 0 ? (ground(p.x + (0.6 * dx) / len, p.z + (0.6 * dz) / len) - altitude(p)) / 0.6 : 0
 }

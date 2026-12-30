@@ -20,7 +20,7 @@ import {
 } from '../client/gmData.js'
 import { testProfile, endTest, normalizeCharacter, freeCombat } from './testProfile.js'
 import { betaStart } from './beta.js'
-import { teleport, destinations } from './teleport.js'
+import { teleport, destinations, visits } from './teleport.js'
 import { linesOf, listError } from '../client/commands.js'
 
 // Both languages resolve to the original operations before any permission
@@ -169,7 +169,7 @@ export function gameMaster(g, account, s, m, save) {
       self: s.p.id,
       names: Object.values(g.db.players).map(q => q.name),
       online: [...g.online.values()].filter(q => q !== s && !q.away && !q.p.death && !q.p.trip && !q.p.jail).map(q => q.p.name),
-      places: destinations(g).map(([name]) => name),
+      places: s.match?.preview ? ['arena aus', ...visits.map(q=>q[0])] : [...visits,...destinations(g)].map(([name]) => name),
     } } }
   }
   if (s && ['chat', 'guildChat'].includes(m.op) && typeof m.text === 'string') {
@@ -220,6 +220,8 @@ function singleCommand(g, account, s, m, save) {
   const verb = normalized(cmd[1]),
     op = Object.hasOwn(aliases, verb) ? aliases[verb] : verb,
     arg = cmd[2] || ''
+  if (s?.match && !(s.match.preview && (op==='tp'||op==='teleport') && /^arena(?: |$)/i.test(arg)))
+    return bad(s.match.preview ? '/tp arena aus' : 'Beende zuerst das Duell.')
   const all = Object.values(g.db.players)
   const inspect = op === 'admin' || op === 'hilfe'
   const name = remote?.[1] || (op === 'admin' ? arg : '')
@@ -330,7 +332,7 @@ function singleCommand(g, account, s, m, save) {
         freeCombat: freeCombat(g, p),
         locked: !!(p.death || p.jail || p.trip),
       },
-      places: destinations(g).map(([name, group]) => [name, group]),
+      places: [...visits,...destinations(g)].map(([name, group]) => [name, group]),
     },
   }
 }

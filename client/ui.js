@@ -2896,7 +2896,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     peril.hidden = !state.combat && !icy && !darkWarning
     $('#area').classList.toggle('danger-now', !!state.combat || !!icy || darkWarning)
     peril.classList.toggle('frozen', !!icy && !state.combat)
-    const combatLabel = state.duel
+    const combatLabel = state.duel?.preview ? '' : state.duel
       ? state.duel.start > state.now
         ? 'Duell beginnt in ' + Math.ceil((state.duel.start - state.now) / 1000)
         : (p.leagueFighter ? (state.duel.watching?t('Du beobachtest')+' '+state.duel.watching:'⚔ '+state.duel.living.join(' : '))+' · ':'Übungsduell · ') + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
@@ -2974,7 +2974,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (areaKey !== zoneName) {
       zoneName = areaKey
       $('#safe').className = truce || (safe(p) && !wanted) ? '' : 'danger'
-      $('#safe').innerHTML = p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
+      $('#safe').innerHTML = state.duel?.preview ? t('Besichtigung') : p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
         ? icon('safe') + t('Bossrevier ohne PvP') + (remaining ? ' · ' + remaining + ' s' : '')
         : safe(p)
         ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
@@ -2992,7 +2992,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const status = lawStatus(p, state.now, !passage)
     setText(
       $('#climate'),
-      p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
+      state.duel?.preview ? '/tp arena aus' : p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
         ? 'Innenraum'
         : state.weather === 'cave'
           ? floorStatus(p, depthAt(p))
@@ -3656,6 +3656,11 @@ function map(c, s, full, survey) {
       }
       for(const o of rooms[s.duel.court].blocks){
         if(o.boundary) continue
+        if(o.r){
+          g.moveTo(X(o.x,o.z)+o.r*k,Z(o.z,o.x))
+          g.arc(X(o.x,o.z),Z(o.z,o.x),o.r*k,0,Math.PI*2)
+          continue
+        }
         for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
           const x=o.x+i*o.hx,z=o.z+j*o.hz
           if(i===-1&&j===-1) g.moveTo(X(x,z),Z(z,x))

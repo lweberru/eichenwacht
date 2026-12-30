@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { gameMaster } from '../server/gm.js'
+import { courtWaypoint } from '../server/courtPath.js'
+import { altitude } from '../client/relief.js'
 import { Game } from '../server/game.js'
 import { maxima } from '../client/progression.js'
 import { spells, move, nearby } from '../client/world.js'
@@ -62,9 +65,9 @@ test('Four low-cost mirrored courts have solid cover and two retractable gates',
     for (const o of room.blocks) {
       assert.ok(room.blocks.some((b) => b.x + o.x === 2 * room.x && b.z + o.z === 2 * room.z))
       if (o.boundary) continue
-      const a = { x: o.x - o.hx - 1, z: o.z },
-        b = { x: o.x + o.hx + 1, z: o.z }
-      assert.equal(clearShot({}, a, b), false)
+      const a = { x: o.x - (o.r ?? o.hx) - 1, z: o.z },
+        b = { x: o.x + (o.r ?? o.hx) + 1, z: o.z }
+      if (!o.rim) assert.equal(clearShot({}, a, b), !!o.water)
     }
     const p = { x: room.x - 20, z: room.z }
     move(p, -40, 0, nearby(p))
@@ -290,4 +293,111 @@ test('Separate square start rooms have a single opening each, no shortcuts aroun
       move(p, 0, 10, nearby(p))
       assert.ok(p.z > room.z + 10)
     }
+})
+
+test('Frost stream leaves both bridges open, allows ranged fire and routes each melee fighter to a crossing', () => {
+  const r = rooms[1]
+  for (const z of [-14, -8, 0, 8, 14]) {
+    const p = { x: r.x - 4, z: r.z + z },
+      b = { ...p, x: r.x + 4 }
+    assert.ok(clearShot({}, p, b))
+    const waypoint = courtWaypoint(r, p, b)
+    move(p, 8, 0, nearby(p))
+    if (Math.abs(z) === 8) {
+      assert.equal(waypoint, b)
+      assert.ok(p.x > r.x + 3)
+    } else {
+      assert.ok(p.x < r.x - 2)
+      assert.ok(Math.abs(waypoint.z - r.z) > 5 && Math.abs(waypoint.z - r.z) < 11)
+    }
+  }
+})
+
+test('All four ramps guide movement down and back, the rim closes shortcuts and the outside path stays clear', () => {
+  const r = rooms[2]
+  assert.ok(clearShot({}, r, { ...r, x: r.x + 14 }))
+  assert.equal(clearShot({}, { x: r.x + 11.5, z: r.z + 4 }, { x: r.x + 15, z: r.z + 4 }), false)
+  for (const axis of ['x', 'z'])
+    for (const sign of [-1, 1]) {
+      const step = (p, d) => move(p, axis === 'x' ? d : 0, axis === 'z' ? d : 0, nearby(p))
+      const point = (d, side) => ({ x: r.x + (axis === 'x' ? d : side), z: r.z + (axis === 'z' ? d : side) })
+      const p = point(15 * sign, 0)
+      assert.equal(altitude(p), 0)
+      step(p, -2 * sign)
+      assert.ok(Math.abs(altitude(p) + 0.8) < 0.001)
+      step(p, -5 * sign)
+      assert.equal(altitude(p), -1.6)
+      step(p, 7 * sign)
+      assert.equal(altitude(p), 0)
+      const rim = point(15 * sign, 4)
+      step(rim, -7 * sign)
+      assert.ok(Math.abs(rim[axis] - r[axis]) > 12)
+      const race = point(14 * sign, 15)
+      step(race, -28 * sign)
+      assert.ok(Math.abs(race[axis] - r[axis] + 14 * sign) < 0.01)
+    }
+})
+
+test('The small fountain is round in both movement and projectile tests', () => {
+  const r = rooms[0]
+  assert.ok(fits(r, { x: r.x + 1.4, z: r.z + 1.4 }))
+  assert.equal(fits(r, r), false)
+  const p = { x: r.x - 3, z: r.z },
+    b = { x: r.x + 3, z: r.z }
+  assert.equal(clearShot({}, p, b), false)
+  assert.ok(clearShot({}, { ...p, z: p.z + 1.7 }, { ...b, z: b.z + 1.7 }))
+  assert.notEqual(courtWaypoint(r, p, b), b)
+})
+test('Only admins may walk an isolated arena, switch rooms, leave or disconnect without a league result', () => {
+  const {
+    g,
+    all: [s, peer],
+    l,
+  } = setup()
+  const cmd = (arg, admin = true) =>
+    gameMaster(g, { admin, id: 'local' }, s, { op: 'chat', text: '/tp arena ' + arg }, () => {}).gm
+  const origin = { x: s.p.x, z: s.p.z },
+    bag = structuredClone(s.p.bag)
+  const db = season(g),
+    played = structuredClone(db.history)
+  assert.ok(cmd('1', false).error)
+  assert.ok(cmd('5').error)
+  assert.ok(!s.match)
+  for (const key of ['1', 'Frostfeste', '3 · Sonnengrube', 'Gebrochenes Siegel']) {
+    assert.ok(cmd(key).teleported)
+    const snap = g.snapshot(s)
+    assert.equal(snap.duel.preview, true)
+    assert.ok(snap.duel.start < g.now)
+    assert.equal(g.duels.active.size, 1)
+    assert.ok(!g.snapshot(peer).entities.some((q) => q.id === s.p.id))
+    const x = snap.me.x
+    g.handle(s, { op: 'move', dx: 1, dz: 0 })
+    g.now += 50
+    g.duels.tick(0.05)
+    assert.ok(g.snapshot(s).me.x > x)
+    assert.equal(s.p.x, origin.x)
+    assert.equal(s.p.z, origin.z)
+  }
+  assert.ok(cmd('aus').teleported)
+  assert.ok(!s.match)
+  assert.ok(cmd('2').teleported)
+  g.duels.disconnect(s, true)
+  assert.ok(!l.absent.size)
+  assert.ok(!g.duels.active.size)
+  assert.ok(cmd('2').teleported)
+  g.now += 900001
+  g.duels.tick(0.05)
+  assert.ok(!s.match)
+  assert.deepEqual(db.history, played)
+  assert.deepEqual(s.p.bag, bag)
+})
+test('An arena teleport cannot displace a queued or playing character', () => {
+  const { g, all, register, send } = setup()
+  const cmd = () => gameMaster(g, { admin: true }, all[0], { op: 'chat', text: '/tp arena 1' }, () => {}).gm
+  register()
+  assert.ok(cmd().error)
+  for (const s of all) send(s, 'accept')
+  assert.ok(cmd().error)
+  assert.equal(all[0].match, all[1].match)
+  assert.ok(all[0].match.league)
 })

@@ -910,7 +910,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           save()
           return send({ preferences: current })
         }
-        if (session?.match && ['sleep', 'gm', 'read'].includes(m.op))
+        if (session?.match && ['sleep', 'gm', 'read'].includes(m.op) && !(session.match.preview && m.op==='gm' && m.complete===true))
           return fail('Beende zuerst das Duell.')
         if ((m.op === 'sleep' || (m.op === 'logout' && m.sleep===true && !session?.match)) && session) {
           if (sleep(game, session)) {

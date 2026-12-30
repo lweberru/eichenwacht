@@ -1,3 +1,4 @@
+import { rooms } from '../client/arenaRooms.js'
 import { clear, nearby, town } from '../client/world.js'
 import { outside } from '../client/land.js'
 import { depthAt } from '../client/depths.js'
@@ -7,6 +8,7 @@ import { normalized, places, teleportPoint } from '../client/gmData.js'
 import { t } from '../client/i18n.js'
 import { release } from './taming.js'
 
+export const visits = rooms.map(room=>['Arena '+(room.id+1)+' · '+room.name,'Arena der Krone'])
 export const destinations = (g) => [
   ...places,
   ...[...g.quests.people, ...traders].map((o) => [o.name, 'Personen', o]),
@@ -32,6 +34,17 @@ export function teleport(g, s, arg) {
   const p = s.p
   const coords = teleportPoint(arg)
   const target = normalized(arg)
+  if (/^arena(?: |$)/.test(target)) {
+    const key = target.slice(5).trim()
+    if (['aus','exit','off','zuruck'].includes(key)) {
+      if(!s.match?.preview) return 'Keine laufende Besichtigung.'
+      return g.duels.visit(s)
+    }
+    const room=rooms.find(o=>[String(o.id+1),normalized(o.name),normalized((o.id+1)+' · '+o.name)].includes(key))
+    if(!room) return '/tp arena 1–4 · /tp arena aus'
+    return g.duels.visit(s,room)
+  }
+  if(s.match) return 'Beende zuerst das Duell.'
   const list = coords || arg.startsWith('@') ? [] : destinations(g)
   const place = list.find(([name]) => normalized(name) === target) ??
     list.find(([name]) => normalized(t(name, 'en')) === target)

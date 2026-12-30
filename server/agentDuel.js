@@ -26,7 +26,8 @@ export function duelTurn(g, r) {
   const d = dist(p, enemy), weapon = weapons[p.weapon]
   if (d) p.a = Math.atan2(enemy.x - p.x, enemy.z - p.z)
   const range = weapon.range * .87
-  const stop = clearShot(g,p,enemy) ? range : .85
+  const open = clearShot(g,p,enemy)
+  const stop = open ? range : .85
   if (skirt(g, r, enemy, stop)) return
   const party = players.filter(q => q === p || (p.team && q.team === p.team))
   if(g.leagueRoom && s.next<=now){
@@ -50,9 +51,11 @@ export function duelTurn(g, r) {
   if (s.next > now && range > 7 && d < 6 && !r.hazards?.length && !(r.stepAt > now))
     return combatStep(g, r, enemy)
   if(g.leagueRoom){
-    if(d>stop){
+    // The last step towards a target can end a fraction of a millimetre
+    // above stop in world coordinates. Leave margin before reissuing move.
+    if(d>stop+.01 || !open){
       const q=courtWaypoint(g.leagueRoom,p,enemy)
-      return g.handle(s,{op:'move',dx:q.x-p.x,dz:q.z-p.z,x:q.x,z:q.z,stop:q===enemy?stop:.025,run:p.sp>35})
+      return g.handle(s,{op:'move',dx:q.x-p.x,dz:q.z-p.z,x:q.x,z:q.z,stop:q===enemy?Math.max(0,stop-.08):.025,run:p.sp>35})
     }
     halt(g,r)
     if(s.next>now) return

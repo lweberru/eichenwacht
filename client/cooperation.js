@@ -348,7 +348,7 @@ export function cooperation(send, select, action) {
       request = state.lobby?.entries.some((q) => q.id === state.me.id && !q.ok)
     const joins = state.party?.requests?.length
     menu.classList.toggle('invited', !!invite || !!request || !!joins)
-    menu.querySelector('span').textContent = duel
+    menu.querySelector('span').textContent = duel?.preview ? 'Team' : duel
       ? (duel.start > state.now
           ? 'Start ' + Math.ceil((duel.start - state.now) / 1000)
           : duel.mode === 'solo'

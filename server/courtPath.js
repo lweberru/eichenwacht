@@ -10,12 +10,17 @@ function graph(room) {
   if (graphs.has(room)) return graphs.get(room)
   const nodes = room.blocks
     .flatMap((o) =>
-      [-1, 1].flatMap((i) =>
-        [-1, 1].map((j) => ({
-          x: o.x + i * (o.hx + 0.56),
-          z: o.z + j * (o.hz + 0.56),
-        })),
-      ),
+      o.r
+        ? Array.from({ length: 12 }, (_, i) => ({
+            x: o.x + (o.r + 0.56) * Math.cos((i * Math.PI) / 6),
+            z: o.z + (o.r + 0.56) * Math.sin((i * Math.PI) / 6),
+          }))
+        : [-1, 1].flatMap((i) =>
+            [-1, 1].map((j) => ({
+              x: o.x + i * (o.hx + 0.56),
+              z: o.z + j * (o.hz + 0.56),
+            })),
+          ),
     )
     .filter((p) => fits(room, p))
   for (const a of nodes) a.edges = nodes.filter((b) => a !== b && visible(room, a, b))

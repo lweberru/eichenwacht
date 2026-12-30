@@ -56,10 +56,11 @@ function crossesWall(block, x, z, dx, dz) {
 
 // scene is the game or its local snapshot. Only an explicit environmental
 // action (e.g. igniting a tree) may terminate on the obstacle itself.
-import { roomAt, crosses, courtHalf, endWall } from './arenaRooms.js'
+import { roomAt, crosses, abovePit, courtHalf, endWall } from './arenaRooms.js'
 export function clearShot(scene, a, b, impact = false) {
   const room=roomAt(a)
-  if(room) return roomAt(b)===room && Math.abs(room.x-b.x)<=endWall && Math.abs(room.z-b.z)<=courtHalf && !room.blocks.some(o=>crosses(o,a,b))
+  if(room) return roomAt(b)===room && Math.abs(room.x-b.x)<=endWall && Math.abs(room.z-b.z)<=courtHalf &&
+    (room.id!==2 || abovePit(room,a,b)) && !room.blocks.some(o=>!o.water && !o.rim && crosses(o,a,b))
   if (!sight(a, b)) return false
   if (a.x > 400) return true
   if (Math.max(Math.abs(a.x), Math.abs(a.z), Math.abs(b.x), Math.abs(b.z)) > 2000) return false

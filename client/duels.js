@@ -20,6 +20,7 @@ export function duels(s) {
     '">' +
     title +
     '</button>'
+  if(d?.preview) return '<h3>Arena der Krone</h3><p>/tp arena 1–4 · /tp arena aus</p>'+button('Besichtigung beenden','leave')
   if(d?.court!=null) return '<h3>♛ Arena der Krone · '+d.side+'</h3><p>Nur das eigene Team erhält Heilung und Schutz.</p>'+
     '<p>'+Math.round((d.end-d.start)/60000)+' min · '+d.living.join(' : ')+'</p>'+(d.watching?'':button('Aufgeben','leave'))
   const heading = '<h3>Übungsduell</h3>'

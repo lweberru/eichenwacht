@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.141 · Individuelle Arenen · 30. Dezember 2026 · vorbereitet
+
+- Der Königshof erhält einen runden Brunnen. In der Frostfeste führen zwei breite Brücken über einen Bach zwischen vier Bäumen. Vier kurze Rampen verbinden die große abgesenkte Mitte der Sonnengrube mit dem äußeren Weg. Das Gebrochene Siegel behält die vier Mauerwinkel.
+- Admins können mit `/tp arena 1` bis `/tp arena 4` oder über Teleport eine leere Arena betreten und mit `/tp arena aus` zurückkehren. Die Besichtigung ist von laufenden Partien und der Wertung getrennt.
+- Die KI findet Wege um die neuen Hindernisse und kann an der Reichweitengrenze zuverlässig vom Laufen zum Angriff wechseln.
+- 1.938 Spieltests und vier MCP-Tests bestanden. Nach dem Wechsel von Pfeilern auf Bäume in der Frostfeste erneut alle 31 Arena- und Admin-Tests, zwölf KI-Partien und die 3D-Ansicht im Browser geprüft. Messung auf echter iPad-Hardware steht aus.
+- `node tools/leagueBalance.mjs 0 1 2` simuliert alle Klassenaufstellungen auf Beta 75 in 3.504 isolierten Partien. Diese Ergebnisse beschreiben die aktuelle Duell-KI und ihre Waffenwahl. Keine Änderung der Klassenwerte.
+
 ## 1.3.140 · Arena der Krone · 30. Dezember 2026 · live
 
 - [Arenakonzept](../ARENA.md) mit vier instanzierten Räumen, 1 gegen 1, 2 gegen 2 und 4 gegen 4. Anmeldung über Team. Wahlweise nur menschliche Gegner. Kein Verbrauch des eigenen Materials. Getrennte Saisonwertungen für Personen und Aufstellungen, Kronenmarken und kosmetische Titel.

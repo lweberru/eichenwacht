@@ -97,6 +97,8 @@ const examples = [
   ['/tier Waldwolf 2', '/pet ' + en('Waldwolf') + ' 2', 'Anzahl der Begleiter einer Art setzen'],
   ['/look Volk Waldelf', '/look Ancestry Wood elf', 'Aussehen ändern, etwa /look Kleidung Seidenrobe'],
   ['/name Arin', '/name Arin', 'Figur umbenennen'],
+  ['/tp arena 1', '/tp arena 1', 'Arenen 1–4 besichtigen · /tp arena aus'],
+  ['/tp arena aus', '/tp arena aus', 'Besichtigung beenden'],
   ['/tp Dornhafen', '/teleport Dornhafen', 'Zu einem Ort, einer Sehenswürdigkeit oder einem NPC'],
   ['/tp @Ada', '/tp @Ada', 'Zu einer aktiven Figur, auch mit Leerzeichen im Namen'],
   ['/tp 245 81', '/tp 245 81', 'Zu freien Koordinaten auf der Oberfläche'],

@@ -2,6 +2,21 @@ import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
 
 const words = [
+  ['Besichtigung', 'Preview', 'Visite', 'Visita'],
+  ['Besichtigung beenden', 'End preview', 'Terminer la visite', 'Terminar la visita'],
+  [
+    'Arena · Besichtigung beendet',
+    'Arena · Preview ended',
+    'Arène · Visite terminée',
+    'Arena · Visita terminada',
+  ],
+  ['Keine laufende Besichtigung.', 'No active preview.', 'Aucune visite en cours.', 'No hay visita activa.'],
+  [
+    'Arenen 1–4 besichtigen · /tp arena aus',
+    'Preview arenas 1–4 · /tp arena aus',
+    'Visiter les arènes 1–4 · /tp arena aus',
+    'Visitar arenas 1–4 · /tp arena aus',
+  ],
   ['Arena der Krone', 'Crown Arena', 'Arène de la Couronne', 'Arena de la Corona'],
   ['Saison', 'Season', 'Saison', 'Temporada'],
   ['Kronenmarken', 'Crown tokens', 'Jetons de la Couronne', 'Fichas de la Corona'],
@@ -177,7 +192,10 @@ export function leagueView(state, view) {
     '</h3>' +
     (n === 1
       ? ''
-      : row([btn('teams', t('Persönlich'), 0, !view.teams), btn('teams', t('Aufstellungen'), 1, view.teams)])) +
+      : row([
+          btn('teams', t('Persönlich'), 0, !view.teams),
+          btn('teams', t('Aufstellungen'), 1, view.teams),
+        ])) +
     row(
       ['all', 'human', 'mixed', 'ai']
         .filter((k) => k !== 'mixed' || (n > 1 && view.teams))

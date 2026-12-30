@@ -114,7 +114,23 @@ export class Duels {
     for (const s of l.entries.keys()) delete s.lobby
     this.lobbies.delete(l)
   }
+  // A visitor owns a disposable simulation. Never enter queues, the
+  // ranked finish path, or the reconnect grace period with this copy.
+  visit(s,room) {
+    const switching = s.match?.preview
+    if (switching) this.disconnect(s)
+    if (!room) return
+    if (!switching && (s.ticket || !this.league.eligible(s))) return 'Nur kampffrei, zu Fuß, im Freien und ohne geborgenes Gepäck.'
+    this.start({mode:'sides', id:randomUUID(), preview:true, league:{court:room.id,teams:[[s],[]]}},[[s,{side:0}]])
+  }
   disconnect(s, lost=false) {
+    if (s.match?.preview) {
+      this.active.delete(s.match)
+      delete s.match
+      delete s.chart
+      s.send({reset:true,log:'Arena · Besichtigung beendet'})
+      return
+    }
     if(s.ticket) this.league.cancel(s.ticket)
     if(s.match?.league) return this.league.leave(s,lost)
     const l = s.lobby
@@ -172,11 +188,12 @@ export class Duels {
       players: new Map(),
     }
     if(l.league){
-      match.league=l.league
+      if(!l.preview) match.league=l.league
       arena.rules.weather="sun"
       arena.leagueRoom=rooms[l.league.court]
       match.start=g.now+15000
       match.end=match.start+({1:180,2:240,4:300})[l.league.teams[0].length]*1000
+      if(l.preview) Object.assign(match,{preview:true,start:g.now-1000,end:g.now+900000})
     }
     this.active.add(match)
     for (const [i, [outer, e]] of entries.entries()) {
@@ -245,12 +262,13 @@ export class Duels {
       match.players.set(outer, { fighter, side, agent })
       outer.send({
         reset: true,
-        log: l.league ? arena.leagueRoom.name+' · '+side : 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
+        log: l.preview ? arena.leagueRoom.name+' · /tp arena aus' : l.league ? arena.leagueRoom.name+' · '+side : 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
       })
     }
   }
   route(s, m) {
     const { arena, players, start } = s.match
+    if(s.match.preview && !['move','leap'].includes(m.op)) return
     const ranked = !!arena.leagueRoom
     if (players.get(s).fighter.p.hp <= 0) return
     if(ranked) arena.now=this.g.now
@@ -289,7 +307,8 @@ export class Duels {
       center:room?{x:room.x,z:room.z,r:room.r}:center,
       court:room?.id,
       watching:watch?watch.fighter.p.name:undefined,
-      living:room && m.league.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
+      preview:m.preview,
+      living:m.league?.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
       id: m.id,
       mode: m.mode,
       side,
@@ -297,7 +316,7 @@ export class Duels {
       end: m.end,
       count: m.players.size,
     }
-    frame.combat = m.end - this.g.now
+    frame.combat = m.preview ? 0 : m.end - this.g.now
     return frame
   }
   exit(m, s, text) {
@@ -348,6 +367,11 @@ export class Duels {
     }
     this.league.tick()
     for (const m of this.active) {
+      if(m.preview){
+        if(g.now>=m.end) this.disconnect(m.players.keys().next().value)
+        else m.arena.tick(dt,g.now)
+        continue
+      }
       if(m.league){
         this.league.fight(m,dt)
         continue

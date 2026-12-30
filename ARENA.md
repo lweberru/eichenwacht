@@ -14,7 +14,7 @@ Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, M
 
 ## A02 · Königshof
 
-Goldhains heller Steinboden, vier einzeln umlaufbare Säulen und zwei gegenüberliegende Tore. Alle vier Hauptplätze messen 32 × 32 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 8 × 8 m außerhalb des Felds. Nur die beiden 8 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Keine Vegetation, Wetterpartikel, NPCs oder animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
+Goldhains heller Steinboden mit vier Säulen und einem kleinen, zweistufigen Brunnen. Das runde Becken misst 3,10 m im Durchmesser. Der direkte Weg ist versperrt, der kurze Umfang ermöglicht es Verfolgern, die andere Seite abzuschneiden. Alle vier Hauptplätze messen 32 × 32 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 8 × 8 m außerhalb des Felds. Nur die beiden 8 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Vier statische Bäume in der Frostfeste dienen als Deckung. Die Räume verzichten auf Wetterpartikel, NPCs und animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
 
 ## A03 · Ablauf
 
@@ -34,8 +34,8 @@ Glicko-2 mit einer Wertungsperiode pro Begegnung. Persönliche Ergebnisse pro Mo
 
 ## A06 · Drei weitere Räume
 
-- Frostfeste in Nordlicht mit versetzten Mauern und zwei Pfeilern.
-- Sonnengrube in Südkap mit zentralem Steinpodest, farbigen Mosaiken und vier Randpfeilern.
+- Frostfeste in Nordlicht mit Waldboden, vier breiten Bäumen und einem 4 m breiten Bach quer zur Angriffsrichtung. Von jeder Startkammer aus liegen links und rechts je eine 6 m breite Holzbrücke. Nur dort kann man den Bach überqueren. Fernangriffe fliegen über das Wasser. Die runden Stämme mit 2,56 m Durchmesser geben Deckung.
+- Sonnengrube in Südkap mit einer 24 × 24 m großen und 1,60 m tiefen Kampffläche. Mittig an jeder Seite verbindet eine 4 m breite, 2 m kurze Rampe beide Ebenen im Lauftempo. Auf dem 4 m breiten Umlauf bleiben selbst hinter den Rampen 2 m frei. Der Rand hält Figuren auf ihrer Ebene und schützt direkt darunter vor flachen Schüssen.
 - Gebrochenes Siegel in Falkenfels mit vier winkelförmigen Mauerresten und einem Runenkreis.
 
 Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen von beiden Seiten gleichwertig sein. Keine zufälligen Umwelteffekte.
@@ -54,9 +54,25 @@ Im Spiel und auf der Homepage sollen Ligen, Aufstellungen, Ergebnisse und Statis
 
 Die Phasen A01 bis A10 sind mit 1.3.140 am 30. Dezember 2026 gemeinsam live gegangen.
 
-## Grundriss und technische Umsetzung in 1.3.140
+## Besichtigung und Gelände ab 1.3.141
 
-Draufsicht mit geschlossenen Gittern. Die Säulen und Mauern innerhalb des großen Quadrats hängen vom Schauplatz ab.
+Als Admin mit einer aktiven, kampffreien Figur zu Fuß im Freien starten. Unter Admin → Teleport stehen die vier Räume. Im Chat funktionieren auch die Nummern oder die Namen, etwa `/tp arena Frostfeste`. Der Befehl für einen anderen Raum wechselt direkt dorthin.
+
+| Befehl | Ziel |
+| --- | --- |
+| `/tp arena 1` | Königshof |
+| `/tp arena 2` | Frostfeste |
+| `/tp arena 3` | Sonnengrube |
+| `/tp arena 4` | Gebrochenes Siegel |
+| `/tp arena aus` | Zurück zur eigenen Figur |
+
+Die Besichtigung nutzt eine eigene, leere Instanz mit offenen Gittern. Laufen und Springen sind erlaubt. Die Originalfigur bleibt außerhalb. Die Besichtigung endet auch über Team, beim Trennen der Verbindung oder nach 15 Minuten. Es entstehen keine Einträge in Spielverlauf, Wertung oder Belohnungen. Eine bestehende Anmeldung oder Partie sperrt den Wechsel.
+
+Die Laufwege der KI berücksichtigen Brücken, Rampen und die Rundungen von Bäumen und Brunnen. Die Kamera und die Figuren verwenden dasselbe Höhenprofil. Eine kleine Toleranz beim Erreichen der Angriffsposition vermeidet wiederholte Gehbefehle an der Reichweitengrenze. Das fertige Raummodell benötigt mit Gittern zwei Zeichenaufrufe und je nach Raum 10.596 bis 29.408 Dreiecke.
+
+## Grundriss und technische Umsetzung
+
+Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrats hängt vom Schauplatz ab.
 
 ```text
           ┌───────────────────────────────┐
