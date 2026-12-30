@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.149 · Flächenzauber · 30. Dezember 2026 · vorbereitet
+## 1.3.149 · Flächenzauber · 30. Dezember 2026 · live
 
 `groundArea` in `client/elements.js` umfasst die sechs Bodenfelder und die drei einmaligen Flächentreffer. Ohne Auswahl überspringt `Game.cast` auch nach der Zauberzeit die automatische Zielsuche. `Fields.ahead` bestimmt den Punkt vor der Figur. `Fields.targets` prüft die Gegner am Boden, `Game.spellSplash` berechnet den Flächenschaden. Eine aktive KI-Aggression berechtigt zur Gegenwehr und verschiebt das Feld nicht. Tests in `facing`, `defense` und `duelTactics` prüfen die Steuerung, Selbstverteidigung und Arena.
 
@@ -1019,6 +1019,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **30. Dezember 2026** ging **1.3.149** mit [Spielcommit 533543e](https://github.com/lweberru/eichenwacht/commit/533543e848cc27cbee54eff152249ad335278e74) und Build `1ca4121c093a` in Produktion. 2.003 Spieltests und drei MCP-Wissenstests bestanden. Die freie Platzierung der neun Flächenzauber wurde zusätzlich mit Servernachrichten und 3D-Effekten in beiden Grafikstufen geprüft. Die privaten Sicherungen vor und nach dem Wechsel ließen sich laden. Alle Konten und Figuren erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.148
 
 Am **30. Dezember 2026** ging **1.3.148** mit [Spielcommit 7eaa622](https://github.com/lweberru/eichenwacht/commit/7eaa622afa5878340ac0edcceea34bea9028c36c) und Build `f6492ceed0a5` in Produktion. 1.998 Spieltests und drei MCP-Wissenstests bestanden. Die Punkteanzeige und die kostenlose Vergabe wurden in vier Sprachen mit Touch-Eingaben in Chromium geprüft. Die privaten Sicherungen vor und nach dem Wechsel ließen sich laden. Die vorhandenen Verteilungen und Prüfaufträge waren mit den neuen Regeln gültig. Alle Konten und Figuren erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
 
