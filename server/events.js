@@ -427,8 +427,11 @@ export class WorldEvents {
     if (m.track.length >= 720 || (m.track.length >= 420 && !(m.hurtAt+12000>this.game.now))) m.returning = true
     if (m.returning) return false
     const distance = dist(q, this.post(m))
-    if (distance > pursuitRadius(e)) return false
+    // Defenders can intercept the column before it reaches its final posts.
+    const approaching=e.posts && dist(m,m.post)>1 && dist(m,q)<8 && dist(e,q)<48
+    if (!approaching && distance > pursuitRadius(e)) return false
     if (m.runner && !retaliating(m,q,this.game.now)) return false
+    if (approaching && (!m.assault || retaliating(m,q,this.game.now))) return true
     if (m.target===q.id && (m.hurtAt+12000>this.game.now || m.warnUntil>this.game.now)) return true
     if (e.route || retaliating(m, q, this.game.now) || (m.warned===q.id && m.warnUntil>this.game.now)) return true
     if (e.paths || m.post) return distance <= (m.assault ? 6 : 20)
@@ -443,7 +446,11 @@ export class WorldEvents {
     if (this.data.recovery?.some(r=>r.cart?.path.some(touches))) return true
     return (
       e &&
-      (e.paths && dist(h,e)<h.r+14 || e.route?.some(touches) ||
+      (e.posts?.some((p,i)=>{
+        const dx=e.paths[i].x-p.x,dz=e.paths[i].z-p.z
+        const t=Math.max(0,Math.min(1,((h.x-p.x)*dx+(h.z-p.z)*dz)/(dx*dx+dz*dz)))
+        return touches({x:p.x+t*dx,z:p.z+t*dz})
+      }) || e.paths && dist(h,e)<h.r+14 || e.route?.some(touches) ||
         e.lanes?.some((l) => l.route.some(touches)) ||
         e.members.some((m) => touches(m) || m.track.some(touches)))
     )
@@ -471,7 +478,9 @@ export class WorldEvents {
       }
     }
     const to=this.post(m), d=dist(m,to)
-    const step = (e.tactic === 'sturm' ? 2.45 : 1.75) * dt * slow
+    const speed = e.posts ? (m.role==='ram' ? 2.65 : m.assault ? 4.25 : 3.65)
+      : e.tactic === 'sturm' ? 2.45 : 1.75
+    const step = speed * dt * slow
     if (d > 0) m.a = Math.atan2(to.x - m.x, to.z - m.z)
     if (d <= step) {
       m.x = to.x

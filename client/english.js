@@ -3068,6 +3068,7 @@ export const english = {
   "Prankenhieb": "Paw strike",
   "Preis von 1 bis 999 Gold wählen": "Choose a price from 1 to 999 gold",
   "Privat": "Private",
+  "Boote": "Boats",
   "Private Boote": "Private boats",
   "Privates Gespräch": "Private conversation",
   "Profil und Zeiten bearbeiten": "Edit profile and schedule",

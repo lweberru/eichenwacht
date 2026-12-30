@@ -1,6 +1,14 @@
 # Architektur und Ortschaften
 
-Stand vom 29. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+Stand vom 30. Dezember 2026. Der abgenommene Entwurf von Lichtfurt ist die Grundlage für die Spielwelt. Der Rundgang bleibt unabhängig von der Anmeldung nutzbar.
+
+## Brücken und Bootsfahrt · 1.3.133
+
+Die Fahrbahn steigt von beiden Ufern in einem flachen Bogen zur Mitte an. Die Höhe hängt von der Spannweite ab. Die Stege, Flussufer und Wasserstände bleiben erhalten. Figuren und Kamera folgen beim Überqueren dem gleichen Bogen wie das Holzdeck.
+
+Ein bemanntes Boot öffnet beide Flügel ab 21 m Abstand zur Brückenachse. In der Mitte des Fahrwassers ist die Durchfahrt ab 6 m frei. Beim Umkehren oder Weiterfahren schließt die Brücke wieder. Bei mehreren Booten bestimmt das Boot mit dem größten Platzbedarf die Öffnung. Ein leeres Boot unmittelbar unter dem Deck hält es ebenfalls offen.
+
+Die Bewegung ist eine lokale 3D-Animation. Die Wegfindung und die Überquerung zu Fuß bleiben jederzeit möglich. Bei gleichzeitiger Durchfahrt kann eine Figur kurz über der Öffnung erscheinen. Beide Grafikvarianten teilen sich das Höhenprofil in `client/bridgeProfile.js`. Die Brücken in `client/bridgeViews.js` verwenden die einmal berechneten Modellhälften wieder. Nur in der Nähe werden Boote auf eine Durchfahrt geprüft.
 
 ## Belebte Fassaden · 1.3.132
 

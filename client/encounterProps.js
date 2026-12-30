@@ -75,6 +75,35 @@ function build(part, index) {
       else oval(0x16131e,0.99,1.25,0,0.04,0.18,0.18)
       break
     }
+    case 'raid-bulwark': {
+      // Splayed wings tie the approach to the stone piers. Keep the road open.
+      for(const s of [-1,1]) {
+        for(let i=0;i<10;i++) {
+          const x=s*(2.15+i*.3),z=-i*.11,h=2.35+.14*Math.sin(i*4.6)
+          box(i%3?oak:edge,x,h/2-.06,z,.31,h+.14,.36)
+          gem(edge,x,h+.09,z,.21,.33,.23)
+        }
+        for(const y of [.48,1.81]){
+          box(0x56301c,s*3.5,y,-.28,3.22,.19,.16).rotation.y=s*.35
+          for(const i of [0,4,8]) gem(iron,s*(2.15+i*.3),y,.27-i*.11,.08,.08,.08)
+        }
+        box(0x58301d,s*2.15,1.96,0,.49,4.14,.55)
+        for(const y of [.35,2.52,3.45,3.88]) box(iron,s*2.15,y,0,.56,.14,.62)
+        gem(gold,s*2.15,4.12,0,.25,.32,.25)
+        for(const face of [-1,1]) {
+          box(0x15525a,s*2.74,2.68,.37*face,.87,1.44,.08)
+          box(gold,s*2.74,2.68,.43*face,.41,.41,.08,PI/4)
+          box(0x862d24,s*2.74,2.68,.48*face,.25,.25,.06,PI/4)
+        }
+      }
+      box(oak,0,3.66,0,6.65,.34,.42)
+      for(const face of [-1,1]){
+        box(iron,0,3.64,.25*face,.85,.85,.14,PI/4)
+        box(gold,0,3.64,.34*face,.62,.62,.12,PI/4)
+        box(0x15525a,0,3.64,.42*face,.43,.43,.08,PI/4)
+      }
+      break
+    }
     case 'raid-stock':
     case 'raid-gate': {
       const gate=part==='raid-gate'

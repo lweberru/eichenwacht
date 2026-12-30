@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.132 · Live 1.3.132 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.133 · Live 1.3.132 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.133 · Belagerung, Heim, Bootsfahrt und Zugbrücken · 30. Dezember 2026 · vorbereitet
+
+- Bei der Belagerung rücken vier Wellen von außerhalb auf ein Tor Lichtfurts vor. Zwei Wachen verteidigen den Durchgang. Die Abwehr passt sich der Torbreite an.
+- **Heim & Tiere** hat eigene Reiter für Haus, Boote und Tiere. An Bord öffnet sich die Bootsverwaltung. In Gebäuden entfällt dieser Reiter.
+- Boote gleiten zwischen den Positionsmeldungen weiter. Die Besatzung folgt auch in Kurven gemeinsam dem Rumpf.
+- Die 11 Brücken über den Hauptfluss und die 14 Nebenarmbrücken haben gewölbte Fahrbahnen. Bei Anfahrt heben sich beide Hälften automatisch. Die Wasserstände bleiben erhalten. Die Animation lässt den Landweg frei, bei einer gleichzeitigen Überquerung können Figuren kurz über der Öffnung erscheinen.
+- Die Minimap zeigt keine Schutzkreise mehr. Der Gebietshinweis und die große Karte bleiben erhalten. Im lokalen Browser wurden 0 Kreise auf der Minimap und 22 auf der großen Karte gezählt. Hausmenü, Tor und Brücken wurden ebenfalls im Browser geprüft. Eine Fahrt auf einem echten iPad steht noch aus.
 
 ## 1.3.132 · Waldtümpel, Brandung, Berge, Weltbosse und belebte Orte · 30. Dezember 2026 · live
 

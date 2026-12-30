@@ -116,7 +116,7 @@ export function guide(filter, button, player) {
     depth: 'Dungeons',
     raid: 'Orks',
   }
-  let html = '<div class="modes"><button data-go="home">‹ Heim & Tiere</button>'
+  let html = '<div class="modes"><button data-go="home" data-section="animals">‹ Heim & Tiere</button>'
   for (const [k, v] of Object.entries(filters)) html += button(v, 'tab', k, k === filter)
   if (filter === 'finds') return html + '</div>' + equipmentGuide(player?.arts)
   html += '</div>'

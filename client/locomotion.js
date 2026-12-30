@@ -15,7 +15,7 @@ export function playback() {
   function clear() {
     frames.length = 0
   }
-  function push({ now, entities, me }, arrival) {
+  function push({ now, entities, me, boats = [] }, arrival) {
     let last = frames.at(-1)
     if (last && (now < last.now || now - last.now > 250 || last.id !== me.id)) {
       clear()
@@ -25,15 +25,10 @@ export function playback() {
       clock = now - delay
       previous = arrival
     }
-    const tracks = new Map()
-    for (const o of entities) {
-      const old = last?.tracks.get(o.id)
-      // Do not connect a respawn, teleport or reappearance to the old path.
-      const continuous = old && old.o.type === o.type && Math.hypot(o.x - old.o.x, o.z - old.o.z) < 3
-      tracks.set(o.id, { o, since: continuous ? old.since : now })
-    }
+    const tracks = track(entities,last?.tracks,now)
+    const hulls = track(boats,last?.hulls,now)
     if (last?.now === now) frames.pop()
-    frames.push({ now, arrival, id: me.id, entities, tracks })
+    frames.push({ now, arrival, id: me.id, entities, tracks, boats, hulls })
     if (frames.length > 7) frames.shift()
   }
   function sample(local) {
@@ -45,24 +40,35 @@ export function playback() {
     const shift = (target - clock - dt) * (1 - Math.exp(-dt / 400))
     clock = clamp(dt > 250 ? target : clock + dt + clamp(shift, -dt * 0.06, dt * 0.06), clock, last.now)
     const i = frames.findIndex((f) => f.now >= clock)
-    if (i <= 0)
-      return {
-        clock,
-        entities: frames.length === 1 ? last.entities : poses(frames[0], frames[0], last, 0),
-      }
-    const a = frames[i - 1],
-      b = frames[i]
-    return { clock, entities: poses(a, b, last, (clock - a.now) / (b.now - a.now)) }
+    const a = frames[Math.max(0,i-1)], b = frames[Math.max(0,i)]
+    const t = i<=0 ? 0 : (clock - a.now) / (b.now - a.now)
+    return {
+      clock,
+      entities: poses(a,b,last,t,last.entities,'tracks'),
+      boats: poses(a,b,last,t,last.boats,'hulls'),
+    }
   }
   return { push, sample, clear }
 }
 
-function poses(left, right, latest, t) {
+function track(list,previous,now) {
+  const tracks = new Map()
+  for (const o of list) {
+    const old = previous?.get(o.id)
+    // Do not connect a respawn, teleport or reappearance to the old path.
+    const continuous = old && old.o.type === o.type && Math.hypot(o.x - old.o.x, o.z - old.o.z) < 3
+    tracks.set(o.id, { o, since: continuous ? old.since : now })
+  }
+  return tracks
+}
+
+function poses(left, right, latest, t, list, key) {
+  if (!list.length || left===latest) return list
   // Iterate the live list, so invisibility, deaths and health are immediate.
-  return latest.entities.map((o) => {
-    if (o.id === latest.id || latest.tracks.get(o.id).since > left.now) return o
-    const a = left.tracks.get(o.id).o,
-      b = right.tracks.get(o.id).o
+  return list.map((o) => {
+    if (o.id === latest.id || latest[key].get(o.id).since > left.now) return o
+    const a = left[key].get(o.id).o,
+      b = right[key].get(o.id).o
     if (a.x === o.x && a.z === o.z && a.a === o.a && a.x === b.x && a.z === b.z && a.a === b.a) return o
     const delta = b.a - a.a
     return {

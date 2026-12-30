@@ -39,7 +39,8 @@ import { createWorldBorder } from './worldBorder.js'
 import { grain, figureMaterial } from './surfaces.js'
 import { dressElite, releaseElite } from './eliteModels.js'
 import { shorePose, shoreHeight } from './shorePose.js'
-import { bridge, biome, swimming } from './land.js'
+import { deckHeight } from './bridgeProfile.js'
+import { biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
 import { counterColors, maneuver } from './counterFX.js'
 import { warnings } from './hazards.js'
@@ -557,7 +558,7 @@ export function createView(canvas) {
     airEffects.begin(low)
     const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
     for (const mote of pollen) mote.visible = false
-    syncBridges()
+    syncBridges(state.boats,outside?p:null)
     storyStage(state.voyage?.stage,p,t)
     const room=state.me.room
     const light=room&&state.voyage?.ending===2&&(room.kind==='inn'||state.homes.some(h=>h.id===room.id&&h.owner===state.me.id))
@@ -864,7 +865,7 @@ export function createView(canvas) {
         ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
         : state.me.boat
           ? standing + 0.12
-          : shoreHeight(actors.get(p.id), standing + 0.77 * lift, 0.56)) + (bridge(p) ? 0.204 : 0)
+          : shoreHeight(actors.get(p.id), standing + 0.77 * lift, 0.56))
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
@@ -887,7 +888,7 @@ export function createView(canvas) {
       eyeHeight,
       range,
       ground,
-      air * (axes.eyes ? 1 : 0.32),
+      air * (axes.eyes ? 1 : 0.32) + (state.me.boat || p.room || underground ? 0 : Math.max(0,deckHeight(p)-base)),
     )
     land(p, frame.perspective ? range + 12 : Math.hypot(width, height / lensAxes.sin) / (2 * scale) + 14)
     const camera = frame.perspective ? lens : overview
@@ -1330,7 +1331,7 @@ export function createView(canvas) {
       const aboard = remote.boat && state.boats?.find((b) => b.id === remote.boat)
       m.position.y = aboard
         ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
-        : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
+        : (p.room || underground ? altitude(m.position) : Math.max(altitude(m.position),deckHeight(m.position))) + jump
       if(remote.airUntil>state.now) m.position.y+=2.6*Math.sin(Math.PI*Math.min(1,(remote.airUntil-state.now)/2400))
       if (m.strikeYaw !== undefined && m.swing < 0.44) m.strikeYaw = undefined
       const a = (m.strikeYaw ?? o.a) - m.rotation.y

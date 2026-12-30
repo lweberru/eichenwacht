@@ -780,7 +780,7 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 
 **Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.
 
-Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
+Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere → Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
 
 ### Kampfvorrat auffüllen
 
@@ -1126,7 +1126,7 @@ Jede Figur darf höchstens 2 Häuser besitzen und eigene Häuser mit leerer Truh
 | Flussjacht | 3 (Team) | 7,6 m/s | 9 m/s | 160 | Schreinerei 45, Holzfällen 35, Schmiedekunst 25 | 4 × Bausatz, 110 × Holz, 35 × Eisenerz, 420 × Gold |
 | Hochseesegler | 5 (Team) | 8,8 m/s | 10,4 m/s | 240 | Schreinerei 70, Holzfällen 55, Schmiedekunst 45 | 10 × Bausatz, 220 × Holz, 75 × Eisenerz, 1100 × Gold, 1 × Wächterkern |
 
-Jede Figur darf höchstens 2 Boote besitzen, Segel in 8 Farben und 6 Mustern gestalten, Schäden mit Holz reparieren und Boote wieder entfernen. Ungenutzte Boote verrotten langsam um 10 % pro Woche und können nicht angegriffen werden. Vom Boot aus sind nur Fernkampf und Magie erlaubt. Feuerangriffe können ein bemanntes Boot entzünden; mit **E** oder Frostzaubern wird das Feuer gelöscht.
+Unter **Heim & Tiere → Boote** kannst du Boote bauen und verwalten. Brücken öffnen sich bei der Anfahrt und schließen sich nach der Durchfahrt automatisch. Jede Figur darf höchstens 2 Boote besitzen, Segel in 8 Farben und 6 Mustern gestalten, Schäden mit Holz reparieren und Boote wieder entfernen. Ungenutzte Boote verrotten langsam um 10 % pro Woche und können nicht angegriffen werden. Vom Boot aus sind nur Fernkampf und Magie erlaubt. Feuerangriffe können ein bemanntes Boot entzünden; mit **E** oder Frostzaubern wird das Feuer gelöscht.
 
 ## Einrichtung
 

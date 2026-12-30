@@ -46,6 +46,7 @@ import { furrow, fieldKey } from './fieldSoil.js'
 import { atMillRace } from './millRace.js'
 import { inPool } from './pondSites.js'
 import { brookAt } from './springs.js'
+import { arch } from './bridgeProfile.js'
 import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
   TAU = PI * 2,
@@ -1815,14 +1816,14 @@ export function privateBoat(o) {
 export function bridgeModel(z) {
   const x = river(z)
   for (let i = -11; i <= 11; i++) {
-    const y = 0.038 + 0.13 * cos(i * 0.138)
+    const lift=arch(i*.455/5.4,5.4), y=.1465+lift
     box(i % 2 ? oak : 0xbc7740, i * 0.455, y, 0, 0.435, 0.115, 3.54, 0, 0, -i * 0.005)
     for (let j of [-1, 1]) {
       if ((i + 10) % 4 === 0) {
-        cyl(timber, i * 0.455, 0.38, j * 1.73, 0.14, 1.42, 1, 7)
-        cyl(cut, i * 0.455, 1.12, j * 1.73, 0.17, 0.1)
+        cyl(timber, i * 0.455, 0.38+lift, j * 1.73, 0.14, 1.42, 1, 7)
+        cyl(cut, i * 0.455, 1.12+lift, j * 1.73, 0.17, 0.1)
       }
-      box(timber, 0, 0.9, j * 1.73, 10, 0.143, 0.16)
+      box(timber, i*.455, .9+lift, j*1.73, .48, .143, .16, 0, 0, -i*.024)
     }
   }
   let m = mesh()
@@ -1832,18 +1833,18 @@ export function bridgeModel(z) {
 export function streamBridgeModel(b) {
   const half = b.halfLen || 5.2
   const planks = Math.max(9, Math.round(half / 0.455))
-  const span = planks * 2 * 0.455
+  const step = half / (planks+.5)
   for (let i = -planks; i <= planks; i++) {
-    const y = 0.038 + 0.13 * cos((i / planks) * 1.5)
-    box(i % 2 ? oak : 0xbc7740, 0, y, i * 0.455, 3.7, 0.115, 0.435, i * 0.004)
+    const lift=arch(i*step/half,half), y=.1465+lift
+    box(i % 2 ? oak : 0xbc7740, 0, y, i*step, 3.7, .115, step-.015, i*.004)
+    for(const j of [-1,1]) box(timber,j*1.8,.9+lift,i*step,.16,.143,step+.03,i*.024)
     for (let j of [-1, 1]) {
       if ((i + planks) % 4 === 0) {
-        cyl(timber, j * 1.8, 0.38, i * 0.455, 0.14, 1.42, 1, 7)
-        cyl(cut, j * 1.8, 1.12, i * 0.455, 0.17, 0.1)
+        cyl(timber, j * 1.8, 0.38+lift, i*step, 0.14, 1.42, 1, 7)
+        cyl(cut, j * 1.8, 1.12+lift, i*step, 0.17, 0.1)
       }
     }
   }
-  for (let j of [-1, 1]) box(timber, j * 1.8, 0.9, 0, 0.16, 0.143, span)
   const m = mesh()
   m.position.set(b.x, 0, b.z)
   m.rotation.y = b.a

@@ -178,7 +178,7 @@ function description(p, now, k, { button, tags }) {
                 : k === 'rune'
                   ? '<button data-go="map">Karte</button>'
                   : k === 'chest'
-                    ? '<button data-go="home">Hausbau</button>'
+                    ? '<button data-go="home" data-section="house">Hausbau</button>'
                     : '<button data-use="' + k + '">Verwendung</button>'
   if (p.runeVersion && k.startsWith('scroll_')) detail += '<br>' + t(wordClue(k).de)
   if (v?.stone) {

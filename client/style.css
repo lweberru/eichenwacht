@@ -1388,6 +1388,23 @@ main .tabs {
   gap: 7px;
   margin: 10px 0;
 }
+main .home-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #152027;
+  padding: 5px 0;
+  margin-top: 0;
+}
+main .home-tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px 3px;
+}
+main .home-tabs .on {
+  background: #22564c;
+  border-color: #dbb573;
+}
 #panel.map {
   width: min(540px, 94vw);
 }

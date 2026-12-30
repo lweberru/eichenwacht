@@ -21,7 +21,9 @@ function node(e,kind,point,more={}) {
 }
 function spawn(c,e,type,i,role,title,life,extra={}) {
   const pos=along(e,i)
-  return c.add(e,{...pos,post:pos,slot:i,type,role,title,life,...extra})
+  const post=e.posts?.[i] || extra.post || pos
+  const a=Math.atan2(post.x-pos.x,post.z-pos.z)
+  return c.add(e,{...pos,slot:i,type,role,title,life,...extra,post,a})
 }
 function defend(c,e,i,type,title) {
   return spawn(c,e,type,i,'assault',title,1,{assault:true,post:along(e,i,0.12)})
@@ -82,8 +84,9 @@ export function deployMission(c,e) {
       break
     case 'walls':
       if(!e.nodes.length) {
-        node(e,'gate',e,{hp:100,a:Math.atan2(e.x-e.gate.x,e.z-e.gate.z)})
-        for(const i of [1,4]) node(e,'watch',along(e,i,0.27))
+        const a=Math.atan2(e.x-e.gate.x,e.z-e.gate.z)
+        node(e,'gate',e,{hp:100,a,width:e.gate.width})
+        for(const p of e.watches || [along(e,1,.27),along(e,4,.27)]) node(e,'watch',p,{a})
       }
       for(let i=0;i<2;i++) defend(c,e,i,'orc','Schildträger')
       group(c,e,['drowScout','drowScout'])
@@ -115,7 +118,7 @@ export function tasks(e,p) {
   return e.nodes.map(n=>{
     const help=n.ritual ? 'Ritual schützen' : labels[n.kind]
     const usable=!!help && !n.done && !n.ritual && !(n.kind==='stone' && e.nodes.some(o=>o.ritual)) && (n.hp===undefined || n.kind==='gate' && n.hp>0 && n.hp<100)
-    return {x:n.x,z:n.z,a:n.a,id:n.id,kind:n.kind,hp:n.hp,help,usable,lit:n.done,
+    return {x:n.x,z:n.z,a:n.a,width:n.width,id:n.id,kind:n.kind,hp:n.hp,help,usable,lit:n.done,
       animal:n.kind==='animal'?'pig':undefined, ritual:n.ritual?.until,
       mine:!!n.ritual && n.ritual.id===p?.id}
   })
@@ -240,8 +243,11 @@ export function reinforcement(c,e) {
   if(people<6+(e.extra||0)*2 || living(e).length>=10) return
   const leader=living(e)[0]
   if(!leader) return
-  const pos=e.paths?along(e,6-(e.extra||0)):c.post(leader)
-  c.add(e,{...pos,post:{x:pos.x,z:pos.z},type:e.paths?'drowScout':'orc',slot:0})
+  if(e.posts) spawn(c,e,'drowScout',7+(e.extra||0))
+  else {
+    const pos=e.paths?along(e,6-(e.extra||0)):c.post(leader)
+    c.add(e,{...pos,post:{x:pos.x,z:pos.z},type:e.paths?'drowScout':'orc',slot:0})
+  }
   e.extra=(e.extra||0)+1
   e.total++
 }
@@ -312,7 +318,7 @@ function assault(c,e,g) {
       if(m.objective && dist(m,e)>0.4) { m.post={x:e.x,z:e.z}; continue }
       n=targets[(m.slot/2|0)%targets.length]
       m.objective=n.id
-      m.post={x:n.x,z:n.z}
+      m.post=e.posts?.[m.slot] || {x:n.x,z:n.z}
     }
     if(dist(m,n)>2.1 || m.raidAt>g.now) continue
     m.raidAt=g.now+3200
@@ -375,7 +381,7 @@ function cycle(c,e,g,people) {
   if(e.kind==='walls') {
     const healer=alive(e,'healer')
     if(healer) heal(g,healer,mobs)
-    if(boss) warn(g,boss,p,'shock',36)
+    if(boss && p && dist(boss,p)<16) warn(g,boss,p,'shock',36)
   }
   if(e.kind==='bloodmoon' && boss) {
     boss.aspect=boss.aspect==='dragon'?'lich':'dragon'

@@ -75,6 +75,7 @@ function building(key, applyTransform = false) {
 test('Oak decks follow all river and stream crossings at the height of player feet', async () => {
   const { fitBridge } = await import('../client/bridgeViews.js')
   const { BRIDGES, river, streamBridges } = await import('../client/land.js')
+  const {deckHeight}=await import('../client/bridgeProfile.js')
   const template = building('oak-bridge', true)
   const rivers = BRIDGES.map((z) => ({ x: river(z), z, s: 1, c: 0, halfLen: 5.4 }))
   const down = new T.Vector3(0, -1, 0)
@@ -87,7 +88,7 @@ test('Oak decks follow all river and stream crossings at the height of player fe
     for (const t of [-0.8, -0.5, 0, 0.5, 0.8]) {
       const start = new T.Vector3(x + s * halfLen * t, 3, z + c * halfLen * t)
       const [hit] = new T.Raycaster(start, down).intersectObject(deck)
-      assert.ok(hit && Math.abs(hit.point.y - 0.204) < 0.02, 'walkable deck at ' + [x, z, t])
+      assert.ok(hit && Math.abs(hit.point.y-deckHeight(start)) < .045 && hit.point.y>.35, 'walkable deck at ' + [x, z, t])
     }
   }
 })
@@ -170,5 +171,32 @@ test('Erdgeschosse wachsen ohne Änderung von Grundriss und Fensterkoordinaten',
       assert.ok(Math.abs(before.max[axis] - after.max[axis]) < 0.00001)
     }
     assert.equal(mesh.material.defines.EW_FACADE, 1)
+  }
+})
+
+test('Zugbrücke · beide Hälften heben sich aus der Mitte und geben das Fahrwasser frei',async()=>{
+  const {liftAt,liftDeck,fitBridge}=await import('../client/bridgeViews.js')
+  const {bridgeModel,streamBridgeModel}=await import('../client/models.js')
+  const {streamBridges}=await import('../client/land.js')
+  const oak=building('oak-bridge',true)
+  for(const stream of [null,streamBridges[0]]){
+    const classic=stream?streamBridgeModel(stream):bridgeModel(3)
+    const {x,z}=classic.position
+    const {s=1,c=0}=stream||{}
+    const level=(d,crew=[1])=>liftAt({classic,stream},[{x:x+c*d,z:z-s*d,crew}])
+    assert.equal(level(23),0)
+    assert.equal(level(0),1)
+    assert.equal(level(11,[]),0)
+    assert.ok(level(8)>level(14) && level(-14)>level(-20))
+    for(const model of [classic,fitBridge(new T.Group().add(oak.clone()),classic,stream)]){
+      const deck=liftDeck(model,stream,model===classic)
+      const ray=new T.Raycaster(new T.Vector3(x+.2*s,11,z+.2*c),new T.Vector3(0,-1,0))
+      for(const open of [false,true,false]){
+        deck.lift(open?1:0)
+        deck.updateMatrixWorld(true)
+        assert.equal(!ray.intersectObject(deck).length,open)
+        if(open) for(const half of deck.children)assert.ok(new T.Box3().setFromObject(half).max.y>5)
+      }
+    }
   }
 })

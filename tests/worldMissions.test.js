@@ -213,7 +213,7 @@ test('Verwaltung · extremer Sternenregen erst nach Vorlauf mit Wächtern',()=>{
 
 import { encounterProp } from '../client/encounterProps.js'
 test('Alle neuen Ereignisobjekte lassen sich mit endlicher Geometrie mehrmals aufbauen',()=>{
-  for(const kind of ['ship','ram','cannon','gate','stock','web','nest','bones','rift','altar','mist','stone']) {
+  for(const kind of ['ship','ram','cannon','gate','bulwark','stock','web','nest','bones','rift','altar','mist','stone']) {
     const part='raid-'+kind
     const a=encounterProp(part), b=encounterProp(part)
     assert.notEqual(a,b)
@@ -225,5 +225,48 @@ test('Alle neuen Ereignisobjekte lassen sich mit endlicher Geometrie mehrmals au
     })
     assert.ok(meshes>0 && meshes<=3,kind)
     assert.equal(a.children[0].geometry,b.children[0].geometry)
+  }
+})
+
+test('Belagerung · große Stadttore, freie Anmarschwege und Platz für die Reserve',async()=>{
+  const {districts}=await import('../client/townPlans.js')
+  const {siegeFront}=await import('../server/eventSites.js')
+  const {nearby,clear}=await import('../client/world.js')
+  const {g}=setup('walls')
+  const fronts=districts[0].gateways.map(gate=>siegeFront(g,gate)).filter(Boolean)
+  assert.ok(fronts.length>=2)
+  for(const e of fronts){
+    assert.ok(e.gate.width>=7 && dist(e,e.gate)<6)
+    assert.equal(e.paths.length,10)
+    const obstacles=nearby(e,[],53)
+    for(const [i,p] of e.paths.entries()){
+      const q=e.posts[i]
+      assert.ok(dist(p,e)>=30 && dist(p,e)<48)
+      assert.ok((p.x-e.x)*(e.x-e.gate.x)+(p.z-e.z)*(e.z-e.gate.z)>0)
+      for(let j=0;j<=200;j++){
+        const point={x:q.x+(p.x-q.x)*j/200,z:q.z+(p.z-q.z)*j/200}
+        assert.ok(!safe(point) && clear(point,obstacles,.45))
+      }
+    }
+  }
+})
+
+test('Belagerung · Schildträger stürmen an, der Rammbock folgt und das Tor nimmt nur in Reichweite Schaden',()=>{
+  const {g,e,kill,deploy,p}=setup('walls')
+  for(let wave=1;wave<=4;wave++){
+    assert.equal(e.wave,wave)
+    assert.ok(e.members.every(m=>dist(m,e)>30))
+    const gate=e.nodes[0], hp=gate.hp
+    const m=e.members[0]
+    assert.ok(g.events.blocks({...e.paths[0],r:3}))
+    move(p,{x:0,z:0})
+    for(let i=0;i<80;i++) g.tick(.05,g.now+50)
+    assert.equal(gate.hp,hp)
+    assert.ok(dist(m,e.paths[0])>15)
+    for(let i=0;i<135;i++) g.tick(.05,g.now+50)
+    assert.ok(gate.hp<hp && dist(m,e)<2.1)
+    if(wave===3) assert.ok(dist(e.members.find(m=>m.role==='ram'),e)>2.1)
+    for(const foe of [...e.members])kill(foe)
+    if(wave<4)deploy()
   }
 })

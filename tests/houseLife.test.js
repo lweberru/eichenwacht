@@ -76,3 +76,17 @@ test('Garden yields only once after twenty minutes. Only an actually stabled ani
   delete p.stabled
   assert.ok(!g.snapshot(a).entities.some(e=>e.part==='stable'))
 })
+
+test('Heimmenü · getrennte Bereiche, an Bord zum Boot, im Haus ohne Bootsbaustelle',async()=>{
+  const {homeSection,homeTabs}=await import('../client/residence.js')
+  assert.equal(homeSection({}),'house')
+  assert.equal(homeSection({boat:'b'}),'boats')
+  assert.equal(homeSection({boat:'b'},'animals'),'animals')
+  assert.equal(homeSection({room:{}},'boats'),'house')
+  assert.doesNotMatch(homeTabs({room:{}},'house'),/data-item="boats"/)
+  const {matchVoiceCommand}=await import('../client/voiceCommands.js')
+  for (const [phrase,section] of [['heim öffnen','house'],['boote öffnen','boats'],['tiere öffnen','animals']]){
+    assert.equal(matchVoiceCommand(phrase,'magic','de')?.section,section)
+    assert.match(homeTabs({},section),new RegExp('data-item="'+section+'" class="on"'))
+  }
+})

@@ -50,7 +50,12 @@ export function encounterModel(o, revision = encounterRevision(o)) {
   }
   if (figure) root.add(figure)
   const prop = ({ledger:'chest','raid-chest':'chest','raid-torch':'flame'})[o.part] || o.part
-  if (!figure || o.part === 'captive') root.add(encounterProp(prop, o.index))
+  const fortified=o.part==='raid-gate' && o.width>0
+  if (fortified) {
+    const gate=encounterProp('raid-bulwark')
+    gate.scale.x=(o.width+1.6)/10
+    root.add(gate)
+  } else if (!figure || o.part === 'captive') root.add(encounterProp(prop, o.index))
   const glow=o.raid && aura[o.kind] && new T.Mesh(flame,aura[o.kind])
   if(glow) root.add(glow)
   const wheels = o.part === 'supplyCart' && encounterProp('supplyWheels')
@@ -65,7 +70,7 @@ export function encounterModel(o, revision = encounterRevision(o)) {
     fire.position.y = lantern ? 1.13 : 1.24
     root.add(fire)
   }
-  const markerY = person ? 2.53 : markers[o.part] || 1.04
+  const markerY = fortified ? 4.65 : person ? 2.53 : markers[o.part] || 1.04
   const spark = new T.Mesh(marker, jade)
   spark.scale.set(0.066, 0.13, 0.066)
   root.add(spark)

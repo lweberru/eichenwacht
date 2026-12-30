@@ -99,6 +99,12 @@ Starke Eröffnungen reichen teilweise weiterhin für dieselbe Anzahl Angriffe. B
 | Die Blutmondnacht | Extrem | 400 | Altäre zerstören, Tote vor ihrer Wiederkehr reinigen und den lebensraubenden Nekromanten mit wechselnder Elementarschwäche bezwingen. Geisterritter bedrohen Heiler. |
 | Das Erwachen der drei Drachen | Extrem | 450 | Glutflügel, Frostzahn und Sturmkrone auseinanderlocken. Feuer, Eis und Kettenblitzen ausweichen. Überlebende übernehmen Kräfte der gefallenen Drachen. |
 
+## Die Belagerung am Stadttor · 1.3.133
+
+Die Verteidigung steht direkt vor einem breiten Tor Lichtfurts. Die beiden Palisadenflügel folgen der Torbreite und lassen die Straße frei. Zwei Wachen decken den Zugang. Verteidiger können Angreifer auf dem Weg abfangen und für zwei Holz das Tor reparieren.
+
+Vor dem Start prüft `server/eventSites.js` für alle vier Wellen einschließlich Verstärkungen zehn Anmarschwege. Die Truppen sammeln sich 30 bis 44 m vor der Verteidigungslinie. Die Schildträger laufen voraus, die Schützen beziehen von dort aus ihre Stellung und der Rammbock rückt langsamer vor. Nahkämpfer müssen bis ans Tor gelangen, bevor sie es beschädigen können. Wenn keine freie Front vorhanden ist, entfällt dieser Standort. Bereits gespeicherte Belagerungen ohne diese Marschziele behalten ihren bisherigen Ablauf bis zum Ende.
+
 ## Auswahl und Anspruch
 
 | Grad | Gewicht | Empfehlung | Übungsbonus bei Sieg | Runen |

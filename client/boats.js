@@ -130,6 +130,39 @@ export function seatOffset(boat, index) {
   }
 }
 
+// The helm position is behind the hull centre. Predict and correct the hull,
+// then derive every seat from the same heading used to draw the ship.
+export function steerHull(hull, vessel, dx, dz, speed, dt, age, ice, boats) {
+  const moving=dx || dz
+  if(moving) moveBoat(hull,dx*speed*dt,dz*speed*dt,ice,boats)
+  const angle=(moving?Math.atan2(dx,dz):vessel.a||0)-hull.a
+  hull.a+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*12))
+  const cx=vessel.x+dx*speed*age-hull.x, cz=vessel.z+dz*speed*age-hull.z
+  const gap=Math.hypot(cx,cz)
+  if(gap>.01) {
+    const factor=Math.min(1-Math.exp(-dt*(moving?5:20)),dt*6/gap)
+    moveBoat(hull,cx*factor,cz*factor,ice,boats)
+  }
+}
+
+export function sailingFrame(visual, player) {
+  if(!visual.boats.length) return visual
+  const boats=visual.boats.map(b=>b.helm===player.id && player.hull?.id===b.id
+    ? {...b,...player.hull} : b)
+  const entities=visual.entities.map(o=>{
+    if(!o.boat) return o
+    const b=boats.find(b=>b.id===o.boat)
+    if(!b?.crew?.includes(o.id)) return o
+    const index=b.helm && b.crew.includes(b.helm)
+      ? o.id===b.helm ? 0 : 1+b.crew.filter(id=>id!==b.helm).indexOf(o.id)
+      : b.crew.indexOf(o.id)
+    const seat=seatOffset(b,index)
+    if(o.id===player.id) Object.assign(player,seat)
+    return {...o,...seat}
+  })
+  return {boats,entities}
+}
+
 export function launchSpot(p, ice, boats = []) {
   if (!p || p.room || depthAt(p)) return null
   if (swimming(p, ice)) {

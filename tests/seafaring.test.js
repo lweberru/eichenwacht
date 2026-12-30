@@ -490,3 +490,32 @@ test('Connected river-and-lake network reaches the sea and boat navigation guide
   assert.match(journeyLabel(owner, 0), /Mein Boot/)
   assert.equal(journeyLabel({ ...owner, boat: 'b1' }, 0), 'Boot erreicht')
 })
+
+test('Bootsfahrt · Rumpf, Sitzplätze und Kamera gleiten zwischen den Nachrichten gemeinsam',async()=>{
+  const {playback}=await import('../client/locomotion.js')
+  const {sailingFrame,seatOffset,steerHull}=await import('../client/boats.js')
+  const stream=playback()
+  const player={id:'passenger'}
+  const boat={id:'hull',a:0,helm:'captain',crew:['passenger','captain'],x:0,z:0,size:2}
+  const entities=boat.crew.map(id=>({id,x:0,z:0,boat:boat.id,type:'player'}))
+  for(const now of [0,50,100])stream.push({now,me:player,entities,boats:[{...boat,z:now/100}]},now)
+  let previous
+  for(let i=0;i<9;i++){
+    const frame=sailingFrame(stream.sample(100+i*10),player)
+    const b=frame.boats[0]
+    assert.ok(Math.abs(seatOffset(b,1).z-player.z)<1e-8)
+    assert.equal(frame.entities[1].z,seatOffset(b,0).z)
+    if(previous)assert.ok(Math.abs(player.z-previous-.1)<1e-8)
+    previous=player.z
+  }
+  assert.equal(entities[0].z,0)
+  const vessel={...boat,x:380,z:0}
+  const hull={...vessel}
+  for(let i=0;i<5;i++)steerHull(hull,vessel,0,1,8,.01,.01*(i+1),[],[vessel])
+  assert.ok(Math.abs(hull.z-.4)<1e-6)
+  const captain={id:boat.helm,hull}
+  const frame=sailingFrame({boats:[vessel],entities},captain)
+  assert.equal(frame.boats[0].z,hull.z)
+  assert.equal(captain.z,seatOffset(hull,0).z)
+  assert.equal(vessel.z,0)
+})

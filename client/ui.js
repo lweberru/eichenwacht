@@ -77,7 +77,7 @@ import { objective, chapterFor } from './questTargets.js'
 import { storyKey, storyBearing, storyPage, cupPage, cupPrompt } from './tales.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
-import { residence, boatsSection } from './residence.js'
+import { residence, boatsSection, homeSection, homeTabs } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
@@ -749,9 +749,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main.scrollTop = 0
     render()
   }
-  function open(k, shopID, incoming = null, { school, instructor, lesson } = {}) {
+  function open(k, shopID, incoming = null, { school, instructor, lesson, section } = {}) {
     if (inBand()) band.cancel(state)
-    const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
+    const switching = (k==='home' && section && section!==tab) || k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
     trial?.close()
     bookGroup = k === 'magic' && trial && school ? school : 'magic'
     messaging.close()
@@ -800,7 +800,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     signature = ''
     selection = undefined
     shop = shopID || ''
-    tab = page === 'guidebook' && shopID === 'finds' ? 'finds' : shop ? 'market' : 'shop'
+    tab = page === 'home' ? homeSection(state.me,section) : page === 'guidebook' && shopID === 'finds' ? 'finds' : shop ? 'market' : 'shop'
     tip.style.display = 'none'
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) {
@@ -1142,7 +1142,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (go) {
       if (go === 'magic' && (page === 'quests' || page === 'dialogue'))
         return open('magic', undefined, null, { school: 'magic', instructor: 'alrik' })
-      open(go, go === 'runeForge' ? b.dataset.stone : undefined)
+      open(go, go === 'runeForge' ? b.dataset.stone : undefined, null, {section:b.dataset.section})
       return
     }
     if (b.dataset.trade) {
@@ -1411,6 +1411,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (op === 'tab') {
       tab = item
+      if(page==='home') main.scrollTop=0
       signature = ''
       render()
       return
@@ -1658,7 +1659,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       near,
                       page === 'home' ? state.buildProblem : null,
                       page === 'home' ? state.boatProblem : null,
-                      page === 'home' ? state.boats : null,
+                      page === 'home' && tab==='boats' ? state.boats : null,
                       page === 'home' ? ownHomes : null,
                       p.boat,
                       state.offers,
@@ -2009,8 +2010,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (page === 'guidebook') html = guide(tab, button, p)
     if (page === 'home') {
-      html = residence(state, home, button, row)
-      if (near) {
+      tab=homeSection(p,tab)
+      html=homeTabs(p,tab)
+      if(tab==='boats') html+=boatsSection(state)
+      if(tab==='house') html+=residence(state, home, button, row)
+      if (tab==='house' && near) {
         html += '<h3>Lager</h3>'
         for (const k of new Set([...Object.keys(p.bag), ...Object.keys(home.bag)]))
           if (Object.hasOwn(names,k) && (p.bag[k] || home.bag[k]))
@@ -2040,17 +2044,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   (home.gallery?.[displaySlot(k)]===k?'Abnehmen':'Ausstellen')+'</button>':''),
 
             )
-        if (!p.room)
-          html +=
-            '<h3>Zucht</h3><p>Du brauchst zwei Tiere der aktiven Art und drei Forellen.</p>' +
-            button('Züchten', 'breed')
       }
-      html += boatsSection(state)
+    }
+    if (page==='home' && tab==='animals') {
       html +=
         '<h3>Tiere und Reittiere</h3><button data-go="guidebook">Bestiarium · ' +
         Object.keys(species).length +
         ' Arten</button>' +
         stables(p, button)
+      if(near && !p.room)
+        html+='<h3>Zucht</h3><p>Du brauchst zwei Tiere der aktiven Art und drei Forellen.</p>' +
+          button('Züchten', 'breed')
       html +=
         '<h3>Tiere · ' +
         p.pets.length +
@@ -3148,6 +3152,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     update,
     chat,
     whisper,
+    get planning() {
+      if(page!=='home' || tab==='animals') return false
+      return tab==='boats'?'boat':'home'
+    },
     get page() {
       return page
     },
@@ -3329,13 +3337,14 @@ function map(c, s, full, survey) {
         if (o.type === 'stall') disk(o.x, o.z, 1.35 * k, '#ffd57b', true)
         if (o.type === 'ruin') disk(o.x, o.z, 1.2 * k, '#e44536', true)
       }
-    g.strokeStyle = '#ffe89dcc'
-    g.lineWidth = 2.8
-    g.beginPath()
-    for (const t of zones) {
-      g.beginPath()
-      g.arc(X(t.x, t.z), Z(t.z, t.x), t.r * k, 0, Math.PI * 2)
-      g.stroke()
+    if (full) {
+      g.strokeStyle = '#ffe89dcc'
+      g.lineWidth = 2.8
+      for (const t of zones) {
+        g.beginPath()
+        g.arc(X(t.x, t.z), Z(t.z, t.x), t.r * k, 0, Math.PI * 2)
+        g.stroke()
+      }
     }
 
     if (full && done && !shaded && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN) {

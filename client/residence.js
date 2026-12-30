@@ -88,6 +88,18 @@ const entry = (p, h, button, now) => {
   return html
 }
 
+export function homeSection(p,section) {
+  if(section==='animals') return section
+  return !p.room && (section==='boats' || (!section && p.boat)) ? 'boats' : 'house'
+}
+
+export function homeTabs(p,section) {
+  const tabs=[['house','Haus'],['boats','Boote'],['animals','Tiere']]
+  return '<div class="tabs home-tabs">'+tabs.filter(([id])=>id!=='boats'||!p.room)
+    .map(([id,label])=>`<button data-op="tab" data-item="${id}" class="${section===id?'on':''}" aria-pressed="${section===id}">${label}</button>`)
+    .join('')+'</div>'
+}
+
 export function residence(state, activeHome, button, row) {
   const p = state.me
   if (p.room?.royal)

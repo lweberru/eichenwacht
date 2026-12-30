@@ -257,7 +257,9 @@ add(['aufträge öffnen', 'auftragsbuch öffnen'], { type: 'panel', page: 'quest
 add(['fertigkeiten öffnen'], { type: 'panel', page: 'skills', label: 'Fertigkeiten' })
 add(['gilden öffnen', 'gilde öffnen'], { type: 'panel', page: 'guilds', label: 'Gilden' })
 add(['bestiarium öffnen'], { type: 'panel', page: 'guidebook', label: 'Bestiarium' })
-add(['heim öffnen', 'boote öffnen'], { type: 'panel', page: 'home', label: 'Heim & Boote' })
+add(['heim öffnen','haus öffnen'], { type: 'panel', page: 'home', section:'house', label: 'Haus' })
+add(['boote öffnen','bootsbau öffnen'], { type: 'panel', page: 'home', section:'boats', label: 'Boote' })
+add(['tiere öffnen','stall öffnen'], { type: 'panel', page: 'home', section:'animals', label:'Tiere' })
 add(['menü schließen', 'fenster schließen'], { type: 'panel', page: '', label: 'Schließen' })
 
 // 8. Direct everyday / combat actions
@@ -331,6 +333,7 @@ const aliases = {
   'World map': ['carte du monde','mapa del mundo'], 'map': ['carte','mapa'],
   'Quests': ['quêtes','misiones'], 'Skills': ['compétences','habilidades'],
   'Guilds': ['guildes','gremios'], 'guild': ['guilde','gremio'], 'Bestiary': ['bestiaire','bestiario'],
+  'Boats': ['bateaux','barcos'], 'Animals': ['animaux','animales'],
   'Home': ['maison','casa'], 'close menu': ['ferme le menu','cierra el menú'],
   'gather': ['ramasse','recoge'], 'gather herbs': ['cueille des herbes','recoge hierbas'],
   'chop wood': ['coupe du bois','corta madera'], 'chop tree': ['abats un arbre','tala un árbol'],
@@ -425,8 +428,10 @@ function buildCommands(lang) {
   for (const [page, phrases] of Object.entries({
     bag: ['Backpack', 'inventory', 'bag'], craft: ['Crafting', 'crafting menu'],
     magic: ['Spellbook'], map: ['World map', 'map'], quests: ['Quests', 'quest log', 'journal'],
-    skills: ['Skills'], guilds: ['Guilds', 'guild'], guidebook: ['Bestiary'], home: ['Home', 'boats'],
+    skills: ['Skills'], guilds: ['Guilds', 'guild'], guidebook: ['Bestiary'],
   })) register({ type: 'panel', page, label: phrases[0] }, phrases, ['open', 'show'])
+  for(const [section,label] of [['house','Home'],['boats','Boats'],['animals','Animals']])
+    register({type:'panel',page:'home',section,label:local(label)},[label],['open','show'])
   register({ type: 'panel', page: '', label: 'Close' }, ['close menu', 'close window', 'close panel'])
   register({ type: 'act', key: 0, label: 'Gather' }, ['gather', 'gather herbs', 'pick herbs', 'interact',
     'chop wood', 'cut down tree', 'chop tree', 'mine ore', 'mine iron', 'mine stone', 'harvest'])

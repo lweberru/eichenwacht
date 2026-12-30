@@ -23,7 +23,7 @@ import { gmPanel } from './gm.js'
 import { playback, correctionFactor } from './locomotion.js'
 import { slope, leap, ground } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
-import { boatPlans, boatSpeed, moveBoat } from './boats.js'
+import { boatPlans, boatSpeed, seatOffset, steerHull, sailingFrame } from './boats.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
 import { stickPosition } from './stickPosition.js'
@@ -336,7 +336,7 @@ const stt = speechInput(window, {
     } else if (command.type === 'weapon') {
       transmit({ op: 'weapon', item: command.weapon, group: command.weapon })
     } else if (command.type === 'panel') {
-      ui.open(command.page)
+      ui.open(command.page,undefined,null,{section:command.section})
     } else if (command.type === 'op') {
       transmit({ op: command.op, item: command.item })
     }
@@ -501,13 +501,18 @@ function connect() {
         lobby.closeWorld()
         speech.stop()
       }
-      if (!ready || state?.innSeat !== m.innSeat || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
+      const vessel=m.me.boat && m.boats?.find(b=>b.id===m.me.boat)
+      const helm=vessel?.helm===m.me.id
+      const changedBoat=state?.me.boat!==m.me.boat || !!player?.hull!==helm
+      const displaced=ready && (helm && player.hull ? dist(player.hull,vessel) : dist(player,m.me))>3
+      if (!ready || changedBoat || state?.innSeat !== m.innSeat || (state?.me.death && !m.me.death) || displaced) {
         interactable = null
         motion.clear()
         if (ready && player && !state.me.death && !m.me.death && !state.me.trip && !m.me.trip &&
             state.innSeat === m.innSeat && state.me.room?.id === m.me.room?.id && state.me.instance === m.me.instance)
           diagnostics?.hitches.correction(received, dist(player, m.me))
         player = { ...m.me }
+        if(helm) player.hull={id:vessel.id,size:vessel.size,x:vessel.x,z:vessel.z,a:vessel.a||0}
         goal = null
         ready = true
         stt.setPlaying(true)
@@ -1292,7 +1297,7 @@ function walk(dt, now, arr) {
         return
       }
       if (
-        dist(p, o) <= (goal.shoot ? weapons[state.me.weapon].range : o.type === 'patron' ? interactionRange(o) - 0.12 : o.id ? (o.r || 0) + 1.93 : 0.19)
+        dist(!o.id && p.hull ? p.hull : p, o) <= (goal.shoot ? weapons[state.me.weapon].range : o.type === 'patron' ? interactionRange(o) - 0.12 : o.id ? (o.r || 0) + 1.93 : 0.19)
       ) {
         if (o.id && state.cool > 0) {
           steer(0, 0)
@@ -1301,17 +1306,15 @@ function walk(dt, now, arr) {
         if (o.id) act(goal.shoot ? 1 : 0, o.id)
         goal = null
       } else {
-        dx = goal.x - p.x
-        dz = goal.z - p.z
+        dx = goal.x - (p.hull || p).x
+        dz = goal.z - (p.hull || p).z
       }
     }
   }
   const vessel = state.me.boat ? state.boats?.find((b) => b.id === state.me.boat) : null
   if (vessel && vessel.helm !== state.me.id) {
     steer(0, 0, false)
-    const factor = 1 - Math.exp(-dt * 16)
-    p.x += (state.me.x - p.x) * factor
-    p.z += (state.me.z - p.z) * factor
+    // Passenger and camera follow the interpolated seat in sailingFrame.
     return
   }
   const len = Math.hypot(dx, dz) || 1
@@ -1329,23 +1332,11 @@ function walk(dt, now, arr) {
   steer(dx, dz, run)
   if (vessel) {
     const speed = boatSpeed(state.me, vessel, run, state.now + now - anchor)
-    const hull = { id: vessel.id, x: p.x, z: p.z }
-    if (dx || dz) {
-      let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
-      moveBoat(hull, dx * step, dz * step, state.ice, state.boats)
-      p.x = hull.x
-      p.z = hull.z
-      p.a = Math.atan2(dx, dz)
-    }
     const age = Math.max(0, Math.min(0.09, (now - anchor) * 0.001))
-    const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
-    const cx = state.me.x + dx * speed * age - p.x,
-      cz = state.me.z + dz * speed * age - p.z
-    if (Math.hypot(cx, cz) > 0.01) {
-      moveBoat(hull, cx * factor, cz * factor, state.ice, state.boats)
-      p.x = hull.x
-      p.z = hull.z
-    }
+    const pace = goal ? Math.min(speed,dist(goal,p.hull)/dt) : speed
+    steerHull(p.hull,vessel,dx,dz,pace,dt,age,state.ice,state.boats)
+    Object.assign(p,seatOffset(p.hull,0))
+    if(dx || dz) p.a=p.hull.a
     return
   }
   const speed = travelSpeed(
@@ -1921,16 +1912,16 @@ function drawFrame(now) {
     const arr = all()
     simulate(now, arr)
     const resource = updateAction(arr)
-    const visual = motion.sample(now)
+    const visual = sailingFrame(motion.sample(now),player)
     if (player.room?.kind === 'inn') state.innBeat = audio.innBeat()
     view.draw(
-      { ...state, entities: visual.entities, focus },
+      { ...state, entities: visual.entities, boats:visual.boats, focus },
       player,
       now * 0.001,
       dt,
       goal,
       resource || arr.find((o) => o.id === (hover?.id || focus)),
-      ui.page === 'home' ? (state.boatProblem !== undefined && state.buildProblem === undefined ? 'boat' : 'home') : false,
+      ui.planning,
       state.now + Math.min(100, Math.max(0, now - anchor)),
       visual.clock,
       editor,
