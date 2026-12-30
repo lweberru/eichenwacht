@@ -1,12 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.144 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.145 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · vorbereitet
+## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · live
 
 - [Rundenende](ARENA.md#rundenende-ab-13145) in allen drei Ligaformaten mit Krone, Aufstellungen, Dauer, entscheidendem Vergleich, Wertungsänderungen und Kronenmarken. Die Arena bleibt drei Sekunden im Hintergrund stehen, dann folgt der gemeinsame Fünf-Sekunden-Countdown. Auch bei einer Wiederanmeldung bleibt der Rückkehrzeitpunkt gleich.
 - „Arena 2v2?“ genügt als Aufruf. Verfügbare KI-Figuren entscheiden einmal pro Aufruf anhand von Neigung, Ligaziel, Format und Wachzeit. Sie antworten zeitversetzt mit dem Modus. Bei fehlendem Interesse oder einer neuen Verpflichtung bleibt eine Antwort aus. Für erkannte Aufrufe entfällt die allgemeine Gesprächsantwort.
 - 38 Arenatests bestanden. Lokaler Touch-Browser mit Sieg und Rückkehr sowie Vierer-Remis bei 1.280, 844 und 390 Pixel Breite geprüft.
+- 1.979 Spieltests und vier MCP-Tests bestanden. Produktion mit Quellstand `a6b0d37` einschließlich Weltchat `d07e6b7` und Build `02f387cf17dd` bestätigt. Spielstände vor und nach dem Wechsel auf Ladbarkeit geprüft. Vier Sprachfassungen, Spielstart, Neuladen und Dateivergleich erfolgreich. Abschließender OpenTofu-Plan ohne Änderungen.
 
 ## 1.3.144 · KI in der Arena · 30. Dezember 2026 · live
 
