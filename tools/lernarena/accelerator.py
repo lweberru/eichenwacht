@@ -28,6 +28,8 @@ if os.getenv('BATTLE_PLAN') == 'mana':
     inputs, actions = 134, 44
 elif os.getenv('BATTLE_PLAN') == 'field':
     inputs, actions = 140, 44
+elif os.getenv('BATTLE_PLAN') == 'mastery':
+    inputs, actions, hidden = 177, 52, 48
 width = inputs + actions + 2
 data = torch.cat([torch.from_file(str(f), size=f.stat().st_size // 4).view(-1, width)
                   for f in (args.folder / f"batch-{i}" for i in range(args.parts))])
@@ -48,7 +50,21 @@ def train(device):
     gpu = device == "cuda"
     torch.manual_seed(74)
     model = nn.Sequential(nn.Linear(inputs, hidden), nn.Tanh(), nn.Linear(hidden, moves+actions)).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.006, foreach=False)
+    parent = os.getenv("MASTERY_PARENT") if os.getenv("BATTLE_PLAN") == "mastery" else None
+    if parent:
+        weights = torch.tensor(json.loads(Path(parent).read_text()), device=device)
+        expected = sum(layer.weight.numel() + layer.bias.numel() for layer in (model[0], model[2]))
+        if weights.shape != (expected,) or not torch.isfinite(weights).all():
+            raise ValueError("Invalid mastery parent")
+        with torch.no_grad():
+            offset = 0
+            for layer in (model[0], model[2]):
+                size = layer.out_features * (layer.in_features + 1)
+                block = weights[offset:offset+size].view(layer.out_features, -1)
+                layer.weight.copy_(block[:, :-1])
+                layer.bias.copy_(block[:, -1])
+                offset += size
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001 if parent else 0.006, foreach=False)
     batch = data.to(device)
     permutations = [order.to(device) for order in orders]
     if gpu:

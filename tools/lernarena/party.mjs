@@ -329,6 +329,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
       for (const p of profiles)
         Object.assign(p, { rank: options.rank ?? 100, tier: 4, health: 1, mana: 1, complete: true })
     }
+    options.lineup?.(roster, profiles)
     const { g, sessions, add } = setup(
       seed,
       roster,
@@ -354,7 +355,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
       )
     const mobs = g.mobs.slice()
     battlefield(g, sessions, mobs, options.site)
-    options.prepare?.(g)
+    options.prepare?.(g, sessions)
     const report = {
       mage: roster[0] === 'magic',
       champion,
@@ -424,8 +425,9 @@ export function encounter(seed, team, policy, collect, options = {}) {
           const foe = foes.reduce((a, b) => (dist(p, a) < dist(p, b) ? a : b))
           const facing = Math.atan2(foe.x - p.x, foe.z - p.z)
           g.handle(s, { op: 'move', dx: 0, dz: 0, facing })
-          const raw = observeBattle(g, s, foes, foe)
+          const raw = (options.observe ?? observeBattle)(g, s, foes, foe)
           const row = options.field ? withField(raw, g, s, foe) : mana ? withMeditation(raw, g, s) : raw
+          options.encode?.(row)
           if (group === 'magic' && !(s.next > g.now) && row.x[1] < 0.15)
             report.lowManaChecks = (report.lowManaChecks || 0) + 1
           monitor?.decision(s, row)
@@ -433,6 +435,7 @@ export function encounter(seed, team, policy, collect, options = {}) {
           const decision = policy
             ? policy(allowed)
             : teacher(allowed, group, s.teamRole?.key, choose, !!collect, rescue)
+          if (!policy) options.refine?.(decision, allowed, p, choose)
           const { action } = decision,
             cmd = row.commands[action]
           if (options.field && !policy) decision.move = lateral(allowed, group, decision.move)

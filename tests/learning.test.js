@@ -576,3 +576,22 @@ test('Eigener Server ohne Lernbeispiele fragt niemanden und erlaubt weiter den W
   assert.equal(paused.view(a,false),undefined)
   assert.equal(learningStore(file,g).view(a,false).enabled,false)
 })
+
+test('Meisterschaftslabor trennt 177 Eingaben, Meditation und acht neue Zauber vom installierten Netz', t => {
+  const d = mkdtempSync(join(tmpdir(), 'ew-mastery-'))
+  t.after(() => rmSync(d, { recursive: true, force: true }))
+  execFileSync(process.execPath, ['tools/lernarena/mastery.mjs', 'train', '0', '1', '12', d, '1'])
+  const { totals, labels } = JSON.parse(readFileSync(join(d, 'train-0.json')))
+  for (const n of [1, 2, 4]) assert.equal(totals['teacher-' + n].runs, 12)
+  const data = readFileSync(join(d, 'batch-0'))
+  const width = 177 + 52 + 2
+  assert.equal(data.length, labels.reduce((s,n) => s+n,0) * width * 4)
+  assert.ok(labels[43] > 0 && labels.slice(44).some(Boolean))
+  const rows = new Float32Array(data.buffer, data.byteOffset, data.length/4)
+  for (let i=0; i<rows.length; i+=width) {
+    const action = rows[i+width-1]
+    assert.ok(action >= 0 && action < 52)
+    assert.equal(rows[i+177+action], 1)
+    assert.deepEqual(rows.subarray(i+126,i+177), rows.subarray(i+178,i+229))
+  }
+})
