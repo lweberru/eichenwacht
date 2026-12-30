@@ -1,5 +1,11 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Natur": "Nature",
+  "Schankraum": "Salle de taverne",
+  "Vögel und Frösche": "Oiseaux et grenouilles",
+  "Bäche, Wasserfälle und Brandung": "Ruisseaux, cascades et vagues",
+  "Wind, Regen und Donner": "Vent, pluie et tonnerre",
+  "Stimmengewirr und Krüge": "Brouhaha et chocs des chopes",
   "Aufklaren · 65 m": "Éclaircie · 65 m",
   "Aufklaren · 100 m": "Éclaircie · 100 m",
   "Chance (%)": "Probabilité (%)",
@@ -6206,6 +6212,12 @@ export const french = {
 }
 
 export const spanish = {
+  "Natur": "Naturaleza",
+  "Schankraum": "Taberna",
+  "Vögel und Frösche": "Aves y ranas",
+  "Bäche, Wasserfälle und Brandung": "Arroyos, cascadas y oleaje",
+  "Wind, Regen und Donner": "Viento, lluvia y truenos",
+  "Stimmengewirr und Krüge": "Murmullo y tintineo de jarras",
   "Aufklaren · 65 m": "Despejado · 65 m",
   "Aufklaren · 100 m": "Despejado · 100 m",
   "Chance (%)": "Probabilidad (%)",

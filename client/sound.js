@@ -66,8 +66,8 @@ export function soundscape(host = window, worldTime = Date.now) {
   let nextCup = 0,
     nextVoice = 0
   function taproom(p, t) {
-    if (!enabled || document.hidden || !levels.world) return
-    // Short, quiet syllable groups behind the score. The world bus ducks
+    if (!enabled || document.hidden || !levels.tavern) return
+    // Short, quiet syllable groups behind the score. The tavern bus ducks
     // during speech and can be muted separately from the musicians.
     if (t >= nextVoice) {
       nextVoice = t + 0.41 + Math.random() * 0.66
@@ -75,9 +75,9 @@ export function soundscape(host = window, worldTime = Date.now) {
       for (let j = 0; j < 4; j++) {
         const n = pitch * (1 + Math.random() * 0.19)
         const when = t + j * 0.158
-        note('world', n, when, 0.245, 0.021, 'triangle', n * (j === 3 ? 0.79 : 1.04), 0.065)
-        note('world', n * 3.04, when, 0.191, 0.007, 'sine', n * 2.88, 0.047)
-        noiseSweep('world', 550, 1120, 0.014, 0.32, 1.8, j * 0.165, 0.07)
+        note('tavern', n, when, 0.245, 0.021, 'triangle', n * (j === 3 ? 0.79 : 1.04), 0.065)
+        note('tavern', n * 3.04, when, 0.191, 0.007, 'sine', n * 2.88, 0.047)
+        noiseSweep('tavern', 550, 1120, 0.014, 0.32, 1.8, j * 0.165, 0.07)
       }
     }
     if (t >= nextCup) {
@@ -86,13 +86,13 @@ export function soundscape(host = window, worldTime = Date.now) {
       const near = 0.32 + 0.68 * Math.max(0, 1 - Math.hypot(p.x - (p.room.x || 0) - sign*bar.x, p.z - bar.z) / 13)
       const pitch = 940 + Math.random() * 340
       for (const dt of [0, 0.126]) {
-        note('world', pitch, t + dt, 0.34, 0.083 * near)
-        note('world', pitch * 1.72, t + dt, 0.182, 0.034 * near)
+        note('tavern', pitch, t + dt, 0.34, 0.083 * near)
+        note('tavern', pitch * 1.72, t + dt, 0.182, 0.034 * near)
       }
-      note('world', 104, t + 0.38, 0.165, 0.16 * near, 'triangle', 72)
+      note('tavern', 104, t + 0.38, 0.165, 0.16 * near, 'triangle', 72)
     }
   }
-  const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
+  const defaults = { music: 0.43, nature: 0.48, water: 0.48, weather: 0.48, tavern: 0.48, effect: 0.62 }
   // Footsteps are relative to Effects. A muted master must stay muted even
   // when this browser has no saved preference for the new slider yet.
   const defaultSteps = .25
@@ -106,7 +106,10 @@ export function soundscape(host = window, worldTime = Date.now) {
   let stepLevel = savedLevel('steps', defaultSteps)
   let lastSteps = stepLevel || savedLevel('steps-previous', defaultSteps) || defaultSteps
   const levels = { ...defaults }
-  for (const k in levels) levels[k] = savedLevel(k, defaults[k])
+  // Use the old ambience setting only until each channel has its own saved value.
+  const ambience = savedLevel('world', defaults.nature)
+  for (const k of ['nature', 'water', 'weather', 'tavern']) levels[k] = ambience
+  for (const k in levels) levels[k] = savedLevel(k, levels[k])
   const subscribers = new Set()
   const Context = host.AudioContext || host.webkitAudioContext
   let timer,
@@ -238,7 +241,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       // Keep warning sounds audible and leave saved sliders untouched.
       let factor = speaking && k !== 'effect' ? 0.38 : 1
       if (micDuck === 'talking') factor = Math.min(factor, k === 'effect' ? 0.08 : 0.04)
-      else if (micDuck === 'idle') factor = Math.min(factor, k === 'effect' ? 0.42 : k === 'world' ? 0.18 : 0.16)
+      else if (micDuck === 'idle') factor = Math.min(factor, k === 'effect' ? 0.42 : k === 'music' ? 0.16 : 0.18)
       const value = enabled && !document.hidden ? levels[k] * factor : 0
       bus[k].gain.setTargetAtTime(value, ctx.currentTime, speaking || micDuck === 'talking' ? 0.03 : 0.1)
     }
@@ -295,9 +298,9 @@ export function soundscape(host = window, worldTime = Date.now) {
     noise = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
     const a = noise.getChannelData(0)
     for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1
-    wind = noiseBand('world', 390, 0, 0, 1.4)
-    rain = noiseBand('world', 4200, 0)
-    water = noiseBand('world', 1350, 0)
+    wind = noiseBand('weather', 390, 0, 0, 1.4)
+    rain = noiseBand('weather', 4200, 0)
+    water = noiseBand('water', 1350, 0)
     ctx.onstatechange = update
     timer = host.setInterval(() => {
       if (!diagnostics) return score()
@@ -355,7 +358,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     enabled = true
     start()
     if (!ctx) return
-    const out = ['effect', 'music', 'world'].find((k) => levels[k] > 0)
+    const out = levels.effect ? 'effect' : Object.keys(levels).find((k) => levels[k] > 0)
     if (out)
       [62, 69, 74].forEach((m, i) =>
         note(out, hz(m), ctx.currentTime + 0.06 + i * 0.18, 1.3, 0.26, 'triangle'),
@@ -363,7 +366,13 @@ export function soundscape(host = window, worldTime = Date.now) {
     notify()
   }
   function effect(fx, d = 0, motion, event, point = event) {
-    if (ctx?.state !== 'running' || d > 18 || !enabled || !levels.effect || document.hidden) return
+    if (ctx?.state !== 'running' || d > 18 || !enabled || document.hidden) return
+    if (fx === 'thunder') {
+      if (!levels.weather) return
+      noiseBand('weather', 90, 0.91, 4)
+      return note('weather', 66, ctx.currentTime, 3, 0.17, 'sine', 31)
+    }
+    if (!levels.effect) return
     if (!space || !point) {
       if (fx !== 'impact') synth(fx,d,motion)
       return
@@ -623,10 +632,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     }
     if (fx === 'gather') return noiseBand('effect', 3200, 0.24 * v, 0.43)
     if (fx === 'spark') return chime([74, 81])
-    if (fx === 'thunder') {
-      noiseBand('world', 90, 0.91, 4)
-      note('world', 66, t, 3, 0.17, 'sine', 31)
-    } else if (fx === 'swing' || fx === 'ore') {
+    if (fx === 'swing' || fx === 'ore') {
       noiseBand('effect', 1360, 0.19 * v, 0.25)
       chime([80, 97])
     } else if (fx === 'wood' || fx === 'bite') {
@@ -849,33 +855,33 @@ export function soundscape(host = window, worldTime = Date.now) {
       0.34,
     )
     rain.setTargetAtTime(!active || !p || p.room || (state?.climate ? state.climate.snow : winter(p.x,p.z)) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
-    const audible = enabled && levels.world && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
-    birds(ctx, bus.world, p, audible ? flock : undefined, spatial ? horizontal : null)
+    const audible = enabled && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
+    birds(ctx, bus.nature, p, audible && levels.nature ? flock : undefined, spatial ? horizontal : null)
     // A short, pulsed throat call, then a soft splash at the first ring.
     // Trigger only on crossings, never replay a jump on returning to the tab.
     if (audible && pond?.gain && lastPondPhase != null && pond.phase-lastPondPhase<.24) {
       const gain=pond.gain*.078
-      if(lastPondPhase<1 && pond.phase>=1){
+      if(levels.nature && lastPondPhase<1 && pond.phase>=1){
         for(let i=0;i<2;i++){
           const delay=i*.38
-          noiseSweep('world',540,181,gain,.29,5,delay,.056)
-          for(let j=0;j<5;j++)note('world',189-j*11,t+delay+j*.049,.072,gain*.44,'triangle',125,.008)
+          noiseSweep('nature',540,181,gain,.29,5,delay,.056)
+          for(let j=0;j<5;j++)note('nature',189-j*11,t+delay+j*.049,.072,gain*.44,'triangle',125,.008)
         }
       }
-      if(lastPondPhase<3.57 && pond.phase>=3.57){
-        noiseSweep('world',2020,360,gain*1.6,.33,1.3)
-        note('world',330,t+.036,.123,gain*.53,'sine',790)
+      if(levels.water && lastPondPhase<3.57 && pond.phase>=3.57){
+        noiseSweep('water',2020,360,gain*1.6,.33,1.3)
+        note('water',330,t+.036,.123,gain*.53,'sine',790)
       }
     }
     lastPondPhase=audible ? pond?.phase : undefined
     const surf=!away && sky!=='cave' ? Math.max(0,1-Math.abs(coast(p.x,p.z))/17) : 0
     const brook = !away && sky !== 'cave' ? brookAt(p.x,p.z) : 0
     // Irregular short resonances above a continuous rush, routed like other water.
-    if (brook > .003 && t >= nextBubble && enabled && !document.hidden) {
+    if (levels.water && brook > .003 && t >= nextBubble && enabled && !document.hidden) {
       nextBubble = t + .055 + Math.random()*.17
       const pitch = 470 + Math.random()*1120
-      noiseSweep('world',pitch,pitch*1.7,brook*.38,.10,6)
-      note('world',pitch,t,.067,brook*.105,'sine',pitch*1.5,.008)
+      noiseSweep('water',pitch,pitch*1.7,brook*.38,.10,6)
+      note('water',pitch,t,.067,brook*.105,'sine',pitch*1.5,.008)
     }
     water.setTargetAtTime(
       p?.x !== undefined && !p.room ? Math.max(brook,Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19) + surf*(.078+.063*Math.sin(t*2.25)) : 0,

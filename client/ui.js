@@ -1505,6 +1505,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (e.target.dataset.volume) {
       sound.volume(e.target.dataset.volume, e.target.value / 100)
       if (e.target.dataset.volume === 'steps') $('#step-toggle').checked = sound.stepLevel > 0
+      else e.target.nextElementSibling.textContent = e.target.value + '%'
     }
   }
   function startMate(id) {
@@ -2496,17 +2497,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           button(sound.spatial ? 'Raumklang an' : 'Raumklang aus', 'spatial') +
           button('Nächstes Stück', 'nextSong', '', !sound.running || !sound.levels.music) +
           '</div>' +
-          Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
-            .map(
-              ([k, title]) =>
-                '<label class="row">' +
-                title +
-                '<input type="range" min="0" max="100" data-volume="' +
-                k +
-                '" value="' +
-                Math.round(sound.levels[k] * 100) +
-                '"></label>',
-            )
+          [
+            ['music', 'Musik'],
+            ['nature', 'Natur', 'Vögel und Frösche'],
+            ['water', 'Wasser', 'Bäche, Wasserfälle und Brandung'],
+            ['weather', 'Wetter', 'Wind, Regen und Donner'],
+            ['tavern', 'Schankraum', 'Stimmengewirr und Krüge'],
+            ['effect', 'Effekte'],
+          ].map(([k, title, hint]) => {
+            const percent = Math.round(sound.levels[k] * 100)
+            return '<label class="row sound-volume"><span>' + title +
+              (hint ? '<small class="muted-hint">' + hint + '</small>' : '') +
+              '</span><input type="range" min="0" max="100" data-volume="' + k +
+              '" value="' + percent + '"><span aria-hidden="true">' + percent + '%</span></label>'
+          })
             .join('') +
           '<div class="row step-volume"><label><input id="step-toggle" type="checkbox"' +
           (sound.stepLevel ? ' checked' : '') +

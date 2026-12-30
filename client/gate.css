@@ -396,6 +396,17 @@
   );
   box-shadow: none;
 }
+main .sound-volume > span:first-child {
+  width: 43%;
+}
+main .sound-volume > span:last-child {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+main .sound-volume input {
+  min-height: 36px;
+}
 main .step-volume label {
   display: inline-flex;
   align-items: center;

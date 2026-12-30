@@ -1,5 +1,11 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Natur": "Nature",
+  "Schankraum": "Taproom",
+  "Vögel und Frösche": "Birds and frogs",
+  "Bäche, Wasserfälle und Brandung": "Streams, waterfalls and surf",
+  "Wind, Regen und Donner": "Wind, rain and thunder",
+  "Stimmengewirr und Krüge": "Chatter and clinking mugs",
   "Aufklaren · 65 m": "Clear skies · 65 m",
   "Aufklaren · 100 m": "Clear skies · 100 m",
   "Chance (%)": "Chance (%)",

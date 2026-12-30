@@ -443,7 +443,11 @@ Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um 
 
 **Vollbild am iPad.** Wische zum Umsehen auf der Spielfläche. Gesten vom Bildschirmrand kann iPadOS weiterhin abfangen. Beendet eine Systemgeste das Vollbild, bleibt **Zurück ins Vollbild** stehen, bis du es antippst oder den Hinweis mit **×** schließt. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen mit der goldenen Eiche. Zeigt ein alter Eintrag noch das vorige Bild, kannst du die Seite erneut zum Home-Bildschirm hinzufügen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
 
-**Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **O → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe prüft nur die Sprachausgabe. Für die Rufe der Monster ist der Regler **Effekte** zuständig. In einem Umkreis von 18 m hörst du Angriffe, das Ausholen für Spezialangriffe und Reaktionen auf Treffer.
+**Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **O → Ton & Stimme** kannst du mit **Neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik auf 43 %, Effekte auf 62 %, Schritte und Hufe auf 25 % des Effektpegels und alle vier Umgebungsregler auf je 48 %.
+
+**Umgebungsgeräusche** findest du unter **Zahnrad → Ton & Stimme**. „Natur“ regelt Vogelrufe und Frösche, „Wasser“ das Platschen, Bäche, Wasserfälle und Brandung, „Wetter“ den Wind, Regen und Donner. Mit „Schankraum“ stellst du die Gäste und Krüge im Wirtshaus leiser oder lauter. Die Band folgt „Musik“. Alle vier Regler übernehmen anfangs deine bisherige Umgebungslautstärke. Der Browser speichert jede Änderung einzeln. Bei stummen Effekten bleibt der Donner hörbar, solange „Wetter“ aufgedreht ist.
+
+Die Sprachprobe prüft nur die Sprachausgabe. Für die Rufe der Monster ist der Regler **Effekte** zuständig. In einem Umkreis von 18 m hörst du Angriffe, das Ausholen für Spezialangriffe und Reaktionen auf Treffer.
 
 **Springen und Klettern.** Halte die Laufrichtung und tippe kurz vor dem Ufer auf **Sprung**, links vom großen Angriffsknopf. Zu Fuß überquerst du so schmale Bäche. Mit Anlauf im Sprint springst du weiter. Bei einer Landung im Wasser schwimmst du weiter. Auch ein steiler Anstieg lässt sich mit einem Sprung abkürzen. Gebäude, Bäume und Dungeonwände bleiben feste Hindernisse.
 
@@ -515,7 +519,7 @@ Auf Deutsch erzählen der Chronist und Runenmeister Tharion mit Thorsten High. M
 
 Tippe bei der Anmeldung auf **Spielton starten** oder ins Anmeldefeld. Das Programm beginnt mit „Der Eid unter der Eiche“. Über **Nächstes Stück** wechselst du zu „Lichtfurt“ und „Der Wurzelkönig“. Wenn du zur Figurenwahl wechselst, läuft der Titel weiter. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
-Beim Erkunden wechseln die sechs Aufnahmen mit dem bisherigen Orchesterprogramm. So beginnt nach dem letzten Ton in Dornhafen „Salz im Wind“. Die sechzehn arrangierten Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
+Beim Erkunden wechseln die sechs Aufnahmen mit dem bisherigen Orchesterprogramm. So beginnt nach dem letzten Ton in Dornhafen „Salz im Wind“. Die sechzehn arrangierten Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, **Schankraum** das Stimmengewirr und die klirrenden Krüge.
 
 | Ort | Erstes Stück |
 | --- | --- |
@@ -552,7 +556,7 @@ Ein Gastlied kostet gewöhnlich fünf Bier oder 25 Gold. Mach ein Gegenangebot, 
 
 ### Raumklang und Leistungsanzeige
 
-Im Wald hörst du tagsüber gelegentlich einen Eichelhäher, einen Finken oder eine Meise. Mit Raumklang kommt der Ruf aus der Richtung des Vogels. Die Lautstärke folgt den Umgebungsgeräuschen. Nachts und bei Gewitter suchen die Vögel Schutz.
+Im Wald hörst du tagsüber gelegentlich einen Eichelhäher, einen Finken oder eine Meise. Mit Raumklang kommt der Ruf aus der Richtung des Vogels. Die Lautstärke folgt dem Regler **Natur**. Nachts und bei Gewitter suchen die Vögel Schutz.
 
 Mit Raumklang hörst du Angriffe aus der Richtung, die du im Bild siehst. Wände und geschlossene Zellentore dämpfen den Klang. Schritte unterscheiden Stein, Holz, Gras, Schnee und Wasser. Die kurze Warnung vor dem Weltenbeben bleibt am Effektregler und behält ihre Lautstärke unabhängig von der Richtung.
 
@@ -1286,7 +1290,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
   - **Gepäck behalten** sichert den Besitz. Nur für die nächsten 20 aktiven Minuten erhältst du 25 % weniger normale Fertigkeitspunkte. Deine Kampfkraft bleibt gleich. Die Bergung kostet 2 % des beim Tod mitgeführten Goldes oberhalb von 250 Gold, abgerundet und begrenzt auf 150 Gold. Bei 1.000 Gold sind das 15 Gold. Eine weitere Bergung während der Erholung setzt diese nur auf 20 Minuten zurück und kostet kein Gold. In den ersten fünf aktiven Spielstunden entfällt beides. Beta- und Testprofile erneuern den Schutz nicht.
 - **Wohnsitz und Handel**. [Für den Hausbau](#ein-haus-bauen) brauchst du hohe Handwerksränge und zahlreiche Bausätze. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das unter **H** gerufene Tier hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
-- **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
+- **Ton**. Musik startet nach der ersten Eingabe. Unter **O → Ton & Stimme** regelst du Musik, Natur, Wasser, Wetter, Schankraum und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
 
 ## Ein Haus bauen
 

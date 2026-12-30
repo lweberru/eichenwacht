@@ -20,7 +20,7 @@ function player(saved = {}) {
   })
   const node = () => ({
     disconnect() {},
-    connect() {},
+    connect(target) { this.target = target },
     start() {},
     stop() {},
     gain: param(),
@@ -181,34 +181,103 @@ test('Der Hauptschalter in der Figurenwahl behält alle Regler und bleibt nach e
 test('Missing preferences, invalid values and deliberately silent channels stay distinct', () => {
   const prefs = { 'ew-level-music': 'invalid', 'ew-level-world': '0' }
   const { audio } = player(prefs)
-  assert.deepEqual(audio.levels, { music: 0.43, world: 0, effect: 0.62 })
+  assert.deepEqual(audio.levels, { music: 0.43, nature: 0, water: 0, weather: 0, tavern: 0, effect: 0.62 })
   audio.volume('music', 0)
   audio.volume('effect', 0)
   assert.match(audio.status(), /null/)
   audio.reset()
-  assert.equal(prefs['ew-level-world'], '0.48')
-  assert.deepEqual(player(prefs).audio.levels, { music: 0.43, world: 0.48, effect: 0.62 })
+  assert.deepEqual(player(prefs).audio.levels, {
+    music: 0.43, nature: 0.48, water: 0.48, weather: 0.48, tavern: 0.48, effect: 0.62,
+  })
+})
+
+test('Ambience splits independently and the tone test works with only one slider enabled', () => {
+  const saved = { 'ew-level-world': '0.23', 'ew-level-water': '0', 'ew-level-weather': 'invalid' }
+  const { audio, contexts } = player(saved)
+  assert.deepEqual(audio.levels, { music: .43, nature: .23, water: 0, weather: .23, tavern: .23, effect: .62 })
+  for (const k in audio.levels) audio.volume(k, 0)
+  audio.start()
+  const ctx = contexts[0]
+  for (const k of ['nature', 'water', 'weather', 'tavern']) {
+    audio.volume(k, .51)
+    const n = ctx.notes
+    audio.test()
+    assert.equal(ctx.notes, n + 3)
+    assert.deepEqual(player(saved).audio.levels, audio.levels)
+    audio.volume(k, 0)
+  }
+})
+
+test('Thunder uses weather even with effects off, respects mute and never uses the effects mix', () => {
+  const { audio, contexts, visible } = player({ 'ew-level-effect': '0' })
+  audio.start()
+  const ctx = contexts[0]
+  const weather = ctx.gains[Object.keys(audio.levels).indexOf('weather')]
+  const count = ctx.gains.length
+  audio.effect('swing')
+  assert.equal(ctx.gains.length, count)
+  audio.effect('thunder')
+  assert.deepEqual(ctx.gains.slice(count).map(g => g.target === weather), [true, true])
+  audio.volume('effect', 1)
+  audio.volume('weather', 0)
+  audio.effect('thunder')
+  audio.volume('weather', 1)
+  visible(false)
+  audio.effect('thunder')
+  visible(true)
+  audio.mute(true)
+  audio.effect('thunder')
+  assert.equal(ctx.gains.length, count + 2)
+})
+
+test('Birds and frog calls use nature, a splash stays audible with only water enabled', () => {
+  const { audio, contexts } = player()
+  audio.start()
+  const ctx = contexts[0]
+  const p = { x: 0, z: 0 }
+  const flock = [{ visible: true, position: p, name: 'tit' }]
+  const follow = phase => audio.follow(p, 'sun', false, {}, null, flock, { gain: 1, phase })
+  const count = k => ctx.gains.filter(g => g.target === ctx.gains[Object.keys(audio.levels).indexOf(k)]).length
+  follow(.9)
+  const n = count('nature')
+  ctx.currentTime = 2
+  follow(1.05)
+  assert.equal(count('nature'), n + 13)
+  audio.volume('nature', 0)
+  follow(.9)
+  follow(1.05)
+  assert.equal(count('nature'), n + 13)
+  follow(3.5)
+  const w = count('water')
+  follow(3.6)
+  assert.equal(count('water'), w + 2)
+  audio.volume('water', 0)
+  follow(3.5)
+  follow(3.6)
+  assert.equal(count('water'), w + 2)
 })
 
 test('Dialogues lower music and weather, then restore current settings after playback or stop', async () => {
   const { audio, contexts } = player()
   audio.start()
   const ctx = contexts[0]
-  const [music, world, effect] = ctx.gains.map((g) => g.gain)
+  const channels = Object.keys(audio.levels)
+  const effect = ctx.gains[channels.indexOf('effect')].gain
+  const music = ctx.gains[channels.indexOf('music')].gain
   for (const stop of [false, true]) {
     const control = new AbortController()
     const playing = audio.playSpeech(new ArrayBuffer(16), 1, control.signal)
     await Promise.resolve()
-    assert.ok(music.value < audio.levels.music / 2)
-    assert.ok(world.value < audio.levels.world / 2)
+    channels.forEach((k,i) => {
+      if (k !== 'effect') assert.ok(ctx.gains[i].gain.value < audio.levels[k] / 2)
+    })
     assert.equal(effect.value, audio.levels.effect)
     audio.volume('music', stop ? 0.7 : 0.25)
     assert.ok(music.value < audio.levels.music / 2)
     if (stop) control.abort()
     else ctx.lastSource.onended()
     await playing
-    assert.equal(music.value, audio.levels.music)
-    assert.equal(world.value, audio.levels.world)
+    channels.forEach((k,i) => assert.equal(ctx.gains[i].gain.value, audio.levels[k]))
   }
 })
 
@@ -400,10 +469,11 @@ test('Footsteps default to a quarter of the old gain. Mute, restore and reset ke
   assert.equal(audio.stepLevel, .25)
   audio.start()
   const ctx = contexts[0]
-  assert.equal(ctx.gains[3].gain.value, .25)
+  const steps = ctx.gains[Object.keys(audio.levels).length]
+  assert.equal(steps.gain.value, .25)
   audio.volume('steps', .12)
   audio.enableSteps(false)
-  assert.equal(ctx.gains[3].gain.value, 0)
+  assert.equal(steps.gain.value, 0)
   assert.equal(audio.levels.effect, .62)
   assert.equal(saved['ew-level-steps'], '0')
   const after = player(saved).audio
