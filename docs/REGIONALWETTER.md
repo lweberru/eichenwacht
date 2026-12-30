@@ -1,6 +1,6 @@
 # Regionales Wetter und Wahrnehmung
 
-Stand 1.3.135 · 30. Dezember 2026. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
+Stand 1.3.136 · 30. Dezember 2026. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
 
 ## Das Spielerlebnis
 
@@ -51,21 +51,27 @@ Der Server bestimmt das Wetter an jeder Position und prüft, welche Ziele ein Be
 
 1. **Wetter direkt steuern** gilt für eine Landschaft, die ganze Welt oder 55 m um die beim Auslösen gespeicherte Position der eigenen Figur im Freien. Wähle je Wetterart Aus, Leicht oder Stark, Windrichtung und 10 bis 3.600 Sekunden. Die Vorschau zeigt die Kombination und die Sicht am Tag. Eine weltweite Regenphase wird im Norden zu Schnee. Regional und lokal lassen sich auch ungewöhnliche Kombinationen testen. Start und Stopp wirken sofort.
 2. **Wetter stoppen** unterbricht das Wetter im ausgewählten Gebiet für ein Automatikintervall. Weltweit beendet es auch bestehende lokale Tests. **Alle Eingriffe beenden** entfernt Tests, Pausen, aktive Ereignisphasen und alte Dauerwettervorgaben. Die gespeicherten Werte der Automatik bleiben erhalten. Für dauerhaft ruhiges Wetter zusätzlich die Automatik deaktivieren und speichern.
-3. **Automatik für die Welt** bestimmt, ob automatisch Wetter entsteht, wie lange eine Phase dauert (1 bis 10 Minuten) und wie oft passende Weltereignisse Wetter auslösen (0 bis 100 %, Startwert 30 %). Unter **Wahrnehmung** ändern Admins Windwirkung (0 bis 50 %, stark mindestens so viel wie leicht) und den Anteil des Sichtabzugs (0 bis 100 %). Bei 50 % Sichtabzug begrenzt dichter Nebel die Sicht auf 32 m. Bei 0 % bleiben die Wettereffekte sichtbar.
+3. **Automatik für die Welt** bestimmt, ob automatisch Wetter entsteht, wie lange eine Phase dauert (1 bis 10 Minuten) und wie oft Weltereignisse ohne eigenen Prozentwert Wetter auslösen (0 bis 100 %, Startwert 30 %). Unter **Wahrnehmung** ändern Admins Windwirkung (0 bis 50 %, stark mindestens so viel wie leicht) und den Anteil des Sichtabzugs (0 bis 100 %). Bei 50 % Sichtabzug begrenzt dichter Nebel die Sicht auf 32 m. Bei 0 % bleiben die Wettereffekte sichtbar.
 4. **Regionales Klima** setzt die Wetterzeit und ihren starken Anteil jeweils in Prozent der Gesamtzeit. Beispiel Wald mit 20 % und 3 % ergibt pro Stunde im Mittel 12 Minuten Wetter, darunter 1,8 Minuten stark. Die Gewichte sind relativ. 60 und 30 machen die erste Art doppelt so wahrscheinlich wie die zweite. Null schaltet diese Art in der normalen Auswahl ab. **Speichern** übernimmt die Weltwerte und die ausgewählte Landschaft. **Region zurücksetzen** stellt deren Startwerte wieder her.
 5. Die Reihenfolge ist lokal, regional, weltweit, bisheriges Dauerwetter, Ereignis, Automatik. Die erste passende Vorgabe gewinnt. Alte manuelle Vorgaben enden auch beim Speichern der neuen Automatik. Die Migration übernimmt die bisherige Dauer. Ein reduzierter Niederschlagswert begrenzt die reguläre Regen- und Schneezeit je Landschaft nach oben. Null bleibt trocken. Erhöhte Werte führen zu zusätzlicher Niederschlagszeit. Das Verhältnis von Nebel zu Wind bleibt regional erhalten. Der frühere Standardwert 20 erhält die sechs unveränderten Profile.
 
 ## Weltereignisse
 
-Der Server würfelt beim Start eines geeigneten Ereignisses einmal. Die zusätzliche leichte Phase gilt im Umkreis von rund 65 m, beginnt bei angekündigter Ankunft zwölf Sekunden vorher und dauert ab Ankunft höchstens 90 Sekunden. Danach folgen vier Minuten Pause für weitere Kopplungen in derselben Landschaft. Solche Phasen und manuelle Eingriffe zählen außerhalb der regulären Zeitanteile. Bei 0 % Kopplung oder ausgeschalteter Automatik endet auch ein bereits laufender Wetterbeitrag. Das Ereignis selbst läuft weiter.
+Unter **Admin → Wetter → Wetter je Weltereignis** oder über den gleichnamigen Knopf unter **Weltereignisse & Weltbosse** lassen sich alle 17 Ereignisarten einzeln einstellen. Eine Zeile gilt für alle Schwierigkeitsgrade und Elitevarianten. Änderungen bleiben markiert, bis du **Wetterregeln speichern** drückst.
 
-| Ereignis | Passendes Wetter |
-| --- | --- |
-| Der eisige Marsch | Leichter Schnee begleitet den ersten Anmarsch. |
-| Geisterzug | Bodennahe Nebelschwaden ziehen auf die Straße. |
-| Brandstifter im Hain | Trockener Wind trägt Funken. Das Wetter entscheidet die Löschaufgabe nicht automatisch. |
-| Die Belagerung | Leichter Wind vor dem Angriff. |
-| Sternenregen | Eine Wolkenlücke gibt den Himmel frei. Die Fundstücke bleiben auffindbar. |
+- **Chance (%)** leer lassen oder löschen, um dem Weltstandard zu folgen. Die grau angezeigte Zahl ist dieser Standard. Eine eingegebene ganze Zahl von 0 bis 100 gilt unabhängig von späteren Änderungen am Weltstandard. 0 % beendet auch einen laufenden Wetterbeitrag dieses Ereignisses. Die natürliche Wetterlage kann weiterhin Regen, Nebel oder Wind bringen.
+- **Wetterstärke** wird unabhängig von der Chance gespeichert. Bei 70 % und dichtem Nebel entscheidet ein einzelner Wurf beim Start des Geisterzugs über den Nebel. Weitere Wellen würfeln nicht erneut. Stärke und Änderungen zwischen positiven Wahrscheinlichkeiten gelten ab dem nächsten Ereignisstart. Als Ausgangswert gilt überall die erste Stufe.
+- **Weltweit abschalten** über die Wetterautomatik. Ein Weltstandard von 0 % erlaubt weiterhin ausdrücklich eingestellte Ausnahmen. Bei ausgeschalteter Automatik ruhen auch diese. Manuelle Tests haben weiterhin Vorrang.
+- **Voraussetzungen** sind eine aktive Region, eine passende Wetterart und eine abgelaufene Kopplungspause. Im Norden wird Regen zu Schnee. Beide Eisereignisse dürfen auch in einer Regenregion Schnee bringen. Bei einer Kopplung beginnt die zusätzliche Phase frühestens zwölf Sekunden vor der angekündigten Ankunft und dauert ab Ankunft höchstens 90 Sekunden. Im Anschluss sind vier Minuten Pause für weitere Kopplungen in derselben Landschaft vorgesehen. Die Phase endet spätestens mit dem Ereignis. Wetterpausen und manuelle Eingriffe überdecken das Ereigniswetter.
+- Der Server speichert nur Abweichungen unter `regionalSky.config.eventRules`. Bestehende Welten ohne diese Einträge erben den aktuellen Weltstandard. Die Einstellungen verändern weder die Häufigkeit der Weltereignisse selbst noch die gespeicherten regionalen Wetteranteile.
+
+| Weltereignis | Erste Stufe | Zweite Stufe |
+| --- | --- | --- |
+| Der eisige Marsch, Der ewige Winter | Schneefall | Schneesturm |
+| Geisterzug, Die Nacht der Wölfe, Die Brut der Spinnenkönigin, Die Seuche von Eichenwacht, Die Blutmondnacht | Nebel | Dichter Nebel |
+| Orkbande, Sturm auf den Sonnenhof, Brandstifter im Hain, Der Riss zur Unterwelt, Die Belagerung | Windig | Starkwind |
+| Drachenüberfall, Der Schatz der Räuber, Die schwarzen Segel, Das Erwachen der drei Drachen | Regen | Gewitter |
+| Sternenregen | Aufklaren im Umkreis von 65 m | Aufklaren im Umkreis von 100 m |
 
 Feste Wegpunkte bleiben für einen Angriffstrupp erreichbar. Das Wissen um das Stadttor gibt ihm keine Kenntnis über versteckte Spieler. Starke Wetterwechsel mitten in Boss-Spezialangriffen werden von der Ereigniskopplung nie erzwungen.
 

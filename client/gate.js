@@ -88,7 +88,9 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (page==='climate') {
       const area=q('#sky-auto')?.elements.region.value || 'wood'
       const scope=q('#sky-live')?.elements.scope.value || area
+      const showEvents=q('#event-weather')?.open
       holder.innerHTML=climateAdmin(data.climate,area,scope)
+      if (showEvents) q('#event-weather').open=true
       return skyPreview(holder,data.climate)
     }
     holder.innerHTML = adminContent(page,data,{esc,button,icon,atelier,selected,filter})
@@ -464,6 +466,12 @@ export function gate(transmit, leave, audio, gm, icon) {
       return
     }
     if (e.target.closest('.climate-admin')) {
+      if (e.target.form.id==='sky-events') {
+        e.target.closest('.sky-event').dataset.edited='true'
+        e.target.form.dataset.edited='true'
+        e.target.form.querySelector('button').disabled=false
+        return
+      }
       if (e.target.name==='region') return editSkyRegion(e.target.value)
       if (e.target.form.id==='sky-auto')
         e.target.form.dataset[e.target.closest('#sky-settings')?'profile':'global']='true'
@@ -531,6 +539,10 @@ export function gate(transmit, leave, audio, gm, icon) {
         e.target.querySelector('button'))
     }
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
+    if (e.target.id==='sky-events') {
+      submitting.dataset.command='events'
+      return transmit(skyCommand(e.target,'events'))
+    }
     if (e.target.id==='sky-auto' || e.target.id==='sky-live') {
       submitting.dataset.command=e.target.id==='sky-auto'?'configure':'start'
       return transmit(skyCommand(e.target,submitting.dataset.command))
@@ -607,6 +619,14 @@ export function gate(transmit, leave, audio, gm, icon) {
       return drafts.click(b)
     }
     if (op === 'admin') return openWorld()
+    if (op === 'eventWeather') {
+      switchPage('climate')
+      if (q('#event-weather')) {
+        q('#event-weather').open=true
+        q('#event-weather').scrollIntoView({block:'start'})
+      }
+      return
+    }
     if (op === 'section') return switchPage(id)
     if (op === 'refresh') return switchPage(page)
     if (op === 'editHero') return switchPage('figures',id)
@@ -847,9 +867,13 @@ export function gate(transmit, leave, audio, gm, icon) {
         return true
       }
       if (m.adminOK) {
-        const message={start:'Wetter aktiv.',configure:'Wetter gespeichert.',stop:'Wetter gestoppt.',
+        const message={events:'Wetter gespeichert.',start:'Wetter aktiv.',configure:'Wetter gespeichert.',stop:'Wetter gestoppt.',
           resume:'Wettersteuerung zurückgesetzt.',reset:'Wettersteuerung zurückgesetzt.'}[submitting?.dataset.command]
         if (submitting) {
+          if (submitting.id==='sky-events') {
+            for (const row of submitting.querySelectorAll('[data-edited]')) delete row.dataset.edited
+            submitting.querySelector('button').disabled=true
+          }
           delete submitting.dataset.edited
           delete submitting.dataset.profile
           delete submitting.dataset.global

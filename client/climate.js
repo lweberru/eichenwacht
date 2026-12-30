@@ -38,6 +38,16 @@ export const climates = {
 export function regionAt(x,z) {
   return winter(x,z) ? 'frost' : biome(x,z)
 }
+// The key is the event type, shared by every wave, grade and elite variant.
+export const eventWeather = {
+  orcs:'wind', dragons:'rain', frost:'snow', ghosts:'fog', siege:'wind', arson:'wind',
+  stars:'sun', wolves:'fog', robbers:'rain', brood:'fog', pirates:'rain', plague:'fog',
+  rift:'wind', winter:'snow', walls:'wind', bloodmoon:'fog', triad:'rain',
+}
+export function eventRule(config,kind) {
+  const rule=config.eventRules?.[kind]
+  return {chance:rule?.chance ?? config.link, strength:rule?.strength ?? 1}
+}
 export function initialClimate(rules = {}) {
   const regions = {}
   for (const [region,[,normal,peak,base]] of Object.entries(climates)) {
@@ -60,7 +70,7 @@ export function initialClimate(rules = {}) {
     }
     regions[region] = {active,strong:peak,weights}
   }
-  return { enabled:true, link:30, windLight:8, windStrong:18, visibility:100, minutes:rules.weatherInterval ?? 2, regions }
+  return { enabled:true, link:30, eventRules:{}, windLight:8, windStrong:18, visibility:100, minutes:rules.weatherInterval ?? 2, regions }
 }
 export const climateLabel = {
   rain:['','Regen','Gewitter'], snow:['','Schneefall','Schneesturm'],

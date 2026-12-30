@@ -1,4 +1,4 @@
-import { climateLabel, climates, initialClimate, regionAt, skyKey, weatherKinds, weatherSight } from '../client/climate.js'
+import { eventWeather, eventRule, climateLabel, climates, initialClimate, regionAt, skyKey, weatherKinds, weatherSight } from '../client/climate.js'
 import { ridgeAt, coast } from '../client/land.js'
 import { depthAt } from '../client/depths.js'
 
@@ -9,7 +9,20 @@ const minute = 60000
 const integer = (n,limit=100) => Number.isInteger(n) && n>=0 && n<=limit
 const clamp = x => Math.max(0,Math.min(1,x))
 const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z)
-const events = {frost:'snow',ghosts:'fog',arson:'wind',siege:'wind',walls:'wind',stars:'sun'}
+// Validate the full patch before applying any row. Omitted rows may have
+// been edited in another admin session. A null probability follows the world.
+function updateEvents(config,patch) {
+  if (!patch || typeof patch!=='object' || Array.isArray(patch)) return false
+  const rules={...config.eventRules}
+  for (const [kind,row] of Object.entries(patch)) {
+    if (!Object.hasOwn(eventWeather,kind) || !row ||
+      (row.chance!==null && !integer(row.chance)) || ![1,2].includes(row.strength)) return false
+    if (row.chance===null && row.strength===1) delete rules[kind]
+    else rules[kind]={chance:row.chance,strength:row.strength}
+  }
+  config.eventRules=rules
+  return true
+}
 function hash(key) {
   let n=2166136261
   for (let i=0;i<key.length;i++) n=Math.imul(n^key.charCodeAt(i),16777619)
@@ -66,7 +79,9 @@ export class RegionalWeather {
     const {scope,command}=m, now=this.g.now
     const config=this.config
     const region=regions.includes(scope)
-    if (command==='configure') {
+    if (command==='events') {
+      if (scope!=='world' || !updateEvents(config,m.rules)) return false
+    } else if (command==='configure') {
       const {windLight=config.windLight,windStrong=config.windStrong,visibility=config.visibility}=m
       if (!integer(windStrong,50) || !integer(windLight,windStrong) || !integer(visibility)) return false
       if (!region || !validProfile(m.profile) || !integer(m.link) ||
@@ -79,7 +94,6 @@ export class RegionalWeather {
         this.g.db.settings={...this.g.rules}
       }
       Object.assign(config,{windLight,windStrong,visibility,link:m.link,minutes:m.minutes,enabled:m.enabled})
-      if (!m.enabled || !m.link) delete this.data.event
     } else if (command==='reset' && region) {
       config.regions[scope]=initialClimate().regions[scope]
     } else if (command==='resume' && scope==='world') {
@@ -109,21 +123,30 @@ export class RegionalWeather {
       this.data.overrides[scope]={rain,snow,wind,fog,angle,source:'admin',until:now+m.duration*1000,
         ...(scope==='local'?{x:player.x,z:player.z}:{})}
     } else return false
+    // Never reroll an active event. Disabling its effective chance ends its weather.
+    const active=this.g.events?.data.active
+    if (this.data.event && (!config.enabled || !eventRule(config,active?.kind).chance))
+      delete this.data.event
     this.invalidate()
     return true
   }
   couple(e) {
-    const kind=e.kind==='winter'?'snow':events[e.kind],now=this.g.now
+    const now=this.g.now
+    const {chance,strength}=eventRule(this.config,e.kind)
+    let kind=eventWeather[e.kind]
     delete this.data.event
     this.invalidate()
-    if (!kind || !this.config.enabled || hash(e.id)>=this.config.link/100 ||
+    if (!kind || !this.config.enabled || hash(e.id)>=chance/100 ||
       !Number.isFinite(e.x) || !Number.isFinite(e.z)) return
     const region=regionAt(e.x,e.z), v=this.config.regions[region]
+    if (kind==='rain' && region==='frost') kind='snow'
     if (!v.active || (kind!=='sun' && !v.weights[weatherKinds.indexOf(kind)] && !(['frost','winter'].includes(e.kind) && v.weights[0]))) return
     if (this.data.nextEvent?.[region]>now) return
     const start=e.arrival || now
     const until=start+Math.min(90000,this.config.minutes*minute)
-    this.data.event={...blank,...(kind==='sun'?{}:{[kind]:1}),angle:135,x:e.x,z:e.z,region,
+    // Clear skies have no particle intensity. A stronger clearing opens a wider gap.
+    const radius=kind==='sun' && strength===2 ? 100 : 65
+    this.data.event={...blank,...(kind==='sun'?{}:{[kind]:strength}),radius,angle:135,x:e.x,z:e.z,region,
       id:e.id,source:'event',start:start-12000,until}
     ;(this.data.nextEvent??={})[region]=until+4*minute
   }
@@ -143,7 +166,7 @@ export class RegionalWeather {
         [region==='frost'?'snow':'rain']:wet}
     }
     if (event?.until>now && event.start<=now && this.g.events?.data.active?.id===event.id &&
-        (overview ? region===event.region : distance(event,{x,z})<=65))
+        (overview ? region===event.region : distance(event,{x,z})<=(event.radius??65)))
       return {...event,intensity:clamp(Math.min(now-event.start,event.until-now)/12000)}
     const shift=Math.round((x*.7+z*.3)*90)
     const w=phase(this.config,region,now-shift)

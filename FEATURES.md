@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository und Live 1.3.135 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.136 und Live 1.3.135 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.136 · Wetter je Weltereignis · 30. Dezember 2026 · vorbereitet
+
+- Unter **Admin → Wetter → Wetter je Weltereignis** lassen sich Chance und Stärke für alle 17 Ereignisarten getrennt speichern. Ein Direkteinstieg führt von **Weltereignisse & Weltbosse** dorthin. Ein leerer Prozentwert folgt dem Weltstandard, 0 % schaltet das Ereigniswetter aus.
+- Die Zuordnungen gelten für alle Wellen und Schwierigkeitsgrade. Beim Sternenregen entscheidet die Stärke über die Größe der Aufklarung. Die bisherigen Werte für die sechs Landschaften bleiben erhalten.
+- Lokale Wettertests und Browserprobe mit Touch und Tastatur bestanden. Auslieferung nach Gesamtprüfung vorgesehen.
 
 ## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · live
 

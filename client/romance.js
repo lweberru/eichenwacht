@@ -1,5 +1,16 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Aufklaren · 65 m": "Éclaircie · 65 m",
+  "Aufklaren · 100 m": "Éclaircie · 100 m",
+  "Chance (%)": "Probabilité (%)",
+  "Wetterstärke": "Intensité météo",
+  "Wetter je Weltereignis": "Météo par événement mondial",
+  "Weltstandard": "Par défaut",
+  "Wetterregeln speichern": "Enregistrer les règles",
+  "Leer übernimmt den Weltstandard. 0 % schaltet das Ereigniswetter aus. Die Stärke gilt ab dem nächsten Start.": "Un champ vide reprend la valeur par défaut. 0 % désactive la météo de cet événement. L’intensité s’applique au prochain lancement.",
+  "Wetterpausen und regionale Sperren haben Vorrang. Im Norden wird Regen zu Schnee.": "Les pauses et restrictions régionales sont prioritaires. Au nord, la pluie devient neige.",
+  "Automatisches Wetter ist ausgeschaltet.": "La météo automatique est désactivée.",
+  "Weltstandard für Weltereignisse (%)": "Valeur par défaut des événements (%)",
   "Wahrnehmung": "Perception",
   "Leichter Wind (± %)": "Vent léger (± %)",
   "Starker Wind (± %)": "Vent fort (± %)",
@@ -6195,6 +6206,17 @@ export const french = {
 }
 
 export const spanish = {
+  "Aufklaren · 65 m": "Despejado · 65 m",
+  "Aufklaren · 100 m": "Despejado · 100 m",
+  "Chance (%)": "Probabilidad (%)",
+  "Wetterstärke": "Intensidad del clima",
+  "Wetter je Weltereignis": "Clima por evento mundial",
+  "Weltstandard": "Valor global",
+  "Wetterregeln speichern": "Guardar reglas",
+  "Leer übernimmt den Weltstandard. 0 % schaltet das Ereigniswetter aus. Die Stärke gilt ab dem nächsten Start.": "Deja el campo en blanco para usar el valor global. El 0 % desactiva el clima del evento. La intensidad se aplica a partir del próximo inicio.",
+  "Wetterpausen und regionale Sperren haben Vorrang. Im Norden wird Regen zu Schnee.": "Las pausas y restricciones regionales tienen prioridad. En el norte, la lluvia se convierte en nieve.",
+  "Automatisches Wetter ist ausgeschaltet.": "El clima automático está desactivado.",
+  "Weltstandard für Weltereignisse (%)": "Valor global de eventos (%)",
   "Wahrnehmung": "Percepción",
   "Leichter Wind (± %)": "Viento leve (± %)",
   "Starker Wind (± %)": "Viento fuerte (± %)",

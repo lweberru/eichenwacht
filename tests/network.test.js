@@ -278,6 +278,11 @@ test(
     assert.equal(stopped.climate.status.wood.source,'pause')
     const automatic=await a.request({...climate,command:'resume',scope:'world'},m=>m.adminState)
     assert.deepEqual(automatic.climate.actions,{})
+    const eventRules={op:'admin',action:'climate',command:'events',scope:'world',rules:{ghosts:{chance:70,strength:2}}}
+    await b.request(eventRules,deny)
+    await a.request({...eventRules,rules:{unknown:{chance:0,strength:2}}},deny)
+    const changedWeather=await a.request(eventRules,m=>m.adminState)
+    assert.deepEqual(changedWeather.climate.config.eventRules,eventRules.rules)
     const weather = { op: 'admin', action: 'rules', weather: 'auto', pvp: true, harvest: 1,
       registration: true, precipitation: 35, weatherInterval: 4 }
     await b.request(weather, deny)
@@ -452,6 +457,7 @@ test(
     const access = await manage(c, 'list', '', (m) => m.adminState)
     assert.equal(access.canPromote, true)
     assert.equal(access.automaticEvents, false)
+    assert.deepEqual(access.climate.config.eventRules,eventRules.rules)
     assert.equal(access.users.filter((a) => a.admin).length, 2)
     assert.equal(existsSync(adminFile), false)
     const beta = await c.request({ op: 'gm', target: picked.me.id, text: '/admin' }, gm)
@@ -473,6 +479,7 @@ test(
     assert.equal(after.rules.pvp, false)
     assert.equal(after.rules.precipitation, 35)
     assert.equal(after.rules.weatherInterval, 4)
+    assert.equal(after.climate?.config,undefined)
     // Prepare a remote campsite on the isolated save. Exercise the real transport
     // path for an abrupt disconnect, an unattended restart, and a clean sleep.
     await stop()

@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.136 · Wetter je Weltereignis · 30. Dezember 2026 · vorbereitet
+
+- Unter **Admin → Wetter → Wetter je Weltereignis** lassen sich Chance und Stärke für alle 17 Ereignisarten getrennt speichern. Ein Direkteinstieg führt von **Weltereignisse & Weltbosse** dorthin. Ein leerer Prozentwert folgt dem Weltstandard, 0 % schaltet das Ereigniswetter aus.
+- Die Zuordnungen gelten für alle Wellen und Schwierigkeitsgrade. Beim Sternenregen entscheidet die Stärke über die Größe der Aufklarung. Die bisherigen Werte für die sechs Landschaften bleiben erhalten.
+- Lokale Wettertests und Browserprobe mit Touch und Tastatur bestanden. Auslieferung nach Gesamtprüfung vorgesehen.
+
 ## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · live
 
 - [Regionales Wetter](REGIONALWETTER.md) mit sechs Klimaprofilen. Unter **Admin → Wetter** sind Zeitanteile, Ereigniskopplung, Dauer, Gewichtung, Sichtabzug und Windwirkung direkt veränderbar. Lokale, regionale und weltweite Tests haben eine eigene Laufzeit und eine Stopptaste.

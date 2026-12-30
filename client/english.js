@@ -1,5 +1,16 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Aufklaren · 65 m": "Clear skies · 65 m",
+  "Aufklaren · 100 m": "Clear skies · 100 m",
+  "Chance (%)": "Chance (%)",
+  "Wetterstärke": "Weather intensity",
+  "Wetter je Weltereignis": "Weather by world event",
+  "Weltstandard": "World default",
+  "Wetterregeln speichern": "Save weather rules",
+  "Leer übernimmt den Weltstandard. 0 % schaltet das Ereigniswetter aus. Die Stärke gilt ab dem nächsten Start.": "Leave blank to use the world default. 0% disables event weather. Intensity applies from the next start.",
+  "Wetterpausen und regionale Sperren haben Vorrang. Im Norden wird Regen zu Schnee.": "Weather pauses and regional restrictions take priority. Rain turns to snow in the north.",
+  "Automatisches Wetter ist ausgeschaltet.": "Automatic weather is off.",
+  "Weltstandard für Weltereignisse (%)": "World event default (%)",
   "Wahrnehmung": "Perception",
   "Leichter Wind (± %)": "Light wind (± %)",
   "Starker Wind (± %)": "Strong wind (± %)",

@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { events } from '../client/events.js'
+import { eventWeather, eventRule } from '../client/climate.js'
 import { Game } from '../server/game.js'
 import { directPet } from '../server/decisions.js'
 import { RegionalWeather, awareness, inWeather, phase, sightFactor } from '../server/regionalWeather.js'
@@ -156,4 +158,68 @@ test('a reduced legacy rain setting preserves regional fog, snow, wind and durat
       if (precipitation<20) assert.ok((weights[0]+weights[1])*active/100<=precipitation)
     }
   }
+})
+
+const eventPatch = rules => ({command:'events',scope:'world',rules})
+function trigger(g,kind,site=wood) {
+  const e=g.events.data.active={id:kind+'-test',kind,...site}
+  g.climate.couple(e)
+  return g.climate.at(site)
+}
+test('every event has both weather intensities, even when the global chance is zero',()=>{
+  assert.deepEqual(Object.keys(eventWeather).sort(),Object.keys(events).sort())
+  for(const kind of Object.keys(events)) for(const strength of [1,2]) {
+    const g=fixture(), c=g.climate
+    c.config.link=0
+    assert.ok(c.change(eventPatch({[kind]:{chance:100,strength}})))
+    const w=trigger(g,kind), key=eventWeather[kind]
+    assert.equal(w.source,'event',kind)
+    if(key==='sun') {
+      assert.equal(w.range,48)
+      assert.equal(c.at({...wood,x:82})?.source==='event',strength===2)
+    } else assert.equal(w[key],strength,kind)
+    assert.equal(c.at({...wood,x:110})?.source==='event',false)
+  }
+})
+test('overrides survive restarts, partial updates, global changes and clearing a single field',()=>{
+  const g=fixture(), c=g.climate
+  delete c.config.eventRules // 1.3.135 save
+  assert.deepEqual(eventRule(c.config,'ghosts'),{chance:30,strength:1})
+  assert.ok(c.change(eventPatch({ghosts:{chance:70,strength:2},frost:{chance:90,strength:1}})))
+  assert.ok(c.change(eventPatch({frost:{chance:0,strength:2}})))
+  assert.ok(c.change({...configure,link:100}))
+  g.climate=new RegionalWeather({...g,db:JSON.parse(JSON.stringify(g.db))})
+  const d=g.climate
+  assert.deepEqual(eventRule(d.config,'ghosts'),{chance:70,strength:2})
+  assert.notEqual(trigger(g,'frost')?.source,'event')
+  assert.ok(d.change(eventPatch({ghosts:{chance:null,strength:2}})))
+  assert.equal(trigger(g,'ghosts').fog,2)
+  assert.ok(d.change(eventPatch({ghosts:{chance:null,strength:1}})))
+  assert.ok(!Object.hasOwn(d.config.eventRules,'ghosts'))
+  assert.equal(d.at(wood).fog,2) // no reroll while active
+  d.change(eventPatch({ghosts:{chance:0,strength:1}}))
+  assert.notEqual(d.at(wood)?.source,'event')
+})
+test('event patches reject unknown events and invalid values atomically',()=>{
+  const c=fixture().climate
+  for (const bad of [null, [],{constructor:{chance:0,strength:1}},
+      ...[{},null,{chance:-1,strength:1},{chance:101,strength:2},{chance:'30',strength:1},
+        {chance:1.5,strength:1},{chance:30,strength:3},{chance:30,strength:0}]
+        .map(row=>({frost:{chance:50,strength:2},ghosts:row}))]){
+    assert.equal(c.change(eventPatch(bad)),false)
+    assert.deepEqual(c.config.eventRules,{})
+  }
+})
+test('northern rain becomes snow, automatic weather and local pauses still take priority',()=>{
+  const g=fixture(), c=g.climate
+  c.change(eventPatch({pirates:{chance:100,strength:2}}))
+  assert.equal(trigger(g,'pirates',north).snow,2)
+  c.change(configure)
+  assert.equal(c.at(north).snow,2)
+  c.change({command:'stop',scope:'local'},north)
+  assert.equal(c.at(north).source,'pause')
+  c.change({...configure,enabled:false})
+  assert.equal(c.data.event,undefined)
+  trigger(g,'pirates')
+  assert.equal(c.data.event,undefined)
 })
