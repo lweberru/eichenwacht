@@ -70,79 +70,58 @@ export function createWorldBorder(scene, time, grainTex) {
   // 2) Monumental faceted alpine mountain barrier along the western and northern borders.
   const positions = []
   const colors = []
-  const baseColor = new T.Color()
-  const rockColor = new T.Color()
-  const snowColor = new T.Color()
-  const tmpColor = new T.Color()
-
   const hash = (a, b) => {
     const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123
     return s - Math.floor(s)
   }
 
   function addPeak(cx, cz, radiusX, radiusZ, height, snowy) {
-    const sides = 7
-    const baseY = -3
-    const ringR = 0.56
-    const ringY = height * (0.46 + 0.1 * hash(cx, cz))
-    const apexX = cx + (hash(cx + 3, cz) - 0.5) * radiusX * 0.24
-    const apexZ = cz + (hash(cx, cz + 7) - 0.5) * radiusZ * 0.24
-    const rot = hash(cx * 0.3, cz * 0.7) * Math.PI * 2
-
-    const rim = []
-    const mid = []
-    for (let i = 0; i < sides; i++) {
-      const a = rot + (i * Math.PI * 2) / sides
-      const jag = 0.78 + 0.44 * hash(cx + i * 11, cz - i * 7)
-      const rx = Math.sin(a) * radiusX * jag
-      const rz = Math.cos(a) * radiusZ * jag
-      rim.push([cx + rx, baseY, cz + rz])
-      const mJag = 0.85 + 0.3 * hash(cx - i * 5, cz + i * 13)
-      mid.push([
-        cx + rx * ringR * mJag,
-        ringY * (0.88 + 0.22 * hash(cx + i * 17, cz + i * 3)),
-        cz + rz * ringR * mJag,
-      ])
+    // Persistent spurs tie the talus slopes to the shoulder and broken summit.
+    // The lee gullies hold snow further down than the exposed rock ribs.
+    const sides = 12
+    const rot = hash(cx,cz)*Math.PI*2
+    const lean = hash(cx+5,cz)-.5
+    const ridge = hash(cx,cz+8)
+    const stone = new T.Color(snowy?0x667182:0x746c60)
+    const snow = new T.Color(0xe4eff7)
+    const shade = new T.Color()
+    const rings=[1,.72,.44,.28,.116]
+    function point(i,k) {
+      const a=rot+i*2*Math.PI/sides
+      const notch=hash(cx+i*17,cz-i*11)
+      const fracture=hash(cx+i*3,cz+k*19)
+      const rad=rings[k]*(.72+.42*notch+.19*fracture)
+      const elevation=[0,.29,.51,.73,.878][k]
+      const h=k===0?-3:height*(elevation+.105*(fracture-.5)+.095*(notch-.5))
+      const x=cx+radiusX*(Math.sin(a)*rad+lean*.67*elevation)
+      const z=cz+radiusZ*(Math.cos(a)*rad+(ridge-.5)*.49*elevation)
+      return [x,h,z,notch]
     }
-
-    if (snowy) {
-      baseColor.setHex(0x3a4350)
-      rockColor.setHex(0x636e7d)
-      snowColor.setHex(0xe8f1f8)
-    } else {
-      baseColor.setHex(0x363d35)
-      rockColor.setHex(0x5e5c54)
-      snowColor.setHex(0xd9e1e6)
+    function face(a,b,c) {
+      const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2]
+      const u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2]
+      const up=z*u-x*w
+      const slope=up/Math.max(.001,Math.hypot(y*w-z*v,up,x*v-y*u))
+      for(const p of [a,b,c]) {
+        const cover=(p[1]/height-(snowy ? .53 : .84)+.34*(slope-.52)-.28*(p[3]-.46))*6
+        shade.copy(stone).multiplyScalar(.56+.37*p[3]+.36*slope)
+          .lerp(snow,Math.min(1,Math.max(0,cover)))
+        positions.push(p[0],p[1],p[2])
+        colors.push(shade.r,shade.g,shade.b)
+      }
     }
-
-    const pushTri = (a, b, c, colA, colB, colC) => {
-      positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
-      colors.push(colA.r, colA.g, colA.b, colB.r, colB.g, colB.b, colC.r, colC.g, colC.b)
+    let lower=Array.from({length:sides},(_,i)=>point(i,0))
+    for(let k=1;k<rings.length;k++){
+      const upper=lower.map((_,i)=>point(i,k))
+      for(let i=0;i<sides;i++){
+        const j=(i+1)%sides
+        face(lower[i],lower[j],upper[j])
+        face(lower[i],upper[j],upper[i])
+      }
+      lower=upper
     }
-
-    const snowLine = snowy ? 0.42 : 0.72
-    const apexCol = height > 44 || snowy ? snowColor : rockColor
-
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides
-      const shade = 0.86 + 0.26 * ((i % 3) / 2)
-      const cBase = tmpColor.copy(baseColor).multiplyScalar(shade).clone()
-      const cMid = tmpColor
-        .copy(mid[i][1] / height > snowLine ? snowColor : rockColor)
-        .multiplyScalar(0.9 + 0.18 * (i % 2))
-        .clone()
-      const cMidJ = tmpColor
-        .copy(mid[j][1] / height > snowLine ? snowColor : rockColor)
-        .multiplyScalar(0.9 + 0.18 * (j % 2))
-        .clone()
-      const cTop = tmpColor.copy(apexCol).multiplyScalar(0.94 + 0.1 * (i % 2)).clone()
-
-      // Lower steep cliff skirt (anchored below y=0 so zero gap ever appears)
-      pushTri(rim[i], rim[j], mid[j], cBase, cBase, cMidJ)
-      pushTri(rim[i], mid[j], mid[i], cBase, cMidJ, cMid)
-      // Upper jagged alpine peak
-      pushTri(mid[i], mid[j], [apexX, height, apexZ], cMid, cMidJ, cTop)
-    }
+    const crest=[cx+radiusX*lean*.72,height,cz+radiusZ*(ridge-.5)*.51,.5]
+    for(let i=0;i<sides;i++)face(lower[i],lower[(i+1)%sides],crest)
   }
 
   // Western mountain barrier: inner cliff wall + towering outer Alps, plunging into SW sea cliffs.
@@ -189,6 +168,18 @@ export function createWorldBorder(scene, time, grainTex) {
   mGeo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   mGeo.computeVertexNormals()
   const mMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+  mMat.onBeforeCompile=shader=>{
+    shader.uniforms.grain={value:grainTex}
+    shader.vertexShader='varying vec3 ridgePos;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nridgePos=position;')
+    shader.fragmentShader='varying vec3 ridgePos; uniform sampler2D grain;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`#include <color_fragment>
+      vec2 fold=vec2(ridgePos.x+.81*ridgePos.z,ridgePos.y-.19*ridgePos.x+.21*ridgePos.z);
+      float spur=texture2D(grain,fold*vec2(.036,.012)).a;
+      float ice=texture2D(grain,fold*vec2(.012,.065)+spur*.14).a;
+      float snow=smoothstep(.12,.58,diffuseColor.b+.82*(spur-.5)+.57*(ice-.5));
+      diffuseColor.rgb=mix(vec3(.066,.077,.096)*(.38+ice*spur*2.7),vec3(.67,.75,.82),snow);`)
+  }
   const mountains = new T.Mesh(mGeo, mMat)
   group.add(mountains)
 

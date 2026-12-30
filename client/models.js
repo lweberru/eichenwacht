@@ -44,6 +44,7 @@ import { random, river, colors as paletteColors, towns } from './world.js'
 import { ground } from './relief.js'
 import { furrow, fieldKey } from './fieldSoil.js'
 import { atMillRace } from './millRace.js'
+import { inPool } from './pondSites.js'
 import { brookAt } from './springs.js'
 import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
@@ -1862,7 +1863,7 @@ export function meadow(X, Z, lite = false) {
       0.62
     )
       continue
-    if (pavingAt(x, z, 0.42) || brookAt(x, z, true) || atMillRace(x, z)) continue
+    if (inPool(x,z) || pavingAt(x, z, 0.42) || brookAt(x, z, true) || atMillRace(x, z)) continue
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
@@ -1893,6 +1894,14 @@ export function meadow(X, Z, lite = false) {
     const region = biome(x, z)
     plants.plantAt(x, z, region, d, b, i)
     if (b < (region === 'bog' ? 2.1 : 0.41)) {
+      // Break up the old continuous rock line along the surf.
+      if (coast(x,z)<1) {
+        if (i%4===0 && sin(.7*x+.51*z)+cos(z*.68-.26*x)>.63) {
+          const w=.08+.27*rnd()
+          lump(pick([stone,0x535756,0xafaa8d]),x,.013,z,w,.43*w,w*.68,rnd())
+        }
+        continue
+      }
       if (i % 3 === 0)
         lump(
           pick([stone, 0x535756, 0xafaa8d]),

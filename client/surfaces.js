@@ -92,12 +92,12 @@ export function terrainDetail(material, size, border = false) {
     shader.uniforms.grain = { value: grain() }
     shader.uniforms.span = { value: size }
     shader.vertexShader =
-      'varying float rockFace;\n' +
+      'varying vec3 crag;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nrockFace=1.-normal.y;',
+        '#include <begin_vertex>\ncrag=vec3(1.-normal.y,position.y,(modelMatrix*vec4(position,1.)).z);',
       )
-    shader.fragmentShader = 'varying float rockFace;\n' + shader.fragmentShader
+    shader.fragmentShader = 'varying vec3 crag;\n' + shader.fragmentShader
     shader.fragmentShader =
       'uniform sampler2D grain; uniform float span;\n' +
       shader.fragmentShader.replace(
@@ -106,13 +106,26 @@ export function terrainDetail(material, size, border = false) {
     vec2 p=(vMapUv-.5)*span;
     vec4 textureGrain=texture2D(grain,p*.31);
     float variation=texture2D(grain,p*.048).a-.5;
-    float stone=smoothstep(.04,.31,rockFace+variation*.08);
-    vec2 ledge=vec2(p.x+.43*p.y,p.y*2.7+.58*p.x);
-    float strata=texture2D(grain,ledge*.053+variation*.08).a;
-    float seam=smoothstep(.04,.17,abs(strata-.5));
-    float granite=strata*.48+.26*textureGrain.a+.25*textureGrain.r;
-    vec3 schist=mix(vec3(.051,.052,.059),vec3(.284,.267,.228),granite);
-    diffuseColor.rgb=mix(diffuseColor.rgb,schist*(.63+.37*seam),stone);
+    float stone=smoothstep(.025,.19,crag.x+variation*.08);
+    if(stone>.001){
+      // Project bedding planes in world height, including near-vertical faces.
+      float tilt=sin(.221*p.x+.13*p.y+.04*crag.y);
+      float layer=crag.y+.21*p.x-.157*p.y+1.23*variation+.12*textureGrain.r+1.65*tilt;
+      vec2 ledge=vec2(p.x+.67*p.y,layer*1.65);
+      vec4 shale=texture2D(grain,ledge*.16);
+      float bed=fract(layer*.59+.23*shale.a);
+      float seam=smoothstep(.0,.084,bed)*(1.-smoothstep(.93,1.,bed));
+      float crack=texture2D(grain,vec2(p.x*.122-p.y*.086,layer*.031)+variation*.078).a;
+      float fissure=smoothstep(.01,.061,abs(crack-.45));
+      float granite=.32*shale.r+.35*shale.a+.14*textureGrain.r+.19*crack;
+      float cold=1.-smoothstep(-230.,-105.,crag.z);
+      vec3 schist=mix(vec3(.048,.04,.034),vec3(.33,.282,.224),granite);
+      schist=mix(schist,schist.bgr*vec3(.86,.95,1.08),cold);
+      schist*= (1.-.29*(1.-seam)*smoothstep(.27,.58,crack))*(.56+.44*fissure)*(.91+.14*bed);
+      schist+=vec3(.058,.055,.05)*(1.-smoothstep(.0,.05,abs(crack-.527)))*seam;
+      float snow=cold*smoothstep(8.,23.,crag.y+4.*variation)*(1.-smoothstep(.07,.38,crag.x));
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(schist,vec3(.67,.75,.83),snow),stone);
+    }
     diffuseColor.rgb*=(.735+.46*textureGrain.r+variation*.74)*vec3(.99,.97,1.08);
     ${border ? 'diffuseColor.a*=1.-smoothstep(.392,.499,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));' : ''}
    `,

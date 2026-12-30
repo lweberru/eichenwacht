@@ -18,7 +18,7 @@ import { battles } from './recordings.js'
 import { landscapeFor, sceneFor, musicTransition } from './music.js'
 import { species } from './depths.js'
 import { pavingAt } from './streets.js'
-import { road, bank, swimming } from './land.js'
+import { coast, road, bank, swimming } from './land.js'
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12)
 export function soundscape(host = window, worldTime = Date.now) {
@@ -38,7 +38,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     weather = 'sun',
     wind,
     rain,
-    water, nextBubble = 0,
+    water, nextBubble = 0, lastPondPhase,
     listener,
     steps = 0,
     enabled = true,
@@ -783,7 +783,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     }
   }
   const birds = forestVoices()
-  function follow(p, sky, mount, state, horizontal, flock) {
+  function follow(p, sky, mount, state, horizontal, flock, pond) {
     innShow = p?.room?.kind === 'inn' ? state?.innShow : undefined
     area = sceneFor(p, state)
     away = !p || !!(p.room || p.trip || p.instance || state?.me?.death || state?.me?.jail || state?.me?.hp <= 0)
@@ -835,6 +835,24 @@ export function soundscape(host = window, worldTime = Date.now) {
     rain.setTargetAtTime(!active || !p || p.room || winter(p.x,p.z) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     const audible = enabled && levels.world && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
     birds(ctx, bus.world, p, audible ? flock : undefined, spatial ? horizontal : null)
+    // A short, pulsed throat call, then a soft splash at the first ring.
+    // Trigger only on crossings, never replay a jump on returning to the tab.
+    if (audible && pond?.gain && lastPondPhase != null && pond.phase-lastPondPhase<.24) {
+      const gain=pond.gain*.078
+      if(lastPondPhase<1 && pond.phase>=1){
+        for(let i=0;i<2;i++){
+          const delay=i*.38
+          noiseSweep('world',540,181,gain,.29,5,delay,.056)
+          for(let j=0;j<5;j++)note('world',189-j*11,t+delay+j*.049,.072,gain*.44,'triangle',125,.008)
+        }
+      }
+      if(lastPondPhase<3.57 && pond.phase>=3.57){
+        noiseSweep('world',2020,360,gain*1.6,.33,1.3)
+        note('world',330,t+.036,.123,gain*.53,'sine',790)
+      }
+    }
+    lastPondPhase=audible ? pond?.phase : undefined
+    const surf=!away && sky!=='cave' ? Math.max(0,1-Math.abs(coast(p.x,p.z))/17) : 0
     const brook = !away && sky !== 'cave' ? brookAt(p.x,p.z) : 0
     // Irregular short resonances above a continuous rush, routed like other water.
     if (brook > .003 && t >= nextBubble && enabled && !document.hidden) {
@@ -844,7 +862,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       note('world',pitch,t,.067,brook*.105,'sine',pitch*1.5,.008)
     }
     water.setTargetAtTime(
-      p?.x !== undefined && !p.room ? Math.max(brook,Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19) : 0,
+      p?.x !== undefined && !p.room ? Math.max(brook,Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19) + surf*(.078+.063*Math.sin(t*2.25)) : 0,
       t,
       0.19,
     )

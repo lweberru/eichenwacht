@@ -4,6 +4,7 @@ import { outside, road, bridge, coast, bank, biome, woodAt, meadows, piers } fro
 import { ground } from './relief.js'
 import { pavingAt } from './streets.js'
 import { atMillRace } from './millRace.js'
+import { inPool } from './pondSites.js'
 import { brookAt } from './springs.js'
 import { farms, onFarm } from './farms.js'
 import { plantGeometry, plantMaterial } from './undergrowth.js'
@@ -21,7 +22,7 @@ export function wildPlant(i,j) {
   const kind = shore ? 'palm' : region==='steppe' ? 'column' : open ? 'hazel' : null
   if (!kind || rand() > (shore ? 0.9 : meadow ? 0.58 : open ? 0.24 : 0.38)) return
   if (bank(x,z)<1.9 || road(x,z)<1.7 || bridge(pos) || pavingAt(x,z,1.8) ||
-      brookAt(x,z,true) || atMillRace(x,z) || farms.some(f=>onFarm(pos,f,2)) ||
+      inPool(x,z) || brookAt(x,z,true) || atMillRace(x,z) || farms.some(f=>onFarm(pos,f,2)) ||
       piers.some(o=>Math.abs(z-o.z)<4 && Math.abs(x-o.x)<11)) return
   if (localObjects(pos,12).some(o=>Math.hypot(o.x-x,o.z-z)<(o.r || 0)+(o.type==='tree'?4:2.4))) return
   if (Math.abs(ground(x+0.6,z)-ground(x-0.6,z))+Math.abs(ground(x,z+0.6)-ground(x,z-0.6))>0.6) return

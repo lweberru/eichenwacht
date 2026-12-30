@@ -65,6 +65,9 @@ import { traders } from './quests.js'
 import { plot, objects, BRIDGES, localObjects } from './world.js'
 import { rideDeck, wavePose } from './vessels.js'
 import { boatWearStage, launchSpot } from './boats.js'
+import { woodlandPools } from './ponds.js'
+import { breakers } from './surf.js'
+import { scree } from './scree.js'
 import { hillsideWater } from './brooks.js'
 import { createFishSchool } from './fish.js'
 import { forestFlight } from './songbirds.js'
@@ -222,6 +225,10 @@ export function createView(canvas) {
   water.rotation.x = -Math.PI / 2
   water.position.set(ORIGIN, 0.026, ORIGIN)
   scene.add(water)
+  const pools = woodlandPools(scene, water.material.uniforms)
+  const surf = breakers(scene, water.material.uniforms)
+  const stones = scree(scene)
+  let pond
   const brooks = hillsideWater(scene, water.material.uniforms)
   const mill = millRace(water.material.uniforms)
   scene.add(mill)
@@ -951,7 +958,10 @@ export function createView(canvas) {
     showWarnings(state, clock)
     meadowWind(t, state.weather)
     songbirds = fly(p, t, p.room || underground, state.weather, night, low)
-    brooks(p, !!p.room || !!underground)
+    brooks(p, !outside)
+    pond = pools(p,t,outside,low,state.homes)
+    stones(p,outside,low)
+    surf(p,outside,low,state.weather)
     mill.visible = !p.room && !underground && Math.hypot(p.x + 19, p.z + 3) < 92
     fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
@@ -1564,6 +1574,7 @@ export function createView(canvas) {
     draw,
     local,
     orient,
+    get pond() { return pond },
     get songbirds() { return songbirds },
     horizontal: (x, z) => axes.horizontal(x, z),
     ground: (x, z) => axes.ground(x, z),

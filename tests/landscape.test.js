@@ -150,3 +150,94 @@ test('Trees cluster in named forests, ore at ridges/hills and flowers on named m
   assert.equal(landscapeName({ x: -640, z: 0 }), 'Westkamm')
   assert.equal(landscapeName({ x: -200, z: -640 }), 'Nordmauer')
 })
+
+import { woodlandPools } from '../client/ponds.js'
+import { pools, bankPoint, inPool } from '../client/pondSites.js'
+import { breakers, surfStrip } from '../client/surf.js'
+import { scree } from '../client/scree.js'
+import { road, wet } from '../client/land.js'
+
+const surfaceUniforms=()=>({time:{value:0},daylight:{value:1},grain:{value:new T.Texture()}})
+test('Waldtümpel · trockene begehbare Lichtungen ohne Straßen und ohne Wechsel der Spielregeln',()=>{
+  assert.equal(pools.length,10)
+  for(const s of pools){
+    assert.ok(inPool(s.x,s.z))
+    for(let i=0;i<48;i++){
+      const [x,z]=bankPoint(s,i*Math.PI/24)
+      const p={x:s.x+x,z:s.z+z}
+      assert.ok(inPool(p.x,p.z))
+      assert.ok(!wet(p)&&clear(p,nearby(p)),JSON.stringify(p))
+      assert.ok(road(p.x,p.z)>.3)
+      assert.ok(Math.abs(ground(p.x,p.z)-ground(s.x,s.z))<.035)
+    }
+  }
+})
+
+test('Waldtümpel · zwei Zeichenvorgänge, Nahbereich, Qualität, Hausbau und Innenraumwechsel',()=>{
+  const scene=new T.Scene(),update=woodlandPools(scene,surfaceUniforms())
+  const p=pools[0]
+  assert.equal(update({x:0,z:0},0,true,false,[]),undefined)
+  assert.equal(scene.children.length,0)
+  const signal=update(p,1.3,true,false,[])
+  assert.equal(signal.gain,1)
+  assert.ok(Math.abs(signal.phase-3.57)<.001)
+  const geometry=scene.children[1].geometry
+  assert.ok(geometry.attributes.position.count<11000)
+  assert.ok(geometry.attributes.part.array.includes(5))
+  update(p,2,true,false,[])
+  assert.equal(scene.children[1].geometry,geometry)
+  for(const s of pools){
+    update(s,3,true,true,[])
+    assert.equal(scene.children.length,2)
+    assert.ok(scene.children[1].geometry.attributes.position.count<geometry.attributes.position.count)
+    assert.ok(scene.children.every(m=>m.visible && !m.castShadow && m.geometry.attributes.position.array.every(Number.isFinite)))
+    assert.equal(update(s,4,true,true,[{...s,r:5}]),undefined)
+    assert.ok(scene.children.every(m=>!m.visible))
+    update(s,5,false,true,[])
+    assert.ok(scene.children.every(m=>!m.visible))
+  }
+})
+
+test('Brandung · beide Meeresküsten mit korrekter Ausrichtung, Küstenfenster und Sparstufe',()=>{
+  for(const eastSide of [true,false]){
+    for (const lite of [true,false]){
+      const g=surfStrip(eastSide,0,lite)
+      g.computeVertexNormals()
+      assert.ok(g.attributes.normal.array.every((n,i)=>i%3!==1 || n>.99))
+      assert.ok(g.index.count/3 <= (lite?2160:10240))
+      const q=g.attributes.wave,p=g.attributes.position
+      for(let i=0;i<p.count;i++){
+        const d=eastSide?p.getX(i)-east(p.getZ(i)):p.getZ(i)-south(p.getX(i))
+        assert.ok(Math.abs(d-q.getY(i))<.0001)
+      }
+    }
+  }
+  const scene=new T.Scene(),update=breakers(scene,surfaceUniforms())
+  const p={x:-195,z:south(-195)}
+  update({x:0,z:0},true,false,'sun')
+  assert.equal(scene.children.length,0)
+  update(p,true,false,'sun')
+  const m=scene.children[0],g=m.geometry
+  const mild=m.material.uniforms.swell.value
+  update(p,true,false,'storm')
+  assert.equal(m.geometry,g)
+  assert.ok(m.material.uniforms.swell.value>mild)
+  update(p,false,false,'sun')
+  assert.equal(m.visible,false)
+})
+
+test('Geröll · eine gemeinsame Geometrie, feste Obergrenzen und keine Neuberechnung im selben Rasterfeld',()=>{
+  const scene=new T.Scene(),update=scree(scene)
+  const p={x:-187,z:-108}
+  for(const lite of [true,false]){
+    update(p,true,lite)
+    const m=scene.children[0],version=m.instanceMatrix.version
+    assert.ok(m.count>0 && m.count<=(lite?145:416))
+    assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+    update(p,true,lite)
+    assert.equal(m.instanceMatrix.version,version)
+    update(p,false,lite)
+    assert.ok(!m.visible)
+  }
+  assert.equal(scene.children.length,1)
+})

@@ -2,7 +2,10 @@
 
 **Repository 1.3.132 · Live 1.3.131 vom 29. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.132 · Weltbosse, belebte Fassaden und Straßen in den Außenvierteln · 29. Dezember 2026 · vorbereitet
+## 1.3.132 · Waldtümpel, Brandung, Berge, Weltbosse und belebte Orte · 30. Dezember 2026 · vorbereitet
+
+- An zehn Waldlichtungen wachsen Schilf und Seerosen am Wasser. Eine Libelle fliegt über den Tümpel, ein Frosch springt mit einem leisen Platschen hinein und hinterlässt Wasserringe.
+- An Süd- und Ostküste brechen Wellen mit Schaumkronen. Bei Sturm steigt die Brandung, an Stegen bleibt sie ruhiger. Felsgrate zeigen Schichten, Risse, Geröll und unregelmäßige Schneekappen. Wege, Schwimmgrenzen und Kollisionen bleiben unverändert.
 
 - Unter **Admin → KI-Abenteurer** startet „Aufwecken“ die eingestellte Spielzeit und „Schlafen legen“ die Ruhezeit. Der Zeitplan läuft danach selbstständig weiter.
 - Wer schon in einem Haus oder Wirtshaus steht, kann eine KI über Team, Gilde oder persönlich an der Tür hereinbitten. Bei einer Zusage geht sie zum Eingang. Der Server prüft den Zutritt erneut. Im Gildenhaus genügt die Mitgliedschaft.
@@ -14,7 +17,7 @@
 
 - Die drei südlichen Wohnwege in Goldhain bleiben auf der Höhe des Stadtkerns. Auch die erhöhten Zugänge in Falkenfels und Hochquell sind geglättet.
 - Die Höhenberechnung berücksichtigt beim Weltaufbau die erweiterten Grundstücke und Zufahrten. Die regionalen Plateaus und Bachläufe bleiben erhalten.
-- 1.873 Tests im Gesamtlauf bestanden. Mit dem zusätzlichen Fall zum Teamwechsel vor der Tür bestanden anschließend alle 164 KI- und Gebäudetests sowie vier MCP-Tests. Der Kameraschwenk zeigt die vier Auslagen im lokalen WebGL-Spielrenderer. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
+- 1.878 Tests im Gesamtlauf und vier separate MCP-Tests bestanden. Lokale 3D-Prüfung der Waldlichtung mit Spielfigur sowie von Froschsprung, Küste und Bergkämmen. Die 35 Landschaftstests prüfen unter anderem beide Grafikstufen. Der Kameraschwenk zeigt die vier Auslagen im lokalen WebGL-Spielrenderer. Prüfung aller 1.578 Wegeabschnitte in zehn Orten und lokaler 3D-Vergleich am Standort X −120, Z 251. Die Kopie aus 1.3.131 ließ sich zweimal laden. Alle 729 Spawnpunkte blieben unverändert und frei.
 
 ## 1.3.131 · Kampfstatistik, Weltbosse, Tierfährten und Adminbefehle · 29. Dezember 2026 · live
 

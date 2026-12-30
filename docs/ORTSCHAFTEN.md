@@ -46,7 +46,22 @@ Die Ladenschilder sind 2,08 m breit, die Namen der Wirtshäuser 2,66 m. Die Zunf
 - Die Öffnungen der Kamine und die Glut der Schmieden sind im Hausmodell verankert. `client/townAir.js` zeichnet Rauch und Funken zusammen in höchstens einem zusätzlichen Durchgang. Die normale Stufe berücksichtigt bis zu sechs nahe Gebäude in 43 m Umkreis und maximal 70 Partikel. Die sparsame Stufe beschränkt das auf drei Gebäude, 26 m und 19 Partikel. Funken erscheinen nur in der Nähe. Im Norden haben mehr Häuser einen Kamin.
 - Die vier weit auseinanderliegenden Anleger nutzen dieselbe Hafenszene in `client/harbourMotion.js`. Boot und Bojen reagieren unterschiedlich auf den Wellengang. Die Leinen verbinden die bewegte Bordwand mit den Pollern. In der sparsamen Stufe bleibt eine Boje sichtbar. Spielerboote, Kollisionen und Wege bleiben unverändert.
 
-Der Wald nutzt die vorhandenen Flugbahnen für kurze Rufe. Die nächste Naturidee sind kleine Waldtümpel mit Schilf, Libellen und Wasserringen nach einem Froschsprung. Diese Idee ist noch offen.
+Der Wald nutzt die vorhandenen Flugbahnen für kurze Rufe. Ab 1.3.132 ergänzen drei Landschaftsdetails die Umgebung der Orte.
+
+### Wald, Berge und Küsten
+
+| Aussicht | Admin-Ziel | Was sich beobachten lässt |
+| --- | --- | --- |
+| Waldlichtung | `/tp 56 32` | Bei 56 / 37 schwirrt eine Libelle über Seerosen und Schilf. In der Nähe hört man den Frosch und sieht nach seinem Sprung die Ringe im Wasser. |
+| Südküste | `/tp -195 329` | Die Kämme brechen vor dem Strand. Schaum läuft auf den Sand und zieht sich zurück. Wind und Sturm verstärken den Seegang. |
+| Berghang | `/tp -188 -108` | Felsschichten, Risse, Platten und Geröll unterhalb der Grate. Am Rand der Welt wechseln Schneefelder mit kantigen Felsvorsprüngen. |
+
+Die Ergänzungen sind rein optisch und akustisch. Sie verändern weder Laufwege noch Schwimmen, Tierverhalten, Rohstoffe oder die Fahrt mit dem Boot.
+
+- `client/pondSites.js` enthält zehn ebene Standorte. `client/ponds.js` zeigt höchstens einen Tümpel gleichzeitig. Bei einem überlappenden Spielerhaus entfällt die Dekoration. Wasser und Ufer samt Tieren brauchen zusammen zwei Zeichenvorgänge und höchstens 2.520 Dreiecke, auf niedriger Stufe 1.373. Die Geräusche blenden über zehn Meter aus.
+- `client/surf.js` hält je naher Küste einen Streifen bereit. Seine Höhe und Schaumkanten folgen der gemeinsamen Spielzeit. Nur alle 32 Meter wechselt der Ausschnitt. Auf niedriger Stufe sinkt die Obergrenze von 10.240 auf 2.160 Dreiecke je Küste. Anleger dämpfen die Brandung.
+- `client/scree.js` zeichnet bis zu 416 Steine gemeinsam, auf niedriger Stufe 145. Die Platzierung wird beim Wechsel des Zehnmeterrasters aktualisiert. `client/surfaces.js` und `client/worldBorder.js` liefern die Gesteinsstruktur und die Fernsilhouette.
+- `tests/landscape.test.js` prüft die Ufer aller Tümpel, beide Küsten, Sichtweiten, Wiederverwendung und Grafikstufen.
 
 ## Parkbänke mit 1.3.108
 
