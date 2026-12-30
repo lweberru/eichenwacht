@@ -39,6 +39,7 @@ export function gate(transmit, leave, audio, gm, icon) {
   let playing = false
   // Use the same forms, confirmations and draft handlers in both contexts.
   let page, data, selected, filter, creating, saved, submitting
+  let arenaRefresh
   const dirty = () => q('form[data-edited]')
   const discard = () => !dirty() || confirm('Ungespeicherte Eingaben verwerfen?')
   function openWorld(section = 'overview', fromChat = false) {
@@ -94,6 +95,12 @@ export function gate(transmit, leave, audio, gm, icon) {
       return skyPreview(holder,data.climate)
     }
     holder.innerHTML = adminContent(page,data,{esc,button,icon,atelier,selected,filter})
+    clearTimeout(arenaRefresh)
+    if(page==='arena' && ['pending','travel'].includes(data.leagueAgents?.result)){
+      arenaRefresh=setTimeout(()=>{
+        if(world.open && page==='arena' && !dirty()) transmit({op:'admin',action:'list'})
+      },data.leagueAgents.result==='pending'?2400:5000)
+    }
     if (page === 'users') filterUsers()
     if (page === 'agents') {
       q('.admin-heading').append(q('[form=agent-profile]'))
@@ -495,7 +502,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       filter = e.target.value
       return filterUsers()
     }
-    if (['rules','announce'].includes(e.target.form?.id)) e.target.form.dataset.edited = 'true'
+    if (['rules','announce','league-settings'].includes(e.target.form?.id)) e.target.form.dataset.edited = 'true'
     if (e.target.matches('.agent-appearance select, .agent-appearance input')) {
       rollLook(e.target.form,e.target)
       drawAgent(e.target.form)
@@ -549,6 +556,9 @@ export function gate(transmit, leave, audio, gm, icon) {
         e.target.querySelector('button'))
     }
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
+    if (e.target.id==='league-settings')
+      return transmit({op:'admin',action:'leagueActivity',settings:Object.fromEntries(
+        Object.entries(values).map(([k,v])=>[k,Number(v)]))})
     if (e.target.id==='sky-events') {
       submitting.dataset.command='events'
       return transmit(skyCommand(e.target,'events'))
@@ -629,6 +639,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       return drafts.click(b)
     }
     if (op === 'admin') return openWorld()
+    if (op === 'leagueTry' && dirty()) return void (q('#account-error').textContent=t('Ungespeicherte Änderungen'))
     if (op === 'eventWeather') {
       switchPage('climate')
       if (q('#event-weather')) {

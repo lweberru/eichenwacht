@@ -15,6 +15,7 @@ import {
   rollover,
   table,
 } from './leagueRatings.js'
+import { LeagueAgents } from './leagueAgents.js'
 import { blocked } from './contacts.js'
 import { duelTurn } from './agentDuel.js'
 
@@ -31,14 +32,19 @@ export class League {
     this.duels = duels
     this.g = duels.g
     this.available = available
+    this.agents = new LeagueAgents(this)
   }
   setEnabled(enabled) {
     season(this.g).enabled = enabled
+    if (!enabled) {
+      this.agents.defer()
+      this.agents.rally = this.agents.call = null
+    }
     if (!enabled) for (const entry of this.queue) this.cancel(entry)
   }
   queue = new Set()
   absent = new Map()
-  eligible(s) {
+  eligible(s, planning = false) {
     const g = this.g
     return (
       this.available(g, s) &&
@@ -48,7 +54,7 @@ export class League {
       !s.work &&
       !s.supplyJob &&
       !g.trading.activeFor(s.p.id) &&
-      !s.p.exposed &&
+      (planning || !s.p.exposed) &&
       !(s.pauseLeague > g.now)
     )
   }
@@ -105,7 +111,11 @@ export class League {
   }
   cancel(t) {
     const b = t.pair
-    if (b) for (const entry of b.entries) delete entry.pair
+    if (b)
+      for (const entry of b.entries) {
+        delete entry.pair
+        if (entry.auto && entry !== t) this.remove(entry)
+      }
     this.remove(t)
     for (const q of t.members) {
       q.pauseLeague = this.g.now + 3000
@@ -218,6 +228,11 @@ export class League {
       pages,
       category,
       enabled: db.enabled,
+      fill: this.agents.settings.fill,
+      volunteers:
+        p && this.agents.call?.sender.p === p
+          ? { n: this.agents.call.n, count: this.agents.call.members.length, until: this.agents.call.until }
+          : undefined,
       number: db.number,
       end: db.start + duration,
       played: db.played?.[n] || 0,
@@ -243,17 +258,16 @@ export class League {
       for (const b of singles) {
         if ([...a.accounts].some((k) => b.accounts.has(k)) || blocked(a.members[0].p, b.members[0].p))
           continue
-        if (b.auto && now - a.at < 10000) continue
-        // Prefer a human and comparable 2v2 ratings. Break close ties randomly.
-        const cost = pairCost(a, b, now) + (b.auto ? 1000 : 0) + randomInt(10)
+        const cost = pairCost(a, b, now) + randomInt(10)
         if (cost < score) {
           best = b
           score = cost
         }
       }
-      if (!best && !a.human && now - a.at >= 10000 && !(a.retry > now)) {
-        a.retry = now + 15000
-        best = this.recruit(a, true)
+      if (!best && this.canFill(a) && !(a.retry > now) && !(a.opponentRetry > now)) {
+        const partner = this.agents.search(2, this.agents.pool(), a, true)
+        if (partner) best = this.register(partner.members, false, true, true)
+        else a.retry = now + 2000
       }
       if (!best) continue
       singles.delete(best)
@@ -269,46 +283,44 @@ export class League {
     }
     return sides.sort((a, b) => a.at - b.at)
   }
-  recruit(t, partner = false) {
-    const g = this.g,
-      db = season(g),
-      n = partner ? 1 : t.members.length
-    const pool = [...g.online.values()].filter(
-      (q) =>
-        q.p.automated &&
-        (!partner ||
-          (!blocked(q.p, t.members[0].p) &&
-            Number.isFinite(pairCost(t, { members: [q], skill: estimate(db, [q], 2), at: t.at }, g.now)))) &&
-        !q.ticket &&
-        !q.p.team &&
-        this.eligible(q) &&
-        !q.p.instance &&
-        !q.p.escort &&
-        !(q.restArena > g.now),
-    )
-    const cost = (q) => {
-      const score = estimate(db, [q], size(t))
-      const past = db.history.slice(0, 30).find((h) => h.teams.flat().includes(q.p.id))
-      const rival = past?.teams.flat().some((id) => ids(t.members).includes(id))
-      return (
-        Math.abs(score.power - t.skill.power) * 5 +
-        Math.abs((db.ratings[individual(size(t), q.p.id)]?.r ?? 1200) - t.skill.r) -
-        (rival ? 20 : 0)
-      )
+  canFill(t) {
+    const delay = this.agents.settings.fill
+    return delay > 0 && !t.auto && !t.human && this.g.now - t.at >= delay * 1000
+  }
+  cost(a, b, db) {
+    const cost = pairCost(a, b, this.g.now)
+    if (!Number.isFinite(cost)) return Infinity
+    const key = signature([a.members, b.members])
+    let count = 0
+    for (const h of db.history) {
+      if (this.g.now - h.time >= 3600000) break
+      if (h.key !== key) continue
+      if (++count >= 3 || this.g.now - h.time < 60000) return Infinity
     }
-    if (pool.length < n) return
-    pool.sort((a, b) => cost(a) - cost(b))
-    const captain = pool.shift()
-    const friends = new Set(
-      db.history
-        .slice(0, 50)
-        .flatMap((h) => (h.teams[h.winner]?.includes(captain.p.id) ? h.teams[h.winner] : [])),
-    )
-    const preference = (q) => cost(q) - (friends.has(q.p.id) ? 40 : 0)
-    pool.sort((a, b) => preference(a) - preference(b))
-    const members = [captain, ...pool.slice(0, n - 1)]
-    if (Math.abs(estimate(db, members).power - t.skill.power) <= 32)
-      return this.register(members, false, true, partner)
+    return cost + count * 200
+  }
+  pair(a, best) {
+    const g = this.g,
+      db = season(g)
+    const choices = rooms.filter((room) => room.id !== db.history[0]?.court)
+    const sides = randomInt(2) ? [a, best] : [best, a]
+    const b = {
+      id: randomUUID(),
+      sides,
+      entries: sides.flatMap(sources),
+      court: choices[randomInt(choices.length)].id,
+      until: g.now + 20000,
+      accept: new Set(),
+    }
+    for (const entry of [...sides, ...b.entries]) entry.pair = b
+    for (const side of sides)
+      if (side.tickets && side.tickets.some((t) => t.auto)) {
+        const partner = side.members.find((s) => s.p.automated)
+        const player = side.members.find((s) => !s.p.automated)
+        if (player && partner)
+          g.note(player.p, partner.p.name + ' · ' + player.p.name + ', ich kämpfe an deiner Seite!')
+      }
+    if (accepted(b)) this.start(b)
   }
   tick() {
     const g = this.g
@@ -333,21 +345,8 @@ export class League {
       t.skill = estimate(db, t.members, size(t))
     }
     if (!db.enabled || g.now >= db.start + duration) return
-    this.recruitAt ??= g.now + 180000
-    if (this.recruitAt <= g.now) {
-      this.recruitAt = g.now + 180000
-      if (!this.queue.size && ![...this.duels.active].some((m) => m.league)) {
-        const pool = [...g.online.values()].filter(
-          (s) => s.p.automated && !s.p.team && !s.ticket && this.eligible(s) && !(s.restArena > g.now),
-        )
-        const choices = formats.filter((n) => pool.length >= n * 3)
-        if (choices.length) {
-          const n = choices[randomInt(choices.length)]
-          const t = this.register(pool.slice(0, n), false, true)
-          if (t) this.recruit(t)
-        }
-      }
-    }
+    // Resolve human entries before offering an AI-only round. Keep free bots
+    // available to other formats whenever a full, valid match cannot be made.
     const waiting = this.contenders(db)
     for (const a of waiting) {
       if (a.pair) continue
@@ -355,38 +354,31 @@ export class League {
         score = Infinity
       for (const b of waiting) {
         if (a === b || b.pair || [...b.accounts].some((k) => a.accounts.has(k))) continue
-        let cost = pairCost(a, b, g.now)
-        if (!Number.isFinite(cost)) continue
-        const key = signature([a.members, b.members])
-        const encounters = db.history.filter((h) => h.key === key && g.now - h.time < 3600000)
-        if (encounters.length >= 3 || g.now - encounters[0]?.time < 60000) continue
-        cost += encounters.length * 200
+        const cost = this.cost(a, b, db)
         if (cost < score) {
           best = b
           score = cost
         }
       }
-      if (!best) {
-        const owner = sources(a)[0]
-        if (!a.auto && !a.human && g.now - a.at >= 10000 && !(owner.opponentRetry > g.now)) {
-          owner.opponentRetry = g.now + 15000
-          if (!waiting.some((q) => q.auto && q.members.length === a.members.length)) this.recruit(a)
-        }
-        continue
-      }
-      const choices = rooms.filter((room) => room.id !== db.history[0]?.court)
-      const sides = randomInt(2) ? [a, best] : [best, a]
-      const b = {
-        id: randomUUID(),
-        sides,
-        entries: sides.flatMap(sources),
-        court: choices[randomInt(choices.length)].id,
-        until: g.now + 20000,
-        accept: new Set(),
-      }
-      for (const entry of [...sides, ...b.entries]) entry.pair = b
-      if (accepted(b)) this.start(b)
+      if (best) this.pair(a, best)
     }
+    for (const a of waiting) {
+      if (a.pair || !this.canFill(a) || sources(a)[0].opponentRetry > g.now) continue
+      sources(a)[0].opponentRetry = g.now + 2000
+      const pool = this.agents.pool()
+      if (pool.length >= a.members.length) {
+        const opponent = this.agents.search(a.members.length, pool, a)
+        if (opponent) {
+          const best = this.register(opponent.members, false, true)
+          if (best) {
+            best.at = a.at
+            this.pair(a, best)
+          }
+        }
+      }
+    }
+    for (const t of this.queue) if (t.auto && !t.pair) this.remove(t)
+    this.agents.tick(db)
   }
   start(b) {
     const db = season(this.g)
@@ -532,7 +524,7 @@ export class League {
         if (this.absent.get(s.p.id) === s) this.absent.delete(s.p.id)
         delete s.match
         delete s.chart
-        s.restArena = g.now + 120000
+        s.restArena = g.now + this.agents.settings.cooldown * 1000
         s.send({
           reset: true,
           tone: 'gold',

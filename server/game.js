@@ -504,6 +504,7 @@ export class Game {
     sendChat(this, s, this.online.values(), {
       chat: msg, name: p.name, id: p.id, channel, team: channel === 'team' ? team : undefined,
     }, allowed)
+    if(channel==='region' && !this.arena && this.duels.league.agents.hear(s,msg,channel,allowed))return
     void hearChannel(this, s, channel, msg)
   }
   whisper(s, rawTarget, rawText) {
@@ -1261,7 +1262,7 @@ export class Game {
         }
         if (!visibleAction(s, now)) perform(this, p, 'speak')
         sendChat(this, s, this.online.values(), { chat: msg, name: p.name, id: p.id })
-        if (!this.arena) this.agents.overhear(s, msg)
+        if (!this.arena && !this.duels.league.agents.hear(s,msg)) this.agents.overhear(s, msg)
       }
       s.chatAt = now + 650
       return

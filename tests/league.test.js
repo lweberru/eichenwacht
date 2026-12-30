@@ -571,7 +571,11 @@ test('Arena · getrennte Reiter für Antreten, Wertung und Titel', () => {
   const show = (tab) => leagueView({ me: s.p }, { data, n: 1, playSize: 2, category: 'all', tab })
   assert.match(show('play'), /Zufälliger Partner/)
   try {
-    for (const [lang, text] of [['en', 'For this round only'], ['fr', 'Pour cette manche'], ['es', 'Solo para esta ronda']]) {
+    for (const [lang, text] of [
+      ['en', 'For this round only'],
+      ['fr', 'Pour cette manche'],
+      ['es', 'Solo para esta ronda'],
+    ]) {
       setLanguage(lang)
       assert.ok(show('play').includes(text))
     }
@@ -608,4 +612,267 @@ test('Arena · Sperrliste, Teamwechsel und Zusagefrist bei der Partnersuche', ()
   l.tick()
   assert.equal(a.ticket, undefined)
   assert.ok([b, c].every((s) => l.describe(s).waiting && !s.match))
+})
+
+import { drive, memories } from '../server/leagueAgents.js'
+import { leagueDefaults } from '../client/leagueSettings.js'
+
+function freeAgents(n) {
+  const match = setup(n)
+  match.g.db.teams = {}
+  for (const q of match.all) {
+    delete q.p.team
+    q.p.automated = true
+  }
+  return {
+    ...match,
+    ai: match.l.agents,
+    step(ms) {
+      match.g.now += ms
+      match.l.tick()
+    },
+  }
+}
+test('Arena · eigenständige 1er, 2er und 4er mit exakt passender Besetzung, Absprachen und Pause', () => {
+  for (const n of [1, 2, 4]) {
+    const { ai, l, step, g, all } = freeAgents(n)
+    const settings = {
+      ...leagueDefaults,
+      chance: 100,
+      interval: 20,
+      weight1: 0,
+      weight2: 0,
+      weight4: 0,
+      ['weight' + n]: 1,
+      cooldown: 47,
+    }
+    assert.ok(ai.configure(settings))
+    step(19000)
+    assert.ok(!ai.pending)
+    step(1000)
+    assert.equal(ai.pending.n, n)
+    assert.equal(ai.pending.offers.length, 2 * (n - 1))
+    assert.ok(all.every((q) => !q.ticket && !q.match))
+    step(2000)
+    assert.equal(ai.result, 'started')
+    const m = all[0].match
+    assert.ok(all.every((q) => q.match === m && !q.p.team))
+    assert.ok(ai.invitations.every((a) => a.willing))
+    assert.equal(m.league.teams[0].length, n)
+    l.finish(m, 0)
+    assert.equal(g.db.league.played[n], 1)
+    assert.equal(ai.pool().length, 0)
+    assert.equal(all[0].restArena, g.now + 47000)
+    assert.equal(l.queue.size, 0)
+    step(48000)
+    assert.equal(ai.pool().length, n * 2)
+    if (n === 1) assert.ok(!ai.pending)
+    rollover(g, season(g))
+    assert.deepEqual(ai.settings, settings)
+  }
+})
+test('Arena · Solo-Doppel verdrängt einen KI-Vorschlag, keine Reservierung nach Absage', () => {
+  const {
+    ai,
+    step,
+    send,
+    all: [human, ...bots],
+    l,
+  } = freeAgents(2)
+  assert.ok(ai.attempt(2))
+  human.p.automated = false
+  send(human, 'join', { randomPartner: true })
+  step(500)
+  assert.equal(ai.pending, null)
+  assert.equal(ai.attempt(1), false)
+  step(9500)
+  assert.ok(human.ticket.pair)
+  assert.ok(l.describe(human).partner)
+  send(human, 'cancel')
+  assert.equal(l.queue.size, 0)
+  assert.ok(bots.every((q) => !q.match && !q.ticket))
+})
+test('Arena · getrennte Schalter, Wartezeit, Liga-Pause, ungültige Einstellungen und Saisonwechsel', () => {
+  const {
+    g,
+    ai,
+    l,
+    step,
+    send,
+    all: [s, bot],
+  } = freeAgents(1)
+  s.p.automated = false
+  const prefs = { ...leagueDefaults, chance: 0, fill: 0 }
+  assert.ok(ai.configure(prefs))
+  for (const data of [
+    null,
+    {},
+    { ...prefs, extra: true },
+    { ...prefs, parallel: 4 },
+    { ...prefs, interval: 0 },
+    { ...prefs, fill: 1.5 },
+    { ...prefs, weight2: -1 },
+    { ...prefs, chance: 10, weight2: 0, weight1: 0, weight4: 0 },
+  ])
+    assert.equal(ai.configure(data), false)
+  send(s, 'join')
+  step(125000)
+  assert.ok(!s.ticket.pair && !bot.ticket)
+  assert.equal(l.board(1).fill, 0)
+  assert.ok(ai.configure({ ...prefs, fill: 16 }))
+  step(500)
+  assert.ok(s.ticket.pair)
+  l.setEnabled(false)
+  assert.ok(!s.ticket && !bot.ticket)
+  l.setEnabled(true)
+  s.p.automated = true
+  step(121000)
+  assert.ok(!ai.pending)
+  assert.ok(ai.attempt(1))
+  l.setEnabled(false)
+  step(3000)
+  assert.ok(!ai.pending && !s.match)
+  g.now += 57 * day
+  rollover(g, season(g))
+  assert.equal(ai.settings.fill, 16)
+})
+test('Arena · kein Überspringen von Eskorte, Kampf, Weltteam oder Schutzbereich beim Sammeln', () => {
+  const {
+    g,
+    ai,
+    step,
+    all: [q, b],
+  } = freeAgents(1)
+  q.escort = 'cart'
+  assert.equal(ai.attempt(1), false)
+  delete q.escort
+  q.p.exposed = true
+  q.p.karma = 50
+  const r = { s: q, profile: {}, next: 0, blocked: new Map() }
+  g.agents.active.set(q.p.id, r)
+  assert.ok(ai.attempt(1))
+  assert.ok(ai.rally)
+  step(2000)
+  assert.ok(!q.ticket && !q.match)
+  b.p.team = 'party'
+  step(500)
+  assert.equal(ai.rally, null)
+  delete b.p.team
+  assert.ok(ai.attempt(1))
+  delete q.p.exposed
+  step(500)
+  assert.ok(ai.pending)
+  b.work = { until: g.now + 10000 }
+  step(2500)
+  assert.ok(!q.ticket && !b.ticket && !q.match)
+})
+test('Arena · Ehrgeiz, Aufstieg, frühere Siege und Rivalen prägen die Wahl ohne Freilos', () => {
+  const {
+      g,
+      ai,
+      all: [a, b, c, d],
+    } = freeAgents(2),
+    db = season(g)
+  const traits = { ambition: 1, courage: 3, risk: 3, social: 3, loyalty: 4, grudge: 4 }
+  g.agents.active.set(a.p.id, { profile: { traits } })
+  const low = drive(g, a.p, 2)
+  traits.ambition = 5
+  const high = drive(g, a.p, 2)
+  assert.ok(high.affinity > low.affinity)
+  db.ratings['2:' + a.p.id] = { ...initial(), r: 1385, games: 12 }
+  assert.ok(drive(g, a.p, 2).weight > high.weight)
+  assert.match(drive(g, a.p, 2).goal, /1400/)
+  db.history.push({
+    n: 2,
+    teams: [
+      [a.p.id, b.p.id],
+      [c.p.id, d.p.id],
+    ],
+    winner: 0,
+    time: g.now,
+  })
+  const links = memories(db, 2)
+  assert.ok(ai.interest(a.p, b.p, 2, links) > ai.interest(a.p, c.p, 2, links))
+  assert.equal(ai.story(a.p).Doppelpartner, b.p.name)
+  assert.ok([c.p.name, d.p.name].includes(ai.story(a.p).Rivale))
+  assert.equal(memories(db, 1).size, 0)
+  a.p.contacts = { blocked: [b.p.id, c.p.id, d.p.id] }
+  assert.equal(ai.attempt(2), false)
+})
+
+import { arenaCall } from '../server/arenaCall.js'
+
+test('Arena · Einladungen im Weltchat in vier Sprachen und Abgrenzung zu Gesprächen', () => {
+  for (const [msg, n] of [
+    ['Wer hat Lust auf 2 gegen 2?', 2],
+    ['Auf in die Arena! Wer macht mit?', 0],
+    ['Kommt in die Arena zum 4v4!', 4],
+    ['Wer kommt mit zum zwei gegen zwei?', 2],
+    ['Anyone up for 1vs1?', 1],
+    ['Qui vient dans l’arène pour du 2 contre 2 ?', 2],
+    ['¿Quién viene a la arena para 4 contra 4?', 4],
+    ['Arena?', 0],
+    ['Warum ist die Arena leer?', undefined],
+    ['Kein Bock auf 2 vs 2.', undefined],
+    ['Wer hat die Arena gewonnen?', undefined],
+    ['/w Test Arena?', undefined],
+    ['Wer hat Lust auf 3v3 Arena?', undefined],
+    ['Die Arena war super.', undefined],
+  ])
+    assert.equal(arenaCall(msg), n, msg)
+})
+test('Arena · Weltaufruf weckt Interesse, genau eine Antwort, keine Anmeldung ohne Klick', () => {
+  const {
+    g,
+    ai,
+    l,
+    step,
+    send,
+    all: [s, ...bots],
+  } = freeAgents(2)
+  s.p.automated = false
+  for (const b of bots) b.p.x += 240
+  g.handle(s, { op: 'chat', channel: 'world', text: 'Wer mag mit in die Arena zum 2vs2?' })
+  assert.equal(ai.call.members.length, 3)
+  assert.ok(!s.ticket)
+  assert.equal(l.board(2).volunteers, undefined)
+  assert.equal(l.board(2, false, 'all', 0, s.p).volunteers.count, 3)
+  step(1200)
+  g.handle(s, { op: 'chat', channel: 'world', text: 'Kommt in die Arena!' })
+  step(1100)
+  assert.equal(s.out.filter((m) => m.chat && m.id !== s.p.id).length, 1)
+  assert.ok(!s.ticket)
+  send(s, 'join', { randomPartner: true })
+  step(10000)
+  assert.ok(s.ticket.pair)
+  send(s, 'accept')
+  assert.equal(s.match.players.size, 4)
+  assert.ok(!ai.call)
+})
+test('Arena · regionale Aufrufe, Sperrliste, Nur Menschen und Ligapause', () => {
+  const {
+    g,
+    ai,
+    l,
+    step,
+    send,
+    all: [s, b, c, d],
+  } = freeAgents(2)
+  s.p.automated = false
+  b.p.contacts = { blocked: [s.p.id] }
+  c.p.x = 320
+  const msg = { op: 'chat', text: 'Wer will in die Arena?', channel: 'region' }
+  g.handle(s, msg)
+  assert.deepEqual(
+    ai.call?.members.map((q) => q.p.id),
+    [d.p.id],
+  )
+  step(1500)
+  assert.ok(s.out.some((m) => m.id === d.p.id && m.channel === 'region'))
+  send(s, 'join', { randomPartner: true, human: true })
+  step(1000)
+  assert.ok(!ai.call && !s.ticket.pair)
+  l.setEnabled(false)
+  assert.equal(ai.hear(s, msg.text), false)
+  assert.ok(!ai.pending)
 })

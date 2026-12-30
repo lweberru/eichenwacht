@@ -30,7 +30,7 @@ Im 1 vs 1 startet man allein. Im 4 vs 4 braucht man ein vollständiges Team. Im 
 
 ### Zufälliges Doppel ab 1.3.143
 
-Die Einzelanmeldung zum Doppel bleibt in der Zweierwertung. Der Server bevorzugt passende Menschen und lost unter ähnlich guten Kandidaten. Dabei berücksichtigt er die persönliche Zweierwertung, Ausrüstung, Sperrliste und Kontozugehörigkeit. Wenn beide Menschen zusammen spielen, gilt die strengere KI-Einstellung. Bei „Mit KI“ darf nach zehn Sekunden auch eine freie KI einspringen. Das Duo kann auf andere Zufallsduos oder feste Teams treffen.
+Die Einzelanmeldung zum Doppel bleibt in der Zweierwertung. Der Server bevorzugt passende Menschen und lost unter ähnlich guten Kandidaten. Dabei berücksichtigt er die persönliche Zweierwertung, Ausrüstung, Sperrliste und Kontozugehörigkeit. Wenn beide Menschen zusammen spielen, gilt die strengere KI-Einstellung. Bei „Mit KI“ darf standardmäßig nach zehn Sekunden auch eine freie KI einspringen. Das Duo kann auf andere Zufallsduos oder feste Teams treffen.
 
 Beide Einzelanmeldungen bleiben bis zur Annahme getrennt. Bei der Zusage sieht jeder seinen Partner. Wer ablehnt, die Welt verlässt oder ein Team bildet, scheidet aus der Suche aus. Andere angemeldete Spieler behalten ihre Wartezeit. Das gemeinsame Team existiert nur im Kampf. Das Ergebnis zählt für die persönliche Zweierwertung und die konkrete Aufstellung. Die Weltgruppe ändert sich dadurch nicht.
 
@@ -53,6 +53,35 @@ Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen vo
 [Klassenvergleich vor und nach der Taktikänderung](ARENA-VERGLEICH.md) · Je 3.504 KI-Partien für 1.3.141, die erste Vorschau und die Feinabstimmung von 1.3.142. Der letzte Vergleich trennt Startkammern und Kampfwerte.
 
 Freie KI-Abenteurer nehmen freiwillig teil. Sie suchen Partner, spielen in eigenen oder gemischten Teams und erinnern sich an Begegnungen, bevorzugte Partner und Rivalen. Keine Zwangszuweisung menschlicher Mitspieler. Gemeinsame Zielwahl, Schutz, Abstände und Heilung sollen erkennbar sein. Trainingspartien in isolierten Testwelten dienen der Prüfung von Rollen, Karten, Seitenvorteilen und Dauer. Kein automatischer Austausch des Produktionsmodells. Ein GPU-Server ist keine Voraussetzung.
+
+### Eigenständige Ligaspiele ab 1.3.144
+
+Eine Liga soll auch mit wenigen Menschen leben. KI-Figuren haben eigene sportliche Ziele, wiederkehrende Partner und Rivalen. Die Arena nutzt dieselben Figuren wie die offene Welt. Wer auf die Jagd geht, behält seine Ausrüstung, seine Beziehungen und seinen Tagesablauf. Es gibt keine zusätzlichen Kämpfer zum Auffüllen einer Runde.
+
+**So findest du Mitspieler.** Ruf im Weltchat „Wer hat Lust auf 2 gegen 2?“ oder im Regionschat „Kommt in die Arena zum 4v4!“. Eine freie Figur kann im gleichen Kanal antworten. Öffne dann die Krone und wähle **Antreten → 2 vs 2 → Mit KI → Partner suchen**. Für ein festes Team meldet die Leitung die Gruppe an. Der Chat lässt dir die Wahl, ob du dich anmeldest. „Nur Menschen“ bleibt verbindlich. Bleibe bis zur Annahme zu Fuß und kampffrei im geschützten Ortsbereich unter freiem Himmel.
+
+**Aufrufe.** [Die Erkennung](server/arenaCall.js) berücksichtigt vier Sprachen, auch gesprochene Zahlen als Text. Einladungen und Fragen nach Mitspielern zählen. Ergebnisse, Absagen und Fragen zu Regeln sollen keine Suche auslösen. Ohne Format gilt die aktuelle Anmeldung, sonst die Teamgröße oder für Einzelspieler das Doppel. Im Regionschat kommen nur lokale Leser infrage. Sperrlisten und Chatregeln bleiben aktiv. Es gibt höchstens eine Antwort je Aufruf. Eine Welt verarbeitet jeweils einen Aufruf, mit mindestens 30 Sekunden Abstand. Pro Rufer und angeworbener Figur gelten 90 Sekunden Pause. Interessenten sind höchstens eine Minute vorgemerkt. Ohne Anmeldung kann nach 30 Sekunden eine erlaubte KI-Runde im gewünschten Format entstehen. Die Arena speichert keinen Chattext. Das Verfahren erkennt typische Formulierungen und benötigt keinen externen Sprachdienst.
+
+**Persönlichkeit und Erinnerung.** [Die Auswahl](server/leagueAgents.js) berechnet die PvP-Neigung aus Ehrgeiz, Mut, Risikobereitschaft und Geselligkeit. Sie gilt auch für vorhandene Figuren. Je näher eine KI an zehn Platzierungsspielen oder der nächsten Ligastufe ist, desto mehr zählt ihr Ehrgeiz. Ab Meister ist die Top 10 das Ziel. Pro Format zählen die Begegnungen aus den letzten 100 Saisonergebnissen, ältere mit geringerem Gewicht. Siege erhöhen das Interesse an gemeinsamen Partnern, Niederlagen mindern es. Loyalität verstärkt diesen Effekt. Frühere Gegner werden als Rivalen interessanter, besonders nach einer Niederlage und bei nachtragenden Figuren. Die KI kennt ihre Ziele und ihre wichtigsten Kontakte aus dem Doppel auch im Gespräch.
+
+**Von der Anfrage zur Runde.** Der Server prüft jede halbe Sekunde zuerst die Anmeldungen von Spielern. Menschen haben bei der Partnersuche Vorrang. Solange jemand mit erlaubter KI-Hilfe wartet, wird keine neue eigenständige KI-Runde gestartet. Laufende Kämpfe gehen zu Ende. Eine passende KI aus der Wildnis kann bis zu 90 Sekunden lang einen sicheren Ort ansteuern. Kampf, Eskorte, Gepäckbergung, Dungeon, Schlaf und bestehende Weltteams bleiben geschützt. Erst nach Ankunft ist die Anmeldung möglich. Zwei, vier oder acht geeignete KI-Figuren reichen für eine eigene Partie. Wenn ein Format ausfällt, versucht der Server ein anderes freigegebenes Format.
+
+Für eigene Runden vergleichen die Anführer verfügbare Partner nach Neigung, bisherigen Ergebnissen und unterschiedlichen Waffen. Interne Anfragen mit Adressat und Antwort werden nach zwei Sekunden entschieden. Die Verwaltung zeigt den letzten Austausch an. Bei einer Absage, einer neuen Verpflichtung oder vorrangiger Spielersuche verfällt der Vorschlag. Die Suche prüft Mannschaftsstärke, Wertungsfenster und Wiederholungssperre. Sie erzeugt keine dauerhafte Weltgruppe. Freie KI-Figuren bleiben bei erfolgloser Spielersuche für andere Anmeldungen verfügbar.
+
+### Weltverwaltung → Arena
+
+| Einstellung | Standard | Wirkung |
+| --- | --- | --- |
+| Chance je Prüfung | 70 % | 0 bis 100 %. Null stoppt die selbstständige Suche. |
+| Intervall | 60 s | 20 bis 600 Sekunden zwischen automatischen Versuchen. |
+| Gewicht 1 vs 1 / 2 vs 2 / 4 vs 4 | 25 / 55 / 20 | Je 0 bis 100. Relativ zu den machbaren Formaten. Null schließt einen Modus aus der Automatik aus. |
+| Gleichzeitige KI-Runden | 1 | Eine bis drei reine KI-Partien. |
+| Pause je KI | 120 s | Nach einer Partie 0 bis 900 Sekunden bis zur nächsten automatischen Teilnahme. |
+| Einspringen bei Spielersuche | 10 s | 1 bis 120 Sekunden Wartezeit. Null deaktiviert das automatische Einspringen und Chat-Aufrufe. |
+
+„KI-Suche starten“ prüft das angeklickte Format einmalig unabhängig von Chance und Gewicht. Das ist eine gewertete Suche und kein erzwungener Sieg. Die Ligapause, Verfügbarkeit, Vorrang für Menschen, Parallelgrenze und alle sportlichen Prüfungen gelten weiter. Die Zahl freier Figuren ist eine Momentaufnahme. Für vier gegen vier müssen acht Figuren zusammenkommen. Wer schon im Team ist, kann sich mit diesem Team über dessen Leitung anmelden.
+
+Die Einstellungen liegen in `world.json` unter `league.activity`. [Grenzen und Vorgaben](client/leagueSettings.js) gelten auch für alte Welten ohne diesen Eintrag. Der Server prüft alle Felder vor der Übernahme. Änderungen überstehen Neustarts und Saisonwechsel. Offene Anfragen, Laufziele und Wartezeiten sind flüchtig. Ranglisten und Begegnungen folgen dem Saisonwechsel. Die Vollständigkeit des Feldes und die Serverrechte werden in den Netzwerkprüfungen getestet.
 
 ## A09 · Saison und Händler
 
@@ -101,11 +130,11 @@ Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrat
 ```
 
 - [Raumdaten](client/arenaRooms.js) liefern den Umriss, die Maße und die Hindernisse. [Darstellung](client/arenaScene.js) bündelt Boden, Mauern und Schmuck in einem statischen Objekt. Beide Gitter bilden ein zweites Objekt, das nach dem Öffnen verschwindet. Die Kamera blickt beim Eintritt zum eigenen Tor. Beim Verlassen kehrt sie auf den vorherigen Winkel zurück.
-- [Warteschlange und Runden](server/league.js) prüfen alle 500 ms die Verfügbarkeit. Die erste Bestätigung im eigenen Team hat 45 Sekunden Zeit. Eine reine KI-Gegenpartei kann nach 10 Sekunden dazukommen, wenn die Suche KI zulässt und geeignete Figuren frei sind. Nach einer Begegnung warten dieselben Aufstellungen mindestens eine Minute. Ab drei gemeinsamen Ergebnissen in der letzten Stunde werden sie bei der Paarung übersprungen. Diese Prüfung nutzt die letzten 500 Ergebnisse der Saison.
+- [Warteschlange und Runden](server/league.js) prüfen alle 500 ms die Verfügbarkeit. Die erste Bestätigung im eigenen Team hat 45 Sekunden Zeit. Eine reine KI-Gegenpartei kann standardmäßig nach 10 Sekunden dazukommen, wenn die Suche KI zulässt und geeignete Figuren frei sind. Nach einer Begegnung warten dieselben Aufstellungen mindestens eine Minute. Ab drei gemeinsamen Ergebnissen in der letzten Stunde werden sie bei der Paarung übersprungen. Diese Prüfung nutzt die letzten 500 Ergebnisse der Saison.
 - [Duellverwaltung](server/duels.js) trennt die Außenwelt von der Kampfsimulation. Alle Menschen und KI-Figuren nutzen dieselben Kampfregeln. [KI-Laufwege](server/courtPath.js) berechnen Umwege über sichtbare Ecken. Die Verbindungslinien zwischen den festen Ecken werden je Raum wiederverwendet.
 - [Wertung](server/leagueRatings.js) speichert die Saison im Abschnitt `league` der Weltdatei. `ratings` enthält persönliche und gemeinsame Werte. `history` enthält bis zu 500 Ergebnisse, `played` zählt alle Partien der laufenden Saison. `wallet` enthält Marken, freigeschaltete Titel und die aktuelle Auswahl. `archives` behält die besten zehn platzierten Einträge pro Wertung der letzten zwölf Saisons. Beim Wechsel halbiert sich der Abstand zur Startwertung 1200, die Platzierung beginnt neu.
-- [Teammenü](client/leaguePanel.js) zeigt unter anderem die eigene Wertung, sofern vorhanden, und die letzten Ergebnisse. Für den ersten Sieg des UTC-Tages gibt es bei aktiver Teilnahme zusätzliche Marken. Bei Aufgabe, ausbleibender Aktivität oder Trennung bis zum Rundenende entfallen die Marken. Titel und farbige Rahmen werden gemeinsam ausgerüstet.
-- Unter **Admin → Weltereignisse** lässt sich die Suche pausieren. Offene Anmeldungen werden aufgehoben. Bereits gestartete Runden laufen weiter. Das öffentliche Lesefenster `/api/league?n=2&teams=1` liefert beispielsweise die besten Zweieraufstellungen mit ihren Spielnamen. Die private Brieftasche erscheint ausschließlich im eigenen Spiel.
+- [Arenamenü](client/leaguePanel.js) zeigt unter anderem die eigene Wertung, sofern vorhanden, und die letzten Ergebnisse. Für den ersten Sieg des UTC-Tages gibt es bei aktiver Teilnahme zusätzliche Marken. Bei Aufgabe, ausbleibender Aktivität oder Trennung bis zum Rundenende entfallen die Marken. Titel und farbige Rahmen werden gemeinsam ausgerüstet.
+- Unter **Admin → Arena** lässt sich die Suche pausieren. Offene Anmeldungen werden aufgehoben. Bereits gestartete Runden laufen weiter. Das öffentliche Lesefenster `/api/league?n=2&teams=1` liefert beispielsweise die besten Zweieraufstellungen mit ihren Spielnamen. Die private Brieftasche erscheint ausschließlich im eigenen Spiel.
 - `node --test tests/league.test.js` prüft die Regeln. `node tools/leaguePractice.mjs` spielt die zwölf Kombinationen aus Teamgröße und Arena mit echten Kampfaktionen und Testfiguren durch. Das dient der Funktionsprüfung. Für statistische Aussagen über Seitenvorteile oder Klassenbalance braucht es deutlich mehr Partien.
 
 ## Duelltaktik und Ausweichen

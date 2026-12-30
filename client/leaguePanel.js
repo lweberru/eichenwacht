@@ -8,10 +8,24 @@ const words = [
   ['Zufälliger Partner', 'Random partner', 'Partenaire aléatoire', 'Pareja aleatoria'],
   ['Partner suchen', 'Find partner', 'Chercher un partenaire', 'Buscar pareja'],
   [
-    'Das Duo gilt für eine Runde. Wenn du KI zulässt, kann sie nach 10 Sekunden einspringen.',
-    'For this round only. With AI enabled, an AI can fill in after 10 seconds.',
-    'Pour cette manche uniquement. Si tu autorises l’IA, elle peut compléter le duo après 10 secondes.',
-    'Solo para esta ronda. Si permites IA, puede completar la pareja tras 10 segundos.',
+    'Das Duo gilt für eine Runde.',
+    'For this round only.',
+    'Pour cette manche uniquement.',
+    'Solo para esta ronda.',
+  ],
+  ['KI-Hilfe nach', 'AI assistance after', 'Renfort IA après', 'Ayuda de IA tras'],
+  [
+    'KI auf den Aufruf hin bereit oder unterwegs',
+    'AI ready or on the way after a call',
+    'IA prêtes ou en route après un appel',
+    'IA listas o en camino tras el aviso',
+  ],
+  ['KI-Hilfe aus', 'AI assistance off', 'Renfort IA désactivé', 'Ayuda de IA desactivada'],
+  [
+    'ich kämpfe an deiner Seite!',
+    'I will fight by your side!',
+    'je combats à tes côtés !',
+    '¡lucharé a tu lado!',
   ],
   ['Besetzung', 'Lineup', 'Composition', 'Composición'],
   ['Waffe wählen', 'Choose weapon', 'Choisir une arme', 'Elegir arma'],
@@ -237,8 +251,16 @@ export function leagueView(state, view) {
         ? ' + ' + (esc(state.league?.partner || '') || t('Zufälliger Partner'))
         : ' · ' + (team.length || 1) + ' / ' + n) +
       '</strong>' +
-      (randomPartner
-        ? '<p>' + t('Das Duo gilt für eine Runde. Wenn du KI zulässt, kann sie nach 10 Sekunden einspringen.') + '</p>'
+      '<p>' +
+      (randomPartner ? t('Das Duo gilt für eine Runde.') + ' ' : '') +
+      (view.human
+        ? t('Nur Menschen')
+        : d.fill === 0
+          ? t('KI-Hilfe aus')
+          : t('KI-Hilfe nach') + ' ' + (d.fill ?? 10) + ' s') +
+      '</p>' +
+      (d.volunteers?.n === n && d.volunteers.until > state.now && !view.human && !state.league?.pair
+        ? '<p>' + t('KI auf den Aufruf hin bereit oder unterwegs') + ' · ' + d.volunteers.count + '</p>'
         : '') +
       '<div class="league-actions">' +
       join +

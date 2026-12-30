@@ -220,3 +220,14 @@
   #sky-events .sky-event strong {grid-column:1/-1}
   #sky-events .sky-event-save {font-size:13px}
 }
+
+#world-admin .ai-formats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:8px;
+}
+#world-admin #load #league-settings label {display:grid;align-content:space-between;margin:0;gap:6px;min-width:0}
+#world-admin #load #league-settings input {width:100%;margin:0;min-width:0}
+#world-admin #load #league-settings button {background:#205447;color:#fff4d8}
+#world-admin #load .ai-formats button {margin:0;padding:10px 4px}

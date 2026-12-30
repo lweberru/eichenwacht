@@ -279,6 +279,7 @@ export class Autonomy {
         r.task = r.s.match?.league || r.s.ticket ? 'Arena der Krone' : r.s.match ? 'Übungsduell' : 'Wartet auf den Duellstart'
         continue
       }
+      if (g.duels.league.agents.travel(r)) continue
       if (g.now < r.next) {
         followRoute(g,r)
         continue

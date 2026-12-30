@@ -62,6 +62,7 @@ export function situation(g, r, a) {
     profile: a.profile,
     Persönlichkeit: a.traits || r.profile.traits,
     Vorhaben: goalSummary(a,p),
+    Arena: g.duels?.league?.agents?.story(p),
     Neigungen: a.weights,
     ranks: p.skills,
     health: p.hp,

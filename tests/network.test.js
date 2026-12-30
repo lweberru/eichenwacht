@@ -305,6 +305,14 @@ test(
     await b.secret({ op: 'login', name: 'Heiler', password })
     const manage = (s, action, id, success = (m) => m.adminOK) =>
       s.request({ op: 'admin', action, id }, success)
+    const activity={...stats.leagueAgents.settings,chance:32,weight2:88,fill:16}
+    const request={op:'admin',action:'leagueActivity',settings:activity}
+    await b.request(request,deny)
+    await manage(b,'leagueTry','2',deny)
+    await manage(a,'leagueTry','3',deny)
+    await a.request({...request,settings:{...activity,chance:101}},deny)
+    const league=await a.request(request,m=>m.adminState && m.leagueAgents.settings.chance===32)
+    assert.deepEqual(league.leagueAgents.settings,activity)
     await manage(b, 'startEvent', 'orcs', deny)
     await manage(a, 'startEvent', 'unknown', deny)
     const active = await manage(a, 'startEvent', 'orcs', (m) => m.adminState)
@@ -457,6 +465,7 @@ test(
     const access = await manage(c, 'list', '', (m) => m.adminState)
     assert.equal(access.canPromote, true)
     assert.equal(access.automaticEvents, false)
+    assert.deepEqual(access.leagueAgents.settings,activity)
     assert.deepEqual(access.climate.config.eventRules,eventRules.rules)
     assert.equal(access.users.filter((a) => a.admin).length, 2)
     assert.equal(existsSync(adminFile), false)

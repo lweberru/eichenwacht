@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.144 · KI in der Arena · 30. Dezember 2026 · vorbereitet
+
+- [Arenakonzept](ARENA.md) und [KI-Auswahl](server/leagueAgents.js) mit persönlichen Ligazielen, privaten Partneranfragen, erfolgreichen Duos und Rivalitäten. Laufwege in die Schutzzone nutzen die normale Navigation. Menschen haben Vorrang bei der Suche mit KI.
+- Welt- und Regionschat können Interessenten für 1 vs 1, 2 vs 2 und 4 vs 4 gewinnen. Die Anmeldung bleibt freiwillig. Im Reiter **Admin → Arena** sind Intervall, Chance, Gewichte, Pause, Parallelgrenze, Aushilfe und eine einmalige Suche je Format verfügbar.
+- 32 Arena-Tests bestanden. Touch-Verwaltung bei 1.280, 1.024, 768 und 390 Pixel Breite geprüft. Lokale Spielsimulation mit Aufruf, Anreise, Zusage und Start in allen drei Formaten erfolgreich. Die Zahl freier Figuren und die Verteilung der Runden im laufenden Betrieb beobachten.
+
 ## 1.3.143 · Arena und PvP · 30. Dezember 2026 · live
 
 - Acht Knöpfe im Spielmenü. Die Krone führt zu Antreten, Rangliste und Belohnungen. Über das Gruppensymbol sind Team und Gilden erreichbar, mit **9** und **F3** direkt. Team, Gilden und Rangliste entfallen im Zahnradmenü.
