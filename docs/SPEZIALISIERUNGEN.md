@@ -2,6 +2,12 @@
 
 **Spielversion 1.3.147 · live am 30. Dezember 2026 · Build `5b42b3eb0b13`**
 
+## Für das nächste Update vorbereitet
+
+Im Zauberbuch und bei den Kampfkünsten steht der Weg in seiner Farbe unter dem Namen, auch bei ungelernten Aktionen. **Universell** bedeutet, dass die Aktion zu keinem der neun Wege gehört. Das ist bei acht Zaubern und 30 Kampfkünsten der Fall. Der Eintrag **Spezialisierung · Frost** öffnet beispielsweise den Frostweg mit der gewählten Aktion, ohne den Entwurf oder die aktiven Punkte zu ändern.
+
+Die Zuordnung folgt den fünf Kernaktionen jedes Weges. Ein zusätzlicher Kombobonus kann aus einem anderen Weg kommen. So zählt Schnellschuss weiter zum Scharfschützen, auch wenn ein Fallensteller ihn nach einem Fallentreffer verstärkt. Ein goldener Umriss und der Bonustext zeigen die Verbesserungen für gelernte Aktionen mit passender Waffe und ausreichendem Rang.
+
 ## Spielbarer Stand
 
 ### Vom ersten Punkt zur Entscheidung

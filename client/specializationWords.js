@@ -1,4 +1,9 @@
 export const specializationWords = [
+  ["Universell","Universal","Universel","Universal"],
+  ["Keiner Spezialisierung zugeordnet","No specialization","Sans spécialisation","Sin especialización"],
+  ["Sturm","Storm","Tempête","Tormenta"],
+  ["Scharfschütze","Sharpshooter","Tireur d’élite","Tirador"],
+  ["Fallensteller","Trapper","Trappeur","Trampero"],
   ["Blut","Blood","Sang","Sangre"],
   ["Warte bis zum Kampfende.","Wait until combat ends.","Attends la fin du combat.","Espera a que acabe el combate."],
   ["Warte, bis deine Kampfeffekte abgelaufen sind.","Wait for combat effects to expire.","Attends la fin des effets de combat.","Espera a que terminen los efectos de combate."],

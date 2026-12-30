@@ -1,4 +1,5 @@
-import {activeBonuses} from './specializations.js'
+import { activeBonuses, pathForAction, themes } from './specializations.js'
+import { paths } from './masteries.js'
 import { abilityKey, bindAbility, defaultAction, keyChoices } from './abilityKeys.js'
 import { pages } from './bindings.js'
 import { runeNames } from './runeLore.js'
@@ -34,6 +35,7 @@ const sections = {
 const targetNames = { ally: 'Teammitglied', self: 'Selbst', enemy: 'Gegner', area: 'Umkreis', ground: 'Boden' }
 const ids = Object.values(schoolIds).flat()
 const entries = { ...arts, ...spells }
+const pathLabel = id => paths[pathForAction(id)]?.[0] || 'Universell'
 const magicChapters = Object.fromEntries(rackCategories)
 const sectionOf = id => arts[id]?.section ?? magicChapters[chapterOf(id)]
 const sectionGroup = Object.fromEntries(ids.map(id => [sectionOf(id), schoolOf(id)]))
@@ -70,6 +72,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       <div class="techniques"></div>
       <div class="entry">
         <strong></strong>
+        <button class="book-path" data-go="mastery" hidden></button>
+        <div class="book-neutral" hidden>Keiner Spezialisierung zugeordnet</div>
         <p></p>
         <div class="timing"></div>
         <div class="supplies"></div>
@@ -93,6 +97,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <button data-art><span></span><small></small></button>
       </div>`
   const find = selector => box.querySelector(selector)
+  const pathLink = find('.book-path'), neutral = find('.book-neutral')
   const use = find('[data-art]'), heading = find('.book-count')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
   const supplies = find('.supplies'), team = find('[data-art-team]'), tree = find('[data-tree]')
@@ -284,7 +289,10 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   for (const id of ids) {
     const b = document.createElement('button')
     b.dataset.pick = id
-    b.innerHTML = illustration(id) + '<span>' + entries[id].name + '</span><small></small>'
+    const path = pathForAction(id)
+    if (path) b.style.setProperty('--path', themes[path][0])
+    const label = martial ? '<em class="book-way">' + pathLabel(id) + '</em>' : ''
+    b.innerHTML = illustration(id) + '<span>' + entries[id].name + label + '</span><small></small>'
     b.onclick = () => {
       select(id)
       // A long chapter can push the action below the fold on a tablet.
@@ -357,6 +365,17 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   function updateBook(state, school) {
     const { me: p, now } = state
     const section = sectionOf(selected)
+    const path = martial && pathForAction(selected)
+    pathLink.hidden = !path
+    neutral.hidden = !martial || !!path
+    if (path) {
+      const sectionKey = 'inspect.' + selected
+      if (pathLink.dataset.section !== sectionKey) {
+        pathLink.dataset.section = sectionKey
+        pathLink.style.setProperty('--path', themes[path][0])
+      }
+      text(pathLink, t('Spezialisierung') + ' · ' + t(pathLabel(selected)) + ' ›')
+    }
     const learnedIds = learnedIn(p, school)
     const learned = learnedIds.includes(selected)
     const count = schoolIds[school].filter(id => learnedIds.includes(id)).length
@@ -395,13 +414,19 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       b.classList.toggle('favorite', favorites.includes(id))
       if (known && equipped) b.dataset.drag = id
       else delete b.dataset.drag
-      const bonus=activeBonuses(p,id)
-      b.classList.toggle('path-boost',!!bonus.length)
-      b.title=bonus.map(v=>t(v)).join(' · ')
+      const bonus = known ? activeBonuses(p, id) : []
+      b.classList.toggle('path-boost', !!bonus.length)
+      const hint = martial ? [t(pathLabel(id)), ...bonus.map(v => t(v))].join(' · ') : ''
+      if (b.title !== hint) b.title = hint
       const marker = !known ? 'R' + (entries[id].rank ?? entries[id].level) : favorites.includes(id) ? '★' : '✓'
       const key = known && abilityKey(p,id)
       text(b.lastElementChild, known && wait ? timer(wait * 1000) : key ? marker + ' ' + key : marker)
     }
+  }
+
+  function describe(p, description, learned) {
+    const bonus = learned ? activeBonuses(p, selected) : []
+    text(info, [description, ...bonus.map(v => '✦ ' + t(v))].join(' · '))
   }
 
   function showSpell(state) {
@@ -424,7 +449,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     }
     const entry = spellEntry(state, selected, document.body.classList.contains('touch'))
     text(title, entry.title)
-    text(info, [entry.description,...activeBonuses(p,selected).map(v=>'✦ '+t(v))].join(' · '))
+    describe(p, entry.description, p.book.includes(selected))
     text(timing, entry.timing)
     text(supplies, entry.supplies)
     text(source, entry.source)
@@ -464,7 +489,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
     const reach = range ? ' · ' + (art.min ? art.min + '–' : '') + range + ' m' : ''
     text(title, art.name + ' · Rang ' + art.rank)
-    text(info, [art.description,...activeBonuses(p,selected).map(v=>'✦ '+t(v))].join(' · '))
+    describe(p, art.description, learned)
     text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
       seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
     const items = learned ? cost : [...cost, ...Object.entries(art.cost)]

@@ -1,5 +1,23 @@
 import { paths, limits, validPlan, steps, bonuses, mastery, finishers } from './masteries.js'
 
+// A combo can benefit an action from another path. The book shows its own training path.
+const trainingPaths = new Map(
+  Object.entries(paths).flatMap(([path, [, , keys]]) => keys.split(' ').map(key => [key, path])),
+)
+export const pathForAction = key => trainingPaths.get(key)
+
+export const themes = {
+  flame: ['#ff9b61', 'Schnelle Schadensspitzen', 'fire'],
+  frost: ['#78dfff', 'Flächen und Kontrolle', 'blizzard'],
+  storm: ['#c9acff', 'Blitze und Bewegung', 'chain'],
+  blood: ['#ff8197', 'Lebenskraft und Entzug', 'drain'],
+  light: ['#fff1a1', 'Heilung und Schutz', 'heal'],
+  assault: ['#ffb27b', 'Kombos und Durchbruch', 'N01'],
+  guard: ['#8cbcff', 'Schutz und Konter', 'N02'],
+  sniper: ['#b8e889', 'Präzision auf Distanz', 'F12'],
+  trapper: ['#64e4ca', 'Fallen und Hinterhalte', 'F04'],
+}
+
 // Each template stays within one school. A second path starts at ten points.
 export const builds = {
   flame: ['Feuermeister', 'Feuermeisterin', { flame: 100 }],

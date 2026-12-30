@@ -318,3 +318,23 @@
     position: static;
   }
 }
+
+#martial-book .book-way {
+  display: block;
+  margin-top: 2px;
+  color: var(--path, #b5c3cc);
+  font: 500 11px/1.2 sans-serif;
+}
+#martial-book .entry .book-path,
+#martial-book .book-neutral {
+  font-size: 13px;
+  color: var(--path, #b5c3cc);
+}
+#martial-book .entry .book-path {
+  min-height: 34px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

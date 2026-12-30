@@ -799,6 +799,8 @@ Gold, Materialien, Schriftrollen und feste Gegenstände werden einmal erzeugt un
 
 ### Spezialisierung und Zauberwerte
 
+Im Zauberbuch und bei den Kampfkünsten siehst du die Spezialisierung unter dem Namen. **Universell** kennzeichnet Aktionen ohne festen Weg. Tippe in der Detailansicht auf den Weg, um die gewählte Aktion in der Spezialisierung zu prüfen. Deine Verteilung bleibt dabei unverändert.
+
 Öffne **Stern → Spezialisierung** oder **Charakter → Spezialisierung**. Die Zahl am Stern zeigt freie Punkte. Wähle bis zu drei Wege oder passe eine der 16 Vorlagen an. Die erste Verteilung und zusätzliche Punkte kannst du außerhalb von Kampf und Warteschlange kostenlos ohne Lehrer übernehmen. Bei Alrik, Garrik oder Elara in Lichtfurt kannst du einen Entwurf zu Fuß ausprobieren oder dich über **KI-Beratung** beraten lassen. **Vorschlag übernehmen** füllt nur den Entwurf. Um bereits vergebene Punkte umzuschichten, öffne die Spezialisierung in einer beliebigen Schutzzone. Eine Umschulung kostet 20 Gold pro freigeschaltetem Punkt und verlangt drei persönliche Prüfungen sowie sechs Stunden Vorbereitung. Bei erneutem Wechsel binnen 72 Stunden fällt der doppelte Preis an. Du kannst bis zur letzten Bestätigung kostenlos abbrechen.
 
 **Admin → Weltregeln → Zauberwerte** bietet für jeden Buchzauber passende Eingabefelder und eine Rückkehr zu den Standardwerten. Speichere einen Zauber nach dem anderen. Bereits aktive Flächen und laufende Duelle behalten ihre Werte. Alle Details, Messreihen und die noch offenen Prüfungen stehen in [Spezialisierungen](docs/SPEZIALISIERUNGEN.md).

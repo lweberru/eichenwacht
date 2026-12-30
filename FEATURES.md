@@ -2,8 +2,9 @@
 
 **Version 1.3.147 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Zaubersymbole · 30. Dezember 2026 · für das nächste Update vorbereitet
+## Zauberbuch und Symbole · 30. Dezember 2026 · für das nächste Update vorbereitet
 
+- Zauberbuch und Kampfkünste zeigen den Weg unter jedem Namen. Der Weg in den Details öffnet die passende Vorschau und erhält den Entwurf. Universelle Aktionen sind gekennzeichnet.
 - Lichtlanze und Eissplitter haben eigene Motive. Heilung und Frostlanze behalten ihre vertrauten Bilder. Auch Funkenstoß, Sturmschritt, Aderstich, Blutmal, Bluternte und Blutschleier erhalten eigene Symbole in Buch, Leiste und Spezialisierung.
 - 33 Zauber und 50 Kampfkünste in Chromium bei 42 Pixeln verglichen. 73 Tests bestanden. Ein neuer Test prüft die Bildzuordnung auch ohne Farbfilter. Die ähnliche Gruppensilhouette von Chor des Lebens und Sternenwall bleibt vorerst erhalten.
 

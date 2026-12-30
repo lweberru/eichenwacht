@@ -11,7 +11,7 @@ import {
   mastery,
   trainedArt,
 } from './masteries.js'
-import { builds, buildName, schoolOfBuild, template, rankedPaths, applies } from './specializations.js'
+import { builds, buildName, schoolOfBuild, template, rankedPaths, applies, pathForAction, themes } from './specializations.js'
 import { arts } from './martial.js'
 import { spells, dist, safe } from './world.js'
 import { art } from './itemArt.js'
@@ -20,17 +20,6 @@ import { t } from './i18n.js'
 
 const mentors = { alrik: 'Alrik', garrik: 'Garrik', elara: 'Elara' }
 const groups = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
-const themes = {
-  flame: ['#ff9b61', 'Schnelle Schadensspitzen', 'fire'],
-  frost: ['#78dfff', 'Flächen und Kontrolle', 'blizzard'],
-  storm: ['#c9acff', 'Blitze und Bewegung', 'chain'],
-  blood: ['#ff8197', 'Lebenskraft und Entzug', 'drain'],
-  light: ['#fff1a1', 'Heilung und Schutz', 'heal'],
-  assault: ['#ffb27b', 'Kombos und Durchbruch', 'N01'],
-  guard: ['#8cbcff', 'Schutz und Konter', 'N02'],
-  sniper: ['#b8e889', 'Präzision auf Distanz', 'F12'],
-  trapper: ['#64e4ca', 'Fallen und Hinterhalte', 'F04'],
-}
 const button = (action, label, off = false, cls = '') =>
   '<button class="' +
   cls +
@@ -112,6 +101,12 @@ export function masteryPanel() {
     }
     if (['templates', 'edit', 'test'].includes(action)) {
       section = action
+      return
+    }
+    if (op === 'inspect' && pathForAction(id)) {
+      section = 'edit'
+      selected = pathForAction(id)
+      skill = id
       return
     }
     if (op === 'skill') {

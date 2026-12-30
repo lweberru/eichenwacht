@@ -221,7 +221,7 @@ test('Tuning rejects stale, unknown and unsafe values and resets per spell', () 
   assert.equal(Object.keys(newMagic).length, 8)
 })
 
-import { builds, template, specialty, activeBonuses } from '../client/specializations.js'
+import { builds, template, specialty, activeBonuses, pathForAction, themes } from '../client/specializations.js'
 import { safe } from '../client/world.js'
 import { instructors } from '../client/martialGrounds.js'
 test('Templates respect every rank and preview never changes active effects', () => {
@@ -309,4 +309,30 @@ test('Real teacher prompt, fallback, locality, privacy and draft-only suggestion
     assert.equal(next.reason, undefined)
     assert.equal(paths[Object.keys(template(p, next.id))[0]][1], i.group)
   }
+})
+
+test('Book identifies all core actions independently of unlocks and cross-path bonuses', () => {
+  for (const [id, [, , keys]] of Object.entries(paths)) {
+    assert.ok(themes[id])
+    for (const key of keys.split(' ')) assert.equal(pathForAction(key), id)
+  }
+  assert.equal(Object.keys(spells).filter(pathForAction).length, 25)
+  assert.equal(Object.keys(arts).filter(pathForAction).length, 20)
+  for (const key of ['trap', 'portal', 'light', 'F02']) assert.equal(pathForAction(key), undefined)
+  const hunter = { weapon: 'archery', skills: { archery: 100 }, mastery: { plan: { trapper: 100 } } }
+  assert.ok(activeBonuses(hunter, 'F01').length)
+  assert.equal(pathForAction('F01'), 'sniper')
+})
+
+test('Opening a book action selects its path and preview without spending or replacing the draft', () => {
+  const panel = masteryPanel()
+  const state = { me: { id: 'hero', skills: { magic: 100 }, book: [], bag: {}, x: 0, z: 0 }, now: 0 }
+  panel.click(state, 'build.healer')
+  panel.click(state, 'templates')
+  panel.click(state, 'inspect.splinter')
+  const view = panel.view(state)
+  assert.match(view, /Licht 75 · Frost 25/)
+  assert.match(view, /<h3>Frost · 25/)
+  assert.match(view, /<b>Eissplitter · Rang 20 · Alrik<\/b>/)
+  assert.equal(state.me.mastery, undefined)
 })

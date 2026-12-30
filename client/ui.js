@@ -977,6 +977,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     render()
     windows.show(page)
+    if (page === 'mastery' && section?.startsWith('inspect.'))
+      main.querySelector('.path-card.picked')?.scrollIntoView({ block: 'center' })
   }
   $('#close').onclick = () => open('')
   document.addEventListener('click', (e) => {
