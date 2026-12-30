@@ -1,3 +1,4 @@
+import { leagueLock } from '../client/arenaRooms.js'
 import { RegionalWeather, alongWind, inWeather, weatherAt, awareness } from './regionalWeather.js'
 import { CombatStats } from './combatStats.js'
 import { contract, expireContracts } from './contracts.js'
@@ -621,6 +622,7 @@ export class Game {
     this.teams.reconnect(p)
     this.rankedAt = 0
     this.online.set(p.id, s)
+    this.duels.league.resume(s)
     if (p.boat) this.boats.rejoin(p)
     this.watch.release(s)
     this.guilds.remind(p)
@@ -656,7 +658,7 @@ export class Game {
     this.war?.clear(p)
     this.hunterFields?.clear(p)
     if (this.martial) reveal(this, p)
-    this.duels.disconnect(s)
+    this.duels.disconnect(s, disconnected)
     this.trading.cancel(p.id, 'Handel abgebrochen.')
     depart(this,s)
     this.teams.depart(s, disconnected)
@@ -772,6 +774,7 @@ export class Game {
     if (session?.art) interruptArt(this, session)
     if (this.arena) {
       p.hp = 0
+      if(this.leagueRoom) p.death={arena:true}
       return
     }
     if (this.online.get(p.id)?.match || p.death || p.jail || guildmates(p, killer)) return
@@ -814,6 +817,7 @@ export class Game {
     return poisoned ? 0.5 : 0.4
   }
   healing(p, amount) {
+    if(this.leagueRoom) amount*=this.leagueDamping??1
     if(p.infectedUntil>this.now) amount*=0.6
     return this.war ? this.war.healing(p, amount) : amount
   }
@@ -1067,7 +1071,11 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
-    if (m.op === 'forge' && m.action === 'practice') return practice(this, s, m)
+    if(this.leagueRoom && (m.op==='cast'||m.op==='art')){
+      const reason=leagueLock(p,m.op==='cast'?m.spell:m.art)
+      if(reason) return err(reason)
+    }
+    if (!s.match && m.op === 'forge' && m.action === 'practice') return practice(this, s, m)
     if (m.op === 'petMode') {
       if (s.match || !p.pets.length || p.stabled || typeof m.item !== 'string' || !Object.hasOwn(petModes, m.item)) return
       roster(p)[0].mode = m.item
@@ -1093,6 +1101,7 @@ export class Game {
       return err('KI-Figuren dürfen weder Häuser noch Boote bauen oder Gilden gründen.')
     if (!this.arena && m.op === 'duel') return this.duels.handle(s, m)
     if (s.match) return this.duels.route(s, m)
+    if (!this.arena && m.op==='league') return this.duels.league.handle(s,m)
     if (p.jail) {
       this.watch.release(s, m.op === 'bail' ? m.id : undefined)
       return
@@ -2259,6 +2268,7 @@ export class Game {
     const { p } = s,
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
+    if(leagueLock(p,key)) return err(leagueLock(p,key))
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
     if (p.silencedUntil > now) return err('Durch Störschuss gesperrt.')
     const healingSpell = ['heal', 'lifeflow', 'spring', 'chorus', 'ward', 'light'].includes(key)
@@ -2303,7 +2313,7 @@ export class Game {
       if (patient && this.online.get(patient.id)?.match) return err('Die Figur ist im Duell.')
       if (
         !patient ||
-        patient.death ||
+        patient.death || (this.leagueRoom && patient.hp<=0) ||
         patient.jail ||
         (patient !== p && invisible(patient, now)) ||
         (patient !== p &&
@@ -2459,7 +2469,7 @@ export class Game {
       const friendsList = this.players.filter(
         (q) =>
           samePlane(p, q) &&
-          dist(p, q) <= 7 &&
+          (!this.leagueRoom || q.hp>0) && dist(p, q) <= 7 &&
           sight(p, q) &&
           (q === p || (this.arena ? allied(p, q) : friends(p, q))),
       )
@@ -3109,6 +3119,7 @@ export class Game {
     if (s.send(frame) === false && frame.survey) s.chart.refresh = 0
   }
   viewRange(p) {
+    if(this.leagueRoom) return 65
     return p.room
       ? 30
       : depthAt(p)
@@ -3169,6 +3180,7 @@ export class Game {
         type: 'player',
         away: !!away,
         automated: q.automated || undefined,
+        crown: this.db.league?.wallet[q.id]?.equipped,
         duelBlocked: s.lobby ? this.duels.obstacle(s, session) : undefined,
         bossTruce: this.hunts.truce(q) || undefined,
         teamTruce: (!this.arena && this.teams.protectedPair(p, q)) || undefined,
@@ -3302,6 +3314,7 @@ export class Game {
         return undefined
       })(),
       lobby: this.duels.describe(s),
+      league: this.arena ? undefined : this.duels.league.describe(s),
       survey: this.arena ? undefined : explore(this, s),
       buildProblem:
         p.room || this.homesOf(p).length >= maxHomes ? undefined : this.buildProblem(plot(p)),

@@ -20,6 +20,8 @@ export function duels(s) {
     '">' +
     title +
     '</button>'
+  if(d?.court!=null) return '<h3>♛ Arena der Krone · '+d.side+'</h3><p>Nur das eigene Team erhält Heilung und Schutz.</p>'+
+    '<p>'+Math.round((d.end-d.start)/60000)+' min · '+d.living.join(' : ')+'</p>'+(d.watching?'':button('Aufgeben','leave'))
   const heading = '<h3>Übungsduell</h3>'
   if (d)
     return (

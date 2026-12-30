@@ -1,3 +1,4 @@
+import { fits } from '../client/arenaRooms.js'
 import { clearShot } from '../client/cover.js'
 import { attackFactor, hinder } from './runeCombat.js'
 import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
@@ -36,7 +37,9 @@ export class Fields {
       return
     const { x, z } = target,
       d = depthAt(p)
-    if ((d ? !floorAt(d, x, z) : outside({ x, z })) || !clearShot(this.g, p, { x, z }, true)) return
+    const invalid=this.g.leagueRoom ? !fits(this.g.leagueRoom,target,0) :
+      d ? !floorAt(d,x,z) : outside({x,z})
+    if (invalid || !clearShot(this.g, p, { x, z }, true)) return
     const a = dist(p, target) > 0.01 ? Math.atan2(x - p.x, z - p.z) : p.a || 0
     const area = {
       key,

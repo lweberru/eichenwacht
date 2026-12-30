@@ -1,3 +1,6 @@
+import { gear } from '../client/gear.js'
+import { League } from './league.js'
+import { rooms, courtHalf, gateHalf } from '../client/arenaRooms.js'
 import { duelTurn } from './agentDuel.js'
 import { blocked } from './contacts.js'
 import { mythTimers, syncMyth } from './mythicCombat.js'
@@ -40,6 +43,7 @@ const near = (a, b) => dist(a.p, b.p) <= 18 && sight(a.p, b.p)
 export class Duels {
   constructor(game) {
     this.g = game
+    this.league = new League(this,available)
   }
   active = new Set()
   lobbies = new Set()
@@ -47,6 +51,7 @@ export class Duels {
     const g = this.g,
       p = s.p,
       fail = (text) => g.note(p, text, 'bad')
+    if (s.ticket) return
     if (s.match) {
       if (m.action === 'leave' && s.match.id === m.id) this.disconnect(s)
       return
@@ -78,7 +83,7 @@ export class Duels {
     if (l.host !== s) return
     if (m.action === 'invite') {
       const q = g.online.get(m.target)
-      if (!available(g, q) || blocked(s.p,q.p) || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
+      if (!available(g, q) || blocked(s.p,q.p) || q.ticket || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
         return fail('Diese Figur steht für ein Duell gerade nicht zur Verfügung.')
       const side = l.mode === 'solo' ? null : m.side === 0 ? 0 : 1
       if (side !== null && [...l.entries.values()].filter((e) => e.side === side).length >= 4)
@@ -109,7 +114,9 @@ export class Duels {
     for (const s of l.entries.keys()) delete s.lobby
     this.lobbies.delete(l)
   }
-  disconnect(s) {
+  disconnect(s, lost=false) {
+    if(s.ticket) this.league.cancel(s.ticket)
+    if(s.match?.league) return this.league.leave(s,lost)
     const l = s.lobby
     if (l) {
       if (l.host === s) {
@@ -164,6 +171,13 @@ export class Duels {
       end: g.now + 303000,
       players: new Map(),
     }
+    if(l.league){
+      match.league=l.league
+      arena.rules.weather="sun"
+      arena.leagueRoom=rooms[l.league.court]
+      match.start=g.now+15000
+      match.end=match.start+({1:180,2:240,4:300})[l.league.teams[0].length]*1000
+    }
     this.active.add(match)
     for (const [i, [outer, e]] of entries.entries()) {
       const p = structuredClone(outer.p)
@@ -209,6 +223,16 @@ export class Duels {
         p.x = center.x + (e.side ? 4 : -4)
         p.z = center.z + [0, 3, -3, 6][ids.length]
         p.a = e.side ? -Math.PI / 2 : Math.PI / 2
+        if(l.league){
+          const room=arena.leagueRoom, n=l.league.teams[0].length
+          p.x=room.x+(e.side?1:-1)*(courtHalf+gateHalf)
+          p.z=room.z+(ids.length-(n-1)/2)*1.8
+          p.leagueFighter=true
+          p.leagueSize=n
+          for(const effect of ['infectedUntil','torchUntil','lightUntil','songUntil','inspiredUntil','taming','camp','portal','lastTripLog']) delete p[effect]
+          delete p.artSupplies
+          p.bag.potion=2
+        }
         ids.push(p.id)
       }
       arena.db.players[p.id] = p
@@ -221,32 +245,51 @@ export class Duels {
       match.players.set(outer, { fighter, side, agent })
       outer.send({
         reset: true,
-        log: 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
+        log: l.league ? arena.leagueRoom.name+' · '+side : 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
       })
     }
   }
   route(s, m) {
     const { arena, players, start } = s.match
-    if (this.g.now < start || players.get(s).fighter.p.hp <= 0) return
+    const ranked = !!arena.leagueRoom
+    if (players.get(s).fighter.p.hp <= 0) return
+    if(ranked) arena.now=this.g.now
+    const weapon = m.op==='weapon' || (m.op==='equip' && typeof m.item==='string' && gear[m.item]?.damage)
+    if (this.g.now < start && !(ranked && weapon)) return
+    if (ranked && ((m.op==='equip' && !weapon) || ['eat','drink','bandage','unequip'].includes(m.op) ||
+        (m.op==='skill' && m.skill!=='meditation'))) return this.g.note(s.p,'In der Arena nicht verfügbar','bad')
     const { fighter } = players.get(s)
     if (
       combatOps.has(m.op) ||
       (['art', 'will'].includes(m.op) && arena.martial) ||
       (m.op === 'act' && [1, 2, 3, 8].includes(m.key)) ||
-      (m.op === 'cast' && m.spell !== 'recall') ||
+      (m.op === 'cast' && (ranked || m.spell !== 'recall')) ||
       (m.op === 'skill' && ['meditation', 'music'].includes(m.skill))
     )
+    {
       arena.handle(fighter, m)
+      if(ranked && this.g.now>=start && !weapon && (fighter.art || fighter.next>arena.now+110)) players.get(s).active=true
+    }
     else
       this.g.note(s.p, 'Im Duell sind nur Kampf und Versorgung möglich. Unter Team kannst du aufgeben.')
   }
   snapshot(s) {
     const m = s.match,
       { fighter, side } = m.players.get(s)
+    const room=m.arena.leagueRoom
+    const watch=room && fighter.p.hp<=0 && [...m.players.values()].find(v=>v.side===side && v.fighter.p.hp>0)
     const frame = m.arena.snapshot(fighter)
+    if(watch){
+      const {x,z,a}=watch.fighter.p
+      Object.assign(frame.me,{x,z,a,death:undefined})
+      frame.entities=frame.entities.filter(q=>q.id!==fighter.p.id)
+    }
     frame.online = this.g.onlineCount
     frame.duel = {
-      center,
+      center:room?{x:room.x,z:room.z,r:room.r}:center,
+      court:room?.id,
+      watching:watch?watch.fighter.p.name:undefined,
+      living:room && m.league.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
       id: m.id,
       mode: m.mode,
       side,
@@ -303,7 +346,12 @@ export class Duels {
         }
       }
     }
+    this.league.tick()
     for (const m of this.active) {
+      if(m.league){
+        this.league.fight(m,dt)
+        continue
+      }
       if (g.now >= m.end) {
         this.finish(m, false)
         continue

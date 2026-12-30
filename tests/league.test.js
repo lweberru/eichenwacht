@@ -1,0 +1,293 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { maxima } from '../client/progression.js'
+import { spells, move, nearby } from '../client/world.js'
+import { clearShot } from '../client/cover.js'
+import { buildCourt } from '../client/arenaScene.js'
+import { rooms, division, leagueLock, fits } from '../client/arenaRooms.js'
+import { usesLeft, availableSupply } from '../client/martial.js'
+import { season, rollover, day, updateRating, initial, windowFor, table } from '../server/leagueRatings.js'
+
+function setup(n = 1) {
+  const g = new Game({ spawns: [] }, { martial: true, runecraft: true })
+  const sides = ['North', 'South'].map((side) =>
+    Array.from({ length: n }, (_, i) => {
+      const k = side + i
+      g.create(k, k)
+      const out = []
+      const s = g.login(k, (m) => out.push(m))
+      s.out = out
+      Object.assign(s.p, { guild: 'same', weapon: 'magic', bag: { wood: 4 }, book: Object.keys(spells) })
+      delete s.p.artSupplies
+      s.p.skills.magic = 85
+      if (n > 1) {
+        s.p.team = side
+        ;(g.db.teams[side] ??= []).push(s.p.id)
+      }
+      return s
+    }),
+  )
+  const all = sides.flat()
+  const send = (s, action, options = {}) =>
+    g.handle(s, { op: 'league', action, n, id: s.ticket?.id, pair: s.ticket?.pair?.id, ...options })
+  function register() {
+    for (const team of sides) {
+      send(team[0], 'join')
+      for (const q of team.slice(1)) send(q, 'accept')
+    }
+    g.duels.tick(0.05)
+  }
+  function begin() {
+    register()
+    for (const q of all) send(q, 'accept')
+    const match = all[0].match
+    assert.ok(match)
+    const fighters = all.map((q) => match.players.get(q).fighter)
+    return { match, fighters, arena: match.arena }
+  }
+  return { g, all, sides, send, begin, register, l: g.duels.league }
+}
+
+test('Four low-cost mirrored courts have solid cover and two retractable gates', () => {
+  for (const room of rooms) {
+    const mesh = buildCourt(room.id)
+    assert.equal(mesh.children.length, 2)
+    assert.ok(mesh.children.reduce((sum, c) => sum + c.geometry.attributes.position.count / 3, 0) < 60000)
+    mesh.update(-1)
+    assert.ok(mesh.children[1].visible)
+    mesh.update(710)
+    assert.ok(!mesh.children[1].visible)
+    mesh.release()
+    for (const o of room.blocks) {
+      assert.ok(room.blocks.some((b) => b.x + o.x === 2 * room.x && b.z + o.z === 2 * room.z))
+      if (o.boundary) continue
+      const a = { x: o.x - o.hx - 1, z: o.z },
+        b = { x: o.x + o.hx + 1, z: o.z }
+      assert.equal(clearShot({}, a, b), false)
+    }
+    const p = { x: room.x - 20, z: room.z }
+    move(p, -40, 0, nearby(p))
+    assert.ok(fits(room, p))
+  }
+})
+test('Consent, timeout and server pause preserve the waiting opponent', () => {
+  const { g, all, register, send, l } = setup()
+  register()
+  const [a, b] = all
+  send(a, 'accept')
+  assert.equal(a.match, undefined)
+  g.now += 21000
+  g.duels.tick(0.05)
+  assert.ok(a.ticket && !a.ticket.pair && !b.ticket)
+  l.setEnabled(false)
+  assert.equal(l.queue.size, 0)
+  send(b, 'join')
+  assert.ok(!b.ticket)
+})
+test('Duplicated account, changed party, test character and unconfirmed members never enter', () => {
+  const solo = setup()
+  solo.g.db.accounts = { a: { id: 'a', chars: ['North0', 'South0'] } }
+  solo.register()
+  assert.ok(!solo.all[0].ticket.pair)
+  const { g, all, send } = setup(2)
+  send(all[0], 'join')
+  send(all[2], 'join')
+  g.duels.tick(0.05)
+  assert.ok(!all[0].ticket.pair)
+  g.db.teams.North.pop()
+  g.db.testProfiles = { [all[2].p.id]: {} }
+  g.now += 1000
+  g.duels.tick(0.05)
+  assert.equal(g.duels.league.queue.size, 0)
+})
+test('League supplies never touch originals. Travel and world spells cost nothing and do nothing', () => {
+  const { g, all, begin, l, send } = setup()
+  const before = structuredClone(all[0].p)
+  const {
+    match,
+    arena,
+    fighters: [a, b],
+  } = begin()
+  assert.equal(g.snapshot(all[0]).me.freeCombat, true)
+  const p = a.p
+  assert.ok(arena.canPvP(a.p, b.p))
+  assert.equal(p.bag.potion, 2)
+  assert.equal(availableSupply(p, 'arrow'), Infinity)
+  assert.equal(usesLeft(p, spells.fire.cost), '∞')
+  assert.equal(availableSupply(p, 'potion'), 2)
+  assert.equal(availableSupply(before, 'arrow'), 0)
+  g.handle(all[0], { op: 'cast', spell: 'ward' })
+  assert.equal(p.ward, undefined)
+  assert.equal(match.end - match.start, 180000)
+  arena.now = g.now = match.start
+  for (const spell of ['portal', 'recall', 'disguise', 'light', 'chorus', 'aegis']) {
+    assert.ok(leagueLock(p, spell))
+    assert.ok(!leagueLock(before, spell))
+    g.handle(all[0], { op: 'cast', spell })
+    assert.equal(p.mp, maxima(p).mp)
+  }
+  p.hp -= 45
+  g.handle(all[0], { op: 'cast', spell: 'heal', id: p.id })
+  assert.ok(p.mp < maxima(p).mp)
+  assert.equal(p.bag.herb, undefined)
+  g.now += 4000
+  p.hp -= 25
+  g.handle(all[0], { op: 'act', key: 8 })
+  assert.equal(p.bag.potion, 1)
+  arena.die(b.p)
+  g.duels.tick(0.05)
+  assert.deepEqual(all[0].p, before)
+  assert.equal(g.db.league.wallet[before.id].marks, 25)
+  assert.equal(g.db.league.history.length, 1)
+  l.finish(match, 0)
+  assert.equal(g.db.league.history.length, 1)
+  assert.ok(!JSON.stringify(l.board(1)).includes(before.id))
+  send(all[0], 'prize', { index: 0 })
+  assert.equal(g.db.league.wallet[before.id].marks, 25)
+})
+test('Same-guild enemies receive no healing. Fallen allies stay out and spectator keeps own inventory', () => {
+  const { g, all, begin } = setup(2)
+  const {
+    match,
+    arena,
+    fighters: [a, b, c, d],
+  } = begin()
+  g.now = arena.now = match.start
+  for (const [i, s] of [a, b, c, d].entries()) {
+    s.p.x = a.p.x
+    s.p.z = arena.leagueRoom.z + i - 1.5
+    s.p.hp = 30
+  }
+  g.handle(all[0], { op: 'cast', spell: 'spring' })
+  assert.ok(b.p.hp > 30)
+  assert.equal(c.p.hp, 30)
+  assert.equal(d.p.hp, 30)
+  b.p.bag.gold = 999
+  arena.die(a.p)
+  g.duels.tick(0.05)
+  const snap = g.snapshot(all[0])
+  assert.equal(snap.duel.watching, b.p.name)
+  assert.equal(snap.me.bag.gold, undefined)
+  const before = c.p.hp
+  g.handle(all[1], { op: 'cast', spell: 'chorus' })
+  assert.equal(a.p.hp, 0)
+  assert.equal(c.p.hp, before)
+  g.now = match.end
+  g.duels.tick(0.05)
+  assert.equal(table(g.db.league, g.teams.characters, 2, true)[0].wins, 1)
+  assert.equal(table(g.db.league, g.teams.characters, 2).length, 4)
+})
+test('Rejoin within 30 seconds resumes same combat copy, timeout awards a single win', () => {
+  const { g, all, begin } = setup()
+  const { match, fighters } = begin()
+  g.leave(all[0], false, true)
+  g.now += 10000
+  const back = g.login('North0', () => {})
+  assert.equal(back.match, match)
+  assert.equal(match.players.get(back).fighter, fighters[0])
+  g.leave(back, false, true)
+  g.now += 31000
+  g.duels.tick(0.05)
+  assert.equal(g.db.league.history.length, 1)
+  assert.equal(g.duels.active.size, 0)
+})
+test('Four-player sides start at equal distance. Heal damping applies in second half. Season restores no marks twice', () => {
+  const { g, begin, l, all, send } = setup(4)
+  const { match, arena, fighters } = begin()
+  assert.equal(match.end - match.start, 300000)
+  for (const f of fighters) assert.equal(Math.abs(f.p.x - arena.leagueRoom.x), 20)
+  g.now = match.start + 225000
+  g.duels.tick(0.05)
+  assert.equal(arena.healing(fighters[0].p, 20), 15)
+  g.now = match.end
+  g.duels.tick(0.05)
+  const db = season(g)
+  assert.equal(db.history[0].winner, -1)
+  assert.equal(db.played[4], 1)
+  const wallet = (db.wallet[all[0].p.id] = { marks: 55, owned: [] })
+  send(all[0], 'prize', { index: 0 })
+  assert.equal(wallet.marks, 15)
+  assert.equal(wallet.equipped, 0)
+  g.now += 56 * day
+  rollover(g, db)
+  assert.equal(db.number, 2)
+  assert.equal(wallet.marks, 15)
+  assert.equal(l.board(4).rows.length, 0)
+})
+test('Glicko uncertainty and search windows', () => {
+  assert.deepEqual([0, 30000, 60000, 120000].map(windowFor), [100, 175, 250, 350])
+  const a = updateRating(initial(), initial(), 1),
+    b = updateRating(initial(), initial(), 0)
+  assert.ok(a.r > 1200 && b.r < 1200 && a.rd < 240)
+  assert.equal(division(2400, 9, 1), 'Platzierung')
+  assert.equal(division(2400, 12, 10), 'Großmeister')
+})
+
+test('All six field spells work inside the ring and never target the outer world', () => {
+  const { g, begin, all } = setup()
+  const {
+    match,
+    arena,
+    fighters: [a],
+  } = begin()
+  const { p } = a
+  p.skills.magic = 100
+  arena.now = g.now = match.start
+  for (const spell of ['firewall', 'frostfield', 'vortex', 'trap', 'hail', 'meteors']) {
+    g.now += 3000
+    p.mp = 200
+    const point = { x: p.x + Math.sin(p.a) * 4, z: p.z }
+    assert.equal(
+      arena.fields.prepare(p, spell, 50, { x: p.x + 32 * Math.sign(p.x - arena.leagueRoom.x), z: p.z }),
+      undefined,
+    )
+    g.handle(all[0], { op: 'cast', spell, point })
+    assert.ok(
+      arena.fields.active.some((f) => f.area.key === spell),
+      spell,
+    )
+    assert.ok(p.mp < 200)
+  }
+  assert.equal(g.fields.active.length, 0)
+})
+test('Arena automatically finds eligible KI opponents, honours human-only and accepts no duplicate duel', () => {
+  for (const human of [true, false]) {
+    const {
+      g,
+      send,
+      all: [s, bot],
+    } = setup()
+    bot.p.automated = true
+    send(s, 'join', { human })
+    g.handle(s, { op: 'duel', action: 'create', mode: 'solo' })
+    assert.equal(s.lobby, undefined)
+    g.now += 11000
+    g.duels.tick(0.05)
+    g.now += 510
+    g.duels.tick(0.05)
+    assert.equal(!!s.ticket.pair, !human)
+    if (!human) {
+      send(s, 'accept')
+      assert.equal(s.match, bot.match)
+      assert.ok(s.match.players.get(bot).agent)
+    }
+  }
+})
+test('Separate square start rooms have a single opening each, no shortcuts around the corners', () => {
+  for (const room of rooms)
+    for (const sign of [-1, 1]) {
+      const p = { x: room.x + sign * 20, z: room.z }
+      assert.ok(fits(room, p))
+      assert.ok(!fits(room, { ...p, z: p.z + 5 }))
+      const target = { x: room.x + sign * 15, z: p.z + 10 }
+      assert.ok(fits(room, target))
+      assert.equal(clearShot({}, p, target), false)
+      move(p, 0, 10, nearby(p))
+      assert.ok(p.z < room.z + 4)
+      move(p, -sign * 6, 0, nearby(p))
+      assert.ok(Math.abs(p.x - room.x) < 16)
+      move(p, 0, 10, nearby(p))
+      assert.ok(p.z > room.z + 10)
+    }
+})

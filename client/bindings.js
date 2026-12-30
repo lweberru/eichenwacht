@@ -1,3 +1,4 @@
+import { leagueLock } from './arenaRooms.js'
 import { language as uiLanguage } from './i18n.js'
 import { actions, hints, spells, skills, names, recipes } from './world.js'
 import { gear, requirements, statText, worn, usable, equipped, qualities } from './equipment.js'
@@ -224,7 +225,11 @@ export function shortcut(p, k, now = 0, technique) {
   let reason = '',
     active = false,
     count
-  if (k === taunt.key) {
+  if(leagueLock(p,k)) reason=leagueLock(p,k)
+  else if(p.leagueFighter && ((v.item && !gear[v.item]?.damage) || (v.skill&&v.skill!=='meditation') || (v.action!=null && ![1,8].includes(v.action)) ||
+    (v.op && v.op!=='weapon' && k!=='skill.meditation' && !v.spell && v.special===undefined)))
+    reason='In der Arena nicht verfügbar'
+  else if (k === taunt.key) {
     if (weapons[p.weapon]?.group !== 'melee') reason = 'Nahkampf erforderlich'
     else if (p.sp < taunt.cost) reason = taunt.cost + ' Ausdauer benötigt'
   } else if (v.spell) {
@@ -268,7 +273,7 @@ export function shortcut(p, k, now = 0, technique) {
     }
   } else if (k === 'ride') active = !!p.mount
   else if (v.action === 8 || Object.hasOwn(names, k)) {
-    count = availableSupply(p, v.action === 8 ? 'potion' : k)
+    count = p.leagueFighter && v.action!==8 ? p.bag[k] : availableSupply(p, v.action === 8 ? 'potion' : k)
     active = k === 'torch' ? burning(p, now) : v.op === 'drink' && p[k] > now
     if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
   }

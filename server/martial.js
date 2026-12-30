@@ -1,3 +1,4 @@
+import { leagueLock } from '../client/arenaRooms.js'
 import { inWeather } from './regionalWeather.js'
 import { clearShot } from '../client/cover.js'
 import { attackFactor } from './runeCombat.js'
@@ -49,6 +50,7 @@ function openPath(g, from, to, pvp) {
 }
 
 function unavailable(g, s, id, art, checkStamina = true) {
+  if(leagueLock(s.p,id)) return leagueLock(s.p,id)
   const { p } = s
   if (p.silencedUntil > g.now) return 'Durch Störschuss gesperrt.'
   if (id === 'F19' && remaining(p, 'invisible', g.now)) return 'Noch nicht bereit.'

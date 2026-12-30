@@ -1,3 +1,4 @@
+import { prizes } from './arenaRooms.js'
 import { boardHit } from './wayfinding.js'
 import { memoryBook } from './personalMemory.js'
 import { clearShot } from './cover.js'
@@ -538,6 +539,12 @@ function connect() {
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
       if (m.me.death || m.me.jail) document.getElementById('gear-viewer')?.close()
       if (state?.me.team && state.me.team !== m.me.team) speech.leaveTeam()
+      if(state?.duel?.court!==m.duel?.court) camera.court(m.duel?.court!=null?m.me.a:undefined)
+      if(m.duel?.court!=null){
+        const seconds=Math.ceil((m.duel.start-m.now)/1000)
+        if(seconds>=0 && seconds<=3 && seconds!==Math.ceil((m.duel.start-state?.now)/1000))
+          audio.effect(seconds?'nibble':'crit',0)
+      }
       state = m
       isTurnIn = turnInCheck(m)
       requiredJobIds = requiredJobs(m.me)
@@ -567,6 +574,8 @@ function connect() {
       ui.herbs(m)
     } else if (m.deeds) {
       ui.deeds(m)
+    } else if (m.leagueBoard) {
+      ui.leagueBoard(m.leagueBoard)
     } else if (m.ranking) {
       ui.leaders(m)
     } else if (m.voice && player) {
@@ -1396,8 +1405,9 @@ function walk(dt, now, arr) {
 function overlays(arr, now) {
   let keep = new Set()
   const raiders = []
+
   const useHint = document.body.classList.contains('touch') || assignedAbility(state.me,'E') ? '' : ' · E'
-  function tag(id, x, z, h, text, style = '', symbol = '', bar = null) {
+  function tag(id, x, z, h, text, style = '', symbol = '', bar = null, crown) {
     const pos = view.actors.get(id)?.position
     const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
@@ -1424,6 +1434,8 @@ function overlays(arr, now) {
     }
     const baseClass = style.startsWith('float') || style === 'spark' ? style : 'tag ' + style
     el.className = bar ? baseClass + ' has-bar' : baseClass
+    const prize=prizes[crown]
+    el.style.boxShadow=prize?'0 0 0 2px #'+prize[2].toString(16):''
     el.style.left = pt.x + 'px'
     el.style.top = pt.y + 'px'
     if (state.startPoint?.id === id && id) {
@@ -1454,7 +1466,7 @@ function overlays(arr, now) {
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
     const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
-    if (!o.id || dist(o, player) > limit) continue
+    if (!o.id || dist(o, player) > (state.duel?.court!=null?60:limit)) continue
     if (o.type === 'player')
       tag(
         o.id,
@@ -1462,6 +1474,7 @@ function overlays(arr, now) {
         o.z,
         o.boat ? 3.1 : o.mount ? 3.9 : shoreHeight(view.actors.get(o.id), 2.65 + leap(o, state.now), 1.38),
         o.name + t(
+          (prizes[o.crown]?' · ♛ '+prizes[o.crown][0]:'') +
           (o.automated ? ' · KI' : '') +
           (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +
           (o.climbing ? ' · Klettern' : '') +
@@ -1474,7 +1487,7 @@ function overlays(arr, now) {
           (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
         playerTag(state, o),
         '',
-        o.max ? { hp: o.hp, max: o.max } : null,
+        o.max ? { hp: o.hp, max: o.max } : null, o.crown,
       )
     else if (o.type === 'boat') {
       const plan = boatPlans[o.size] || boatPlans[0]
@@ -1916,6 +1929,10 @@ function updateAction(arr) {
 let lastSim = performance.now()
 function simulate(now, arr) {
   if (!ready || state.me.death || state.me.jail || now <= lastSim) return
+  if(state.duel?.court!=null && (state.duel.watching || state.now<state.duel.start)){
+    lastSim=now
+    return
+  }
   arrows.update(now)
   walk(Math.min(0.085, (now - lastSim) / 1000), now, arr)
   lastSim = now

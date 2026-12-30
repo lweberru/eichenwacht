@@ -4,6 +4,7 @@ import { attackCost } from '../client/combat.js'
 import { clearShot } from '../client/cover.js'
 import { availableSupply } from '../client/martial.js'
 import { activeEnchants, spellMana } from '../client/enchanting.js'
+import { courtWaypoint } from './courtPath.js'
 import { approach, halt } from './navigation.js'
 import { evade, combatStep, skirt } from './agentEvasion.js'
 import { martialAttack } from './agentMartial.js'
@@ -28,10 +29,34 @@ export function duelTurn(g, r) {
   const stop = clearShot(g,p,enemy) ? range : .85
   if (skirt(g, r, enemy, stop)) return
   const party = players.filter(q => q === p || (p.team && q.team === p.team))
+  if(g.leagueRoom && s.next<=now){
+    const hurt=party.filter(q=>q!==p && dist(q,p)<=10 && clearShot(g,p,q) && q.hp<maxima(q).hp*.62)
+      .sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)[0]
+    if(hurt && p.weapon==='magic' && p.book.includes('heal') && !(p.silencedUntil>now) &&
+        !(p.cooldowns?.heal>now) && p.mp>=spellMana(spells.heal,activeEnchants(p)) && rank(p,'magic')>=spells.heal.level){
+      g.handle(s,{op:'cast',spell:'heal',id:hurt.id})
+      if(s.next>now) return
+    }
+    if(hurt && weapon.group==='melee' && p.arts?.includes('N08') && !(p.cooldowns?.N08>now)){
+      g.handle(s,{op:'art',art:'N08',id:hurt.id})
+      if(s.art||s.next>now) return
+    }
+    if(p.hp<maxima(p).hp*.3 && p.bag.potion && !(p.cooldowns?.potion>now)){
+      g.handle(s,{op:'act',key:8})
+      if(s.next>now) return
+    }
+  }
   if (g.martial && martialAttack(g, r, enemy, party)) return
   if (s.next > now && range > 7 && d < 6 && !r.hazards?.length && !(r.stepAt > now))
     return combatStep(g, r, enemy)
-  if (!approach(g, r, enemy, stop) || s.next > now) return
+  if(g.leagueRoom){
+    if(d>stop){
+      const q=courtWaypoint(g.leagueRoom,p,enemy)
+      return g.handle(s,{op:'move',dx:q.x-p.x,dz:q.z-p.z,x:q.x,z:q.z,stop:q===enemy?stop:.025,run:p.sp>35})
+    }
+    halt(g,r)
+    if(s.next>now) return
+  }else if (!approach(g, r, enemy, stop) || s.next > now) return
   if (p.weapon === 'magic') {
     const ready = key => p.book.includes(key) && rank(p,'magic') >= spells[key].level &&
       !(p.cooldowns?.[key] > now) && !(p.silencedUntil > now) &&

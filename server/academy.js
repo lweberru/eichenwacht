@@ -8,6 +8,7 @@ import { dist } from '../client/world.js'
 // Only combat costs can draw on the bound grant. Charge the ordinary remainder
 // atomically before consuming any part of the grant. Keep even an empty pouch.
 export function paySupplies(p, cost, pay, now) {
+  if (p.leagueFighter && !cost.potion) return true
   const regular = {}, bound = {}
   for (const [key, count] of Object.entries(cost)) {
     const used = Math.min(count, p.artSupplies?.[key] || 0)

@@ -1,0 +1,83 @@
+# Arenen der Krone
+
+Die Krone lädt zur Saison über acht Wochen. Freies PvP bleibt ein Teil der Welt. Das Übungsduell bleibt die frei besetzbare Probe. Für die Liga wählt ausschließlich der Server die Gegenpartei. Die Lernarena für das Training der Kampfmodelle bleibt technisch unabhängig.
+
+## A01 · Getrennte Kämpfe
+
+Eine Partie gehört genau einem Spielserver. Pro Match gibt es eine abgeschlossene Simulation mit höchstens acht kurzlebigen Kopien. Gespeichert werden die Originale, die Saison und abgeschlossene Ergebnisse. Ein Neustart verwirft offene Suchen und laufende Kämpfe ohne Niederlage. Die Rückkehr erfolgt am bisherigen Standort. Keine Beute, Übung, Todesstrafe, Karmaänderung oder Abnutzung in der Außenwelt.
+
+Eigene Fertigkeiten, freigeschaltete Bücher, Ausrüstung, Runen und Runenwörter zählen. Start mit vollen Lebenspunkten, Mana und Ausdauer, ohne externe Verstärkungen, Reittiere oder Begleiter. **Kein Verbrauch eigener Ressourcen.** Kräuter, Zauberreagenzien und Pfeile sind für Angriffe und Kampfkünste unbegrenzt, selbst mit leerem Rucksack. Mana, Ausdauer, Vorbereitungszeiten und Abklingzeiten gelten. Zwei temporäre Heiltränke pro Runde. Keine mitgebrachten Verbrauchsboni.
+
+### Fähigkeiten in der Liga
+
+Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, Musizieren und Alltagsaktionen entfallen. Meditation und Unsichtbarkeit bleiben einsetzbar. Heilung, Mondschutz und Lebensstrom gelten für die eigene Figur oder lebende Verbündete. Quellsegen heilt die eigene Seite und erneuert Ausdauer, auch allein. Chor des Lebens, Sternenwall, Leibwache und Rettungssprung stehen im 2 gegen 2 und 4 gegen 4 bereit. Gildenzugehörigkeit hat in der Arena keine Wirkung. Ausgeschiedene bleiben draußen. Die sechs Flächenzauber nutzen die Wände und Hindernisse der jeweiligen Arena als Grenzen für ihre Zielwahl. In der Außenwelt gelten weiterhin die normalen Regeln.
+
+## A02 · Königshof
+
+Goldhains heller Steinboden, vier einzeln umlaufbare Säulen und zwei gegenüberliegende Tore. Alle vier Hauptplätze messen 32 × 32 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 8 × 8 m außerhalb des Felds. Nur die beiden 8 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Keine Vegetation, Wetterpartikel, NPCs oder animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
+
+## A03 · Ablauf
+
+Nach der Annahme starten beide Seiten in getrennten Boxen. 15 Sekunden zum Betrachten der Gegner und zum Waffenwechsel. Ein akustischer Countdown begleitet die letzten Sekunden. Erst mit der Freigabe durch den Server öffnen sich die Gitter. Eine Runde dauert höchstens drei, vier oder fünf Minuten für 1 gegen 1, 2 gegen 2 oder 4 gegen 4. In der zweiten Hälfte sinkt die Heilwirkung linear bis auf die Hälfte.
+
+Wer fällt, darf die eigene Seite weiter beobachten. Sind alle einer Seite ausgeschieden, endet die Runde. Bei Zeitablauf zählen zuerst die Überlebenden und danach die Summe der verbleibenden Lebensanteile bezogen auf die volle Anfangsbesetzung. Gleichstand ist ein Remis. Ein Verbindungsabbruch lässt die Kopie 30 Sekunden angreifbar. Eine Rückkehr ist während dieser Frist möglich. Aufgeben scheidet sofort aus.
+
+## A04 · Suche
+
+Unter Team → Arena meldet man sich allein oder als vollständiges Zweier- oder Viererteam an. Die Leitung eröffnet die Anmeldung, jedes menschliche Mitglied bestätigt. Während der Suche bleibt das Spiel bedienbar. Eine geänderte Besetzung hebt die Anmeldung auf. Bei einem Treffer haben alle 20 Sekunden zur Annahme. Der Server kontrolliert Verfügbarkeit und Besetzung nochmals vor dem Wechsel. Eine abgewiesene Gegenseite soll ihren Platz behalten. Optional sind nur menschliche Gegner zulässig.
+
+Wertungsfenster ±100 Punkte, nach 30 Sekunden ±175, nach 60 Sekunden ±250, nach 120 Sekunden ±350. Ein großes Gefälle bei Waffenfertigkeiten und Ausstattung bleibt ein Ausschlussgrund. Unsicherheit, Erfahrung der Aufstellung und Wiederholungen fließen in die Auswahl ein. Keine freien Herausforderungen mit Ligapunkten.
+
+## A05 · Wertung
+
+Glicko-2 mit einer Wertungsperiode pro Begegnung. Persönliche Ergebnisse pro Modus und gemeinsame Wertung je fester Aufstellung. Zehn Platzierungsspiele, danach Holz unter 800, Bronze ab 800, Silber ab 1100, Gold ab 1400, Platin ab 1700, Diamant ab 2000, Meister ab 2300. Drei Unterstufen bis einschließlich Diamant. Die besten zehn platzierten Meister der jeweiligen Wertung sind Großmeister. Gesamtansicht, Menschen, gemischte Teams und KI lassen sich unterscheiden. Wechselnde Partner beginnen mit einer eigenen gemeinsamen Bilanz. Die persönliche Erfahrung bleibt erhalten.
+
+## A06 · Drei weitere Räume
+
+- Frostfeste in Nordlicht mit versetzten Mauern und zwei Pfeilern.
+- Sonnengrube in Südkap mit zentralem Steinpodest, farbigen Mosaiken und vier Randpfeilern.
+- Gebrochenes Siegel in Falkenfels mit vier winkelförmigen Mauerresten und einem Runenkreis.
+
+Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen von beiden Seiten gleichwertig sein. Keine zufälligen Umwelteffekte.
+
+## A07 und A08 · KI und Training
+
+Freie KI-Abenteurer nehmen freiwillig teil. Sie suchen Partner, spielen in eigenen oder gemischten Teams und erinnern sich an Begegnungen, bevorzugte Partner und Rivalen. Keine Zwangszuweisung menschlicher Mitspieler. Gemeinsame Zielwahl, Schutz, Abstände und Heilung sollen erkennbar sein. Trainingspartien in isolierten Testwelten dienen der Prüfung von Rollen, Karten, Seitenvorteilen und Dauer. Kein automatischer Austausch des Produktionsmodells. Ein GPU-Server ist keine Voraussetzung.
+
+## A09 · Saison und Händler
+
+Eine Saison dauert 56 Tage. Ergebnis, Historie und Marken werden einmalig abgerechnet. 10 Kronenmarken für einen Sieg, 5 für ein Unentschieden, 3 für eine aktive Niederlage, 15 zusätzlich für den ersten Tagessieg. Kosmetische Belohnungen ohne Kampfwerte. Titel, Rahmen und optische Auszeichnungen bilden den Anfang. Weitere Ideen sind neue Modelle, besondere Runeneffekte, Reittier- und Begleitererscheinungen. Saisonwechsel archiviert Ranglisten und setzt die Wertung teilweise zurück.
+
+## A10 · Betrieb und Öffentlichkeit
+
+Im Spiel und auf der Homepage sollen Ligen, Aufstellungen, Ergebnisse und Statistiken sichtbar sein. Öffentlich nur Spielnamen und sportliche Daten. Keine internen IDs, Kontodaten oder Koordinaten. Administration für Betrieb und Pausen, Schutz vor wiederholtem Absprechen von Ergebnissen, Doppelanmeldungen und Testprofilen. Eine öffentliche zeitversetzte Zuschauerübertragung ist eine spätere Erweiterung.
+
+Alle Phasen gehören zu einem gemeinsamen Release. Vorher bleiben die Änderungen außerhalb der Produktion.
+
+## Grundriss und technische Umsetzung in 1.3.140
+
+Draufsicht mit geschlossenen Gittern. Die Säulen und Mauern innerhalb des großen Quadrats hängen vom Schauplatz ab.
+
+```text
+          ┌───────────────────────────────┐
+          │                               │
+          │                               │
+          │                               │
+  ┌───────┤                               ├───────┐
+  │       ║                               ║       │
+  │ Blau  ║          32 × 32 m            ║  Rot  │
+  │ 8 × 8 ║                               ║ 8 × 8 │
+  └───────┤                               ├───────┘
+          │                               │
+          │                               │
+          │                               │
+          └───────────────────────────────┘
+```
+
+- [Raumdaten](client/arenaRooms.js) liefern den Umriss, die Maße und die Hindernisse. [Darstellung](client/arenaScene.js) bündelt Boden, Mauern und Schmuck in einem statischen Objekt. Beide Gitter bilden ein zweites Objekt, das nach dem Öffnen verschwindet. Die Kamera blickt beim Eintritt zum eigenen Tor. Beim Verlassen kehrt sie auf den vorherigen Winkel zurück.
+- [Warteschlange und Runden](server/league.js) prüfen alle 500 ms die Verfügbarkeit. Die erste Bestätigung im eigenen Team hat 45 Sekunden Zeit. Eine reine KI-Gegenpartei kann nach 10 Sekunden dazukommen, wenn die Suche KI zulässt und geeignete Figuren frei sind. Nach einer Begegnung warten dieselben Aufstellungen mindestens eine Minute. Ab drei gemeinsamen Ergebnissen in der letzten Stunde werden sie bei der Paarung übersprungen. Diese Prüfung nutzt die letzten 500 Ergebnisse der Saison.
+- [Duellverwaltung](server/duels.js) trennt die Außenwelt von der Kampfsimulation. Alle Menschen und KI-Figuren nutzen dieselben Kampfregeln. [KI-Laufwege](server/courtPath.js) berechnen Umwege über sichtbare Ecken. Die Verbindungslinien zwischen den festen Ecken werden je Raum wiederverwendet.
+- [Wertung](server/leagueRatings.js) speichert die Saison im Abschnitt `league` der Weltdatei. `ratings` enthält persönliche und gemeinsame Werte. `history` enthält bis zu 500 Ergebnisse, `played` zählt alle Partien der laufenden Saison. `wallet` enthält Marken, freigeschaltete Titel und die aktuelle Auswahl. `archives` behält die besten zehn platzierten Einträge pro Wertung der letzten zwölf Saisons. Beim Wechsel halbiert sich der Abstand zur Startwertung 1200, die Platzierung beginnt neu.
+- [Teammenü](client/leaguePanel.js) zeigt unter anderem die eigene Wertung, sofern vorhanden, und die letzten Ergebnisse. Für den ersten Sieg des UTC-Tages gibt es bei aktiver Teilnahme zusätzliche Marken. Bei Aufgabe, ausbleibender Aktivität oder Trennung bis zum Rundenende entfallen die Marken. Titel und farbige Rahmen werden gemeinsam ausgerüstet.
+- Unter **Admin → Weltereignisse** lässt sich die Suche pausieren. Offene Anmeldungen werden aufgehoben. Bereits gestartete Runden laufen weiter. Das öffentliche Lesefenster `/api/league?n=2&teams=1` liefert beispielsweise die besten Zweieraufstellungen mit ihren Spielnamen. Die private Brieftasche erscheint ausschließlich im eigenen Spiel.
+- `node --test tests/league.test.js` prüft die Regeln. `node tools/leaguePractice.mjs` spielt die zwölf Kombinationen aus Teamgröße und Arena mit echten Kampfaktionen und Testfiguren durch. Das dient der Funktionsprüfung. Für statistische Aussagen über Seitenvorteile oder Klassenbalance braucht es deutlich mehr Partien.

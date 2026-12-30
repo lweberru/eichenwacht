@@ -1,3 +1,4 @@
+import { buildCourt } from './arenaScene.js'
 import { recoveryAura } from './bossModels.js'
 import { harbourMotion } from './harbourMotion.js'
 import { townWind } from './townMotion.js'
@@ -835,6 +836,7 @@ export function createView(canvas) {
       }
   }
   let lastRemoteClock
+  let court, courtId
   function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock, editor) {
     if (meter) renderer.info.reset()
     // A long frame caps the local simulation step, but remote walkers may
@@ -858,12 +860,24 @@ export function createView(canvas) {
         site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
       }
     }
+    const roomId=state.duel?.court ?? state.league?.preview
+    if(roomId!==courtId) {
+      if(court){ scene.remove(court); court.release() }
+      courtId=roomId
+      court=roomId==null ? null : buildCourt(roomId)
+      if(court) scene.add(court)
+    }
+    const arena=state.duel?.court!=null
+    if(court) {
+      court.visible=arena
+      if(arena) court.update(clock-state.duel.start)
+    }
     const underground = depthAt(p),
       raid=state.worldEvent,
       nearbyRaid=raid?.centre && !raid.arrival && !p.room && !underground && Math.hypot(p.x-raid.centre.x,p.z-raid.centre.z)<32 ? raid.kind : '',
-      night = p.room ? 0 : darkness(state.now),
+      night = p.room || arena ? 0 : darkness(state.now),
       lit = burning(state.me, state.now)
-    const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
+    const range = arena ? 68 : p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
     const standing = state.innSeat ? 0.55 + eyeLevel(state.me.look) * 0.49 : eyeLevel(state.me.look)
     const lift = state.saddle ? seatHeight(seatPhase(state.saddle, clock)) : state.me.mount ? 1 : 0
     const eyeHeight =
@@ -875,7 +889,7 @@ export function createView(canvas) {
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
-    if (!axes.eyes && !underground && !p.room) {
+    if (!arena && !axes.eyes && !underground && !p.room) {
       // Lifting the camera over a ridge keeps the avatar in frame on a descent.
       let incline = 0
       for (let d = 1; d <= 17; d += 0.5) {
@@ -928,7 +942,11 @@ export function createView(canvas) {
           ? 0x120a24
           : 0x10121f
     scene.background.set(p.room ? 0x171422 : underground ? caveBg : 0x466635)
-    horizon(frame, state.weather, night, underground || p.room, t, state.climate)
+    horizon(frame, state.weather, night, arena || underground || p.room, t, state.climate)
+    if(arena){
+      scene.background.set(0x171b29)
+      if(scene.fog){scene.fog.color.set(0x171b29);scene.fog.near=52;scene.fog.far=70}
+    }
     hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
     hemisphere.color.set(
       underground
@@ -957,7 +975,7 @@ export function createView(canvas) {
         ? 19
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
-    const outside = !underground && !p.room
+    const outside = !arena && !underground && !p.room
     shower(p, state.weather, outside, base, t, night, low, false, state.climate)
     scenery(p, outside ? state.climate : null, t, low, state.homes, night, clock/1000, reduced?.matches)
     vegetation(p,outside,low,state.homes)
@@ -965,13 +983,13 @@ export function createView(canvas) {
     sync(state, p, t, hover, outside, base + air)
     showWarnings(state, clock)
     meadowWind(t, state.weather)
-    songbirds = fly(p, t, p.room || underground, state.weather, night, low)
+    songbirds = fly(p, t, arena || p.room || underground, state.weather, night, low)
     brooks(p, !outside)
     pond = pools(p,t,outside,low,state.homes)
     stones(p,outside,low)
     surf(p,outside,low,state.weather)
     mill.visible = !p.room && !underground && Math.hypot(p.x + 19, p.z + 3) < 92
-    fishSchool.update(p, t, !!p.room || !!underground)
+    fishSchool.update(p, t, arena || !!p.room || !!underground)
     time.value = t
     harbour(p, outside, t, state.weather, low)
     sun.intensity = underground
@@ -987,7 +1005,7 @@ export function createView(canvas) {
     const waterDaylight =
       (1 - night * 0.76) * (state.weather === 'storm' ? 0.65 : state.weather === 'rain' ? 0.79 : 1)
     water.material.uniforms.daylight.value = waterDaylight
-    worldBorder.update(!p.room && !underground, waterDaylight)
+    worldBorder.update(outside, waterDaylight)
     sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
     if(nearbyRaid==='bloodmoon') {
       sun.color.set(0xff6047)
@@ -1040,8 +1058,8 @@ export function createView(canvas) {
     }
     selection.visible = !axes.eyes && !swimming(p, state.ice)
     selection.conform(p)
-    boundary.visible = !!state.duel
-    if (state.duel && boundary.match !== state.duel.id) {
+    boundary.visible = !!state.duel && !arena
+    if (boundary.visible && boundary.match !== state.duel.id) {
       boundary.match = state.duel.id
       boundary.conform(state.duel.center, state.duel.center.r)
     }
@@ -1058,7 +1076,8 @@ export function createView(canvas) {
     for (let i = 0; i < dust.length; i++) {
       let m = dust[i],
         wrap = (n, d) => (((n % d) + d) % d) - d * 0.5
-      m.visible = !underground && !p.room
+      m.visible = outside
+      if(!outside) continue
       m.material.color.set(snow ? 0xf7ffff : [0xffdb65, 0xffa938, 0xf9efaa][i % 3])
       m.position.set(
         p.x + wrap(i * 239.05 + t * 0.66 - p.x, 40),

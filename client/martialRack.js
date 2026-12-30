@@ -1,3 +1,4 @@
+import { leagueLock } from './arenaRooms.js'
 import { recoveryLeft } from './recovery.js'
 import { artCost } from './gear.js'
 import { arts, availableSupply, martialItems } from './martial.js'
@@ -214,7 +215,8 @@ export function artStatus(p, id, now, a = arts[id]) {
   const missingId = Object.keys(a.cost).find(k => availableSupply(p, k) < a.cost[k])
   const level = rank(p, p.weapon)
   let reason = ''
-  if (activeSchool(p) !== a.group) reason = a.group === 'melee' ? 'Nahkampfwaffe wählen' : 'Fernwaffe wählen'
+  if (leagueLock(p,id)) reason=leagueLock(p,id)
+  else if (activeSchool(p) !== a.group) reason = a.group === 'melee' ? 'Nahkampfwaffe wählen' : 'Fernwaffe wählen'
   else if (p.stunnedUntil > now) reason = 'Betäubt'
   else if (p.silencedUntil > now) reason = 'Verstummt'
   else if (a.travel && p.rootUntil > now) reason = 'Gefesselt'

@@ -80,6 +80,9 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       canDraft: !!author,
       worldEvent: game.events.snapshot(),
       worldBoss: game.hunts.snapshot(),
+      leagueEnabled: db.league?.enabled!==false,
+      leagueWaiting: game.duels.league.queue.size,
+      leagueActive: [...game.duels.active].filter(m=>m.league).length,
       automaticEvents: game.events.data.enabled,
       founder: db.founder,
       canPromote: db.founder === a.id,
@@ -728,6 +731,9 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       } else if (m.action === 'combatMode') {
         if (!game.combatAI || !['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
         game.combatAI.switch(m.id === 'on')
+      } else if (m.action === 'leagueMode') {
+        if (!['on','off'].includes(m.id)) return fail('Ungültige Einstellung.')
+        game.duels.league.setEnabled(m.id==='on')
       } else if (m.action === 'automaticEvents') {
         if (!['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
         game.events.data.enabled = m.id === 'on'
@@ -813,7 +819,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           target:
             target?.id ||
             (!c.adminView ||
-            ['agentSave', 'agentOn', 'agentOff', 'agentWake', 'agentSleep', 'startBoss', 'startEvent', 'stopEvent', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
+            ['agentSave', 'agentOn', 'agentOff', 'agentWake', 'agentSleep', 'startBoss', 'startEvent', 'stopEvent', 'leagueMode', 'automaticEvents', 'combatMode', 'monsterMode', 'modelSelect', 'modelFreeze', 'worldLearning'].includes(
               m.action,
             )
               ? m.id

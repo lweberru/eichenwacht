@@ -1,3 +1,4 @@
+import { leagueLock } from './arenaRooms.js'
 import { duelHealSeconds } from './combat.js'
 import { equipped } from './equipment.js'
 import { speedBonus, maxima } from './progression.js'
@@ -31,6 +32,8 @@ export function potionText(p, key) {
 }
 
 export function spellText(p, key, spell, now) {
+  if(leagueLock(p,key)) return leagueLock(p,key)
+  if(p.leagueFighter && key==='aegis') return spell.desc.replace(' und nahe Gildenmitglieder','')
   if (key === 'lifeflow')
     return (
       'Einzelheilung · Selbst oder Team bis 10 m · ' +
@@ -46,7 +49,7 @@ export function spellText(p, key, spell, now) {
       chorus: 'Gruppenheilung (Team & Gilde) in Sichtweite bis 18 m',
     }[key]
     return (
-      text +
+      (p.leagueFighter ? text.replace('Team & Gilde','Team') : text) +
       ' · Bei dir bis zu ' +
       healingPower(p, key) +
       ' Leben. Bei anderen zählt deren maximales Leben.' +
@@ -60,6 +63,8 @@ export function spellText(p, key, spell, now) {
     )
   }
   const field = zonesOfMagic[key]
+  if(p.leagueFighter && key==='invisible') return '12 s vor Gegnern verborgen. Angriffe beenden die Tarnung. Flächen können dich treffen.'
+  if(p.leagueFighter && field) return spell.desc.replace(' Entwurzelt Kräuter.','')
   if (!spell.power && !field) return spell.desc
   const tier = equipped(p, 'magic')?.tier || 0
   const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now, tier)
@@ -75,6 +80,7 @@ export function spellText(p, key, spell, now) {
     key === 'drain'
       ? 'Entzieht die Hälfte des Schadens, bis zu ' + drainLimit(p) + ' Leben.'
       : 'Grundwirkung · ' + spell.desc
+  if(p.leagueFighter) return duel.trim()+' '+description.replace('weiteren Monstern','weiteren Gegnern').replace('weitere Monster','weitere Gegner')
   return 'Gegen Monster · ' + amount + suffix + '.' + duel + ' ' + description
 }
 

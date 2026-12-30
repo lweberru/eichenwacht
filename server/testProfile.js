@@ -8,7 +8,7 @@ import { reconcile } from '../client/equipment.js'
 const fields = ['skills', 'stats', 'practice', 'training', 'skillUses', 'warmups', 'book',
   'earnedStock', 'practiceTimers', 'hidePractice', 'lastTrack']
 // Only the server's test session grants this exemption. Never use a client flag or fake inventory.
-export const freeCombat = (g, p) => g.db.testProfiles?.[p.id]?.freeCombat === true
+export const freeCombat = (g, p) => !!g.leagueRoom || g.db.testProfiles?.[p.id]?.freeCombat === true
 export function testProfile(g, p, level) {
   const originals = (g.db.testProfiles ??= {})
   originals[p.id] ??= structuredClone(Object.fromEntries(fields.map((k) => [k, p[k]])))

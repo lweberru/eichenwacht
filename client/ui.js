@@ -91,6 +91,8 @@ import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList, modePanel } from './companions.js'
 import { duels } from './duels.js'
+import { leagueEntry,leagueView,prompt as leaguePrompt } from './leaguePanel.js'
+import { rooms,outline,courtHalf,gateHalf } from './arenaRooms.js'
 import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
@@ -495,6 +497,33 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.hidden = false
     qtEl.innerHTML = html
   }
+  const leagueHud=document.createElement('div')
+  leagueHud.id='league-prompt'
+  leagueHud.hidden=true
+  $('#hud').append(leagueHud)
+  let league, lastPrompt=''
+  function leagueAction(action,item){
+    const b=state.league
+    if(action==='accept'||action==='cancel'){
+      if(b) send({op:'league',action,id:b.id,pair:b.pair})
+      return
+    }
+    if(action==='back'){league=null;render();return}
+    if(action==='open') league={n:state.party?.members.length||1,teams:true,human:false,category:'all',page:0}
+    if(!league) return
+    if(action==='human'){league.human=!league.human;render();return}
+    if(action==='join') return send({op:'league',action,n:league.n,human:league.human})
+    if(action==='size') league.n=+item
+    if(![1,2,4].includes(league.n)) league.n=1
+    if(action==='teams') league.teams=!!+item
+    if(action==='filter') league.category=item
+    if(league.category==='mixed'&&(!league.teams||league.n===1)) league.category='all'
+    league.page=action==='page'?+item:0
+    const {n,teams,page:offset,category}=league
+    send({op:'league',action:action==='prize'?'prize':'read',index:+item,n,teams,page:offset,category})
+    if(action!=='prize') main.scrollTop=0
+    render()
+  }
   let page = '',
     personalDeeds, kitBook, contactsBook, battleBook, recapBook,
     tab = 'shop',
@@ -782,6 +811,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
+    league=null
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
@@ -887,6 +917,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if(op==='league') return leagueAction(b.dataset.action,item)
     if(b.dataset.contract){
       const action=b.dataset.contract
       return send({op:'contract',action,...(action==='post'?{...orderDraft,balance:state.me.bag.gold,qty:gear[orderDraft.item]?1:orderDraft.qty}:{id:b.dataset.id})})
@@ -1584,7 +1615,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             p.guild ? state.homes.find((h) => h.stone) : p.bag,
           ]
         : page === 'team'
-          ? partyKey(state)
+          ? [partyKey(state),league,state.league]
           : page === 'quests'
               ? [
                   p.onboarding,
@@ -1742,7 +1773,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team')
-      html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
+      html = state.lobby || state.duel ? duels(state) : league ? leagueView(state,league) : leagueEntry()+' <button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
@@ -2802,7 +2833,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.scrollTop = 0
       }
     }
+    if(data.duel?.id!==state?.duel?.id || data.me.id!==state?.me.id) league=null
     state = data
+    const ask=leaguePrompt(state.league,state.now)
+    if(ask!==lastPrompt){
+      lastPrompt=ask
+      leagueHud.hidden=!ask
+      leagueHud.innerHTML=ask
+    }
     const action=$('#cup-action')
     action.hidden=!c
     if(c)setText(action,cupPrompt(c,state.now))
@@ -2861,7 +2899,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const combatLabel = state.duel
       ? state.duel.start > state.now
         ? 'Duell beginnt in ' + Math.ceil((state.duel.start - state.now) / 1000)
-        : 'Übungsduell · ' + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
+        : (p.leagueFighter ? (state.duel.watching?t('Du beobachtest')+' '+state.duel.watching:'⚔ '+state.duel.living.join(' : '))+' · ':'Übungsduell · ') + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
       : state.combat
         ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s'
         : ''
@@ -2922,7 +2960,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const meters = Math.round(altitude(p))
     setText(
       $('.location strong'),
-      loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
+      p.leagueFighter?rooms[state.duel.court].name:loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
     )
     const inTown = !p.room && !p.trip && town(p)
     const passage = inTown && safePassage(p, state.now)
@@ -2932,11 +2970,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       !(passage || p.disguiseUntil > state.now || p.invisibleUntil > state.now || p.cloakUntil > state.now)
     const truce = state.rules.pvp && state.bossTruce && !safe(p)
     const remaining = truce && state.truceUntil ? Math.max(0, Math.ceil((state.truceUntil - state.now) / 1000)) : 0
-    const areaKey = String(!!truce) + remaining + loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
+    const areaKey = state.duel?.side + String(!!truce) + remaining + loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
     if (areaKey !== zoneName) {
       zoneName = areaKey
       $('#safe').className = truce || (safe(p) && !wanted) ? '' : 'danger'
-      $('#safe').innerHTML = truce
+      $('#safe').innerHTML = p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
         ? icon('safe') + t('Bossrevier ohne PvP') + (remaining ? ' · ' + remaining + ' s' : '')
         : safe(p)
         ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
@@ -2954,7 +2992,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const status = lawStatus(p, state.now, !passage)
     setText(
       $('#climate'),
-      (p.room
+      p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
         ? 'Innenraum'
         : state.weather === 'cave'
           ? floorStatus(p, depthAt(p))
@@ -3165,6 +3203,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (page !== 'deeds' || m.owner !== state?.me.id) return
       personalDeeds = m
       render()
+    },
+    leagueBoard(d){
+      if(page==='team'&&league&&league.n===d.n){
+        league.data=d
+        render()
+      }
     },
     leaders(message) {
       board?.receive(message)
@@ -3598,7 +3642,28 @@ function map(c, s, full, survey) {
     record?.(c,'arena','Duell',c.r*k)
     g.save()
     g.beginPath()
-    g.arc(X(c.x, c.z), Z(c.z, c.x), c.r * k, 0, Math.PI * 2)
+    if(s.duel.court!=null){
+      for(const [i,[u,v]] of outline.entries()){
+        const x=c.x+u,z=c.z+v
+        if(!i) g.moveTo(X(x,z),Z(z,x))
+        else g.lineTo(X(x,z),Z(z,x))
+      }
+      g.closePath()
+      if(s.now<s.duel.start) for(const side of [-1,1]){
+        const x=c.x+side*courtHalf
+        g.moveTo(X(x,c.z-gateHalf),Z(c.z-gateHalf,x))
+        g.lineTo(X(x,c.z+gateHalf),Z(c.z+gateHalf,x))
+      }
+      for(const o of rooms[s.duel.court].blocks){
+        if(o.boundary) continue
+        for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+          const x=o.x+i*o.hx,z=o.z+j*o.hz
+          if(i===-1&&j===-1) g.moveTo(X(x,z),Z(z,x))
+          else g.lineTo(X(x,z),Z(z,x))
+        }
+        g.closePath()
+      }
+    }else g.arc(X(c.x, c.z), Z(c.z, c.x), c.r * k, 0, Math.PI * 2)
     g.strokeStyle = '#ffde9a'
     g.lineWidth = 4
     g.stroke()

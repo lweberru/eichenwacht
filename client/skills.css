@@ -264,3 +264,25 @@
 #panel .herb-ops button[data-forage]:enabled, #panel .herb-ops button[aria-pressed=true] {
   background:#235343; border-color:#c49c58;
 }
+
+#league-prompt {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 8;
+  padding: .5rem;
+  background: #101d26f2;
+  color: #ffdd96;
+  border: 1px solid #bc985a;
+  border-radius: .6rem;
+  text-align: center;
+}
+#league-prompt button { margin-left:.4rem }
+.league-row { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin:.4rem 0 }
+.league-row button.on, #league-prompt [data-action=accept] { background:#23584c; border-color:#e9ba62 }
+.league-box { background:#17343b; border:1px solid #8e815c; padding:.7rem; border-radius:.6rem }
+.league-place { display:grid; grid-template-columns:1fr auto; gap:.2rem; padding:.45rem 0; border-bottom:1px solid #ffffff24 }
+.league-place small { grid-column:1/-1 }
+.league-place b { color:#ffda8b }

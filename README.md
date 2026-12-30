@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Arena der Krone ab 1.3.140](ARENA.md)** · Unter **Team → Arena der Krone** meldet ihr euch zu gewerteten Einzel-, Zweier- oder Viererkämpfen an. Im Kampf zählen Ausrüstung, Mana und Ausdauer. Kräuter und Munition stellt die Arena. Die Warteschlange lässt sich unter Admin → Weltereignisse pausieren.
+
 **[Regionales Wetter ab 1.3.135](docs/REGIONALWETTER.md)** · Unter **Admin → Wetter** kannst du vor Ort ausprobieren, was Nebel, Gewitter, Schnee und Wind verändern. Alle sechs Landschaften haben eigene einstellbare Zeitanteile. KI-Abenteurer wählen jetzt den Modus ihres aktiven Begleiters situativ.
 
 **[Tierbegleiter ab 1.3.134](docs/BEGLEITER.md)** · Unter **Heim & Tiere → Tiere** wählst du pro Tier Defensiv, Unterstützend oder Friedlich. Alle neun Arten haben eigene Spezialfähigkeiten. Eine Pfote zeigt Schaden und Hilfe an.

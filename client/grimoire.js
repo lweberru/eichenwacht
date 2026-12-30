@@ -32,7 +32,7 @@ export function spellEntry(state, id, touch = false) {
   const spell = spells[id], known = p.book.includes(id)
   const { mana, reason } = spellStatus(p, id, now)
   const price = lessonCost(p, spell)
-  const supplies = p.freeCombat ? 'Test · frei' : Object.entries(spell.cost)
+  const supplies = p.leagueFighter ? 'Arena · ∞' : p.freeCombat ? 'Test · frei' : Object.entries(spell.cost)
     .map(([key, count]) => names[key] + ' ' + availableSupply(p,key) + '/' + count).join(' · ') + ' · ' + usesLeft(p,spell.cost) + ' ×'
   let lock = ''
   if (known) lock = p.weapon === 'magic' ? reason : 'Zauberstab anlegen'

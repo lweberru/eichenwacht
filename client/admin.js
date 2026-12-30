@@ -150,7 +150,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
    })
    .join('')}`
   const active = m.worldEvent, boss = m.worldBoss
-  if (page === 'events') return ` <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
+  if (page === 'events') return `<div class="topline"><b>Arena · ${m.leagueActive} ⚔ · ${m.leagueWaiting} ⌛</b>${button(m.leagueEnabled?'Liga pausieren':'Liga öffnen','leagueMode',m.leagueEnabled?'off':'on')}</div><div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
  ${button('Wetter je Weltereignis','eventWeather')}
  ${active ? '' : `<label>Schwierigkeit <select id="event-grade">${grades.map((grade,i)=>'<option value="'+i+'">'+(grade||'Wie vorgesehen')+'</option>').join('')}</select></label>
  <label><input id="event-elite" type="checkbox"> ✦ Elitevariante</label>`}

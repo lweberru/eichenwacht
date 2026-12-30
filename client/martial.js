@@ -210,7 +210,7 @@ export const starterSupplies = {
   weaponOil: 15, leatherWrap: 10, powerBalm: 10, arrow: 40, fireTip: 5, huntingCord: 10,
 }
 export function usesLeft(p, cost, free = false) {
-  if (free) return '∞'
+  if (free || p.leagueFighter) return '∞'
   return Math.min(...Object.entries(cost).map(([id, n]) => Math.floor(availableSupply(p,id) / n)))
 }
-export const availableSupply = (p, key) => (p.bag[key] || 0) + (p.artSupplies?.[key] || 0)
+export const availableSupply = (p, key) => p.leagueFighter && key !== 'potion' ? Infinity : (p.bag[key] || 0) + (p.artSupplies?.[key] || 0)

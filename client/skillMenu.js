@@ -88,12 +88,12 @@ export function opportunities(s) {
       add('Begleiter füttern', 'fish', 'skill', 'vet')
   }
   if (!p.room && p.mp < maxima(p).mp) add('Meditieren', 'mana', 'skill', 'meditation')
-  if (!p.room && !(p.songUntil > now))
+  if (!p.leagueFighter && !p.room && !(p.songUntil > now))
     add('Musizieren', p.bag[p.instrument] ? p.instrument : 'chorus', 'skill', 'music')
   if (!p.room && !s.duel && !combatTime(p, now) && !remaining(p, 'trick', now))
     add('Taschenspielertrick', 'gold', 'skill', 'steal')
   if (!s.duel && p.bag.shard && p.bag.herb) add('Rune schreiben', 'rune', 'craft', 'rune')
-  if (!p.room && p.hp < maxima(p).hp && p.bag.bandage) add('Verbinden', 'bandage', 'bandage')
+  if (!p.leagueFighter && !p.room && p.hp < maxima(p).hp && p.bag.bandage) add('Verbinden', 'bandage', 'bandage')
   return items
 }
 

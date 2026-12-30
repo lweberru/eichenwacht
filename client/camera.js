@@ -158,7 +158,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     }
   } catch {}
   const $ = (s) => document.querySelector(s)
-  let save, lastCourse
+  let save, lastCourse, outsideCourt
   const radar = $('#radar')
   function set(yaw, pitch) {
     angle = ((((yaw + 180) % 360) + 360) % 360) - 180
@@ -184,7 +184,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
       }
     }
     $('#compass svg').style.transform = 'rotate(' + angle + 'deg)'
-    if (eyes) return
+    if (eyes || outsideCourt) return
     clearTimeout(save)
     const saved = JSON.stringify({ angle, tilt })
     save = setTimeout(() => {
@@ -331,6 +331,17 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     set(angle, tilt)
   }
   return {
+    court(facing) {
+      if(Number.isFinite(facing)){
+        outsideCourt??={angle,tilt,previous}
+        set(180+facing*180/Math.PI,previous?5:Math.max(20,tilt))
+      }else if(outsideCourt){
+        const saved=outsideCourt
+        outsideCourt=null
+        previous=saved.previous
+        set(saved.angle,saved.tilt)
+      }
+    },
     rotate,
     reset,
     controls,

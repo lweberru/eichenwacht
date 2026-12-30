@@ -2,6 +2,13 @@
 
 **Repository 1.3.139 und Live 1.3.138 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.140 · Arena der Krone · 30. Dezember 2026 · vorbereitet
+
+- [Arenakonzept](ARENA.md) mit vier instanzierten Räumen, 1 gegen 1, 2 gegen 2 und 4 gegen 4. Anmeldung über Team. Wahlweise nur menschliche Gegner. Kein Verbrauch des eigenen Materials. Getrennte Saisonwertungen für Personen und Aufstellungen, Kronenmarken und kosmetische Titel.
+- Admin → Weltereignisse pausiert neue Anmeldungen, laufende Kämpfe enden regulär. Öffentliche Rangliste über die Homepage und `/api/league`. Die Simulation `node tools/leaguePractice.mjs` läuft lokal und ändert weder die Welt noch die Kampfmodelle.
+- Enthält die zurückgestellten Dungeonänderungen von 1.3.139. Die vier Plätze haben je zwei außen angesetzte, quadratische Startkammern mit eigenen Gittern. Bereichszauber können innerhalb der Arenageometrie platziert werden. Reisemagie bleibt gesperrt, die Gilde hat auf Heilung und Schutz keinen Einfluss.
+- 1.933 Spieltests und vier MCP-Tests bestanden. Der erste Neustarttest erkannte während der laufenden Änderungen unterschiedliche Builds. Der vollständige Durchlauf auf dem fertigen Stand war grün. Zwölf KI-Partien, je eine pro Raum und Modus, und lokaler Browsertest mit Touchsimulation bei 1280 × 790 von Anmeldung bis Rückkehr. Pro leerem Raum 10.356 bis 10.656 Dreiecke und zwei Zeichenaufrufe einschließlich Gitter. Klassenbalance und Bildrate im 4 gegen 4 auf dem iPad im Betrieb prüfen.
+
 ## 1.3.139 · KI-Expeditionen und Dungeonbeute · 30. Dezember 2026 · vorbereitet
 
 - [KI-Gefährten](docs/KI-SPIELER.md#k26--dungeon-expeditionen-und-gemeinsame-truhen--13139) setzen eigene Dietriche und eigenes Erz ein. Kurz an einem Zellentor stehen bleiben, damit sie helfen können. Die KI kennt den Inhalt vorher nicht. Auch eigene Erkundungen und Ausflüge reiner KI-Gruppen sind möglich.

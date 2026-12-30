@@ -266,3 +266,8 @@
     font-size: 0.88rem;
   }
 }
+#league { margin: 2rem auto; max-width: 68rem; padding: 1.2rem; background: #11242a; border-radius: .75rem; color:#ebe2d3 }
+#league button { cursor:pointer; padding:.6rem .9rem; margin:.2rem; border-radius:.4rem; border: 1px solid #847053; background:#1b303a; color:inherit }
+#league button[aria-pressed=true] { background:#29584f; border-color:#e4ba74 }
+#league strong,#league h2 { color:#efcb8d }
+#league li { padding:.35rem 0 }

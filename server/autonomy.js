@@ -260,7 +260,7 @@ export class Autonomy {
     for (const [key, a] of Object.entries(this.profiles)) {
       if (!a.enabled) continue
       const p = g.db.players[key]
-      if (g.now >= a.until) {
+      if (g.now >= a.until && !g.online.get(p.id)?.match?.league) {
         // Skip whole cycles after server downtime. Never replay actions or skill gains.
         const period = (a.play + a.sleep) * minutes
         const elapsed = (g.now - a.until) % period
@@ -274,9 +274,9 @@ export class Autonomy {
       if (!r) continue
       // A practice duel has its own fighter and decisions. Never forward a
       // wilderness action (or resume an old route) while waiting or fighting.
-      if (r.s.lobby || r.s.match) {
+      if (r.s.lobby || r.s.match || r.s.ticket) {
         r.path = r.via = r.check = null
-        r.task = r.s.match ? 'Übungsduell' : 'Wartet auf den Duellstart'
+        r.task = r.s.match?.league || r.s.ticket ? 'Arena der Krone' : r.s.match ? 'Übungsduell' : 'Wartet auf den Duellstart'
         continue
       }
       if (g.now < r.next) {

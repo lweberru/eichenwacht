@@ -243,6 +243,12 @@ app.on('request', async (req, res) => {
     } catch (e) { res.writeHead(e.status || 400) }
     return res.end()
   }
+  if (name === '/api/league' && ['GET','HEAD'].includes(req.method)) {
+    const params=new URLSearchParams(req.url.split('?')[1])
+    const n=[2,4].includes(+params.get('n')) ? +params.get('n') : 1
+    const board=game.duels.league.board(n,params.get('teams')==='1')
+    return sendBuffer(req,res,200,'application/json; charset=utf-8',Buffer.from(JSON.stringify(board)),{'Cache-Control':'public, max-age=30'})
+  }
   if (name === '/api/adventurers') {
     if (!['GET','HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' })

@@ -155,3 +155,38 @@ document.addEventListener('click', event => {
   if (link && link.origin === location.origin && link.pathname === '/spielen' && !event.defaultPrevented)
     navigator.sendBeacon?.('/api/home-play')
 })
+
+// Same public projection as the in-game league. No account data or private records.
+const leagueSection=document.getElementById('league')
+if(leagueSection){
+  const words={
+    de:['Arena der Krone','Saison','Kämpfe','Persönlich','Aufstellungen','Noch keine Ergebnisse','Letzte Kämpfe'],
+    en:['Crown Arena','Season','Matches','Individual','Lineups','No results yet','Recent matches'],
+    fr:['Arène de la Couronne','Saison','Combats','Individuel','Compositions','Pas encore de résultats','Derniers combats'],
+    es:['Arena de la Corona','Temporada','Combates','Individual','Alineaciones','Sin resultados','Últimos combates'],
+  }[locale]
+  let n=1,teams=false,request=0
+  async function showLeague(){
+    const seq=++request
+    try{
+      const response=await fetch('/api/league?n='+n+'&teams='+Number(teams))
+      if(!response.ok) return
+      const d=await response.json()
+      if(seq!==request) return
+      const tab=(v,name,on)=>'<button data-court="'+v+'" aria-pressed="'+on+'">'+name+'</button>'
+      leagueSection.innerHTML='<h2>♛ '+words[0]+'</h2><p>'+words[1]+' '+d.number+' · '+d.played+' '+words[2]+'</p>'+
+        [1,2,4].map(v=>tab(v,v+' vs '+v,n===v)).join('')+(n===1?'':tab('toggle',words[teams?4:3]+' ⇄',true))+
+        (d.rows.length?'<ol>'+d.rows.map(q=>'<li>'+esc(q.name)+' <strong>'+q.score+'</strong> · '+q.wins+'/'+q.games+'</li>').join('')+'</ol>':'<p>'+words[5]+'</p>')+
+        (d.recent.length?'<h3>'+words[6]+'</h3>'+d.recent.slice(0,3).map(h=>'<p>'+h.names.map((name,i)=>(h.winner===i?'♛ ':'')+esc(name)).join(h.winner===-1?' = ':' ⚔ ')+' · '+h.seconds+' s</p>').join(''):'')
+      leagueSection.hidden=false
+    }catch{}
+  }
+  leagueSection.onclick=e=>{
+    const v=e.target.dataset.court
+    if(!v) return
+    if(v==='toggle') teams=!teams
+    else {n=Number(v);teams=n>1}
+    showLeague()
+  }
+  showLeague()
+}
