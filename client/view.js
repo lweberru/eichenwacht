@@ -1506,7 +1506,19 @@ export function createView(canvas) {
         m.aimTwist = (m.aimTwist || 0) + (goal - (m.aimTwist || 0)) * (1 - Math.exp(-dt * 18))
       }
       const strideSwing = Math.sin(m.step) * m.walk
-      const attack = Math.sin(m.swing * Math.PI)
+      let attack = Math.sin(m.swing * Math.PI)
+      if (remote.pet && attack > 0) {
+        // Add short poses on top of the interpolated feet, never to the simulation.
+        const type = remote.type, power = m.petSpecial ? 1 : 0.55
+        if (type === 'wolf' && m.petSpecial) attack = Math.abs(Math.sin(m.swing * Math.PI * 2))
+        const lift = { hare:0.48, fox:0.26, wolf:0.15, boar:0.07, stag:0.14,
+          owl:-0.68, mistfox:0.23, starstag:0.21, wyrm:0.12 }[type]
+        m.position.y += lift * attack * power
+        m.rotation.order = 'YXZ'
+        m.rotation.x = attack * power * (type === 'owl' ? 0.4 * (2*m.swing-1) :
+          type === 'stag' || type === 'boar' ? 0.22 : type === 'starstag' ? -0.19 : -0.09)
+        m.rotation.z = type === 'fox' ? 0.29 * attack * power : 0
+      } else if (remote.pet) m.rotation.x = m.rotation.z = 0
       if (species[remote.type]?.pace) {
         m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, m.run, jump, jumpPhase)
       } else {

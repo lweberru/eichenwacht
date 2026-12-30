@@ -1,0 +1,139 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { tickCompanion } from '../server/companionCombat.js'
+import { species } from '../client/depths.js'
+import { petMode, petMoves, petStats, companionList, modePanel } from '../client/companions.js'
+import { dist } from '../client/world.js'
+
+function setup(type = 'wolf', x = 1.4) {
+  const g = new Game({ spawns: [] })
+  g.create('Mara','Mara')
+  const events = []
+  const s = g.login('Mara', e => events.push(e)), p = s.p
+  Object.assign(p, { x:1, z:-38, hp:50, sp:50, mp:50, pets:[type] })
+  const m = { id:'enemy', type:'wolf', x, z:p.z, hp:90, max:200, target:p.id, base:{x,z:p.z} }
+  g.mobs = [m]
+  const step = (n=1) => {
+    for(let i=0;i<n;i++) {
+      g.now += 50
+      tickCompanion(g,s,0.05)
+    }
+  }
+  const mode = item => g.handle(s,{op:'petMode',item})
+  return {g,s,p,m,events,step,mode}
+}
+
+test('All tameable companions have a named ability and individual hit feedback', () => {
+  const types = Object.keys(species).filter(k=>species[k].companion)
+  assert.deepEqual(Object.keys(petMoves).sort(), types.sort())
+  for(const type of types) {
+    const {g,s,p,m,events,step} = setup(type)
+    m.hp = 900
+    m.max = 2000
+    const base = petStats(p).damage
+    step()
+    const hit = events.find(e=>e.fx==='companion')
+    assert.equal(hit?.id, 'pet'+p.id, type)
+    assert.equal(hit.motion.animal,type)
+    assert.equal(hit.motion.special,true)
+    assert.equal(hit.value,900-m.hp)
+    assert.equal(petStats(p).xp,1)
+    if(type==='hare') assert.equal(p.sp,54)
+    if(type==='owl') assert.equal(p.mp,54)
+    if(type==='starstag') assert.equal(p.hp,54)
+    if(type==='stag') assert.equal(m.attackAt,g.now+1000)
+    if(type==='boar' || type==='mistfox') assert.ok(m.slow>g.now)
+    if(['fox','wolf','wyrm'].includes(type)) assert.ok(hit.value>base,type)
+    assert.ok(!('enemy' in s.pet))
+    step(28)
+    assert.equal(petStats(p).xp,1)
+    step()
+    assert.equal(events.filter(e=>e.fx==='companion').at(-1).motion.special,false)
+    step(174)
+    assert.equal(events.filter(e=>e.fx==='companion').at(-1).motion.special,true)
+  }
+})
+
+test('Assist needs an actual hit, closes distance, then returns and never follows a dead enemy', () => {
+  const {g,s,p,m,step,mode} = setup('wolf',14)
+  step(6)
+  assert.equal(m.hp,90)
+  mode('assist')
+  step(3)
+  assert.equal(m.hp,90)
+  g.hit(p,m,1,true)
+  const hp = m.hp
+  step(12)
+  assert.ok(s.pet.x > 3 && m.hp === hp)
+  step(35)
+  assert.ok(m.hp < hp && dist(s.pet,m) <= 1.65)
+  m.hp = 0
+  step(50)
+  assert.ok(dist(s.pet,p) < 1.5)
+})
+
+test('Cover, lost focus, taming, stealth and peaceful orders stop assistance', () => {
+  const {g,s,p,m,step,mode} = setup('wyrm',6)
+  mode('assist')
+  g.hit(p,m,1)
+  const hp = m.hp
+  g.db.homes.push({x:3,z:p.z,r:0.6})
+  step()
+  g.db.homes.pop()
+  m.tamer = 'other'
+  step(10)
+  delete m.tamer
+  m.trust = {owner:p.id,until:g.now+5000}
+  step(10)
+  delete m.trust
+  mode('peaceful')
+  step(15)
+  assert.equal(m.hp,hp)
+  mode('defend')
+  p.invisibleUntil = g.now+1000
+  step()
+  assert.ok(!s.pet)
+  delete p.invisibleUntil
+  m.target = 'someone'
+  step(6)
+  assert.equal(m.hp,hp)
+  m.target = p.id
+  step(6)
+  assert.ok(m.hp<hp && dist(s.pet,m)>3)
+})
+
+test('Modes persist per animal, swapping cannot refresh a special or carry a target', () => {
+  const {g,s,p,step,mode,events} = setup()
+  p.pets.push('wolf')
+  assert.equal(petMode(p),'defend')
+  mode('assist')
+  step()
+  const swap = () => g.handle(s,{op:'pet',index:1})
+  swap()
+  assert.equal(petMode(p),'defend')
+  mode('__proto__')
+  assert.equal(petMode(p),'defend')
+  assert.ok(!s.petPrey && !s.petThreat)
+  step(30)
+  assert.deepEqual(events.filter(e=>e.fx==='companion').map(e=>e.motion.special),[true,false])
+  mode('peaceful')
+  swap()
+  const saved = new Game(structuredClone(g.db)).db.players.Mara
+  assert.deepEqual(saved.petProgress.map(a=>a.mode),['assist','peaceful'])
+  const html = modePanel(saved) + companionList(saved,g.now,(_,text)=>text,()=> '')
+  assert.match(html,/data-item="assist" aria-pressed="true"/)
+  assert.match(html,/Doppelbiss/)
+})
+
+test('No slow against elites and no attacks on players or unrelated wildlife', () => {
+  const {g,p,m,step} = setup('mistfox')
+  m.elite = 'champion'
+  step()
+  assert.ok(m.hp<90 && !m.slow)
+  const hp = m.hp
+  g.mobs = [{...m,name:'Player'}, {...m,target:null}, {...m,type:'hare'}]
+  step(60)
+  assert.ok(g.mobs.every(e=>e.hp===hp))
+  assert.equal(petStats(p).xp,1)
+})

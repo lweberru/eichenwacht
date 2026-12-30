@@ -14,6 +14,7 @@ let requiredJobIds = new Set()
 import { turnInCheck, npcTag } from './markers.js'
 let isTurnIn = () => false
 import { wordsFor, symbols } from './encounters.js'
+import { petMoves } from './companions.js'
 import { initLanguages, receivePreferences, t, language } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
@@ -657,7 +658,34 @@ function connect() {
     } else if (m.fx && player) effect(m)
   }
 }
+function companionLabel(o, tag) {
+  const { special, animal, gain } = o.motion
+  const label = special ? t(petMoves[animal][0]) + ' · ' : ''
+  tag('paw' + o.id + o.t, o.x, o.z, 1.05, label + '−' + o.value,
+      special ? 'float pet-hit special' : 'float pet-hit', 'tame')
+  if (gain) tag('gift' + o.t, player.x, player.z, 2.45,
+    '+' + gain + ' ' + t(({ hare:'Ausdauer', owl:'Mana', starstag:'Leben' })[animal]), 'float pet-hit', 'tame')
+}
+
+function companionStrike(m, actor) {
+  const d = dist(player, actor.position)
+  actor.swing = 1
+  actor.strikeYaw = Math.atan2(m.x - actor.position.x, m.z - actor.position.z)
+  actor.petSpecial = m.motion.special
+  if (d > 25) return
+  view.magic.cast(m, actor, performance.now() / 1000)
+  audio.effect(m.fx, d, m.motion, m, actor.position)
+  if (m.motion.special) audio.voice(m.motion.animal, 'special', d, m.id, actor.position)
+}
+
 function effect(m) {
+  if (m.fx === 'companion') {
+    // The first hit can precede the snapshot that creates the pet.
+    const actor = view.actors.get(m.id)
+    if (actor) companionStrike(m, actor)
+    effects.push({ ...m, pending: !actor, t:performance.now() + 170 })
+    return
+  }
   if (m.fx === 'lifetick') {
     if (view.actors.has(m.to)) effects.push({ ...m, t: performance.now() })
     return
@@ -1677,6 +1705,19 @@ function overlays(arr, now) {
   }
   effects = effects.filter((o, i) => {
     let t = (now - o.t) * 0.001
+    if (o.fx === 'companion') {
+      if (o.pending && t < 0.18) {
+        const actor = view.actors.get(o.id)
+        if (actor) {
+          companionStrike(o, actor)
+          o.pending = false
+        }
+      }
+      if (t < 0) return true
+      if (t > 1.15 || o.id !== 'pet' + player.id) return false
+      companionLabel(o, tag)
+      return true
+    }
     if (o.chat) {
       const mayor = state.me.room?.kind === 'council' && mayors[state.me.room.station]
       const m = mayor && mayor.id === o.to ? {position: mayor} : view.actor(o.to)

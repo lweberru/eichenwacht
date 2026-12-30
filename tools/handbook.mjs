@@ -488,6 +488,8 @@ table(
 out.push(
   '**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.',
   '',
+  'Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit. [Alle neun Fähigkeiten und Kampfregeln](docs/BEGLEITER.md)',
+  '',
   'Nach einem Fehlschlag schonen dein Autoangriff und dein Begleiter das Tier zwölf Sekunden lang. Du kannst dich weiterhin manuell verteidigen. Andere Gegner bleiben Ziele für den automatischen Angriff.',
   '',
   'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere → Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',

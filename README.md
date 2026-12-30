@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Tierbegleiter ab 1.3.134](docs/BEGLEITER.md)** · Unter **Heim & Tiere → Tiere** wählst du pro Tier Defensiv, Unterstützend oder Friedlich. Alle neun Arten haben eigene Spezialfähigkeiten. Eine Pfote zeigt Schaden und Hilfe an.
+
 **KI-Abenteurer ab 1.3.132** · In **Admin → KI-Abenteurer** kannst du bei laufendem Zeitplan eine Figur aufwecken oder schlafen legen. Für einen Besuch gehst du zuerst ins Gildenhaus, Privathaus oder Wirtshaus. Bitte die Figur im Team- oder Gildenchat hinein, etwa „Merle, kommst du mit rein?“. An der Tür geht das auch persönlich mit `@Merle Bach`. Gildenmitglieder haben über den Gildenstein Zutritt. In Privathäusern gelten Schlüssel und Besuchsrechte. [Mehr zu Besuchen und Spielwissen](docs/KI-SPIELER.md).
 
 **[Erfahrungen der Spielwelt](docs/KAMPFMODELLE.md#wie-die-spielwelt-eigene-erfahrungen-sammelt)** · Ab 1.3.122 kann jede Welt aus Begegnungen in der Wildnis regionale Gewohnheiten entwickeln. Unter [Weltregeln](docs/SERVERBETRIEB.md#5-kampfmodelle-auswählen) startet die Funktion mit „Beobachten“. „Anwenden“ lässt die Erfahrungen in neue Entscheidungen einfließen. Ab 1.3.123 zeigt die Verwaltung den Verlauf über sieben Tage und die Folgen von Überfällen auf Versorgungswagen. Der [Dateibaum](docs/KAMPFMODELLE.md#wo-liegen-modelle-und-erfahrungen) erklärt die Trennung von Modellen, Spielstand und freiwilligen Beispielen.

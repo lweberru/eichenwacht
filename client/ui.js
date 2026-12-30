@@ -88,7 +88,7 @@ import { recoveryPanel, localKey } from './recoveryPanel.js'
 import { returnPanel } from './returnPanel.js'
 import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
-import { companionList } from './companions.js'
+import { companionList, modePanel } from './companions.js'
 import { duels } from './duels.js'
 import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
@@ -2047,6 +2047,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
     }
     if (page==='home' && tab==='animals') {
+      html += modePanel(p)
       html +=
         '<h3>Tiere und Reittiere</h3><button data-go="guidebook">Bestiarium · ' +
         Object.keys(species).length +

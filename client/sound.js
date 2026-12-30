@@ -389,6 +389,22 @@ export function soundscape(host = window, worldTime = Date.now) {
     const v = Math.max(0.08, 1 - d / 18),
       t = ctx.currentTime
     const chime = (notes) => notes.forEach((m, i) => note('effect', hz(m), t + 0.084 * i, 1, 0.137 * v))
+    if (fx === 'companion') {
+      const { animal, special } = motion
+      const heavy = ['stag','starstag','boar'].includes(animal)
+      const wing = animal === 'owl' || animal === 'wyrm'
+      const breath = special && (animal === 'wyrm' || animal === 'mistfox')
+      const level = v * (special ? 1 : 0.55)
+      noiseSweep('effect', wing ? 740 : 1450, 170, 0.15 * level, wing ? 0.24 : 0.11)
+      if (wing) noiseSweep('effect', 490, 180, 0.1 * level, 0.2, 1, 0.21)
+      if (breath) noiseSweep('effect', animal === 'wyrm' ? 1250 : 3600, 270, 0.26 * level, 0.51, 0.8, 0, 0.12)
+      for (const delay of special && animal === 'wolf' ? [0.11, 0.31] : [0.17]) {
+        note('effect', heavy ? 115 : 188, t + delay, 0.13, 0.16 * level, 'triangle', 51)
+        noiseSweep('effect', heavy ? 720 : 2400, 310, 0.16 * level, 0.115, 1, delay, 0.009)
+      }
+      if (special && animal === 'starstag') note('effect', 1080, t + 0.14, 0.48, 0.085 * level, 'sine', 1440)
+      return
+    }
     if (fx === 'taunt') {
       noiseBand('effect', 190, 0.37 * v, 0.2)
       for (const [at, root, duration] of [[0, 98, 0.36], [0.23, 147, 0.95]]) {

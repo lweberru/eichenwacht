@@ -1,6 +1,39 @@
 import { species } from './depths.js'
 import { rank } from './progression.js'
 
+export const petModes = {
+  defend: ['Defensiv', 'Schützt dich vor Angreifern im Umkreis von 6 m.'],
+  assist: ['Unterstützend', 'Folgt deinem letzten Treffer bis 18 m. Schützt dich sonst wie im defensiven Modus.'],
+  peaceful: ['Friedlich', 'Begleitet dich ohne anzugreifen. Ideal zum Zähmen.'],
+}
+export const petMode = (p) => {
+  const mode = p.petProgress?.[0]?.mode
+  return typeof mode === 'string' && Object.hasOwn(petModes, mode) ? mode : 'defend'
+}
+export const petMoves = {
+  hare: ['Fersenkick', 'Ein Sprungtritt gibt dir 4 Ausdauer zurück.'],
+  fox: ['Flankenhieb', 'Gegen Ziele unter halbem Leben verursacht der Hieb 75 % mehr Schaden.'],
+  wolf: ['Doppelbiss', 'Zwei schnelle Bisse verursachen zusammen 40 % mehr Schaden.'],
+  boar: ['Keileransturm', 'Stürmt vor und verlangsamt gewöhnliche Gegner für 1,5 s.'],
+  stag: ['Geweihstoß', 'Verzögert den nächsten Angriff gewöhnlicher Gegner um bis zu 1 s.'],
+  owl: ['Sturzflug', 'Ein Sturzflug gibt dir 4 Mana zurück.'],
+  mistfox: ['Nebelfrost', 'Ein Eisstoß auf bis zu 5 m verlangsamt gewöhnliche Gegner für 2 s.'],
+  starstag: ['Sternengeweih', 'Ein magischer Stoß auf bis zu 5 m heilt dich um bis zu 4 Leben.'],
+  wyrm: ['Flammenatem', 'Speit Feuer auf ein Ziel in bis zu 6 m Entfernung.'],
+}
+
+export function modePanel(p) {
+  if (!p.pets.length || p.stabled) return ''
+  const mode = petMode(p)
+  const [ability, description] = petMoves[p.pets[0]]
+  return '<section class="pet-modes"><strong>' + species[p.pets[0]].name + '</strong><div>' +
+    Object.entries(petModes).map(([key,[label]]) =>
+      '<button data-op="petMode" data-item="' + key + '" aria-pressed="' + (key === mode) + '">' + label + '</button>'
+    ).join('') + '</div><p>' + petModes[mode][1] +
+    '</p><strong class="pet-move">' + ability + '</strong><p>' + description +
+    '</p><small>Die Spezialfähigkeit löst beim ersten Treffer aus und ist alle 10 s bereit. Ein Tierwechsel verkürzt die Wartezeit nicht.</small></section>'
+}
+
 export const milestone = (level) => 10 * (level - 1) ** 2
 export function petStats(p, i = 0) {
   const progress = p.petProgress?.[i],
@@ -51,7 +84,8 @@ export function companionList(p, now, row, button) {
             stats.lore +
             ' · Stufe +' +
             stats.bond +
-            ' dauerhaft</small>' +
+            ' dauerhaft</small><strong class="pet-move">' + petMoves[v][0] +
+            '</strong><small>' + petMoves[v][1] + '</small>' +
             (active
               ? button(
                   stats.until > now ? 'Satt' : 'Füttern · 1 Forelle',

@@ -1,5 +1,6 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit.": "Dans Maison et animaux, choisis un mode pour chaque compagnon appelé. En mode défensif, il te protège dans un rayon de 6 m. En soutien, il poursuit ta dernière cible touchée jusqu’à 18 m. En mode paisible, il n’attaque jamais. Une patte indique ses coups. Chaque espèce a sa propre capacité spéciale, rechargeable en 10 secondes.",
   "Tab": "Tab",
   "Kampf und Abenteuer wechseln im freien Spiel. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Shift bleibt für Bewegung frei.": "En jeu, alterne entre Combat et Aventure. Q, R, F, C, G, H, T, Y et Z restent identiques. Maj reste disponible pour les déplacements.",
   "Unter Tastenbelegung zwei Fähigkeiten anklicken oder aufeinander ziehen. Die Empfehlung gilt pro Buch und lässt sich rückgängig machen. Im Buch kannst du einzelne Tasten ändern.": "Dans Touches, clique sur deux capacités ou fais-les glisser pour les échanger. Chaque livre a ses touches recommandées. Tu peux revenir en arrière ou modifier une touche dans le livre.",
@@ -1120,6 +1121,7 @@ export const french = {
 }
 
 export const spanish = {
+  "Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit.": "En Hogar y animales, elige un modo para cada compañero invocado. En modo defensivo te protege en un radio de 6 m. En modo de apoyo persigue al último enemigo golpeado hasta 18 m. En modo pacífico nunca ataca. Una huella marca sus golpes. Cada especie tiene una habilidad especial que se recarga en 10 segundos.",
   "Tab": "Tab",
   "Kampf und Abenteuer wechseln im freien Spiel. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Shift bleibt für Bewegung frei.": "Alterna entre Combate y Aventura durante el juego. Q, R, F, C, G, H, T, Y y Z se mantienen. Mayús queda libre para moverte.",
   "Unter Tastenbelegung zwei Fähigkeiten anklicken oder aufeinander ziehen. Die Empfehlung gilt pro Buch und lässt sich rückgängig machen. Im Buch kannst du einzelne Tasten ändern.": "En Teclas, pulsa dos habilidades o arrastra una sobre otra. Cada libro tiene una distribución recomendada que puedes deshacer. Edita teclas individuales en el libro.",

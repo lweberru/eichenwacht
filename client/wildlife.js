@@ -273,6 +273,7 @@ export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
   if (original !== type) accent(original,fox ? tail : head)
   root.scale.setScalar(fox ? 0.76 : deer ? 1.16 : bear ? 1.43 : boar ? 1.07 : hare ? 0.416 : 1.04)
   root.paddles = true
+  if (original === 'starstag' || original === 'mistfox') root.petEmitter = head
   root.animate = (t, k, hit, water = 0, stroke = 0, effort = Math.abs(k), phase = t * 6) => {
     const land = 1 - water
     // Float at shoulder depth. The boar has a much lower snout than the deer.
@@ -609,6 +610,7 @@ export function flying(type, root, { part, form, sweep, shape, oval, lump }) {
   )
   const scale = flame ? 2.03 : bat ? 0.547 : bird ? 0.682 : 1.012
   root.scale.setScalar(scale)
+  if (type === 'wyrm') root.petEmitter = head
   root.animate = (t, k, hit) => {
     const phase = t * (bat ? 13 : flame ? 3.7 : 5.7)
     body.position.y = (flame ? 1.38 : bat ? 2.16 : 1.57) + sin(phase - 0.9) * 0.148 + hit * 0.082

@@ -54,6 +54,7 @@ function player(saved = {}) {
       sampleRate = 8000
       resumed = 0
       notes = 0
+      buffers = 0
       gains = []
       createGain() {
         const g = node()
@@ -66,6 +67,7 @@ function player(saved = {}) {
         return bytes
       }
       createBufferSource() {
+        this.buffers++
         const source = {
           ...node(),
           playbackRate: param(),
@@ -355,6 +357,17 @@ test('Tactical combat telegraphs, impacts, dodge, interrupt, counter, shield-blo
     assert.equal(ctx.notes, far, fx + ' should stay silent out of range')
     audio.effect(fx, 4, motion)
     assert.ok(ctx.notes >= far + 2, fx + ' should synthesize multi-layered audio')
+  }
+  for (const [animal, info] of Object.entries(species)) {
+    if (!info.companion) continue
+    for (const special of [false, true]) {
+      const {notes, buffers} = ctx
+      audio.effect('companion', 22, {animal, special})
+      assert.equal(ctx.notes + ctx.buffers, notes + buffers)
+      audio.effect('companion', 4, {animal, special})
+      assert.ok(ctx.notes > notes, animal + ' needs an impact')
+      assert.ok(ctx.buffers >= buffers + 2, animal + ' needs movement and contact noise')
+    }
   }
   const beforeBlade = ctx.notes
   audio.effect('swing', 2, { weapon: 'blade', slot: 0, ms: 1140 })

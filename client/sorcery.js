@@ -9,6 +9,42 @@ import { spells } from './world.js'
 import { arrowRelease, arrowTravel } from './combat.js'
 import * as T from './vendor/three.module.min.js'
 
+function petImpact(fx, from, to, {animal, special}, age, low) {
+  const colors = { hare:0x9fffaa, fox:0xff9b58, wolf:0xd9efff, boar:0xeead70, stag:0xffda88,
+    owl:0x70caff, mistfox:0x71eaff, starstag:0xdbadff, wyrm:0xff7025 }
+  const tint = colors[animal]
+  const fire = animal === 'wyrm', frost = animal === 'mistfox', star = animal === 'starstag'
+  const u = Math.min(1,age / 0.18), strength = Math.min(1,(0.57-age)*4)
+  if (special && (fire || frost || star)) {
+    const n = low ? 1 : star ? 3 : 2
+    for (let i=0; i<n; i++) {
+      fx.ribbon(i ? tint : fire ? 0xffd555 : 0xe9ffff, fire ? 0.155 : 0.055, strength, v => {
+        const w = v*u, phase = w*8 - age*15 + i*2.1
+        const q = from.clone().lerp(to,w)
+        const r = Math.sin(w*Math.PI)*(star ? 0.32 : 0.11)
+        q.y += r * (Math.cos(phase) + 0.7)
+        q.x += r * Math.sin(phase)
+        q.z += r * Math.cos(phase)
+        return q
+      }, low ? 6 : 12)
+    }
+  } else if (age < 0.31) {
+    const double = animal === 'wolf' && special
+    for (const sign of double ? [-1,1] : [1]) {
+      fx.ribbon(tint,0.055,1-age/0.32,v=>{
+        const q = from.clone().lerp(to,u*(0.5+0.5*v))
+        q.y += sign * Math.sin(v*Math.PI) * 0.22
+        return q
+      },5)
+    }
+  }
+  if (age < 0.15) return
+  const progress = (age-0.15)/0.42
+  fx.scatter(to,tint,progress,special ? 0.61 : 0.29,low ? 4 : special ? 10 : 5)
+  if (special && (animal === 'boar' || animal === 'stag' || star))
+    fx.shock(to,0.2+progress*0.94,tint,1-progress)
+}
+
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
 export const palettes = {
   firewall: [0xff531e, 0xffd970],
@@ -108,10 +144,17 @@ export function sorcery(scene, glowTex, position = () => undefined, actors) {
   })
   function cast(m, actor, time, origin) {
     const technique = m.motion && m.motion.slot >= 0
-    if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing', 'spark'].includes(m.fx)) return
+    if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing', 'spark', 'companion'].includes(m.fx)) return
+    if (m.fx === 'companion') {
+      if (alive.length >= 16) return
+      const height = { hare:0.35, fox:0.52, wolf:0.78, boar:0.62, stag:1.35,
+        owl:1.48, mistfox:0.55, starstag:1.48, wyrm:1.38 }[m.motion.animal]
+      origin = actor.position.clone().add(vec(0,height,0))
+    }
     if (alive.length >= 20) alive.shift()
     alive.push({
       owner: m.id,
+      emitter: m.fx === 'companion' && m.motion.special ? actor.petEmitter : undefined,
       facing: actor.rotation.y,
       technique,
       start: time + (!technique && m.motion && m.fx === 'arrow' ? arrowRelease(m.motion.ms) / 1000 : 0),
@@ -170,11 +213,20 @@ export function sorcery(scene, glowTex, position = () => undefined, actors) {
       const { start, from, to, key, motion } = alive[j]
       if (t < start) continue
       const age = Math.max(0, t - start)
-      if (age > (alive[j].technique ? 2 : Math.max(1.55, alive[j].travel))) {
+      if (age > (key === 'companion' ? 0.57 : alive[j].technique ? 2 : Math.max(1.55, alive[j].travel))) {
         alive.splice(j, 1)
         continue
       }
       const shot = alive[j]
+      if (key === 'companion') {
+        follow(to, shot.target)
+        if (shot.emitter) {
+          const antlers = motion.animal === 'starstag'
+          shot.emitter.localToWorld(from.set(0, antlers ? 0.39 : -0.035, antlers ? 0 : 0.34))
+        }
+        petImpact(fx, from, to, motion, age, low)
+        continue
+      }
       if (t <= shot.until || ['ward', 'aegis', 'spring', 'chorus', 'lifeflow', 'heal', 'light'].includes(key)) {
         follow(to, shot.target)
         if (shot.targets && motion?.hits) motion.hits.forEach((hit, i) => follow(shot.targets[i + 1], hit.to))

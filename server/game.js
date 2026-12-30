@@ -48,7 +48,7 @@ import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
 import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
-import { attempt, respond, release, offer, react, angry, spareAnimal, tendAnimal, interruptTaming } from './taming.js'
+import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
 import { inspectTown } from './council.js'
@@ -201,7 +201,8 @@ function pay(p, items) {
 }
 const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
-import { roster, petStats } from '../client/companions.js'
+import { tickCompanion, resetCompanion, markPrey } from './companionCombat.js'
+import { roster, petModes } from '../client/companions.js'
 import { Duels } from './duels.js'
 export class Game {
   duels = new Duels(this)
@@ -703,6 +704,7 @@ export class Game {
     }
     for (const s of this.online.values()) {
       if (s.match && packet.fx) continue
+      if (fx === 'companion' && (s.away || s.p.room || s.p.trip || !samePlane(s.p,p) || dist(s.p,p) > 30)) continue
       if (depthAt(p) && !samePlane(s.p, p)) continue
       s.send(packet)
     }
@@ -1003,6 +1005,7 @@ export class Game {
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage, null, false)
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     const dealt = Math.min(m.hp, damage)
+    if (dealt > 0 && !periodic && skill !== 'lore' && p.pets?.length) markPrey(this, p, m)
     battleNote(this,p,'dealt',dealt)
     if (p.automated && !periodic && dealt > 0) this.experience?.strike(p, m)
     m.hp -= damage
@@ -1059,6 +1062,12 @@ export class Game {
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
     if (m.op === 'forge' && m.action === 'practice') return practice(this, s, m)
+    if (m.op === 'petMode') {
+      if (s.match || !p.pets.length || p.stabled || typeof m.item !== 'string' || !Object.hasOwn(petModes, m.item)) return
+      roster(p)[0].mode = m.item
+      resetCompanion(s)
+      return
+    }
     if (m.op === 'gearVisibility') {
       const key = m.item === 'helm' ? 'hideHelmet' : m.item === 'shield' ? 'hideMageShield' : null
       if (!key || typeof m.hidden !== 'boolean') return
@@ -1567,6 +1576,7 @@ export class Game {
     if (m.op === 'stable') {
       if (p.pets.length && !p.stabled) perform(this, p, 'release', s.pet)
       p.stabled = true
+      resetCompanion(s)
       delete s.pet
       return
     }
@@ -1803,6 +1813,7 @@ export class Game {
         p.petProgress.unshift(data)
         delete p.stabled
       } else if (!m.index) p.stabled = true
+      resetCompanion(s)
       s.pet = null
       return
     }
@@ -2779,42 +2790,7 @@ export class Game {
       const natural = !p.lastHit || now - p.lastHit > 8000 ? regen.hp : 0
       const elixir = p.renewal > now ? potionPower(p, 'renewal', max) : 0
       p.hp = Math.min(max.hp, p.hp + this.healing(p, dt * (natural + elixir)))
-      if (p.pets.length && !p.stabled && !s.away && !p.room && !invisible(p, now)) {
-        if (!s.pet || s.pet.type !== p.pets[0] || dist(s.pet, p) > 10)
-          s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
-        const pet = s.pet,
-          d = dist(pet, p)
-        const feeding = visibleAction(s, now)?.kind === 'vet'
-        if (feeding && d > 0.01 && d < 2.5) {
-          pet.a = Math.atan2(p.x - pet.x, p.z - pet.z)
-          const distance =
-            { hare: 0.94, fox: 1.41, boar: 1.71, wolf: 1.97, stag: 2.06, owl: 1.25, wyrm: 2.04 }[
-              pet.type
-            ] ?? 1.4
-          const delta = (d - distance) * Math.min(1, dt * 7)
-          const x = pet.x + delta * Math.sin(pet.a),
-            z = pet.z + delta * Math.cos(pet.a)
-          if (clear({ x, z }, nearby(pet, this.db.homes), 0.27, true)) Object.assign(pet, { x, z })
-        } else if (d > 1.55) {
-          pet.a = Math.atan2(p.x - pet.x, p.z - pet.z)
-          pet.x += (p.x - pet.x) * dt * 4
-          pet.z += (p.z - pet.z) * dt * 4
-        }
-        const enemy = this.mobs.find(
-          (o) =>
-            o.hp > 0 && o.target === p.id && dist(o, p) < 3 && !spareAnimal(o, p, now) &&
-            this.hunts.canHit(p, o) && clearShot(this, o, p),
-        )
-        if (enemy && !(s.petAt > now)) {
-          const { damage, until } = petStats(p)
-          const data = roster(p)[0]
-          data.xp = Math.min(1000, data.xp + 1)
-          train(p, 'lore', ...(until > now ? ['vet'] : []))
-          this.event(pet, 'swing', enemy, damage)
-          this.hit(p, enemy, damage, false, false, false, 'lore')
-          s.petAt = now + 1450
-        }
-      }
+      tickCompanion(this, s, dt)
     }
     this.boats.tick(dt)
     this.projectiles.tick()
@@ -3222,7 +3198,7 @@ export class Game {
         ...equipmentView(q),
         weapon: q.weapon,
       })
-      if (pet && !hidden) {
+      if (pet && !hidden && !away && !q.room && !q.trip && !q.stabled && q.hp > 0 && q.pets[0] === pet.type) {
         const feeding = visibleAction(session, this.now)
         entities.push({
           ...pet,

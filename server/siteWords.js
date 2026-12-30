@@ -1,5 +1,6 @@
 // Public templates only. Keep the text of each German node or attribute as the key.
 export const english = {
+  "Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit.": "Under Home and Animals, choose a mode for each summoned pet. Defensive protects you within 6 m. Assist follows your last hit within 18 m. Peaceful never attacks. A paw marks pet hits. Each species has its own special ability with a 10-second cooldown.",
   "Tab": "Tab",
   "Kampf und Abenteuer wechseln im freien Spiel. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Shift bleibt für Bewegung frei.": "Switch Combat and Adventure in play. Q, R, F, C, G, H, T, Y and Z stay the same. Shift remains free for movement.",
   "Unter Tastenbelegung zwei Fähigkeiten anklicken oder aufeinander ziehen. Die Empfehlung gilt pro Buch und lässt sich rückgängig machen. Im Buch kannst du einzelne Tasten ändern.": "Under Key bindings, click two abilities or drag one onto another. Each book has its own recommended layout with undo. Edit individual keys in the book.",

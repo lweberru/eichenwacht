@@ -1748,3 +1748,30 @@ main .home-tabs .on {
 .deed-titles > div { font-size: .95em; color: #dbd3bc; overflow-wrap: anywhere }
 .deed-titles b { color: #fbdb98 }
 .deed-titles button[aria-pressed=true] { background: #254f45; color: #fff3ce }
+
+.pet-modes {
+  margin: 0.85rem 0;
+  padding: 0.85rem;
+  background: linear-gradient(110deg, #173632cc, #0d1a22aa);
+  border: 1px solid #78b49b77;
+  border-radius: 0.55rem;
+}
+.pet-modes > div { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.pet-modes button { flex: 1 1 auto; min-height: 42px; padding: 0.35rem 0.45rem; }
+.pet-modes button[aria-pressed="true"] { color: #fff3cc; background: #245649; border-color: #eabb6e; }
+.pet-modes p { margin: 0.55rem 0 0.3rem; }
+.pet-modes small { color: #b7cec9; }
+.pet-move { display: block; color: #88e0c3; margin-top: 0.5rem; }
+#labels .float.pet-hit {
+  color: #99ffdb;
+  white-space: nowrap;
+  font-size: 17px;
+  animation: pet-rise 1.15s ease-out both;
+}
+@keyframes pet-rise {
+  0% { opacity: 0; margin-top: 6px; }
+  12%, 70% { opacity: 1; }
+  100% { opacity: 0; margin-top: -22px; }
+}
+#labels .float.pet-hit.special { color: #ffe499; }
+#labels .pet-hit svg { width: 1em; height: 1em; margin-right: 0.25em; vertical-align: middle; }
