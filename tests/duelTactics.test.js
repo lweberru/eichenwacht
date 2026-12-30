@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { healingPower } from '../client/vitals.js'
 import { castTime } from '../client/combat.js'
 import { Game } from '../server/game.js'
 import { betaStart } from '../server/beta.js'
@@ -172,6 +173,37 @@ test('Projektil prüft Bewegung bis zum Einschlag, Flächen bleiben unberührt',
   }
 })
 
+test('Nur in der Kampfinstanz heilt der eigene Lebensstrom schwächer als der eines Verbündeten', () => {
+  for (const kind of ['self', 'ally', 'world', 'lab']) {
+    const { g, s, p, ally } = court('magic', 2)
+    if (kind === 'world') g.arena = false
+    if (kind === 'lab') g.duelTuning = { windup: {}, selfStream: 0.6 }
+    const target = kind === 'ally' ? ally : p
+    const factor = kind === 'lab' ? 0.6 : kind === 'self' ? 0.75 : 1
+    target.hp = 18
+    g.handle(s, { op: 'cast', spell: 'lifeflow', id: target.id })
+    assert.equal(target.lifeflow.power, healingPower(p, 'lifeflow', target) * factor, kind)
+    assert.equal(target.lifeflow.next, g.now + 1000)
+  }
+})
+
+test('Willenskraft befreit die KI sofort, schützt zwei Sekunden und bleibt danach auf Abklingzeit', () => {
+  for (const effect of ['stunnedUntil', 'rootUntil']) {
+    const { g, r, p } = court()
+    p[effect] = g.now + 1500
+    p.slow = g.now + 3000
+    duelTurn(g, r)
+    assert.equal(p[effect], undefined)
+    assert.equal(p.slow, undefined)
+    assert.equal(p.willUntil, g.now + 2000)
+    assert.equal(p.cooldowns.will, g.now + 90000)
+    g.now += 3000
+    p.stunnedUntil = g.now + 1500
+    duelTurn(g, r)
+    assert.ok(p.stunnedUntil > g.now)
+  }
+})
+
 test('Lebensstrom und Schilde starten sofort. Gruppenheilung skaliert mit Heilstärke', () => {
   for (const spell of ['lifeflow', 'ward', 'aegis']) {
     const { g, s, p, ally } = court('magic', 2)
@@ -286,6 +318,8 @@ test('Labor übernimmt neue Werte nur zwischen Spiegelpaaren und verwirft ungül
     '{"windup":{"lifeflow":500}}',
     '{"damage":{"ranged":6}}',
     '{"aim":0}',
+    '{"selfStream":0.49}',
+    '{"selfStream":1.1}',
   ]) {
     writeFileSync(file, broken)
     assert.throws(() => readTuning(file))

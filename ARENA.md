@@ -14,7 +14,7 @@ Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, M
 
 ## A02 · Königshof
 
-Goldhains heller Steinboden mit vier Säulen und einem kleinen, zweistufigen Brunnen. Das runde Becken misst 3,10 m im Durchmesser. Der direkte Weg ist versperrt, der kurze Umfang ermöglicht es Verfolgern, die andere Seite abzuschneiden. Alle vier Hauptplätze messen 64 × 64 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 16 × 16 m außerhalb des Felds. Nur die beiden 16 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Vier statische Bäume in der Frostfeste dienen als Deckung. Die Räume verzichten auf Wetterpartikel, NPCs und animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
+Goldhains heller Steinboden mit vier Säulen und einem kleinen, zweistufigen Brunnen. Das runde Becken misst 3,10 m im Durchmesser. Der direkte Weg ist versperrt, der kurze Umfang ermöglicht es Verfolgern, die andere Seite abzuschneiden. Alle vier Hauptplätze messen 64 × 64 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 8 × 8 m außerhalb des Felds. Nur die beiden 8 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Vier statische Bäume in der Frostfeste dienen als Deckung. Die Räume verzichten auf Wetterpartikel, NPCs und animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
 
 ## A03 · Ablauf
 
@@ -42,7 +42,7 @@ Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen vo
 
 ## A07 und A08 · KI und Training
 
-[Klassenvergleich vor und nach der Taktikänderung](ARENA-VERGLEICH.md) · Je 3.504 KI-Partien für 1.3.141 und den vorbereiteten Stand 1.3.142 mit zusätzlichen Kontrollen für Bewegung, Heilung und Feuermagie.
+[Klassenvergleich vor und nach der Taktikänderung](ARENA-VERGLEICH.md) · Je 3.504 KI-Partien für 1.3.141, die erste Vorschau und die Feinabstimmung von 1.3.142. Der letzte Vergleich trennt Startkammern und Kampfwerte.
 
 Freie KI-Abenteurer nehmen freiwillig teil. Sie suchen Partner, spielen in eigenen oder gemischten Teams und erinnern sich an Begegnungen, bevorzugte Partner und Rivalen. Keine Zwangszuweisung menschlicher Mitspieler. Gemeinsame Zielwahl, Schutz, Abstände und Heilung sollen erkennbar sein. Trainingspartien in isolierten Testwelten dienen der Prüfung von Rollen, Karten, Seitenvorteilen und Dauer. Kein automatischer Austausch des Produktionsmodells. Ein GPU-Server ist keine Voraussetzung.
 
@@ -84,7 +84,7 @@ Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrat
   ┌───────┤                               ├───────┐
   │       ║                               ║       │
   │ Blau  ║          64 × 64 m            ║  Rot  │
-  │16 × 16║                               ║16 × 16│
+  │ 8 × 8 ║                               ║ 8 × 8 │
   └───────┤                               ├───────┘
           │                               │
           │                               │
@@ -121,7 +121,9 @@ Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer, der Leben
 | Meteoritenschauer, Sternenfall | 0,75 / 0,95 s |
 | Meisterschuss | 2,80 s im Stand, mit Jägermal 2,50 s gegen Figuren und 2,30 s gegen Monster. Ein aktiver Schattenmantel kann das Zielen verdecken |
 
-Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,97 gegen Fernkampf und 1,40 gegen Zauberstäbe. Für Jägermanöver gilt 0,96. Die übrige Spielwelt behält ihre bisherigen Schadensfaktoren.
+Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,69 gegen Fernkampf und 1,44 gegen Zauberstäbe. Für Jägermanöver gilt 0,71. Der eigene Lebensstrom wirkt mit 75 % Heilstärke. Für Verbündete zählt die volle Heilstärke. Die übrige Spielwelt behält ihre bisherigen Schadens- und Heilwerte.
+
+Willenskraft löst Betäubung, Fesseln und Verlangsamungen und schützt zwei Sekunden vor erneuter Bewegungskontrolle. Die Abklingzeit beträgt 90 Sekunden. Die KI setzt sie bei Betäubung oder bei Fesseln mit mehr als 0,8 Sekunden Restdauer ein. Eine bloße Verlangsamung reicht ihr dafür nicht. Direkter Schaden und die Zaubersperre des Störschusses bleiben wirksam.
 
 ### Ausweichen in der Arena und in der Welt
 

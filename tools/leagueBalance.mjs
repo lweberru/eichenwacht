@@ -67,7 +67,14 @@ export function match(a, b, room, seed, swap, setup) {
     m.arena.handle = (s, cmd) => {
       const start = s.next,
         art = s.art
+      const before = cmd.op === 'will' && s.p.cooldowns?.will
       dispatch(s, cmd)
+      // Will does not use the action lock. Count only successful releases.
+      if (cmd.op === 'will') {
+        if (s.p.cooldowns?.will > m.arena.now && before !== s.p.cooldowns.will)
+          uses.will = (uses.will || 0) + 1
+        return
+      }
       if (cmd.op === 'move' || !(s.next > start || s.art !== art)) return
       const key =
         cmd.art ||

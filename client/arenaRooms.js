@@ -1,9 +1,9 @@
 // Fixed metre coordinates outside land, interiors and dungeon floors. Matches
 // can share coordinates because each has a private combat simulation.
 // The outline and collision rectangles share the same 64 m square and
-// two exterior 16 m squares. Each mouth is a single 16 m wide gate.
+// two exterior 8 m squares. Each mouth is a single 8 m wide gate.
 export const courtHalf = 32,
-  chamber = 16,
+  chamber = 8,
   gateHalf = chamber / 2,
   endWall = courtHalf + chamber
 export const outline = [

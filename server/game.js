@@ -71,7 +71,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { castTime, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { castTime, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, duelSelfStream, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { bossDamage, bossRecovering, recoverBoss } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
@@ -2424,7 +2424,8 @@ export class Game {
       // only after the new cast has passed all checks and paid its costs.
       patient.lifeflow = {
         caster: p.id,
-        power: healingPower(p, key, patient),
+        power: healingPower(p, key, patient) *
+          (this.arena && patient === p ? this.duelTuning?.selfStream ?? duelSelfStream : 1),
         next: now + 1000,
         until: now + boostDuration(p,patient,spell.duration * 1000),
       }

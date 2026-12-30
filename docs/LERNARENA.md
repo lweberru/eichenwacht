@@ -47,7 +47,7 @@ Der letzte Klassenvergleich hat eigene Startwerte und bewertet alle Aufstellunge
 
 ### Zauberzeiten ohne Neustart abstimmen
 
-Die Testliga nutzt Kopien im Arbeitsspeicher. Jeder Prozess liest seine lokale JSON-Datei unmittelbar vor einem Paar aus Hin- und Rückspiel und verwendet für beide Kämpfe dieselben Werte. Laufende Partien behalten ihre Regeln. Die Datei enthält ausschließlich Zahlen für Zauberzeiten, Meisterschuss, Erholung, Unterbrechung und Schaden. In der Spielwelt gibt es dafür weder eine Netzwerk-Schnittstelle noch einen Dateiwächter.
+Die Testliga nutzt Kopien im Arbeitsspeicher. Jeder Prozess liest seine lokale JSON-Datei unmittelbar vor einem Paar aus Hin- und Rückspiel und verwendet für beide Kämpfe dieselben Werte. Laufende Partien behalten ihre Regeln. Die Datei enthält ausschließlich Zahlen für Zauberzeiten, Meisterschuss, Erholung, Unterbrechung, Schaden und die Selbstheilung durch Lebensstrom. In der Spielwelt gibt es dafür weder eine Netzwerk-Schnittstelle noch einen Dateiwächter.
 
 ```sh
 lab=$(mktemp -d)
@@ -55,7 +55,7 @@ node tools/lernarena/duelTuning.mjs > "$lab/werte.json"
 node tools/lernarena/duelTuning.mjs "$lab/werte.json" 0 1 4 --watch > "$lab/fights.jsonl"
 ```
 
-Bearbeite die Datei im selben Verzeichnis aus einem zweiten Fenster. Für eine Variante mit 750 ms genügt `{"windup":{"heal":750}}`. Nicht gesetzte Felder nehmen die Standardwerte an. Die Einzelheilung erlaubt 500 bis 1.000 ms. Die beiden Grundzeiten der Gruppenheilung müssen über 1.000 ms liegen. Der Zuschlag für Heilstärke kommt hinzu. Schilde und Lebensstrom bleiben sofort verfügbar. Eine fehlerhafte Änderung verwirft der laufende Prozess. Die Datei `{}` stellt die Vorgaben wieder her. Jede Zeile der Ausgabe enthält die benutzten Werte. Ohne `--watch` endet der Prozess nach der gewünschten Zahl an Durchgängen. Mit `--all` kommen auch Zweier- und Viererteams hinzu.
+Bearbeite die Datei im selben Verzeichnis aus einem zweiten Fenster. Für eine Variante mit 750 ms genügt `{"windup":{"heal":750}}`. Nicht gesetzte Felder nehmen die Standardwerte an. Die Einzelheilung erlaubt 500 bis 1.000 ms. Die beiden Grundzeiten der Gruppenheilung müssen über 1.000 ms liegen. Der Zuschlag für Heilstärke kommt hinzu. Schilde und Lebensstrom bleiben sofort verfügbar. `{"selfStream":0.75}` setzt die Stärke des eigenen Lebensstroms auf 75 %. Erlaubt sind 0,5 bis 1. Auf Verbündete wirkt er voll. Die Statistik `uses.will` erfasst erfolgreiche Befreiungen anhand der neu gestarteten Abklingzeit, da Willenskraft keine normale Aktionspause auslöst. Eine fehlerhafte Änderung verwirft der laufende Prozess. Die Datei `{}` stellt die Vorgaben wieder her. Jede Zeile der Ausgabe enthält die benutzten Werte. Ohne `--watch` endet der Prozess nach der gewünschten Zahl an Durchgängen. Mit `--all` kommen auch Zweier- und Viererteams hinzu.
 
 Für den Vergleich mit genau den Startwerten der großen Auswertung verwende die zuvor erzeugte Datei `league.jsonl`. Die erste Probe erfasst auch Ansturm, Unterbrechungen, Meisterschüsse und Treffer. Die zweite beschränkt sich auf Magier gegen andere Klassen.
 

@@ -307,7 +307,7 @@ Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüs
 
 Lebensstrom und beide Schilde wirken sofort. Heilung braucht 1000 ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1050–1800 ms. Ein Treffer mit Lebenspunktverlust unterbricht die Vorbereitung, auch beim Meisterschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.
 
-In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 97 % gegen Bogen oder Armbrust und 140 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 96 %. Schadensgrenzen gelten weiterhin.
+In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 144 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
 
 Im offenen PvP gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 

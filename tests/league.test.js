@@ -95,7 +95,7 @@ test('Four low-cost mirrored courts have solid cover and two retractable gates',
         b = { x: o.x + (o.r ?? o.hx) + 1, z: o.z }
       if (!o.rim) assert.equal(clearShot({}, a, b), !!o.water)
     }
-    const p = { x: room.x - 40, z: room.z }
+    const p = { x: room.x - 36, z: room.z }
     move(p, -40, 0, nearby(p))
     assert.ok(fits(room, p))
   }
@@ -229,7 +229,11 @@ test('Four-player sides start at equal distance. Heal damping applies in second 
   const { g, begin, l, all, send } = setup(4)
   const { match, arena, fighters } = begin()
   assert.equal(match.end - match.start, 300000)
-  for (const f of fighters) assert.equal(Math.abs(f.p.x - arena.leagueRoom.x), 40)
+  for (const { p } of fighters) {
+    assert.equal(Math.abs(p.x - arena.leagueRoom.x), 36)
+    assert.ok(fits(arena.leagueRoom, p))
+    assert.ok(Math.abs(p.z - arena.leagueRoom.z) < 3)
+  }
   g.now = match.start + 225000
   g.duels.tick(0.05)
   assert.equal(arena.healing(fighters[0].p, 20), 15)
@@ -311,14 +315,16 @@ test('Arena automatically finds eligible KI opponents, honours human-only and ac
 test('Separate square start rooms have a single opening each, no shortcuts around the corners', () => {
   for (const room of rooms)
     for (const sign of [-1, 1]) {
-      const p = { x: room.x + sign * 40, z: room.z }
+      const p = { x: room.x + sign * 36, z: room.z }
       assert.ok(fits(room, p))
-      assert.ok(!fits(room, { ...p, z: p.z + 10 }))
+      assert.ok(fits(room, { ...p, x: room.x + sign * 39, z: p.z + 3 }))
+      assert.ok(!fits(room, { ...p, x: room.x + sign * 40.1 }))
+      assert.ok(!fits(room, { ...p, z: p.z + 4.1 }))
       const target = { x: room.x + sign * 30, z: p.z + 20 }
       assert.ok(fits(room, target))
       assert.equal(clearShot({}, p, target), false)
       move(p, 0, 20, nearby(p))
-      assert.ok(p.z < room.z + 8)
+      assert.ok(p.z < room.z + 4)
       move(p, -sign * 12, 0, nearby(p))
       assert.ok(Math.abs(p.x - room.x) < 32)
       move(p, 0, 20, nearby(p))

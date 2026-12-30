@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
-import { spellWindup } from '../../client/combat.js'
+import { spellWindup, duelSelfStream } from '../../client/combat.js'
 import { duelDamageFactors, arts } from '../../client/martial.js'
 import { rooms } from '../../client/arenaRooms.js'
 import { match, teams } from '../leagueBalance.mjs'
@@ -11,6 +11,7 @@ import { match, teams } from '../leagueBalance.mjs'
 const defaults = {
   windup: spellWindup,
   damage: duelDamageFactors,
+  selfStream: duelSelfStream,
   aim: arts.F12.windup,
   recovery: 350,
   interrupt: 350,
@@ -26,6 +27,11 @@ function checked(input, base, path = '') {
         throw new Error('heal must be between 500 and 1000 ms')
       if (path === 'windup.' && ['spring', 'chorus'].includes(key) && value <= 1000)
         throw new Error('Group heals must take longer than single heals')
+      if (key === 'selfStream') {
+        if (!Number.isFinite(value) || value < 0.5 || value > 1) throw new Error('Out of range ' + key)
+        copy[key] = value
+        continue
+      }
       const [min, max] =
         path === 'damage.'
           ? [0.5, 1.5]

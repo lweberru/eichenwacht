@@ -45,7 +45,9 @@ export const recoverySeconds = {
   chorus: 18,
   aegis: 32,
 }
-// Only self-casting the instant heal after a player hit extends its cooldown.
+// Isolated practice and league fights only. Allies keep the full stream.
+export const duelSelfStream = 0.75
+// Only self-casting the direct heal after a player hit extends its cooldown.
 export const duelHealSeconds = 9
 // A single early spell may wait for the shared action lock, never bypass it.
 export const castBufferMs = 250

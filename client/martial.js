@@ -3,7 +3,7 @@ import { rank, weapons } from './progression.js'
 // Only the new book attacks against players, before protection and damage caps.
 export const artPvp = { ranged: 1.12, melee: 0.94, meleeVsRanged: 0.72 }
 // Isolated duels and league only. Keep the open world and melee mirrors unchanged.
-export const duelDamageFactors = Object.freeze({ ranged: 0.96, melee: artPvp.melee, meleeVsRanged: 0.97, meleeVsMagic: 1.4 })
+export const duelDamageFactors = Object.freeze({ ranged: 0.71, melee: artPvp.melee, meleeVsRanged: 0.69, meleeVsMagic: 1.44 })
 
 export const martialItems = {
   leather: 'Leder',

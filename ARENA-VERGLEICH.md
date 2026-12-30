@@ -1,6 +1,22 @@
 # Arena der Krone · Klassenvergleich
 
-## Duelltaktik und Klassenvergleich 1.3.142 · vorbereitet
+## Feinabstimmung für 1.3.142 · 30. Dezember 2026 · vorbereitet
+
+Die Hauptserie verwendet dieselben 3.504 Partien wie die erste Vorschau. Ein separater Durchgang mit 288 Duellen trennt die kürzeren Wege am Start von der Änderung an Manövern und eigenem Lebensstrom. Zur Kontrolle kamen 576 weitere Duelle mit unabhängigen Startwerten hinzu. Jede Paarung ist gleichmäßig über die vier Karten und beide Seiten verteilt. Die Zahlen zeigen Siege der zuerst genannten Klasse.
+
+| Paarung | Erste Vorschau | Nur kleinere Kammern | Neue Werte | Neue Kontrollserie | Neue Werte und Kontrolle |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Krieger gegen Jäger | 59/96 | 50/96 | 45/96 | 92/192 | 137/288 · 47,6 % |
+| Jäger gegen Magier | 79/96 | 81/96 | 55/96 | 94/192 | 149/288 · 51,7 % |
+| Magier gegen Krieger | 75/96 | 81/96 | 52/96 | 98/192 | 150/288 · 52,1 % |
+
+Die engen Gesamtwerte belegen keine gesicherte Rangfolge. Je Karte schwankt die Bilanz teils deutlich. Im Königshof gewann der Jäger 13 von 72 Duellen gegen Magier, im Gebrochenen Siegel 51 von 72. Alle 96 Magierduelle gegeneinander in der Hauptserie erreichten das Zeitlimit. Beide Fälle bleiben für Spielertests interessant. In der Kontrollserie setzte die KI Willenskraft 562-mal erfolgreich ein. Die Laborstatistik zählt ab diesem Stand die tatsächlich ausgelöste Abklingzeit.
+
+Eine weitere Probe sperrte Willenskraft jeweils auf einer Seite. In denselben 192 Duellen je Vergleich gewann der Jäger gegen Krieger mit Willenskraft 100-mal und ohne 83-mal. Für Krieger gegen Jäger stand es mit und ohne eigene Willenskraft 92 zu 113, für Magier gegen Krieger 98 zu 100. Ohne Willenskraft nutzte der Krieger 261-mal die Befreiung statt 213-mal. Der Versuch misst die Folgen der heutigen KI-Entscheidung einschließlich veränderter Folgeaktionen. Ob eine andere Priorität für Befreiung hilft, ist offen.
+
+Die interne Teamauswertung umfasst alle sechs Zweier- und 15 Viereraufstellungen. Es gibt keine Sonderwerte für einzelne Teamkombinationen. Die folgenden Tabellen dokumentieren den früheren Versuch mit größeren Startkammern.
+
+## Erste Vorschau für 1.3.142 · vor der Feinabstimmung
 
 Der Vergleich verwendet die gleichen 3.504 Startwerte und Seiten wie 1.3.141, darunter 1.008 Partien mit identischer Klassenmischung auf beiden Seiten. Es sind 1.752 Paare aus Hin- und Rückspiel. Die Aufstellung beider Seiten, Startwert und Platzreihenfolge wurden für jede Zeile abgeglichen. In die Quoten gehen nur Vergleiche unterschiedlicher Aufstellungen ein. Ein Sieg ergibt einen Punkt, ein Remis einen halben. Die vier Kartenspalten zeigen die neue Taktik.
 

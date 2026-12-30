@@ -1,7 +1,7 @@
 import { myths } from '../client/mythic.js'
 import { runeItems } from '../client/runeLore.js'
 import { follow } from './combos.js'
-import { spellWindup } from '../client/combat.js'
+import { spellWindup, duelSelfStream } from '../client/combat.js'
 import { artPvp, duelDamageFactors, arts } from '../client/martial.js'
 import { courses, manualSource, teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
@@ -71,8 +71,8 @@ export function martialGuide(lang) {
   const percent = factor => Math.round(factor * 100) + (en ? '%' : ' %')
   const duel = duelDamageFactors
   paragraphs.push(en
-    ? `In practice duels and league matches, melee book strikes use ${percent(duel.melee)} against melee weapons, ${percent(duel.meleeVsRanged)} against bows or crossbows and ${percent(duel.meleeVsMagic)} against wands. Ranged book shots use ${percent(duel.ranged)}. Damage caps still apply.`
-    : `In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit ${percent(duel.melee)} gegen Nahkampfwaffen, ${percent(duel.meleeVsRanged)} gegen Bogen oder Armbrust und ${percent(duel.meleeVsMagic)} gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit ${percent(duel.ranged)}. Schadensgrenzen gelten weiterhin.`)
+    ? `In practice duels and league matches, melee book strikes use ${percent(duel.melee)} against melee weapons, ${percent(duel.meleeVsRanged)} against bows or crossbows and ${percent(duel.meleeVsMagic)} against wands. Ranged book shots use ${percent(duel.ranged)}. Damage caps still apply. Life stream on yourself heals at ${percent(duelSelfStream)} strength. Allies receive the full effect.`
+    : `In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit ${percent(duel.melee)} gegen Nahkampfwaffen, ${percent(duel.meleeVsRanged)} gegen Bogen oder Armbrust und ${percent(duel.meleeVsMagic)} gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit ${percent(duel.ranged)}. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit ${percent(duelSelfStream)} der Heilstärke, auf Verbündete mit voller Stärke.`)
   paragraphs.push(en
     ? `In open-world PvP, book strikes use ${percent(artPvp.melee)} of their base damage in melee or ${percent(artPvp.meleeVsRanged)} against a bow or crossbow. Ranged book shots use ${percent(artPvp.ranged)}. Damage caps still apply.`
     : `Im offenen PvP gehen Nahkampftreffer aus dem Buch mit ${percent(artPvp.melee)} ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit ${percent(artPvp.meleeVsRanged)}. Für Schüsse aus dem Jägerbuch gelten ${percent(artPvp.ranged)}. Die Schadensgrenzen bleiben bestehen.`)
