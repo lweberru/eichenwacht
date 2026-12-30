@@ -310,6 +310,7 @@ export class Duels {
       center:room?{x:room.x,z:room.z,r:room.r}:center,
       court:room?.id,
       watching:watch?watch.fighter.p.name:undefined,
+      outcome: m.players.get(s).outcome,
       preview:m.preview,
       living:m.league?.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
       id: m.id,
@@ -319,7 +320,11 @@ export class Duels {
       end: m.end,
       count: m.players.size,
     }
-    frame.combat = m.preview || (m.league && this.g.now < m.start) ? 0 : m.end - this.g.now
+    if (m.returnAt) {
+      frame.now = this.g.now
+      frame.me.death = undefined
+    }
+    frame.combat = m.returnAt || m.preview || (m.league && this.g.now < m.start) ? 0 : m.end - this.g.now
     return frame
   }
   exit(m, s, text) {

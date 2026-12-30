@@ -44,6 +44,7 @@ export class League {
   }
   queue = new Set()
   absent = new Map()
+  returning = new Set()
   eligible(s, planning = false) {
     const g = this.g
     return (
@@ -324,6 +325,10 @@ export class League {
   }
   tick() {
     const g = this.g
+    // A paused league must still return everyone to the world.
+    for (const match of this.returning) {
+      if (g.now >= match.returnAt) this.returnToWorld(match)
+    }
     if (this.next > g.now) return
     this.next = g.now + 500
     const db = season(g)
@@ -400,6 +405,7 @@ export class League {
   leave(s, lost) {
     const m = s.match,
       v = m.players.get(s)
+    if (m.returnAt && !lost) return
     if (lost) {
       v.until = this.g.now + 30000
       v.fighter.dx = v.fighter.dz = 0
@@ -415,6 +421,7 @@ export class League {
     const old = this.absent.get(s.p.id)
     if (!old) return
     this.absent.delete(s.p.id)
+    if (old.match.returnAt <= this.g.now) return this.returnToWorld(old.match)
     const m = old.match,
       v = m.players.get(old)
     s.match = m
@@ -427,6 +434,7 @@ export class League {
     delete old.match
   }
   fight(m, dt) {
+    if (m.returnAt) return
     const {
         arena: g,
         players,
@@ -494,6 +502,23 @@ export class League {
       winner,
       seconds: Math.max(0, Math.round((g.now - m.start) / 1000)),
     }
+    // Score exactly once here. Keep the final scene frozen only for human viewers.
+    const audience = teams.some((team) => team.some((q) => !q.p.automated))
+    const sides = teams.map((team) => ({
+      color: m.players.get(team[0]).side,
+      names: team.map((q) => q.p.name),
+      living: team.filter((q) => m.players.get(q).fighter.p.hp > 0).length,
+      health:
+        Math.round(
+          (1000 *
+            team.reduce((sum, q) => {
+              const p = m.players.get(q).fighter.p
+              return sum + Math.max(0, p.hp) / maxima(p).hp
+            }, 0)) /
+            n,
+        ) / 10,
+    }))
+    m.returnAt = g.now + (audience ? 8000 : 0)
     db.history.unshift(record)
     if (db.history.length > 500) db.history.pop()
     db.played ??= {}
@@ -521,11 +546,20 @@ export class League {
           }
           wallet.marks += marks
         }
-        if (this.absent.get(s.p.id) === s) this.absent.delete(s.p.id)
-        delete s.match
-        delete s.chart
+        v.outcome = {
+          sides,
+          winner,
+          side: i,
+          seconds: record.seconds,
+          timeout: g.now >= m.end,
+          delta,
+          group,
+          marks,
+          score: Math.round(db.ratings[individual(n, s.p.id)].r),
+          returnAt: m.returnAt,
+        }
         s.restArena = g.now + this.agents.settings.cooldown * 1000
-        s.send({
+        v.receipt = {
           reset: true,
           tone: 'gold',
           log:
@@ -538,8 +572,20 @@ export class League {
             ' · ' +
             marks +
             ' ♛',
-        })
+        }
       }
     })
+    if (audience) this.returning.add(m)
+    else this.returnToWorld(m)
+  }
+  returnToWorld(m) {
+    this.returning.delete(m)
+    for (const [s, v] of m.players) {
+      if (this.absent.get(s.p.id) === s) this.absent.delete(s.p.id)
+      if (s.match !== m) continue
+      delete s.match
+      delete s.chart
+      s.send(v.receipt)
+    }
   }
 }

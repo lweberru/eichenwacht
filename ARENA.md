@@ -22,6 +22,12 @@ Nach der Annahme starten beide Seiten in getrennten Boxen. 15 Sekunden zum Betra
 
 Wer fällt, darf die eigene Seite weiter beobachten. Sind alle einer Seite ausgeschieden, endet die Runde. Bei Zeitablauf zählen zuerst die Überlebenden und danach die Summe der verbleibenden Lebensanteile bezogen auf die volle Anfangsbesetzung. Gleichstand ist ein Remis. Ein Verbindungsabbruch lässt die Kopie 30 Sekunden angreifbar. Eine Rückkehr ist während dieser Frist möglich. Aufgeben scheidet sofort aus.
 
+### Rundenende ab 1.3.145
+
+Nach dem letzten Treffer oder bei Zeitablauf bleibt die Arena acht Sekunden im Hintergrund stehen. Auf der Ergebnistafel steht deine Seite immer links. Sie zeigt Sieg, Niederlage oder Unentschieden, beide Aufstellungen, die Dauer und die Zahl der Überlebenden. Entscheidet bei Zeitablauf das Restleben, siehst du die verbleibenden Lebenspunkte beider Seiten in Prozent der jeweiligen vollen Teamstärke. Deine neue persönliche Wertung steht neben der Änderung. Dazu kommen im Doppel und Vierer die Änderung der Teamwertung sowie in allen Formaten deine verdienten Kronenmarken.
+
+Nach drei Sekunden beginnt der sichtbare Fünf-Sekunden-Countdown. Alle kehren gemeinsam an ihren Ausgangsort zurück. Die [Liga](server/league.js) wertet jede Runde beim Kampfende genau einmal, sperrt weitere Aktionen und übermittelt jeder Figur nur ihre eigenen Wertungsänderungen und Marken. Bei kurzer Trennung zeigt die [Ergebnistafel](client/arenaResult.js) nach der Wiederanmeldung die verbleibende Zeit. Reine KI-Runden ohne Zuschauer kehren sofort zurück. Das freie Übungsduell bleibt unverändert.
+
 ## A04 · Suche
 
 Die Krone im Spielmenü öffnet die Arena direkt. **Antreten** enthält Format, Besetzung und Spielersuche. **Rangliste** enthält die Saisonwerte, einzelne Aufstellungen, letzte Kämpfe und Vorsaison. **Belohnungen** zeigt die Kronenmarken und Titel. Die Wahl der Rangliste ändert das Format für den nächsten Kampf nicht. Eine laufende Suche oder Zusage bleibt in allen drei Ansichten bedienbar.

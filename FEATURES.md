@@ -2,10 +2,11 @@
 
 **Version 1.3.144 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Arena-Aufrufe im Weltchat · 30. Dezember 2026 · lokal vorbereitet
+## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · vorbereitet
 
+- [Rundenende](ARENA.md#rundenende-ab-13145) in allen drei Ligaformaten mit Krone, Aufstellungen, Dauer, entscheidendem Vergleich, Wertungsänderungen und Kronenmarken. Die Arena bleibt drei Sekunden im Hintergrund stehen, dann folgt der gemeinsame Fünf-Sekunden-Countdown. Auch bei einer Wiederanmeldung bleibt der Rückkehrzeitpunkt gleich.
 - „Arena 2v2?“ genügt als Aufruf. Verfügbare KI-Figuren entscheiden einmal pro Aufruf anhand von Neigung, Ligaziel, Format und Wachzeit. Sie antworten zeitversetzt mit dem Modus. Bei fehlendem Interesse oder einer neuen Verpflichtung bleibt eine Antwort aus. Für erkannte Aufrufe entfällt die allgemeine Gesprächsantwort.
-- 228 Tests zu Arena, KI, Sprache, Übersetzungen und Spielinstanzen bestanden. Für das nächste Release vorgesehen. Produktion bleibt auf 1.3.144.
+- 38 Arenatests bestanden. Lokaler Touch-Browser mit Sieg und Rückkehr sowie Vierer-Remis bei 1.280, 844 und 390 Pixel Breite geprüft.
 
 ## 1.3.144 · KI in der Arena · 30. Dezember 2026 · live
 

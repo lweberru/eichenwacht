@@ -2925,7 +2925,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sheet = iceAt(p, state.ice)
     const icy = sheet && swimming(p)
     const darkWarning = !state.duel && !safe(p) && inDarkness(p, state.now, state.fires)
-    peril.hidden = !state.combat && !(state.duel && !state.duel.preview) && !icy && !darkWarning
+    peril.hidden = !!state.duel?.outcome || !state.combat && !(state.duel && !state.duel.preview) && !icy && !darkWarning
     $('#area').classList.toggle('danger-now', !!state.combat || !!icy || darkWarning)
     peril.classList.toggle('frozen', !!icy && !state.combat)
     const combatLabel = state.duel?.preview ? '' : state.duel

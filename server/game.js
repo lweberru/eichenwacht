@@ -1077,7 +1077,7 @@ export class Game {
       now = this.now
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
-    if (s.away || this.online.get(p.id) !== s) return
+    if (s.away || this.online.get(p.id) !== s || s.match?.returnAt) return
     if(this.leagueRoom && (m.op==='cast'||m.op==='art')){
       const reason=leagueLock(p,m.op==='cast'?m.spell:m.art)
       if(reason) return err(reason)

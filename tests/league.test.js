@@ -248,6 +248,9 @@ test('Four-player sides start at equal distance. Heal damping applies in second 
   const db = season(g)
   assert.equal(db.history[0].winner, -1)
   assert.equal(db.played[4], 1)
+  assert.equal(g.snapshot(all[0]).duel.outcome.winner, -1)
+  g.now += 8000
+  g.duels.tick(0.05)
   const wallet = (db.wallet[all[0].p.id] = { marks: 55, owned: [] })
   send(all[0], 'prize', { index: 0 })
   assert.equal(wallet.marks, 15)
@@ -986,4 +989,57 @@ test('Arena · Wer inzwischen zu einem Weltereignis aufgebrochen ist, antwortet 
   step(1200)
   assert.ok(!ai.call)
   assert.ok(!s.out.some((m) => m.chat && m.id === q.p.id))
+})
+
+test('Arena · Ergebnis beider Seiten bleibt bis zur gemeinsamen Rückkehr bestehen, auch nach Wiederanmeldung', () => {
+  const { g, all, begin, l } = setup()
+  const { match, arena, fighters } = begin()
+  arena.now = g.now = match.start + 45000
+  match.players.get(all[0]).active = true
+  arena.die(fighters[1].p)
+  g.duels.tick(0.05)
+  const win = g.snapshot(all[0]).duel.outcome
+  const loss = g.snapshot(all[1]).duel.outcome
+  assert.equal(win.winner, win.side)
+  assert.notEqual(loss.winner, loss.side)
+  assert.equal(win.seconds, 45)
+  assert.equal(win.returnAt, g.now + 8000)
+  assert.equal(win.sides[win.side].living, 1)
+  assert.equal(win.sides[win.side].color, g.snapshot(all[0]).duel.side)
+  assert.deepEqual(win.sides[loss.side].names, [all[1].p.name])
+  assert.equal(win.marks, 25)
+  assert.equal(loss.marks, 0)
+  assert.ok(win.delta > 0 && loss.delta < 0)
+  g.handle(all[0], { op: 'cast', spell: 'ward' })
+  assert.equal(fighters[0].p.ward, undefined)
+  g.leave(all[0], false, true)
+  g.now += 3000
+  const back = g.login('North0', () => {})
+  const frame = g.snapshot(back)
+  assert.deepEqual(frame.duel.outcome, win)
+  assert.equal(win.returnAt - frame.now, 5000)
+  g.now += 4999
+  g.duels.tick(0.05)
+  assert.equal(back.match, match)
+  g.now++
+  g.duels.tick(0.05)
+  assert.equal(back.match, undefined)
+  assert.equal(all[1].match, undefined)
+  assert.equal(l.returning.size, 0)
+  assert.equal(g.db.league.history.length, 1)
+  assert.equal(g.db.league.wallet[back.p.id].marks, 25)
+})
+
+test('Arena · Zeitlimit erklärt Entscheidung nach Restleben bei gleicher Zahl Überlebender', () => {
+  const { g, all, begin } = setup(2)
+  const { match, fighters } = begin()
+  fighters[1].p.hp = 1
+  g.now = match.end
+  g.duels.tick(0.05)
+  const result = g.snapshot(all[0]).duel.outcome
+  assert.ok(result.timeout)
+  assert.notEqual(result.side, result.winner)
+  assert.equal(result.sides[result.winner].health, 100)
+  assert.ok(result.sides[result.side].health < 51)
+  assert.ok(result.group < 0)
 })

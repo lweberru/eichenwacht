@@ -1,3 +1,4 @@
+import { arenaResult } from './arenaResult.js'
 import { prizes } from './arenaRooms.js'
 import { boardHit } from './wayfinding.js'
 import { memoryBook } from './personalMemory.js'
@@ -122,6 +123,7 @@ function leave() {
   jail()
   gestures.setPlaying(false)
   ready = false
+  arenaResult(null)
   state = null
   ui.setTrial(null)
   trial?.remove()
@@ -425,6 +427,7 @@ document.addEventListener('click', e => {
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
+    arenaResult(null)
     memories.reset()
     document.getElementById('gear-viewer')?.close()
     lobby.disconnect()
@@ -493,6 +496,7 @@ function connect() {
       }
       if (
         state?.duel?.id !== m.duel?.id ||
+        (m.duel?.outcome && !state?.duel?.outcome) ||
         (m.me.death && !state?.me.death) ||
         (m.me.jail && !state?.me.jail)
       ) {
@@ -545,6 +549,12 @@ function connect() {
         if(seconds>=0 && seconds<=3 && seconds!==Math.ceil((m.duel.start-state?.now)/1000))
           audio.effect(seconds?'nibble':'crit',0)
       }
+      if (m.duel?.outcome && !state?.duel?.outcome) {
+        ui.closeChat()
+        document.getElementById('gear-viewer')?.close()
+        goal = null
+      }
+      arenaResult(m.duel, m.now)
       state = m
       isTurnIn = turnInCheck(m)
       requiredJobIds = requiredJobs(m.me)
@@ -798,7 +808,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || document.getElementById('gear-viewer')?.open || lobby.managing || gm.open || editor.active || state?.me.death || state?.me.jail) return
+  if (state?.duel?.outcome || e.defaultPrevented || document.getElementById('gear-viewer')?.open || lobby.managing || gm.open || editor.active || state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -1931,7 +1941,7 @@ function updateAction(arr) {
 let lastSim = performance.now()
 function simulate(now, arr) {
   if (!ready || state.me.death || state.me.jail || now <= lastSim) return
-  if(state.duel?.court!=null && (state.duel.watching || state.now<state.duel.start)){
+  if(state.duel?.court!=null && (state.duel.outcome || state.duel.watching || state.now<state.duel.start)){
     lastSim=now
     return
   }
