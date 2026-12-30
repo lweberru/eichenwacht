@@ -58,7 +58,7 @@ export function fieldSupport(g,r,party,m) {
       halt(g,r)
       const before = patient.hp
       g.handle(s,{op:'cast',spell:'heal',id:patient.id})
-      if (patient.hp > before) {
+      if (patient.hp > before || (s.art?.id === 'heal' && s.art.target === patient)) {
         r.task = 'Kampf · Versorgt Verwundete'
         return true
       }

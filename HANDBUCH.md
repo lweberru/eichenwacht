@@ -198,6 +198,12 @@ Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wisch
 
 Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
 
+**Zauber unterbrechen** · Im Buch siehst du die Zauberzeit. Beginnt eine sichtbare Figur einen Zauber mit Vorbereitung, steht dessen Name neben ihrer Lebensanzeige. Ein schneller Treffer mit Lebenspunktverlust kann den Zauber noch stoppen. Deinen eigenen Fortschritt siehst du am Balken. Such dir zum Heilen Deckung. Heilung dauert eine Sekunde. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1,05 bis 1,8 Sekunden. Frostlanze, Mondschutz und Sternenwall wirken sofort. Auch Lebensstrom startet sofort und heilt dann schrittweise.
+
+**Waffenwahl in der Liga** · Wechsle deine Waffe während der 15 Sekunden in der Startbox. Sobald sich das Gitter öffnet, bleibst du bis zum Rundenende im Kampf. Auch hinter Deckung kannst du die Waffe dann nicht mehr wechseln.
+
+**Seitlich ausweichen** · Lauf während des Flugs quer zur Schusslinie. Bei einem gezielten Geschoss können so bis zu 20 % der sonst sicheren Treffer vorbeigehen. Je größer der Abstand und je langsamer das Geschoss, desto mehr bringt dir der Querweg. Bis 2 m gibt es keinen Bonus. Geradeaus vor oder zurück zu laufen bringt diesen Vorteil nicht. Deckung kann den Treffer ganz verhindern. Verlasse bei Flächenangriffen den Wirkungsbereich. Das gilt in der Arena und in der freien Welt auch gegen Monster.
+
 Der automatische Standardangriff hilft nur gegen Gegner, die dich angreifen oder mit denen du bereits kämpfst. Eine Auswahl allein startet keinen Angriff. Im Nahkampf hast du 160° Angriffswinkel, volle Reichweite und 90 % Tempo. Stab, Bogen und Armbrust nutzen 90°, drei Viertel der Reichweite und 75 % Tempo im Stand oder 50 % in Bewegung. Beim Wechsel auf einen anderen Gegner brauchen sie 0,7 Sekunden zum Zielen. Manuell kannst du mit vollem Tempo, 180° und voller Reichweite angreifen. Die Automatik kostet wie gewohnt Mana oder Ausdauer und pausiert beim Sprinten und in Tarnung. Unter Einstellungen → Spiel & Figur kannst du sie abschalten.
 
 Auf dem Bildschirm liegt der große Standardangriff unten rechts. Links daneben liegt der Sprung. Darüber stehen die drei Spezialangriffe in einer Reihe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.
@@ -299,7 +305,11 @@ Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive W
 
 Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Jägerfallen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
 
-Gegen Spieler gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
+Lebensstrom und beide Schilde wirken sofort. Heilung braucht 1000 ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1050–1800 ms. Ein Treffer mit Lebenspunktverlust unterbricht die Vorbereitung, auch beim Meisterschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.
+
+In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 97 % gegen Bogen oder Armbrust und 140 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 96 %. Schadensgrenzen gelten weiterhin.
+
+Im offenen PvP gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 
 Ein goldener Rand zeigt die Restzeit für eine Folgeaktion. Bleibe bei gezielten Angriffen am selben Gegner. Mit Beginn der Folgeaktion verbrauchst du die Gelegenheit auch bei einem Fehlschlag. Beim Waffenwechsel verfallen offene Kombinationen.
 
@@ -447,7 +457,7 @@ Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenst
 | R | Ausweichsprung | Waldläufer | 14 | Elara · 40 Gold | 14 | 1 × Jagdschnur | 18 | Springe bis zu 5 m zurück und löse Verlangsamungen. |
 | J | Dauerbeschuss | Schießkunst | 16 | Buch I · Welttruhen und starke Gegner | 24 | 5 × Pfeil | 18 | Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo. |
 | Ü | Rüstungsbrecher | Spezialmunition | 18 | Elara · 65 Gold | 16 | 1 × Meisterspitze | 18 | 180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung. |
-| Y | Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab. |
+| Y | Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder Schaden bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter. |
 | U | Erschütterungsschuss | Jagdtechnik | 20 | Elara · 55 Gold | 16 | 1 × Brandspitze | 20 | 130 % Schaden und bis zu 5 m Rückstoß. |
 | B | Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Jagdschnur | 22 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
 | Ä | Späherblick | Waldläufer | 24 | Elara · 75 Gold | 15 | 1 × Schattenpulver | 45 | 15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite. |

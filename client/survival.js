@@ -24,6 +24,7 @@ export function canHide(p, now) {
 }
 export function combatTime(p, now) {
   if (p.death || p.jail) return 0
+  if (p.leagueFighter && now >= p.leagueStart) return Math.max(1, p.leagueEnd - now)
   if (town(p)) return Math.max(0, (p.watchUntil || 0) - now)
   return Math.max(
     0,

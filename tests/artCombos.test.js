@@ -174,8 +174,9 @@ test('F19 → F12 grants PvE accuracy, respects flight validation, and adds 20 p
     assert.deepEqual(combo('F12'), { id: 'F12', until: p.cloakUntil })
     g.attackRoll = () => mode === 'player' ? 0.93 : 0.999
     cast('F12')
-    assert.ok(!p.cloakUntil && !combo('F12'))
+    assert.ok(p.cloakUntil > g.now && !combo('F12'))
     tick(2800)
+    assert.ok(!p.cloakUntil)
     if (mode === 'invalid') m.z += 20
     const before = m.hp
     tick(arrowTravel)

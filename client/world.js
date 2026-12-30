@@ -658,7 +658,7 @@ export function localObjects(p, r = 48) {
 }
 export function nearby(p, extra = [], r = 6) {
   const court=roomAt(p)
-  if(court) return court.blocks
+  if(court) return court.solids
   const hits=localObjects(p, r + 7)
     .filter(
       (o) => o.type !== 'peak' && o.r && (o.type !== 'cellGate' || !unlocked(p, o.id)) &&
@@ -700,7 +700,10 @@ export function travelSpeed(p, inWater, run, now, grade = 0, stride = 1) {
 // canSwim accepts false (land only), true (land & water) or 'water' (aquatic creatures).
 export function clear(p, obstacles, body = 0.32, canSwim = false) {
   const court=roomAt(p)
-  if(court && obstacles===court.blocks) return fits(court,p,body)
+  if (court && (obstacles === court.blocks || obstacles === court.solids)) {
+    const wet = swimming(p)
+    return (canSwim === 'water' ? wet : canSwim || !wet) && fits(court, p, body)
+  }
   const d = depthAt(p)
   if (d) {
     if (canSwim === 'water' || !floorAt(d, p.x, p.z, body)) return false

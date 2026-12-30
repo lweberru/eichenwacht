@@ -1,5 +1,6 @@
 // v2. Stable order, independent of translations and inventory order.
 // Only x/mask leave this module's consumers for training. Commands are ephemeral.
+import { leagueLock } from '../client/arenaRooms.js'
 import { dist, spells } from '../client/world.js'
 import { maxima, rank, weapons } from '../client/progression.js'
 import {
@@ -58,7 +59,8 @@ export function slot(p, key, target) {
   return i < 0 ? -1 : i + 5
 }
 
-export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p), point) {
+// Shared admission checks. Duel opponents are players and have no monster features.
+export function battleOptions(g, s, foe, party, point) {
   const { p } = s,
     now = g.now,
     mode = p.weapon,
@@ -128,7 +130,7 @@ export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p),
         .map(([k, n]) => Math.floor(availableSupply(p, k) / n)),
     )
     stock.push(known ? budget / 5 : 0)
-    if (!known || !open || !voice || !budget) continue
+    if (!known || !open || !voice || !budget || leagueLock(p, key)) continue
     if (!magic) {
       if (!g.martial) continue
       const target =
@@ -150,14 +152,18 @@ export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p),
     if (!ready(key) || level < rule.level || p.mp < spellMana(rule, ench)) continue
     if (water && !['heal', 'lifeflow', 'spring', 'chorus', 'ward', 'light'].includes(key)) continue
     const hostile = rule.power || Object.hasOwn(zonesOfMagic, key)
-    if (hostile && (!canHit || d > rule.range)) continue
+    if (hostile && (!attack || !canHit || d > rule.range)) continue
     if (Object.hasOwn(zonesOfMagic, key) && !g.fields.prepare(p, key, rule.range, undefined, foe)) continue
     if ((key === 'chorus' || key === 'aegis') && !groupTargets(g, p, key).length) continue
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000) continue
     if (key === 'portal' && (!p.team || g.arena)) continue
     const command = { op: 'cast', spell: key }
     if (support.includes(key)) {
-      const q = nearby.find((q) => key !== 'ward' || !(q.ward > now))
+      const q = nearby.find(
+        (q) =>
+          (key !== 'ward' || !(q.ward > now)) &&
+          (!g.arena || key !== 'lifeflow' || !(q.lifeflow?.until > now)),
+      )
       if (q) commands[30 + support.indexOf(key)] = { ...command, id: q.id }
       if (key === 'ward' && p.ward > now) continue
       command.id = p.id
@@ -188,6 +194,13 @@ export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p),
           commands[i + 35] = { op: 'drink', item: key }
       }
     }
+  return { commands, learned, stock, full, mode, d, level, patient }
+}
+
+export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p), point) {
+  const { p } = s,
+    { now } = g
+  const { commands, learned, stock, full, mode, d, level, patient } = battleOptions(g, s, foe, party, point)
   const mask = commands.map((cmd, i) => i === 0 || !!cmd)
   const role = teamRole(g, p)
   const x = [

@@ -2833,6 +2833,10 @@ test('K14 · Heilung kostet echte Reagenzien, erst danach darf das Team los',asy
     caller.p.hp=40
     say('Flicke mich zusammen, danach benötige ich deinen Geleitschutz.')
     await settle()
+    if (reagents) {
+      assert.equal(caller.p.hp,40)
+      g.tick(0,r.s.art.release)
+    }
     assert.equal(caller.p.hp>40,!!reagents)
     assert.equal(p.bag.herb,reagents?1:0)
     assert.ok(!r.mission)

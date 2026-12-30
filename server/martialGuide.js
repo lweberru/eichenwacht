@@ -1,7 +1,8 @@
 import { myths } from '../client/mythic.js'
 import { runeItems } from '../client/runeLore.js'
 import { follow } from './combos.js'
-import { artPvp, arts } from '../client/martial.js'
+import { spellWindup } from '../client/combat.js'
+import { artPvp, duelDamageFactors, arts } from '../client/martial.js'
 import { courses, manualSource, teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
 import { favoriteLimit, schools, schoolIds } from '../client/martialRack.js'
@@ -64,10 +65,17 @@ export function martialGuide(lang) {
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
     'Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Jägerfallen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
   ]
-  const percent = factor => Math.round(factor * 100) + (en ? '%' : ' %')
   paragraphs.push(en
-    ? `Against players, book strikes use ${percent(artPvp.melee)} of their base damage in melee or ${percent(artPvp.meleeVsRanged)} against a bow or crossbow. Ranged book shots use ${percent(artPvp.ranged)}. Damage caps still apply.`
-    : `Gegen Spieler gehen Nahkampftreffer aus dem Buch mit ${percent(artPvp.melee)} ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit ${percent(artPvp.meleeVsRanged)}. Für Schüsse aus dem Jägerbuch gelten ${percent(artPvp.ranged)}. Die Schadensgrenzen bleiben bestehen.`)
+    ? `Life stream and both shields activate instantly. Heal takes ${spellWindup.heal} ms. Spring and Chorus take 1050–1800 ms depending on healing power. A hit that costs health interrupts preparation, including Master shot. Mana and supplies are spent on release. The cooldown starts then too. Keep still for Master shot. Shadow cloak can hide your aim until release, but still expires normally. Scouts can detect you.`
+    : `Lebensstrom und beide Schilde wirken sofort. Heilung braucht ${spellWindup.heal} ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1050–1800 ms. Ein Treffer mit Lebenspunktverlust unterbricht die Vorbereitung, auch beim Meisterschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.`)
+  const percent = factor => Math.round(factor * 100) + (en ? '%' : ' %')
+  const duel = duelDamageFactors
+  paragraphs.push(en
+    ? `In practice duels and league matches, melee book strikes use ${percent(duel.melee)} against melee weapons, ${percent(duel.meleeVsRanged)} against bows or crossbows and ${percent(duel.meleeVsMagic)} against wands. Ranged book shots use ${percent(duel.ranged)}. Damage caps still apply.`
+    : `In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit ${percent(duel.melee)} gegen Nahkampfwaffen, ${percent(duel.meleeVsRanged)} gegen Bogen oder Armbrust und ${percent(duel.meleeVsMagic)} gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit ${percent(duel.ranged)}. Schadensgrenzen gelten weiterhin.`)
+  paragraphs.push(en
+    ? `In open-world PvP, book strikes use ${percent(artPvp.melee)} of their base damage in melee or ${percent(artPvp.meleeVsRanged)} against a bow or crossbow. Ranged book shots use ${percent(artPvp.ranged)}. Damage caps still apply.`
+    : `Im offenen PvP gehen Nahkampftreffer aus dem Buch mit ${percent(artPvp.melee)} ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit ${percent(artPvp.meleeVsRanged)}. Für Schüsse aus dem Jägerbuch gelten ${percent(artPvp.ranged)}. Die Schadensgrenzen bleiben bestehen.`)
   paragraphs.push(en
     ? 'A gold border shows the remaining time for a follow-up. Stay on the same enemy for targeted attacks. Starting the follow-up spends the chance, even on a miss. Changing weapons discards open combinations.'
     : 'Ein goldener Rand zeigt die Restzeit für eine Folgeaktion. Bleibe bei gezielten Angriffen am selben Gegner. Mit Beginn der Folgeaktion verbrauchst du die Gelegenheit auch bei einem Fehlschlag. Beim Waffenwechsel verfallen offene Kombinationen.')

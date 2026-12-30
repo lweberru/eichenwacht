@@ -48,7 +48,7 @@ import { editFavorites } from '../client/martialRack.js'
 import { martialLoot } from './martialLoot.js'
 import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
-import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
+import { requestArt, advanceArt, prepareSpell, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
 import { Cups } from './cups.js'
@@ -71,7 +71,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { castTime, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { bossDamage, bossRecovering, recoverBoss } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
@@ -956,7 +956,11 @@ export class Game {
       damage = limited
     }
     const dealt = Math.max(0, Math.min(p.hp, damage))
-    if (damage > 0 && this.martial) reveal(this, p)
+    if (dealt > 0 && this.martial) {
+      reveal(this, p)
+      const session = this.online.get(p.id)
+      if (session?.art?.spell || session?.art?.id === 'F12') interruptArt(this, session, 'Treffer.')
+    }
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
@@ -2264,7 +2268,7 @@ export class Game {
       })
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
   }
-  cast(s, key, id, point, heading, hidden = concealed(this,s.p)) {
+  cast(s, key, id, point, heading, hidden = concealed(this,s.p), releasing = false, decision) {
     const { p } = s,
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
@@ -2282,7 +2286,7 @@ export class Game {
     if (!ready(this, p, key)) return
     const lasting = Object.hasOwn(zonesOfMagic, key)
     if (spell.power || lasting) {
-      id = this.attackId(p, id, spell.range)
+      if (!releasing) id = this.attackId(p, id, spell.range)
       heading = shotHeading(p, heading)
       if (point && !inFront(p, point)) return err('Kein passendes Geländeziel in Reichweite.')
     }
@@ -2327,7 +2331,16 @@ export class Game {
     const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
-    const record = s.demonstrate?.(s, key, singleSupport ? patient : foe, point)
+    const windup = this.martial && castTime(p, key, this.duelTuning?.windup)
+    if (windup && !releasing) {
+      if (s.art) return
+      if (!freeCombat(this, p) && !p.leagueFighter) {
+        const short = Object.entries(spell.cost).filter(([id, n]) => availableSupply(p, id) < n)
+        if (short.length) return err(spell.name + ': Fehlt ' + short.map(([id,n]) => n + ' × ' + (names[id] || id)).join(', ') + '.')
+      }
+      return prepareSpell(this, s, key, spell, windup, singleSupport ? patient : foe, point, heading, hidden)
+    }
+    const record = releasing ? decision : s.demonstrate?.(s, key, singleSupport ? patient : foe, point)
     if (!freeCombat(this, p) && !paySupplies(p, spell.cost, pay, now)) {
       const missing = Object.entries(spell.cost)
         .filter(([id, n]) => availableSupply(p, id) < n)
@@ -2346,6 +2359,7 @@ export class Game {
       Math.round(
         Math.min(spell.delay, pvpCast ? 1100 : 1050) * (1 - rank(p, 'magic') * (pvpCast ? 0.0011 : 0.0022)),
       )
+    if (releasing) s.next = Math.max(now + (this.duelTuning?.recovery ?? 350), s.next - windup)
     if (p.coldUntil>now) s.next+=240
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
@@ -2429,6 +2443,7 @@ export class Game {
       this.event(p, key, patient, Math.ceil(n) || undefined)
       if (patient !== p && n > 0)
         this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
+      return n > 0
     } else if (key === 'disguise' || key === 'invisible') {
       if (key === 'disguise') {
         p.disguiseUntil = now + 90000
@@ -3119,7 +3134,7 @@ export class Game {
     if (s.send(frame) === false && frame.survey) s.chart.refresh = 0
   }
   viewRange(p) {
-    if(this.leagueRoom) return 65
+    if(this.leagueRoom) return 2 * this.leagueRoom.r
     return p.room
       ? 30
       : depthAt(p)

@@ -1466,8 +1466,9 @@ function overlays(arr, now) {
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
     const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
-    if (!o.id || dist(o, player) > (state.duel?.court!=null?60:limit)) continue
-    if (o.type === 'player')
+    if (!o.id || dist(o, player) > (state.duel?.court!=null?2*state.duel.center.r:limit)) continue
+    if (o.type === 'player') {
+      const cast = state.artActions?.find(a => a.from === o.id && a.spell && state.now < a.until)
       tag(
         o.id,
         o.x,
@@ -1484,12 +1485,13 @@ function overlays(arr, now) {
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + t(o.honor) : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : '') +
-          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
+          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')) +
+          (cast ? ' · ✦ ' + t(spells[cast.id].name) : ''),
         playerTag(state, o),
         '',
         o.max ? { hp: o.hp, max: o.max } : null, o.crown,
       )
-    else if (o.type === 'boat') {
+    } else if (o.type === 'boat') {
       const plan = boatPlans[o.size] || boatPlans[0]
       if (o.burning)
         tag(

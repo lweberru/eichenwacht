@@ -2,6 +2,8 @@ import { rank, weapons } from './progression.js'
 
 // Only the new book attacks against players, before protection and damage caps.
 export const artPvp = { ranged: 1.12, melee: 0.94, meleeVsRanged: 0.72 }
+// Isolated duels and league only. Keep the open world and melee mirrors unchanged.
+export const duelDamageFactors = Object.freeze({ ranged: 0.96, melee: artPvp.melee, meleeVsRanged: 0.97, meleeVsMagic: 1.4 })
 
 export const martialItems = {
   leather: 'Leder',
@@ -160,7 +162,7 @@ hunter(10, 'Dauerbeschuss', shots, 24, 'AAAAA', 18, [500, 500],
 hunter(11, 'Rüstungsbrecher', ammo, 16, 'M', 18, special,
   '180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung.', { factor: 1.8, duration: 8000 })
 hunter(12, 'Meisterschuss', shots, 26, 'M', 22, [2800, 400],
-  '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab.',
+  '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder Schaden bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter.',
   { range: 30, factor: 6, noCrit: true, stationary: true, interrupt: 2000 })
 hunter(13, 'Erschütterungsschuss', traps, 16, 'F', 20, special,
   '130 % Schaden und bis zu 5 m Rückstoß.', { factor: 1.3 })

@@ -1,6 +1,22 @@
 import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
+import { healingPower } from './vitals.js'
 import { equipped, runePower } from './equipment.js'
+// Milliseconds before release. Quick spells (including Ward and Ice Lance)
+// are instant. Recovery and the per-spell cooldown are separate clocks.
+export const spellWindup = Object.freeze({
+  heal: 1000, spring: 1050, chorus: 1050,
+  drain: 450, chain: 500, blizzard: 650, hail: 550, meteors: 750, meteor: 950,
+})
+
+// Use a stable reference patient (the caster), so moving allies and missing
+// health cannot change the cost in time once the cast has started.
+export function castTime(p, key, times = spellWindup) {
+  if (key !== 'spring' && key !== 'chorus') return times[key] ?? 0
+  const strength = healingPower(p, key)
+  return times[key] + 50 * Math.min(15, Math.max(0, Math.round((strength - 20) / 5)))
+}
+
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
   firewall: 16,

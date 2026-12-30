@@ -1,4 +1,4 @@
-import { accuracy, recoverySeconds, critChance } from './combat.js'
+import { accuracy, castTime, recoverySeconds, critChance } from './combat.js'
 import { availableSupply, usesLeft } from './martial.js'
 import { spellText } from './vitalText.js'
 import { art } from './itemArt.js'
@@ -31,6 +31,7 @@ export function spellEntry(state, id, touch = false) {
   const { me: p, now } = state
   const spell = spells[id], known = p.book.includes(id)
   const { mana, reason } = spellStatus(p, id, now)
+  const duration = state.artActions && castTime(p,id)
   const price = lessonCost(p, spell)
   const supplies = p.leagueFighter ? 'Arena · ∞' : p.freeCombat ? 'Test · frei' : Object.entries(spell.cost)
     .map(([key, count]) => names[key] + ' ' + availableSupply(p,key) + '/' + count).join(' · ') + ' · ' + usesLeft(p,spell.cost) + ' ×'
@@ -43,7 +44,9 @@ export function spellEntry(state, id, touch = false) {
   return {
     title: spell.name + ' · Rang ' + spell.level,
     description: spellText(p, id, spell, now),
-    timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') + ' · ' + recoverySeconds[id] + ' s Pause',
+    timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') +
+      (duration ? ' · ' + duration + ' ms Zauberzeit' : state.artActions ? ' · Sofort' : '') +
+      ' · ' + recoverySeconds[id] + ' s Pause',
     supplies, source: known ? '' : 'Alriks Unterricht · ' + price,
     action: known ? 'Wirken · ' + spell.name + (touch ? '' : spellKeys(p, id)) : 'Lernen · ' + spell.name,
     hint: lock || (known ? mana + ' MP' : price),

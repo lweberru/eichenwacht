@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gameMaster } from '../server/gm.js'
 import { courtWaypoint } from '../server/courtPath.js'
+import { swimming } from '../client/land.js'
 import { altitude } from '../client/relief.js'
 import { Game } from '../server/game.js'
 import { maxima } from '../client/progression.js'
-import { spells, move, nearby } from '../client/world.js'
+import { spells, move, nearby, clear } from '../client/world.js'
 import { clearShot } from '../client/cover.js'
 import { buildCourt } from '../client/arenaScene.js'
 import { rooms, division, leagueLock, fits } from '../client/arenaRooms.js'
@@ -52,6 +53,31 @@ function setup(n = 1) {
   return { g, all, sides, send, begin, register, l: g.duels.league }
 }
 
+test('Liga · Waffenwahl nur vor Öffnung des Gitters, selbst nach längerer Kampfunterbrechung', () => {
+  const { g, all, begin } = setup()
+  const s = all[0]
+  s.p.bag.sword = 1
+  s.p.skills.blade = 85
+  const { match, arena, fighters: [a] } = begin()
+  const equip = { op: 'equip', item: 'sword', activate: true }
+  g.now = arena.now = match.start - 1000
+  assert.equal(g.duels.snapshot(s).combat, 0)
+  g.handle(s, equip)
+  assert.equal(a.p.weapon, 'blade')
+  g.handle(s, { op: 'weapon', item: 'magic' })
+  assert.equal(a.p.weapon, 'magic')
+  for (const delay of [0, 30000]) {
+    g.now = arena.now = match.start + delay
+    assert.ok(g.duels.snapshot(s).combat > 0)
+    assert.ok(arena.snapshot(a).combat > 0)
+    g.handle(s, { op: 'weapon', item: 'blade' })
+    assert.equal(a.p.weapon, 'magic')
+    g.handle(s, equip)
+    assert.equal(a.p.weapon, 'magic')
+  }
+  assert.equal(s.p.leagueStart, undefined)
+})
+
 test('Four low-cost mirrored courts have solid cover and two retractable gates', () => {
   for (const room of rooms) {
     const mesh = buildCourt(room.id)
@@ -69,7 +95,7 @@ test('Four low-cost mirrored courts have solid cover and two retractable gates',
         b = { x: o.x + (o.r ?? o.hx) + 1, z: o.z }
       if (!o.rim) assert.equal(clearShot({}, a, b), !!o.water)
     }
-    const p = { x: room.x - 20, z: room.z }
+    const p = { x: room.x - 40, z: room.z }
     move(p, -40, 0, nearby(p))
     assert.ok(fits(room, p))
   }
@@ -132,6 +158,8 @@ test('League supplies never touch originals. Travel and world spells cost nothin
   }
   p.hp -= 45
   g.handle(all[0], { op: 'cast', spell: 'heal', id: p.id })
+  assert.equal(p.mp, maxima(p).mp)
+  arena.tick(0, g.now = a.art.release)
   assert.ok(p.mp < maxima(p).mp)
   assert.equal(p.bag.herb, undefined)
   g.now += 4000
@@ -163,6 +191,7 @@ test('Same-guild enemies receive no healing. Fallen allies stay out and spectato
     s.p.hp = 30
   }
   g.handle(all[0], { op: 'cast', spell: 'spring' })
+  arena.tick(0, g.now = a.art.release)
   assert.ok(b.p.hp > 30)
   assert.equal(c.p.hp, 30)
   assert.equal(d.p.hp, 30)
@@ -174,6 +203,7 @@ test('Same-guild enemies receive no healing. Fallen allies stay out and spectato
   assert.equal(snap.me.bag.gold, undefined)
   const before = c.p.hp
   g.handle(all[1], { op: 'cast', spell: 'chorus' })
+  arena.tick(0, g.now = b.art.release)
   assert.equal(a.p.hp, 0)
   assert.equal(c.p.hp, before)
   g.now = match.end
@@ -199,7 +229,7 @@ test('Four-player sides start at equal distance. Heal damping applies in second 
   const { g, begin, l, all, send } = setup(4)
   const { match, arena, fighters } = begin()
   assert.equal(match.end - match.start, 300000)
-  for (const f of fighters) assert.equal(Math.abs(f.p.x - arena.leagueRoom.x), 20)
+  for (const f of fighters) assert.equal(Math.abs(f.p.x - arena.leagueRoom.x), 40)
   g.now = match.start + 225000
   g.duels.tick(0.05)
   assert.equal(arena.healing(fighters[0].p, 20), 15)
@@ -246,6 +276,7 @@ test('All six field spells work inside the ring and never target the outer world
       undefined,
     )
     g.handle(all[0], { op: 'cast', spell, point })
+    if (a.art?.spell) arena.tick(0, g.now = a.art.release)
     assert.ok(
       arena.fields.active.some((f) => f.area.key === spell),
       spell,
@@ -280,61 +311,93 @@ test('Arena automatically finds eligible KI opponents, honours human-only and ac
 test('Separate square start rooms have a single opening each, no shortcuts around the corners', () => {
   for (const room of rooms)
     for (const sign of [-1, 1]) {
-      const p = { x: room.x + sign * 20, z: room.z }
+      const p = { x: room.x + sign * 40, z: room.z }
       assert.ok(fits(room, p))
-      assert.ok(!fits(room, { ...p, z: p.z + 5 }))
-      const target = { x: room.x + sign * 15, z: p.z + 10 }
+      assert.ok(!fits(room, { ...p, z: p.z + 10 }))
+      const target = { x: room.x + sign * 30, z: p.z + 20 }
       assert.ok(fits(room, target))
       assert.equal(clearShot({}, p, target), false)
-      move(p, 0, 10, nearby(p))
-      assert.ok(p.z < room.z + 4)
-      move(p, -sign * 6, 0, nearby(p))
-      assert.ok(Math.abs(p.x - room.x) < 16)
-      move(p, 0, 10, nearby(p))
-      assert.ok(p.z > room.z + 10)
+      move(p, 0, 20, nearby(p))
+      assert.ok(p.z < room.z + 8)
+      move(p, -sign * 12, 0, nearby(p))
+      assert.ok(Math.abs(p.x - room.x) < 32)
+      move(p, 0, 20, nearby(p))
+      assert.ok(p.z > room.z + 20)
     }
 })
 
 test('Frost stream leaves both bridges open, allows ranged fire and routes each melee fighter to a crossing', () => {
   const r = rooms[1]
-  for (const z of [-14, -8, 0, 8, 14]) {
-    const p = { x: r.x - 4, z: r.z + z },
-      b = { ...p, x: r.x + 4 }
+  for (const z of [-28, -16, 0, 16, 28]) {
+    const p = { x: r.x - 6, z: r.z + z },
+      b = { ...p, x: r.x + 6 }
     assert.ok(clearShot({}, p, b))
     const waypoint = courtWaypoint(r, p, b)
-    move(p, 8, 0, nearby(p))
-    if (Math.abs(z) === 8) {
+    move(p, 6, 0, nearby(p))
+    if (Math.abs(z) === 16) {
       assert.equal(waypoint, b)
-      assert.ok(p.x > r.x + 3)
+      assert.equal(swimming(p), false)
     } else {
-      assert.ok(p.x < r.x - 2)
-      assert.ok(Math.abs(waypoint.z - r.z) > 5 && Math.abs(waypoint.z - r.z) < 11)
+      assert.ok(swimming(p))
+      assert.equal(clear(p, nearby(p)), false)
+      assert.equal(clear(p, nearby(p), 0.32, true), true)
+      assert.ok(Math.abs(waypoint.z - r.z) > 10 && Math.abs(waypoint.z - r.z) < 22)
     }
+    move(p, 6, 0, nearby(p))
+    assert.ok(p.x > r.x + 5 && !swimming(p))
+  }
+})
+
+
+test('Frostfeste · keine Angriffe aus dem Bach, freie Schüsse von der Brücke', () => {
+  const {g, begin, all} = setup()
+  const {arena, match, fighters: [a,b]} = begin()
+  const room = arena.leagueRoom = rooms[1]
+  arena.now = g.now = match.start
+  for (const offset of [0,16]) {
+    Object.assign(a.p, {x:room.x, z:room.z+offset, a:Math.PI/2})
+    Object.assign(b.p, {x:room.x+6, z:a.p.z})
+    arena.now = g.now += 2000
+    assert.equal(swimming(a.p), offset === 0)
+    const mp = a.p.mp
+    arena.handle(a,{op:'cast',spell:'ice',id:b.p.id})
+    if (!offset) assert.match(all[0].out.at(-1).log, /Schwimmen/)
+    assert.equal(a.p.mp < mp, offset === 16)
+  }
+})
+
+test('Sonnengrube · jede der vier Ecksäulen bietet Deckung und blockiert die Laufbahn', () => {
+  const room = rooms[2]
+  const pillars = room.blocks.filter(b=>b.pillar)
+  assert.equal(pillars.length,4)
+  for(const p of pillars) {
+    assert.equal(fits(room,p), false)
+    assert.equal(clearShot({}, {x:p.x-2,z:p.z}, {x:p.x+2,z:p.z}), false)
   }
 })
 
 test('All four ramps guide movement down and back, the rim closes shortcuts and the outside path stays clear', () => {
   const r = rooms[2]
-  assert.ok(clearShot({}, r, { ...r, x: r.x + 14 }))
-  assert.equal(clearShot({}, { x: r.x + 11.5, z: r.z + 4 }, { x: r.x + 15, z: r.z + 4 }), false)
+  assert.ok(clearShot({}, r, { ...r, x: r.x + 28 }))
+  assert.equal(clearShot({}, { x: r.x + 23.5, z: r.z + 8 }, { x: r.x + 30, z: r.z + 8 }), false)
   for (const axis of ['x', 'z'])
     for (const sign of [-1, 1]) {
       const step = (p, d) => move(p, axis === 'x' ? d : 0, axis === 'z' ? d : 0, nearby(p))
       const point = (d, side) => ({ x: r.x + (axis === 'x' ? d : side), z: r.z + (axis === 'z' ? d : side) })
-      const p = point(15 * sign, 0)
+      const p = point(30 * sign, 0)
       assert.equal(altitude(p), 0)
-      step(p, -2 * sign)
+      step(p, -4 * sign)
       assert.ok(Math.abs(altitude(p) + 0.8) < 0.001)
-      step(p, -5 * sign)
+      step(p, -10 * sign)
       assert.equal(altitude(p), -1.6)
-      step(p, 7 * sign)
+      step(p, 14 * sign)
       assert.equal(altitude(p), 0)
-      const rim = point(15 * sign, 4)
-      step(rim, -7 * sign)
-      assert.ok(Math.abs(rim[axis] - r[axis]) > 12)
-      const race = point(14 * sign, 15)
-      step(race, -28 * sign)
-      assert.ok(Math.abs(race[axis] - r[axis] + 14 * sign) < 0.01)
+      const rim = point(30 * sign, 8)
+      step(rim, -14 * sign)
+      assert.ok(Math.abs(rim[axis] - r[axis]) > 24)
+      const race = point(28 * sign, 30)
+      step(race, -56 * sign)
+      assert.ok(Math.abs(race[axis] - r[axis] + 28 * sign) < 0.01)
     }
 })
 

@@ -7,10 +7,10 @@ import { clearShot } from '../client/cover.js'
 export const meditate = outputs
 export const fieldInputs = inputs + 8
 export const fieldOutputs = outputs + 1
-export function withMeditation(row, g, s) {
+export function canMeditate(g, s) {
   const { p } = s
   const mage = p.weapon === 'magic'
-  const allowed =
+  return (
     mage &&
     p.mp < maxima(p).mp &&
     p.hp > 0 &&
@@ -22,6 +22,13 @@ export function withMeditation(row, g, s) {
     !p.trip &&
     !p.room &&
     !(p.stunnedUntil > g.now || p.silencedUntil > g.now || s.next > g.now)
+  )
+}
+
+export function withMeditation(row, g, s) {
+  const { p } = s
+  const mage = p.weapon === 'magic'
+  const allowed = canMeditate(g, s)
   const split = inputs - outputs + 1
   const x = [
     ...row.x.slice(0, split),

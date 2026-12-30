@@ -1,9 +1,9 @@
 // Fixed metre coordinates outside land, interiors and dungeon floors. Matches
 // can share coordinates because each has a private combat simulation.
-// The outline and collision rectangles share the same 32 m square and
-// two exterior 8 m squares. Each mouth is a single 8 m wide gate.
-export const courtHalf = 16,
-  chamber = 8,
+// The outline and collision rectangles share the same 64 m square and
+// two exterior 16 m squares. Each mouth is a single 16 m wide gate.
+export const courtHalf = 32,
+  chamber = 16,
   gateHalf = chamber / 2,
   endWall = courtHalf + chamber
 export const outline = [
@@ -21,8 +21,8 @@ export const outline = [
   [-courtHalf, -gateHalf],
 ]
 // Coordinates relative to the centre. Runs, terrain and colliders use the same dimensions.
-export const brook = { half: 2, bridge: 8, span: 3 }
-export const pit = { half: 12, run: 2, width: 4, depth: 1.6 }
+export const brook = { half: 4, bridge: 16, span: 6 }
+export const pit = { half: 24, run: 4, width: 8, depth: 1.6 }
 export const fountain = 1.55
 export function pitHeight(u, v) {
   const d = Math.max(Math.abs(u), Math.abs(v))
@@ -59,8 +59,8 @@ export const rooms = [
     0x806454,
     0x24446a,
     [
-      [-7, -5, 1.15, 1.15],
-      [-7, 5, 1.15, 1.15],
+      [-14, -10, 1.15, 1.15],
+      [-14, 10, 1.15, 1.15],
     ],
   ],
   ['Frostfeste', 0x9eb7c7, 0x536879, 0x35485d, []],
@@ -71,8 +71,8 @@ export const rooms = [
     0x494559,
     0x8660ac,
     [-1, 1].flatMap((d) => [
-      [-8, 7 * d, 2.6, 0.65],
-      [-10, 4.7 * d, 0.6, 1.65],
+      [-16, 14 * d, 5.2, 1.3],
+      [-20, 9.4 * d, 1.2, 3.3],
     ]),
   ],
 ].map(([name, stone, wall, trim, plan], id) => {
@@ -82,10 +82,10 @@ export const rooms = [
     (u || v ? [1, -1] : [1]).map((d) => ({ x: x + u * d, z: z + v * d, hx, hz })),
   )
   if (id === 0) blocks.push({ x, z, r: fountain })
-  // Water and retaining walls constrain feet, but are not tall stone cover.
+  // Water guides dry routes. Only the retaining walls block movement.
   if (id === 1) {
     for (const i of [-1, 1])
-      for (const j of [-1, 1]) blocks.push({ x: x + 8 * i, z: z + 4 * j, r: 1.28, tree: true })
+      for (const j of [-1, 1]) blocks.push({ x: x + 16 * i, z: z + 8 * j, r: 1.28, tree: true })
     const inner = brook.bridge - brook.span,
       outer = brook.bridge + brook.span
     blocks.push({ x, z, hx: brook.half, hz: inner, water: true })
@@ -102,6 +102,8 @@ export const rooms = [
     const { half, run, width } = pit
     for (const s of [-1, 1])
       for (const j of [-1, 1]) {
+        const corner = half + (courtHalf - half) / 2
+        blocks.push({ x: x + s * corner, z: z + j * corner, hx: 1.25, hz: 1.25, pillar: true })
         const pair = (u, v, hx, hz) => {
           blocks.push(
             { x: x + s * u, z: z + j * v, hx, hz, rim: true },
@@ -121,18 +123,26 @@ export const rooms = [
         hz: (courtHalf - gateHalf) / 2,
         boundary: true,
       })
-  return { id, name, stone, wall, trim, x, z, r: 25, blocks }
+  return { id, name, stone, wall, trim, x, z, r: endWall + 1, blocks, solids: blocks.filter(o => !o.water) }
 })
 export function roomAt(p) {
-  if (p.x < 3975 || p.x > 4325 || Math.abs(p.z - 300) > 20) return
+  if (p.x < rooms[0].x - endWall || p.x > rooms.at(-1).x + endWall || Math.abs(p.z - 300) > courtHalf) return
   const room = rooms[Math.round((p.x - 4000) / 100)]
-  if (room && Math.abs(room.x - p.x) < 25) return room
+  if (room && Math.abs(room.x - p.x) <= endWall) return room
+}
+export function brookDepth(x, z) {
+  const offset = Math.abs(z - rooms[1].z)
+  if (offset > courtHalf) return 0
+  return Math.max(0, Math.min(brook.half - Math.abs(x - rooms[1].x), Math.abs(offset - brook.bridge) - brook.span))
+}
+export function inBrook(p) {
+  return brookDepth(p.x, p.z) > 0
 }
 export function fits(room, p, r = 0.32) {
   return (
     Math.abs(p.x - room.x) <= endWall - r &&
     Math.abs(p.z - room.z) <= courtHalf - r &&
-    room.blocks.every((o) =>
+    room.solids.every((o) =>
       o.r
         ? Math.hypot(p.x - o.x, p.z - o.z) >= o.r + r
         : Math.abs(p.x - o.x) >= o.hx + r || Math.abs(p.z - o.z) >= o.hz + r,

@@ -142,7 +142,10 @@ test('Heilung wird während eines automatischen Stabangriffs einmalig vorgemerkt
   g.handle(s, { op: 'act', key: 1, id: foe.id })
   assert.equal(s.pendingCast?.message.spell, 'heal')
   tick(s.next - g.now)
-  assert.ok(!s.pendingCast && p.hp > 50)
+  assert.ok(!s.pendingCast && s.art?.id === 'heal')
+  assert.equal(p.hp, 50)
+  tick(s.art.release - g.now)
+  assert.ok(!s.art && p.hp > 50)
 })
 
 test('Autoangriff beginnt kein PvP, wahrt Teams, Tarnung und Flucht', () => {

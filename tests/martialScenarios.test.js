@@ -149,12 +149,13 @@ test('T03 · Gegen drei Orks und ihren Häuptling kontrolliert zurückziehen und
     g.handle(s, { op: 'art', art: id, ...data })
     assert.equal(s.art?.id, id, id + ' start')
     if (id === 'F12') {
-      assert.ok(s.art.combo.F19 && !p.cloakUntil)
+      assert.ok(s.art.combo.F19 && p.cloakUntil > g.now)
       assert.ok(g.snapshot(s).artActions.some(action => action.id === id && action.to === chief.id))
     }
     advance(a.windup - 1)
     const stamina = p.sp
     g.tick(0, g.now + 1)
+    if (id === 'F12') assert.ok(!p.cloakUntil)
     assert.equal(p.sp, stamina - a.sp, id + ' stamina')
     assert.ok(p.cooldowns[id] > g.now)
     if (a.travel) advance(a.travel)

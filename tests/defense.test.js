@@ -124,6 +124,7 @@ for (const key of ['firewall', 'frostfield', 'hail', 'meteors', 'vortex'])
     r.s.next = g.now + 8000
     const start = { x: q.x, z: q.z }
     g.handle(s, { op: 'cast', spell: key, heading: 0 })
+    if (s.art?.spell) g.tick(0, s.art.release)
     const f = g.fields.active[0]
     assert.equal(f?.duel, q.id)
     for (let i = 0; i < 60; i++) g.tick(0.05, g.now + 50)

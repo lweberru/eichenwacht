@@ -388,7 +388,7 @@ export class League {
       g.tick(dt, now)
       for (const [v, old] of legal) {
         const p = v.fighter.p
-        if (!fits(g.leagueRoom, p) || g.leagueRoom.blocks.some((o) => crosses(o, old, p, 0.319)))
+        if (!fits(g.leagueRoom, p) || g.leagueRoom.solids.some((o) => crosses(o, old, p, 0.319)))
           Object.assign(p, old)
       }
       for (const [i, team] of teams.entries()) {

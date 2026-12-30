@@ -1,77 +1,108 @@
-import { dist, spells } from '../client/world.js'
-import { weapons, maxima, rank } from '../client/progression.js'
-import { attackCost } from '../client/combat.js'
+import { battleOptions } from './battleObservation.js'
+import { dist } from '../client/world.js'
+import { weapons, maxima } from '../client/progression.js'
 import { clearShot } from '../client/cover.js'
-import { availableSupply } from '../client/martial.js'
-import { activeEnchants, spellMana } from '../client/enchanting.js'
+import { brook, inBrook } from '../client/arenaRooms.js'
 import { courtWaypoint } from './courtPath.js'
 import { approach, halt } from './navigation.js'
 import { evade, combatStep, skirt } from './agentEvasion.js'
-import { martialAttack } from './agentMartial.js'
-import { maneuver } from './agentGear.js'
+import { canMeditate } from './fieldObservation.js'
+import { possibleArt } from './martial.js'
+import { duelStep } from './duelFootwork.js'
+import { duelAction } from './duelTactics.js'
 
-// Only the arena and the short-lived fighter are in scope. No world goals,
-// profile writes, learning or chat. Every action pays the usual combat costs.
+// No world goals, profile writes or chat. Every command uses the fighter copy.
 export function duelTurn(g, r) {
-  const { s } = r, { p } = s, { now } = g
+  const { s } = r,
+    { p } = s,
+    { now } = g
   if (s.art || s.pendingCast) return
   if (g.martial && (p.stunnedUntil > now || p.rootUntil > now + 800) && !(p.cooldowns?.will > now))
     return g.handle(s, { op: 'will' })
-  if (p.stunnedUntil > now || evade(g, r)) return
-  const players = g.players.filter(q => q.hp > 0)
-  const foes = players.filter(q => g.canPvP(p, q) && dist(p, q) < g.viewRange(p))
-  const enemy = foes.find(q => q.id === r.target) || foes.sort((a,b) => dist(p,a) - dist(p,b))[0]
-  if (!enemy) return halt(g, r)
+  if (p.stunnedUntil > now) return
+  if (g.leagueRoom && inBrook(p)) {
+    const dx = Math.sign(p.x - g.leagueRoom.x) || 1
+    return g.handle(s, { op: 'move', dx, dz: 0, x: g.leagueRoom.x + dx * (brook.half + 0.6), z: p.z, stop: 0.05 })
+  }
+  const escaping = evade(g, r)
+  // While leaving a field, keep interrupting in reach or charge out of it.
+  if (escaping && (weapons[p.weapon].group !== 'melee' || s.next > now)) return
+  const players = g.players.filter((q) => q.hp > 0)
+  const foes = players.filter((q) => g.canPvP(p, q) && dist(p, q) < g.viewRange(p))
+  // Retain a reachable opponent unless a visibly wounded target is much closer to defeat.
+  let enemy,
+    best = Infinity
+  for (const q of foes) {
+    const visible = clearShot(g, p, q)
+    const cost = dist(p, q) + (visible ? (8 * q.hp) / maxima(q).hp : 16) - (q.id === r.target ? 4 : 0)
+    if (cost < best) {
+      best = cost
+      enemy = q
+    }
+  }
+  if (!enemy) {
+    if (escaping) return
+    halt(g, r)
+    if (r.target) r.lostUntil = now + 2000
+    if (
+      r.target &&
+      g.martial &&
+      s.next <= now &&
+      weapons[p.weapon].group === 'ranged' &&
+      !(p.scoutUntil > now) &&
+      possibleArt(g, s, 'F15', p)
+    )
+      return g.handle(s, { op: 'art', art: 'F15' })
+    if (r.target && p.weapon === 'magic' && s.next <= now && p.hp < maxima(p).hp * 0.86) {
+      const { commands } = battleOptions(g, s, p, [])
+      const heal = commands.find((c) => c?.spell === 'lifeflow') || commands.find((c) => c?.spell === 'heal')
+      if (heal) return g.handle(s, heal)
+    }
+    if (r.target && canMeditate(g, s) && p.mp < 50) g.handle(s, { op: 'skill', skill: 'meditation' })
+    return
+  }
   r.target = enemy.id
-  const d = dist(p, enemy), weapon = weapons[p.weapon]
+  const d = dist(p, enemy),
+    weapon = weapons[p.weapon]
   if (d) p.a = Math.atan2(enemy.x - p.x, enemy.z - p.z)
-  const range = weapon.range * .87
-  const open = clearShot(g,p,enemy)
-  const stop = open ? range : .85
+  const open = clearShot(g, p, enemy)
+  const stop = open ? weapon.range * 0.87 : 0.85
+  const party = players.filter((q) => q === p || (p.team && q.team === p.team))
+  if (s.next <= now) {
+    if (!escaping && open && (d <= stop || (weapon.group === 'ranged' && d <= 30))) halt(g, r)
+    const choice = duelAction(g, r, enemy, foes, party)
+    if (escaping && choice?.art === 'N03' && dist(enemy, r.avoid) > d) return
+    if (choice) {
+      g.handle(s, choice)
+      if (s.art || s.pendingCast || p.stunnedUntil > now) return
+    }
+  }
+  if (escaping) return
+  if (duelStep(g, r, enemy, foes, party)) return
   if (skirt(g, r, enemy, stop)) return
-  const party = players.filter(q => q === p || (p.team && q.team === p.team))
-  if(g.leagueRoom && s.next<=now){
-    const hurt=party.filter(q=>q!==p && dist(q,p)<=10 && clearShot(g,p,q) && q.hp<maxima(q).hp*.62)
-      .sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)[0]
-    if(hurt && p.weapon==='magic' && p.book.includes('heal') && !(p.silencedUntil>now) &&
-        !(p.cooldowns?.heal>now) && p.mp>=spellMana(spells.heal,activeEnchants(p)) && rank(p,'magic')>=spells.heal.level){
-      g.handle(s,{op:'cast',spell:'heal',id:hurt.id})
-      if(s.next>now) return
+  if (
+    s.next > now &&
+    open &&
+    weapon.group !== 'melee' &&
+    d < 7 &&
+    !r.hazards?.length &&
+    !(r.stepAt > now) &&
+    combatStep(g, r, enemy)
+  )
+    return
+  if (g.leagueRoom) {
+    if (d > stop + 0.01 || !open) {
+      const q = courtWaypoint(g.leagueRoom, p, enemy)
+      return g.handle(s, {
+        op: 'move',
+        dx: q.x - p.x,
+        dz: q.z - p.z,
+        x: q.x,
+        z: q.z,
+        stop: q === enemy ? Math.max(0, stop - 0.08) : 0.025,
+        run: p.sp > 35,
+      })
     }
-    if(hurt && weapon.group==='melee' && p.arts?.includes('N08') && !(p.cooldowns?.N08>now)){
-      g.handle(s,{op:'art',art:'N08',id:hurt.id})
-      if(s.art||s.next>now) return
-    }
-    if(p.hp<maxima(p).hp*.3 && p.bag.potion && !(p.cooldowns?.potion>now)){
-      g.handle(s,{op:'act',key:8})
-      if(s.next>now) return
-    }
-  }
-  if (g.martial && martialAttack(g, r, enemy, party)) return
-  if (s.next > now && range > 7 && d < 6 && !r.hazards?.length && !(r.stepAt > now))
-    return combatStep(g, r, enemy)
-  if(g.leagueRoom){
-    // The last step towards a target can end a fraction of a millimetre
-    // above stop in world coordinates. Leave margin before reissuing move.
-    if(d>stop+.01 || !open){
-      const q=courtWaypoint(g.leagueRoom,p,enemy)
-      return g.handle(s,{op:'move',dx:q.x-p.x,dz:q.z-p.z,x:q.x,z:q.z,stop:q===enemy?Math.max(0,stop-.08):.025,run:p.sp>35})
-    }
-    halt(g,r)
-    if(s.next>now) return
-  }else if (!approach(g, r, enemy, stop) || s.next > now) return
-  if (p.weapon === 'magic') {
-    const ready = key => p.book.includes(key) && rank(p,'magic') >= spells[key].level &&
-      !(p.cooldowns?.[key] > now) && !(p.silencedUntil > now) &&
-      p.mp >= spellMana(spells[key], activeEnchants(p)) &&
-      Object.entries(spells[key].cost).every(([k,n]) => availableSupply(p,k) >= n)
-    if (p.hp < maxima(p).hp * .45 && ready('heal'))
-      return g.handle(s, { op: 'cast', spell: 'heal', id: p.id })
-    if (d <= spells.fire.range && ready('fire') && Math.random() < .32)
-      return g.handle(s, { op: 'cast', spell: 'fire', id: enemy.id })
-    if (p.mp < attackCost(p, 'magic'))
-      return g.handle(s, { op: 'skill', skill: 'meditation' })
-  }
-  const special = p.silencedUntil > now ? undefined : maneuver(p, now, d)
-  g.handle(s, { op: 'act', key: 1, id: enemy.id, special })
+    halt(g, r)
+  } else approach(g, r, enemy, stop)
 }

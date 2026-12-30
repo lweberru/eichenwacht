@@ -147,3 +147,22 @@ test('PvP und Magie prüfen Deckung vor Kosten und bei einem laufenden Fernangri
   g.projectiles.tick()
   assert.equal(other.hp, hp)
 })
+
+test('Querbewegung in der freien Welt gilt auch bei Monsterangriffen und bei Schüssen auf Monster', () => {
+  const { g, p, m, o } = battle()
+  g.spent[o.id] = g.now + 10000
+  assert.ok(clearShot(g,p,m))
+  for (const [source, target, shot] of [[m,p,'bolt'], [p,m,'arrow']]) {
+    let count = 0
+    for (const step of [false, true]) {
+      const start = target.x
+      g.projectiles.launch(source, shot, target, undefined, () => count++)
+      if (step) target.x += 1.8
+      assert.ok(clearShot(g, source, target))
+      g.now += 800
+      g.projectiles.tick()
+      assert.equal(count, 1)
+      target.x = start
+    }
+  }
+})

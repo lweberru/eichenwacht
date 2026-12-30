@@ -503,6 +503,8 @@ test('Staff, crossbow, special shots and spells wait for their own animation and
     assert.ok(!m.target && !m.slow && !m.weak)
     m.x++
     p.weapon = 'blade'
+    // Exercise a hit on a moving target. A zero roll now wins the dodge check.
+    g.attackRoll = () => 0.5
     g.now++
     g.projectiles.tick()
     assert.equal(m.target, p.id)

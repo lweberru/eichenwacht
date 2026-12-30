@@ -6,7 +6,7 @@ import { activeStone, artCost } from '../client/gear.js'
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
-import { artPvp, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
+import { artPvp, duelDamageFactors, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
 import { clear, nearby, safe, dist, names, localObjects } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { leap } from '../client/relief.js'
@@ -129,12 +129,15 @@ export function possibleArt(g, s, id, target, point) {
   if (point && !inFront(p,point)) return false
   if (art.field && g.hunterFields.check(p,id,point)) return false
   if (id === 'F09') return !!dist(p,retreat(g,p)) || p.slow > g.now || p.caltropsUntil > g.now
-  return !art.travel || openPath(g,p,travelEnd(p,target),!!target.name)
+  return !art.travel || openPath(g,p,travelEnd(g,p,target,id),!!target.name)
 }
 
-function travelEnd(p,target) {
+function travelEnd(g,p,target,id) {
   const distance = dist(p, target)
-  const t = distance > 1.65 ? 1 - 1.65 / distance : 0
+  // Close the gap against a fleeing player without tracking their future
+  // position. The path is fixed at the start and still subject to cover.
+  const gap = g.arena && id === 'N03' && target.name ? 0.85 : 1.65
+  const t = distance > gap ? 1 - gap / distance : 0
   return { x: p.x + (target.x - p.x) * t, z: p.z + (target.z - p.z) * t }
 }
 
@@ -180,6 +183,8 @@ export function requestArt(g, s, m, pay, buffer) {
   if (empty) target = freePoint(g, { x: p.x, z: p.z }, heading, range)
   const selected = g.war.combos.select(p, id, target)
   art = artCost(p,g.war.combos.adjusted(art, selected))
+  if (id === 'F12' && g.duelTuning)
+    art = { ...art, windup: art.windup + g.duelTuning.aim - arts.F12.windup }
   if (id === 'N03' && p.sp < art.sp) return fail('Du brauchst ' + art.sp + ' Ausdauer.')
   if (!empty && (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0)))
     return fail('Kein gültiges Ziel in Reichweite.')
@@ -189,7 +194,7 @@ export function requestArt(g, s, m, pay, buffer) {
     end = retreat(g, p)
     if (!dist(p, end) && !(p.slow > g.now || p.caltropsUntil > g.now)) return fail('Der Weg ist versperrt.')
   } else if (art.travel && !empty) {
-    end = travelEnd(p,target)
+    end = travelEnd(g,p,target,id)
     if (!openPath(g, p, end, !!target.name)) return fail('Der Weg ist versperrt.')
   }
   if (s.next > g.now) {
@@ -204,17 +209,37 @@ export function requestArt(g, s, m, pay, buffer) {
   const book = g.war.combos.current(p, true)
   const combo = g.war.combos.consume(book, selected)
   const hidden = concealed(g,p)
-  const opening = reveal(g, p)
+  // Only a live Shadow Cloak combo can cover the stationary aim.
+  // Never extend a deadline or restore concealment lost to damage.
+  const aimedCloak = id === 'F12' && combo.F19 && p.cloakUntil
+  const opening = aimedCloak ? false : reveal(g, p)
   const release = g.now + art.windup
   const finish = release + (art.travel || 0) + (art.hits ? (art.hits - 1) * art.interval : 0)
   if (id === 'F10') p.volleyUntil = finish
   const speed = p.falconUntil > g.now && art.group === 'ranged' ? 1.3 : 1
   const recovery = Math.round(art.recovery / speed * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
   s.art = { id, art, target, mode: p.weapon, key: weaponKey(p), start, end, at: g.now, release, finish,
-    opening, hidden, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
+    aimedCloak, opening, hidden, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
   if (record) observations.set(s.art,record)
   lock(s, finish + recovery)
   if (!art.windup) advanceArt(g, s, pay)
+}
+
+// Spell preparation shares the session lock, interruption and viewer filtering
+// with martial arts. Nothing is paid or persisted until normal cast validation
+// runs again on release.
+export function prepareSpell(g, s, id, spell, duration, target, point, heading, hidden) {
+  const { p } = s
+  const release = g.now + duration
+  // Capture the decision before locking input. Commit only after successful payment.
+  const record = s.demonstrate?.(s, id, target, point)
+  s.art = {
+    id, spell: true, art: { name: spell.name, interrupt: g.duelTuning?.interrupt ?? 350 },
+    mode: p.weapon, key: weaponKey(p), start: { instance: p.instance },
+    target: target || p, point, heading, hidden, at: g.now, release, finish: release,
+  }
+  if (record) observations.set(s.art, record)
+  lock(s, release)
 }
 
 export function interruptArt(g, s, reason) {
@@ -223,6 +248,7 @@ export function interruptArt(g, s, reason) {
   delete s.art
   if (a.id === 'F10') delete s.p.volleyUntil
   if (!a.paid) lock(s, g.now + (a.art.interrupt || a.art.recovery))
+  if (a.spell && reason) s.spellInterruptedAt = g.now
   if (reason) g.note(s.p, a.art.name + ' abgebrochen. ' + reason, 'bad')
 }
 
@@ -309,7 +335,10 @@ function strike(g, s, a, target) {
   if (pvp) {
     normal = versusPlayer(damage, delay, false, s.next - a.at, art, execute) / art.factor
     normal *= 0.82 + 0.36 * g.attackRoll()
-    normal *= ranged ? artPvp.ranged : weapons[target.weapon]?.group === 'ranged' ? artPvp.meleeVsRanged : artPvp.melee
+    const factors = g.arena ? (g.duelTuning?.damage ?? duelDamageFactors) : artPvp
+    normal *= ranged ? factors.ranged
+      : weapons[target.weapon]?.group === 'ranged' ? factors.meleeVsRanged
+      : target.weapon === 'magic' ? factors.meleeVsMagic ?? factors.melee : factors.melee
     if (ranged) {
       const steady = s.movedAt === undefined || g.now - s.movedAt >= 250
       normal *= steady ? (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)
@@ -374,6 +403,14 @@ export function advanceArt(g, s, pay) {
   if (p.stunnedUntil > g.now) return stop('Betäubt.')
   reconcile(p)
   if (p.weapon !== a.mode || weaponKey(p) !== a.key) return stop('Waffe gewechselt.')
+  if (a.spell) {
+    if (p.silencedUntil > g.now) return stop('Störschuss.')
+    if (g.now < a.release) return
+    delete s.art
+    lock(s, g.now + 350)
+    a.completed = g.cast(s, id, target === p ? undefined : target.id, a.point, a.heading, a.hidden, true, observations.get(a)) === true
+    return
+  }
   if (a.point && !inFront(p, a.point)) return stop('Ziel verloren.')
   if (!a.empty && (a.tree ? !treeShot(g, p, a.point) : !valid(g, p, target, art))) return stop('Ziel verloren.')
   if (art.field && (!a.paid || id === 'F18')) {
@@ -388,6 +425,12 @@ export function advanceArt(g, s, pay) {
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
     if (!paySupplies(p, cost, pay, g.now)) return stop('Material fehlt.')
+    if (a.aimedCloak) {
+      const covered = a.aimedCloak === p.cloakUntil && p.cloakUntil > g.now
+      a.hidden = concealed(g, p)
+      a.opening = reveal(g, p) && covered
+      if (!a.opening) delete a.combo.F19
+    }
     observations.get(a)?.()
     observations.delete(a)
     p.sp -= art.sp
@@ -471,6 +514,12 @@ export function artView(g, p, near) {
     if (freeCue?.until > g.now && (actor === p || (near(actor) && !concealed(g, actor))))
       actions.push(freeCue)
     if (!a || (actor !== p && !near(actor) && a.target !== p)) continue
+    if (actor !== p && concealed(g, actor) && !detects(g, p, actor)) continue
+    if (a.spell) {
+      // Signal the casting window, never the chosen target or ground position.
+      actions.push({ id: a.id, spell: true, from: actor.id, at: a.at, until: a.release })
+      continue
+    }
     if (a.target !== p && concealed(g, a.target) && !detects(g, p, a.target)) continue
     actions.push({ x: a.point?.x, z: a.point?.z, id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, radius: a.art.radius })
   }

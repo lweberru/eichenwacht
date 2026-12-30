@@ -245,6 +245,7 @@ export class Duels {
           p.x=room.x+(e.side?1:-1)*(courtHalf+gateHalf)
           p.z=room.z+(ids.length-(n-1)/2)*1.8
           p.leagueFighter=true
+          if (!l.preview) Object.assign(p, { leagueStart: match.start, leagueEnd: match.end })
           p.leagueSize=n
           for(const effect of ['infectedUntil','torchUntil','lightUntil','songUntil','inspiredUntil','taming','camp','portal','lastTripLog']) delete p[effect]
           delete p.artSupplies
@@ -274,6 +275,8 @@ export class Duels {
     if(ranked) arena.now=this.g.now
     const weapon = m.op==='weapon' || (m.op==='equip' && typeof m.item==='string' && gear[m.item]?.damage)
     if (this.g.now < start && !(ranked && weapon)) return
+    if (ranked && weapon && this.g.now >= start)
+      return this.g.note(s.p, 'Waffenwechsel erst nach Kampfende möglich.', 'bad')
     if (ranked && ((m.op==='equip' && !weapon) || ['eat','drink','bandage','unequip'].includes(m.op) ||
         (m.op==='skill' && m.skill!=='meditation'))) return this.g.note(s.p,'In der Arena nicht verfügbar','bad')
     const { fighter } = players.get(s)
@@ -316,7 +319,7 @@ export class Duels {
       end: m.end,
       count: m.players.size,
     }
-    frame.combat = m.preview ? 0 : m.end - this.g.now
+    frame.combat = m.preview || (m.league && this.g.now < m.start) ? 0 : m.end - this.g.now
     return frame
   }
   exit(m, s, text) {

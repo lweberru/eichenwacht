@@ -1,4 +1,4 @@
-import { pitHeight, rooms } from './arenaRooms.js'
+import { brookDepth, pitHeight, rooms } from './arenaRooms.js'
 import { parcels, links } from './townParcels.js'
 import { raiseHighlands } from './springs.js'
 import { undergroundHeight } from './deepWings.js'
@@ -111,6 +111,7 @@ export function gradeSite(x, z, hx, hz, y, blend = 3) {
   }
 }
 export function ground(x, z) {
+  if (x > 3900 && Math.abs(x - rooms[1].x) <= 5) return -Math.min(0.28, brookDepth(x, z)) || 0
   if (x > 3900) return pitHeight(x-rooms[2].x, z-rooms[2].z)
   if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)
   if (x > ORIGIN + SIZE + 48 || x < ORIGIN - SIZE - 48 || z > ORIGIN + SIZE + 48 || z < ORIGIN - SIZE - 48)

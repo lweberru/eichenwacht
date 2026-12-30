@@ -106,7 +106,8 @@ test('Normal staff, bow and crossbow shots from maximum range draw a level four 
     g.handle(s, { op: 'weapon', item: weapon })
     assert.equal(p.weapon, weapon)
     g.now += 2000
-    g.attackRoll = () => 0
+    // Guarantee contact even if the wolf takes a lateral step before the first hit.
+    g.attackRoll = () => 0.21
     g.now += 720000 - g.now % 1440000
     p.x = wolf.x + range
     for (let i = 0; i < 160 && !p.lastHit && wolf.hp > 0; i++) {

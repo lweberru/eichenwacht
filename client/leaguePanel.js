@@ -2,6 +2,7 @@ import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
 
 const words = [
+  ['Waffe wählen', 'Choose weapon', 'Choisir une arme', 'Elegir arma'],
   ['Besichtigung', 'Preview', 'Visite', 'Visita'],
   ['Besichtigung beenden', 'End preview', 'Terminer la visite', 'Terminar la visita'],
   [

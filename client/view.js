@@ -877,7 +877,7 @@ export function createView(canvas) {
       nearbyRaid=raid?.centre && !raid.arrival && !p.room && !underground && Math.hypot(p.x-raid.centre.x,p.z-raid.centre.z)<32 ? raid.kind : '',
       night = p.room || arena ? 0 : darkness(state.now),
       lit = burning(state.me, state.now)
-    const range = arena ? 68 : p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
+    const range = arena ? 105 : p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
     const standing = state.innSeat ? 0.55 + eyeLevel(state.me.look) * 0.49 : eyeLevel(state.me.look)
     const lift = state.saddle ? seatHeight(seatPhase(state.saddle, clock)) : state.me.mount ? 1 : 0
     const eyeHeight =
@@ -945,7 +945,7 @@ export function createView(canvas) {
     horizon(frame, state.weather, night, arena || underground || p.room, t, state.climate)
     if(arena){
       scene.background.set(0x171b29)
-      if(scene.fog){scene.fog.color.set(0x171b29);scene.fog.near=52;scene.fog.far=70}
+      if(scene.fog){scene.fog.color.set(0x171b29);scene.fog.near=90;scene.fog.far=112}
     }
     hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
     hemisphere.color.set(

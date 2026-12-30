@@ -1,4 +1,134 @@
-# Arena der Krone · Klassenvergleich 1.3.141
+# Arena der Krone · Klassenvergleich
+
+## Duelltaktik und Klassenvergleich 1.3.142 · vorbereitet
+
+Der Vergleich verwendet die gleichen 3.504 Startwerte und Seiten wie 1.3.141, darunter 1.008 Partien mit identischer Klassenmischung auf beiden Seiten. Es sind 1.752 Paare aus Hin- und Rückspiel. Die Aufstellung beider Seiten, Startwert und Platzreihenfolge wurden für jede Zeile abgeglichen. In die Quoten gehen nur Vergleiche unterschiedlicher Aufstellungen ein. Ein Sieg ergibt einen Punkt, ein Remis einen halben. Die vier Kartenspalten zeigen die neue Taktik.
+
+Alle 24 Aufstellungen spielen mit Beta-75-Figuren, Schwert (K), Bogen (J) und Zauberstab (M), ohne Runen. Die Arena stellt Material bereit. Mana, Ausdauer, Abklingzeiten, Sicht, Deckung und die normalen Spielregeln bleiben aktiv. Die Reihenfolge der Mitglieder variiert. Gegenüber 1.3.141 ändern sich Geometrie, Taktik, Zauberzeiten, Manöverschaden und Ausweichregel gemeinsam. Nur die separaten Gegenproben isolieren einzelne Änderungen. Die Ergebnisse sind kein Maß für die Stärke menschlicher Spieler oder anderer Ausrüstungen. Bei Viererteams gibt es pro Paar und Karte nur vier Spiele.
+
+
+### Einordnung
+
+- **Einzelduell.** K gewinnt 59 von 96 gegen J, M gewinnt 75 von 96 gegen K und J gewinnt 79 von 96 gegen M. Das ergibt starke Gegenklassen. Die gemittelte Magierquote von 47,9 % verdeckt diesen Unterschied.
+- **Zweierteam.** Jäger und Magier kommen auf 74,6 %, zwei Jäger auf 22,5 %. Krieger und Jäger schlagen mit 64,2 % weiterhin viele andere Paare.
+- **Viererteam.** Zwei Jäger und zwei Magier führen mit 75,9 %. KJMM und KKJM folgen mit je 73,7 %. Vier Jäger gewinnen nur 6 von 224. Die gemischten Teams liegen eng genug beieinander, dass der Test keinen verlässlichen Gesamtsieger beweist.
+- **Zeitlimit.** 96 Einzelduelle, 61 Zweier- und 12 Viererpartien erreichen das Zeitlimit. Alle 96 Einzelduelle am Limit sind Magier gegen Magier. Es gibt keine Unentschieden. Bei Ablauf entscheiden Überlebende und verbleibende Lebensanteile.
+- **Nächster Versuch.** Lebensstrom ist für die Taktik zentral. Ohne ihn gewinnt der Magier nur 2 von 192 klassenübergreifenden Duellen. Direkte Heilung braucht besonders gegen Jäger Deckung. Die reine Feuerstrategie gewinnt nur einmal gegen Jäger, obwohl sie kaum unter 9 MP fällt. Zunächst sollte man prüfen, ob der Magier nach dem Platzieren einer Feuerfläche den Sichtkontakt rechtzeitig abbricht. Mehr Mana allein dürfte hier wenig helfen.
+
+### Krieger gegen Jäger
+
+| Arena | Siege Krieger | Siege Jäger | Kriegerquote | Dauer im Median |
+|---|---:|---:|---:|---:|
+| Königshof | 18 | 6 | 75,0 % | 39,5 s |
+| Frostfeste | 14 | 10 | 58,3 % | 39 s |
+| Sonnengrube | 15 | 9 | 62,5 % | 38 s |
+| Gebrochenes Siegel | 12 | 12 | 50,0 % | 38 s |
+| Gesamt | 59 | 37 | 61,5 % | 38 s |
+
+Die beiden Figuren stehen während 56,2 % der gemessenen Kampftakte in Schwertreichweite. Auf 147 Anstürme folgen 52 Kontrollmanöver innerhalb von drei Sekunden. Die Jäger beginnen trotz 91 Einsätzen des Schattenmantels nur vier Meisterschüsse. Das spricht dafür, bei der Jäger-KI die Wahl eines sicheren Schussfensters gegen Nahkämpfer zu prüfen. Aus den Messwerten allein lässt sich keine einzelne Ursache ableiten.
+
+### Welchen Unterschied macht die Größe?
+
+Alle drei Messungen verwenden die gleichen Startwerte und Aufstellungen. Die Zwischenmessung verwendet bereits die neue Kampftaktik und die neuen Zauberzeiten. Der letzte Schritt umfasst auch den durchquerbaren Bach, die angepasste Deckung und die vier neuen Säulen. Die Zahl der Sekunden ist der Median aller Spiele des jeweiligen Modus.
+
+| Stand | K schlägt J | M schlägt K | J schlägt M | 1 gegen 1 | 2 gegen 2 | 4 gegen 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.3.141 | 22 / 96 | 1 / 96 | 96 / 96 | 26,0 s | 29,0 s | 34,0 s |
+| Neue Regeln auf 32 × 32 m | 45 / 96 | 84 / 96 | 54 / 96 | 45,5 s | 54,0 s | 58,5 s |
+| Neue Regeln auf 64 × 64 m | 59 / 96 | 75 / 96 | 79 / 96 | 44,5 s | 56,0 s | 60,0 s |
+
+### Was bringt Heilung im Einzelduell?
+
+Je Zeitstufe spielen Magier 96 Begegnungen gegen jede andere Klasse. Die Startwerte sind gleich. Erfolgreich bedeutet, dass die direkte Heilung Leben wiederherstellt. Die Unterbrechungen zählen Treffer während des Zauberns. Andere Abbrüche oder ein inzwischen volles Ziel sind möglich.
+
+| Heilung | Siege gegen K | Siege gegen J | Begonnen | Wirksam | Durch Treffer abgebrochen |
+|---|---:|---:|---:|---:|---:|
+| 500 ms | 82 | 40 | 702 | 418 | 284 |
+| 650 ms | 82 | 23 | 766 | 335 | 431 |
+| 750 ms | 83 | 18 | 815 | 307 | 508 |
+| 850 ms | 83 | 15 | 833 | 281 | 552 |
+| 1000 ms | 75 | 17 | 876 | 200 | 676 |
+
+Die vorbereitete Fassung nutzt eine Sekunde. Hier ist die Summe der Magiersiege über beide Gegner mit 92 von 192 nahe der Hälfte. Die Gegenklassen bleiben sehr unterschiedlich. Gegen Jäger unterbrechen Treffer 582 von 694 direkten Heilungen. Gegen Krieger sind es 94 von 182. Für die Hälfte der Zauberzeit steigen die Siege gegen Jäger von 17 auf 40, gegen Krieger aber auch von 75 auf 82.
+
+### Kontrollversuche auf den großen Plätzen
+
+Jede Zeile verändert genau eine Regel oder das Buch der temporären Magierfigur. Tränke, natürliche Erholung und Waffenmanöver bleiben erhalten.
+
+| Versuch | Magiersiege gegen K von 96 | Magiersiege gegen J von 96 |
+|---|---:|---:|
+| Alle Zauber | 75 | 17 |
+| Ohne Ausweichbonus | 76 | 14 |
+| Ohne Lebensstrom | 2 | 0 |
+| Ohne direkte Heilung | 79 | 15 |
+| Ohne Lebensstrom, Heilung, Quellsegen und Blutpakt | 1 | 1 |
+| Ohne Frostlanze, Eissturm, Eisregen und Eisfläche | 80 | 15 |
+
+Bei identischen Startwerten ändert die zusätzliche Ausweichprobe in 50 von 288 klassenübergreifenden Einzelduellen den Sieger und in 196 die Dauer.
+
+### Was die Figuren tatsächlich tun
+
+In der Liga werden alle 21 verwendbaren Zauber sowie alle 50 Nah- und Fernkampfmanöver mindestens einmal angewählt. Ein Start ist noch kein erfolgreicher Treffer. Die Magier beginnen 27.464 direkte Heilungen. 9.944 ausgelöste Heilungen gelten einem Teammitglied. Sie setzen 35.148 Mal Lebensstrom und 50.971 Mal Meditation ein.
+
+Im Duell gegen Magier beginnen Jäger 117 Meisterschüsse, davon 94 mit dem Bonus aus dem Schattenmantel. 104 Geschosse gehen in die Flugberechnung ein und 102 ziehen Leben ab. Gegen Krieger beginnen Jäger nur vier Meisterschüsse. Krieger setzen gegen Magier 493 Mal Ansturm ein. Darauf folgt 143 Mal innerhalb von drei Sekunden Schockschlag oder ein weiteres Kontrollmanöver. Das zählt die Kombination, unabhängig von einem erfolgreichen Abbruch.
+
+Die Schadensfaktoren für Manöver im Duell, die genaue Berechnung der Zauberzeiten und die Abweichungen zur offenen Welt stehen in [ARENA.md](ARENA.md#vorbereitung-und-unterbrechung). Die [Lernarena](docs/LERNARENA.md#zauberzeiten-ohne-neustart-abstimmen) beschreibt die lokalen Testläufe.
+
+### Feuermagier und Mana
+
+In dieser Zusatzprobe behält der Feuermagier Feuerkugel, Feuerwand, Feuerring, Sprengfalle, Meteoritenschauer und Sternenfall. Neutrale Grundangriffe, Schutz, Unsichtbarkeit, Regeneration und Tränke bleiben verfügbar. Die drei besonderen Stabangriffe sind für die Feuerprobe gesperrt. In der letzten Variante entfallen zusätzlich Heilung, Lebensstrom und Quellsegen. Jede Variante spielt 96 Partien je Gegner. Der Kontrolllauf mit dem ganzen Buch reproduziert alle 192 Einzelpartien des Hauptvergleichs.
+
+| Zauberbuch | Gegner | Siege | Meditationen je Kampf | Zeit unter 9 MP | Stärkste 3 Sekunden |
+|---|---|---:|---:|---:|---:|
+| Gesamtes Zauberbuch | K | 75 | 7,2 | 7,4 % | 52,8 LP |
+| Gesamtes Zauberbuch | J | 17 | 1,8 | 0,8 % | 55,0 LP |
+| Feuer mit Heilzaubern | K | 40 | 4,4 | 4,4 % | 49,0 LP |
+| Feuer mit Heilzaubern | J | 1 | 2,0 | 0,4 % | 58,0 LP |
+| Feuer ohne Heilzauber | K | 0 | 1,5 | 3,2 % | 47,0 LP |
+| Feuer ohne Heilzauber | J | 0 | 1,0 | 0,1 % | 51,0 LP |
+
+Die Schwelle von 9 MP entspricht den Grundkosten einer Feuerkugel. Der Zeitanteil enthält auch laufende Aktionspausen. Die letzte Spalte zeigt pro Partie den größten Nettoverlust gegnerischer Lebenspunkte innerhalb von höchstens drei Sekunden und daraus den Median. Heilung und Schilde des Gegners wirken hier mit. Der Wert misst den kurzfristigen Druck der gesamten Figur, keinen isolierten Schadenswert eines Zaubers.
+
+### 1 gegen 1
+
+| Team | Punkte | 1.3.141 | 1.3.142 | Königshof | Frostfeste | Sonnengrube | Gebrochenes Siegel |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| J | 116 / 192 | 88,5 % | 60,4 % | 39,6 % | 64,6 % | 64,6 % | 72,9 % |
+| M | 92 / 192 | 0,5 % | 47,9 % | 58,3 % | 43,8 % | 50,0 % | 39,6 % |
+| K | 80 / 192 | 60,9 % | 41,7 % | 52,1 % | 41,7 % | 35,4 % | 37,5 % |
+
+### 2 gegen 2
+
+| Team | Punkte | 1.3.141 | 1.3.142 | Königshof | Frostfeste | Sonnengrube | Gebrochenes Siegel |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| JM | 179 / 240 | 52,1 % | 74,6 % | 73,3 % | 66,7 % | 85,0 % | 73,3 % |
+| KJ | 154 / 240 | 85,0 % | 64,2 % | 51,7 % | 80,0 % | 58,3 % | 66,7 % |
+| KM | 130 / 240 | 30,0 % | 54,2 % | 53,3 % | 53,3 % | 60,0 % | 50,0 % |
+| KK | 109 / 240 | 33,3 % | 45,4 % | 50,0 % | 36,7 % | 43,3 % | 51,7 % |
+| MM | 94 / 240 | 16,7 % | 39,2 % | 46,7 % | 38,3 % | 33,3 % | 38,3 % |
+| JJ | 54 / 240 | 82,9 % | 22,5 % | 25,0 % | 25,0 % | 20,0 % | 20,0 % |
+
+### 4 gegen 4
+
+| Team | Punkte | 1.3.141 | 1.3.142 | Königshof | Frostfeste | Sonnengrube | Gebrochenes Siegel |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| JJMM | 170 / 224 | 63,4 % | 75,9 % | 78,6 % | 73,2 % | 89,3 % | 62,5 % |
+| KJMM | 165 / 224 | 67,4 % | 73,7 % | 67,9 % | 76,8 % | 67,9 % | 82,1 % |
+| KKJM | 165 / 224 | 56,2 % | 73,7 % | 60,7 % | 71,4 % | 78,6 % | 83,9 % |
+| JMMM | 158 / 224 | 48,2 % | 70,5 % | 73,2 % | 67,9 % | 69,6 % | 71,4 % |
+| KJJM | 153 / 224 | 72,8 % | 68,3 % | 69,6 % | 66,1 % | 69,6 % | 67,9 % |
+| KKKM | 141 / 224 | 14,7 % | 62,9 % | 71,4 % | 57,1 % | 58,9 % | 64,3 % |
+| KKMM | 132 / 224 | 34,4 % | 58,9 % | 53,6 % | 64,3 % | 64,3 % | 53,6 % |
+| KMMM | 115 / 224 | 42,4 % | 51,3 % | 50,0 % | 55,4 % | 50,0 % | 50,0 % |
+| JJJM | 103 / 224 | 59,8 % | 46,0 % | 53,6 % | 41,1 % | 48,2 % | 41,1 % |
+| MMMM | 96 / 224 | 30,8 % | 42,9 % | 41,1 % | 50,0 % | 39,3 % | 41,1 % |
+| KKJJ | 92 / 224 | 70,5 % | 41,1 % | 42,9 % | 44,6 % | 33,9 % | 42,9 % |
+| KKKJ | 77 / 224 | 47,3 % | 34,4 % | 33,9 % | 33,9 % | 32,1 % | 37,5 % |
+| KJJJ | 57 / 224 | 69,6 % | 25,4 % | 21,4 % | 23,2 % | 25,0 % | 32,1 % |
+| KKKK | 50 / 224 | 12,9 % | 22,3 % | 28,6 % | 21,4 % | 19,6 % | 19,6 % |
+| JJJJ | 6 / 224 | 59,4 % | 2,7 % | 3,6 % | 3,6 % | 3,6 % | 0,0 % |
+
+## Ausgangsstand 1.3.141
 
 Am 30. Dezember 2026 liefen 3.504 isolierte KI-Partien mit dem Stand `9e85d4e`. Alle vier Arenen und alle 24 möglichen Aufstellungen aus Krieger (K), Jäger (J) und Magier (M) sind vertreten. Alle Partien hatten Treffer und endeten vor dem Zeitlimit. Die Ergebnisse beschreiben die aktuelle Duell-KI auf Beta-Stufe 75. Sie erlauben keine direkte Aussage über erfahrene menschliche Spieler.
 

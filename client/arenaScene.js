@@ -63,11 +63,11 @@ export function buildCourt(id) {
     function soil(u, v, s) {
       const x = Math.abs(u),
         z = Math.abs(v)
-      const trail = brook.bridge * Math.min(1, Math.max(0, (edge - x) / 6))
+      const trail = brook.bridge * Math.min(1, Math.max(0, (edge - x) / 12))
       const weight = Math.max(0, 1 - Math.abs(z - trail) / 2.6)
       const grain = random(u * 247 + v)
       const grass = 0.44 + 0.26 * Math.cos(u * 1.35 + v * 0.54) + 0.21 * Math.sin(v * 0.9) + grain * 0.19
-      const shade = Math.min(1, 0.46 + 0.23 * Math.hypot(x - 8, z - 4))
+      const shade = Math.min(1, 0.46 + 0.23 * Math.hypot(x - 16, z - 8))
       color
         .copy(brown)
         .lerp(moss, grass * (1 - weight))
@@ -82,19 +82,19 @@ export function buildCourt(id) {
     for (const side of [-1, 1]) {
       const w = edge - brook.half
       part(side * (edge - w / 2), -0.28, 0, w, 0.54, edge * 2, 0x684934)
-      for (let x = brook.half; x < edge; x += 0.5)
-        for (let z = -edge; z < edge; z += 0.5) {
+      for (let x = brook.half; x < edge; x += 1)
+        for (let z = -edge; z < edge; z += 1) {
           soil(x, z, side)
-          soil(x, z + 0.5, side)
-          soil(x + 0.5, z, side)
-          soil(x + 0.5, z, side)
-          soil(x, z + 0.5, side)
-          soil(x + 0.5, z + 0.5, side)
+          soil(x, z + 1, side)
+          soil(x + 1, z, side)
+          soil(x + 1, z, side)
+          soil(x, z + 1, side)
+          soil(x + 1, z + 1, side)
         }
       for (let i = 0; i < 160; i++) {
         const bank = i < 56
         const x = side * (brook.half + (bank ? random(i) * 0.27 : 0.35 + random(i) * (w - 0.6))),
-          z = 31.4 * random(i + 178) - 15.7
+          z = (2 * edge - 0.6) * (random(i + 178) - 0.5)
         if (bank && Math.abs(Math.abs(z) - brook.bridge) < brook.span + 0.12) continue
         const size = (bank ? 0.1 : 0.035) + random(i + 712) * (bank ? 0.29 : 0.12)
         part(
@@ -154,20 +154,20 @@ export function buildCourt(id) {
       river = !cx && id === 1
     part(cx, -0.17 - (pitFloor ? pit.depth : river ? 0.5 : 0), 0, side, 0.24, side, wall)
     if (river) return woodland()
-    for (let i = 0; i < side / 2; i++)
-      for (let j = 0; j < side / 2; j++) {
-        const u = i * 2 + 1 - side / 2,
-          v = j * 2 + 1 - side / 2
+    for (let i = 0; i < side / 4; i++)
+      for (let j = 0; j < side / 4; j++) {
+        const u = i * 4 + 2 - side / 2,
+          v = j * 4 + 2 - side / 2
         const h = pitFloor ? pitHeight(u, v) : 0
         if (h < 0 && h > -pit.depth) continue
-        if (pitFloor && !h) part(u, -pit.depth / 2 - 0.06, v, 2, pit.depth, 2, wall)
+        if (pitFloor && !h) part(u, -pit.depth / 2 - 0.06, v, 4, pit.depth, 4, wall)
         part(
           cx + u,
           h - 0.06,
           v,
-          1.98,
+          3.98,
           0.12,
-          1.98,
+          3.98,
           h < 0 ? 0xd48850 : tint,
           0,
           cube,
@@ -180,9 +180,9 @@ export function buildCourt(id) {
     const { half, bridge, span } = brook
     // Recessed bed, ripples and two flush oak crossings.
     part(0, -0.34, 0, 2 * half, 0.12, edge * 2, 0x337c98)
-    for (let i = 0; i < 64; i++) {
-      const u = 1.48 * Math.sin(i * 29),
-        v = i * 0.49 - 15.45
+    for (let i = 0; i < edge * 4; i++) {
+      const u = (half - 0.5) * Math.sin(i * 29),
+        v = (i + 0.5) * 0.5 - edge
       part(
         u,
         -0.274 + (i % 4) * 0.003,
@@ -378,7 +378,7 @@ export function buildCourt(id) {
   }
   batch()
   for (const s of [-1, 1]) {
-    for (let j = -7; j <= 7; j++) part(s * edge, 1.55, j * 0.5, 0.1, 3.1, 0.08, 0x34313a)
+    for (let j = 1 - opening * 2; j < opening * 2; j++) part(s * edge, 1.55, j * 0.5, 0.1, 3.1, 0.08, 0x34313a)
     for (const h of [0.22, 2.8]) part(s * edge, h, 0, 0.19, 0.2, chamber, gilt)
   }
   const gates = batch()

@@ -14,11 +14,11 @@ Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, M
 
 ## A02 · Königshof
 
-Goldhains heller Steinboden mit vier Säulen und einem kleinen, zweistufigen Brunnen. Das runde Becken misst 3,10 m im Durchmesser. Der direkte Weg ist versperrt, der kurze Umfang ermöglicht es Verfolgern, die andere Seite abzuschneiden. Alle vier Hauptplätze messen 32 × 32 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 8 × 8 m außerhalb des Felds. Nur die beiden 8 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Vier statische Bäume in der Frostfeste dienen als Deckung. Die Räume verzichten auf Wetterpartikel, NPCs und animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
+Goldhains heller Steinboden mit vier Säulen und einem kleinen, zweistufigen Brunnen. Das runde Becken misst 3,10 m im Durchmesser. Der direkte Weg ist versperrt, der kurze Umfang ermöglicht es Verfolgern, die andere Seite abzuschneiden. Alle vier Hauptplätze messen 64 × 64 m. An zwei gegenüberliegenden Seiten sitzt je eine eigene quadratische Startkammer von 16 × 16 m außerhalb des Felds. Nur die beiden 16 m breiten Übergänge haben Gitter. Die Kammern bleiben nach dem Öffnen zugänglich. Die Minikarte zeichnet den Umriss und bis zur Freigabe die beiden Gitter. Symmetrische Startpunkte und freie Ausweichwege. Die Geometrie für Bewegung und Deckung ist auf Client und Server identisch. Zielwerte unter 30 Zeichenaufrufen und 60.000 Dreiecken für den Raum, 20 Simulationstakte pro Sekunde, möglichst stabile 60 Bilder pro Sekunde im 4 gegen 4 auf dem iPad. Das letzte Ziel benötigt eine Messung am Gerät. Vier statische Bäume in der Frostfeste dienen als Deckung. Die Räume verzichten auf Wetterpartikel, NPCs und animierte Landschaft. Die Gitter, Figuren und lesbare Kampfhinweise haben Vorrang.
 
 ## A03 · Ablauf
 
-Nach der Annahme starten beide Seiten in getrennten Boxen. 15 Sekunden zum Betrachten der Gegner und zum Waffenwechsel. Ein akustischer Countdown begleitet die letzten Sekunden. Erst mit der Freigabe durch den Server öffnen sich die Gitter. Eine Runde dauert höchstens drei, vier oder fünf Minuten für 1 gegen 1, 2 gegen 2 oder 4 gegen 4. In der zweiten Hälfte sinkt die Heilwirkung linear bis auf die Hälfte.
+Nach der Annahme starten beide Seiten in getrennten Boxen. 15 Sekunden zum Betrachten der Gegner und zum Waffenwechsel. Ab Öffnung der Gitter bleibt der Kampfmodus bis zum Rundenende aktiv. Auch nach einer längeren Pause bleiben Schnellwechsel und Waffenausrüstung gesperrt. Ein akustischer Countdown begleitet die letzten Sekunden. Erst mit der Freigabe durch den Server öffnen sich die Gitter. Eine Runde dauert höchstens drei, vier oder fünf Minuten für 1 gegen 1, 2 gegen 2 oder 4 gegen 4. In der zweiten Hälfte sinkt die Heilwirkung linear bis auf die Hälfte.
 
 Wer fällt, darf die eigene Seite weiter beobachten. Sind alle einer Seite ausgeschieden, endet die Runde. Bei Zeitablauf zählen zuerst die Überlebenden und danach die Summe der verbleibenden Lebensanteile bezogen auf die volle Anfangsbesetzung. Gleichstand ist ein Remis. Ein Verbindungsabbruch lässt die Kopie 30 Sekunden angreifbar. Eine Rückkehr ist während dieser Frist möglich. Aufgeben scheidet sofort aus.
 
@@ -34,15 +34,15 @@ Glicko-2 mit einer Wertungsperiode pro Begegnung. Persönliche Ergebnisse pro Mo
 
 ## A06 · Drei weitere Räume
 
-- Frostfeste in Nordlicht mit Waldboden, vier breiten Bäumen und einem 4 m breiten Bach quer zur Angriffsrichtung. Von jeder Startkammer aus liegen links und rechts je eine 6 m breite Holzbrücke. Nur dort kann man den Bach überqueren. Fernangriffe fliegen über das Wasser. Die runden Stämme mit 2,56 m Durchmesser geben Deckung.
-- Sonnengrube in Südkap mit einer 24 × 24 m großen und 1,60 m tiefen Kampffläche. Mittig an jeder Seite verbindet eine 4 m breite, 2 m kurze Rampe beide Ebenen im Lauftempo. Auf dem 4 m breiten Umlauf bleiben selbst hinter den Rampen 2 m frei. Der Rand hält Figuren auf ihrer Ebene und schützt direkt darunter vor flachen Schüssen.
+- Frostfeste in Nordlicht mit Waldboden, vier breiten Bäumen und einem 8 m breiten Bach quer zur Angriffsrichtung. Von jeder Startkammer aus liegen links und rechts je eine 12 m breite Holzbrücke. Wer direkt durch den Bach schwimmt, bewegt sich langsamer und kann erst am Ufer oder auf einer Brücke wieder angreifen. Die üblichen Heilzauber bleiben im Wasser verfügbar. Fernangriffe fliegen über das Wasser. Die runden Stämme mit 2,56 m Durchmesser geben Deckung.
+- Sonnengrube in Südkap mit einer 48 × 48 m großen und 1,60 m tiefen Kampffläche. Mittig an jeder Seite verbindet eine 8 m breite, 4 m kurze Rampe beide Ebenen im Lauftempo. Auf dem 8 m breiten Umlauf bleiben hinter den Rampen 4 m frei. Vier 2,50 m breite Säulen an den Ecken bieten Deckung zwischen Grubenrand und Außenmauer. Der Rand hält Figuren auf ihrer Ebene und schützt direkt darunter vor flachen Schüssen.
 - Gebrochenes Siegel in Falkenfels mit vier winkelförmigen Mauerresten und einem Runenkreis.
 
 Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen von beiden Seiten gleichwertig sein. Keine zufälligen Umwelteffekte.
 
 ## A07 und A08 · KI und Training
 
-[Klassenvergleich mit 3.504 KI-Partien und 192 zusätzlichen Magieduellen](ARENA-VERGLEICH.md) · Alle Modi, Karten und Klassenaufstellungen auf Beta 75. Die Ergebnisse sind eine Momentaufnahme der Duell-KI in 1.3.141.
+[Klassenvergleich vor und nach der Taktikänderung](ARENA-VERGLEICH.md) · Je 3.504 KI-Partien für 1.3.141 und den vorbereiteten Stand 1.3.142 mit zusätzlichen Kontrollen für Bewegung, Heilung und Feuermagie.
 
 Freie KI-Abenteurer nehmen freiwillig teil. Sie suchen Partner, spielen in eigenen oder gemischten Teams und erinnern sich an Begegnungen, bevorzugte Partner und Rivalen. Keine Zwangszuweisung menschlicher Mitspieler. Gemeinsame Zielwahl, Schutz, Abstände und Heilung sollen erkennbar sein. Trainingspartien in isolierten Testwelten dienen der Prüfung von Rollen, Karten, Seitenvorteilen und Dauer. Kein automatischer Austausch des Produktionsmodells. Ein GPU-Server ist keine Voraussetzung.
 
@@ -70,7 +70,7 @@ Als Admin mit einer aktiven, kampffreien Figur zu Fuß im Freien starten. Unter 
 
 Die Besichtigung nutzt eine eigene, leere Instanz mit offenen Gittern. Laufen und Springen sind erlaubt. Die Originalfigur bleibt außerhalb. Die Besichtigung endet auch über Team, beim Trennen der Verbindung oder nach 15 Minuten. Es entstehen keine Einträge in Spielverlauf, Wertung oder Belohnungen. Eine bestehende Anmeldung oder Partie sperrt den Wechsel.
 
-Die Laufwege der KI berücksichtigen Brücken, Rampen und die Rundungen von Bäumen und Brunnen. Die Kamera und die Figuren verwenden dasselbe Höhenprofil. Eine kleine Toleranz beim Erreichen der Angriffsposition vermeidet wiederholte Gehbefehle an der Reichweitengrenze. Das fertige Raummodell benötigt mit Gittern zwei Zeichenaufrufe und je nach Raum 10.596 bis 29.408 Dreiecke.
+Die Laufwege der KI berücksichtigen Brücken, Rampen und die Rundungen von Bäumen und Brunnen. Die Kamera und die Figuren verwenden dasselbe Höhenprofil. Eine kleine Toleranz beim Erreichen der Angriffsposition vermeidet wiederholte Gehbefehle an der Reichweitengrenze. Das fertige Raummodell benötigt mit Gittern zwei Zeichenaufrufe und je nach Raum 12.372 bis 32.720 Dreiecke.
 
 ## Grundriss und technische Umsetzung
 
@@ -83,8 +83,8 @@ Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrat
           │                               │
   ┌───────┤                               ├───────┐
   │       ║                               ║       │
-  │ Blau  ║          32 × 32 m            ║  Rot  │
-  │ 8 × 8 ║                               ║ 8 × 8 │
+  │ Blau  ║          64 × 64 m            ║  Rot  │
+  │16 × 16║                               ║16 × 16│
   └───────┤                               ├───────┘
           │                               │
           │                               │
@@ -99,3 +99,32 @@ Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrat
 - [Teammenü](client/leaguePanel.js) zeigt unter anderem die eigene Wertung, sofern vorhanden, und die letzten Ergebnisse. Für den ersten Sieg des UTC-Tages gibt es bei aktiver Teilnahme zusätzliche Marken. Bei Aufgabe, ausbleibender Aktivität oder Trennung bis zum Rundenende entfallen die Marken. Titel und farbige Rahmen werden gemeinsam ausgerüstet.
 - Unter **Admin → Weltereignisse** lässt sich die Suche pausieren. Offene Anmeldungen werden aufgehoben. Bereits gestartete Runden laufen weiter. Das öffentliche Lesefenster `/api/league?n=2&teams=1` liefert beispielsweise die besten Zweieraufstellungen mit ihren Spielnamen. Die private Brieftasche erscheint ausschließlich im eigenen Spiel.
 - `node --test tests/league.test.js` prüft die Regeln. `node tools/leaguePractice.mjs` spielt die zwölf Kombinationen aus Teamgröße und Arena mit echten Kampfaktionen und Testfiguren durch. Das dient der Funktionsprüfung. Für statistische Aussagen über Seitenvorteile oder Klassenbalance braucht es deutlich mehr Partien.
+
+## Duelltaktik und Ausweichen
+
+Vorbereitet für 1.3.142. Übungsduelle und Liga vergleichen nur Aktionen, die zur Waffe, zum Buch, zum Rang und zur Situation der Figur passen. Alle Aktionen durchlaufen die normalen Serverprüfungen. Materialfreiheit gilt weiterhin in der Liga. Die KI entscheidet alle 300 Millisekunden. Für kurze Ausweichwege prüft sie höchstens 24 lokale Ziele, inklusive des Wegs dorthin.
+
+- Magier vergleichen eigene und fremde Verletzungen. Lebensstrom läuft auf einem Ziel aus, bevor er erneuert wird. Bei mehreren Verwundeten kommen Gruppenheilung und Schutz zum Zug. Die KI kann in Deckung meditieren. Sie kann gegen Nahkämpfer Kälte und Rückzug verbinden und gegen Schützen ein Feld legen, seitlich laufen und Deckung suchen. Die besonderen Wege um Hindernisse gelten in den vier Ligakarten.
+- Krieger nutzen unter anderem Ansturm, Unterbrechung, Heilungshemmung, Schutz für Teammitglieder und Hinrichtung. Jäger berücksichtigen Distanz, Fesseln, gegnerische Vorbereitungen, Gruppen und Heilung. Beide berücksichtigen freigeschaltete Folgeangriffe.
+- Die [Lernarena](docs/LERNARENA.md#duelle-ab-13142--vorbereitet) prüft Varianten in isolierten Kämpfen. Die Duelle nutzen die gemeinsame Prüfung der verfügbaren Aktionen und eine eigene Situationsbewertung. Die Modellgewichte der Monsterkämpfe bleiben unangetastet.
+
+### Vorbereitung und Unterbrechung
+
+Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer, der Leben abzieht, unterbricht einen vorbereiteten Zauber oder den Meisterschuss. Der Angreifer kann dafür schnelle Manöver nutzen. Eine vollständig abgefangene Attacke reicht nicht aus. Beim Abbruch werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
+
+| Fähigkeit | Vorbereitung |
+| --- | --- |
+| Lebensstrom, Mondschutz, Sternenwall | sofort. Lebensstrom heilt ab der ersten Sekunde in Schritten |
+| Heilung | 1,00 s |
+| Quellsegen, Chor des Lebens | 1,05 bis 1,80 s. Je fünf Punkte Heilkraft über 20 kommen gerundet 50 ms hinzu. Referenz ist der Zaubernde |
+| Blutpakt, Kettenblitz, Eisregen, Eissturm | 0,45 / 0,50 / 0,55 / 0,65 s |
+| Meteoritenschauer, Sternenfall | 0,75 / 0,95 s |
+| Meisterschuss | 2,80 s im Stand, mit Jägermal 2,50 s gegen Figuren und 2,30 s gegen Monster. Ein aktiver Schattenmantel kann das Zielen verdecken |
+
+Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,97 gegen Fernkampf und 1,40 gegen Zauberstäbe. Für Jägermanöver gilt 0,96. Die übrige Spielwelt behält ihre bisherigen Schadensfaktoren.
+
+### Ausweichen in der Arena und in der Welt
+
+Bei gezielten Einzelgeschossen prüft der Server neben Deckung auch den tatsächlichen Versatz quer zur ursprünglichen Schusslinie. Er misst die mittlere Quergeschwindigkeit vom Start des Angriffs bis zum vorgesehenen Einschlag. Aus Entfernung geteilt durch angenommene Geschossgeschwindigkeit ergibt sich eine geschätzte freie Flugzeit. Sie dient nur zur Berechnung der Ausweichchance. Die Dauer der Waffenanimation einschließlich Ausholen und die Anzeige des Einschlags bleiben synchron.
+
+Für den Spielabgleich rechnen wir mit 45 m/s beim Pfeil, 60 beim Bolzen, 34 beim Feuerball, 40 bei Stab, Eis und Blutpakt sowie 100 beim Blitz. Das sind Spielwerte. Bis 2 m Abstand oder 18 cm Querweg gibt es keinen Bonus. Die Quergeschwindigkeit ist auf 9 m/s begrenzt. Von ihrem Produkt mit der geschätzten Flugzeit gehen 30 cm für den Körper ab. Jeder verbleibende Meter ergibt zehn Prozentpunkte zusätzliche Ausweichchance, maximal 20 %. Diese Probe gilt für sonst treffende Einzelgeschosse. Deckung kann den Treffer weiterhin ganz verhindern. Bodenfelder, Flächentechniken, Folgesprünge eines Kettenblitzes und Nahkampftreffer erhalten keine weitere Probe.

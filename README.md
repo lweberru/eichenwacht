@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Vorbereitet für 1.3.142](ARENA.md#duelltaktik-und-ausweichen)** · In Übungsduellen und Ligakämpfen nutzen Magier gezielt Heilung, Verzögerung und Deckung. Auch in der freien Welt hilft es, quer zur Flugbahn eines gezielten Geschosses zu laufen. Die Wirkung steigt mit dem Abstand. In der Liga stehen für die Waffenwahl 15 Sekunden in der Startkammer zur Verfügung. Beim Öffnen der Gitter beginnt der durchgehende Kampfmodus. Die vier Plätze messen jeweils 64 × 64 m. In der Frostfeste kannst du durch den Bach schwimmen, für Angriffe brauchst du festen Boden. Die vier Säulen an den Ecken der Sonnengrube bieten Deckung.
+
 **[Arena der Krone ab 1.3.140](ARENA.md)** · Unter **Team → Arena der Krone** meldet ihr euch zu gewerteten Einzel-, Zweier- oder Viererkämpfen an. Im Kampf zählen Ausrüstung, Mana und Ausdauer. Kräuter und Munition stellt die Arena. Die Warteschlange lässt sich unter Admin → Weltereignisse pausieren.
 
 **[Regionales Wetter ab 1.3.135](docs/REGIONALWETTER.md)** · Unter **Admin → Wetter** kannst du vor Ort ausprobieren, was Nebel, Gewitter, Schnee und Wind verändern. Alle sechs Landschaften haben eigene einstellbare Zeitanteile. KI-Abenteurer wählen jetzt den Modus ihres aktiven Begleiters situativ.
@@ -858,7 +860,7 @@ Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und 
 
 **Stab oder Buch?** Sternlanze trifft auf 26 m, Eisblüte bremst Gegner, Supernova trifft rund um dich. Eisblüte macht an weiteren Monstern 50 %, Supernova 75 % Schaden. Bei direkten Buchzaubern zählen jetzt auch Stabqualität, Magie und Magiekunde stärker. Feuerkugel kostet 9 Mana und lässt nach 0,6 Sekunden die nächste Aktion zu. Donnerkeil trifft ein Ziel, Sternenfall trifft auch weitere Monster mit 75 % Schaden. Die [Vergleichstabelle](docs/Zaubervergleich-0.32.0.md) zeigt den Schaden für sieben Ausrüstungs- und Rangstufen.
 
-**Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Sofortige Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
+**Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Direkte Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
 
 **Lebensstrom** kostet 12 Mana und eine Lebensessenz. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 10 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
 

@@ -314,6 +314,8 @@ export async function hearChannel(g, sender, channel, text) {
     if (healer && sender.p.hp < maxima(sender.p).hp) {
       const hp = sender.p.hp
       g.handle(healer.s, {op:'cast',spell:'heal',id:sender.p.id})
+      if (healer.s.art?.id === 'heal' && healer.s.art.target === sender.p)
+        return reply(healer,en?'I am healing you.':'Ich heile dich.')
       if (sender.p.hp>hp) return reply(healer,en?'That should help.':'Das sollte helfen.')
     }
     return reply(healer || candidates[0],en?'I cannot heal you right now.':'Ich kann dich gerade nicht heilen.')

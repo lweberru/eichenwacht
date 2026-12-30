@@ -102,7 +102,8 @@ function perform(g, r, plan) {
   } else if (key === 'heal') {
     const hp = q.hp
     g.handle(s,{op:'cast',spell:'heal',id:q.id})
-    if (q.hp <= hp) return false
+    if (s.art?.id === 'heal' && s.art.target === q) plan.healing = s.art
+    else if (q.hp <= hp) return false
   } else if (live.role) {
     s.teamRole = { team:p.team, key:live.role }
   } else if (live.ids) {
@@ -162,6 +163,11 @@ export function advance(g,r) {
       channel === 'region' && !sameRegion(sender,r.s) || concealed(g,q) || concealed(g,p) ||
       situationKey(g) !== plan.world || r.profile.retrieval || p.hp < maxima(p).hp*.45 ||
       mission && r.mission !== mission || hunt && r.sideHunt && r.sideHunt !== hunt) return stop()
+  if (plan.healing) {
+    if (r.s.art === plan.healing) return
+    if (!plan.healing.completed) return stop()
+    delete plan.healing
+  }
   const key = steps[0].key
   if (key === 'meet' && dist(p,mission.place)>2.5) {
     if (g.now >= until) stop()

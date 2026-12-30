@@ -116,8 +116,9 @@ test('T05 · mixed fighter retains spell support and master cooldown, never both
   const tips = p.bag.masterTip
   art(s, 'F12', m)
   art(s, 'F12', m)
-  assert.ok(!p.cloakUntil && s.art.opening)
+  assert.ok(p.cloakUntil > g.now && s.art.aimedCloak && !s.art.opening)
   tick(2800)
+  assert.ok(!p.cloakUntil)
   assert.equal(p.bag.masterTip, tips - 1)
   assert.equal(g.projectiles.pending.length, 1)
   const cd = structuredClone(p.cooldowns)

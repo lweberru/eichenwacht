@@ -1,3 +1,4 @@
+import { advanceArt } from '../server/martial.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -42,11 +43,13 @@ test('Nur ein KI-Magier schützt und heilt mit eigenen Vorräten. Die Spieleraus
   assert.equal(human.bag.lifeEssence, 5)
   g.now += 1500
   assert.ok(act(mage))
+  finishHealing(g, mage)
   assert.ok(tank.hp > 20 && human.hp > 20)
   assert.equal(mage.bag.lifeEssence, 1)
   g.now += 1500
   tank.hp = 1
   assert.ok(act(mage))
+  finishHealing(g, mage)
   assert.ok(tank.hp > 1)
   assert.equal(mage.bag.herb, 4)
 })
@@ -104,6 +107,7 @@ test('Feldheiler versorgt ein verwundetes Teammitglied und rechnet die echten Ko
   const herbs = mage.bag.herb
   assert.equal(support(dps),false)
   assert.ok(support(mage))
+  finishHealing(g, mage)
   assert.ok(human.hp > 25)
   assert.equal(mage.bag.herb,herbs-1)
   assert.equal(support(dps),false)
@@ -111,6 +115,7 @@ test('Feldheiler versorgt ein verwundetes Teammitglied und rechnet die echten Ko
   mage.bag.lifeEssence = mage.bag.herb = 0
   human.hp=20
   assert.ok(support(dps))
+  finishHealing(g, dps)
   assert.equal(dps.bag.herb,4)
 })
 
@@ -185,11 +190,13 @@ test('Abgesprochene Rollen steuern Heilung, Ersatz und Verspotten auch am Weltbo
   assign(dps,'heal')
   assert.equal(act(mage),false)
   assert.ok(act(dps))
+  finishHealing(g, dps)
   g.now+=6000
   boss.elite='champion'
   tank.hp=10
   assert.equal(support(mage),false)
   assert.ok(support(dps))
+  finishHealing(g, dps)
   g.now+=6000
   tank.hp=10
   dps.mp=0
@@ -197,6 +204,7 @@ test('Abgesprochene Rollen steuern Heilung, Ersatz und Verspotten auch am Weltbo
   assert.equal(support(mage),false)
   delete g.online.get(mage.id).teamRole
   assert.ok(support(mage))
+  finishHealing(g, mage)
   g.now+=5000
   tank.hp=maxima(tank).hp
   human.weapon='blade'
@@ -211,3 +219,10 @@ test('Abgesprochene Rollen steuern Heilung, Ersatz und Verspotten auch am Weltbo
   assert.ok(support(tank))
   assert.equal(boss.target,tank.id)
 })
+
+function finishHealing(g, p) {
+  const s = g.online.get(p.id)
+  assert.ok(s.art?.spell)
+  g.now = s.art.release
+  advanceArt(g, s)
+}

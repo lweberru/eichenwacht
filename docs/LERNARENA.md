@@ -8,6 +8,63 @@ Ab 1.3.121 enthält der Server eine geprüfte synthetische Basis aus S7, S13 und
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
 
+## Duelle ab 1.3.142 · vorbereitet
+
+Die Duell-KI teilt die Aktionsprüfung der Lernarena über `battleOptions` und `canMeditate`. Die Eingaben des Modells für Monsterkämpfe bleiben unverändert. Spieler als Gegner haben andere Merkmale und erlaubte Ziele. Die Arena wertet daher eigene taktische Prioritäten aus. Die Simulation läuft lokal auf der CPU. Sie braucht weder Konten noch eine GPU noch menschliche Trainingsdaten.
+
+`tools/lernarena/duels.mjs` sucht je Klasse unter fünf Kombinationen aus Schutz- und Kontrollpriorität. Jede Variante spielt in jeder Arena allein, mit jedem der drei Partner und in einem Viererteam mit allen Klassen. Beide Seiten haben dieselbe Klassenmischung. Nur der ausgewählte Platz wechselt die Gewichtung. Auf jedes Spiel folgt das Rückspiel mit vertauschten Seiten. 600 Trainingspartien bestimmen Kandidaten. Weitere 360 Partien vergleichen diese auf neuen Startwerten mit der Grundtaktik. Dieselben 360 Partien laufen zur Kontrolle auch ohne Änderung auf dem ausgewählten Platz. Ein Trainingssieg allein rechtfertigt keine Übernahme. Die Liga liest nur die geprüften Werte in `server/duelWeights.js`. Es gibt keinen automatischen Upload.
+
+### Auswertung der Gewichtung
+
+Diese Auswahl stammt aus dem ersten Trainingslauf mit den kleineren Plätzen vor den neuen Zauberzeiten. Wir testen die daraus übernommenen Prioritäten zusammen mit den aktuellen Regeln auf den größeren Plätzen. Die Messwerte der folgenden Tabelle gelten für den damaligen Stand.
+
+| Klasse | Schutz, Kontrolle im Training | Training von 40 | Kontrolle mit Variante von 120 | Kontrolle mit Grundtaktik von 120 | Vorbereitung |
+| --- | --- | ---: | ---: | ---: | --- |
+| Magier | +6, +10 | 24 | 61 | 59 | Variante |
+| Krieger | +12, −6 | 23 | 61 | 62 | Grundtaktik |
+| Jäger | −8, +15 | 22 | 63 | 58 | Variante |
+
+Die Zahlen in der zweiten Spalte werden zu den situationsabhängigen Aktionswerten addiert. Null bleibt ein Ausschluss. Bei Gleichstand im Training gilt die erste Variante. Wir übernehmen für den Testbuild nur Varianten mit positivem Unterschied in der Kontrolle. Die Abstände sind klein und reichen für sich genommen nicht als Nachweis, dass eine Variante generell stärker ist. Beim Magier kippten 30 Kämpfe zum Sieg und 28 zur Niederlage. Die Ergebnisse des kompletten Pakets und der Zusatzprobe ohne Ausweichbonus sind im [Klassenvergleich](../ARENA-VERGLEICH.md) getrennt ausgewiesen.
+
+Für einen Durchlauf aus dem Projektverzeichnis genügt Node.js. Die Ausgaben bleiben in einem temporären Verzeichnis.
+
+```sh
+lab=$(mktemp -d)
+node tools/lernarena/duels.mjs train 0 1 > "$lab/train.jsonl"
+node tools/lernarena/duels.mjs select "$lab/train.jsonl" > "$lab/candidate.json"
+node tools/lernarena/duels.mjs check 0 1 "$lab/candidate.json" > "$lab/check.jsonl"
+node tools/lernarena/duels.mjs report "$lab/check.jsonl"
+echo '{"magic":{"guard":0,"control":0},"melee":{"guard":0,"control":0},"ranged":{"guard":0,"control":0}}' > "$lab/base.json"
+node tools/lernarena/duels.mjs check 0 1 "$lab/base.json" > "$lab/reference.jsonl"
+node tools/lernarena/duels.mjs report "$lab/reference.jsonl"
+node tools/leagueBalance.mjs 0 1 2 > "$lab/league.jsonl"
+node tools/lernarena/duelMovement.mjs "$lab/league.jsonl" > "$lab/movement.jsonl"
+node tools/lernarena/duelSpells.mjs "$lab/league.jsonl" > "$lab/spells.jsonl"
+node tools/lernarena/duelFire.mjs "$lab/league.jsonl" > "$lab/fire.jsonl"
+```
+
+Der letzte Klassenvergleich hat eigene Startwerte und bewertet alle Aufstellungen. Die Zusatzproben schalten nur im Labor die Ausweichchance aus oder entfernen gezielt einzelne Zauber aus der jeweiligen Kampfkopie. Der Feuertest misst zusätzlich die Dauer unter 9 MP, verfügbare Meditation, tatsächlich zurückgewonnenes Mana und den größten Nettoverlust gegnerischer Lebenspunkte in drei Sekunden. Das Netzwerk für die freie Welt, seine Modellablage und die dortigen Lernprozesse bleiben getrennt.
+
+### Zauberzeiten ohne Neustart abstimmen
+
+Die Testliga nutzt Kopien im Arbeitsspeicher. Jeder Prozess liest seine lokale JSON-Datei unmittelbar vor einem Paar aus Hin- und Rückspiel und verwendet für beide Kämpfe dieselben Werte. Laufende Partien behalten ihre Regeln. Die Datei enthält ausschließlich Zahlen für Zauberzeiten, Meisterschuss, Erholung, Unterbrechung und Schaden. In der Spielwelt gibt es dafür weder eine Netzwerk-Schnittstelle noch einen Dateiwächter.
+
+```sh
+lab=$(mktemp -d)
+node tools/lernarena/duelTuning.mjs > "$lab/werte.json"
+node tools/lernarena/duelTuning.mjs "$lab/werte.json" 0 1 4 --watch > "$lab/fights.jsonl"
+```
+
+Bearbeite die Datei im selben Verzeichnis aus einem zweiten Fenster. Für eine Variante mit 750 ms genügt `{"windup":{"heal":750}}`. Nicht gesetzte Felder nehmen die Standardwerte an. Die Einzelheilung erlaubt 500 bis 1.000 ms. Die beiden Grundzeiten der Gruppenheilung müssen über 1.000 ms liegen. Der Zuschlag für Heilstärke kommt hinzu. Schilde und Lebensstrom bleiben sofort verfügbar. Eine fehlerhafte Änderung verwirft der laufende Prozess. Die Datei `{}` stellt die Vorgaben wieder her. Jede Zeile der Ausgabe enthält die benutzten Werte. Ohne `--watch` endet der Prozess nach der gewünschten Zahl an Durchgängen. Mit `--all` kommen auch Zweier- und Viererteams hinzu.
+
+Für den Vergleich mit genau den Startwerten der großen Auswertung verwende die zuvor erzeugte Datei `league.jsonl`. Die erste Probe erfasst auch Ansturm, Unterbrechungen, Meisterschüsse und Treffer. Die zweite beschränkt sich auf Magier gegen andere Klassen.
+
+```sh
+node tools/lernarena/duelCounters.mjs "$lab/league.jsonl" > "$lab/aktionen.jsonl"
+echo '{"windup":{"heal":750}}' > "$lab/probe.json"
+node tools/lernarena/duelCounters.mjs --settings="$lab/probe.json" "$lab/league.jsonl" > "$lab/vergleich.jsonl"
+```
+
 ## Erweiterung ab 1.3.120
 
 Das freigegebene Zusatzmodell `monster-2.json` liegt neben den beiden bisherigen Modellen. M2+ ergänzt die neun Artprofile um ein taktisches Gedächtnis von höchstens 20 Sekunden. S13 liefert die Bewegungsvorhersage, S7 steuert weiter die KI-Abenteurer. Die Einstellung `monsterTactics` lässt sich unter **Weltverwaltung → Weltregeln** unabhängig abschalten. Der Hauptschalter schaltet auch das Artverhalten aus. Zum Wiedereinschalten beide Schalter prüfen. Bei fehlender oder fehlerhafter Zusatzdatei bleiben S7 und S13 verfügbar. [Prüfprotokoll und Grenzen](MONSTER-KI.md).

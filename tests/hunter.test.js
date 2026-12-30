@@ -237,20 +237,21 @@ test('F19 conceals the owner and pet, F15 detection is viewer specific, damage r
   assert.ok(seen(watcher))
 })
 
-test('F19 only boosts first direct shot and F12 shows its warning immediately', () => {
+test('F19 hides stationary F12 aim and only boosts the first direct shot', () => {
   for (const id of ['F06', 'F12']) {
     const { p, m, g, cast, tick, normal, send, s } = setup()
     cast('F19')
     tick(100)
     tick(500)
     cast(id)
-    assert.ok(!p.cloakUntil)
     if (id === 'F12') {
+      assert.ok(p.cloakUntil > g.now)
       assert.ok(g.snapshot(s).artActions.some(a => a.id === id && a.to === m.id))
       send('move', { dx: 1, dz: 0 })
       assert.ok(!s.art)
       assert.equal(p.bag.arrow, 40)
     } else {
+      assert.ok(!p.cloakUntil)
       tick(250)
       tick(arrowTravel)
       assert.equal(m.max - m.hp, Math.round(normal * 1.25 * 1.25))

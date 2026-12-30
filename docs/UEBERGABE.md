@@ -6,6 +6,18 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · vorbereitet
+
+- Live bleibt 1.3.141. Der Betreiber möchte zuerst die Auswertung sehen. Kein Neustart und keine Änderungen an den Lernmodellen für Monsterkämpfe.
+- Magier vergleichen Angriff, Schutz, Selbst- und Gruppenheilung, Flächen, Verlangsamung und Meditation. Krieger und Jäger nutzen ihre Kampfbücher, Folgeangriffe und passende Gegenmaßnahmen. Die Liga berücksichtigt Deckung, Abstände und Rückzugswege.
+- Die vier Ligaplätze messen 64 × 64 m mit jeweils zwei außenliegenden Startkammern von 16 × 16 m. Nach 15 Sekunden endet die Waffenwahl. Ab dem Öffnen der Gitter bleibt die Figur bis zum Ende im Kampf. In der Frostfeste ist der Bach durchquerbar. Aus dem Wasser sind Angriffe gesperrt. Vier Säulen am oberen Rand der Sonnengrube geben Deckung.
+- Seitliche Bewegung kann gezielte Einzelgeschosse in Liga, Übungsduell und Welt verfehlen lassen. Der Server berücksichtigt den echten Querweg, den Abstand und die Geschossart. Manöverschaden und Ansturmdistanz sind speziell für Übungsduell und Liga abgestimmt.
+- Im Kampfbuch stehen die Zauberzeiten. Schilde und Lebensstrom starten sofort. Heilung dauert eine Sekunde, Gruppenheilung je nach Heilstärke 1,05 bis 1,80 Sekunden. Lebenspunktverlust unterbricht die Vorbereitung. Der Meisterschuss verlangt Stillstand. Ein aktiver Schattenmantel kann das Zielen verdecken.
+- Die [Lernarena](LERNARENA.md#zauberzeiten-ohne-neustart-abstimmen) prüft Varianten ohne Neustart über eine lokale Datei. Die Gewichtung der Taktik stammt aus der ersten Versuchsrunde. Es gibt keinen zusätzlichen Verwaltungszugang in der Spielwelt.
+- [Klassenvergleich und Feuerprobe](../ARENA-VERGLEICH.md) mit 3.504 KI-Partien je Stand. In der Vorschau führen Jäger einzeln mit 60,4 %, Jäger und Magier im Zweierteam mit 74,6 % und je zwei Jäger und Magier im Viererteam mit 75,9 %. Alle 96 Magierduelle gegeneinander erreichen das Zeitlimit. Feuer allein bleibt gegen Jäger schwach. Als Nächstes diese beiden Fälle mit Spielern prüfen und die Freigabe abwarten.
+- Der Krieger besiegt den Jäger 59 Mal in 96 Begegnungen. Im Königshof steht es 18 zu 6, im Gebrochenen Siegel 12 zu 12. Gegen Krieger beginnen Jäger nur vier Meisterschüsse.
+- Abschlusstest am 30. Dezember 2026 mit 1.954 Spieltests und vier MCP-Tests bestanden. Chromium prüfte alle 15 Ansichten des Vergleichs sowie Waffenwahl, Heilungsbalken und die vier 3D-Plätze. Pro Platz zwei Zeichenaufrufe und 12.372 bis 32.720 Dreiecke einschließlich Gittern. Die Bildrate auf dem iPad steht noch aus.
+
 ## 1.3.141 · Individuelle Arenen · 30. Dezember 2026 · live
 
 - Der Königshof erhält einen runden Brunnen. In der Frostfeste führen zwei breite Brücken über einen Bach zwischen vier Bäumen. Vier kurze Rampen verbinden die große abgesenkte Mitte der Sonnengrube mit dem äußeren Weg. Das Gebrochene Siegel behält die vier Mauerwinkel.

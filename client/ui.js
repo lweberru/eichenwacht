@@ -497,6 +497,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qtEl.hidden = false
     qtEl.innerHTML = html
   }
+  const windup = document.createElement('div')
+  windup.id = 'casting-progress'
+  windup.hidden = true
+  $('#hud').append(windup)
   const leagueHud=document.createElement('div')
   leagueHud.id='league-prompt'
   leagueHud.hidden=true
@@ -2893,12 +2897,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const sheet = iceAt(p, state.ice)
     const icy = sheet && swimming(p)
     const darkWarning = !state.duel && !safe(p) && inDarkness(p, state.now, state.fires)
-    peril.hidden = !state.combat && !icy && !darkWarning
+    peril.hidden = !state.combat && !(state.duel && !state.duel.preview) && !icy && !darkWarning
     $('#area').classList.toggle('danger-now', !!state.combat || !!icy || darkWarning)
     peril.classList.toggle('frozen', !!icy && !state.combat)
     const combatLabel = state.duel?.preview ? '' : state.duel
       ? state.duel.start > state.now
-        ? 'Duell beginnt in ' + Math.ceil((state.duel.start - state.now) / 1000)
+        ? (p.leagueFighter ? t('Waffe wählen') + ' · ' : '') +
+          t('Duell beginnt in') + ' ' + Math.ceil((state.duel.start - state.now) / 1000) + ' s'
         : (p.leagueFighter ? (state.duel.watching?t('Du beobachtest')+' '+state.duel.watching:'⚔ '+state.duel.living.join(' : '))+' · ':'Übungsduell · ') + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
       : state.combat
         ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s'
@@ -2951,6 +2956,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
+    const aim = data.artActions?.find(a => a.from === p.id && !a.active && (a.spell || a.id === 'F12') && a.until > data.now)
+    windup.hidden = !aim
+    if (aim) {
+      setText(windup, t((aim.spell ? spells : arts)[aim.id].name) + ' · ' + ((aim.until - data.now) / 1000).toFixed(1) + ' s')
+      windup.style.setProperty('--cast', 100 * (data.now - aim.at) / (aim.until - aim.at) + '%')
+    }
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
     const loc =
@@ -3237,7 +3248,7 @@ function map(c, s, full, survey) {
     h = w / 2,
     depth = depthAt(s.me),
     baseSpan = depth ? dungeonSize : SIZE * 2 + 30,
-    span = full ? (c.detail && !view ? 132 : baseSpan / zoom) : 53,
+    span = full ? (c.detail && !view ? 132 : baseSpan / zoom) : s.duel?.court != null ? 106 : 53,
     k = w / span,
     p = s.me
   const cx = full ? (view ? view.cx : c.detail ? p.x : (depth?.x ?? ORIGIN)) : p.x,
