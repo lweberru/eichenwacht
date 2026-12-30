@@ -6,11 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.136 · Wetter je Weltereignis · 30. Dezember 2026 · vorbereitet
+## 1.3.136 · Wetter je Weltereignis · 30. Dezember 2026 · live
 
 - Unter **Admin → Wetter → Wetter je Weltereignis** lassen sich Chance und Stärke für alle 17 Ereignisarten getrennt speichern. Ein Direkteinstieg führt von **Weltereignisse & Weltbosse** dorthin. Ein leerer Prozentwert folgt dem Weltstandard, 0 % schaltet das Ereigniswetter aus.
 - Die Zuordnungen gelten für alle Wellen und Schwierigkeitsgrade. Beim Sternenregen entscheidet die Stärke über die Größe der Aufklarung. Die bisherigen Werte für die sechs Landschaften bleiben erhalten.
-- Lokale Wettertests und Browserprobe mit Touch und Tastatur bestanden. Auslieferung nach Gesamtprüfung vorgesehen.
+- Live mit [e82f277](https://github.com/lweberru/eichenwacht/commit/e82f2774cf524997e041a0dde28c621165420a4a), Build `66aa2e963187`. 1.907 Spieltests und vier MCP-Tests bestanden. Lokale Browserprobe mit Touchsimulation, Tastatur, mehreren Änderungen und Rückkehr zum Weltstandard. Alle sieben geänderten Clientdateien, vier Sprachen, HTTPS, WSS, Spielstart und Neuladen geprüft. Abschließender Produktionsplan leer.
+- Sicherungen vor und nach dem Wechsel erfolgreich geladen. Die Wetterkonfiguration blieb bei 30 % Weltstandard ohne individuelle Ausnahmen. Alle Konten, Figuren, Häuser und Spawnpunkte erhalten. Bei Konten änderten sich nur Anmeldetoken. Keine Änderungen an den geprüften Spielfeldern menschlicher Figuren. 43 Kartenfelder kamen hinzu, keine gingen verloren.
 
 ## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · live
 
