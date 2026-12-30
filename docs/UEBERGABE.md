@@ -6,20 +6,20 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Spezialisierungen · 30. Dezember 2026 · lokal
+## Spezialisierungen · 30. Dezember 2026 · live
 
-[Spielbarer Stand und Messreihe](SPEZIALISIERUNGEN.md) auf Basis des vorbereiteten 1.3.146. Neun Wege, acht Zauber, freie Übung, Reset mit drei privaten Proben und wachsendes Gelände. Charakter → Meisterschaft bei Alrik, Garrik oder Elara. Regeln in `client/masteries.js`, Lehrer und Prüfungen in `server/masteries.js`, Kampf in `server/masteryEffects.js`. Die persönlichen Duellproben sind kürzer als die im Entwurf genannten Abenteuer. Es gibt noch keine automatischen kostenpflichtigen KI-Wechsel und keine neuen Gewichte. Schema 3 ist vom aktiven v2-Modell getrennt.
+[Spielbarer Stand und Messreihe](SPEZIALISIERUNGEN.md) für 1.3.146. Neun Wege, acht Zauber, freie Übung, Reset mit drei privaten Proben und wachsendes Gelände. Charakter → Meisterschaft bei Alrik, Garrik oder Elara. Regeln in `client/masteries.js`, Lehrer und Prüfungen in `server/masteries.js`, Kampf in `server/masteryEffects.js`. Die persönlichen Duellproben sind kürzer als die im Entwurf genannten Abenteuer. Es gibt noch keine automatischen kostenpflichtigen KI-Wechsel und keine neuen Live-Gewichte. Schema 3 ist vom aktiven v2-Modell getrennt.
 
 Admin → Weltregeln → Zauberwerte speichert Änderungen je Welt. `client/spellBalance.js` verwaltet Grenzen und Revision. `server/fields.js` übernimmt die Geometrie beim Auslösen. Der Client verwendet denselben Fortschritt aus `client/elements.js`. Die Admin-Regeln wurden einschließlich Berechtigungen und Neustart im Netzwerktest geprüft. Der MCP-Test verwendet einen lokal erzeugten Katalog mit Standardwerten. Im Checkout bestanden 1.989 Spieltests und in der Arbeitskopie drei MCP-Wissenstests. Anschließend den Prüfungsstatus im HUD vom Ligamodus getrennt und mit den gezielten Prüfungs- und Duelltests sowie einem Browserdurchlauf von der Charakteransicht bis zur laufenden Prüfung kontrolliert.
 
-1.080 Einzelduelle, 360 weitere mit 80 % Selbstheilung, 180 Teamkämpfe zu zweit und 64 zu viert. Alle Magierduelle liefen bis zum Ende. Die pauschale Kürzung verschlechterte die Bilanz gegen Jäger erheblich und wurde verworfen. Nächste Schritte sind Angriffstiming gegen Schilde, Mischwege, die übrigen Viererteams und ein iPad-Test. Vor Freigabe den Teststand mit einer Figurenkopie prüfen. Kein Push oder Rollout. Der letzte bestätigte Live-Stand bleibt 1.3.145.
+1.080 Einzelduelle, 360 weitere mit 80 % Selbstheilung, 180 Teamkämpfe zu zweit und 64 zu viert. Alle Magierduelle liefen bis zum Ende. Die pauschale Kürzung verschlechterte die Bilanz gegen Jäger erheblich und wurde verworfen. Danach 10.390 Zweierkämpfe einschließlich Mischwegen. [Zwei GPU-Serien und Duelltaktik](LERNARENA.md#meisterschaften-ab-13146--labor) im separaten Labor mit Werkzeugstand `73a7ad6`. Der bestehende Sechs-Stunden-Dienst läuft mit seinem bisherigen Stand weiter. Die neuen Gewichte sind nicht freigegeben. Nächste Schritte sind die Überlebenszeit und der Abschluss bei Zweierteams, Angriffstiming gegen Schilde, die übrigen Viererteams und ein iPad-Test.
 
-## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
+## 1.3.146 · PvP-Magie · 30. Dezember 2026 · live
 
 - [Feuer und Frost](ARENA.md#pvp-magie-ab-13146) mit mehr Anfangsschaden für Feuer, längerer Kontrolle für Frost und gleicher Eissturmdauer auf Haupt- und Nebenzielen. Angepasste Arena-Hinweise und Feuerring-Auswahl der Magier-KI.
 - [Magiervergleich](HANDBUCH.md#magier-im-pvp--arena-und-duelle) mit generierten PvP-Beispielen für Buch, Stab und Felder. Das öffentliche MCP-Wissen wechselt zusammen mit dem Spielrelease.
 - Vier Abstimmungsvarianten und ein Kontrolllauf mit je 512 Runden, anschließend je 992 weitere Runden pro Vergleichsstand. In der Einzelprobe bleibt der Magier gegen den Jäger im Vorteil. Mehr Spielerdaten für Doppel und Vierer abwarten.
-- 1.982 Spieltests und fünf MCP-Tests bestanden. Arena-Beschreibungen aller 25 Buchzauber und drei Stabangriffe in vier Sprachen geprüft. Noch nicht eingespielt.
+- 1.982 Spieltests und fünf MCP-Tests bestanden. Arena-Beschreibungen aller 25 Buchzauber und drei Stabangriffe in vier Sprachen geprüft. Mit dem Meisterschaftsupdate eingespielt.
 
 ## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · live
 
@@ -1003,6 +1003,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **30. Dezember 2026** ging **1.3.146** mit [Spielcommit ff5872d](https://github.com/lweberru/eichenwacht/commit/ff5872d6a337e8756bd4b249da5e975b9cccbaa6) und Build `df751101a467` in Produktion. 1.989 Spieltests und fünf MCP-Tests bestanden. Nach den reinen Laboränderungen bestanden 90 gezielte Tests. Beide privaten Sicherungen sind per Prüfsumme geprüft und stabil geladen. Menschliche Spielfelder unverändert, alle Konten und Figuren erhalten. Häuser, Karten und Gegnerstandorte identisch. Bei KI-Figuren lief der Fortschritt weiter. Lernmodus aktiv. Dienst, Sicherungstimer, Datenträger, Spielmodule, HTTPS, WSS, drei Ligen, vier Sprachen und Browserstart mit Neuladen geprüft. MCP meldet 1.144 Einträge und 318 Gegenstände für 1.3.146. Der abschließende OpenTofu-Plan enthält keine Änderungen.
+
+## Frühere Veröffentlichung 1.3.142
 
 Am **30. Dezember 2026** ging **1.3.142** mit dem lokalen Commit `1e26300fa5d22a133e84079ec65b89826b82be11` und Build `2a8bceadac66` in Produktion. 1.956 Spieltests und vier MCP-Tests bestanden. Das neue Duellmodell samt Gewichtung ist Teil des Releases. Die Freigabe der Spielversion ändert die Paketauswahl für die offene Welt nicht.
 

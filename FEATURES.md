@@ -1,19 +1,20 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.145 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.146 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Spezialisierungen · 30. Dezember 2026 · lokal vorbereitet
+## Spezialisierungen · 30. Dezember 2026 · live
 
 - [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit 45 Kernaktionen, fünf Schwellen pro Weg, acht neuen Zaubern und bis zu 100 Punkten je Figur. Charakter → Meisterschaft zeigt Entwurf und aktive Verteilung. Übung und Erstvergabe sind kostenlos. Zur Neuverteilung gehören Gold, drei praktische Prüfungen und sechs Stunden Vorbereitung.
 - Feuerwand, Eisfläche, Eisregen, Meteoritenschauer und Windwirbel wachsen in 350–450 ms. Admin → Weltregeln → Zauberwerte steuert die Buchzauber zur Laufzeit. Bestehende Felder und Duellkopien behalten ihre Werte.
-- Geprüft mit 1.989 bestandenen Spieltests, drei MCP-Wissenstests, WebGL und dem Übergang in die Meisterprüfung in Chromium und 1.684 simulierten Kämpfen einschließlich Gegenprobe zur Selbstheilung. Magierduelle endeten am Zeitlimit. Weiter offen sind Geräteprüfung, breiter Teamvergleich, individuelle Prüfungsabenteuer, Wirtschaftstest und Training des neuen Modells. Kein Rollout.
+- Geprüft mit 1.989 bestandenen Spieltests, drei MCP-Wissenstests, WebGL und dem Übergang in die Meisterprüfung in Chromium und 1.684 simulierten Kämpfen einschließlich Gegenprobe zur Selbstheilung. Magierduelle endeten am Zeitlimit. Anschließend 10.390 Zweierkämpfe und fünf MCP-Tests. Weiter offen sind Geräteprüfung, vollständiger Vierervergleich, individuelle Prüfungsabenteuer und Wirtschaftstest.
+- [Lernarena](docs/LERNARENA.md#meisterschaften-ab-13146--labor) mit 21.600 synthetischen Trainingskämpfen, 7.680 Kontrollkämpfen gegen Monster und 2.520 Ligakämpfen zur Abstimmung der Duellprioritäten. 90 gezielte Tests bestanden. Neue Gewichte verbleiben im Labor. Die bisherigen Modelle und die lokalen Erfahrungen sind weiter aktiv.
 
-## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
+## 1.3.146 · PvP-Magie · 30. Dezember 2026 · live
 
 - [Feuer und Frost](ARENA.md#pvp-magie-ab-13146) mit mehr Anfangsschaden für Feuer, längerer Kontrolle für Frost und gleicher Eissturmdauer auf Haupt- und Nebenzielen. Angepasste Arena-Hinweise und Feuerring-Auswahl der Magier-KI.
 - [Magiervergleich](HANDBUCH.md#magier-im-pvp--arena-und-duelle) mit generierten PvP-Beispielen für Buch, Stab und Felder. Das öffentliche MCP-Wissen wechselt zusammen mit dem Spielrelease.
 - Vier Abstimmungsvarianten und ein Kontrolllauf mit je 512 Runden, anschließend je 992 weitere Runden pro Vergleichsstand. In der Einzelprobe bleibt der Magier gegen den Jäger im Vorteil. Mehr Spielerdaten für Doppel und Vierer abwarten.
-- 1.982 Spieltests und fünf MCP-Tests bestanden. Arena-Beschreibungen aller 25 Buchzauber und drei Stabangriffe in vier Sprachen geprüft. Noch nicht eingespielt.
+- 1.982 Spieltests und fünf MCP-Tests bestanden. Arena-Beschreibungen aller 25 Buchzauber und drei Stabangriffe in vier Sprachen geprüft. Mit dem Meisterschaftsupdate eingespielt.
 
 ## 1.3.145 · Arena-Ergebnisse und Weltchat · 30. Dezember 2026 · live
 

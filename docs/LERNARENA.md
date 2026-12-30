@@ -8,6 +8,48 @@ Ab 1.3.121 enthält der Server eine geprüfte synthetische Basis aus S7, S13 und
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
 
+## Meisterschaften ab 1.3.146 · Labor
+
+Am 30. Dezember 2026 liefen zwei synthetische Trainingsserien und eine eigene Suche für die Duelltaktik auf dem GPU-Rechner. Für die Simulation und alle Vergleichskämpfe nutzt das Labor dessen CPU. PyTorch trainiert auf der L40S mit CUDA. Die neue Serie verwendet nur die Spielmodule und synthetische Figuren. Sie liest weder Weltdateien noch Spieleraufzeichnungen. Das Spiel behält das bisherige geprüfte Netz, die lokalen Erfahrungen und die bisherigen Duellprioritäten.
+
+### Kampf gegen Monster
+
+[mastery.mjs](../tools/lernarena/mastery.mjs) nutzt den Simulator [party.mjs](../tools/lernarena/party.mjs). Jede Serie erzeugt 3.600 Einzelkämpfe, 3.600 Kämpfe mit Zweierteams und 3.600 mit Viererteams. Fertigkeiten, Rollen, Ausrüstung, Monsterfamilien, Champions, Deckung, verfügbare Ressourcen, erlernte Aktionen und Meisterschaften variieren. Es gibt auch Figuren ohne Punkte, reine Wege und Mischungen. Die synthetische Lehrstrategie führt in Serie 2 gezielt Kombinationen wie Blutmal und Bluternte vor. Für die Folgeserie lädt der Trainer die Gewichte der ersten Serie und senkt die Lernrate von 0,006 auf 0,001.
+
+Die 169 Eingaben und 51 Aktionsplätze von `observeMastery` werden um acht Werte für das Feld einschließlich Meditation sowie einen Aktionsplatz für Meditation erweitert. Der Encoder hält Meditation an Position 43 und die acht zusätzlichen Buchzauber an 44 bis 51. Die letzten 51 Eingangswerte spiegeln die Verfügbarkeit aller Aktionen außer Warten. [accelerator.py](../tools/lernarena/accelerator.py) prüft diese Maske vor dem Training. Das Netz `mastery-field-1` hat 177 Eingänge, 48 versteckte Einheiten mit tanh und zwei Ausgaben für fünf Bewegungen und 52 Aktionen. Es lernt per Imitation über 24 Epochen mit Adam. Für einen Einsatz in der Spielwelt wären ein kompatibler Modelllader und weitere Prüfungen nötig.
+
+### Vergleich
+
+Je 512 neue Ausgangslagen pro Gruppengröße und Modell. Die Referenz ist das im Spiel ausgelieferte Feldnetz aus Serie 7 im selben Simulator. Die Zahlen vergleichen die Netze mit identischen Startbedingungen innerhalb einer Serie. Die reale Welt hat weitere Verhaltensregeln. Siege bezeichnen die vollständig besiegte Gegnergruppe bei mindestens einem Überlebenden innerhalb von 30 Sekunden. Todesfälle zählen Figuren.
+
+Serie 1 trainierte auf 682.730 Entscheidungen, Serie 2 auf 698.911 weiteren. In den Prüfsituationen der zweiten Serie kamen alle acht neuen Zauber zum Einsatz. Bei den Viererteams stieg die Zahl der Kämpfe mit Eissplitter von 54 auf 130 und mit Bluternte von 0 auf 17. Alle drei Varianten meldeten null abgewiesene Befehle.
+
+| Prüffeld der zweiten Serie | Referenz Siege / Tote | Erstes Netz Siege / Tote | Weitertrainiert Siege / Tote |
+| --- | ---: | ---: | ---: |
+| Allein | 503 / 6 | 494 / 8 | 497 / 8 |
+| Zu zweit | 416 / 80 | 402 / 62 | 402 / 79 |
+| Zu viert | 483 / 31 | 481 / 26 | 482 / 31 |
+
+Die zweite Fassung lag mit 1.381 Siegen unter den 1.402 der Referenz. Die erste Fassung verzeichnete weniger Todesfälle. Deshalb bleiben beide Kandidaten im Labor. Für die nächste Untersuchung besonders die Zweierteams nach Partnerklasse, Überleben und rechtzeitigem Abschluss trennen.
+
+### Ligakämpfe
+
+[duels.mjs](../tools/lernarena/duels.mjs) prüft pro Klasse fünf Gewichtungen für Schutz und Kontrolle in 1.800 Kämpfen mit gespiegelten Seiten, drei Fertigkeitsstufen, allen vier Arenen sowie 1 gegen 1, 2 gegen 2 und 4 gegen 4. Nur die untersuchte Figur erhält abweichende Prioritäten. Die separate Kontrolle umfasst 720 weitere Kämpfe. Der Kandidat mit Schutz +12 und Kontrolle −6 erreichte 132 von 240 Punkten als Magier, 151 als Krieger und 120 als Jäger. Ein Remis zählt einen halben Punkt. Beim Magier liefen 90 der 240 Prüfkämpfe bis zum Zeitlimit. Eine allgemeine Umschaltung ist daraus nicht abgeleitet.
+
+### Wiederholung auf einem Trainingsrechner
+
+Aus dem Projektstamm mit Bash, Node, Python mit PyTorch und CUDA, acht Simulationsprozessen und einem freien privaten Ausgabeordner starten. Bei mehreren Arbeitskopien auf demselben System die vorhandenen gemeinsamen Sperrdateien über `LAB_LOCK` und `LAB_GPU_LOCK` setzen. `PYTHON` kann auf den Interpreter einer virtuellen Umgebung zeigen.
+
+```sh
+mkdir -p .private/lernarena
+bash tools/lernarena/run-mastery.sh .private/lernarena/m1 1
+MASTERY_PARENT=.private/lernarena/m1/weights.json bash tools/lernarena/run-mastery.sh .private/lernarena/m2 2
+bash tools/lernarena/run-mastery-duels.sh .private/lernarena/duelle
+```
+
+Jede Serie legt Trainingsdaten in `batch-*`, Gewichte in `weights.json` und die Auswertung in `summary.json` ab. Beim Duelllauf enthalten `candidates.json` und `checked.json` die ermittelten Prioritäten. Die Ausgabe bleibt privat. Der bisherige Sechs-Stunden-Lauf, die öffentliche Fortschrittsanzeige und die automatische Auswahl des alten Modellformats bleiben getrennt.
+
+
 ## Duelle ab 1.3.142 · live
 
 Die Duell-KI teilt die Aktionsprüfung der Lernarena über `battleOptions` und `canMeditate`. Die Eingaben des Modells für Monsterkämpfe bleiben unverändert. Spieler als Gegner haben andere Merkmale und erlaubte Ziele. Die Arena wertet daher eigene taktische Prioritäten aus. Die Simulation läuft lokal auf der CPU. Sie braucht weder Konten noch eine GPU noch menschliche Trainingsdaten.

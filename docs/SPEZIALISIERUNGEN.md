@@ -1,8 +1,8 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Lokaler Spielstand zur Erprobung · 30. Dezember 2026 · Keine Live-Freigabe**
+**Spielversion 1.3.146 · Live am 30. Dezember 2026**
 
-Die Basis ist 1.3.146. In Produktion läuft laut letzter bestätigter Übergabe 1.3.145. Die folgenden Abschnitte halten den Entwurf und die angestrebten Prüfungen fest. Dieser erste Abschnitt beschreibt, was im lokalen Stand tatsächlich funktioniert.
+Spiel und Regelwissen laufen mit Build `df751101a467`. Die folgenden Abschnitte halten den Entwurf und die angestrebten Prüfungen fest. Dieser erste Abschnitt beschreibt, was in der Spielwelt zur Verfügung steht.
 
 ## Spielbarer Stand
 
@@ -32,7 +32,7 @@ Der erste Impuls beginnt bei 20 % der jeweiligen Länge und Breite. Die Front l�
 
 ### KI und Versuchsgrenzen
 
-KI-Figuren wählen zunächst einen erreichbaren Schwerpunkt aus ihren stärksten Gruppen, ihrer Waffe und bekannten Aktionen. Sie füllen ihn mit freien Punkten auf. Ein automatischer kostenpflichtiger Wechsel ist noch nicht aktiv. Die Duelltaktik bewertet gelernte Kernaktionen mit ihrer Meisterschaft. Gegen Monster kann eine passende gelernte Aktion einen vorgeschlagenen Basisangriff ergänzen. Das vorhandene Netz behält seine 132 Eingaben und 43 Ausgänge. Die getrennte Funktion `observeMastery` bietet 169 Eingaben und 51 Ausgänge für künftige Trainingsläufe. Es wurden keine neuen Modellgewichte trainiert oder freigeschaltet.
+KI-Figuren wählen zunächst einen erreichbaren Schwerpunkt aus ihren stärksten Gruppen, ihrer Waffe und bekannten Aktionen. Sie füllen ihn mit freien Punkten auf. Ein automatischer kostenpflichtiger Wechsel ist noch nicht aktiv. Die Duelltaktik bewertet gelernte Kernaktionen mit ihrer Meisterschaft. Gegen Monster kann eine passende gelernte Aktion einen vorgeschlagenen Basisangriff ergänzen. Das vorhandene Netz behält seine 132 Eingaben und 43 Ausgänge. Die getrennte Funktion `observeMastery` bietet 169 Eingaben und 51 Ausgänge für künftige Trainingsläufe. Das [erweiterte Feldnetz](LERNARENA.md#meisterschaften-ab-13146--labor) mit Meditation und Gelände hat zwei Trainingsserien absolviert. Die Gewichte bleiben zur Auswertung im Labor.
 
 ### Messreihe vom 30. Dezember
 
@@ -48,7 +48,7 @@ Die ersten beiden Spalten zählen alle Gegner außer dem eigenen Weg. Die übrig
 
 Als Gegenprobe wurden Heilung, Quellsegen und Lebensstrom bei Selbstanwendung auf Rang 75 versuchsweise auf 80 % reduziert. Wieder erreichten sämtliche 120 Magierduelle das Zeitlimit. Gleichzeitig fiel die Siegzahl gegen Jäger von 40 auf 17 aus 80. Deshalb bleibt der Wert bei 100 %. Der Admin kann die drei Prozentsätze für Duelle und Liga einzeln ändern. Heilung anderer Figuren und offene Welt bleiben davon unberührt. Als Nächstes lohnt ein Test, ob die KI ihre Angriffsspitzen besser mit dem Ende des gegnerischen Schilds abstimmen kann.
 
-Im 2 gegen 2 traten alle 45 Kombinationen jeweils gegen zwei Referenzteams mit Seitenwechsel an. Vier der 180 Kämpfe erreichten das Zeitlimit. Die 4-gegen-4-Stichprobe umfasste 16 der 495 Aufstellungen, 64 Kämpfe und keine Zeitentscheidung. Die Befunde belegen die Spielbarkeit dieser Stichprobe. Offen sind die vollständige Teamreihe, gemischte Meisterschaften, die Wirtschaftsmessung, echte Spieler und die Geräteprüfung am iPad.
+Im 2 gegen 2 traten alle 45 Kombinationen jeweils gegen zwei Referenzteams mit Seitenwechsel an. Vier der 180 Kämpfe erreichten das Zeitlimit. Die 4-gegen-4-Stichprobe umfasste 16 der 495 Aufstellungen, 64 Kämpfe und keine Zeitentscheidung. Die Befunde belegen die Spielbarkeit dieser Stichprobe. In einer weiteren 2-gegen-2-Reihe auf Stufe 100 traten 78 Aufstellungen einschließlich drei Frost-Licht-Mischungen an. 6.006 Vorrunden, 1.440 Finalkämpfe und 2.944 gezielte Wiederholungen ergaben 10.390 Kämpfe. Verteidigung mit 75 Licht und 25 Frost erreichte im erweiterten Finale 174 von 288 Siegen und in der Gegenprobe 614 von 1.152. Gegen Verteidigung und Scharfschütze gewann das Duo dabei 50 von 128. Die Ergebnisse sind von Gegner und Karte abhängig. Offen sind die übrigen Viererteams, die Wirtschaftsmessung, menschliche Spieler und die Geräteprüfung am iPad.
 
 ```sh
 # Rang, Teamgröße, Schrittweite der Aufstellungen, Selbstheilung in Prozent
