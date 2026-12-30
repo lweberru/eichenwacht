@@ -2,6 +2,18 @@ import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
 
 const words = [
+  ['Arena', 'Arena', 'Arène', 'Arena'],
+  ['Antreten', 'Play', 'Jouer', 'Jugar'],
+  ['Belohnungen', 'Rewards', 'Récompenses', 'Recompensas'],
+  ['Zufälliger Partner', 'Random partner', 'Partenaire aléatoire', 'Pareja aleatoria'],
+  ['Partner suchen', 'Find partner', 'Chercher un partenaire', 'Buscar pareja'],
+  [
+    'Das Duo gilt für eine Runde. Wenn du KI zulässt, kann sie nach 10 Sekunden einspringen.',
+    'For this round only. With AI enabled, an AI can fill in after 10 seconds.',
+    'Pour cette manche uniquement. Si tu autorises l’IA, elle peut compléter le duo après 10 secondes.',
+    'Solo para esta ronda. Si permites IA, puede completar la pareja tras 10 segundos.',
+  ],
+  ['Besetzung', 'Lineup', 'Composition', 'Composición'],
   ['Waffe wählen', 'Choose weapon', 'Choisir une arme', 'Elegir arma'],
   ['Besichtigung', 'Preview', 'Visite', 'Visita'],
   ['Besichtigung beenden', 'End preview', 'Terminer la visite', 'Terminar la visita'],
@@ -92,12 +104,11 @@ const btn = (action, label, item = '', active = false, disabled = false) =>
   '" data-item="' +
   item +
   '" ' +
-  (active ? 'class="on" aria-pressed="true"' : '') +
+  (active ? 'class="on" aria-pressed="true"' : action === 'tab' ? 'aria-pressed="false"' : '') +
   (disabled ? ' disabled' : '') +
   '>' +
   label +
   '</button>'
-export const leagueEntry = () => btn('open', '♛ ' + t('Arena der Krone'))
 const format = (n) => n + ' vs ' + n
 export function prompt(ticket, now) {
   if (!ticket) return ''
@@ -109,6 +120,7 @@ export function prompt(ticket, now) {
     status +
     ' · ' +
     format(b.n) +
+    (b.randomPartner ? ' · ' + (b.partner ? esc(b.partner) : t('Zufälliger Partner')) : '') +
     (b.until ? ' · ' + seconds + ' s' : '') +
     '</b>' +
     (b.waiting ? '' : b.ready ? ' ✓ ' + t('Zugesagt') : btn('accept', t('Zusagen'))) +
@@ -116,13 +128,24 @@ export function prompt(ticket, now) {
   )
 }
 export function leagueView(state, view) {
-  const n = view.n,
+  const tab = view.tab || 'play',
+    n = tab === 'play' ? view.playSize : view.n,
     d = view.data,
     team = state.party?.members || []
-  const header = btn('back', '‹ ' + t('Team')) + '<h3>♛ ' + t('Arena der Krone') + '</h3>'
+  const header =
+    '<div class="panel-tabs league-tabs">' +
+    [
+      ['play', 'Antreten'],
+      ['ranking', 'Rangliste'],
+      ['prizes', 'Belohnungen'],
+    ]
+      .map(([id, label]) => btn('tab', t(label), id, tab === id))
+      .join('') +
+    '</div>'
   const row = (items) => '<div class="league-row">' + items.join('') + '</div>'
   const tabs = row(formats.map((k) => btn('size', format(k), k, k === n)))
-  if (!d) return header + tabs
+  const controls = state.league ? '<div class="league-row">' + prompt(state.league, state.now) + '</div>' : ''
+  if (!d) return header + controls
   const w = d.wallet
   const line = (q) =>
     '<div class="league-place"><strong>' +
@@ -144,42 +167,94 @@ export function leagueView(state, view) {
         '</small>'
       : '') +
     '</div>'
+  const randomPartner = n === 2 && !team.length
   const join = state.league
-    ? t('Gegnersuche') + ' · ' + format(state.league.n)
+    ? controls
     : !d.enabled
       ? t('Liga pausiert')
       : team.length && team[0].id !== state.me.id
         ? t('Nur die Teamleitung kann die Suche starten.')
         : row([
             btn('human', view.human ? t('Nur Menschen') : t('Mit KI')),
-            btn('join', t('Suche starten'), n, true, (team.length || 1) !== n),
+            btn(
+              'join',
+              t(randomPartner ? 'Partner suchen' : 'Suche starten'),
+              n,
+              true,
+              !randomPartner && (team.length || 1) !== n,
+            ),
           ])
+  if (tab === 'prizes')
+    return (
+      header +
+      controls +
+      '<h3>♛ ' +
+      w.marks +
+      ' ' +
+      t('Kronenmarken') +
+      '</h3>' +
+      prizes
+        .map(
+          ([name, price, tint], i) =>
+            '<div class="league-row"><b style="color:#' +
+            tint.toString(16) +
+            '">♛ ' +
+            name +
+            '</b>' +
+            btn(
+              'prize',
+              w.equipped === i
+                ? '✓ ' + t('Ablegen')
+                : w.owned.includes(i)
+                  ? t('Titel anlegen')
+                  : price + ' ♛',
+              i,
+              w.equipped === i,
+              !w.owned.includes(i) && w.marks < price,
+            ) +
+            '</div>',
+        )
+        .join('')
+    )
+  if (tab === 'play')
+    return (
+      header +
+      '<div class="league-box"><b>' +
+      t('Saison') +
+      ' ' +
+      d.number +
+      ' · ' +
+      new Date(d.end).toLocaleDateString() +
+      '</b>' +
+      (state.league ? '' : tabs) +
+      '<p>' +
+      t('Team oder Einzelspieler, zu Fuß und kampffrei im Freien.') +
+      '</p><strong>' +
+      t('Besetzung') +
+      ' · ' +
+      (team.length ? team.map((q) => esc(q.name)).join(' + ') : esc(state.me.name)) +
+      (randomPartner
+        ? ' + ' + (esc(state.league?.partner || '') || t('Zufälliger Partner'))
+        : ' · ' + (team.length || 1) + ' / ' + n) +
+      '</strong>' +
+      (randomPartner
+        ? '<p>' + t('Das Duo gilt für eine Runde. Wenn du KI zulässt, kann sie nach 10 Sekunden einspringen.') + '</p>'
+        : '') +
+      '<div class="league-actions">' +
+      join +
+      '<button data-go="team">' +
+      t('Team') +
+      '</button>' +
+      '</div><small>' +
+      t('Keine Materialkosten. Zwei Heiltränke pro Runde. Mana und Ausdauer zählen.') +
+      ' ' +
+      t('Nur das eigene Team erhält Heilung und Schutz.') +
+      '</small></div>'
+    )
   return (
     header +
-    '<div class="league-box"><b>' +
-    t('Saison') +
-    ' ' +
-    d.number +
-    ' · ' +
-    new Date(d.end).toLocaleDateString() +
-    '</b>' +
+    controls +
     tabs +
-    '<p>' +
-    t('Team oder Einzelspieler, zu Fuß und kampffrei im Freien.') +
-    '</p><strong>' +
-    (team.length ? team.map((q) => esc(q.name)).join(' + ') : esc(state.me.name)) +
-    ' · ' +
-    (team.length || 1) +
-    ' / ' +
-    n +
-    '</strong>' +
-    '<div class="league-row">' +
-    join +
-    '</div><small>' +
-    t('Keine Materialkosten. Zwei Heiltränke pro Runde. Mana und Ausdauer zählen.') +
-    ' ' +
-    t('Nur das eigene Team erhält Heilung und Schutz.') +
-    '</small></div>' +
     '<h3>' +
     t('Rangliste') +
     ' · ' +
@@ -220,29 +295,6 @@ export function leagueView(state, view) {
           btn('page', '›', d.page + 1, false, d.page + 1 === d.pages),
         ])
       : '') +
-    '<h3>♛ ' +
-    w.marks +
-    ' ' +
-    t('Kronenmarken') +
-    '</h3>' +
-    prizes
-      .map(
-        ([name, price, tint], i) =>
-          '<div class="league-row"><b style="color:#' +
-          tint.toString(16) +
-          '">♛ ' +
-          name +
-          '</b>' +
-          btn(
-            'prize',
-            w.equipped === i ? '✓ ' + t('Ablegen') : w.owned.includes(i) ? t('Titel anlegen') : price + ' ♛',
-            i,
-            w.equipped === i,
-            !w.owned.includes(i) && w.marks < price,
-          ) +
-          '</div>',
-      )
-      .join('') +
     (d.recent.length
       ? '<h3>' +
         t('Letzte Kämpfe') +

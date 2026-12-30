@@ -419,3 +419,17 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.equal(listData.servers[1].name, 'Ostmark RP')
   assert.equal(listData.servers[1].playUrl, 'https://ostmark.example.de/spielen')
 })
+
+test('PvP chapter links all three modes, four arena previews and the season board in every language', () => {
+  const pages = createPages({root:'client',release:{version:'1.0',build:'test'},env:{},martial:true})
+  for(const [lang, heading] of Object.entries({ de:'Spieler gegen Spieler', en:'Player versus player', fr:'Joueur contre joueur', es:'Jugador contra jugador' })) {
+    const home = pages.render('home',{},lang).toString()
+    assert.match(home, /<nav class="nav"[^>]*>[^]*?href="#pvp"/)
+    const chapter = home.split('<section id="pvp"')[1].split('<section id="mcp"')[0]
+    assert.ok(chapter.includes(heading))
+    assert.equal(chapter.match(/<article>/g).length,3)
+    assert.equal(chapter.match(/arena-\d\.webp/g).length,4)
+    assert.ok(chapter.includes('id="league"'))
+    assert.equal(home.match(/id="league"/g).length,1)
+  }
+})

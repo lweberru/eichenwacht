@@ -1,5 +1,6 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Zentrum": "Centre-ville",
   "Kampfsteuerung": "Commandes de combat",
   "Tastenblock": "Grille de boutons",
   "Sprung links neben dem Angriff": "Saut à gauche de l’attaque",
@@ -6225,6 +6226,7 @@ export const french = {
 }
 
 export const spanish = {
+  "Zentrum": "Centro",
   "Kampfsteuerung": "Controles de combate",
   "Tastenblock": "Botonera",
   "Sprung links neben dem Angriff": "Salto a la izquierda del ataque",

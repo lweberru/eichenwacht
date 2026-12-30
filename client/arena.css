@@ -271,3 +271,28 @@
 #league button[aria-pressed=true] { background:#29584f; border-color:#e4ba74 }
 #league strong,#league h2 { color:#efcb8d }
 #league li { padding:.35rem 0 }
+
+#pvp { scroll-margin-top: 6rem }
+@media (min-width:1101px) {
+  body:has(#pvp) .topbar-inner { flex-wrap:wrap; gap:.3rem 1rem; padding-block:.5rem }
+  body:has(#pvp) .topbar-inner .nav { order:1; flex-basis:100%; justify-content:space-between; gap:.35rem 1rem }
+}
+.pvp-modes, .pvp-courts { display:grid; gap:1rem; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pvp-modes article {
+  padding:1.35rem; border:1px solid var(--line); border-radius:var(--radius);
+  background:linear-gradient(145deg,var(--surface-strong),var(--bg-soft));
+}
+.pvp-modes article:nth-child(2) { border-color:var(--gold-deep); background:linear-gradient(145deg,#193a39,var(--bg-soft)) }
+.pvp-modes h3 { margin:0 0 .4rem }
+.pvp-modes strong, .pvp-courts figcaption { color:var(--gold); font-size:.93rem }
+.pvp-modes p { color:var(--ink-muted); margin:.6rem 0 0 }
+#pvp .wrap > h3 { margin:2rem 0 1rem }
+.pvp-courts { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.pvp-courts figure { margin:0; border-radius:var(--radius); background:var(--bg-soft); overflow:hidden; border:1px solid var(--line) }
+.pvp-courts img { display:block; width:100%; height:auto }
+.pvp-courts figcaption { padding:.65rem; text-align:center; font-weight:bold }
+.pvp-tip { margin:1.4rem 0; border-left:3px solid var(--gold); padding-left:1rem; color:var(--ink-muted) }
+@media (max-width:900px) {
+  .pvp-modes { grid-template-columns:1fr }
+  .pvp-courts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
+}

@@ -2,6 +2,14 @@
 
 **Version 1.3.142 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.143 · Arena und PvP · 30. Dezember 2026 · vorbereitet
+
+- Acht Knöpfe im Spielmenü. Die Krone führt zu Antreten, Rangliste und Belohnungen. Über das Gruppensymbol sind Team und Gilden erreichbar, mit **9** und **F3** direkt. Team, Gilden und Rangliste entfallen im Zahnradmenü.
+- Im 2 vs 2 können Einzelspieler einen Partner für eine Runde suchen. Nach zehn Sekunden kann eine KI aushelfen, sofern zugelassen. Abbruch und Zusagen erfolgen pro Einzelanmeldung. Auswertung und Kronenmarken folgen den Zweierregeln. [Arenaregeln](ARENA.md)
+- Gewöhnliche Treffer mit Lebenspunktverlust unterbrechen Heilung, Quellsegen, Chor des Lebens und Meisterschuss. Angriffszauber brauchen einen gezielten Konter wie Störschuss oder Betäubung. Das Zauberbuch nennt die Anfälligkeit. Im Vergleich über 96 Duelle je Paarung gewannen Magier gegen Jäger 56 statt 41 und gegen Krieger 48 statt 52. Die Stichprobe gilt für die getesteten KI-Aufstellungen.
+- Die Homepage erklärt freies PvP, Übungsduelle und Liga in vier Sprachen. Sie zeigt die Grundrisse aus dem Spiel und die Saisonwertung. Die Charakterauswahl erzeugt Passwortfelder erst beim Öffnen des Kontoschutzes oder der Servereinrichtung. Wegweiser innerhalb einer Ortschaft nennen das eigene Ziel „Zentrum“. Ankommende sehen weiterhin den Ortsnamen.
+- Lokale Prüfungen umfassen die Suche mit Menschen und KI, vorzeitigen Abbruch, Fristablauf, Sperrliste, Teamwechsel, Touchbedienung und die Charakterauswahl mit und ohne Wiederherstellungscode. Die bisher bestätigte Produktion läuft mit 1.3.142.
+
 ## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · live
 
 - Seit 30. Dezember 2026 läuft 1.3.142 mit den neuen Taktiken und den trainierten Prioritäten aus `server/duelWeights.js` in Übungsduellen und Liga. Die drei Netze S7, S13 und M2 für die offene Welt bleiben aktiv. Das lokale Lernen steht auf „Anwenden“.

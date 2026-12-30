@@ -1,4 +1,5 @@
-import { accuracy, castTime, recoverySeconds, critChance } from './combat.js'
+import { addPhrases, t } from './i18n.js'
+import { accuracy, castTime, damageBreaksSpell, recoverySeconds, critChance } from './combat.js'
 import { availableSupply, usesLeft } from './martial.js'
 import { spellText } from './vitalText.js'
 import { art } from './itemArt.js'
@@ -7,6 +8,13 @@ import { spellStatus } from './spellRack.js'
 import { herbs, master } from './arcana.js'
 import { rank, decimal, skillValue } from './progression.js'
 import { dist, names, spells } from './world.js'
+
+const castHints = [
+  ['Durch Schaden unterbrechbar', 'Interrupted by damage', 'Interrompu par les dégâts', 'Se interrumpe al recibir daño'],
+  ['Wirkt trotz Schaden', 'Continues through damage', 'Continue malgré les dégâts', 'Continúa al recibir daño'],
+]
+for (const [i, lang] of ['en', 'fr', 'es'].entries())
+  addPhrases(Object.fromEntries(castHints.map((w) => [w[0], w[i + 1]])), lang)
 
 export const atMaster = state => state.entities.some(o => o.id === master && dist(state.me, o) <= 2.6)
 export const herbList = () =>
@@ -45,7 +53,7 @@ export function spellEntry(state, id, touch = false) {
     title: spell.name + ' · Rang ' + spell.level,
     description: spellText(p, id, spell, now),
     timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') +
-      (duration ? ' · ' + duration + ' ms Zauberzeit' : state.artActions ? ' · Sofort' : '') +
+      (duration ? ' · ' + duration + ' ms Zauberzeit · ' + t(damageBreaksSpell(id) ? 'Durch Schaden unterbrechbar' : 'Wirkt trotz Schaden') : state.artActions ? ' · Sofort' : '') +
       ' · ' + recoverySeconds[id] + ' s Pause',
     supplies, source: known ? '' : 'Alriks Unterricht · ' + price,
     action: known ? 'Wirken · ' + spell.name + (touch ? '' : spellKeys(p, id)) : 'Lernen · ' + spell.name,

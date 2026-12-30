@@ -75,9 +75,9 @@ export function feedLane(width, top, height, obstacles, scale = 1) {
 }
 // All coordinates here are screen pixels. Leave the play area clear even
 // when party, event and chat change height or the touch controls move.
-export function questColumn(hud, journal, team, event, controls, width, scale) {
+export function questColumn(hud, journal, nav, controls, width, scale) {
   const gap = 9 * scale
-  const top = Math.max(journal.bottom, team.bottom, event.bottom) + gap
+  const top = Math.max(journal.bottom, nav.bottom) + gap
   let bottom = hud.bottom
   for (const box of controls) {
     if (box.bottom > top && box.left < journal.left + width && box.right > journal.left)
@@ -118,7 +118,7 @@ export function gameWindows(panel, radar, tools, menu) {
   const toggle = hud.querySelector('#rack-toggle')
   const feed = hud.querySelector('#hud-feed')
   const column = hud.querySelector('#quest-column')
-  const anchors = ['#journal', '#team-toggle', '#quick-nav'].map((id) => hud.querySelector(id))
+  const anchors = ['#journal', '#quick-nav'].map((id) => hud.querySelector(id))
   const animals = hud.querySelector('#animals')
   const lower = [hud.querySelector('#bar'), hud.querySelector('#stick'), animals]
   const blockers = hud.querySelectorAll(

@@ -759,8 +759,12 @@ test('Neue Waldlichtungen verteilen rund 20 % mehr Gegner auf freies Land und bl
 
 test('Wegweiser zeigen für jede Abzweigung das nächste Ziel entlang der Straße', async()=>{
   const {exits,signText}=await import('../client/wayfinding.js')
+  assert.ok(signs.some(sign=>town(sign)?.name==='Goldhain'))
   for(const sign of signs) {
     const all=directions(sign)
+    const local=(town(sign)||town(sign.junction))?.name
+    assert.equal(all.filter(r=>r.name==='Zentrum').length,local ? 1 : 0)
+    if (local) assert.ok(!all.some(r=>r.name.split(' · ')[0]===local))
     const rows=exits(sign.id)
     assert.equal(rows.length,new Set(all.map(d=>d.dir)).size)
     assert.ok(rows.length)

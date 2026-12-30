@@ -310,7 +310,7 @@
   right: auto;
   bottom: auto;
   left: 70%;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   width: max-content;
   gap: 7px;
   padding-top: 15px;
@@ -354,7 +354,7 @@
 @media (max-width: 620px) {
   #hud #menu,
   .touch #hud #menu {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 5px;
   }
   #hud #menu .shortcut {

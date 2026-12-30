@@ -286,3 +286,9 @@
 .league-place { display:grid; grid-template-columns:1fr auto; gap:.2rem; padding:.45rem 0; border-bottom:1px solid #ffffff24 }
 .league-place small { grid-column:1/-1 }
 .league-place b { color:#ffda8b }
+
+#panel .league-tabs { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.8rem }
+#panel .league-tabs button { flex:1 1 auto; padding:.55rem .35rem }
+.league-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.6rem 0 }
+.league-actions .league-row { flex:1; margin:0 }
+.league-actions [data-action=join] { flex:1 }

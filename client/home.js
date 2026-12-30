@@ -160,10 +160,10 @@ document.addEventListener('click', event => {
 const leagueSection=document.getElementById('league')
 if(leagueSection){
   const words={
-    de:['Arena der Krone','Saison','Kämpfe','Persönlich','Aufstellungen','Noch keine Ergebnisse','Letzte Kämpfe'],
-    en:['Crown Arena','Season','Matches','Individual','Lineups','No results yet','Recent matches'],
-    fr:['Arène de la Couronne','Saison','Combats','Individuel','Compositions','Pas encore de résultats','Derniers combats'],
-    es:['Arena de la Corona','Temporada','Combates','Individual','Alineaciones','Sin resultados','Últimos combates'],
+    de:['Arena der Krone · Rangliste','Saison','Kämpfe','Persönlich','Aufstellungen','Noch keine Ergebnisse','Letzte Kämpfe'],
+    en:['Crown Arena · Rankings','Season','Matches','Individual','Lineups','No results yet','Recent matches'],
+    fr:['Arène de la Couronne · Classement','Saison','Combats','Individuel','Compositions','Pas encore de résultats','Derniers combats'],
+    es:['Arena de la Corona · Clasificación','Temporada','Combates','Individual','Alineaciones','Sin resultados','Últimos combates'],
   }[locale]
   let n=1,teams=false,request=0
   async function showLeague(){

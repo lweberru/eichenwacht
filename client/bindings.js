@@ -155,6 +155,7 @@ export const pages = {
   map: 'Weltkarte',
   home: 'Heim & Tiere',
   team: 'Team',
+  arena: 'Arena der Krone',
   guilds: 'Gilden',
   ranking: 'Rangliste',
   quests: 'Auftragsbuch',

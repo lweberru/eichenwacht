@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { leagueView } from '../client/leaguePanel.js'
+import { setLanguage } from '../client/i18n.js'
 import { gameMaster } from '../server/gm.js'
 import { courtWaypoint } from '../server/courtPath.js'
 import { swimming } from '../client/land.js'
@@ -58,7 +60,11 @@ test('Liga · Waffenwahl nur vor Öffnung des Gitters, selbst nach längerer Kam
   const s = all[0]
   s.p.bag.sword = 1
   s.p.skills.blade = 85
-  const { match, arena, fighters: [a] } = begin()
+  const {
+    match,
+    arena,
+    fighters: [a],
+  } = begin()
   const equip = { op: 'equip', item: 'sword', activate: true }
   g.now = arena.now = match.start - 1000
   assert.equal(g.duels.snapshot(s).combat, 0)
@@ -159,7 +165,7 @@ test('League supplies never touch originals. Travel and world spells cost nothin
   p.hp -= 45
   g.handle(all[0], { op: 'cast', spell: 'heal', id: p.id })
   assert.equal(p.mp, maxima(p).mp)
-  arena.tick(0, g.now = a.art.release)
+  arena.tick(0, (g.now = a.art.release))
   assert.ok(p.mp < maxima(p).mp)
   assert.equal(p.bag.herb, undefined)
   g.now += 4000
@@ -191,7 +197,7 @@ test('Same-guild enemies receive no healing. Fallen allies stay out and spectato
     s.p.hp = 30
   }
   g.handle(all[0], { op: 'cast', spell: 'spring' })
-  arena.tick(0, g.now = a.art.release)
+  arena.tick(0, (g.now = a.art.release))
   assert.ok(b.p.hp > 30)
   assert.equal(c.p.hp, 30)
   assert.equal(d.p.hp, 30)
@@ -203,7 +209,7 @@ test('Same-guild enemies receive no healing. Fallen allies stay out and spectato
   assert.equal(snap.me.bag.gold, undefined)
   const before = c.p.hp
   g.handle(all[1], { op: 'cast', spell: 'chorus' })
-  arena.tick(0, g.now = b.art.release)
+  arena.tick(0, (g.now = b.art.release))
   assert.equal(a.p.hp, 0)
   assert.equal(c.p.hp, before)
   g.now = match.end
@@ -280,7 +286,7 @@ test('All six field spells work inside the ring and never target the outer world
       undefined,
     )
     g.handle(all[0], { op: 'cast', spell, point })
-    if (a.art?.spell) arena.tick(0, g.now = a.art.release)
+    if (a.art?.spell) arena.tick(0, (g.now = a.art.release))
     assert.ok(
       arena.fields.active.some((f) => f.area.key === spell),
       spell,
@@ -354,19 +360,22 @@ test('Frost stream leaves both bridges open, allows ranged fire and routes each 
   }
 })
 
-
 test('Frostfeste · keine Angriffe aus dem Bach, freie Schüsse von der Brücke', () => {
-  const {g, begin, all} = setup()
-  const {arena, match, fighters: [a,b]} = begin()
-  const room = arena.leagueRoom = rooms[1]
+  const { g, begin, all } = setup()
+  const {
+    arena,
+    match,
+    fighters: [a, b],
+  } = begin()
+  const room = (arena.leagueRoom = rooms[1])
   arena.now = g.now = match.start
-  for (const offset of [0,16]) {
-    Object.assign(a.p, {x:room.x, z:room.z+offset, a:Math.PI/2})
-    Object.assign(b.p, {x:room.x+6, z:a.p.z})
+  for (const offset of [0, 16]) {
+    Object.assign(a.p, { x: room.x, z: room.z + offset, a: Math.PI / 2 })
+    Object.assign(b.p, { x: room.x + 6, z: a.p.z })
     arena.now = g.now += 2000
     assert.equal(swimming(a.p), offset === 0)
     const mp = a.p.mp
-    arena.handle(a,{op:'cast',spell:'ice',id:b.p.id})
+    arena.handle(a, { op: 'cast', spell: 'ice', id: b.p.id })
     if (!offset) assert.match(all[0].out.at(-1).log, /Schwimmen/)
     assert.equal(a.p.mp < mp, offset === 16)
   }
@@ -374,11 +383,11 @@ test('Frostfeste · keine Angriffe aus dem Bach, freie Schüsse von der Brücke'
 
 test('Sonnengrube · jede der vier Ecksäulen bietet Deckung und blockiert die Laufbahn', () => {
   const room = rooms[2]
-  const pillars = room.blocks.filter(b=>b.pillar)
-  assert.equal(pillars.length,4)
-  for(const p of pillars) {
-    assert.equal(fits(room,p), false)
-    assert.equal(clearShot({}, {x:p.x-2,z:p.z}, {x:p.x+2,z:p.z}), false)
+  const pillars = room.blocks.filter((b) => b.pillar)
+  assert.equal(pillars.length, 4)
+  for (const p of pillars) {
+    assert.equal(fits(room, p), false)
+    assert.equal(clearShot({}, { x: p.x - 2, z: p.z }, { x: p.x + 2, z: p.z }), false)
   }
 })
 
@@ -469,4 +478,134 @@ test('An arena teleport cannot displace a queued or playing character', () => {
   assert.ok(cmd().error)
   assert.equal(all[0].match, all[1].match)
   assert.ok(all[0].match.league)
+})
+
+function solos() {
+  const match = setup(2)
+  for (const q of match.all) delete q.p.team
+  match.g.db.teams = {}
+  return match
+}
+test('Arena · vier Einzelanmeldungen ergeben zwei temporäre Duos, keine Weltteams', () => {
+  const { g, all, send, l } = solos()
+  for (const q of all) send(q, 'join', { randomPartner: true, human: true })
+  assert.equal(l.board(1).waiting, 0)
+  assert.equal(l.board(2).waiting, 4)
+  l.tick()
+  for (const q of all) {
+    assert.equal(l.describe(q).n, 2)
+    assert.ok(l.describe(q).partner)
+    send(q, 'accept')
+  }
+  assert.deepEqual(
+    all[0].match.league.teams.map((team) => team.length),
+    [2, 2],
+  )
+  assert.equal(l.queue.size, 0)
+  assert.ok(all.every((q) => !q.p.team))
+  assert.deepEqual(g.db.teams, {})
+})
+test('Arena · Zufallsduo gegen festes Team, nach Absage sucht der Partner weiter', () => {
+  const {
+    g,
+    all: [a, b, c, d],
+    send,
+    l,
+  } = setup(2)
+  send(c, 'join', { randomPartner: true })
+  assert.ok(!c.ticket)
+  delete c.p.team
+  delete d.p.team
+  delete g.db.teams.South
+  send(a, 'join')
+  send(b, 'accept')
+  send(c, 'join', { randomPartner: true })
+  send(d, 'join', { randomPartner: true })
+  l.tick()
+  assert.equal(l.describe(c).partner, d.p.name)
+  send(c, 'accept')
+  send(d, 'cancel')
+  assert.ok(l.describe(c).waiting && !d.ticket && !a.ticket.pair)
+  g.now += 4000
+  send(d, 'join', { randomPartner: true })
+  l.tick()
+  for (const q of [a, b, c, d]) send(q, 'accept')
+  assert.ok(a.match.league.teams.some((team) => team.includes(c) && team.includes(d)))
+  assert.ok(!c.p.team && !d.p.team)
+})
+test('Arena · Zufallspartner respektiert Nur Menschen, 1 vs 1 bleibt getrennt', () => {
+  for (const human of [true, false]) {
+    const {
+      g,
+      send,
+      all: [s, ...bots],
+      l,
+    } = solos()
+    send(s, 'join', { n: 1, randomPartner: true })
+    assert.ok(!s.ticket)
+    send(s, 'join', { human, randomPartner: true })
+    send(bots[0], 'join', { n: 1 })
+    l.tick()
+    assert.ok(!s.ticket.pair)
+    send(bots[0], 'cancel')
+    for (const q of bots) q.p.automated = true
+    for (const delta of [9000, 2000, 550]) {
+      g.now += delta
+      l.tick()
+      if (delta === 9000) assert.ok(bots.every((q) => !q.ticket))
+    }
+    assert.equal(!!s.ticket.pair, !human)
+    if (!human) {
+      send(s, 'accept')
+      assert.equal(s.match.players.size, 4)
+    }
+  }
+})
+test('Arena · getrennte Reiter für Antreten, Wertung und Titel', () => {
+  const {
+    all: [s],
+    send,
+  } = setup()
+  send(s, 'read')
+  const data = s.out.find((m) => m.leagueBoard).leagueBoard
+  const show = (tab) => leagueView({ me: s.p }, { data, n: 1, playSize: 2, category: 'all', tab })
+  assert.match(show('play'), /Zufälliger Partner/)
+  try {
+    for (const [lang, text] of [['en', 'For this round only'], ['fr', 'Pour cette manche'], ['es', 'Solo para esta ronda']]) {
+      setLanguage(lang)
+      assert.ok(show('play').includes(text))
+    }
+  } finally {
+    setLanguage('de')
+  }
+  assert.match(show('play'), /data-action="join"[^>]*>Partner suchen/)
+  assert.doesNotMatch(show('play'), /data-action="filter"|Kronenmarken/)
+  assert.match(show('ranking'), /data-action="filter"/)
+  assert.doesNotMatch(show('ranking'), /data-action="join"|Kronenmarken/)
+  assert.match(show('prizes'), /Kronenmarken/)
+  assert.doesNotMatch(show('prizes'), /data-action="join"|data-action="filter"/)
+})
+
+test('Arena · Sperrliste, Teamwechsel und Zusagefrist bei der Partnersuche', () => {
+  const {
+    g,
+    all: [a, b, c, d],
+    send,
+    l,
+  } = solos()
+  a.p.contacts = { blocked: [b.p.id] }
+  for (const s of [a, b, c, d]) send(s, 'join', { randomPartner: true, human: true })
+  l.tick()
+  assert.ok(l.describe(a).partner)
+  assert.notEqual(l.describe(a).partner, b.p.name)
+  for (const s of [a, b, c]) send(s, 'accept')
+  g.now += 21000
+  l.tick()
+  assert.equal(d.ticket, undefined)
+  assert.ok([a, b, c].every((s) => l.describe(s).waiting))
+  a.p.team = 'Other'
+  g.now += 600
+  l.tick()
+  assert.equal(a.ticket, undefined)
+  assert.ok([b, c].every((s) => l.describe(s).waiting && !s.match))
 })

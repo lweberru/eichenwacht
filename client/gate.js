@@ -337,10 +337,10 @@ export function gate(transmit, leave, audio, gm, icon) {
       button('Einmalcode erstellen', 'knowledge', 'issue') + button('KI-Zugang widerrufen', 'knowledge', 'revoke') +
       '<p id="knowledge-code" role="status" translate="no" style="user-select:all;overflow-wrap:anywhere"></p></details>'
     if (a.admin) html += button('Welt verwalten', 'admin')
-    html +=
-      '<details class="recovery-panel"' +
-      (a.hasRecovery ? '' : ' open') +
-      '><summary>Kontoschutz · Passwort ändern</summary>' +
+    // Closed details still expose their inputs to browser password managers.
+    html += '<details class="recovery-panel" id="account-protection"><summary>Kontoschutz · Passwort ändern</summary>' +
+      (a.hasRecovery ? '' : '<small>Wiederherstellungscode einrichten (empfohlen)</small>') + '<div></div></details>'
+    const protection = () =>
       '<form id="change-password"><p>Andere Sitzungen werden beendet. Gespeicherte Anmeldungen verfallen. Dein Wiederherstellungscode bleibt gültig.</p>' +
       '<input type="hidden" name="username" autocomplete="username" value="' + esc(a.account) + '">' +
       input('oldPassword', 'Aktuelles Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
@@ -356,17 +356,27 @@ export function gate(transmit, leave, audio, gm, icon) {
       input('currentPassword', 'Aktuelles Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
       '<button type="submit">' +
       (a.hasRecovery ? 'Neuen Code erzeugen' : 'Wiederherstellungscode erstellen') +
-      '</button></form></details>'
+      '</button></form>'
     html += '<details class="deletion-menu"><summary>Figur oder Konto löschen</summary>'
     for (const c of a.chars)
       html += '<div><b translate="no">' + esc(c.name) + '</b>' + button('Figur löschen', 'removeCharacter', c.id) + '</div>'
     html += '<div><b translate="no">' + esc(a.account) + '</b>' + button('Konto löschen', 'removeAccount') + '</div></details>'
     if (a.bootstrap)
-      html +=
-        '<details><summary>Serververwaltung einrichten</summary><p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
+      html += '<details id="server-setup"><summary>Serververwaltung einrichten</summary><div></div></details>'
+    const activation = () =>
+        '<p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
         input('code', 'Einrichtungscode', 'type="password" autocomplete="off"') +
-        '<button type="submit">Admin aktivieren</button></form></details>'
+        '<button type="submit">Admin aktivieren</button></form>'
     layout(html)
+    for (const [id, content] of [['#account-protection', protection], ['#server-setup', activation]]) {
+      const details = q(id)
+      if (!details) continue
+      details.ontoggle = () => {
+        const hint = details.querySelector('small')
+        if (hint) hint.hidden = details.open
+        details.querySelector('div').innerHTML = details.open ? content() : ''
+      }
+    }
     learningQuestion()
     if(a.learning) a.learning.ask=false
     if (reopen && q('#community')) {

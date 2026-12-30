@@ -91,7 +91,7 @@ import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList, modePanel } from './companions.js'
 import { duels } from './duels.js'
-import { leagueEntry,leagueView,prompt as leaguePrompt } from './leaguePanel.js'
+import { leagueView,prompt as leaguePrompt } from './leaguePanel.js'
 import { rooms,outline,courtHalf,gateHalf } from './arenaRooms.js'
 import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
@@ -144,6 +144,7 @@ const paths = {
   ...actionIcons,
   wardrobe: 'M4 5 9 2Q12 8 15 2L20 5 23 10 18 12V22H6V12L1 10Z',
   guilds: 'M3 3H21V11Q21 17 12 22Q3 17 3 11ZM12 6L14 10L18 11L14 13L12 17L10 13L6 11L10 10Z',
+  arena: 'M5 17 2 6l6 5 4-8 4 8 6-5-3 11H5ZM5 21h14',
   team: 'M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4',
   ranking: 'M6 3H18V9Q18 15 12 15T6 9Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V20M7 21H17',
   pick: 'M3 21 16 8M7 3Q19 3 21 17L15 10 12 8Z M15 5 18 2 21 5 19 8',
@@ -208,8 +209,10 @@ export const menus = {
   magic: 'B',
   bag: 'I',
   skills: 'K',
+  team: '9',
   craft: 'C',
   home: 'H',
+  arena: '',
   settings: 'O',
   map: 'M',
 }
@@ -512,11 +515,28 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if(b) send({op:'league',action,id:b.id,pair:b.pair})
       return
     }
-    if(action==='back'){league=null;render();return}
-    if(action==='open') league={n:state.party?.members.length||1,teams:true,human:false,category:'all',page:0}
+    if(action==='open') {
+      const count = state.league?.n || state.party?.members.length || 1
+      const n = [1,2,4].includes(count) ? count : 4
+      league={n,playSize:n,tab:'play',teams:true,human:false,category:'all',page:0}
+    }
     if(!league) return
     if(action==='human'){league.human=!league.human;render();return}
-    if(action==='join') return send({op:'league',action,n:league.n,human:league.human})
+    if(action==='join') return send({
+      op:'league',action,n:league.playSize,human:league.human,
+      randomPartner:league.playSize===2 && !state.party?.members.length,
+    })
+    if(action==='tab') {
+      league.tab=item
+      main.scrollTop=0
+      render()
+      return
+    }
+    if(action==='size' && league.tab==='play'){
+      league.playSize=+item
+      render()
+      return
+    }
     if(action==='size') league.n=+item
     if(![1,2,4].includes(league.n)) league.n=1
     if(action==='teams') league.teams=!!+item
@@ -666,11 +686,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       menu.insertAdjacentHTML(
         'beforeend',
         '<button aria-label="' +
-          titles[k] +
+          (k === 'team' ? t('Team') + ' &amp; ' + t('Gilden') : t(titles[k])) +
+          (k === 'team' || k === 'arena' ? '" id="' + k + '-toggle' : '') +
           '" class="shortcut" data-go="' +
           k +
           '">' +
-          icon(k) +
+          icon(k) + (k === 'team' ? '<span></span>' : '') +
           '<kbd>' +
           v +
           '</kbd></button>',
@@ -819,6 +840,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
+    leagueHud.hidden = page === 'arena' || !lastPrompt
+    $('#arena-toggle').setAttribute('aria-expanded', String(page === 'arena'))
     if (page === 'runeForge') {
       forge.reset()
       if (runeDummies.some(d => d.id === shopID)) forge.click('dummy', '', state.me)
@@ -840,7 +863,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     shop = shopID || ''
     tab = page === 'home' ? homeSection(state.me,section) : page === 'guidebook' && shopID === 'finds' ? 'finds' : shop ? 'market' : 'shop'
     tip.style.display = 'none'
-    for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
+    for (const el of menu.children) el.classList.toggle('on', el.dataset.go === (page === 'guilds' ? 'team' : page))
     if (!page) {
       if (activeTrade) {
         activeTrade = null
@@ -907,6 +930,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('h2').textContent = inBand() ? t('Musikwunsch') : page === 'venue' && state.me.room?.kind === 'council'
       ? 'Ratssaal' : shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
+    if (page === 'arena' && !state.duel && !state.lobby) leagueAction('open')
     if (page === 'ranking') board = openRanking(main, state.me.name, send)
     if (page === 'magic' && trial) {
       $('h2').textContent = schools[bookGroup]
@@ -1618,7 +1642,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             home?.id,
             p.guild ? state.homes.find((h) => h.stone) : p.bag,
           ]
-        : page === 'team'
+        : page === 'team' || page === 'arena'
           ? [partyKey(state),league,state.league]
           : page === 'quests'
               ? [
@@ -1776,8 +1800,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'voyage') html=storyPage(state,folio,reading.scene)
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
+    if (page === 'arena')
+      html = state.lobby || state.duel ? duels(state) : leagueView(state,league)
     if (page === 'team')
-      html = state.lobby || state.duel ? duels(state) : league ? leagueView(state,league) : leagueEntry()+' <button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
+      html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
@@ -2628,18 +2654,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         )
         .replace(/Klicke einen anderen Spieler.*?Diebstahl\./, '')
     }
-    if (['team', 'skills', 'settings'].includes(page))
-      html =
-        '<div class="options"><button data-go="guilds">Gilden · F3</button><button data-go="ranking">Rangliste<span class="key-hint"> · F2</span></button><button data-go="' +
-        (page === 'team' ? 'settings' : 'team') +
-        '">' +
-        (page === 'team' ? 'Lager & Einstellungen' : 'Team<span class="key-hint"> · 9</span>') +
-        '</button>' +
-        (page === 'settings'
-          ? '<button data-op="keyDesk">Tastenbelegung</button><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button>'
-          : '') +
-        '</div>' +
-        html
+    if (page === 'settings')
+      html = '<div class="options"><button data-op="keyDesk">Tastenbelegung</button><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' + html
+    if (page === 'team' || page === 'guilds') {
+      const tabs = [['team', 'Team', '9'], ['guilds', 'Gilden', 'F3']]
+        .map(([id,label,key]) => '<button data-go="' + id + '" aria-pressed="' + (page === id) + '"' +
+          (page === id ? ' disabled' : '') + '>' + t(label) + '<span class="key-hint"> · ' + key + '</span></button>')
+      html = '<div class="panel-tabs">' + tabs.join('') +
+        '<button data-go="ranking">Rangliste<span class="key-hint"> · F2</span></button></div>' + html
+    }
     if (!inBand() && page !== 'voyage' && story) html = story + html
     if ((inBand() || (!state.guided && (['chronicle', 'quests','voyage'].includes(page) || (page === 'runeForge' && forge.teaching())))) && !speech.enabled('npc')) {
       html =
@@ -2837,12 +2860,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.scrollTop = 0
       }
     }
-    if(data.duel?.id!==state?.duel?.id || data.me.id!==state?.me.id) league=null
+    if (data.duel?.id !== state?.duel?.id || data.me.id !== state?.me.id ||
+        (page === 'arena' && data.lobby?.id !== state?.lobby?.id)) {
+      if (page === 'arena') open('')
+      league = null
+    }
     state = data
     const ask=leaguePrompt(state.league,state.now)
     if(ask!==lastPrompt){
       lastPrompt=ask
-      leagueHud.hidden=!ask
+      leagueHud.hidden=!ask || page==='arena'
+      if(page==='arena') signature=''
       leagueHud.innerHTML=ask
     }
     const action=$('#cup-action')
@@ -3216,7 +3244,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       render()
     },
     leagueBoard(d){
-      if(page==='team'&&league&&league.n===d.n){
+      if(page==='arena'&&league&&league.n===d.n){
         league.data=d
         render()
       }

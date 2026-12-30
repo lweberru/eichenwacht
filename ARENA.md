@@ -24,7 +24,15 @@ Wer fällt, darf die eigene Seite weiter beobachten. Sind alle einer Seite ausge
 
 ## A04 · Suche
 
-Unter Team → Arena meldet man sich allein oder als vollständiges Zweier- oder Viererteam an. Die Leitung eröffnet die Anmeldung, jedes menschliche Mitglied bestätigt. Während der Suche bleibt das Spiel bedienbar. Eine geänderte Besetzung hebt die Anmeldung auf. Bei einem Treffer haben alle 20 Sekunden zur Annahme. Der Server kontrolliert Verfügbarkeit und Besetzung nochmals vor dem Wechsel. Eine abgewiesene Gegenseite soll ihren Platz behalten. Optional sind nur menschliche Gegner zulässig.
+Die Krone im Spielmenü öffnet die Arena direkt. **Antreten** enthält Format, Besetzung und Spielersuche. **Rangliste** enthält die Saisonwerte, einzelne Aufstellungen, letzte Kämpfe und Vorsaison. **Belohnungen** zeigt die Kronenmarken und Titel. Die Wahl der Rangliste ändert das Format für den nächsten Kampf nicht. Eine laufende Suche oder Zusage bleibt in allen drei Ansichten bedienbar.
+
+Im 1 vs 1 startet man allein. Im 4 vs 4 braucht man ein vollständiges Team. Im 2 vs 2 kann man als festes Paar antreten oder allein **Partner suchen** wählen. Die Leitung eröffnet die Anmeldung, jedes menschliche Mitglied bestätigt. Während der Suche bleibt das Spiel bedienbar. Eine geänderte Besetzung hebt die Anmeldung auf. Bei einem Treffer haben alle 20 Sekunden zur Annahme. Der Server kontrolliert Verfügbarkeit und Besetzung nochmals vor dem Wechsel. Eine abgewiesene Gegenseite soll ihren Platz behalten. Optional sind nur menschliche Gegner zulässig.
+
+### Zufälliges Doppel ab 1.3.143
+
+Die Einzelanmeldung zum Doppel bleibt in der Zweierwertung. Der Server bevorzugt passende Menschen und lost unter ähnlich guten Kandidaten. Dabei berücksichtigt er die persönliche Zweierwertung, Ausrüstung, Sperrliste und Kontozugehörigkeit. Wenn beide Menschen zusammen spielen, gilt die strengere KI-Einstellung. Bei „Mit KI“ darf nach zehn Sekunden auch eine freie KI einspringen. Das Duo kann auf andere Zufallsduos oder feste Teams treffen.
+
+Beide Einzelanmeldungen bleiben bis zur Annahme getrennt. Bei der Zusage sieht jeder seinen Partner. Wer ablehnt, die Welt verlässt oder ein Team bildet, scheidet aus der Suche aus. Andere angemeldete Spieler behalten ihre Wartezeit. Das gemeinsame Team existiert nur im Kampf. Das Ergebnis zählt für die persönliche Zweierwertung und die konkrete Aufstellung. Die Weltgruppe ändert sich dadurch nicht.
 
 Wertungsfenster ±100 Punkte, nach 30 Sekunden ±175, nach 60 Sekunden ±250, nach 120 Sekunden ±350. Ein großes Gefälle bei Waffenfertigkeiten und Ausstattung bleibt ein Ausschlussgrund. Unsicherheit, Erfahrung der Aufstellung und Wiederholungen fließen in die Auswahl ein. Keine freien Herausforderungen mit Ligapunkten.
 
@@ -110,7 +118,7 @@ Seit 1.3.142 vergleicht die KI in Übungsduellen und in der Liga nur Aktionen, d
 
 ### Vorbereitung und Unterbrechung
 
-Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer, der Leben abzieht, unterbricht einen vorbereiteten Zauber oder den Meisterschuss. Der Angreifer kann dafür schnelle Manöver nutzen. Eine vollständig abgefangene Attacke reicht nicht aus. Beim Abbruch werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
+Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer mit Lebenspunktverlust unterbricht Heilung, Quellsegen, Chor des Lebens und Meisterschuss. Offensivzauber wie Eisregen und Meteoritenschauer laufen bei gewöhnlichen Treffern weiter. Störschuss oder Betäubung können sie gezielt stoppen. Eine vollständig abgefangene Attacke reicht nicht aus. Beim Abbruch werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
 
 | Fähigkeit | Vorbereitung |
 | --- | --- |

@@ -1,6 +1,6 @@
 import { trails, piers, east } from './land.js'
 import { settlements, ports } from './provinces.js'
-import { dist, nearby, clear } from './world.js'
+import { dist, nearby, clear, town } from './world.js'
 
 // Each shared waypoint is a junction. Compute the shortest way to each station
 // once, for both the coach's trajectory and the directions on the signposts.
@@ -49,6 +49,7 @@ function toward(stop) {
   }
 }
 const guide = [...settlements, ...ports].map((t) => ({
+  site: t.name,
   name: t.name + (t.role === 'Hafen' ? ' · Hafen' : ''),
   way: toward(t),
 }))
@@ -65,15 +66,16 @@ export function direction(a, b) {
   return compass[(8 + Math.round((Math.atan2(b.x - a.x, a.z - b.z) * 4) / Math.PI)) % 8]
 }
 export function directions(sign) {
+  const local = (town(sign) || town(sign.junction))?.name
   return guide
-    .map(({ name, way }) => {
+    .map(({ name, site, way }) => {
       const points = way(sign.junction)
       if (!points.length) return
       const distance = Math.round(measure(points))
       const p = points.find((p) => p.m >= 7) || points.at(-1),
         q = points[0]
       const dir = direction(q, p)
-      return { name, dir, distance, points }
+      return { name: site === local ? 'Zentrum' : name, dir, distance, points }
     })
     .filter(Boolean)
     .sort((a, b) => a.distance - b.distance)

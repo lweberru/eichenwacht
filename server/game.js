@@ -71,7 +71,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { castTime, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, duelSelfStream, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { castTime, damageBreaksSpell, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, duelSelfStream, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { bossDamage, bossRecovering, recoverBoss } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
@@ -959,7 +959,9 @@ export class Game {
     if (dealt > 0 && this.martial) {
       reveal(this, p)
       const session = this.online.get(p.id)
-      if (session?.art?.spell || session?.art?.id === 'F12') interruptArt(this, session, 'Treffer.')
+      const action = session?.art
+      if (action && (action.spell ? damageBreaksSpell(action.id) : action.id === 'F12'))
+        interruptArt(this, session, 'Treffer.')
     }
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000

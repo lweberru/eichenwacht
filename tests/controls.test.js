@@ -554,15 +554,14 @@ test('Team and quests share the left edge below events and stay above chat and j
   for (const scale of [0.72, 0.8, 0.88, 1, 1.2]) {
     const hud = { left: 0, top: 0, bottom: 900 * scale }
     const journal = { left: 36 * scale, bottom: 181 * scale }
-    const crew = { bottom: 185 * scale }
     const controls = [
       { left: 0, right: 238 * scale, top: 535 * scale, bottom: 606 * scale },
       { left: 0, right: 205 * scale, top: 623 * scale, bottom: 890 * scale },
     ]
     for (const bottom of [0, 275]) {
-      const col = questColumn(hud, journal, crew, { bottom: bottom * scale }, controls, 232 * scale, scale)
+      const col = questColumn(hud, journal, { bottom: bottom * scale }, controls, 232 * scale, scale)
       assert.ok(Math.abs(col.left - 36) < 0.01)
-      assert.ok(Math.abs(col.top - Math.max(185, bottom) - 9) < 0.01)
+      assert.ok(Math.abs(col.top - Math.max(181, bottom) - 9) < 0.01)
       assert.ok(Math.abs(col.top + col.maxHeight - 526) < 0.01)
     }
   }

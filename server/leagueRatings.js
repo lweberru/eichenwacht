@@ -53,16 +53,15 @@ export const squad = (members) =>
   members.length === 1 ? individual(1, members[0].p.id) : 'T' + members.length + ':' + lineup(members)
 export const kind = (members) =>
   members.every((q) => q.p.automated) ? 'ai' : members.some((q) => q.p.automated) ? 'mixed' : 'human'
-export function estimate(db, members) {
-  const n = members.length,
-    team = db.ratings[squad(members)]
+export function estimate(db, members, n = members.length) {
+  const team = n === members.length && db.ratings[squad(members)]
   const people = members.map((s) => db.ratings[individual(n, s.p.id)] || initial())
-  const mean = (k) => people.reduce((v, p) => v + p[k], 0) / n
+  const mean = (k) => people.reduce((v, p) => v + p[k], 0) / people.length
   const w = n > 1 && team ? Math.min(0.7, team.games / 15) : 0
   return {
     r: mean('r') * (1 - w) + (team?.r || 0) * w,
     rd: mean('rd') * (1 - w) + (team?.rd || 0) * w,
-    power: members.reduce((v, s) => v + strength(s.p), 0) / n,
+    power: members.reduce((v, s) => v + strength(s.p), 0) / members.length,
   }
 }
 export const windowFor = (ms) => (ms < 30000 ? 100 : ms < 60000 ? 175 : ms < 120000 ? 250 : 350)
@@ -132,6 +131,12 @@ export function rollover(g, data) {
   data.history = []
   for (const [id, row] of Object.entries(data.ratings)) {
     if (!row.games || !row.ids.every((k) => g.teams.characters.has(k))) delete data.ratings[id]
-    else data.ratings[id] = { ...initial(), r: 1200 + (row.r - 1200) * 0.5 ** steps, ids: row.ids, kind: row.kind }
+    else
+      data.ratings[id] = {
+        ...initial(),
+        r: 1200 + (row.r - 1200) * 0.5 ** steps,
+        ids: row.ids,
+        kind: row.kind,
+      }
   }
 }

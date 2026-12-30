@@ -226,6 +226,53 @@ test('Lebensstrom und Schilde starten sofort. Gruppenheilung skaliert mit Heilst
   }
 })
 
+test('Normale Pfeiltreffer lassen alle vorbereiteten Angriffe bis zur Auslösung weiterlaufen', () => {
+  for (const spell of ['hail', 'meteors', 'blizzard', 'meteor', 'chain', 'drain']) {
+    const { g, s, p, q } = court('magic', 1, 'archery')
+    g.handle(s, { op: 'cast', spell, id: q.id })
+    const action = s.art
+    assert.equal(action?.id, spell)
+    const mana = p.mp
+    g.receive(p, 4, q, [])
+    g.receive(p, 3, q, [])
+    assert.equal(s.art, action, spell)
+    assert.equal(s.spellInterruptedAt, undefined)
+    assert.equal(p.mp, mana)
+    g.tick(0, action.release)
+    assert.ok(!s.art && p.cooldowns[spell] > g.now && p.mp < mana, spell)
+  }
+})
+
+test('Angriffe bleiben durch Störschuss und Betäubung gezielt konterbar', () => {
+  for (const status of ['silencedUntil', 'stunnedUntil']) {
+    const { g, s, p, q } = court('magic', 1, 'archery')
+    g.handle(s, { op: 'cast', spell: 'meteors', id: q.id })
+    const mana = p.mp
+    const release = s.art.release
+    p[status] = release + 100
+    g.tick(0, release)
+    assert.ok(!s.art && !p.cooldowns?.meteors)
+    assert.equal(s.spellInterruptedAt, g.now)
+    assert.equal(p.mp, mana)
+  }
+})
+
+test('Lebenspunktverlust unterbricht beide Gruppenheilungen vor dem Verbrauch', () => {
+  for (const spell of ['spring', 'chorus']) {
+    const { g, s, p, q, ally } = court('magic', 2, 'archery')
+    ally.hp = p.hp = 18
+    const mana = p.mp
+    g.handle(s, { op: 'cast', spell })
+    const release = s.art.release
+    g.receive(p, 4, q, [])
+    assert.ok(!s.art)
+    g.tick(0, release)
+    assert.equal(ally.hp, 18)
+    assert.equal(p.mp, mana)
+    assert.ok(!p.cooldowns?.[spell])
+  }
+})
+
 test('Heilung wirkt erst am Ende, Schaden unterbricht, ohne Mana oder Abklingzeit zu verbrauchen', () => {
   const { g, s, p, q } = court()
   p.hp = 42

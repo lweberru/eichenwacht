@@ -1,5 +1,6 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Zentrum": "Town centre",
   "Kampfsteuerung": "Combat controls",
   "Tastenblock": "Button grid",
   "Sprung links neben dem Angriff": "Jump to the left of Attack",

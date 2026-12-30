@@ -1,6 +1,6 @@
 import { dist } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
-import { spellWindup } from '../client/combat.js'
+import { damageBreaksSpell } from '../client/combat.js'
 import { arts } from '../client/martial.js'
 import { artCost } from '../client/gear.js'
 import { clearShot } from '../client/cover.js'
@@ -70,7 +70,7 @@ function meleeScores(c) {
   const near = open && d <= 5
   const canStun = !(enemy.stunImmune > now || enemy.willUntil > now || enemy.stunnedUntil > now)
   return {
-    N01: c.casting ? 127 : 69,
+    N01: c.canInterrupt ? 127 : 69,
     N02: d < 17 ? (!melee && d > 5 && !(p.avatarUntil > now) ? 107 : 78) + guard : 0,
     N03: !melee ? 118 + control : 103 + control,
     N04: p.sp < 32 && (d > 4 || hp > 0.55) ? 93 : 0,
@@ -159,6 +159,7 @@ export function duelAction(g, r, enemy, foes, party) {
   const clustered =
     open &&
     foes.some((q) => q !== enemy && dist(enemy, q) <= 4 && clearShot(g, p, q) && clearShot(g, enemy, q))
+  const preparation = open && g.online.get(enemy.id)?.art
   const c = {
     pressure:
       type === 'magic' &&
@@ -183,7 +184,8 @@ export function duelAction(g, r, enemy, foes, party) {
       type === 'magic' &&
       g.fields.active.some((f) => f.owner === p && f.area.until > now && f.area.key !== 'trap'),
     pinned: enemy.rootUntil > now || enemy.stunnedUntil > now || enemy.slow > now,
-    casting: open && !!g.online.get(enemy.id)?.art,
+    casting: !!preparation,
+    canInterrupt: preparation?.spell && damageBreaksSpell(preparation.id),
   }
   const scores = type === 'magic' ? magicScores(c) : type === 'melee' ? meleeScores(c) : rangedScores(c)
   const combos = g.martial && type !== 'magic' ? g.war.comboView(p) : []
@@ -195,7 +197,7 @@ export function duelAction(g, r, enemy, foes, party) {
       best = cmd
     }
   }
-  if (type === 'melee' && enemy.weapon === 'magic' && c.casting && commands[1]) offer(commands[1], 145)
+  if (type === 'melee' && c.canInterrupt && commands[1]) offer(commands[1], 145)
   if (commands[35] && hp < 0.55) offer(commands[35], hp < 0.32 ? 129 : 96 + weights.guard)
   if (scores.meditation && canMeditate(g, s)) offer({ op: 'skill', skill: 'meditation' }, scores.meditation)
   for (let i = 1; i <= 32; i++) {
@@ -209,7 +211,7 @@ export function duelAction(g, r, enemy, foes, party) {
     const key = cmd.art || cmd.spell,
       rule = scores[key]
     const score = typeof rule === 'function' ? rule(g.online.get(cmd.id).p) : rule
-    if (!score || (c.pressure && (g.duelTuning?.windup[key] ?? spellWindup[key]))) continue
+    if (!score || (c.pressure && damageBreaksSpell(key))) continue
     const combo = combos.some((v) => v.id === key && (!v.to || v.to === cmd.id))
     offer(cmd, score + (combo ? 22 : 0))
   }

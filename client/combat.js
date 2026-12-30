@@ -9,6 +9,9 @@ export const spellWindup = Object.freeze({
   drain: 450, chain: 500, blizzard: 650, hail: 550, meteors: 750, meteor: 950,
 })
 
+// A normal hit can break a prepared heal. Stuns and silence are separate counters.
+export const damageBreaksSpell = (key) => key === 'heal' || key === 'spring' || key === 'chorus'
+
 // Use a stable reference patient (the caster), so moving allies and missing
 // health cannot change the cost in time once the cast has started.
 export function castTime(p, key, times = spellWindup) {

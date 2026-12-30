@@ -4,9 +4,11 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Neu in 1.3.143](ARENA.md#a04--suche)** · Über die Krone im Spielmenü öffnest du die Arena. Im 2 vs 2 kannst du ohne festes Team einen Partner für eine Runde suchen. Team und Gilden teilen sich das Gruppensymbol. Das [PvP-Kapitel](https://eichenwacht.klue.de/#pvp) erklärt die drei Spielformen und zeigt die vier Arenen und die Liga.
+
 **[Neu in 1.3.142](ARENA.md#duelltaktik-und-ausweichen)** · In Übungsduellen und Ligakämpfen nutzen Magier gezielt Heilung, Verzögerung und Deckung. Auch in der freien Welt hilft es, quer zur Flugbahn eines gezielten Geschosses zu laufen. Die Wirkung steigt mit dem Abstand. In der Liga stehen für die Waffenwahl 15 Sekunden in der Startkammer zur Verfügung. Beim Öffnen der Gitter beginnt der durchgehende Kampfmodus. Die vier Plätze messen jeweils 64 × 64 m. Die Startkammern bleiben 8 × 8 m groß. Lebensstrom wirkt in Übungsduellen und Liga auf dich selbst mit 75 % Heilstärke und auf Verbündete mit voller Stärke. In der Frostfeste kannst du durch den Bach schwimmen, für Angriffe brauchst du festen Boden. Die vier Säulen an den Ecken der Sonnengrube bieten Deckung.
 
-**[Arena der Krone ab 1.3.140](ARENA.md)** · Unter **Team → Arena der Krone** meldet ihr euch zu gewerteten Einzel-, Zweier- oder Viererkämpfen an. Im Kampf zählen Ausrüstung, Mana und Ausdauer. Kräuter und Munition stellt die Arena. Die Warteschlange lässt sich unter Admin → Weltereignisse pausieren.
+**[Arena der Krone ab 1.3.140](ARENA.md)** · Unter **Krone → Antreten** meldet ihr euch zu gewerteten Einzel-, Zweier- oder Viererkämpfen an. Im Kampf zählen Ausrüstung, Mana und Ausdauer. Kräuter und Munition stellt die Arena. Die Warteschlange lässt sich unter Admin → Weltereignisse pausieren.
 
 **[Regionales Wetter ab 1.3.135](docs/REGIONALWETTER.md)** · Unter **Admin → Wetter** kannst du vor Ort ausprobieren, was Nebel, Gewitter, Schnee und Wind verändern. Alle sechs Landschaften haben eigene einstellbare Zeitanteile. KI-Abenteurer wählen jetzt den Modus ihres aktiven Begleiters situativ.
 
@@ -700,7 +702,7 @@ Unter **K** siehst du je Fertigkeit die Punkte pro Einsatz und wie viele Einsät
 
 Abmeldung, eine zurückgelassene Figur, Schlaf, automatische Fahrt, Haft, ausstehende Wiederbelebung und Serverstillstand pausieren die Uhr. Der Stand bleibt beim Ausloggen gespeichert. Vorhandene Figuren beginnen mit frischen Fristen, weil die bisherigen Spielstände keine Gesamtspielzeit enthalten.
 
-**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt auch abgemeldete Figuren. **Mein Platz** springt zu deiner hervorgehobenen Zeile und hebt Filter auf. Suche nach Namen oder kombiniere **Alle**, **Ohne KI** oder **Nur KI** mit **Nur online**. Die Weltränge bleiben beim Filtern erhalten. Eine Seite enthält bis zu 20 Figuren. Mit den Pfeilen blätterst du oder springst zum Anfang und Ende. Du kannst die Seitenzahl direkt eingeben. Unter **Punkteberechnung** findest du die Wertung.
+**F2** oder **Team → Rangliste** zeigt auch abgemeldete Figuren. **Mein Platz** springt zu deiner hervorgehobenen Zeile und hebt Filter auf. Suche nach Namen oder kombiniere **Alle**, **Ohne KI** oder **Nur KI** mit **Nur online**. Die Weltränge bleiben beim Filtern erhalten. Eine Seite enthält bis zu 20 Figuren. Mit den Pfeilen blätterst du oder springst zum Anfang und Ende. Du kannst die Seitenzahl direkt eingeben. Unter **Punkteberechnung** findest du die Wertung.
 
 Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär und mythisch zählen als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
 

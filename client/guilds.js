@@ -173,7 +173,7 @@ function own(g, state, home) {
     g.name,
     `${guildRanks[p.guildRank]} · Stufe ${g.level} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'}`,
   )
-  html += `<div class="options">${btn('chat', 'Gildenchat')}<button data-go="team">Team & Gepäck</button></div>
+  html += `<div class="options">${btn('chat', 'Gildenchat')}</div>
  <div class="guild-card"><strong>Anschlagbrett</strong><p>${esc(g.notice || 'Noch kein Aushang.')}</p>
  ${p.guildRank >= 2 ? `<details><summary>Aushang ändern</summary><div class="options"><input id="guild-notice" aria-label="Aushang" maxlength="200" value="${esc(g.notice || '')}">${btn('notice', 'Speichern')}</div></details>` : ''}</div>`
   if (hall)
@@ -334,9 +334,8 @@ export function guildPanel(state, book, pane) {
     return '<p>Gildenverzeichnis wird geladen …</p>' + btn('list', 'Erneut laden')
   const selected = state.guided && pane === 'orders' ? 'mine' : pane || (p.guild ? 'mine' : 'directory')
   const tab = (key, text) => btn(key, text, '', selected === key ? 'class="on"' : '')
-  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + (state.guided ? '' : tab('orders', 'Aufträge')) + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
+  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + (state.guided ? '' : tab('orders', 'Aufträge')) + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen')}</nav>
  ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : selected === 'vault' ? vaultView(book.mine, state) : own(book.mine, state, home)) : founding(p, home)}
- ${p.guild ? '<button data-go="ranking">Rangliste</button>' : ''}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>
  <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch gegenseitig heilen, versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Gruppenzauber wirken auch auf Gildenmitglieder in Sichtweite. Quellsegen reicht 7 m, Chor des Lebens und Sternenwall reichen 18 m.</p>
  <p>1 · Mitglieder haben Zugang zum Gildenhaus und dürfen in Kasse &amp; Truhe einlagern.<br>2 · Herolde können den Aushang ändern, das Gildenhaus reparieren und aus Kasse &amp; Truhe entnehmen.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
