@@ -102,7 +102,7 @@ Draufsicht mit geschlossenen Gittern. Das Gelände innerhalb des großen Quadrat
 
 ## Duelltaktik und Ausweichen
 
-Vorbereitet für 1.3.142. Übungsduelle und Liga vergleichen nur Aktionen, die zur Waffe, zum Buch, zum Rang und zur Situation der Figur passen. Alle Aktionen durchlaufen die normalen Serverprüfungen. Materialfreiheit gilt weiterhin in der Liga. Die KI entscheidet alle 300 Millisekunden. Für kurze Ausweichwege prüft sie höchstens 24 lokale Ziele, inklusive des Wegs dorthin.
+Seit 1.3.142 vergleicht die KI in Übungsduellen und in der Liga nur Aktionen, die zur Waffe, zum Buch, zum Rang und zur Situation der Figur passen. Alle Aktionen durchlaufen die normalen Serverprüfungen. Materialfreiheit gilt weiterhin in der Liga. Die KI entscheidet alle 300 Millisekunden. Für kurze Ausweichwege prüft sie höchstens 24 lokale Ziele, inklusive des Wegs dorthin.
 
 - Magier vergleichen eigene und fremde Verletzungen. Lebensstrom läuft auf einem Ziel aus, bevor er erneuert wird. Bei mehreren Verwundeten kommen Gruppenheilung und Schutz zum Zug. Die KI kann in Deckung meditieren. Sie kann gegen Nahkämpfer Kälte und Rückzug verbinden und gegen Schützen ein Feld legen, seitlich laufen und Deckung suchen. Die besonderen Wege um Hindernisse gelten in den vier Ligakarten.
 - Krieger nutzen unter anderem Ansturm, Unterbrechung, Heilungshemmung, Schutz für Teammitglieder und Hinrichtung. Jäger berücksichtigen Distanz, Fesseln, gegnerische Vorbereitungen, Gruppen und Heilung. Beide berücksichtigen freigeschaltete Folgeangriffe.

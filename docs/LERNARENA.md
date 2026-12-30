@@ -8,7 +8,7 @@ Ab 1.3.121 enthält der Server eine geprüfte synthetische Basis aus S7, S13 und
 
 Begonnen am 29. Dezember 2026. Ab 1.3.114 kann das Spiel mit Zustimmung Beispiele aufnehmen. Das Training bleibt im Entwicklungslabor.
 
-## Duelle ab 1.3.142 · vorbereitet
+## Duelle ab 1.3.142 · live
 
 Die Duell-KI teilt die Aktionsprüfung der Lernarena über `battleOptions` und `canMeditate`. Die Eingaben des Modells für Monsterkämpfe bleiben unverändert. Spieler als Gegner haben andere Merkmale und erlaubte Ziele. Die Arena wertet daher eigene taktische Prioritäten aus. Die Simulation läuft lokal auf der CPU. Sie braucht weder Konten noch eine GPU noch menschliche Trainingsdaten.
 

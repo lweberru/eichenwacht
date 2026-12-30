@@ -1,6 +1,6 @@
 # Arena der Krone · Klassenvergleich
 
-## Feinabstimmung für 1.3.142 · 30. Dezember 2026 · vorbereitet
+## Feinabstimmung für 1.3.142 · 30. Dezember 2026 · live
 
 Die Hauptserie verwendet dieselben 3.504 Partien wie die erste Vorschau. Ein separater Durchgang mit 288 Duellen trennt die kürzeren Wege am Start von der Änderung an Manövern und eigenem Lebensstrom. Zur Kontrolle kamen 576 weitere Duelle mit unabhängigen Startwerten hinzu. Jede Paarung ist gleichmäßig über die vier Karten und beide Seiten verteilt. Die Zahlen zeigen Siege der zuerst genannten Klasse.
 

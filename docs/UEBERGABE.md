@@ -6,9 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · vorbereitet
+## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · live
 
-- Live bleibt 1.3.141. Der Betreiber möchte zuerst die Auswertung sehen. Kein Neustart und keine Änderungen an den Lernmodellen für Monsterkämpfe.
+- Seit 30. Dezember 2026 läuft 1.3.142 mit den neuen Taktiken und den trainierten Prioritäten aus `server/duelWeights.js` in Übungsduellen und Liga. Die drei Netze S7, S13 und M2 für die offene Welt bleiben aktiv. Das lokale Lernen steht auf „Anwenden“.
 - Magier vergleichen Angriff, Schutz, Selbst- und Gruppenheilung, Flächen, Verlangsamung und Meditation. Krieger und Jäger nutzen ihre Kampfbücher, Folgeangriffe und passende Gegenmaßnahmen. Die Liga berücksichtigt Deckung, Abstände und Rückzugswege.
 - Die vier Ligaplätze messen 64 × 64 m mit jeweils zwei außenliegenden Startkammern von 8 × 8 m. Nach 15 Sekunden endet die Waffenwahl. Ab dem Öffnen der Gitter bleibt die Figur bis zum Ende im Kampf. In der Frostfeste ist der Bach durchquerbar. Aus dem Wasser sind Angriffe gesperrt. Vier Säulen am oberen Rand der Sonnengrube geben Deckung.
 - Seitliche Bewegung kann gezielte Einzelgeschosse in Liga, Übungsduell und Welt verfehlen lassen. Der Server berücksichtigt den echten Querweg, den Abstand und die Geschossart. Manöverschaden und Ansturmdistanz sind speziell für Übungsduell und Liga abgestimmt.
@@ -16,9 +16,10 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 - Die [Lernarena](LERNARENA.md#zauberzeiten-ohne-neustart-abstimmen) prüft Varianten ohne Neustart über eine lokale Datei. Die Gewichtung der Taktik stammt aus der ersten Versuchsrunde. Es gibt keinen zusätzlichen Verwaltungszugang in der Spielwelt.
 - Die Feinabstimmung betrifft nur Übungsduelle und Liga. Der eigene Lebensstrom wirkt mit 75 % Heilstärke, auf Verbündete weiterhin mit 100 %. Die Testliga kann diesen Wert ändern und misst die erfolgreichen Einsätze von Willenskraft.
 - [Klassenvergleich](../ARENA-VERGLEICH.md) mit 3.504 KI-Partien, 288 Kontrollen nur für die Startkammern und 576 weiteren Einzelduellen. Bei Beta 75 ohne Runen gewinnt der Krieger 137 von 288 gegen den Jäger, der Jäger 149 von 288 gegen den Magier und der Magier 150 von 288 gegen den Krieger. Alle sechs Zweier- und 15 Viererteams sind getestet. Die neuen Tabellen zu den Teamkombinationen bleiben intern.
-- Offen bleiben der Karteneinfluss im Königshof und die 96 Magierduelle untereinander, die sämtlich das Zeitlimit erreichen. Vor dem Einspielen die Freigabe abwarten.
+- Offen bleiben der Karteneinfluss im Königshof und die 96 Magierduelle untereinander, die sämtlich das Zeitlimit erreichen.
 - In 576 Wiederholungen mit einseitig gesperrter Willenskraft gewannen Krieger häufiger gegen Jäger. Als Nächstes bei Fesseln die erlernte Befreiung vor Willenskraft testen. Die Priorität ist unverändert.
 - Abschlusstest am 30. Dezember 2026 mit 1.956 Spieltests und vier MCP-Tests bestanden. Chromium prüfte alle 15 Ansichten des Vergleichs und die vier 3D-Plätze erneut. Pro Platz zwei Zeichenaufrufe und 11.652 bis 32.000 Dreiecke einschließlich Gittern. Die Bildrate auf dem iPad steht noch aus.
+- Produktion mit `1e26300`, Build `2a8bceadac66`. Sicherung vor und nach dem Wechsel, Ladeprobe, Serverdateien, HTTPS, WSS, drei Ligen, vier Sprachen und Browserstart einschließlich Neuladen geprüft. OpenTofu meldet keine offenen Änderungen.
 
 ## 1.3.141 · Individuelle Arenen · 30. Dezember 2026 · live
 
@@ -963,6 +964,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **30. Dezember 2026** ging **1.3.142** mit dem lokalen Commit `1e26300fa5d22a133e84079ec65b89826b82be11` und Build `2a8bceadac66` in Produktion. 1.956 Spieltests und vier MCP-Tests bestanden. Das neue Duellmodell samt Gewichtung ist Teil des Releases. Die Freigabe der Spielversion ändert die Paketauswahl für die offene Welt nicht.
+
+Private Sicherungen mit Prüfsumme und Ladeprobe vor und nach dem Wechsel. Alle menschlichen Figuren, Häuser, Karten und Gegnerstandorte identisch. Konten vollständig, Änderung an einem Anmeldetoken. Bei einer KI änderte sich der Spielfortschritt. Dienst, Sicherungstimer, Datenträger, Modellstatus, Serverdateien, HTTPS, WSS, alle drei Ligatabellen, vier Sprachen und Browserstart mit Neuladen geprüft. Der anschließende OpenTofu-Plan ist leer.
+
+## Frühere Veröffentlichung 1.3.129
 
 Am **29. Dezember 2026** ging **1.3.129** mit [c6a7d19](https://github.com/lweberru/eichenwacht/commit/c6a7d194c3a62c9e89bd48fb1883dbf4fda6ed6c) und Build `9a8563840731` in Produktion. 1.847 Tests bestanden. Sicherung samt Prüfsumme, Migration, Datenträger, Dienste, HTTPS und WebSocket, neun Dateien und vier Sprachfassungen geprüft. Figuren, Rollen, menschliche Inventare und erkundete Karten erhalten. OpenTofu meldet keine ausstehenden Änderungen.
 

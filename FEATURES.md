@@ -1,10 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Vorbereitet 1.3.142 · Live 1.3.141 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.142 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · vorbereitet
+## 1.3.142 · Duelltaktik und Ausweichen · 30. Dezember 2026 · live
 
-- Live bleibt 1.3.141. Der Betreiber möchte zuerst die Auswertung sehen. Kein Neustart und keine Änderungen an den Lernmodellen für Monsterkämpfe.
+- Seit 30. Dezember 2026 läuft 1.3.142 mit den neuen Taktiken und den trainierten Prioritäten aus `server/duelWeights.js` in Übungsduellen und Liga. Die drei Netze S7, S13 und M2 für die offene Welt bleiben aktiv. Das lokale Lernen steht auf „Anwenden“.
 - Magier vergleichen Angriff, Schutz, Selbst- und Gruppenheilung, Flächen, Verlangsamung und Meditation. Krieger und Jäger nutzen ihre Kampfbücher, Folgeangriffe und passende Gegenmaßnahmen. Die Liga berücksichtigt Deckung, Abstände und Rückzugswege.
 - Die vier Ligaplätze messen 64 × 64 m mit jeweils zwei außenliegenden Startkammern von 8 × 8 m. Nach 15 Sekunden endet die Waffenwahl. Ab dem Öffnen der Gitter bleibt die Figur bis zum Ende im Kampf. In der Frostfeste ist der Bach durchquerbar. Aus dem Wasser sind Angriffe gesperrt. Vier Säulen am oberen Rand der Sonnengrube geben Deckung.
 - Seitliche Bewegung kann gezielte Einzelgeschosse in Liga, Übungsduell und Welt verfehlen lassen. Der Server berücksichtigt den echten Querweg, den Abstand und die Geschossart. Manöverschaden und Ansturmdistanz sind speziell für Übungsduell und Liga abgestimmt.
@@ -12,9 +12,10 @@
 - Die [Lernarena](docs/LERNARENA.md#zauberzeiten-ohne-neustart-abstimmen) prüft Varianten ohne Neustart über eine lokale Datei. Die Gewichtung der Taktik stammt aus der ersten Versuchsrunde. Es gibt keinen zusätzlichen Verwaltungszugang in der Spielwelt.
 - Die Feinabstimmung betrifft nur Übungsduelle und Liga. Der eigene Lebensstrom wirkt mit 75 % Heilstärke, auf Verbündete weiterhin mit 100 %. Die Testliga kann diesen Wert ändern und misst die erfolgreichen Einsätze von Willenskraft.
 - [Klassenvergleich](ARENA-VERGLEICH.md) mit 3.504 KI-Partien, 288 Kontrollen nur für die Startkammern und 576 weiteren Einzelduellen. Bei Beta 75 ohne Runen gewinnt der Krieger 137 von 288 gegen den Jäger, der Jäger 149 von 288 gegen den Magier und der Magier 150 von 288 gegen den Krieger. Alle sechs Zweier- und 15 Viererteams sind getestet. Die neuen Tabellen zu den Teamkombinationen bleiben intern.
-- Offen bleiben der Karteneinfluss im Königshof und die 96 Magierduelle untereinander, die sämtlich das Zeitlimit erreichen. Vor dem Einspielen die Freigabe abwarten.
+- Offen bleiben der Karteneinfluss im Königshof und die 96 Magierduelle untereinander, die sämtlich das Zeitlimit erreichen.
 - In 576 Wiederholungen mit einseitig gesperrter Willenskraft gewannen Krieger häufiger gegen Jäger. Als Nächstes bei Fesseln die erlernte Befreiung vor Willenskraft testen. Die Priorität ist unverändert.
 - Abschlusstest am 30. Dezember 2026 mit 1.956 Spieltests und vier MCP-Tests bestanden. Chromium prüfte alle 15 Ansichten des Vergleichs und die vier 3D-Plätze erneut. Pro Platz zwei Zeichenaufrufe und 11.652 bis 32.000 Dreiecke einschließlich Gittern. Die Bildrate auf dem iPad steht noch aus.
+- Produktion mit `1e26300`, Build `2a8bceadac66`. Sicherung vor und nach dem Wechsel, Ladeprobe, Serverdateien, HTTPS, WSS, drei Ligen, vier Sprachen und Browserstart einschließlich Neuladen geprüft. OpenTofu meldet keine offenen Änderungen.
 
 ## 1.3.141 · Individuelle Arenen · 30. Dezember 2026 · live
 
