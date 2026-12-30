@@ -436,3 +436,55 @@ test('Tatsächliche Seitenschritte halbieren das automatische Bogentempo im lauf
   assert.equal(s.autoLock, g.now + delay)
   assert.ok(p.hp > 0)
 })
+
+test('Freie Flächen ignorieren unmarkierte Ziele. Eine bewusste Auswahl bleibt maßgeblich.', () => {
+  for (const spell of ['firewall', 'frostfield', 'hail', 'meteors', 'vortex', 'trap', 'burst', 'blizzard', 'meteor']) {
+    for (const mode of ['empty', 'ahead', 'lock']) {
+      const { g, p, s, mob, tick } = scene('magic')
+      g.mobs = []
+      const q = mode === 'empty' ? null : mob(p.x, p.z + 13)
+      const events = []
+      s.send = m => events.push(m)
+      g.handle(s, { op: 'cast', spell, heading: 0, id: mode === 'lock' ? q.id : undefined })
+      if (s.art) tick(s.art.release - g.now)
+      const impact = events.find(m => m.fx === spell)
+      assert.ok(impact, spell + ' ' + mode)
+      assert.equal(impact.x, p.x)
+      const distance = mode === 'lock' ? 13 : spell === 'firewall' ? 3.2 : 3.8
+      assert.equal(impact.z, p.z + distance, spell + ' ' + mode)
+      if (g.fields.active.length) assert.equal(g.fields.active[0].area.z, impact.z)
+    }
+  }
+})
+
+test('Eisregen übernimmt beim Auslösen die Blickrichtung und kein neues Ziel', () => {
+  const { g, p, s, mob, tick } = scene('magic')
+  g.mobs = []
+  g.handle(s, { op: 'cast', spell: 'hail', heading: 0 })
+  assert.ok(s.art)
+  mob(p.x, p.z + 13)
+  mob(p.x + 13, p.z)
+  p.a = Math.PI / 2
+  tick(s.art.release - g.now)
+  const { area } = g.fields.active[0]
+  assert.equal(area.x, p.x + 3.8)
+  assert.equal(area.z, p.z)
+})
+
+test('Freie Einschläge wirken am sichtbaren Bodenpunkt. Einzelgeschosse behalten die Zielhilfe.', () => {
+  for (const spell of ['blizzard', 'meteor', 'burst', 'ice', 'chain']) {
+    const { g, p, s, mob, tick } = scene('magic')
+    g.mobs = []
+    const far = mob(p.x, p.z + 13)
+    const near = mob(p.x + 2.5, p.z + 3.8)
+    const direct = spell === 'chain' || spell === 'ice'
+    g.handle(s, { op: 'cast', spell, heading: 0 })
+    if (s.art) tick(s.art.release - g.now)
+    assert.equal(g.projectiles.pending.length, 1, spell)
+    g.now = g.projectiles.pending[0].at
+    g.projectiles.tick()
+    assert.equal(near.hp < near.max, !direct, spell)
+    assert.equal(far.hp < far.max, direct, spell)
+    if (spell === 'blizzard') assert.ok(near.slow > g.now)
+  }
+})

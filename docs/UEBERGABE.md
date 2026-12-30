@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.149 · Flächenzauber · 30. Dezember 2026 · vorbereitet
+
+`groundArea` in `client/elements.js` umfasst die sechs Bodenfelder und die drei einmaligen Flächentreffer. Ohne Auswahl überspringt `Game.cast` auch nach der Zauberzeit die automatische Zielsuche. `Fields.ahead` bestimmt den Punkt vor der Figur. `Fields.targets` prüft die Gegner am Boden, `Game.spellSplash` berechnet den Flächenschaden. Eine aktive KI-Aggression berechtigt zur Gegenwehr und verschiebt das Feld nicht. Tests in `facing`, `defense` und `duelTactics` prüfen die Steuerung, Selbstverteidigung und Arena.
+
 ## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · live
 
 `rankPoints` in `client/masteries.js` rundet volle Fertigkeitsränge ab 10 auf das nächste Vielfache von fünf auf. `limits` berücksichtigt die gespeicherten Obergrenzen. `mastery` begrenzt Boni anhand der tatsächlich ausgerüsteten Waffe. `nextUnlock` liefert die nächste Schwelle für Gesamtvorrat und Gruppen. Vorhandene Pläne und laufende Prüfungen bleiben gültig. Tests decken die Grenzen 9/10 und 95/96 sowie eine freie Ergänzung bei Rang 78 über zwei Anmeldungen ab.

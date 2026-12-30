@@ -212,3 +212,24 @@ for (const action of ['leave', 'remove']) test('Gegenseitiger Teamschutz vor Kar
   g.teams.expire()
   assert.equal(Object.keys(g.db.teamTruces).length, 0)
 })
+
+test('Freies Zielen erlaubt Gegenwehr am Einschlagort, zieht die Fläche aber nicht zum KI-Angreifer', () => {
+  for (const attacked of [false, true]) {
+    const { g, s, p, q } = encounter()
+    if (attacked) g.hurt(p, 2, q)
+    const hp = q.hp
+    g.handle(s, { op: 'cast', spell: 'burst', heading: Math.PI })
+    g.now = g.projectiles.pending[0].at
+    g.projectiles.tick()
+    assert.equal(q.hp < hp, attacked)
+  }
+  const { g, s, p, q } = encounter()
+  q.z = p.z - 7
+  const before = q.hp
+  g.hurt(p, 2, q)
+  g.handle(s, { op: 'cast', spell: 'frostfield', heading: Math.PI })
+  const field = g.fields.active[0]
+  assert.equal(field.area.z, p.z - 3.8)
+  assert.equal(field.duel, q.id)
+  assert.equal(q.hp, before)
+})

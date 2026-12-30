@@ -24,11 +24,13 @@ export class Fields {
   constructor(game) {
     this.g = game
   }
+  ahead(p, heading, range, wall = false) {
+    return freePoint(this.g, p, heading, Math.min(range, wall ? 3.2 : 3.8))
+  }
   prepare(p, key, range, point, foe, heading, def = zone(p,key,this.g.rules?.spellBalance)) {
-    const defaultDist = def.width ? 3.2 : 3.8
     const target =
       point === undefined
-        ? foe || freePoint(this.g, { ...p }, heading, Math.min(range, defaultDist))
+        ? foe || this.ahead(p, heading, range, def.width)
         : point
     if (
       !target ||
@@ -64,7 +66,9 @@ export class Fields {
           if (idx >= 0) this.active.splice(idx, 1)
         }
       }
-      const instance = { area, def, opening: def.grow ? new Set() : null, owner: p, duel: foe?.name ? foe.id : null, next: area.start }
+      // Self-defence grants permission to hit the attacker, never a new aim point.
+      const duel = foe?.name ? foe.id : !foe && point === undefined ? this.g.aggressor(p, range)?.id : null
+      const instance = { area, def, opening: def.grow ? new Set() : null, owner: p, duel, next: area.start }
       this.active.push(instance)
       this.g.event(p, key, { x, z })
       if (!def.trigger) this.pulse(instance)
@@ -182,7 +186,7 @@ export class Fields {
         g.hunts.canHit(p, m),
     )
     if (g.arena) return g.players.filter((q) => g.canPvP(p, q, true) && inside(q))
-    // Ground targeting must never opt bystanders into PvP.
+    // Only a selected opponent or an active AI attacker may be hit in the open world.
     const q = duel && g.online.get(duel)?.p
     if (q && g.canPvP(p, q, true) && inside(q)) foes.push(q)
     return foes

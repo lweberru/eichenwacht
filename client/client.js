@@ -43,7 +43,7 @@ import { combatStride, inFront } from './facing.js'
 import { autoAttack } from './autoAttack.js'
 import { cameraControls, keyboardLook } from './camera.js'
 import { updateAffinity } from './affinityLabel.js'
-import { fieldMagic } from './elements.js'
+import { fieldMagic, groundArea } from './elements.js'
 import { binding, shortcut } from './bindings.js'
 import { odds } from './taming.js'
 import { lines, journey } from './routes.js'
@@ -193,13 +193,14 @@ function cast(spell) {
     return notice('Dieses Ziel gehört zu deiner Gilde.')
   }
   const activeTarget = state?.entities.find((o) => o.id === focus && !o.pet)
+  const target = offensive && aim(activeTarget?.id, spells[spell].range)
+  // An out-of-range focus must not turn a free field away from the camera.
+  if (target && !target.id && groundArea(spell)) target.heading = camera.heading
   // Keep the hostile focus for the next attack. Only an explicit teammate redirects support.
   send({
     op: 'cast',
     spell,
-    ...(offensive
-      ? aim(activeTarget?.id, spells[spell].range)
-      : { id: singleSupport && isMate ? focus : undefined }),
+    ...(offensive ? target : { id: singleSupport && isMate ? focus : undefined }),
   })
 }
 function send(data) {

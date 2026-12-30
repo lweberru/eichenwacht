@@ -91,7 +91,7 @@ import {
 import { rally, retaliate, retaliating, taunted, chooseTarget, focusOn, pursue } from './pursuit.js'
 import { counter } from './counters.js'
 import { chaseMove, lostTarget, returning } from './chase.js'
-import { zonesOfMagic } from '../client/elements.js'
+import { zonesOfMagic, groundArea } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, rankingPage } from './survival.js'
@@ -2308,7 +2308,9 @@ export class Game {
       if (point && !inFront(p, point)) return err('Kein passendes Geländeziel in Reichweite.')
     }
     const field = point !== undefined
-    const foe = offensive && !field ? this.enemy(p, id, spell.range, heading) : null
+    // A free area cast stays free, including the second validation after windup.
+    const freeArea = !field && !id && groundArea(key)
+    const foe = offensive && !field && !freeArea ? this.enemy(p, id, spell.range, heading) : null
     if(key==='bloodmark' && !foe)return err('Wähle ein feindliches Ziel.')
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
@@ -2382,6 +2384,29 @@ export class Game {
     this.recordTrial?.(p,key)
     if(releaseMagic(this,p,key,spell,foe))return true
     if (lasting) return effect()
+    if (freeArea) {
+      // One-off area impacts have no primary victim. Use the same splash rules
+      // at the displayed location, without redirecting the shot to a bystander.
+      const aim = this.fields.ahead(p, heading, spell.range)
+      const tier = armament(p, now).weapon?.tier || 0
+      const duel = this.aggressor(p, spell.range)?.id
+      const base = spellDamage(p, spell, now, tier) * ench.spellMult
+      const pvp = (duel || this.arena) ? spellDamage(p, spell, now, tier, true) * ench.spellMult : 0
+      const elem = spellElement[key]
+      const radius = spell.radius + (key === 'blizzard' && spend(p, 'frost', now) ? 0.75 : 0)
+      return this.projectiles.launch(p, key, aim, { radius }, () => {
+        if (elem === 'fire') burnNest(this.events, p, aim)
+        const effect = this.elements.plan(key, aim)
+        effect?.(p)
+        const area = { ...aim, key, r: radius, instance: p.instance }
+        const targets = this.fields.targets({ area, owner: p, duel }).filter(m => clearShot(this, p, m))
+        if (targets.length) {
+          this.spellSplash(p, key, spell, aim, targets, m => attackFactor(p, m) *
+            (m.name ? pvp * duelRange(p, m) : base * elementMultiplier(m.aspect || m.type, elem)))
+          train(p, 'magic', 'evaluate')
+        } else if (effect) train(p, 'magic')
+      })
+    }
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(this, p, heading, spell.range)
       return this.projectiles.launch(p, key, aim, undefined, () => {
@@ -2562,49 +2587,54 @@ export class Game {
       battleNote(this,p,'healed',p.hp-before)
     }
     this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone, {crit,hidden})
-    if (spell.radius) {
-      const extra = (this.arena ? this.players : this.mobs)
-        .filter(
-          (m) =>
-            m !== foe &&
-            samePlane(p, m) &&
-            this.hunts.canHit(p, m) &&
-            m.hp > 0 &&
-            (this.arena ? this.canPvP(p, m, true) : species[m.type].dmg) &&
-            !safe(m) &&
-            dist(center, m) <= spell.radius &&
-            clearShot(this, center, m) &&
-            clearShot(this, p, m),
+    if (!spell.radius) return
+    const targets = (this.arena ? this.players : this.mobs)
+      .filter(
+        (m) =>
+          m !== foe &&
+          samePlane(p, m) &&
+          this.hunts.canHit(p, m) &&
+          m.hp > 0 &&
+          (this.arena ? this.canPvP(p, m, true) : species[m.type].dmg) &&
+          !safe(m) &&
+          dist(center, m) <= spell.radius &&
+          clearShot(this, center, m) &&
+          clearShot(this, p, m),
+      )
+    this.spellSplash(p, key, spell, center, targets, m =>
+      m.name ? damage : raw * (attackFactor(p, m) / factor), foe)
+  }
+  spellSplash(p, key, spell, center, targets, baseFor, foe) {
+    const now = this.now
+    const extra = targets
+      .sort((a, b) => dist(center, a) - dist(center, b))
+      .slice(0, key === 'chain' ? 3 : 8)
+    for (const m of extra) {
+      // Re-evaluate the execution bonus for each enemy without rerolling the primary hit.
+      const splashBase = baseFor(m)
+      const sRoll = rollDamage(Math.floor(splashBase * 0.75 * (key==='chain' && attuned(p,'storm')>=75 ? 1.05 : 1)), p, 'magic', {
+        pvp: !!m.name,
+        varianceRoll: this.damageRoll(),
+        critRoll: this.critRoll(),
+      })
+      const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
+      if (key === 'blizzard') frostSlow(m, key, now, m.elite ? 2000 : 6000,spell.pvpSlow)
+      if (key === 'chain') {
+        this.projectiles.launch(
+          p,
+          'jump',
+          m,
+          undefined,
+          () => {
+            this.event(p, 'impact', m, splash, sRoll.crit ? { crit: true } : undefined)
+            this.hit(p, m, splash, true, false, true, 'magic')
+          },
+          [],
+          foe,
         )
-        .sort((a, b) => dist(center, a) - dist(center, b))
-        .slice(0, key === 'chain' ? 3 : 8)
-      for (const m of extra) {
-        // Re-evaluate the execution bonus for each enemy without rerolling the primary hit.
-        const splashBase = m.name ? damage : raw * (attackFactor(p, m) / factor)
-        const sRoll = rollDamage(Math.floor(splashBase * 0.75 * (key==='chain' && attuned(p,'storm')>=75 ? 1.05 : 1)), p, 'magic', {
-          pvp: !!m.name,
-          varianceRoll: this.damageRoll(),
-          critRoll: this.critRoll(),
-        })
-        const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
-        if (key === 'blizzard') frostSlow(m, key, now, m.elite ? 2000 : 6000,spell.pvpSlow)
-        if (key === 'chain') {
-          this.projectiles.launch(
-            p,
-            'jump',
-            m,
-            undefined,
-            () => {
-              this.event(p, 'impact', m, splash, sRoll.crit ? { crit: true } : undefined)
-              this.hit(p, m, splash, true, false, true, 'magic')
-            },
-            [],
-            foe,
-          )
-        } else {
-          this.event(p, 'splash', m, splash)
-          this.hit(p, m, splash, true, false, true, 'magic')
-        }
+      } else {
+        this.event(p, 'splash', m, splash)
+        this.hit(p, m, splash, true, false, true, 'magic')
       }
     }
   }

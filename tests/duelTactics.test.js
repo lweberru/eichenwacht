@@ -374,3 +374,15 @@ test('Labor übernimmt neue Werte nur zwischen Spiegelpaaren und verwirft ungül
   writeFileSync(file, '{}')
   assert.equal(readTuning(file).windup.heal, 1000)
 })
+
+test('Ein freier Feuerring in der Arena trifft Gegner im Kreis und schont das eigene Team', () => {
+  const { g, s, p, q, ally } = court('magic', 2)
+  const hp = [p.hp, ally.hp, q.hp]
+  g.handle(s, { op: 'cast', spell: 'burst', heading: p.a })
+  assert.equal(g.projectiles.pending.length, 1)
+  q.x = p.x + 4
+  g.now = g.projectiles.pending[0].at
+  g.projectiles.tick()
+  assert.deepEqual([p.hp, ally.hp], hp.slice(0, 2))
+  assert.ok(q.hp < hp[2])
+})

@@ -16,6 +16,9 @@ export const zonesOfMagic = {
   trap: { r: 3.4, trigger: 1.15, heat: true, duration: 60, limit: 3, damage: 55 },
 }
 Object.assign(fieldMagic, zonesOfMagic)
+// Chain Lightning jumps between targets. It has no ground impact.
+export const groundArea = key => Object.hasOwn(zonesOfMagic, key) ||
+  key === 'burst' || key === 'blizzard' || key === 'meteor'
 // A team has at most five members. A single frost field lasts less
 // than one Groundbreaker cooldown. Share this bound with the shader.
 export const maxIceCuts = 8

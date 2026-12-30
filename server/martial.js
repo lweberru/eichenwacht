@@ -4,6 +4,7 @@ import { clearShot } from '../client/cover.js'
 import { attackFactor } from './runeCombat.js'
 import { activeStone, artCost } from '../client/gear.js'
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
+import { groundArea } from '../client/elements.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
 import { artPvp, duelDamageFactors, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
@@ -238,7 +239,7 @@ export function prepareSpell(g, s, id, spell, duration, target, point, heading, 
   const record = s.demonstrate?.(s, id, target, point)
   s.art = {
     id, spell: true, art: { name: spell.name, interrupt: g.duelTuning?.interrupt ?? 350 },
-    mode: p.weapon, key: weaponKey(p), start: { instance: p.instance },
+    mode: p.weapon, key: weaponKey(p), start: { instance: p.instance, facing: p.a },
     target: target || p, point, heading, hidden, at: g.now, release, finish: release,
   }
   if (record) observations.set(s.art, record)
@@ -415,7 +416,8 @@ export function advanceArt(g, s, pay) {
     if (g.now < a.release) return
     delete s.art
     lock(s, g.now + 350)
-    a.completed = g.cast(s, id, target === p ? undefined : target.id, a.point, a.heading, a.hidden, true, observations.get(a)) === true
+    const turned = target === p && !a.point && groundArea(id) && p.a !== start.facing
+    a.completed = g.cast(s, id, target === p ? undefined : target.id, a.point, turned ? p.a : a.heading, a.hidden, true, observations.get(a)) === true
     return
   }
   if (a.point && !inFront(p, a.point)) return stop('Ziel verloren.')

@@ -2,6 +2,11 @@
 
 **Version 1.3.148 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.149 · Flächenzauber · 30. Dezember 2026 · vorbereitet
+
+- Ohne Ziel bleiben alle neun offensiven Flächenzauber vor der Figur, auch wenn ein Gegner während der Vorbereitung durch die Blickrichtung läuft. Gewählte Ziele und Geländepunkte haben Vorrang. Kettenblitz und Einzelgeschosse behalten ihre Zielhilfe.
+- Eissturm, Feuerring und Sternenfall treffen beim freien Wirken am sichtbaren Einschlagpunkt mit dem üblichen Flächenschaden. Unbeteiligte Spieler bleiben in der offenen Welt geschützt. Die Selbstverteidigung gegen angreifende KI-Figuren bleibt möglich.
+
 ## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · live
 
 - Ab Rang 10 zählt der höchste Kampfrang aufgerundet in Fünferschritten. Ab 96 sind alle 100 Punkte erreichbar. Die Boni folgen derselben Rundung mit der ausgerüsteten Waffe.

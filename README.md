@@ -825,7 +825,7 @@ Wähle vor dem Kampf über die untere Leiste Nahkampf, Fernkampf oder Magie. Sol
 | Bogen | 22 m | Adlerauge 33 m | Fesselpfeil 24 m | Salve 23 m |
 | Armbrust | 24 m | Durchschuss 28 m | Widerhaken 26 m | Splitterhagel 25 m |
 
-Im **Zauberbuch** steht die Reichweite neben den Manakosten. Die 14 Angriffs- und Flächenzauber lassen sich je nach Spruch aus 16 bis 21 m Entfernung wirken. Bei einer Feuerwand kannst du beispielsweise die Mitte bis zu 18 m entfernt platzieren. Die Wand selbst ist 8 m lang und 2 m breit.
+Im **Zauberbuch** steht die Reichweite neben den Manakosten. Die 14 Angriffs- und Flächenzauber lassen sich je nach Spruch aus 16 bis 21 m Entfernung wirken. Bei einer Feuerwand kannst du beispielsweise die Mitte bis zu 18 m entfernt platzieren. Die Wand selbst ist standardmäßig 12 m lang und 3,2 m breit.
 
 Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände können den Schuss blockieren. Im Dunkeln hilft eine Fackel beim Anvisieren. Monster bleiben zunächst bei ihrem Ziel. Bei normalen Gegnern sind es drei Sekunden, bei Champions und Dungeonbossen fünf, bei Weltbossen sechs. Danach können Nahkämpfer eine Verfolgung abfangen oder wiederholt starke Treffer die Aufmerksamkeit umlenken. Brennen und Blutungen lenken ein Monster mit gültigem Ziel nicht ab. Hat sein Opfer höchstens 30 % Leben und ist in Schlagweite, bleibt es besonders hartnäckig. Mit Verspotten kannst du sofort eingreifen. Wer von einer Straße schießt, kann verfolgt werden. Verlierst du den Sichtkontakt, wirst unsichtbar oder erreichst eine Schutzzone, bricht das Monster die Verfolgung ab. Bei Weltereignissen können Gegner aus der Ferne zurückschlagen. Achte auf den Warnkreis.
 
@@ -904,20 +904,20 @@ Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die
 
 ## Anhaltende Flächenzauber
 
-Lege den Zauberstab an und wirke den Spruch über das Buch, die Favoriten oder einen Schnellplatz. Ohne Ziel entsteht die Feuerwand 3,2 Meter vor dir, andere Flächenzauber bis zu 3,8 Meter vor dir. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
+Lege den Zauberstab an und wirke den Spruch über das Buch, die Favoriten oder einen Schnellplatz. Ohne ausgewähltes Ziel entsteht die Feuerwand bis zu 3,2 m vor dir. Eisfläche, Eisregen, Windwirbel, Sprengfalle und Meteoritenschauer entstehen bis zu 3,8 m vor dir. Auch Eissturm, Feuerring und Sternenfall schlagen dann bis zu 3,8 m vor dir ein und verursachen dort Flächenschaden. Für einen direkten Treffer wähle vor dem Zaubern einen Gegner aus. Ein vorbeilaufender Gegner kann den Zielpunkt während der Zauberzeit nicht verschieben. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
 
 | Zauber | Magie | Bei Alrik | Grundwirkung ohne Boni | Pause |
 | --- | --- | --- | --- | --- |
-| Feuerwand | 10 | 32 Gold | 8 × 2 m, 10 s lang 9 Schaden pro Sekunde | 16 s |
-| Eisfläche | 14 | 40 Gold | 3,6 m Radius, 10 s lang 4 Schaden pro Sekunde und 55 % weniger Tempo | 18 s |
+| Feuerwand | 10 | 32 Gold | 12 × 3,2 m, 10 s lang 9 Schaden pro Sekunde | 16 s |
+| Eisfläche | 14 | 40 Gold | 5,4 m Radius, 10 s lang 4 Schaden pro Sekunde und 55 % weniger Tempo | 18 s |
 | Windwirbel | 22 | 70 Gold | 4,2 m Radius, 6 s lang 3 Schaden und Rückstoß pro Sekunde | 14 s |
-| Sprengfalle | 26 | Schriftrolle aus einer Truhe oder von starken Gegnern | Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m Radius. Erlischt nach 10 s ohne Auslösung. | 13 s |
-| Eisregen | 38 | Schriftrolle aus Dungeontruhe oder vom Kronenwächter | 4,4 m Radius, 8 s lang 8 Schaden pro Sekunde und kurze Verlangsamung | 21 s |
+| Sprengfalle | 26 | Schriftrolle aus einer Truhe oder von starken Gegnern | Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m Radius. Erlischt nach 60 s ohne Auslösung. | 13 s |
+| Eisregen | 38 | Schriftrolle aus Dungeontruhe oder vom Kronenwächter | 6 m Radius, 8 s lang 8 Schaden pro Sekunde und kurze Verlangsamung | 21 s |
 | Meteoritenschauer | 55 | Schriftrolle aus Dungeontruhe oder vom Kronenwächter | 4,6 m Radius, 6 s lang 19 Schaden pro Sekunde | 28 s |
 
 Der erste Impuls erfolgt beim Wirken, danach prüft der Server jede Sekunde die aktuelle Position der Gegner. Eine Falle löst auch zwischen den Sekunden aus. Mana und Zutaten zahlst du einmal. Der erste Treffer trainiert Magie und Magiekunde einmal pro Feld. Beide Fertigkeiten erhöhen den Schaden. Champions und Bosse widerstehen einem Teil des Rückstoßes und der Verlangsamung.
 
-Flächenzauber treffen feindliche Kreaturen. Im PvP kann ein Feld nur die beim Wirken direkt ausgewählte fremde Figur treffen. Team, Gilde, Unsichtbarkeit und Schutzzonen werden bei jedem Impuls neu geprüft. Die Felder verschwinden beim Tod, Abmelden, Betreten eines Hauses, einer Fahrt, einem Ebenenwechsel oder bei mehr als 42 m Abstand.
+Flächenzauber treffen feindliche Kreaturen. In der offenen Welt können Felder im PvP nur die gewählte gegnerische Figur oder bei freier Platzierung einen aktiven KI-Angreifer treffen. Team, Gilde, Unsichtbarkeit und Schutzzonen werden bei jedem Impuls neu geprüft. Die Felder verschwinden beim Tod, Abmelden, Betreten eines Hauses, einer Fahrt, einem Ebenenwechsel oder bei mehr als 42 m Abstand.
 
 Feuerwand, Meteoritenschauer und die Explosion der Falle verbrennen Kräuter, entzünden Bäume und schmelzen Eis. Wind reißt Kräuter aus. Sie wachsen nach sechs Minuten nach. Eisfläche und Eisregen löschen Brände und lassen Wasser nach dem letzten Kältestoß noch 35 bzw. 50 Sekunden gefroren. Die Effekte hörst du in bis zu 18 m Entfernung.
 
