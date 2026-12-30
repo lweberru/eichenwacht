@@ -143,3 +143,17 @@ test('steppe meshes are reused, capped and hidden when the front passes',async()
   draw(p,null,5,true)
   assert.ok(scene.children.every(m=>!m.visible))
 })
+test('a reduced legacy rain setting preserves regional fog, snow, wind and duration',()=>{
+  for (const precipitation of [0,10,20,35,50]) {
+    const {regions,minutes}=initialClimate({precipitation,weatherInterval:6})
+    assert.equal(minutes,6)
+    assert.ok(regions.bog.weights[2]>regions.wood.weights[2])
+    assert.ok(regions.steppe.weights[3]>regions.wood.weights[3])
+    assert.equal(regions.frost.weights[0],0)
+    assert.equal(!!regions.frost.weights[1],!!precipitation)
+    for (const {weights,active} of Object.values(regions)) {
+      assert.equal(weights.reduce((a,b)=>a+b),100)
+      if (precipitation<20) assert.ok((weights[0]+weights[1])*active/100<=precipitation)
+    }
+  }
+})

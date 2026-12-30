@@ -44,12 +44,19 @@ export function initialClimate(rules = {}) {
     const weights = [...base]
     let active = normal
     if (rules.precipitation != null && rules.precipitation !== 20) {
-      // Preserve the administrator's wet fraction including a dry world.
+      // A low legacy setting caps wet time without wiping out regional fog
+      // or turning dry grasslands into copies of the northern snow belt.
       const wet = rules.precipitation
-      active = wet + 15
-      weights[region==='frost' ? 1 : 0] = wet
-      weights[2] = 0
-      weights[3] = 15
+      const k = region==='frost' ? 1 : 0
+      if (wet<20) {
+        weights[k] = Math.min(base[k], Math.floor(100*wet/normal))
+      } else {
+        active = normal + wet - 20
+        weights[k] = Math.round((normal*base[k]+100*(wet-20))/active)
+      }
+      const remaining=100-weights[k]
+      weights[2]=Math.round(remaining*base[2]/(base[2]+base[3]))
+      weights[3]=remaining-weights[2]
     }
     regions[region] = {active,strong:peak,weights}
   }
