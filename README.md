@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Regionales Wetter ab 1.3.135](docs/REGIONALWETTER.md)** · Unter **Admin → Wetter** kannst du vor Ort ausprobieren, was Nebel, Gewitter, Schnee und Wind verändern. Alle sechs Landschaften haben eigene einstellbare Zeitanteile. KI-Abenteurer wählen jetzt den Modus ihres aktiven Begleiters situativ.
+
 **[Tierbegleiter ab 1.3.134](docs/BEGLEITER.md)** · Unter **Heim & Tiere → Tiere** wählst du pro Tier Defensiv, Unterstützend oder Friedlich. Alle neun Arten haben eigene Spezialfähigkeiten. Eine Pfote zeigt Schaden und Hilfe an.
 
 **KI-Abenteurer ab 1.3.132** · In **Admin → KI-Abenteurer** kannst du bei laufendem Zeitplan eine Figur aufwecken oder schlafen legen. Für einen Besuch gehst du zuerst ins Gildenhaus, Privathaus oder Wirtshaus. Bitte die Figur im Team- oder Gildenchat hinein, etwa „Merle, kommst du mit rein?“. An der Tür geht das auch persönlich mit `@Merle Bach`. Gildenmitglieder haben über den Gildenstein Zutritt. In Privathäusern gelten Schlüssel und Besuchsrechte. [Mehr zu Besuchen und Spielwissen](docs/KI-SPIELER.md).
@@ -1230,9 +1232,11 @@ Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im 
 
 Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
-Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. In der Grundeinstellung prüft die Wetterautomatik alle zwei Minuten das Wetter. In 40 Minuten gibt es 26 Minuten Sonne, je sechs Minuten Wind und Regen sowie zwei Minuten Gewitter. Im verschneiten Norden siehst du bei Niederschlag Schneefall oder einen Schneesturm.
+Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.
 
-**Wetter einstellen** · Öffne als Admin die Verwaltung im Spiel oder in der Figurenübersicht. Wähle bei **Wetter** die Option **Wechselnd** und stelle den **Niederschlagsanteil** (0, 10, 20, 35 oder 50 Prozent) und das **Wetterintervall** (1, 2, 4, 6 oder 10 echte Minuten) ein. Drücke **Regeln speichern**. Der Anteil gilt zusammen für Regen und Gewitter über 20 Intervalle. Bei 35 Prozent sind also sieben von 20 Intervallen nass. Mehrere gleiche Phasen können aufeinanderfolgen. Ein fest gewähltes Wetter hat Vorrang, bis du wieder auf **Wechselnd** stellst.
+**Wetter einstellen** · Öffne als Admin in der Figurenübersicht oder im Spiel **Wetter**. Wähle eine Landschaft und passe Wetterzeit, starken Anteil und die Gewichte der vier Wetterarten an. 20 % Wetterzeit und 3 % stark ergeben im Mittel 12 Minuten pro Stunde, davon 1,8 Minuten stark. Die Dauer und die Kopplung an Weltereignisse gelten weltweit. **Speichern** übernimmt die Werte sofort.
+
+**Ausprobieren** · Wähle eine Region, die ganze Welt oder im Freien **Um mich herum · 55 m**. Stelle Stärke, Windrichtung und Sekunden ein und drücke **Jetzt auslösen**. **Wetter stoppen** sorgt für eine Wetterpause von einem Intervall am gewählten Ort. **Alle Eingriffe beenden** entfernt alle laufenden Tests und Pausen. Details und Vorrangregeln stehen in [REGIONALWETTER.md](docs/REGIONALWETTER.md).
 
 Landest du nach einem Sprung über einen Bach am Ufer, bleibt die Fackel an. Beim Schwimmen erlischt sie. Die restliche Brenndauer bleibt erhalten. KI-Figuren springen gelegentlich über schmale Bäche und schwimmen über breitere Abschnitte.
 

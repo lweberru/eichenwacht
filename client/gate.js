@@ -1,3 +1,4 @@
+import { skyCommand, skyPreview, skyUpdate, climateAdmin } from './climateAdmin.js'
 import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { learningPanel } from './learningPanel.js'
@@ -84,6 +85,12 @@ export function gate(transmit, leave, audio, gm, icon) {
     const holder = q('#admin-content')
     drafts.reset()
     q('[form=agent-profile]')?.remove()
+    if (page==='climate') {
+      const area=q('#sky-auto')?.elements.region.value || 'wood'
+      const scope=q('#sky-live')?.elements.scope.value || area
+      holder.innerHTML=climateAdmin(data.climate,area,scope)
+      return skyPreview(holder,data.climate)
+    }
     holder.innerHTML = adminContent(page,data,{esc,button,icon,atelier,selected,filter})
     if (page === 'users') filterUsers()
     if (page === 'agents') {
@@ -429,6 +436,21 @@ export function gate(transmit, leave, audio, gm, icon) {
     q('#account-error').textContent = ''
     paintAdmin()
   }
+  function editSkyRegion(region) {
+    const current=q('#sky-settings').dataset.region
+    const auto=q('#sky-auto')
+    if (region===current) {
+      q('#sky-live').elements.scope.value=region
+      return skyPreview(root,data.climate)
+    }
+    if (auto.dataset.profile && !confirm('Ungespeicherte Eingaben verwerfen?')) {
+      auto.elements.region.value=current
+      return
+    }
+    delete auto.dataset.profile
+    if (!auto.dataset.global) delete auto.dataset.edited
+    skyPreview(root,data.climate,region)
+  }
   root.oninput = (e) => {
     if (e.target.closest('#gm')) return
     if (e.target.form === submitting) submitting = null
@@ -440,6 +462,15 @@ export function gate(transmit, leave, audio, gm, icon) {
       q('#road-history').open = !!roads
       q('#habit-region')?.focus({preventScroll:true})
       return
+    }
+    if (e.target.closest('.climate-admin')) {
+      if (e.target.name==='region') return editSkyRegion(e.target.value)
+      if (e.target.form.id==='sky-auto')
+        e.target.form.dataset[e.target.closest('#sky-settings')?'profile':'global']='true'
+      e.target.form.dataset.edited='true'
+      if (+e.target.value && ['rain','snow'].includes(e.target.name))
+        e.target.form.elements[e.target.name==='rain'?'snow':'rain'].value='0'
+      return skyPreview(root,data.climate)
     }
     if (e.target.id === 'agent-choice') return selectAgent(e.target.value)
     if (e.target.id === 'account-filter') {
@@ -500,6 +531,10 @@ export function gate(transmit, leave, audio, gm, icon) {
         e.target.querySelector('button'))
     }
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
+    if (e.target.id==='sky-auto' || e.target.id==='sky-live') {
+      submitting.dataset.command=e.target.id==='sky-auto'?'configure':'start'
+      return transmit(skyCommand(e.target,submitting.dataset.command))
+    }
     if (e.target.id === 'rules')
       return transmit({
         op: 'admin',
@@ -507,9 +542,7 @@ export function gate(transmit, leave, audio, gm, icon) {
         registration: !!values.registration,
         pvp: !!values.pvp,
         harvest: Number(values.harvest),
-        weather: values.weather,
-        precipitation: Number(values.precipitation),
-        weatherInterval: Number(values.weatherInterval),
+        weather: data.rules.weather,
       })
     if (e.target.id === 'announce')
       return transmit({ op: 'admin', action: 'announce', text: values.text })
@@ -546,6 +579,14 @@ export function gate(transmit, leave, audio, gm, icon) {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (op==='regionSky') {
+      return editSkyRegion(id)
+    }
+    if (['stopSky','resumeSky','resetSky'].includes(op)) {
+      submitting=b.form
+      submitting.dataset.command={stopSky:'stop',resumeSky:'resume',resetSky:'reset'}[op]
+      return transmit(skyCommand(b.form,submitting.dataset.command))
+    }
     if (op === 'learning' && account?.learning) {
       q('.learning-question[open]')?.close()
       if(id==='later') return
@@ -806,10 +847,16 @@ export function gate(transmit, leave, audio, gm, icon) {
         return true
       }
       if (m.adminOK) {
-        if (submitting) delete submitting.dataset.edited
+        const message={start:'Wetter aktiv.',configure:'Wetter gespeichert.',stop:'Wetter gestoppt.',
+          resume:'Wettersteuerung zurückgesetzt.',reset:'Wettersteuerung zurückgesetzt.'}[submitting?.dataset.command]
+        if (submitting) {
+          delete submitting.dataset.edited
+          delete submitting.dataset.profile
+          delete submitting.dataset.global
+        }
         submitting = null
         saved = page
-        q('#account-error').textContent = 'Gespeichert.'
+        q('#account-error').textContent = message ? t(message) : 'Gespeichert.'
         return true
       }
       if (m.recoveryResult) {
@@ -828,6 +875,10 @@ export function gate(transmit, leave, audio, gm, icon) {
         const opened = page === 'rules' ? ['local-history','road-history','combat-packages'].filter(id => q('#'+id)?.open) : []
         const update = saved === page && !dirty()
         saved = null
+        if (page==='climate' && q('#sky-live') && !update) {
+          skyUpdate(root,data.climate)
+          return true
+        }
         if (!['figures','spawns'].includes(page) &&
             (update || (!dirty() && !q('form:focus-within, #account-filter:focus, .traveller'))))
           paintAdmin()

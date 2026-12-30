@@ -1,3 +1,4 @@
+import { inWeather } from './regionalWeather.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { boostDuration, hinder } from './runeCombat.js'
@@ -453,7 +454,7 @@ export class WarriorEffects {
     if (!this.list.length) return
     this.remove(e => !living(e.source) || (!e.flash && !living(e.target)) ||
       g.online.get(e.source.id)?.match || e.source.instance !== e.instance || !samePlane(e.source, e.target) ||
-      (e.id === 'F05' && (!within(e.source, e.target, g.viewRange(e.source)) || !clearShot(g, e.source, e.target) ||
+      (e.id === 'F05' && (!within(e.source, e.target, g.viewRange(e.source)) || !inWeather(g,e.source,e.target) || !clearShot(g, e.source, e.target) ||
         (concealed(g, e.target) && !detects(g, e.source, e.target)))) ||
       (hunterStances.has(e.id) && weapons[e.source.weapon]?.group !== 'ranged') ||
       (stances.has(e.id) && weapons[e.source.weapon]?.group !== 'melee'))

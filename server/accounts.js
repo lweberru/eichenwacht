@@ -84,6 +84,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       founder: db.founder,
       canPromote: db.founder === a.id,
       rules: game.rules,
+      climate: game.climate?.report(),
       combatAI: game.combatAI?.status(),
       worldExperience: game.experience?.status(),
       modelStore: game.modelStore?.status(),
@@ -733,6 +734,8 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       } else if (m.action === 'announce') {
         if (typeof m.text !== 'string' || !m.text.trim()) return fail('Text fehlt.')
         game.broadcast({ log: 'Weltmeldung · ' + m.text.trim().slice(0, 170), tone: 'gold' })
+      } else if (m.action === 'climate') {
+        if (!game.climate?.change(m,session?.p)) return fail('Ungültige Wetterwahl oder kein Standort im Freien.')
       } else if (m.action === 'rules') {
         // Older admin tabs do not send the two optional controls.
         const { precipitation = game.rules.precipitation, weatherInterval = game.rules.weatherInterval } = m
@@ -756,6 +759,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           registration: m.registration,
         })
         db.settings = { ...game.rules }
+        game.climate?.invalidate()
         game.broadcast({
           log: 'Weltregeln aktualisiert · PvP ' + (m.pvp ? 'an' : 'aus') + ' · Ertrag ×' + m.harvest,
           tone: 'gold',

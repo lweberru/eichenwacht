@@ -203,6 +203,7 @@ export class WorldEvents {
         e.pendingStars=route
       } else this.scatter(e,route)
     }
+    game.climate?.couple(e)
     game.combatStats.startEvent(e)
     this.announce('start')
   }

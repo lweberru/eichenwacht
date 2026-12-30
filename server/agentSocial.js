@@ -1,3 +1,4 @@
+import { weatherText } from './regionalWeather.js'
 import { contact } from '../client/reputation.js'
 import { languageOrDefault } from '../client/languages.js'
 import { bossConcern } from './agentHunts.js'
@@ -70,7 +71,7 @@ export function situation(g, r, a) {
     ...visitFacts(g,r),
     location: zone(p),
     safe: safe(p),
-    weather: weatherNames[g.weather],
+    weather: weatherText(g,p,weatherNames),
     combat: !!combatTime(p, g.now),
     resting: r.restUntil > g.now,
     team: {

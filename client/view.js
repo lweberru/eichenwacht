@@ -7,6 +7,7 @@ import { language } from './i18n.js'
 import { outdoorLights } from './outdoorLights.js'
 import { encounterProp } from './encounterProps.js'
 import { encounterModel, encounterRevision } from './encounterModels.js'
+import { weatherScenery } from './weatherScenery.js'
 import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
@@ -243,6 +244,8 @@ export function createView(canvas) {
   scene.add(jetty())
   const fishSchool = createFishSchool(scene, lowQuality())
   const shower = precipitation(scene)
+  const scenery = weatherScenery(scene)
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion)')
   const fly = forestFlight(scene)
   let songbirds
   const vessels = new Map()
@@ -554,7 +557,8 @@ export function createView(canvas) {
     renderer.shadowMap.needsUpdate = true
   }
   function sync(state, p, t, target, outside, base) {
-    const gust = townWind(t, state.weather)
+    const gust = townWind(t, state.weather, state.climate)
+    const windAngle = (state.climate?.angle ?? 90)*Math.PI/180
     airEffects.begin(low)
     const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
     for (const mote of pollen) mote.visible = false
@@ -763,7 +767,9 @@ export function createView(canvas) {
               ? 0.033
               : 0.012
         // Limit the displacement of high crowns in storms and vortices.
-        m.leaves.rotation.z = wind * (7 * o.s / m.treeHeight) * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
+        const lean = wind * (7 * o.s / m.treeHeight) * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
+        m.leaves.rotation.z = -lean*Math.sin(windAngle)
+        m.leaves.rotation.x = lean*Math.cos(windAngle)
       }
       if (tree || o.type === 'rock') resources.add(m, cut)
       m.updateGate?.(t)
@@ -777,7 +783,7 @@ export function createView(canvas) {
         contact.setMatrixAt(contact.count++, placement)
       }
     }
-    airEffects.finish(t, gust)
+    airEffects.finish(t, gust, state.climate)
     namesOnWood.finish()
     pets(outside ? p : null, t, contact, placement)
     contact.instanceMatrix.needsUpdate = true
@@ -922,7 +928,7 @@ export function createView(canvas) {
           ? 0x120a24
           : 0x10121f
     scene.background.set(p.room ? 0x171422 : underground ? caveBg : 0x466635)
-    horizon(frame, state.weather, night, underground || p.room, t)
+    horizon(frame, state.weather, night, underground || p.room, t, state.climate)
     hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
     hemisphere.color.set(
       underground
@@ -952,7 +958,8 @@ export function createView(canvas) {
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
-    shower(p, nearbyRaid==='winter'?'storm':state.weather, outside, base, t, night, low, nearbyRaid==='winter')
+    shower(p, state.weather, outside, base, t, night, low, false, state.climate)
+    scenery(p, outside ? state.climate : null, t, low, state.homes, night, clock/1000, reduced?.matches)
     vegetation(p,outside,low,state.homes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)

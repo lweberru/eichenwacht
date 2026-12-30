@@ -1,3 +1,4 @@
+import { inWeather } from './regionalWeather.js'
 import { clearShot } from '../client/cover.js'
 import { attackFactor } from './runeCombat.js'
 import { activeStone, artCost } from '../client/gear.js'
@@ -78,7 +79,7 @@ function valid(g, p, target, art) {
   if (target.type === 'dummy') return !!practiceTarget(g, p, target.id, range)
   const distance = dist(p, target)
   return target.hp > 0 && !target.death &&
-    distance <= range && distance < g.viewRange(p) && g.hunts.canHit(p, target) &&
+    distance <= range && distance < g.viewRange(p) && inWeather(g,p,target) && g.hunts.canHit(p, target) &&
     (target.type !== 'guard' || clearShot(g, p, target)) &&
     g.enemy(p, target.id, range, undefined, target) === target
 }
@@ -259,7 +260,7 @@ function placeField(g, p, a, position, step) {
   const { id, mode } = a
   const opponent = g.online.get(a.focus)?.p
   const focus = id === 'F21' ? (position.name ? position.id : undefined)
-    : opponent && g.canPvP(p, opponent) && clearShot(g, p, opponent) && dist(p, opponent) < g.viewRange(p) ? opponent.id : undefined
+    : opponent && g.canPvP(p, opponent) && clearShot(g, p, opponent) && dist(p, opponent) < g.viewRange(p) && inWeather(g,p,opponent) ? opponent.id : undefined
   const normal = armament(p, g.now).damage * 950 / weapons[mode].delay * g.darkState(p).attackMult * g.war.power(p, false)
   const credit = () => practice(a, p)
   const place = point => g.hunterFields.place(p, id, point, normal, focus, step, credit, mode)

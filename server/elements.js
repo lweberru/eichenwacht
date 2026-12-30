@@ -29,7 +29,7 @@ export class Elements {
     const g = this.game
     if (tree.type !== 'tree' || g.spent[tree.id] > g.now) return false
     const { x, z, id } = tree
-    const until = g.now + (['rain', 'storm'].includes(g.weather) ? 25000 : 45000)
+    const until = g.now + (['rain', 'storm'].includes(g.weatherAt(tree)) ? 25000 : 45000)
     this.blazes[id] = { id, x, z, until, eventId }
     g.spent[id] = until + recovery.tree
     return true

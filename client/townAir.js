@@ -60,9 +60,9 @@ export function townAir(scene) {
       sources[i] = slot
       if (count < limit) count++
     },
-    finish(t, gust) {
+    finish(t, gust, sky) {
       let n = 0, hearths = 0
-      const angle = .36 + .42 * Math.sin(t * .115)
+      const angle = sky?.wind ? Math.PI/2 - sky.angle*Math.PI/180 : .36 + .42 * Math.sin(t * .115)
       const windX = gust * Math.cos(angle), windZ = gust * Math.sin(angle)
       for (let j = 0; j < count; j++) {
         const {house: m, distance2} = sources[j]

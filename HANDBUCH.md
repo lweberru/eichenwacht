@@ -778,6 +778,8 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 | Mondhorn | Wald | 60 | 40 | 40 | 12 × Sternkraut | 1 | 191 % |
 | Glutmähne | Steppe | 70 | 50 | 55 | 3 × Feuerherz | 1 | 196 % |
 
+Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.
+
 **Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.
 
 Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit. [Alle neun Fähigkeiten und Kampfregeln](docs/BEGLEITER.md)

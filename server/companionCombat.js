@@ -26,7 +26,7 @@ export function markPrey(g, p, m) {
 function eligible(g, p, m) {
   return m.hp > 0 && !m.name && !m.tamer && !(m.trust?.until > g.now) &&
     !m.owner && !m.holding && !m.jail && !concealed(g,m) && m.type !== 'dummy' && m.type !== 'guard' && species[m.type]?.dmg > 0 &&
-    !spareAnimal(m, p, g.now) && samePlane(p, m) && g.hunts.canHit(p, m) && clearShot(g, p, m)
+    !spareAnimal(m, p, g.now) && samePlane(p, m) && g.inWeather(p,m) && g.hunts.canHit(p, m) && clearShot(g, p, m)
 }
 
 function findEnemy(g, s) {

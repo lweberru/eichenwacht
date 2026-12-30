@@ -45,7 +45,7 @@ export function camp(g, s, pay, roll = Math.random) {
   }).find((o) => clear(o, obstacles, 0.7) && g.players.every((q) => dist(q, o) > 1))
   if (!spot) return fail('Hier ist kein Platz fürs Lager. Suche eine freie Fläche.')
   if (!pay(p, { wood: 2 })) return fail('Du brauchst 2 Holz für das Lagerfeuer.')
-  const lit = roll() * 100 < campChance(p, g.weather)
+  const lit = roll() * 100 < campChance(p, g.weatherAt(p))
   perform(g, p, 'firemaking', spot)
   train(p, available(p,'firemaking',g.now,180000) ? 'firemaking' : { key:'firemaking', points:1 })
   s.next = g.now + 1800

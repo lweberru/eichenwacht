@@ -1,4 +1,4 @@
-import { precipitationRates, weatherMinutes } from './climate.js'
+import { climateAdmin } from './climateAdmin.js'
 import { bosses } from './finds.js'
 import { events, grades } from './events.js'
 import { weatherNames } from './world.js'
@@ -11,6 +11,7 @@ const pages = {
   users: ['Konten', 'safe'],
   events: ['Weltereignisse & Weltbosse', 'bad'],
   spawns: ['Spawnpunkte', 'map'],
+  climate: ['Wetter', 'sun'],
   rules: ['Weltregeln', 'settings'],
 }
 
@@ -132,6 +133,7 @@ export function combatMode(ai, button, monsters, experience, selected) {
 }
 
 export function adminContent(page, m, {esc,button,icon,atelier,selected,filter}) {
+  if (page === 'climate') return climateAdmin(m.climate)
   if (page === 'agents') return agentPanel(m,esc,button,selected,atelier)
   if (page === 'users') return `<label class="admin-search">Konten · ${m.users.length}
     <input id="account-filter" type="search" placeholder="Konto oder Figur suchen" value="${esc(filter)}"></label>
@@ -173,8 +175,6 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
 `
   const r = m.rules
   if (page === 'rules') {
-    const choices = (values,current,unit) => values.map(v =>
-      '<option value="' + v + '"' + (current === v ? ' selected' : '') + '>' + v + ' ' + unit + '</option>').join('')
     const check = (v) => v ? 'checked' : ''
     return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)}</div>
     ${packages(m.modelStore, button)}
@@ -182,15 +182,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>
  <label>Ertrag <select name="harvest">${[1, 2, 3, 4, 5].map((i) => '<option value="' + i + '" ' + (r.harvest === i ? 'selected' : '') + '>×' + i + '</option>').join('')}</select></label>
- </div><h3>Wetter</h3><div class="options admin-rules"><label>Wetter <select name="weather">${Object.entries(weatherNames)
-   .map(
-     ([k, v]) =>
-       '<option value="' + k + '" ' + (k === r.weather ? 'selected' : '') + '>' + v + '</option>',
-   )
-   .join('')}</select></label>
- <label>Niederschlagsanteil <select name="precipitation">${choices(precipitationRates, r.precipitation ?? 20, '%')}</select></label>
- <label>Wetterintervall <select name="weatherInterval">${choices(weatherMinutes, r.weatherInterval ?? 2, 'min')}</select></label></div>
- <p>Bei wechselndem Wetter gilt der Anteil für Regen und Gewitter zusammen. Im Norden fällt stattdessen Schnee. Gleiche Wetterphasen können aufeinanderfolgen.</p>
+ </div>
  <button type="submit">Regeln speichern</button></form><hr>${button('Sicherung erstellen', 'backup')}
 `
   }
@@ -203,7 +195,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     </div>
     <div class="admin-links">
       <button data-do="section" data-id="events">${icon('bad')}<span>Weltereignisse & Weltbosse<strong>${[active && esc(events[active.kind].title),boss && esc(boss.title)].filter(Boolean).join(' · ') || 'Kein aktives Ereignis'}</strong></span>›</button>
-      <button data-do="section" data-id="rules">${icon('sun')}<span>Wetter<strong>${weatherNames[m.weather] || weatherNames[r.weather]} · Ertrag ×${r.harvest}</strong></span>›</button>
+      <button data-do="section" data-id="climate">${icon('sun')}<span>Wetter<strong>${r.weather==='auto' && m.climate ? (m.climate.config.enabled ? 'Regionales Klima' : 'Aus') : weatherNames[m.weather] || weatherNames[r.weather]}</strong></span>›</button>
     </div>
     <h3>Weltmeldung</h3> <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
 `

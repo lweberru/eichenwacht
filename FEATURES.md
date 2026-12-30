@@ -1,8 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Repository und Live 1.3.134 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.135 und Live 1.3.134 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-**In Planung** · [Regionales Wetter und Wahrnehmung](docs/REGIONALWETTER.md) mit Klimaprofilen, manueller Auslösung und gemeinsamer Sichtprüfung für Menschen und KI. Die eigenständige Moduswahl der KI-Begleiter ist separat vorgeschlagen.
+## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · vorbereitet
+
+- [Regionales Wetter](docs/REGIONALWETTER.md) mit sechs Klimaprofilen. Unter **Admin → Wetter** sind Zeitanteile, Ereigniskopplung, Dauer, Gewichtung, Sichtabzug und Windwirkung direkt veränderbar. Lokale, regionale und weltweite Tests haben eine eigene Laufzeit und eine Stopptaste.
+- Gewitter, Schnee, Bodennebel, Steppenläufer und Staubwirbel in 3D. Serverprüfung für Sicht, Zielwahl und Wind bei der Annäherung. Lokales Wetter an Feuerstellen und Booten. KI-Abenteurer wählen situativ den Modus ihres aktiven Begleiters.
+- Geprüft mit simulierten Wetterprofilen und lokalem WebGL. Der Vergleich auf einem echten iPad bleibt offen. Letzter bestätigter Live-Stand ist 1.3.134.
 
 ## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 
@@ -1359,7 +1363,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Spuren und Kartografie | Leuchtende Pfotenspuren in der Welt und Richtung auf der Karte. Vermessung kann zu einer Truhe führen. Besuchszeiten pro Gebiet, langsame Abdunklung ab 14 bis 56 Tagen je nach Kartografie. Erkundung bleibt gespeichert. | Skills, M |
 | Zauberbereitschaft | Kreisförmige Abklinganzeige auf Zauberbuchaktionen, Spruchleiste, Schnellplätzen und Angriffsrad | B, Leisten |
 | Musik | Je sechs Orchesteraufnahmen für Erkundung und Kampf. Das lokale Orchester spielt sechzehn Orts- und Reisestücke sowie sechs Kampfarrangements. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
-| Wetter und Tageslicht | Automatisch 65 % Sonne, 15 % Wind, 15 % Regen, 5 % Gewitter. Ein voller Tag umfasst 18 helle Minuten, je eine Minute Dämmerung und vier dunkle Minuten | Uhr unter der Minikarte |
+| Wetter und Tageslicht | Sechs Klimaprofile mit 14–24 % Wetterzeit und darin 1–3 % der Gesamtzeit stark. Ein voller Tag umfasst 18 helle Minuten, je eine Minute Dämmerung und vier dunkle Minuten | Uhr unter der Minikarte |
 | Schwimmende Begleiter | Fünf Bodentiere paddeln mit eigener Wasserlage und Wellen. Auf Brücken und Eis laufen sie. Schnee-Eule und Lindwurm bleiben in der Luft. Auf- und Absteigen bleibt auf V | H, V |
 | Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und entfernungsabhängige Kreaturenlaute bis 18 m. Eigene Laute für Angriff, Spezialangriff und Treffer. Gleichzeitige Rufe werden nach Art des Lautes begrenzt. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 21 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 21 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |

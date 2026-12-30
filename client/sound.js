@@ -1,5 +1,5 @@
 import { forestVoices } from './birdCalls.js'
-import { winter } from './climate.js'
+import { winter, stormStrike } from './climate.js'
 import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
 import { cues, dragonCalls, floorSound } from './foley.js'
@@ -842,13 +842,13 @@ export function soundscape(host = window, worldTime = Date.now) {
     active = !!p
     weather = sky
     listener = p ? { x: p.x, z: p.z } : null
-    const gust = weather === 'cave' || p?.room ? 0 : weather === 'storm' ? 0.83 : weather === 'wind' ? 0.58 : 0.19
+    const gust = weather === 'cave' || p?.room ? 0 : state?.climate?.wind ? (.33+.3*state.climate.wind)*state.climate.intensity : weather === 'storm' ? 0.83 : weather === 'wind' ? 0.58 : 0.19
     wind.setTargetAtTime(
       (active ? gust : 0.06) * (0.78 + 0.18 * Math.sin(t * 0.72) + 0.16 * Math.sin(t * 1.14)),
       t,
       0.34,
     )
-    rain.setTargetAtTime(!active || !p || p.room || winter(p.x,p.z) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
+    rain.setTargetAtTime(!active || !p || p.room || (state?.climate ? state.climate.snow : winter(p.x,p.z)) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     const audible = enabled && levels.world && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
     birds(ctx, bus.world, p, audible ? flock : undefined, spatial ? horizontal : null)
     // A short, pulsed throat call, then a soft splash at the first ring.
@@ -994,12 +994,13 @@ export function skyEffects(audio) {
       c.height = h
     }
     const sky = state?.weather
-    const frost = state?.me && (sky === 'rain' || sky === 'storm') && winter(state.me.x,state.me.z)
-    const wind = sky === 'wind'
+    const frost = state?.climate ? state.climate.snow : state?.me && (sky === 'rain' || sky === 'storm') && winter(state.me.x,state.me.z)
+    const wind = sky === 'wind' && !state?.climate
     const storm = sky === 'storm' && !frost
     const time = (state?.now || 0) / 1000
     const phase = time % 19
-    if(storm && phase > 0.65 && phase < 1.5 && last !== Math.floor(time / 19)) {
+    const delay=storm && state.me ? stormStrike(time,state.me).delay : 1
+    if(storm && phase > delay && phase < delay+.8 && last !== Math.floor(time / 19)) {
       audio.effect('thunder')
       last = Math.floor(time / 19)
     }
@@ -1015,7 +1016,7 @@ export function skyEffects(audio) {
       g.fillRect(0,0,w,h)
     }
     if(lightning){
-      g.fillStyle = 'rgba(233,245,255,' + 0.34 * (1 - phase / 0.45) + ')'
+      g.fillStyle = 'rgba(233,245,255,' + 0.19 * (1 - phase / 0.45) + ')'
       g.fillRect(0,0,w,h)
     }
     if(!wind) return

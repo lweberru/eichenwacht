@@ -182,3 +182,26 @@
 #combat-mode .tendency td,#combat-mode .tendency th {padding:5px 3px;text-align:center;border-radius:4px}
 #combat-mode .tendency th {font-weight:500;color:#e5cfab}
 #combat-mode .tendency th:first-child {text-align:left}
+
+#world-admin .climate-admin {display:grid;gap:14px;min-width:0}
+#world-admin .climate-admin form {display:grid;gap:10px;padding:14px;border:1px solid #9a804b77;border-radius:10px;background:linear-gradient(125deg,#183535b8,#19243188)}
+#world-admin .climate-admin h3,#world-admin .climate-admin h4 {margin:4px 0;color:#ebc77f}
+#world-admin .climate-admin label:not(:has([type=checkbox])) {display:grid;align-content:space-between;gap:5px;min-width:0}
+#world-admin .climate-admin :is(select,input:not([type=checkbox])) {box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0}
+#world-admin .sky-grid,#world-admin .sky-pair {display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#world-admin .sky-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+#world-admin #load .sky-grid button {display:grid;gap:4px;margin:0;min-width:0;white-space:normal;text-align:left;background:linear-gradient(110deg,#223e47,#15212d);padding:11px}
+#world-admin .sky-grid span,#world-admin .climate-admin output {color:#98e9d8}
+#world-admin .climate-admin small {color:#c1d0d5}
+#world-admin .climate-admin #sky-actions:empty {display:none}
+#world-admin #sky-actions {color:#f2c787}
+@media(max-width:480px){#world-admin .climate-admin form {padding:8px}#world-admin .climate-admin label{font-size:13px}}
+#world-admin #load .climate-admin :is(label, form, h3, h4) {margin:0;min-width:0}
+#world-admin #load .climate-admin form {align-content:start}
+#world-admin .climate-admin summary {cursor:pointer;color:#f2c787;padding:6px 0}
+#world-admin #load .climate-admin button {white-space:normal;min-width:0}
+@media(min-width:1050px){
+  #world-admin .climate-admin {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #world-admin .sky-grid {grid-column:1/-1}
+}
+@media(max-width:620px){#world-admin .sky-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}

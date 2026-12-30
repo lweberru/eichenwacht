@@ -90,6 +90,25 @@ export function preferredOrder(a,p,city,now) {
     available.filter(o=>o.role===role).at(-1) || available.filter(o=>o.role==='gather').at(-1)
 }
 
+// Change only the active animal's order, never spend a combat action or
+// refresh a special. Safety orders take precedence over the normal dwell time.
+export function directPet(g,r,a,phase) {
+  const {s} = r, {p} = s
+  if (!p.pets?.length || p.stabled || !p.automated || s.match) return
+  const role = teamRole(g,p)
+  if (phase==='tame') r.petTameUntil=g.now+1800
+  const tame = s.taming || s.bond || (!phase && r.petTameUntil>g.now) || phase==='tame'
+  const defend = r.escape || phase === 'withdraw' || role === 'heal' || p.hp < maxima(p).hp * .4
+  const hunting = phase === 'fight' && (role === 'damage' || weapons[p.weapon]?.range > 4 ||
+    a.profile === 'hunter' || a.weights?.tame >= 4 || p.petProgress?.[0]?.xp >= 90)
+  const mode = tame ? 'peaceful' : defend ? 'defend' : hunting ? 'assist' :
+    r.petHuntUntil > g.now ? 'assist' : 'defend'
+  if (tame || defend) r.petHuntUntil = 0
+  else if (hunting) r.petHuntUntil = g.now + 8000
+  if ((p.petProgress?.[0]?.mode || 'defend') !== mode)
+    g.handle(s,{op:'petMode',item:mode})
+}
+
 export function decide(controller, r, a) {
   const { g } = controller,
     { s } = r,
@@ -128,6 +147,7 @@ export function decide(controller, r, a) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
   }
+  directPet(g,r,a)
   if (r.crossingUntil > now) return
   const boss = g.hunts.boss
   const refused = !underground && boss?.hp > 0 && boss.until > now &&
@@ -202,10 +222,10 @@ export function decide(controller, r, a) {
   if (call?.boss) a.huntGoal = call.goal.type
   const avoidBoss = refused || (skipBoss && party.every(q => q.automated))
   r.avoidBoss = avoidBoss ? boss : null
-  const close = (q, radius) => nearbyPlayer(g, p, q, radius)
+  const close = (q, radius) => nearbyPlayer(g, p, q, radius) && g.inWeather(p,q)
   r.escorted = party.some((q) => close(q, 18))
   const unblocked = (o) =>
-    (!avoidBoss || dist(o,boss) > 26) &&
+    (!avoidBoss || dist(o,boss) > 26) && (!species[o.type] || !g.climate || g.inWeather(p,o)) &&
     !(r.blocked.get(o.id) > now) && (r.escorted || (!species[o.type] && safe(o)) || !danger(a, o, now))
   if (!(r.equipAt > now)) {
     outfit(g, s, a, !p.team && r.intent === a.goal?.skill ? r.intent : undefined)
@@ -220,7 +240,7 @@ export function decide(controller, r, a) {
     !species[m.type]?.dungeonBoss &&
     species[m.type]?.dmg &&
     (song === 'peace' ? !taunted(m, now) : !(m.weak > now))
-  const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && samePlane(p, m) && sight(p, m))
+  const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && samePlane(p, m) && g.inWeather(p,m) && sight(p, m))
   let threat = distance(
     p,
     [...g.watch.posts, ...g.farms.actors, ...foes],
@@ -228,7 +248,7 @@ export function decide(controller, r, a) {
       m.hp > 0 &&
       (m.target === p.id ||
         (party.some((q) => m.target === q.id) && foes.includes(m) && species[m.type]?.dmg)) &&
-      dist(m, p) < 18 &&
+      dist(m, p) < 18 && g.inWeather(p,m) &&
       reachable(m),
   )
   if (g.martial) threat = partyThreat(g,p,party,foes,reachable,threat)
@@ -270,6 +290,7 @@ export function decide(controller, r, a) {
   }
   if (avoidBoss && dist(p,boss) < (boss.target === p.id || refused ? 38 : 23)) {
     const angle = Math.atan2(p.x-boss.x,p.z-boss.z)
+    directPet(g,r,a,'withdraw')
     r.task = 'Weicht dem Weltboss aus'
     r.reason = skipBoss
     return approach(g,r,{x:p.x+14*Math.sin(angle),z:p.z+14*Math.cos(angle)},1)
@@ -282,6 +303,14 @@ export function decide(controller, r, a) {
   }
   function fight(m, practice = false) {
     const d = dist(p, m)
+    if (!g.inWeather(p,m)) {
+      const seen = r.seenEnemy
+      if (seen?.id===m.id && now-seen.at<3000) return approach(g,r,seen,1)
+      if (m.eventId && call?.goal) return approach(g,r,call.goal,6)
+      if (m.elite && m.base) return approach(g,r,m.base,8)
+      return finish()
+    }
+    r.seenEnemy={id:m.id,x:m.x,z:m.z,at:now}
     // Face the chosen threat before taking aim. Navigation still turns away to flee.
     if (d > 0 && !p.boat) p.a = Math.atan2(m.x - p.x, m.z - p.z)
     r.onMission = true
@@ -297,6 +326,7 @@ export function decide(controller, r, a) {
     // Keep the roles that qualified the party, even on a long approach.
     if (!(m.elite === 'boss' && !order && !skipBoss) &&
         !chooseWeapon(g, s, a, r.intent, d, practice)) return halt(g, r)
+    if (!practice && !m.name) directPet(g,r,a,'fight')
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
     // When a known foe ducks behind cover, close the distance by the
@@ -707,7 +737,15 @@ export function decide(controller, r, a) {
         (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * r.style.hunt * (1 - 0.16 * (g.experience?.read(m).caution || 0))),
       !h && g.runecraft && a.missingRune ? m => runeQuarry(g, p, a, m) : undefined,
     )
-    if (!monster) return finish()
+    if (!monster) {
+      // Travel to known hunting grounds without following an unseen animal.
+      if (g.climate) {
+        const grounds=h || distance(p,g.db.spawns,o=>species[o.type]?.dmg && !depthAt(o) &&
+          !o.elite && !safe(o) && dist(p,o)>18 && dist(p,o)<125 && !(r.blocked.get(o.id)>now))
+        if (grounds && dist(p,grounds)>12) return approach(g,r,grounds,9)
+      }
+      return finish()
+    }
     const mode = weapons[intent]
       ? intent
       : ['focus', 'resist', 'evaluate', 'spirit', 'heal'].includes(intent)
@@ -860,10 +898,16 @@ export function decide(controller, r, a) {
         !m.eventId &&
         unblocked(m),
     )
-    if (!animal) return finish()
+    if (!animal) {
+      const pasture=g.climate && distance(p,g.db.spawns,o=>species[o.type]?.tame && !depthAt(o) &&
+        dist(p,o)>18 && !(r.blocked.get(o.id)>now))
+      if (pasture) return approach(g,r,pasture,10)
+      return finish()
+    }
     const kind = species[animal.type]
     if (!(p.bag[kind.food] >= (kind.amount || 1)))
       return kind.food === 'bread' ? make('bread') : work(kind.food)
+    directPet(g,r,a,'tame')
     if (approach(g, r, animal, 1.7)) {
       act(7, animal)
       finish()

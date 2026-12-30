@@ -47,17 +47,21 @@ export function atmosphere(scene) {
   )
   sky.renderOrder = -10
   scene.add(sky)
-  return (lens, weather, night, inside, t) => {
+  return (lens, weather, night, inside, t, w) => {
     sky.visible = lens.perspective && !inside
     if (!lens.perspective) {
       scene.fog = null
       return
     }
-    const clouds = weather === 'storm' ? 1 : weather === 'rain' ? 0.66 : 0
+    const clouds = (weather === 'storm' ? 1 : weather === 'rain' ? 0.66 : w?.fog ? .72 : 0)*(w?.intensity??1)
     haze.color.set(inside ? scene.background : clouds ? 0x9caab5 : 0xffe6c1)
+    if (w?.fog) haze.color.set(0xa6bcb9)
+    if (w?.snow) haze.color.set(0xc0cfdd)
+    if (w?.region==='steppe' && w.wind && !w.rain) haze.color.set(0xe4b883)
     if (!inside) haze.color.lerp(dusk, night)
-    haze.near = lens.distance + Math.max(3, lens.range * 0.29)
-    haze.far = lens.distance + lens.range
+    const range=Math.min(lens.range,w?.range??48)
+    haze.near = lens.distance + Math.max(1.6, range * (w?.fog ? .13 : .29))
+    haze.far = lens.distance + range
     scene.fog = haze
     sky.position.set(lens.x, lens.y, lens.z)
     sky.scale.setScalar(lens.far * 0.94)

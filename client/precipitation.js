@@ -10,6 +10,7 @@ export function precipitation(scene) {
     centre: { value: new T.Vector3() },
     seconds: { value: 0 },
     storm: { value: 0 },
+    flow: { value: new T.Vector2() },
     snow: { value: 0 },
     light: { value: 1 },
   }
@@ -35,6 +36,7 @@ export function precipitation(scene) {
         attribute vec4 drop;
         uniform vec3 centre;
         uniform float seconds, storm, snow;
+        uniform vec2 flow;
         varying vec2 uvDrop;
         varying float opacity;
         void main(){
@@ -43,6 +45,7 @@ export function precipitation(scene) {
           vec3 gust=vec3(1.75+storm*2.7,-13.-k*5.,.65);
           vec3 drift=vec3(.39+storm*1.35,-1.15-k*.87,.25);
           vec3 velocity=mix(gust,drift,snow);
+          velocity.xz=flow*mix(2.8,1.26,snow);
           vec3 location=drop.xyz*extent + t*velocity;
           float phase=t*(.75+k)+drop.x*37.;
           location.xz+=snow*vec2(sin(phase)*.64,cos(.65*phase)*.43);
@@ -79,7 +82,7 @@ export function precipitation(scene) {
     mesh.renderOrder = 2
     scene.add(mesh)
   }
-  return (p, sky, outside, base, t, night, low, blizzard=false) => {
+  return (p, sky, outside, base, t, night, low, blizzard=false, climate) => {
     if (!outside || (sky !== 'rain' && sky !== 'storm')) {
       if (mesh) mesh.visible = false
       return
@@ -90,7 +93,10 @@ export function precipitation(scene) {
     mesh.geometry.instanceCount = low ? (storm ? 2100 : 1300) : storm ? capacity : 3400
     uniforms.centre.value.set(p.x, base + 6, p.z)
     uniforms.seconds.value = t
-    uniforms.snow.value = +(blizzard || winter(p.x, p.z))
+    uniforms.snow.value = climate ? +!!climate.snow : +(blizzard || winter(p.x, p.z))
+    const angle=(climate?.angle??70)*Math.PI/180
+    uniforms.flow.value.set(Math.sin(angle),Math.cos(angle)).multiplyScalar(climate ? .15+.77*climate.wind : storm?1.5:.65)
+    if(climate) mesh.geometry.instanceCount=Math.floor(mesh.geometry.instanceCount*climate.intensity)
     uniforms.storm.value = +storm
     uniforms.light.value = 1 - night * 0.56
   }

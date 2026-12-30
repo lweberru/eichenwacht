@@ -1,6 +1,6 @@
 # Tierbegleiter in Eichenwacht
 
-Stand 1.3.134 · 30. Dezember 2026
+Stand 1.3.135 · 30. Dezember 2026
 
 Ein gerufenes Tier hilft im Kampf gegen Monster. Seine Bewegung, Stimme und Treffer zeigen, wann es eingreift. Der Spieler entscheidet pro Tier, wie weit es sich vom Charakter entfernen darf und ob es kämpfen soll. Die fünf Reittiere bleiben davon unabhängig.
 
@@ -43,7 +43,7 @@ Feuer und Eis berücksichtigen die elementare Stärke und Schwäche des Ziels. D
 
 ## KI-Abenteurer
 
-Auch KI-Abenteurer können friedliche Tiere zähmen, aufnehmen und füttern. Ihre aktiven Begleiter nutzen denselben Kampfablauf und dieselben Spezialfähigkeiten wie die Tiere menschlicher Figuren. Die KI wählt aktuell weder den passenden Stallbewohner noch den Verhaltensmodus selbst. Ohne gespeicherte Wahl gilt Defensiv. Siehe auch [Vorschlag für eine situative Moduswahl](REGIONALWETTER.md#bezug-zu-ki-begleitern).
+Auch KI-Abenteurer können friedliche Tiere zähmen, aufnehmen und füttern. Ihre aktiven Begleiter nutzen denselben Kampfablauf und dieselben Spezialfähigkeiten wie die Tiere menschlicher Figuren. Seit 1.3.135 wählt die KI für das aktive Tier den Modus. Beim Zähmen wird es friedlich. Bei Rückzug, wenig Leben oder in der Heilerrolle verteidigt es. Fernkämpfer, Schadensausteiler und erfahrene Tierführer können es beim Angriff unterstützen lassen. Nach acht Sekunden ohne weitere Kampfentscheidung gilt wieder Defensiv. Einen Stallwechsel löst das nicht aus.
 
 ## Technik und Prüfung
 

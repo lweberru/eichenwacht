@@ -1,3 +1,4 @@
+import { awareness } from './regionalWeather.js'
 import { clearShot } from '../client/cover.js'
 import { randomUUID } from 'node:crypto'
 import { town, dist } from '../client/world.js'
@@ -171,9 +172,9 @@ export class Watch {
       if (m.stunnedUntil > now) continue
       // Stick with a pursuit. Two outlaws crossing must not keep restarting the warning.
       const current = wanted.find(p => p.id === m.target)
-      const q = current && this.wanted(current, m) && dist(current, m) <= 30
+      const q = current && this.wanted(current, m) && dist(current, m) <= 30 && g.inWeather(m,current)
         ? current
-        : wanted.filter(p => this.wanted(p, m) && dist(p, m) <= 12)
+        : wanted.filter(p => this.wanted(p, m) && dist(p,m)<=18 && dist(p, m) <= awareness(g,m,p,12))
           .sort((a, b) => dist(a, m) - dist(b, m))[0]
       if (q) {
         if (m.target !== q.id) {

@@ -1,3 +1,4 @@
+import { inWeather } from './regionalWeather.js'
 import { clearShot } from '../client/cover.js'
 import { worn, activeMyth } from '../client/gear.js'
 import { weapons } from '../client/progression.js'
@@ -63,7 +64,7 @@ function wordPlan(p, shop, keys, places, profile) {
 // Only adjust the order among already eligible, visible hunting targets.
 export function runeQuarry(g, p, a, m) {
   return !!a.missingRune && !!favoredRunes[m.type]?.includes(a.missingRune) &&
-    dist(p,m) <= g.viewRange(p) && clearShot(g, p,m)
+    dist(p,m) <= g.viewRange(p) && inWeather(g,p,m) && clearShot(g, p,m)
 }
 
 // Use the same quotations and command as players. Keep a repair/food reserve.

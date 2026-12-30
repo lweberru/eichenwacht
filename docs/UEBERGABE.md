@@ -6,7 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-**Planung vom 30. Dezember 2026** · [Regionales Wetter](REGIONALWETTER.md) beschreibt W01 bis W05. Noch keine Umsetzung oder Änderung an 1.3.134. KI-Figuren nutzen Begleiter, wählen den Modus bisher aber nicht selbst.
+## 1.3.135 · Regionales Wetter und KI-Begleiter · 30. Dezember 2026 · vorbereitet
+
+- [Regionales Wetter](REGIONALWETTER.md) mit sechs Klimaprofilen. Unter **Admin → Wetter** sind Zeitanteile, Ereigniskopplung, Dauer, Gewichtung, Sichtabzug und Windwirkung direkt veränderbar. Lokale, regionale und weltweite Tests haben eine eigene Laufzeit und eine Stopptaste.
+- Gewitter, Schnee, Bodennebel, Steppenläufer und Staubwirbel in 3D. Serverprüfung für Sicht, Zielwahl und Wind bei der Annäherung. Lokales Wetter an Feuerstellen und Booten. KI-Abenteurer wählen situativ den Modus ihres aktiven Begleiters.
+- Geprüft mit simulierten Wetterprofilen und lokalem WebGL. Der Vergleich auf einem echten iPad bleibt offen. Letzter bestätigter Live-Stand ist 1.3.134.
 
 ## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 

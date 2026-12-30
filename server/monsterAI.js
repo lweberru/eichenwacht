@@ -1,3 +1,4 @@
+import { inWeather } from './regionalWeather.js'
 import { dist, clear, safe, nearby } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { insideField, zonesOfMagic } from '../client/elements.js'
@@ -331,7 +332,7 @@ export function monsterController(g, decide, gru) {
         )
           continue
         const d = dist(point, p)
-        if (d > 1 && d < best && dist(m, p) < 19 && clearShot(g, m, p)) {
+        if (d > 1 && d < best && dist(m, p) < 19 && inWeather(g,m,p) && clearShot(g, m, p)) {
           axis = angle(point, p)
           best = d
         }

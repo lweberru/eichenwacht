@@ -8,6 +8,7 @@ import { deedsPanel } from './deeds.js'
 import { requests } from './contracts.js'
 import { shopPrice } from './reputation.js'
 import { reputationPanel } from './regionalJournal.js'
+import { describeWeather } from './climateAdmin.js'
 import { localWeather } from './climate.js'
 import { camera as mapCamera, mapGestures, preferences as mapPreferences, span as mapSpan } from './mapCamera.js'
 import { streams, reliefLayer, landscape3D } from './mapTerrain.js'
@@ -2936,7 +2937,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? 'Innenraum'
         : state.weather === 'cave'
           ? floorStatus(p, depthAt(p))
-          : localWeather(p, state.weather, weatherNames)) +
+          : state.climate ? describeWeather(state.climate) + (state.windHint ? ' · '+t(state.windHint>0?'Rückenwind · schwerer zu entdecken':'Gegenwind · leichter zu entdecken') : '') : localWeather(p, state.weather, weatherNames)) +
         (p.room || depthAt(p)
           ? ''
           : darkness(state.now) === 1

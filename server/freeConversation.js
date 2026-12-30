@@ -1,3 +1,4 @@
+import { weatherText } from './regionalWeather.js'
 import { agentKnowledge } from './agentKnowledge.js'
 import { visitFacts } from './agentVisits.js'
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
@@ -172,7 +173,7 @@ export async function freeConversation(g,sender,channel,text,candidates,flags,cu
       if (conversation) {
         const {p}=v.r.s
         v.vote = await converseOnly(model, {
-          ...v.question, geschichte:v.r.profile.story, ort:zone(p), wetter:weatherNames[g.weather],
+          ...v.question, geschichte:v.r.profile.story, ort:zone(p), wetter:weatherText(g,p,weatherNames),
         },p.id)
       } else v.vote = await askCompanion(model,v.question)
     }))

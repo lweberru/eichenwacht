@@ -269,6 +269,15 @@ test(
         .message,
     )
     const mine = await b.request({ op: 'create', name: 'Nordwind' }, roster)
+    const climate = { op:'admin',action:'climate',command:'start',scope:'wood',duration:120,rain:0,snow:0,fog:2,wind:0,angle:90 }
+    await b.request(climate, deny)
+    await a.request({...climate,scope:'local'}, deny)
+    const scene=await a.request(climate, m=>m.adminState)
+    assert.equal(scene.climate.status.wood.fog,2)
+    const stopped=await a.request({...climate,command:'stop'}, m=>m.adminState)
+    assert.equal(stopped.climate.status.wood.source,'pause')
+    const automatic=await a.request({...climate,command:'resume',scope:'world'},m=>m.adminState)
+    assert.deepEqual(automatic.climate.actions,{})
     const weather = { op: 'admin', action: 'rules', weather: 'auto', pvp: true, harvest: 1,
       registration: true, precipitation: 35, weatherInterval: 4 }
     await b.request(weather, deny)

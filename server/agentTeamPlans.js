@@ -1,3 +1,4 @@
+import { inWeather } from './regionalWeather.js'
 import { events } from '../client/events.js'
 import { camps } from '../client/frontier.js'
 import { t } from './language.js'
@@ -69,7 +70,7 @@ function wild(g, r, caller, m) {
   return m.hp > 0 && !m.elite && !m.eventId && !m.pet && !m.tamer && !m.owner && !m.holding &&
     !(m.trust?.until > g.now) && !depthAt(m) &&
     species[m.type]?.dmg && !species[m.type].dungeonBoss && !(r.blocked.get(m.id) > g.now) &&
-    dist(p,m) < g.viewRange(p) && dist(caller.p,m) < g.viewRange(caller.p) && clearShot(g, p,m) && clearShot(g, caller.p,m) &&
+    dist(p,m) < g.viewRange(p) && dist(caller.p,m) < g.viewRange(caller.p) && inWeather(g,p,m) && inWeather(g,caller.p,m) && clearShot(g, p,m) && clearShot(g, caller.p,m) &&
     (!swimming(m,g.elements.ice) || dist(p,m) <= weapons[p.weapon].range)
 }
 

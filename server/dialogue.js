@@ -1,3 +1,4 @@
+import { weatherText } from './regionalWeather.js'
 import { nextLesson } from '../client/onboarding.js'
 import { miraCall } from '../client/delivery.js'
 import { languageOrDefault, modelLanguages } from '../client/languages.js'
@@ -63,7 +64,7 @@ function prompt(game, n, p, turns, text, lang) {
       !guided && p.crown?.stage && p.crown.ending === undefined
         ? chapterFor(p, p.crown.stage - 1)?.line
         : undefined,
-    Wetter: weatherNames[game.weather],
+    Wetter: weatherText(game,p,weatherNames),
     Unterricht:
       n.id === 'alrik'
         ? {

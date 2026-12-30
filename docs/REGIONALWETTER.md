@@ -1,12 +1,12 @@
 # Regionales Wetter und Wahrnehmung
 
-Konzept vom 30. Dezember 2026 auf Basis von 1.3.134. Die Zahlen sind Startwerte für den Spieltest. Diese Planung ändert die Live-Welt noch nicht.
+Stand 1.3.135 · 30. Dezember 2026. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
 
 ## Das Spielerlebnis
 
 Wer morgens durchs Irrlichtermoor zieht, sieht Nebel zwischen den Binsen. Auf dem Weg nach oben liegen die Baumkronen schon in der Sonne. Zur gleichen Zeit kann in Nordlicht Schnee fallen und ein trockener Wirbel über die Kupfersteppe ziehen. Zwei Spieler am selben Wegweiser erleben dieselbe Böe. Wer den Wald kennt, kann das Wetter bei der Annäherung an ein Rudel nutzen.
 
-Heute erzeugt `client/climate.js` eine gemeinsame Folge mit 65 % Sonne, 15 % Wind, 15 % Regen und 5 % Gewitter. Im Norden erscheinen die Niederschläge als Schnee. Admins können das Wetter festlegen, den Niederschlagsanteil und das Intervall ändern. Die neue Automatik nutzt die sechs vorhandenen Landschaftstypen, ergänzt um Küsten-, Höhen- und Ortsmerkmale. Weder der Name eines Stadtviertels noch das Betreten eines Hofes startet einen Wetterwechsel.
+Die Automatik teilt die Welt in sechs Landschaftstypen mit einer gemeinsamen Schneegrenze für Nordlicht und Eisbucht ein. Zwei Orte im gleichen Klima teilen sich Wetterfronten mit einem kleinen zeitlichen Versatz. Weder der Name eines Stadtviertels noch das Betreten eines Hofes startet einen Wetterwechsel.
 
 ## Landschaften und Häufigkeit
 
@@ -21,11 +21,11 @@ Die Werte bezeichnen den ungefähren Zeitanteil an einem festen Punkt bei normal
 | Honigauen und Obstwiesen | 86 % | 13 % | 1 % | Morgendunst auf Wiesen, kleine Schauer, Blüten und Samen im Wind. Ruhige Einstiegsregion. |
 | Saphirküste und Südkap | 80 % | 17 % | 3 % | Seewind, Gischt an Felsen, kurze Seenebelfelder und ferne Gewitter über dem Meer. |
 
-Die Wintergrenze aus `winter(x,z)` einschließlich Eisbucht hat Vorrang. Nordlicht und Firnküste kombinieren Seewind mit Schnee. Auf offenen Bergrücken wird aus einem Teil der leichten Phasen Wind, an steilen Hängen ziehen Wolkenfetzen vorbei. In Tälern hält sich Dunst länger. Diese Varianten verschieben die Anteile innerhalb des Budgets. Innenräume, Höhlen und Duellarenen behalten ihre eigenen Sichtregeln.
+Die Wintergrenze aus `winter(x,z)` einschließlich Eisbucht hat Vorrang. Offene Höhen und die Nordküste erhalten bei Wetter häufiger begleitenden Wind. Innenräume, Höhlen und Duellarenen behalten ihre eigenen Sichtregeln. Lokale Details wie zusätzlicher Dunst im Nachtforst und Tropfen an einzelnen Zweigen bleiben Gestaltungsideen.
 
-**Rhythmus.** Als erster Richtwert dauern leichte Phasen 90 bis 240 Sekunden, starke Abschnitte darin 25 bis 60 Sekunden. Nach einer Wetterphase folgen mindestens vier ruhige Minuten vor Ort, nach einer starken Spitze mindestens zwölf Minuten ohne weitere starke Spitze. Die Automatik verteilt die Zeit über viele Stunden und holt ausgefallene Spitzen nie in einer Serie nach. Wetter baut sich in 10 bis 20 Sekunden auf und klingt wieder ab. Wind und Wolken kündigen eine Verschlechterung an.
+**Rhythmus** · Die Automatik verwendet standardmäßig zwei echte Minuten pro Wetterphase. Aus 20 % Wetterzeit ergeben sich damit acht ruhige Minuten vor der nächsten Phase. Der starke Anteil ist darin enthalten. Bei kleinen Anteilen bündelt die Automatik starke Sekunden über mehrere Phasen. Der Beginn und das Ende natürlicher Wetterlagen haben zwölf Sekunden Übergang. Nächtliche Phasen gewichten Nebel höher. Die Startwerte sind bewusst zurückhaltend. Bei explizit hohen Einstellungen kann auch dauernd Wetter herrschen.
 
-**Vier getrennte Stufenregler.** Regen, Schnee, Nebel und Wind kennen jeweils aus, leicht und stark. Regen und Schnee schließen sich aus. Starkregen bedeutet immer Gewitter mit sichtbarem Blitz und entfernungsabhängig verzögertem Donner. Starker Schnee mit Wind ergibt einen Schneesturm. Keine zufälligen Blitztode. Die Automatik kombiniert höchstens ein vorherrschendes Phänomen mit Wind oder leichtem Dunst. Ein Schneesturm ist eine gemeinsame Spitze. Nebel und Niederschlag stapeln keine Sichtabzüge.
+**Vier getrennte Stufenregler.** Regen, Schnee, Nebel und Wind kennen jeweils aus, leicht und stark. Regen und Schnee schließen sich aus. Starkregen bedeutet immer Gewitter mit sichtbarem Blitz und entfernungsabhängig verzögertem Donner. Starker Schnee erscheint als Schneesturm. Keine zufälligen Blitztode. Die Automatik kombiniert höchstens ein vorherrschendes Phänomen mit Wind oder leichtem Dunst. Ein Schneesturm ist eine gemeinsame Spitze. Nebel und Niederschlag stapeln keine Sichtabzüge.
 
 ## Faire Wahrnehmung
 
@@ -47,35 +47,36 @@ Der Server bestimmt das Wetter an jeder Position und prüft, welche Ziele ein Be
 
 ## Wetterverwaltung an einem Ort
 
-Der bestehende Bereich **Admin → Weltregeln → Wetter** wird für beide Admin-Einstiege erweitert.
+Öffne **Admin → Wetter**. Die sechs Kacheln zeigen Wetter, Richtung, Herkunft, Restzeit und maximale Tagessicht für einen Referenzpunkt pro Landschaft. Ein Klick wählt die Landschaft in beiden Formularen. **Aktualisieren** holt den neuen Stand.
 
-1. **Überblick** zeigt je Region aktuelles Wetter, Stärke, Windpfeil, Sicht bei Tag, Restzeit und Quelle. Die eigene Region ist zuerst sichtbar.
-2. **Automatik** bietet Aus, Selten, Regional und Häufiger sowie Dauer und eine Obergrenze für starke Phasen. Regional verwendet die Tabelle. Unter Details lassen sich je Region Regen, Schnee, Nebel und Wind getrennt gewichten oder sperren. Eine Vorschau nennt erwartete Minuten pro Stunde. Ein Zurücksetzen stellt die Regionalwerte wieder her.
-3. **Jetzt auslösen** bietet eigene Umgebung, gewählte Region oder ganze Welt, vier Stufenregler, Windrichtung, Dauer und eine Vorschau der Sicht. Beispiele sind 60 Sekunden dichter Nebel am eigenen Ort oder drei Minuten Schneefall in Nordlicht. Unvereinbare Kombinationen werden vorab erklärt. Ein weltweiter Niederschlag respektiert die Schneegrenze. Ein ausdrücklich regionaler Test darf vom normalen Klima abweichen. „Beenden“ führt sanft zur laufenden Automatik zurück.
-4. **Berechtigung und Erhalt.** Der Server prüft Adminrechte, Kombinationen, Gültigkeitsbereich, Ablauf und Werte. Zeitlich begrenzte Eingriffe überstehen einen Neustart mit ihrer ursprünglichen Endzeit. Ein lokaler Test überschreibt keine gespeicherten Standardwerte. Bestehende erzwungene Wetterlagen bleiben sichtbar und manuell aufhebbar. Bestehende abweichende Niederschlagswerte und Intervalle werden übernommen, ein bisheriger Wert von null bleibt null. Die ursprüngliche Standardkonfiguration erhält das regionale Profil. Vorschau und Migrationshinweis machen die Änderung nachvollziehbar.
+1. **Wetter direkt steuern** gilt für eine Landschaft, die ganze Welt oder 55 m um die beim Auslösen gespeicherte Position der eigenen Figur im Freien. Wähle je Wetterart Aus, Leicht oder Stark, Windrichtung und 10 bis 3.600 Sekunden. Die Vorschau zeigt die Kombination und die Sicht am Tag. Eine weltweite Regenphase wird im Norden zu Schnee. Regional und lokal lassen sich auch ungewöhnliche Kombinationen testen. Start und Stopp wirken sofort.
+2. **Wetter stoppen** unterbricht das Wetter im ausgewählten Gebiet für ein Automatikintervall. Weltweit beendet es auch bestehende lokale Tests. **Alle Eingriffe beenden** entfernt Tests, Pausen, aktive Ereignisphasen und alte Dauerwettervorgaben. Die gespeicherten Werte der Automatik bleiben erhalten. Für dauerhaft ruhiges Wetter zusätzlich die Automatik deaktivieren und speichern.
+3. **Automatik für die Welt** bestimmt, ob automatisch Wetter entsteht, wie lange eine Phase dauert (1 bis 10 Minuten) und wie oft passende Weltereignisse Wetter auslösen (0 bis 100 %, Startwert 30 %). Unter **Wahrnehmung** ändern Admins Windwirkung (0 bis 50 %, stark mindestens so viel wie leicht) und den Anteil des Sichtabzugs (0 bis 100 %). Bei 50 % Sichtabzug begrenzt dichter Nebel die Sicht auf 32 m. Bei 0 % bleiben die Wettereffekte sichtbar.
+4. **Regionales Klima** setzt die Wetterzeit und ihren starken Anteil jeweils in Prozent der Gesamtzeit. Beispiel Wald mit 20 % und 3 % ergibt pro Stunde im Mittel 12 Minuten Wetter, darunter 1,8 Minuten stark. Die Gewichte sind relativ. 60 und 30 machen die erste Art doppelt so wahrscheinlich wie die zweite. Null schaltet diese Art in der normalen Auswahl ab. **Speichern** übernimmt die Weltwerte und die ausgewählte Landschaft. **Region zurücksetzen** stellt deren Startwerte wieder her.
+5. Die Reihenfolge ist lokal, regional, weltweit, bisheriges Dauerwetter, Ereignis, Automatik. Die erste passende Vorgabe gewinnt. Alte manuelle Vorgaben enden auch beim Speichern der neuen Automatik. Die Migration übernimmt abweichende bisherige Niederschlagsanteile und Intervalle. Der frühere Standard erhält die sechs Regionalprofile.
 
 ## Weltereignisse
 
-Die Kopplung ist optional. Ein Ereignis kann beim Start einmalig mit 30 % Wahrscheinlichkeit eine passende leichte Wetterphase anregen. Sie bleibt im Gebiet des Ereignisses und klingt außerhalb weich ab. Regelmäßige Wetterpausen und das regionale Zeitbudget gelten weiter. Ein manueller Eingriff hat Vorrang. Ein Ereignis startet und endet auch ohne Wetter.
+Der Server würfelt beim Start eines geeigneten Ereignisses einmal. Die zusätzliche leichte Phase gilt im Umkreis von rund 65 m, beginnt bei angekündigter Ankunft zwölf Sekunden vorher und dauert ab Ankunft höchstens 90 Sekunden. Danach folgen vier Minuten Pause für weitere Kopplungen in derselben Landschaft. Solche Phasen und manuelle Eingriffe zählen außerhalb der regulären Zeitanteile. Bei 0 % Kopplung oder ausgeschalteter Automatik endet auch ein bereits laufender Wetterbeitrag. Das Ereignis selbst läuft weiter.
 
 | Ereignis | Passendes Wetter |
 | --- | --- |
-| Der eisige Marsch | Schneetreiben kündigt die nächste Welle an. |
+| Der eisige Marsch | Leichter Schnee begleitet den ersten Anmarsch. |
 | Geisterzug | Bodennahe Nebelschwaden ziehen auf die Straße. |
 | Brandstifter im Hain | Trockener Wind trägt Funken. Das Wetter entscheidet die Löschaufgabe nicht automatisch. |
-| Die Belagerung | Wind treibt vor den Angreifern Staub oder Blätter über den Weg. |
+| Die Belagerung | Leichter Wind vor dem Angriff. |
 | Sternenregen | Eine Wolkenlücke gibt den Himmel frei. Die Fundstücke bleiben auffindbar. |
 
 Feste Wegpunkte bleiben für einen Angriffstrupp erreichbar. Das Wissen um das Stadttor gibt ihm keine Kenntnis über versteckte Spieler. Starke Wetterwechsel mitten in Boss-Spezialangriffen werden von der Ereigniskopplung nie erzwungen.
 
 ## Umsetzung und Messung
 
-- **W01 – Klima und Verwaltung.** `client/climate.js` um gemeinsame Ortsprofile und zeitabhängige Wetterfelder erweitern. Der Server verwaltet wenige Zellen mit Start, Ende, Windvektor und Stärke. Große zusammenhängende Gebiete teilen sich ziehende Fronten. Fester Weltwert und Zeitfenster erlauben Neustarts ohne Neuwürfeln. In `server/accounts.js` Einstellungen validieren, in `client/admin.js` Vorschau und Befehle bereitstellen. Alle Oberflächentexte und das Handbuch in Deutsch, Englisch, Französisch und Spanisch pflegen.
-- **W02 – Wahrnehmung.** Eine gemeinsame Prüfung für Sicht, Aufmerksamkeit und Verfolgung ergänzen. `server/game.js` mit Sichtweite, Zielwahl und übertragenen Figuren, `server/decisions.js`, `server/companionCombat.js`, Wachen und Kampflogik einbeziehen. Die Lernarena bekommt dieselben gefilterten Beobachtungen. Erst Entfernung und Region prüfen, dann bei Bedarf die Sichtlinie. Wetterwerte kurz je Zelle wiederverwenden. Zielgültigkeit beim Auslösen unmittelbar prüfen.
-- **W03 – Atmosphäre.** Den bestehenden 3D-Niederschlag wiederverwenden. Nebel über die vorhandene Szenentrübung und wenige bodennahe Schwaden erzeugen. Höchstens ein naher Staubteufel und drei wiederverwendete, rollende 3D-Steppenläufer je Ansicht. Auf niedriger Stufe eine Pflanze und vereinfachter Wirbel. Stadtwege, Wasser und Gebäude aussparen. Kein Physikkörper oder Netzwerkobjekt pro Blatt. Wind steuert auch Rauch, Bäume, Schilder, Wellen und Geräusche. Blitze ohne zusätzliche Schattenberechnung und mit reduzierbarer Helligkeit. Keine schnellen Blitzfolgen.
-- **W04 – Spielwelt.** Wetter am Lagerfeuer, am brennenden Baum und am Boot abfragen. Die bestehenden Auswirkungen auf Feuer erhalten, Nebel allein löscht kein Feuer. Wetter in Gesprächen und Aufträgen am Ort des Sprechers bestimmen. Die Ereigniskopplung und ihre Prioritäten prüfen. Nur die nächste Umgebung und Änderungen an die Clients senden.
-- **W05 – Abnahme.** 100 simulierte Stunden pro Profil auf Anteile, Pausen und Neustarts prüfen. Grenzwege in beide Richtungen, Gegenwind, Schleichen, Nacht, Sichtverlust, Teamkämpfe und Ereignisse vergleichen. Gleichen Weg bei klarem und starkem Wetter auf dem iPad wiederholen. Zielwerte sind höchstens 5 % zusätzliche Bildzeit im 95. Perzentil, unter 1 ms zusätzliche Serverzeit je Takt bei gleicher Last und keine neuen Hänger beim Übergang. Bei Überschreitung zuerst Dekoration und Partikeldichte reduzieren. Anschließend die kleinsten und größten Sichtweiten im echten Spiel beurteilen.
+- **W01** · In `client/climate.js` liegen die Profile, Sichtweiten und die Schneegrenze. `server/regionalWeather.js` berechnet die örtliche Lage und verwaltet `regionalSky` im Weltspielstand. Die Konfiguration, laufende Vorgaben mit absoluter Endzeit und der Ereigniszustand bleiben beim Neustart erhalten. `server/accounts.js` prüft die Berechtigung. `client/climateAdmin.js` zeigt Vorschau und Formulare.
+- **W02** · Je 4-m-Zelle und halber Sekunde wird das Wetter wiederverwendet. Eine Sichtlinie benötigt höchstens acht Stichproben. Spielwelt, Zielwahl, Wachen, Begleiter und KI verwenden die Wetterprüfung. Jagdgebiete bleiben ansteuerbar. Die Kampfbeobachtungen werden gefiltert, die Modellgewichte bleiben unverändert. Isolierte Trainingsläufe ohne regionales Wetter bleiben als Vergleich möglich.
+- **W03** · `client/precipitation.js`, `client/horizon.js` und `client/weatherScenery.js` teilen sich die Arbeit. Maximal ein naher Wirbel mit 82 Schmutzpartikeln und drei rollenden Pflanzen aus verzweigter Geometrie, auf niedriger Stufe 32 Partikel und eine Pflanze. Wege, Wasser, Stadtgrenzen und feste Hindernisse werden beim Suchen freier Bahnen berücksichtigt. Bodennahe Schwaden verwenden 22 oder 9 wiederverwendete Instanzen. Verästelte Blitze und verzögerter Donner teilen einen Zeit- und Ortsbezug. Reduzierte Bewegung unterdrückt die Blitze. Die Dekoration erzeugt keine Netzwerkobjekte.
+- **W04** · Lokale Wetterabfragen steuern die bestehenden Effekte auf Lagerfeuer, brennende Bäume und Boote. Gespräche erhalten die Wetterlage der Figur. Für ältere Abfragen mit einem einzelnen Wetterfeld dient Lichtfurt als Bezugspunkt. Die Spielanzeige, Verwaltung und das Handbuch sind in vier Sprachen verfügbar.
+- **W05** · `tests/regionalWeather.test.js` simuliert je Profil 100 Stunden, prüft Speicherung, ungültige Werte, Sicht, Wind, Kopplung, Moduswahl und die Anzahl wiederverwendeter 3D-Objekte. `tests/network.test.js` prüft Adminrechte, Auslösen und Stoppen. Zum Praxistest die gleiche Strecke bei klarem Wetter, starkem Schneefall und dichtem Nebel auf dem iPad wiederholen. Messziel sind höchstens 5 % mehr Bildzeit im 95. Perzentil. Ein echter iPad-Vergleich steht noch aus.
 
 ## Bezug zu KI-Begleitern
 
-Die KI kann heute selbst zähmen, aufnehmen und füttern. Ohne eigene Moduswahl gilt Defensiv. Ein späterer Ausbau könnte beim Zähmen Friedlich, bei einem bewusst eröffneten Fernkampf Unterstützend und bei Rückzug oder Heilerrolle Defensiv wählen. Die Figur würde nur tatsächlich wahrgenommene Ziele berücksichtigen und bei kurzen Böen nicht ständig umschalten. Eigenständige Moduswahl ist ein separater Vorschlag.
+Die KI wählt für das aktive Tier je nach Rolle und Situation Friedlich, Defensiv oder Unterstützend. Details stehen in [BEGLEITER.md](BEGLEITER.md). Die Auswahl des Stallbewohners bleibt davon unabhängig.

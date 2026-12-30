@@ -1,3 +1,4 @@
+import { RegionalWeather, alongWind, inWeather, weatherAt, awareness } from './regionalWeather.js'
 import { CombatStats } from './combatStats.js'
 import { contract, expireContracts } from './contracts.js'
 import { houseLife, showStable } from './houseLife.js'
@@ -217,7 +218,7 @@ export class Game {
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     // Local course switches are never part of editable or persisted world settings.
-    const { martial, trialKit, runecraft, adventures, ...worldRules } = rules
+    const { martial, trialKit, runecraft, adventures, regionalWeather, ...worldRules } = rules
     this.runecraft = martial === true && runecraft === true
     this.martial = martial === true
     this.adventures = adventures === true
@@ -332,6 +333,7 @@ export class Game {
     this.projectiles = new Projectiles(this)
     this.command = command
     this.combatStats = new CombatStats(this)
+    if (regionalWeather || this.db.regionalSky) this.climate = new RegionalWeather(this)
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
     this.watch = new Watch(this)
@@ -526,7 +528,11 @@ export class Game {
     s.send({ whisper: text, from: p.name, to: target.p.name, dir: 'out' })
     sendChat(this, s, [target], { whisper: text, from: p.name, to: target.p.name, dir: 'in' }, () => !blocked(p,target.p))
   }
+  weatherAt(p) { return weatherAt(this,p) }
+  inWeather(a,b) { return inWeather(this,a,b) }
   get weather() {
+    // Older readers have one field only. Use Lichtfurt as their reference.
+    if (this.climate && this.rules.weather==='auto') return this.weatherAt({x:0,z:0})
     return this.rules.weather === 'auto'
       ? forecast(this.now, this.rules)
       : this.rules.weather
@@ -880,7 +886,7 @@ export class Game {
       if (!(other.attacks?.get(s) > this.now) || other.away) continue
       const q = other.p
       if (auto && !autoTarget(this, p, q)) continue
-      if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !clearShot(this, p, q)) continue
+      if ((!radial && !inFront(p, q)) || dist(p, q) >= this.viewRange(p) || !inWeather(this,p,q) || q.hp <= 0 || q.trip || q.room || !this.canPvP(p, q) || !reach(p, q, range) || !clearShot(this, p, q)) continue
       const d = dist(p, q)
       if (d < nearest) {
         best = q
@@ -2202,7 +2208,7 @@ export class Game {
   }
   enemy(p, id, range, heading, locked, radial = false, auto = false) {
     const view = this.viewRange(p)
-    const visible = q => (auto ? autoTarget(this, p, q) : radial || inFront(p, q)) && dist(p, q) < view && clearShot(this, p, q)
+    const visible = q => (auto ? autoTarget(this, p, q) : radial || inFront(p, q)) && dist(p, q) < view && inWeather(this,p,q) && clearShot(this, p, q)
     if (p.room || (depthAt(p) && safe(p))) return null
     if (!id && !locked) {
       const attacker = this.aggressor(p, range, radial, auto)
@@ -2701,6 +2707,8 @@ export class Game {
             record(this, p, 'swim', null, distanceInWater)
           }
           const length = dist(p, before)
+          if (this.climate && length > .001)
+            this.climate.movement.set(p,{x:(p.x-before.x)/length,z:(p.z-before.z)/length,at:now})
           if (length && !vessel && !airborne) this.hunterFields?.moved(p, before)
           if (p.death || p.hp <= 0) continue
           if (length > 0.01) s.movedAt = now
@@ -2915,12 +2923,14 @@ export class Game {
           !p.death &&
           samePlane(p, m) &&
           !(p.hidden > now) &&
+          Math.abs(p.x-m.x)<48 && Math.abs(p.z-m.z)<48 &&
           // A moving archer may already be beyond weapon range when the shot lands.
           dist(p, m) < (m.chase?.id === p.id
             ? longestShot + 10
             : m.elite !== 'boss' && retaliating(m, p, now)
               ? m.eventId ? vision : longestShot + 3
-              : vision * visionScale[index]) &&
+              : awareness(this,m,p,vision * visionScale[index])) &&
+          inWeather(this,m,p) &&
           (m.eventId && retaliating(m, p, now) ? sight(m, p) : clearShot(this, m, p)),
       )
       if (!(m.callAt > now)) {
@@ -3107,7 +3117,7 @@ export class Game {
   scout(p) {
     if (!this.martial || !(p.scoutUntil > this.now)) return
     const points = this.hunterFields.scout(p)
-    const visible = q => q.hp > 0 && dist(p, q) <= 25 && samePlane(p, q) && clearShot(this, p, q)
+    const visible = q => q.hp > 0 && dist(p, q) <= 25 && samePlane(p, q) && inWeather(this,p,q) && clearShot(this, p, q)
     if (!this.arena) for (const m of this.mobs)
       if (species[m.type]?.dmg && visible(m) && this.hunts.canHit(p, m)) points.push({ x: m.x, z: m.z })
     for (const q of this.players)
@@ -3118,7 +3128,7 @@ export class Game {
     if (s.match) return this.duels.snapshot(s)
     const { p } = s
     const range = this.viewRange(p)
-    const near = (o) => samePlane(p, o) && dist(p, o) < range && (!depthAt(p) || sight(p, o))
+    const near = (o) => samePlane(p, o) && dist(p, o) < range && inWeather(this,p,o) && (!depthAt(p) || sight(p, o))
     const bench = benchPose(s)
     const guided = this.guiding(p)
     const entities = (p.room?.royal ? court : this.quests.people)
@@ -3300,7 +3310,9 @@ export class Game {
       worldEvent: this.events.snapshot(p),
       rules: this.rules,
       runecraft: this.runecraft || undefined,
-      weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
+      weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weatherAt(p),
+      windHint: this.climate && p.hidden>this.now ? Math.round(alongWind(this,p)) || undefined : undefined,
+      climate: this.climate?.at(p) || undefined,
       now: this.now,
       me: bench || p.botany || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
         ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, botany: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }

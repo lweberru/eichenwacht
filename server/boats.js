@@ -176,7 +176,7 @@ export class Boats {
       return false
     }
     const fresh = !(b.fireUntil > now)
-    const duration = ['rain', 'storm'].includes(g.weather) ? boatFireRainDuration : boatFireDuration
+    const duration = ['rain', 'storm'].includes(g.weatherAt(b)) ? boatFireRainDuration : boatFireDuration
     b.fireUntil = Math.max(b.fireUntil || 0, now + duration)
     for (const q of members) {
       g.engage(q)

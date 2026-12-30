@@ -4,8 +4,8 @@ import { detailMaterial } from './surfaces.js'
 // A single clock for the fittings and the shared lettering mesh. No per-shop
 // uniforms, material clones, texture repaints or geometry uploads in the wind.
 const breeze = { value: new T.Vector4() }
-export function townWind(t, weather) {
-  const strength = weather === 'storm' ? 1 : weather === 'wind' ? .74 : weather === 'rain' ? .48 : .29
+export function townWind(t, weather, sky) {
+  const strength = sky?.wind ? (sky.wind===2 ? 1 : .68)*sky.intensity : weather === 'storm' ? 1 : weather === 'wind' ? .74 : weather === 'rain' ? .48 : .29
   const gust = strength * (.77 + .23 * Math.sin(t * .81))
   const angle = gust * (.135 * Math.sin(t * 2.35) + .054 * Math.sin(t * 3.18))
   breeze.value.set(Math.sin(angle), Math.cos(angle) - 1, t, gust)

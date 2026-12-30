@@ -181,7 +181,7 @@ export class Quests {
     this.generate(
       n,
       list.map((o) => o.key),
-      g.weather,
+      g.weatherAt(n),
       lang,
       info,
     )
@@ -267,7 +267,7 @@ export class Quests {
     if (!this.generate || this.cooldown.get(p) > this.game.now) return finish(null)
     this.cooldown.set(p, this.game.now + 20000)
     s.waiting = true
-    this.generate(patron, choices, this.game.weather, lang).then(finish, () => finish(null))
+    this.generate(patron, choices, this.game.weatherAt(n), lang).then(finish, () => finish(null))
   }
   handle(s, m, pay) {
     const { p } = s

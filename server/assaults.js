@@ -31,7 +31,7 @@ export function orders(game, e) {
         Verteidiger: n,
         VorherigeTaktik: previous,
         Erlaubt: allowed,
-        Wetter: game.weather,
+        Wetter: game.weatherAt(e),
         Schutz: e.integrity,
       }),
     },

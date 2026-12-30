@@ -1,4 +1,5 @@
 // Private, optional demonstrations. No policy, inference, training or public export.
+import { inWeather } from './regionalWeather.js'
 import fs from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
@@ -32,7 +33,7 @@ function example(g, s, action, target, point) {
   const aimed = !friend && target
   const ids = new Set([p.id,...party.map(q=>q.id)])
   const foes = g.mobs.filter(m => (m === aimed || ids.has(m.target)) && m.hp > 0 &&
-    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 34)
+    !m.pet && species[m.type]?.dmg && samePlane(p,m) && dist(p,m) <= 34 && inWeather(g,p,m))
   if (!foes.length || (aimed && !foes.includes(aimed))) return
   const foe = aimed || foes.reduce((a,b) => dist(point||p,a) < dist(point||p,b) ? a : b)
   const index = action === 'meditation' ? meditate : slot(p,action,target)
