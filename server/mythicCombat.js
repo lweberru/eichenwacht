@@ -1,3 +1,4 @@
+import { spareAnimal } from './taming.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { activeMyth } from '../client/gear.js'
@@ -157,6 +158,7 @@ export function mythStrike(g, p, m, dealt, stone, contact) {
           q.hp > 0 &&
           species[q.type]?.dmg &&
           !q.pet &&
+          !spareAnimal(q, p, g.now) &&
           !safe(q) &&
           dist(m, q) <= 3 &&
           samePlane(p, q) &&

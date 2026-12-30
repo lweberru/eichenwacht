@@ -4,7 +4,7 @@ import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
 import { species, sight, depthAt, floorAt } from '../client/depths.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, safe, nearby, move } from '../client/world.js'
-import { angry } from './taming.js'
+import { angry, spareAnimal } from './taming.js'
 import { arts } from '../client/martial.js'
 import { allied } from './teams.js'
 import { train, maxima } from '../client/progression.js'
@@ -77,7 +77,7 @@ export class Fields {
     f.next=g.now+400
     for(const m of g.mobs){
       if(m.hp>0 && !m.pet && !m.elite && !species[m.type]?.dungeonBoss && species[m.type]?.dmg &&
-        !safe(m) && samePlane(f.area,m) && insideField(f.area,m) && clearShot(this.g, f.area,m) &&
+        !spareAnimal(m, f.owner, g.now) && !safe(m) && samePlane(f.area,m) && insideField(f.area,m) && clearShot(this.g, f.area,m) &&
         !(m.willUntil>g.now) && g.hunts.canHit(f.owner,m))
         m.slow=Math.max(m.slow||0,Math.min(f.area.until,g.now+550))
     }

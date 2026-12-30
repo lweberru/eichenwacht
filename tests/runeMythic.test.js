@@ -181,11 +181,14 @@ test('Mythic fire and frost affect only nearby allowed monsters, never recurse, 
     const { g, p, m, q, hit } = combat(key)
     const pet = { ...q, id: 'pet', pet: true }
     const far = { ...q, id: 'far', x: 10 }
-    g.mobs.push(pet, far)
+    const spared = { ...q, id: 'spared', tameGrace: new WeakMap([[p, g.now + 12000]]) }
+    g.mobs.push(pet, far, spared)
     g.hit(p, m, 5, false, false, true)
     assert.equal(p.mythReady, undefined)
     hit()
     hit()
+    assert.equal(spared.hp, 300)
+    assert.ok(!spared.slow)
     assert.equal(pet.hp, 300)
     assert.equal(far.hp, 300)
     assert.ok(!pet.slow && !far.slow)

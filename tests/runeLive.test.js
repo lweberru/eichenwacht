@@ -315,6 +315,10 @@ test('Damage, critical chance, finishing, protection, shield timer and no reflec
   assert.equal(p.hp, 15)
   Object.assign(p, { x: 0, z: -27, hp: 100 })
   dress(p, 'thorns', 'armor4')
+  foe.tameGrace = new WeakMap([[p, g.now + 12000]])
+  g.hurt(p, 1, foe)
+  assert.equal(foe.hp, 20)
+  g.now += 12000
   g.hurt(p, 50, foe)
   assert.ok(foe.hp < 20)
   const left = foe.hp
@@ -336,7 +340,10 @@ test('Only primary direct impact triggers, no dummy healing, overkill, chaining 
   onStrike(g, p, { type: 'dummy' }, 40, activeStone(p, 0).id)
   assert.equal(p.hp, 52)
   dress(p, 'storm', 'sword4')
+  const spared = { ...q, id: 'spared', x: 0.5, tameGrace: new WeakMap([[p, g.now + 12000]]) }
+  g.mobs.push(spared)
   hit()
+  assert.equal(spared.hp, 200)
   assert.ok(q.hp < 200)
   const left = q.hp
   hit()

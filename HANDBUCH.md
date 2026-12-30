@@ -780,6 +780,8 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 
 **Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.
 
+Nach einem Fehlschlag schonen dein Autoangriff und dein Begleiter das Tier zwölf Sekunden lang. Du kannst dich weiterhin manuell verteidigen. Andere Gegner bleiben Ziele für den automatischen Angriff.
+
 Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **Heim & Tiere → Tiere** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
 
 ### Kampfvorrat auffüllen
@@ -1369,13 +1371,13 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 
 | Art | Vorkommen | Basisleben | Grundschaden | Angriff | Futter je Versuch | Zähmchance beim Einstieg |
 | --- | --- | --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 75 | 0 | Friedlich | 6 × Sternkraut | 33 % ab Rang 10 |
-| Steppenfalbe | Steppe | 75 | 0 | Friedlich | 5 × Brot | 37 % ab Rang 30 |
-| Frostschimmel | Schneefelder | 75 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
-| Mondhorn | Wald | 75 | 0 | Friedlich | 12 × Sternkraut | 39 % ab Rang 60 |
-| Glutmähne | Steppe | 75 | 0 | Friedlich | 3 × Feuerherz | 39 % ab Rang 70 |
+| Auenschecke | Obstwiesen | 100 | 0 | Friedlich | 6 × Sternkraut | 33 % ab Rang 10 |
+| Steppenfalbe | Steppe | 115 | 0 | Friedlich | 5 × Brot | 37 % ab Rang 30 |
+| Frostschimmel | Schneefelder | 130 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
+| Mondhorn | Wald | 145 | 0 | Friedlich | 12 × Sternkraut | 39 % ab Rang 60 |
+| Glutmähne | Steppe | 155 | 0 | Friedlich | 3 × Feuerherz | 39 % ab Rang 70 |
 | Nebelschweif | Schneefelder | 32 | 0 | Friedlich | 1 × Forelle | 38 % ab Rang 30 |
-| Sternhirsch | Wald | 54 | 0 | Friedlich | 1 × Sternkraut | 41 % ab Rang 50 |
+| Sternhirsch | Wald | 110 | 0 | Friedlich | 1 × Sternkraut | 41 % ab Rang 50 |
 | Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 33 % ab Rang 0 |
 | Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 40 % ab Rang 0 |
 | Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 28 % ab Rang 0 |

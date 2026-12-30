@@ -1,3 +1,4 @@
+import { spareAnimal } from './taming.js'
 import { weapons } from '../client/progression.js'
 
 const melee = { cosine: Math.cos(80 * Math.PI / 180), reach: 1, still: 0.9, moving: 0.9, acquire: 0 }
@@ -17,7 +18,7 @@ export function rememberEnemy(s, enemy, now) {
 
 export function autoTarget(g, p, q) {
   const s = g.online.get(p.id)
-  if (!s || s.p !== p) return false
+  if (!s || s.p !== p || spareAnimal(q, p, g.now)) return false
   if (q.name) {
     const other = g.online.get(q.id)
     if (!other || other.p !== q || other.away || other.match || !(s.autoFoes?.get(other) > g.now)) return false

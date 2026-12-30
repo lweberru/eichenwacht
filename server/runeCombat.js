@@ -1,3 +1,4 @@
+import { spareAnimal } from './taming.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { syncWords, wordStrike } from './runeWords.js'
@@ -66,7 +67,7 @@ export function onStrike(g, p, m, dealt, weaponId, contact) {
           !safe(q) &&
           dist(q, m) <= 5 &&
           dist(p, q) <= 25 &&
-          (pvp ? g.arena && g.canPvP(p, q) : species[q.type]?.dmg && !q.pet && g.hunts.canHit(p, q)) &&
+          (pvp ? g.arena && g.canPvP(p, q) : species[q.type]?.dmg && !q.pet && !spareAnimal(q, p, g.now) && g.hunts.canHit(p, q)) &&
           clearShot(g, p, q) &&
           clearShot(g, m, q),
       )
@@ -130,6 +131,7 @@ export function reflect(g, p, killer, dealt) {
     !(killer?.hp > 0) ||
     p.hp <= 0 ||
     killer === p ||
+    spareAnimal(killer, p, g.now) ||
     (!killer.name && !species[killer.type]?.dmg) ||
     dist(p, killer) > 3.5
   )

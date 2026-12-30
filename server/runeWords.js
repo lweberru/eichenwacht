@@ -1,3 +1,4 @@
+import { spareAnimal } from './taming.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
 import { syncMyth } from './mythicCombat.js'
@@ -201,6 +202,7 @@ export function spreadEmbers(g, p, m) {
     const gap = dist(q, m)
     if (
       gap > range ||
+      spareAnimal(q, p, g.now) ||
       !samePlane(p, q) ||
       dist(p, q) > 25 ||
       safe(q) ||

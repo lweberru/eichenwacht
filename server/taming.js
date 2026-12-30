@@ -10,6 +10,13 @@ import { train, rank } from '../client/progression.js'
 import { odds, canKeep, tameMs } from '../client/taming.js'
 import { pursue } from './pursuit.js'
 
+// The handler can still attack deliberately. Other players keep their own
+// targets, even if they try to tame the same animal a few seconds later.
+export function spareAnimal(m, p, now) {
+  return (m.tamer && m.tamer === p.id) || (m.trust?.until > now && m.trust.owner === p.id) ||
+    m.tameGrace?.get(p) > now
+}
+
 // One short-lived offer per handler. Never persist a live monster reference in a character.
 function waiting(g, s) {
   const m = s.bond
@@ -156,13 +163,16 @@ export function tendAnimal(g, s) {
     g.event(p, 'heal', m)
     return g.note(p, animal.name + ' vertraut dir. Tierzähmung geübt.', 'gold')
   }
+  // Covers the eight-second outburst and the start of a fresh attempt.
+  m.tameGrace ??= new WeakMap()
+  m.tameGrace.set(p, now + 12000)
   g.cry(m, 'alert')
   // The top fifth of failed rolls provoke the animal, only in the wilderness.
   if (roll >= 100 - (100 - chance) * 0.2 && !safe(m) && !safe(p)) {
     m.anger = { owner: p.id, until: now + 8000 }
     m.attackAt = now + 950
     g.engage(p)
-    return fail('Tierzähmung geübt · ' + animal.name + ' wird wütend und greift an!')
+    return fail('Tierzähmung geübt · ' + animal.name + ' wird wütend und greift an! · Kein automatischer Gegenangriff für 12 Sekunden')
   }
   const a = dist(p, m) < 0.05 ? m.a || 0 : Math.atan2(m.x - p.x, m.z - p.z)
   m.flight = { x: m.x + Math.sin(a) * 8, z: m.z + Math.cos(a) * 8, until: now + 2800 }

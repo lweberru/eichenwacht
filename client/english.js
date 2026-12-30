@@ -4593,6 +4593,7 @@ export const english = {
   "wieder her": "total",
   "wird Gildenmeister. Du wirst Vogt. Das Haus bleibt in bisherigem Besitz": "will become Guildmaster. You’ll become a Steward. Ownership of the house stays the same",
   "wird wütend und greift an": "becomes enraged and attacks",
+  "Kein automatischer Gegenangriff für 12 Sekunden": "No automatic counterattack for 12 seconds",
   "wirkt Lebensstrom auf dich": "casts Life Stream on you",
   "wirkt Mondschutz auf dich": "casts Moon Ward on you",
   "wurde aufgelöst": "has been disbanded",

@@ -204,6 +204,94 @@ test('A severe failure can turn a peaceful fox against its handler briefly but l
   wait(7100)
   assert.ok(!fox.anger && !fox.target)
 })
+test('Sternhirsch · selbst mit aktiver Zielwahl warten Autoangriff und Begleiter bis zum nächsten Versuch', () => {
+  const { g, a, p, fox: stag, act, wait } = setup(0.999)
+  Object.assign(stag, { type: 'starstag', hp: species.starstag.hp, max: species.starstag.hp })
+  Object.assign(p, { a: -Math.PI / 2, weapon: 'blade', pets: ['wolf'] })
+  p.skills.tame = 100
+  p.bag.herb = 2
+  g.attackRoll = () => 0
+  act()
+  wait(5000)
+  assert.equal(stag.anger.owner, p.id)
+  for (let i = 0; i < 160; i++) {
+    g.handle(a, { op: 'move', dx: 0, dz: 0, facing: p.a, auto: true, focus: stag.id })
+    wait(50)
+  }
+  assert.ok(p.hp < 100 && a.pet && a.autoUntil > g.now)
+  assert.equal(stag.hp, stag.max)
+  assert.ok(!a.autoLock && !a.petAt && !stag.anger)
+  g.tameRoll = () => 0
+  act()
+  wait(5000)
+  assert.ok(g.snapshot(a).animal)
+})
+
+for (const weapon of ['magic', 'archery']) {
+  test(weapon + ' · nach der Zähmung kein automatisches Geschoss bei erneutem Anvisieren', () => {
+    const { g, a, p, fox, act, wait } = setup(0.999)
+    Object.assign(p, { a: -Math.PI / 2, weapon })
+    Object.assign(p.bag, { wand: 1, bow: 1, arrow: 20 })
+    Object.assign(p.equipment, { magic: 'wand', ranged: 'bow' })
+    Object.assign(p.skills, { magic: 75, archery: 75 })
+    act()
+    wait(5000)
+    wait(1000)
+    assert.equal(fox.target, p.id)
+    assert.ok(a.autoFoes.get(fox) > g.now)
+    a.autoUntil = g.now + 950
+    a.autoFocus = fox.id
+    g.autoAttack(a)
+    assert.ok(!a.autoLock && !a.autoAim)
+    assert.equal(p.bag.arrow, 20)
+    const other = { id: 'bear', type: 'bear', target: p.id, hp: 100, max: 100, x: -0.5, z: p.z }
+    g.mobs.push(other)
+    g.now += 200
+    g.autoAttack(a)
+    assert.equal(a.autoLast, other)
+  })
+}
+
+test('Wütendes Tier kann bewusst angegriffen werden, andere Gegner bleiben automatische Ziele', () => {
+  const { g, a, p, fox, act, wait } = setup(0.999)
+  Object.assign(p, { a: -Math.PI / 2, weapon: 'blade' })
+  g.attackRoll = () => 0
+  act()
+  wait(5000)
+  wait(1000)
+  const wolf = { ...fox, id: 'wolf', type: 'wolf', x: -0.5, hp: 100, max: 100, anger: null, tameGrace: null }
+  g.mobs.push(wolf)
+  a.autoFocus = fox.id
+  a.autoUntil = g.now + 950
+  g.autoAttack(a)
+  assert.equal(a.autoLast, wolf)
+  assert.ok(wolf.hp < 100)
+  assert.equal(fox.hp, fox.max)
+  wait(2000)
+  g.handle(a, { op: 'act', key: 1, id: fox.id })
+  assert.ok(fox.hp < fox.max)
+})
+
+test('Gescheiterte Wolfszähmung · Schonfrist gilt auch bei Flucht und nur für den Tierführer', () => {
+  const { g, p, fox: wolf, join, act, wait } = setup(0.7)
+  const other = join('Ida')
+  Object.assign(wolf, { type: 'wolf', hp: 20, max: 56 })
+  p.a = other.p.a = -Math.PI / 2
+  act()
+  wait(5000)
+  assert.ok(wolf.flight)
+  const target = who => {
+    wolf.target = who.id
+    return g.enemy(who, wolf.id, 3, undefined, undefined, false, true)
+  }
+  assert.equal(target(other.p), wolf)
+  assert.ok(!target(p))
+  g.now += 11999
+  assert.ok(!target(p))
+  g.now++
+  assert.equal(target(p), wolf)
+})
+
 test('A severe failure in a sanctuary only makes the animal flee', () => {
   const { p, fox, act, wait } = setup(0.99, 0)
   act()

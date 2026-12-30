@@ -168,10 +168,12 @@ test('Embers spread once to an eligible nearby target and cannot make a chain', 
   set(p, 'ashes')
   const q = { ...m, x: 1, id: 'other' },
     r = { ...q, x: 2, id: 'last' }
-  g.mobs.push(q, r)
+  const spared = { ...q, type: 'wolf', id: 'spared', x: 0.5, tameGrace: new WeakMap([[p, g.now + 12000]]) }
+  g.mobs.push(spared, q, r)
   m.burn = { until: g.now + 1000, by: p.id }
   m.hp = 10
   g.hit(p, m, 10, true, false, true)
+  assert.equal(spared.burn, undefined)
   assert.equal(q.burn.dmg, 7)
   assert.ok(q.burn.spread)
   g.now += 4000

@@ -12,6 +12,17 @@ import { odds } from '../client/taming.js'
 import * as T from '../client/vendor/three.module.min.js'
 import { footprints } from '../client/footprints.js'
 
+test('Freilebende Reittiere und Sternhirsch haben eigene Lebenswerte, auch nach erneutem Laden', () => {
+  const db = new Game().db
+  const loaded = new Game(structuredClone(db))
+  for (const [type, hp] of Object.entries({ pinto: 100, dun: 115, frostmare: 130, moonhorn: 145, embermane: 155, starstag: 110 })) {
+    const m = loaded.mobs.find(o => o.type === type)
+    assert.equal(m.max, hp, type)
+    assert.equal(m.hp, hp, type)
+    assert.equal(trackable[type].dmg, 0)
+  }
+})
+
 test('Existing herds keep edited and deleted points. New arrivals avoid campers and survive restart cooldowns', () => {
   const db = new Game().db
   db.herdVersion = 1

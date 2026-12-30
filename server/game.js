@@ -48,7 +48,7 @@ import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
 import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
-import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
+import { attempt, respond, release, offer, react, angry, spareAnimal, tendAnimal, interruptTaming } from './taming.js'
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
 import { inspectTown } from './council.js'
@@ -2802,7 +2802,8 @@ export class Game {
         }
         const enemy = this.mobs.find(
           (o) =>
-            o.hp > 0 && this.hunts.canHit(p, o) && o.target === p.id && dist(o, p) < 3 && clearShot(this, o, p),
+            o.hp > 0 && o.target === p.id && dist(o, p) < 3 && !spareAnimal(o, p, now) &&
+            this.hunts.canHit(p, o) && clearShot(this, o, p),
         )
         if (enemy && !(s.petAt > now)) {
           const { damage, until } = petStats(p)
@@ -2853,6 +2854,7 @@ export class Game {
             tauntReady: 0,
             peace: 0,
             anger: null,
+            tameGrace: null,
             trust: null,
             flight: null,
             slow: 0,
