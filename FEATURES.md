@@ -1,15 +1,17 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.134 · Live 1.3.133 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository und Live 1.3.134 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · vorbereitet
+## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 
 - [Neun Tierbegleiter](docs/BEGLEITER.md) mit eigenen Fähigkeiten und sichtbarer Bewegung zum Ziel und zurück. Unter **Heim & Tiere → Tiere** lassen sich Defensiv (Standard, 6 m), Unterstützend (eigener Treffer, 18 m) und Friedlich einzeln speichern. Spezialangriffe frühestens alle zehn Sekunden, auch bei Tierwechsel.
 - Pfote für tatsächlichen Schaden und Hilfe, räumliche Tierlaute und 3D-Effekte. Die Einstellungen und Erklärungen sind auf Deutsch, Englisch, Französisch und Spanisch verfügbar.
 - Bei Flucht oder Wut nach einem misslungenen Zähmversuch verschonen der automatische Standardangriff und der eigene Begleiter das betreffende Tier zwölf Sekunden lang. Auch bei ausgewähltem Ziel, einem Gegentreffer oder erneutem Anvisieren bleibt die Schonfrist bestehen. Andere Gegner und andere Spieler sind davon unabhängig.
 - Das Tier kann den Tierführer bis zu acht Sekunden lang angreifen. Die Meldung erklärt die automatische Zurückhaltung. Ein bewusster Angriff bleibt möglich, ebenso der nächste Zähmversuch, sobald sich das Tier beruhigt hat. Bereits liegende Angriffszauber wirken weiter.
 - Der freilebende Sternhirsch ist ein Begleiter und hat jetzt 110 statt 54 Lebenspunkte. Die fünf Reittiere hatten jeweils 75. Jetzt hat der Auenschecke 100, der Steppenfalbe 115, der Frostschimmel 130, das Mondhorn 145 und die Glutmähne 155. Zähmchancen, Futter, Schaden und Reittempo bleiben gleich.
-- 1.894 Spieltests und vier MCP-Tests bestanden. Nach Anpassung der Effektpositionen wurden 79 Tests zu Ton, Grafik und Tieren erneut erfolgreich ausgeführt. Lokale Browserprobe mit simuliertem Touch und Sternengeweih erfolgreich. Letzter bestätigter Live-Stand ist 1.3.133.
+- 1.894 Spieltests und vier MCP-Tests bestanden. Nach Anpassung der Effektpositionen wurden 79 Tests zu Ton, Grafik und Tieren erneut erfolgreich ausgeführt. Lokale Browserprobe mit simuliertem Touch und Sternengeweih erfolgreich. Spielstart und Neuladen wurden vor und nach dem Wechsel bis zum Passwortfeld geprüft.
+- Live mit [d520fc1](https://github.com/lweberru/eichenwacht/commit/d520fc1e109fb77943c6e8ea43e39d9b840e6dfc) und Build `ac654e179ac6…`. HTTPS, WSS, geänderte Clientdateien und die Texte des Handbuchs in vier Sprachen geprüft. Beide privaten Sicherungen bestanden die Prüfsummen- und Ladeprüfung. Alle Figuren, ihre Tierbestände und der Tierfortschritt blieben erhalten. Der Abgleich der ausgewählten Felder ergab nur bei einer KI-Figur eine Änderung im Gepäck. Der Folgeplan ist leer.
+- Offen für die Spielprobe bleiben die Lautstärke auf dem iPad und das Balancing im länger dauernden Gruppenkampf.
 
 ## 1.3.133 · Belagerung, Heim, Bootsfahrt und Zugbrücken · 30. Dezember 2026 · live
 
