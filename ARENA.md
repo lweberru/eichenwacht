@@ -42,6 +42,8 @@ Die Räume werden vor dem Kampf vorbereitet. Sichtlinien und Laufwege müssen vo
 
 ## A07 und A08 · KI und Training
 
+[Klassenvergleich mit 3.504 KI-Partien und 192 zusätzlichen Magieduellen](ARENA-VERGLEICH.md) · Alle Modi, Karten und Klassenaufstellungen auf Beta 75. Die Ergebnisse sind eine Momentaufnahme der Duell-KI in 1.3.141.
+
 Freie KI-Abenteurer nehmen freiwillig teil. Sie suchen Partner, spielen in eigenen oder gemischten Teams und erinnern sich an Begegnungen, bevorzugte Partner und Rivalen. Keine Zwangszuweisung menschlicher Mitspieler. Gemeinsame Zielwahl, Schutz, Abstände und Heilung sollen erkennbar sein. Trainingspartien in isolierten Testwelten dienen der Prüfung von Rollen, Karten, Seitenvorteilen und Dauer. Kein automatischer Austausch des Produktionsmodells. Ein GPU-Server ist keine Voraussetzung.
 
 ## A09 · Saison und Händler
