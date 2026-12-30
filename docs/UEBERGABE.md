@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.144 · KI in der Arena · 30. Dezember 2026 · vorbereitet
+## 1.3.144 · KI in der Arena · 30. Dezember 2026 · live
 
 - [Arenakonzept](ARENA.md) und [KI-Auswahl](server/leagueAgents.js) mit persönlichen Ligazielen, privaten Partneranfragen, erfolgreichen Duos und Rivalitäten. Laufwege in die Schutzzone nutzen die normale Navigation. Menschen haben Vorrang bei der Suche mit KI.
 - Welt- und Regionschat können Interessenten für 1 vs 1, 2 vs 2 und 4 vs 4 gewinnen. Die Anmeldung bleibt freiwillig. Im Reiter **Admin → Arena** sind Intervall, Chance, Gewichte, Pause, Parallelgrenze, Aushilfe und eine einmalige Suche je Format verfügbar.
 - 32 Arena-Tests bestanden. Touch-Verwaltung bei 1.280, 1.024, 768 und 390 Pixel Breite geprüft. Lokale Spielsimulation mit Aufruf, Anreise, Zusage und Start in allen drei Formaten erfolgreich. Die Zahl freier Figuren und die Verteilung der Runden im laufenden Betrieb beobachten.
+- 1.973 Spieltests und vier MCP-Tests bestanden. Nach der Handbuchänderung zusätzlich 47 Prüfungen für Arena, Sprache und Homepage sowie den Touch-Test wiederholt.
+- Live bestätigt mit Commit `b74b88e3f7646b91b517c3044b3ef53135101c19` und Build `3e189b963f44`. Vorher- und Nachhersicherung stabil geladen, Konten und Figuren vollständig. Menschliche Spielstände unverändert. HTTPS, WebSocket, alle drei Ligaformate, vier Sprachen, Spielstart, Neuladen und Dateiabgleich geprüft. Dienste und Sicherungszeitgeber aktiv, abschließender OpenTofu-Plan leer.
 
 ## 1.3.143 · Arena und PvP · 30. Dezember 2026 · live
 
