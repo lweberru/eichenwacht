@@ -48,10 +48,12 @@ function realm() {
 test('A wall is perpendicular to aim. Its ten pulses track entry and exit, use one payment and train only once', () => {
   const { g, a, p, logs, wolf, cast, step } = realm()
   const first = wolf(3.9),
-    edge = wolf(0, -33.1),
+    edge = wolf(0, -33.7),
     friend = wolf(0, -32, 'fox')
   const pulse = fieldDamage(p, zonesOfMagic.firewall, g.now)
   cast('firewall')
+  assert.equal(first.hp,500)
+  step(400)
   assert.equal(first.hp, 500 - pulse)
   assert.equal(edge.hp, 500)
   const field = g.snapshot(a).fields[0]
@@ -60,9 +62,9 @@ test('A wall is perpendicular to aim. Its ten pulses track entry and exit, use o
   assert(insideField({ ...field, a: Math.PI / 2 }, { x: 0, z: -35 }))
   const bag = structuredClone(p.bag)
   const practice = structuredClone(p.practice)
-  step(999)
+  step(599)
   assert.equal(first.hp, 500 - pulse)
-  first.x = 4.01
+  first.x = 6.01
   edge.z = -32
   step(1)
   for (let i = 0; i < 8; i++) step(1000)
@@ -144,11 +146,13 @@ test('Vortex pushes away from its centre, but a dungeon wall blocks displacement
   const { g, p, wolf, cast, step } = realm()
   const w = wolf(1)
   cast('vortex')
+  step(350)
   assert(w.x > 3.4 && w.x < 3.7)
   step(15000)
   Object.assign(p, { x: 500, z: 13 })
   Object.assign(w, { x: 501, z: 13 })
   cast('vortex', { x: 500, z: 13 })
+  step(350)
   assert(w.x > 501 && w.x < 502)
   step(15000)
   const before = p.mp

@@ -1,3 +1,4 @@
+import { editBalance } from '../client/spellBalance.js'
 import { precipitationRates, weatherMinutes } from '../client/climate.js'
 import { population } from './infoFeed.js'
 import { gameDirectory } from '../client/gameDirectories.js'
@@ -747,6 +748,9 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
       } else if (m.action === 'announce') {
         if (typeof m.text !== 'string' || !m.text.trim()) return fail('Text fehlt.')
         game.broadcast({ log: 'Weltmeldung · ' + m.text.trim().slice(0, 170), tone: 'gold' })
+      } else if (m.action === 'spellBalance') {
+        if(!editBalance(game.rules,m))return fail('Ungültige oder veraltete Zauberwerte. Bitte neu laden.')
+        db.settings = { ...game.rules }
       } else if (m.action === 'climate') {
         if (!game.climate?.change(m,session?.p)) return fail('Ungültige Wetterwahl oder kein Standort im Freien.')
       } else if (m.action === 'rules') {

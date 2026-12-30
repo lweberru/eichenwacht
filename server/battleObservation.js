@@ -1,5 +1,7 @@
 // v2. Stable order, independent of translations and inventory order.
 // Only x/mask leave this module's consumers for training. Commands are ephemeral.
+import { newMagic, paths, mastery, sacrifice } from '../client/masteries.js'
+import { tuned } from '../client/spellBalance.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { dist, spells } from '../client/world.js'
 import { maxima, rank, weapons } from '../client/progression.js'
@@ -36,6 +38,8 @@ export const books = {
   ranged: school('F'),
   melee: school('N'),
 }
+export const extraBook=Object.keys(newMagic)
+export const magicV3=[...books.magic,...extraBook]
 export const support = ['heal', 'lifeflow', 'ward']
 export const drinks = ['potion', 'mana', 'energy', 'swiftness', 'ironhide', 'might', 'renewal', 'insight']
 export const inputs = 132,
@@ -60,13 +64,13 @@ export function slot(p, key, target) {
 }
 
 // Shared admission checks. Duel opponents are players and have no monster features.
-export function battleOptions(g, s, foe, party, point) {
+export function battleOptions(g, s, foe, party, point, extended=false) {
   const { p } = s,
     now = g.now,
     mode = p.weapon,
     group = weapons[mode].group
   const magic = group === 'magic',
-    book = books[group],
+    book = extended && magic ? magicV3 : books[group],
     level = rank(p, mode)
   const ready = (key) => !remaining(p, key, now)
   const open = !(
@@ -86,7 +90,7 @@ export function battleOptions(g, s, foe, party, point) {
   const full = maxima(p),
     ench = activeEnchants(p),
     d = dist(p, foe)
-  const commands = Array(outputs).fill(null)
+  const commands = Array(extended ? 51 : outputs).fill(null)
   const canHit = open && attack && g.hunts.canHit(p, foe) && g.enemy(p, foe.id, 34, undefined, foe) === foe
   const nearby = party.filter((q) => dist(p, q) <= 10 && !invisible(q, now))
   const patient = nearby[0]
@@ -120,10 +124,10 @@ export function battleOptions(g, s, foe, party, point) {
   const learned = [],
     stock = []
   for (const [i, key] of book.entries()) {
-    const rule = magic ? spells[key] : artCost(p, arts[key])
+    const rule = magic ? tuned(p,key,g.rules?.spellBalance) : artCost(p, arts[key])
     const known = (magic ? p.book : p.arts)?.includes(key) === true
     learned.push(Number(known))
-    const budget = Math.min(
+    const budget = p.leagueFighter ? 5 : Math.min(
       5,
       ...Object.entries(rule.cost)
         .filter(([, n]) => n > 0)
@@ -151,7 +155,8 @@ export function battleOptions(g, s, foe, party, point) {
     }
     if (!ready(key) || level < rule.level || p.mp < spellMana(rule, ench)) continue
     if (water && !['heal', 'lifeflow', 'spring', 'chorus', 'ward', 'light'].includes(key)) continue
-    const hostile = rule.power || Object.hasOwn(zonesOfMagic, key)
+    if(sacrifice(p,key) && p.hp<(0.15+sacrifice(p,key))*full.hp)continue
+    const hostile = key==='bloodmark'||rule.power || Object.hasOwn(zonesOfMagic, key)
     if (hostile && (!attack || !canHit || d > rule.range)) continue
     if (Object.hasOwn(zonesOfMagic, key) && !g.fields.prepare(p, key, rule.range, undefined, foe)) continue
     if ((key === 'chorus' || key === 'aegis') && !groupTargets(g, p, key).length) continue
@@ -169,7 +174,7 @@ export function battleOptions(g, s, foe, party, point) {
       command.id = p.id
     }
     if (hostile) command.id = foe.id
-    commands[i + 5] = command
+    commands[i<25?i+5:i+18] = command
   }
   if (g.martial && ready('will') && p.hp > 0) commands[33] = { op: 'will' }
   if (
@@ -197,17 +202,17 @@ export function battleOptions(g, s, foe, party, point) {
   return { commands, learned, stock, full, mode, d, level, patient }
 }
 
-export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p), point) {
+export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p), point, extended=false) {
   const { p } = s,
     { now } = g
-  const { commands, learned, stock, full, mode, d, level, patient } = battleOptions(g, s, foe, party, point)
+  const { commands, learned, stock, full, mode, d, level, patient } = battleOptions(g, s, foe, party, point,extended)
   const mask = commands.map((cmd, i) => i === 0 || !!cmd)
   const role = teamRole(g, p)
   const x = [
     p.hp / full.hp,
     p.mp / full.mp,
     p.sp / full.sp,
-    foe.hp / foe.max,
+    foe.hp / (foe.max || maxima(foe).hp),
     d / 34,
     foes.length / 5,
     Number(foe.slow > now),
@@ -222,15 +227,15 @@ export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p),
     Number(p.stunnedUntil > now || p.rootUntil > now || p.silencedUntil > now),
     ...modes.map((k) => Number(mode === k)),
     ...['tank', 'damage', 'heal'].map((k) => Number(role === k)),
-    ...learned,
-    ...stock,
+    ...learned.slice(0,25),
+    ...stock.slice(0,25),
     full.hp / 380,
     full.mp / 250,
     (equipped(p, mode)?.damage || weapons[mode].d) / 65,
     (equipped(p, 'armor')?.guard || 0) / 12,
     Number(!!species[foe.type]?.range),
     (foe.strike || species[foe.type]?.dmg || 0) / 60,
-    Math.log2(1 + foe.max) / 15,
+    Math.log2(1 + (foe.max || maxima(foe).hp)) / 15,
     Number(foe.target === p.id),
     Number(p.lifeflow?.until > now),
     Number(inDarkness(p, now, g.fires)),
@@ -238,7 +243,18 @@ export function observeBattle(g, s, foes, foe = foes[0], party = allies(g, s.p),
     0,
     0,
     0,
-    ...mask.slice(1).map(Number),
+    ...mask.slice(1,43).map(Number),
+    ...(extended ? [
+      ...extraBook.map((_,i)=>learned[i+25]||0), ...extraBook.map((_,i)=>stock[i+25]||0),
+      ...Object.keys(paths).map(id=>mastery(p,id)/100),
+      Number(p.bloodMark?.target===foe.id && p.bloodMark.until>now),
+      Number(p.lightSparkUntil>now),Number(p.hp>=0.19*full.hp),Number(p.finish?.until>now),
+      ...mask.slice(43).map(Number),
+    ]:[]),
   ].map((v) => Math.max(0, Math.min(1, Math.round(v * 100) / 100)))
   return { x, mask, commands }
 }
+// A separate observation format. Never feed an extended row to an installed v2 net.
+export const masterySchema={version:3,inputs:169,outputs:51}
+export const observeMastery=(g,s,foes,foe=foes[0],party=allies(g,s.p),point)=>
+  observeBattle(g,s,foes,foe,party,point,true)

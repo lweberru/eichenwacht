@@ -19,6 +19,9 @@ import { samePlane } from './instances.js'
 import { concealed, detects, reveal } from './karma.js'
 import { freePoint, lands, recharge, versusPlayer } from './combat.js'
 
+import {trainedArt,mastery} from '../client/masteries.js'
+import {artBoost,artContact} from './masteryEffects.js'
+
 function missing(p, cost) {
   for (const [k, n] of Object.entries(cost))
     if (availableSupply(p, k) < n) return (names[k] || martialItems[k]) + ' fehlt (' + availableSupply(p, k) + '/' + n + ').'
@@ -124,7 +127,7 @@ export function possibleArt(g, s, id, target, point) {
   const {p} = s
   const combo = id === 'N03' ? g.war.combos.books.get(p)?.list.filter(c =>
     c.id === id && c.until > g.now && (!c.target || c.target === target)) : null
-  const art = artCost(p, combo?.length ? g.war.combos.adjusted(arts[id], combo) : arts[id])
+  const art = trainedArt(p,id,artCost(p, combo?.length ? g.war.combos.adjusted(arts[id], combo) : arts[id]),id==='F20'&&g.war.marked(p,target))
   if (unavailable(g,s,id,art) || !valid(g,p,target,art) || dist(p,target) < (art.min || 0)) return false
   if (point && !inFront(p,point)) return false
   if (art.field && g.hunterFields.check(p,id,point)) return false
@@ -152,7 +155,7 @@ export function requestArt(g, s, m, pay, buffer) {
   if (m.id !== undefined && (typeof m.id !== 'string' || !m.id)) return
   reconcile(p)
   const fail = text => g.note(p, text, 'bad')
-  const error = unavailable(g, s, id, artCost(p,art), id !== 'N03')
+  const error = unavailable(g, s, id, trainedArt(p,id,artCost(p,art),id==='F20'&&g.war.marked(p,g.online.get(m.id)?.p || g.mobs.find(o=>o.id===m.id))), id !== 'N03')
   if (error) return fail(error)
   if (s.next - g.now > buffer) return fail('Noch nicht bereit.')
   if (art.target === 'enemy') m = { ...m, id: g.attackId(p, m.id, art.range ?? weapons[p.weapon].range) }
@@ -182,7 +185,7 @@ export function requestArt(g, s, m, pay, buffer) {
   const empty = !target && m.id === undefined
   if (empty) target = freePoint(g, { x: p.x, z: p.z }, heading, range)
   const selected = g.war.combos.select(p, id, target)
-  art = artCost(p,g.war.combos.adjusted(art, selected))
+  art = trainedArt(p,id,artCost(p,g.war.combos.adjusted(art, selected)),id==='F20'&&g.war.marked(p,target))
   if (id === 'F12' && g.duelTuning)
     art = { ...art, windup: art.windup + g.duelTuning.aim - arts.F12.windup }
   if (id === 'N03' && p.sp < art.sp) return fail('Du brauchst ' + art.sp + ' Ausdauer.')
@@ -308,7 +311,10 @@ function strike(g, s, a, target) {
   if (ranged) Object.assign(motion, { art: id, step: a.count, bonus: a.streak })
   else if (id === 'N06') Object.assign(motion, { art: id, step: a.count })
   if (id === 'F05') {
-    if (g.war.add(id, p, target)) g.war.combos.open(p, id, target, a.book)
+    if (g.war.add(id, p, target,art.duration+(mastery(p,'sniper')>=25?1000:0))) {
+      p.aimStarted=g.now
+      g.war.combos.open(p, id, target, a.book)
+    }
     practice(a, p)
     return
   }
@@ -350,7 +356,7 @@ function strike(g, s, a, target) {
   normal *= g.war.power(p, pvp)
   const shield = id === 'N07' && hasShield(p) ? 1.25 : 1
   const stone = art.target === 'area' ? undefined : activeStone(p,0)
-  const rolled = rollDamage(direct * factor * shield * attackFactor(p,target), p, mode, {
+  const rolled = rollDamage(direct * factor * shield * attackFactor(p,target) * artBoost(g,s,a,target), p, mode, {
     critBonus: (art.critBonus || 0) + (ranged && p.falconUntil > g.now ? 0.15 : 0),
     pvp, varianceRoll: pvp ? 0.5 : g.damageRoll?.() ?? 0.5,
     critRoll: art.noCrit || execute ? 1 : g.critRoll?.() ?? 1,
@@ -378,6 +384,7 @@ function strike(g, s, a, target) {
     g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id, art.target==='area'?undefined:{crit:rolled.crit, hidden:a.hidden && a.count===1})
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
+      artContact(g,p,a,m)
       practice(a, p)
       if (id === 'F23') a.streak++
       if (art.splash) for (const other of areaTargets(g, p, id, a.focus, a.victims, m)) {
@@ -437,6 +444,7 @@ export function advanceArt(g, s, pay) {
     if (id === 'N12') p.hp = Math.max(1, p.hp - Math.round(maxima(p).hp * 0.12))
     if (art.field || art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
     else g.engage(p)
+    g.recordTrial?.(p,id)
     recharge(p, id, g.now, art.cooldown)
     if (id === 'F19') recharge(p, 'invisible', g.now, 75)
     if (id === 'N25' || id === 'F25') recharge(p, 'master', g.now, art.cooldown)

@@ -47,7 +47,7 @@ export class Elements {
     this.game.note(p, 'Feuer gelöscht · Baum gerettet')
   }
   // A plan has no side effects until spellbook, range, resources and cooldown pass.
-  plan(key, o) {
+  plan(key, o, geometry) {
     const g = this.game
     if (
       !Object.hasOwn(fieldMagic, key) ||
@@ -57,7 +57,7 @@ export class Elements {
       outside(o)
     )
       return
-    const v = fieldMagic[key]
+    const v = geometry || fieldMagic[key]
     const plants = localObjects(o, Math.hypot(v.r, v.width || 0) + 0.1).filter((t) =>
       insideField(o, t, v),
     )

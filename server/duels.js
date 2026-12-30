@@ -1,3 +1,4 @@
+import {checkTrial} from './masteries.js'
 import { gear } from '../client/gear.js'
 import { League } from './league.js'
 import { rooms, courtHalf, gateHalf } from '../client/arenaRooms.js'
@@ -172,6 +173,8 @@ export class Duels {
   start(l, entries) {
     const g = this.g
     const arena = new g.constructor({ spawns: [] }, { martial: g.martial, runecraft:g.runecraft })
+    arena.rules.spellBalance = g.rules.spellBalance
+    arena.rules.balanceRevision = g.rules.balanceRevision
     arena.now = g.now
     arena.critRoll = g.critRoll
     arena.arena = true
@@ -204,6 +207,7 @@ export class Duels {
         'team',
         'fire',
         'lifeflow',
+        'feintHit',
         'hidden',
         'ward',
         ...(arena.martial ? ['aegis', 'brace', 'aimUntil', ...Object.keys(elixirs)] : []),
@@ -214,6 +218,7 @@ export class Duels {
         'lastAttack',
         'engagedUntil',
         'cooldowns',
+        'bloodMark','bloodShield','lightSparkUntil','offeredUntil','gustUntil','gustOrigin','lastFlame','lastIce','finish','finishLock','aimStarted',
         'cloakUntil', 'windUntil', 'falconUntil', 'scoutUntil', 'volleyUntil', 'hideBlockedUntil',
         'silencedUntil', 'smokeUntil', 'suppressedUntil', 'cloudUntil', 'caltropsUntil',
         'avatarUntil', 'stunnedUntil', 'fearUntil', 'fortressUntil', 'rootUntil', 'willUntil',
@@ -312,6 +317,7 @@ export class Duels {
       watching:watch?watch.fighter.p.name:undefined,
       outcome: m.players.get(s).outcome,
       preview:m.preview,
+      training:m.training && {path:m.training.path,stage:m.training.stage,used:m.training.used.size},
       living:m.league?.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
       id: m.id,
       mode: m.mode,
@@ -375,6 +381,16 @@ export class Duels {
     }
     this.league.tick()
     for (const m of this.active) {
+      if(m.training){
+        m.arena.tick(dt,g.now)
+        const {other,foe,stage}=m.training
+        if(stage!==1&&other.agent&&other.agent.next<=g.now&&foe.hp>0){
+          other.agent.next=g.now+300
+          duelTurn(m.arena,other.agent)
+        }
+        checkTrial(g,m)
+        continue
+      }
       if(m.preview){
         if(g.now>=m.end) this.disconnect(m.players.keys().next().value)
         else m.arena.tick(dt,g.now)

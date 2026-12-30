@@ -1,3 +1,4 @@
+import { newMagic, mastery } from './masteries.js'
 import { pvpFrostMs, offensiveBonus } from './pvpMagic.js'
 import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
@@ -6,6 +7,7 @@ import { equipped, runePower } from './equipment.js'
 // Milliseconds before release. Quick spells (including Ward and Ice Lance)
 // are instant. Recovery and the per-spell cooldown are separate clocks.
 export const spellWindup = Object.freeze({
+  ray:350, bloodreap:650,
   heal: 1000, spring: 1050, chorus: 1050,
   drain: 450, chain: 500, blizzard: 650, hail: 550, meteors: 750, meteor: 950,
 })
@@ -16,13 +18,15 @@ export const damageBreaksSpell = (key) => key === 'heal' || key === 'spring' || 
 // Use a stable reference patient (the caster), so moving allies and missing
 // health cannot change the cost in time once the cast has started.
 export function castTime(p, key, times = spellWindup) {
-  if (key !== 'spring' && key !== 'chorus') return times[key] ?? 0
+  if (key !== 'spring' && key !== 'chorus') return Math.max(0,(times[key] ?? spellWindup[key] ?? 0) -
+    (key==='heal' && mastery(p,'light')>=75 ? 80 : key==='meteor' && mastery(p,'flame')>=75 ? 100 : 0))
   const strength = healingPower(p, key)
   return times[key] + 50 * Math.min(15, Math.max(0, Math.round((strength - 20) / 5)))
 }
 
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
+  ...Object.fromEntries(Object.entries(newMagic).map(([k,row])=>[k,row[6]])),
   firewall: 16,
   frostfield: 18,
   vortex: 14,
@@ -275,7 +279,7 @@ export function impactTime(fx, motion) {
   if (fx === 'arrow')
     return motion?.slot >= 0 ? contact(motion) : arrowRelease(motion?.ms || 0) + arrowTravel
   if (fx === 'spark') return contact(motion)
-  if (['bolt', 'chain', 'jump'].includes(fx)) return 160
-  if (['fire', 'ice', 'blizzard', 'drain', 'meteor', 'burst'].includes(fx)) return 410
+  if (['arcspark','bolt', 'chain', 'jump'].includes(fx)) return 160
+  if (['ray','splinter','sting','bloodreap','fire', 'ice', 'blizzard', 'drain', 'meteor', 'burst'].includes(fx)) return 410
   return 0
 }

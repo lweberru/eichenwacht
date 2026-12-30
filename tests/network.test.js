@@ -1,3 +1,4 @@
+import { defaults as spellDefaults } from '../client/spellBalance.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -283,6 +284,12 @@ test(
     await a.request({...eventRules,rules:{unknown:{chance:0,strength:2}}},deny)
     const changedWeather=await a.request(eventRules,m=>m.adminState)
     assert.deepEqual(changedWeather.climate.config.eventRules,eventRules.rules)
+    const tuning = {op:'admin',action:'spellBalance',id:'firewall',revision:0,values:{...spellDefaults('firewall'),width:2.1}}
+    await b.request(tuning,deny)
+    await a.request({...tuning,values:{...tuning.values,width:300}},deny)
+    const tunedWorld=await a.request(tuning,m=>m.adminState)
+    assert.deepEqual(tunedWorld.rules.spellBalance.firewall,{width:2.1})
+    await a.request(tuning,deny)
     const weather = { op: 'admin', action: 'rules', weather: 'auto', pvp: true, harvest: 1,
       registration: true, precipitation: 35, weatherInterval: 4 }
     await b.request(weather, deny)
@@ -290,6 +297,7 @@ test(
     await a.request({ ...weather, weatherInterval: 0 }, deny)
     const weatherState = await a.request(weather, (m) => m.adminState)
     assert.equal(weatherState.rules.precipitation, 35)
+    assert.equal(weatherState.rules.spellBalance.firewall.width,2.1)
     assert.equal(weatherState.rules.weatherInterval, 4)
     const stats = await a.request(
       { op: 'admin', action: 'rules', weather: 'rain', pvp: false, harvest: 2, registration: true },
@@ -465,6 +473,9 @@ test(
     const access = await manage(c, 'list', '', (m) => m.adminState)
     assert.equal(access.canPromote, true)
     assert.equal(access.automaticEvents, false)
+    assert.deepEqual(access.rules.spellBalance.firewall,{width:2.1})
+    const resetSpell=await c.request({...tuning,revision:1,reset:true},m=>m.adminState)
+    assert.deepEqual(resetSpell.rules.spellBalance,{})
     assert.deepEqual(access.leagueAgents.settings,activity)
     assert.deepEqual(access.climate.config.eventRules,eventRules.rules)
     assert.equal(access.users.filter((a) => a.admin).length, 2)

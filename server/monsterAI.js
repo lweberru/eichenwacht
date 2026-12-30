@@ -53,7 +53,7 @@ export function dangers(g, m) {
       area.blast ||
       area.until <= g.now ||
       area.start > g.now ||
-      dist(m, area) > def.r + 4 ||
+      dist(m, area) > (area.r ?? def.r) + 4 ||
       !samePlane(area, m) ||
       !samePlane(owner, m) ||
       !g.hunts.canHit(owner, m) ||
@@ -63,7 +63,7 @@ export function dangers(g, m) {
     zones.push({
       owner,
       token: area,
-      contains: (p) => insideField(area, p, def, 0.08),
+      contains: (p) => insideField(area, p, undefined, 0.08),
       exposure: (elementMultiplier(m.type, spellElement[area.key]) - 0.8) * 2.5,
     })
   }

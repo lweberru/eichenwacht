@@ -1,3 +1,4 @@
+import { newMagic } from './masteries.js'
 export const herbs = {
   herb: ['Sternkraut', 0xe279ff, 'Alle Regionen'],
   nettle: ['Silbernessel', 0xe5f6df, 'Wälder und Wiesen'],
@@ -136,7 +137,7 @@ export const extraSpells = {
     range: 18,
     cost: { emberSalt: 1 },
     delay: 1100,
-    desc: '8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde.',
+    desc: '12 × 3,2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde.',
   },
   frostfield: {
     name: 'Eisfläche',
@@ -146,7 +147,7 @@ export const extraSpells = {
     range: 19,
     cost: { frostSalt: 1 },
     delay: 950,
-    desc: '10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m.',
+    desc: '10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 5,4 m.',
   },
   vortex: {
     name: 'Windwirbel',
@@ -176,7 +177,7 @@ export const extraSpells = {
     range: 20,
     cost: { frostSalt: 1 },
     delay: 1100,
-    desc: '8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m.',
+    desc: '8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 6 m.',
   },
   meteors: {
     name: 'Meteoritenschauer',
@@ -274,10 +275,10 @@ export const extraSpells = {
     scaling: 1.25,
     duel: [17, 26],
     range: 20,
-    radius: 5,
+    radius: 6.5,
     cost: { frostSalt: 1 },
     delay: 2200,
-    desc: '46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden.',
+    desc: '46 Schaden und 75 % davon an weiteren Monstern in 6,5 m. Verlangsamt 6 Sekunden.',
   },
   meteor: {
     name: 'Sternenfall',
@@ -305,6 +306,11 @@ export const reagents = {
   frostSalt: ['Frostsalz', { dew: 1, bell: 1 }, [12, 15, 18, 21]],
   lifeEssence: ['Lebensessenz', { herb: 1, bell: 1 }, [5, 6, 7, 8]],
 }
+for(const [id,[name,level,mana,range,power,duel,,,desc]] of Object.entries(newMagic)) {
+  spellLessons[id]=[level,level===4||id==='splinter'?0:level*2]
+  extraSpells[id]={name,shortcut:'–',symbol:'✧',mana,range,power,duel,scaling:0.25,delay:950,
+    cost:id==='splinter'?{frostSalt:1}:{herb:1},desc}
+}
 export function registerMagic(spells, names, recipes, price) {
   for (const [id, [name, cost, batches]] of Object.entries(reagents)) {
     names[id] = name
@@ -326,6 +332,6 @@ export function registerMagic(spells, names, recipes, price) {
       s.scroll = 'scroll_' + id
       names[s.scroll] = 'Schriftrolle · ' + s.name
       s.source = libraries[lesson]
-    } else if (lesson) s.fee = lesson
+    } else if (lesson !== undefined) s.fee = lesson
   }
 }

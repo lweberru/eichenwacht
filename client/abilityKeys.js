@@ -135,7 +135,7 @@ export function swapKeys(p,school,a,b) {
 export function useRecommended(p,school) {
   const {name} = bindings(p,school)
   const current = keyMap(p,school)
-  if (schoolIds[school].every(k => current[k] === recommendations[school][k])) return true
+  if (schoolIds[school].every(k => current[k] === (recommendations[school][k]||''))) return true
   try { localStorage.setItem(name+'.previous',JSON.stringify(current)) } catch { return false }
   return saveMap(p,school,recommendations[school])
 }

@@ -78,7 +78,7 @@ Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Selte
 
 Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
 
-Alle 25 Sprüche lassen sich vormerken. Alle Schnellplätze wirken Zauber direkt. Das gilt auch für früher gespeicherte Geländevarianten. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
+Alle 33 Sprüche lassen sich vormerken. Alle Schnellplätze wirken Zauber direkt. Das gilt auch für früher gespeicherte Geländevarianten. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
 
 Wische auf freier Spielfläche nach oben oder unten, um die Kamera zu neigen, und nach links oder rechts, um sie zu drehen. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
 
@@ -199,6 +199,14 @@ Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wisch
 Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
 
 **Arena der Krone** · Über die Krone im Spielmenü öffnest du Antreten, Rangliste und Belohnungen. Wähle 1 vs 1, 2 vs 2 oder 4 vs 4. Im Doppel kannst du dich auch allein anmelden. Wähle „Nur Menschen“ oder „Mit KI“. Freie KI-Figuren können nach der angezeigten Wartezeit einspringen, standardmäßig nach zehn Sekunden. Mit „Wer kommt zum 2 gegen 2?“ kannst du im Welt- oder Regionschat Interessenten suchen. Melde dich anschließend selbst an. Das Duo gilt nur für die Runde. Übungsduelle und Gilden findest du über das Gruppensymbol.
+### Meisterschaft und Übungsplatz
+
+Öffne **Charakter → Meisterschaft**. Ab Rang 10 einer Kampffertigkeit kannst du bis zu drei Wege kombinieren. Dein höchster erreichter Kampfrang bestimmt den Vorrat in Fünferschritten. Für jeden Weg brauchst du mindestens zehn Punkte. Die Boni bei 10, 25, 50, 75 und 100 setzen die passende Waffe und den entsprechenden aktuellen Rang voraus. Die fünf Kernaktionen lernst du weiterhin einzeln. Alrik unterrichtet auch Funkenstoß, Aderstich, Lichtlanze, Blutmal, Eissplitter, Blutschleier, Sturmschritt und Bluternte.
+
+Probiere den Entwurf bei Alrik, Garrik oder Elara in Lichtfurt mit einer Kopie deiner Figur aus. Das kostet weder Vorräte noch Ligapunkte. Freie Punkte kannst du kostenlos vergeben. Um Punkte zurückzunehmen, starte die Meisterprüfung. Gewinnen musst du gegen ein ruhendes Ziel, ein bewegliches Ziel und einen Übungspartner. Setze dabei mindestens eine, zwei und zuletzt drei verschiedene Kernaktionen des Prüfungswegs ein. Bis du nach sechs Stunden bestätigst, gilt deine alte Wahl. Du zahlst dann 20 Gold pro freigeschaltetem Punkt. Innerhalb von 72 Stunden nach einem Wechsel verdoppelt sich der Preis. Abbrechen ist kostenlos.
+
+Feuerwand, Eisfläche, Eisregen, Windwirbel und Meteoritenschauer breiten sich vom Zielpunkt nach außen aus. Der leuchtende Rand zeigt, wo der erste Impuls gerade ankommt. In der Mitte trifft er sofort, außen etwas später. Betrittst du das Feld erneut, löst du keinen weiteren Starttreffer aus. Die Tabellen nennen die Standardwerte. Maßgeblich sind die Einstellungen deiner Welt im Zauberbuch.
+
 **Zauber unterbrechen** · Im Buch siehst du die Zauberzeit. Beginnt eine sichtbare Figur einen Zauber mit Vorbereitung, steht dessen Name neben ihrer Lebensanzeige. Ein Treffer mit Lebenspunktverlust unterbricht Heilung, Quellsegen, Chor des Lebens und den Meisterschuss. Um einen Angriffszauber zu stoppen, nutze Betäubung oder Störschuss. Deinen eigenen Fortschritt siehst du am Balken. Such dir zum Heilen Deckung. Heilung dauert eine Sekunde. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1,05 bis 1,8 Sekunden. Frostlanze, Mondschutz und Sternenwall wirken sofort. Auch Lebensstrom startet sofort und heilt dann schrittweise.
 
 **Waffenwahl in der Liga** · Wechsle deine Waffe während der 15 Sekunden in der Startbox. Sobald sich das Gitter öffnet, bleibst du bis zum Rundenende im Kampf. Auch hinter Deckung kannst du die Waffe dann nicht mehr wechseln.
@@ -482,32 +490,40 @@ Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenst
 | F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. | 17–27 vor Boni |
 | R | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. | – |
 | C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. | 12–19 vor Boni |
+|  | Funkenstoß | 4 | 0 Gold | 9 | 3 s | 1 × Sternkraut | Reichweite 16 m · Ein schneller Blitz während der Bewegung. | 15–23 vor Boni |
+|  | Aderstich | 4 | 0 Gold | 8 | 4 s | 1 × Sternkraut | Reichweite 16 m · Opfere 2 % Leben. Bei einem eigenen Blutmal holst du den Einsatz bei Schaden zurück. | 16–24 vor Boni |
+|  | Lichtlanze | 4 | 0 Gold | 12 | 4 s | 1 × Sternkraut | Reichweite 18 m · Ein Treffer verstärkt deine nächste wirksame Heilung binnen 6 s um 5 %. | 20–29 vor Boni |
 | < | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. | – |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. | – |
-| G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. | Siehe PvP-Felder |
+| G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 12 × 3,2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. | Siehe PvP-Felder |
 | ß | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. | – |
+|  | Blutmal | 12 | 24 Gold | 12 | 12 s | 1 × Sternkraut | Reichweite 18 m · Markiere ein feindliches Ziel für 6 s für Aderstich oder Bluternte. | – |
 | K | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. | – |
-| M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. | Siehe PvP-Felder |
+| M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 5,4 m. | Siehe PvP-Felder |
 | H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. | – |
 | L | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. | – |
 | T | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. | 34–44 vor Boni |
 | Ä | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. | – |
+|  | Eissplitter | 20 | 0 Gold | 12 | 5 s | 1 × Frostsalz | Reichweite 18 m · 15 % mehr Schaden gegen verlangsamte Ziele. | 14–21 vor Boni |
 | U | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Sturmsalz | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. | Siehe PvP-Felder |
+|  | Blutschleier | 22 | 44 Gold | 16 | 20 s | 1 × Sternkraut | Tausche 4 % Leben gegen einen Schild von 10 % für 4 s. | – |
 | + | Teamportal | 24 | 75 Gold | 40 | 90 s | 2 × Sturmsalz | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. | – |
 | B | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutsalz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. | 28–42 vor Boni |
 | Ü | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutsalz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. | Siehe PvP-Felder |
 | O | Sternenwall | 28 | 95 Gold | 38 | 32 s | 2 × Lebensessenz | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. | – |
 | I | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Lebensessenz | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. | – |
 | Ö | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Lebensessenz | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. | 29–33 vor Boni |
-| J | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. | Siehe PvP-Felder |
+|  | Sturmschritt | 35 | 70 Gold | 18 | 16 s | 1 × Sternkraut | Für 2 s um 20 % schneller laufen. | – |
+| J | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostsalz | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 6 m. | Siehe PvP-Felder |
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Sturmsalz | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. | 23–37 vor Boni |
-| Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. | 17–26 vor Boni |
+| Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 6,5 m. Verlangsamt 6 Sekunden. | 17–26 vor Boni |
+|  | Bluternte | 50 | 100 Gold | 26 | 14 s | 1 × Sternkraut | Reichweite 17 m · Verbraucht dein Blutmal und heilt 30 % des Schadens bis 6 % deines Lebens. | 24–34 vor Boni |
 | P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. | Siehe PvP-Felder |
 | Y | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. | 37–50 vor Boni |
 
 ## Magier im PvP · Arena und Duelle
 
-PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). Supernova 49 · Sternenfall 43 · Eisblüte 41 · Sternlanze 40 · Donnerkeil 39 · Feuerring 35 · Blutpakt 31 · Kettenblitz 30 · Feuerkugel 22 · Eissturm 21 · Frostlanze 15. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.
+PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). Supernova 49 · Sternenfall 43 · Eisblüte 41 · Sternlanze 40 · Donnerkeil 39 · Feuerring 35 · Blutpakt 31 · Kettenblitz 30 · Bluternte 29 · Lichtlanze 24 · Feuerkugel 22 · Eissturm 21 · Aderstich 20 · Funkenstoß 19 · Eissplitter 17 · Frostlanze 15. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.
 
 ## PvP-Arena · Magierangriffe im Vergleich
 
@@ -521,6 +537,11 @@ PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen
 | Kettenblitz | Buch · 23–37 vor Boni · Vorbereitung 0,5 s | 30 / 27 | 28 (Treffer erstattet 12) | 12 s | – |
 | Eissturm | Buch · 17–26 vor Boni · Vorbereitung 0,65 s | 21 / 19 | 30 (Treffer erstattet 13) | 16 s | 2,4 s langsam |
 | Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 43 / 39 | 42 (Treffer erstattet 19) | 22 s | – |
+| Funkenstoß | Buch · 15–23 vor Boni · Vorbereitung 0 s | 19 / 17 | 9 (Treffer erstattet 2) | 3 s | – |
+| Aderstich | Buch · 16–24 vor Boni · Vorbereitung 0 s | 20 / 18 | 8 (Treffer erstattet 2) | 4 s | – |
+| Lichtlanze | Buch · 20–29 vor Boni · Vorbereitung 0,35 s | 24 / 22 | 12 (Treffer erstattet 4) | 4 s | – |
+| Eissplitter | Buch · 14–21 vor Boni · Vorbereitung 0 s | 17 / 15 | 12 (Treffer erstattet 4) | 5 s | – |
+| Bluternte | Buch · 24–34 vor Boni · Vorbereitung 0,65 s | 29 / 26 | 26 (Treffer erstattet 11) | 14 s | – |
 | Sternlanze | Zauberstab · +23,075 % auf zeitabhängigen Schaden vor Begrenzung | 40 / 37 | 16 | 6 s | – |
 | Eisblüte | Zauberstab · +14,3 % auf zeitabhängigen Schaden vor Begrenzung | 41 / 37 | 14 | 10 s | 1,6 s langsam |
 | Supernova | Zauberstab · +18,525 % auf zeitabhängigen Schaden vor Begrenzung | 49 / außer Reichweite | 20 | 14 s | – |
@@ -1384,11 +1405,11 @@ Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gef
 | Sternenfall | 5 m Radius | Entzündet Bäume und schmilzt Eis |
 | Frostlanze | 4,7 m Radius | Löscht Brände und bildet Eis für 60 Sekunden |
 | Eissturm | 6,5 m Radius | Löscht Brände und bildet Eis für 90 Sekunden |
-| Feuerwand | 8 × 2 m | Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
-| Eisfläche | 3,6 m Radius | Löscht Brände und bildet Eis für 35 Sekunden ab dem letzten Impuls |
+| Feuerwand | 12 × 3.2 m | Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
+| Eisfläche | 5,4 m Radius | Löscht Brände und bildet Eis für 35 Sekunden ab dem letzten Impuls |
 | Windwirbel | 4,2 m Radius | Wirbelt Blätter auf und reißt Kräuter aus |
 | Meteoritenschauer | 4,6 m Radius | Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
-| Eisregen | 4,4 m Radius | Löscht Brände und bildet Eis für 50 Sekunden ab dem letzten Impuls |
+| Eisregen | 6 m Radius | Löscht Brände und bildet Eis für 50 Sekunden ab dem letzten Impuls |
 | Sprengfalle | 3,4 m Radius | Bei Auslösung · Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
 
 Auf freiem Boden wirken Feuerwand, Eisfläche, Windwirbel, Sprengfalle, Eisregen und Meteoritenschauer. Die Felder bleiben am gewählten Punkt und prüfen jede Sekunde, welche Feinde im Bereich stehen. Die Sprengfalle reagiert bereits beim Betreten. Sie zerfällt nach zehn Sekunden ungenutzt. Nur die direkt anvisierte fremde Figur ist ein mögliches PvP-Ziel. Der erste Treffer gibt pro Feld eine Übung. Für den Bonusschaden zählen Magie und die Hälfte der Magiekunde zusammen. Je 42 Punkte kommt ein Schaden pro Impuls hinzu, bei einer Falle ein Schaden je sechs Punkte.

@@ -2,11 +2,11 @@
 
 **Version 1.3.145 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Spezialisierungen · 30. Dezember 2026 · Konzept
+## Spezialisierungen · 30. Dezember 2026 · lokal vorbereitet
 
-- [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit je fünf Kernaktionen, fünf Stufen und einem gemeinsamen Vorrat von bis zu 100 Punkten je Figur. Acht zusätzliche Magierzauber sind vorgeschlagen.
-- Kostenlos erproben und neue Punkte vergeben. Für die Neuverteilung sind eine persönliche Prüfung, Gold und sechs Stunden Vorbereitung vorgesehen.
-- Die Zuordnungen wurden mit den Büchern und Ligaregeln abgeglichen. Umsetzung, Wirtschaftstest und Vergleichskämpfe stehen aus. Keine Änderung am Spielbetrieb.
+- [Neun Meisterschaften](docs/SPEZIALISIERUNGEN.md) mit 45 Kernaktionen, fünf Schwellen pro Weg, acht neuen Zaubern und bis zu 100 Punkten je Figur. Charakter → Meisterschaft zeigt Entwurf und aktive Verteilung. Übung und Erstvergabe sind kostenlos. Zur Neuverteilung gehören Gold, drei praktische Prüfungen und sechs Stunden Vorbereitung.
+- Feuerwand, Eisfläche, Eisregen, Meteoritenschauer und Windwirbel wachsen in 350–450 ms. Admin → Weltregeln → Zauberwerte steuert die Buchzauber zur Laufzeit. Bestehende Felder und Duellkopien behalten ihre Werte.
+- Geprüft mit 1.989 bestandenen Spieltests, drei MCP-Wissenstests, WebGL und dem Übergang in die Meisterprüfung in Chromium und 1.684 simulierten Kämpfen einschließlich Gegenprobe zur Selbstheilung. Magierduelle endeten am Zeitlimit. Weiter offen sind Geräteprüfung, breiter Teamvergleich, individuelle Prüfungsabenteuer, Wirtschaftstest und Training des neuen Modells. Kein Rollout.
 
 ## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
 

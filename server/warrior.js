@@ -14,6 +14,7 @@ import { interruptWindUp, isPhasedBoss } from './techniques.js'
 import { concealed, detects } from './karma.js'
 import { pursue } from './pursuit.js'
 
+import {mastery} from '../client/masteries.js'
 export function trialEquipment(p) {
   Object.assign(p.bag, { gold: 1286, bow: 1, crossbow: 1, shield: 1, arrow: 40 })
   for (const key of Object.keys(martialItems)) p.bag[key] = /manual/i.test(key) ? 1 : 10
@@ -126,12 +127,12 @@ export class WarriorEffects {
       if ((source !== p && concealed(this.g, source) && !detects(this.g, p, source)) ||
           (target !== p && concealed(this.g, target) && !detects(this.g, p, target))) continue
       actions.push({ id, from: source.id, to: target.id, active: true, at, until,
-        ...e.contact, tick: tick || undefined, radius: arts[id].radius, x: point?.x, z: point?.z })
+        ...e.contact, tick: tick || undefined, radius: e.radius??arts[id].radius, x: point?.x, z: point?.z })
     }
   }
   covers(e, p) {
     return e.id === 'N24' && e.until > this.g.now && joined(this.g, p, e.source) &&
-      within(e.point, p, arts.N24.radius)
+      within(e.point, p, e.radius??arts.N24.radius)
   }
   banner(p) {
     return this.list.some(e => this.covers(e, p))
@@ -286,12 +287,12 @@ export class WarriorEffects {
         }
         break
       case 'N24':
-        this.add(id, p, p, art.duration, { point: { x: p.x, z: p.z, instance: p.instance } })
+        this.add(id, p, p, art.duration, { radius:art.radius+(mastery(p,'guard')>=75?0.5:0), point: { x: p.x, z: p.z, instance: p.instance } })
         break
       default: {
         const base = { N02: 0.30, N08: 0.35, N15: 0.35, N18: 0.65, N25: 0.25 }[id] || 0
         const bonus = shield && ['N02', 'N08', 'N15', 'N18'].includes(id) ? 0.05 : 0
-        const applied = this.add(id, p, q, boostDuration(p,q,art.duration), {
+        const applied = this.add(id, p, q, boostDuration(p,q,art.duration+(id==='N02'&&mastery(p,'guard')>=10?300:0)), {
           strength: Math.round((base + bonus) * 100) / 100, shield: bonus > 0, braced: combo.N02,
         })
         if (applied && id === 'N02') this.combos.open(p, id)

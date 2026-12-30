@@ -502,7 +502,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       filter = e.target.value
       return filterUsers()
     }
-    if (['rules','announce','league-settings'].includes(e.target.form?.id)) e.target.form.dataset.edited = 'true'
+    if (e.target.form?.classList.contains('magic-balance') || ['rules','announce','league-settings'].includes(e.target.form?.id)) e.target.form.dataset.edited = 'true'
     if (e.target.matches('.agent-appearance select, .agent-appearance input')) {
       rollLook(e.target.form,e.target)
       drawAgent(e.target.form)
@@ -556,6 +556,11 @@ export function gate(transmit, leave, audio, gm, icon) {
         e.target.querySelector('button'))
     }
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
+    if(e.target.classList.contains('magic-balance')){
+      const {id,revision}=e.target.dataset
+      return transmit({op:'admin',action:'spellBalance',id,revision:Number(revision),reset:!!e.submitter?.dataset.reset,
+        values:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,Number(v)]))})
+    }
     if (e.target.id==='league-settings')
       return transmit({op:'admin',action:'leagueActivity',settings:Object.fromEntries(
         Object.entries(values).map(([k,v])=>[k,Number(v)]))})
@@ -917,7 +922,7 @@ export function gate(transmit, leave, audio, gm, icon) {
         if (creating && saved === 'agents') selected = m.agents.find(a => a.name === creating)?.id
         if (saved) creating = null
         const selectedArea = page === 'rules' && q('#habit-region')?.value
-        const opened = page === 'rules' ? ['local-history','road-history','combat-packages'].filter(id => q('#'+id)?.open) : []
+        const opened = page === 'rules' ? ['local-history','road-history','combat-packages','magic-settings'].filter(id => q('#'+id)?.open) : []
         const update = saved === page && !dirty()
         saved = null
         if (page==='climate' && q('#sky-live') && !update) {

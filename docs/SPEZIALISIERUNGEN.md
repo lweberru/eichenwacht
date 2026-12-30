@@ -1,8 +1,62 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Konzept zur Abstimmung · 30. Dezember 2026 · Noch keine Spielmechanik**
+**Lokaler Spielstand zur Erprobung · 30. Dezember 2026 · Keine Live-Freigabe**
 
-Bezugsstand ist die vorbereitete Version 1.3.146. In Produktion läuft 1.3.145. Insbesondere die neuen PvP-Werte von Feuer und Frost gehören zum Vergleichsstand. Alle neuen Zahlen in diesem Entwurf sind Startwerte für den Test.
+Die Basis ist 1.3.146. In Produktion läuft laut letzter bestätigter Übergabe 1.3.145. Die folgenden Abschnitte halten den Entwurf und die angestrebten Prüfungen fest. Dieser erste Abschnitt beschreibt, was im lokalen Stand tatsächlich funktioniert.
+
+## Spielbarer Stand
+
+Unter **Charakter → Meisterschaft** stehen neun Wege mit je fünf Kernaktionen und fünf Schwellen zur Auswahl. Die Figur kann bis zu drei Wege kombinieren. Die Vorschau zeigt erlernte und noch fehlende Aktionen. Bei den Lehrern in Lichtfurt kann man einen Entwurf üben, freie Punkte vergeben oder die Neuverteilung starten. Der Entwurfsspeicher liegt im Browser. Der aktive Plan und ein laufender Prüfauftrag gehören zum Spielstand. Die acht neuen Zauber sind für alle Magier bei Alrik erlernbar. Vorhandene Tasten und Favoriten bleiben erhalten.
+
+Die drei praktischen Prüfungen verwenden derzeit private Duellkopien mit Leihfähigkeiten. Auf ein ruhendes Ziel folgen ein bewegliches Ziel und ein kämpfender Gegner. Zum Bestehen muss man jeweils gewinnen und mindestens eine, zwei und zuletzt drei verschiedene Kernaktionen des neuen Schwerpunkts auslösen. Das Spielfenster zeigt den Weg, die Aufgabe und die Zahl der eingesetzten Kernaktionen. Gemeinsame Abklingzeiten zählen dabei nicht als Einsatz. Die persönlichen Szenen aus Abschnitt 7 und ihre angestrebte Spielzeit bleiben ein Ausbauschritt. Der Preis, die sechs Stunden Vorbereitung, der Aufschlag für raschen erneuten Wechsel und die Bestätigung gelten bereits.
+
+### Vom Zielpunkt nach außen
+
+| Zauber | Volle Ausdehnung ohne Meisterschaft | Ausbreitung | Dauer | Grundschaden je Sekunde |
+| --- | --- | ---: | ---: | ---: |
+| Feuerwand | 12 m lang und 3,2 m tief | 400 ms | 10 s | 9 |
+| Eisfläche | 5,4 m Radius | 420 ms | 10 s | 4 |
+| Eisregen | 6 m Radius | 450 ms | 8 s | 8 |
+| Windwirbel | 4,2 m Radius | 350 ms | 6 s | 3 |
+| Meteoritenschauer | 4,6 m Radius | 400 ms | 6 s | 19 |
+
+Der erste Impuls beginnt bei 20 % der jeweiligen Länge und Breite. Die Front läuft schnell an und bremst zum Rand hin ab. Bei der Feuerwand wachsen beide Enden zugleich. Trifft die Front ein Ziel, merkt sich der Server dieses Ziel bis zum Ende der Ausbreitung. Bewegung, Wiedereintritt und mehrere Server-Takte lösen keinen zweiten Anfangstreffer aus. Ab der nächsten vollen Sekunde gilt der normale Rhythmus. Der Grundschaden pro Ziel bleibt bei voller Dauer gleich. Die größere Fläche kann mehr Gegner erreichen und länger festhalten. Fallen und Runenfelder behalten ihre bisherige Auslösung. Eissturm trifft einmalig in 6,5 m Radius.
+
+[Geometrie und Zeitkurve](../client/elements.js), [Trefferprüfung](../server/fields.js) und [Darstellung](../client/fieldFX.js) nutzen die Startzeit des Servers. Die 3D-Effekte folgen der aktuellen Front. Die Bodenfläche behält ihr Geländegitter und ändert während der Ausbreitung einen Shader-Parameter. Der Test prüft beide Grafikstufen.
+
+### Werte ohne neues Release ändern
+
+Öffne **Admin → Weltregeln → Zauberwerte**, klappe einen Zauber auf und speichere seine Werte. Der Stern markiert Abweichungen. **Standardwerte** entfernt nur die Änderungen des gewählten Zaubers. Beispiel für eine 14 × 4 m große Feuerwand mit einer halben Sekunde Aufbau sind halbe Länge 7, halbe Tiefe 2 und Ausbreitung 500 ms. Flächen haben je einen Schadenswert pro Impuls. Bei direkten Angriffen lassen sich Monster-Grundwert und PvP-Spanne getrennt ändern.
+
+[Zauberregeln](../client/spellBalance.js) beschreiben die verfügbaren Felder, Grenzen und Schritte. Änderungen gelten je Welt für den nächsten ausgelösten Zauber. Die laufende Fläche und bereits erstellte Duell- und Arenakopien behalten ihre Werte. Der Server verwirft ungültige Werte und veraltete Bearbeitungen anhand einer gemeinsamen Revision. Nach einem Konflikt die Regeln erneut öffnen. Die Welt speichert nur Abweichungen in `settings.spellBalance` und die Version in `settings.balanceRevision`. Manakosten, Erholung, vorhandene Zauberzeiten, Dauer, Schaden, Größe, Aufbau und Frostbremsen sind je nach Zauber verfügbar. Gemeinsame Mindestpausen, Schutzgrenzen, Meisterschaftsboni und die Formeln der Heilung bleiben Spielregeln im Code. Das Handbuch und der daraus erstellte MCP-Katalog zeigen die Standardwerte.
+
+### KI und Versuchsgrenzen
+
+KI-Figuren wählen zunächst einen erreichbaren Schwerpunkt aus ihren stärksten Gruppen, ihrer Waffe und bekannten Aktionen. Sie füllen ihn mit freien Punkten auf. Ein automatischer kostenpflichtiger Wechsel ist noch nicht aktiv. Die Duelltaktik bewertet gelernte Kernaktionen mit ihrer Meisterschaft. Gegen Monster kann eine passende gelernte Aktion einen vorgeschlagenen Basisangriff ergänzen. Das vorhandene Netz behält seine 132 Eingaben und 43 Ausgänge. Die getrennte Funktion `observeMastery` bietet 169 Eingaben und 51 Ausgänge für künftige Trainingsläufe. Es wurden keine neuen Modellgewichte trainiert oder freigeschaltet.
+
+### Messreihe vom 30. Dezember
+
+Die offline erzeugten Versuche verwenden die Ausrüstung und Nebenfertigkeiten einer Beta-75-Figur. Nur die aktive Waffenfertigkeit, der reine Weg und die erreichbaren Buchaktionen werden auf 50, 75 oder 100 gesetzt. Jedes Duell läuft auf allen vier Karten in Hin- und Rückrichtung. Eine Zufallsfolge pro Karte erlaubt wiederholbare Funktionsproben. Diese Zahlen sind keine Prognose für die Liga.
+
+| Rang | Feuer gewinnt | Frost gewinnt | Magier gegen Krieger | Magier gegen Jäger | Krieger gegen Jäger |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 37/64 | 30/64 | 54/80 | 31/80 | 12/32 |
+| 75 | 37/64 | 31/64 | 51/80 | 40/80 | 16/32 |
+| 100 | 31/64 | 29/64 | 51/80 | 43/80 | 10/32 |
+
+Die ersten beiden Spalten zählen alle Gegner außer dem eigenen Weg. Die übrigen Spalten nennen Siege der zuerst genannten Klasse. **Alle 360 Duelle zwischen zwei Magiern gingen über die volle Zeit.** Ihre Wertung folgt der Zeitentscheidung. Auf Rang 75 kam Licht auf 43, Verteidigung auf 21 Siege gegen die anderen acht Wege. Mit nur einer Zufallsfolge ist das ein Prüfhinweis. Gerade für die Verteidigung zählt zusätzlich der Nutzen im Team.
+
+Als Gegenprobe wurden Heilung, Quellsegen und Lebensstrom bei Selbstanwendung auf Rang 75 versuchsweise auf 80 % reduziert. Wieder erreichten sämtliche 120 Magierduelle das Zeitlimit. Gleichzeitig fiel die Siegzahl gegen Jäger von 40 auf 17 aus 80. Deshalb bleibt der Wert bei 100 %. Der Admin kann die drei Prozentsätze für Duelle und Liga einzeln ändern. Heilung anderer Figuren und offene Welt bleiben davon unberührt. Als Nächstes lohnt ein Test, ob die KI ihre Angriffsspitzen besser mit dem Ende des gegnerischen Schilds abstimmen kann.
+
+Im 2 gegen 2 traten alle 45 Kombinationen jeweils gegen zwei Referenzteams mit Seitenwechsel an. Vier der 180 Kämpfe erreichten das Zeitlimit. Die 4-gegen-4-Stichprobe umfasste 16 der 495 Aufstellungen, 64 Kämpfe und keine Zeitentscheidung. Die Befunde belegen die Spielbarkeit dieser Stichprobe. Offen sind die vollständige Teamreihe, gemischte Meisterschaften, die Wirtschaftsmessung, echte Spieler und die Geräteprüfung am iPad.
+
+```sh
+# Rang, Teamgröße, Schrittweite der Aufstellungen, Selbstheilung in Prozent
+node tools/masteryBalance.mjs 75 1
+node tools/masteryBalance.mjs 75 1 1 80
+node tools/masteryBalance.mjs 75 2
+node tools/masteryBalance.mjs 75 4 31
+```
 
 ## 1. Die Entscheidung für den Spieler
 

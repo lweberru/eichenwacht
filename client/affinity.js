@@ -49,6 +49,7 @@ export const monsterAffinities = {
 }
 
 export const spellElement = {
+  arcspark:'air', sting:'earth', splinter:'ice', bloodreap:'earth',
   fire: 'fire',
   burst: 'fire',
   firewall: 'fire',

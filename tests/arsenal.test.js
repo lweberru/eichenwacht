@@ -330,7 +330,7 @@ test('Staff, bow and crossbow use their full reach, including specials and their
   }
 })
 
-test('All fourteen offensive spells reach a distant target or ground point, but reject one centimetre beyond', () => {
+test('All offensive spells reach a distant target or ground point, but reject one centimetre beyond', () => {
   const ranges = {
     fire: 18,
     ice: 20,
@@ -340,6 +340,7 @@ test('All fourteen offensive spells reach a distant target or ground point, but 
     chain: 20,
     blizzard: 20,
     meteor: 21,
+    arcspark:16, sting:16, ray:18, splinter:18, bloodmark:18, bloodreap:17,
     firewall: 18,
     frostfield: 19,
     vortex: 18,
@@ -362,7 +363,7 @@ test('All fourteen offensive spells reach a distant target or ground point, but 
     p.book = [key]
     Object.assign(p.bag, spell.cost)
     const cast = () =>
-      command('cast', { spell: key, ...(spell.power ? { id: m.id } : { point: { x: m.x, z: m.z } }) })
+      command('cast', { spell: key, ...(spell.power || key==='bloodmark' ? { id: m.id } : { point: { x: m.x, z: m.z } }) })
     const before = structuredClone([p.mp, p.bag, p.cooldowns])
     cast()
     assert.deepEqual([p.mp, p.bag, p.cooldowns], before, key)
@@ -372,6 +373,7 @@ test('All fourteen offensive spells reach a distant target or ground point, but 
     cast()
     assert.equal(p.mp, 100 - spell.mana, key)
     if (spell.power) assert.ok(m.hp < m.max, key)
+    else if(key==='bloodmark')assert.equal(p.bloodMark.target,m.id)
     else assert.equal(dist(p, g.fields.active[0].area), d, key)
   }
 })

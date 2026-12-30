@@ -1,3 +1,4 @@
+import { tuned } from './spellBalance.js'
 import { addPhrases, t } from './i18n.js'
 import { accuracy, castTime, damageBreaksSpell, recoverySeconds, critChance } from './combat.js'
 import { availableSupply, usesLeft } from './martial.js'
@@ -37,9 +38,9 @@ export function lessonCost(p, spell) {
 // Lessons have their own cost and do not require a wand or casting supplies.
 export function spellEntry(state, id, touch = false) {
   const { me: p, now } = state
-  const spell = spells[id], known = p.book.includes(id)
+  const spell = tuned(p,id), known = p.book.includes(id)
   const { mana, reason } = spellStatus(p, id, now)
-  const duration = state.artActions && castTime(p,id)
+  const duration = state.artActions && castTime(p,id,spell.windup==null?undefined:{[id]:spell.windup})
   const price = lessonCost(p, spell)
   const supplies = p.leagueFighter ? 'Arena · ∞' : p.freeCombat ? 'Test · frei' : Object.entries(spell.cost)
     .map(([key, count]) => names[key] + ' ' + availableSupply(p,key) + '/' + count).join(' · ') + ' · ' + usesLeft(p,spell.cost) + ' ×'
@@ -47,14 +48,15 @@ export function spellEntry(state, id, touch = false) {
   if (known) lock = p.weapon === 'magic' ? reason : 'Zauberstab anlegen'
   else if (rank(p, 'magic') < spell.level) lock = 'Magie ' + spell.level + ' benötigt'
   else if (!atMaster(state)) lock = 'Bei Alrik in Lichtfurt lernen'
-  else if (spell.scroll ? !p.bag[spell.scroll] : !spell.fee || !(p.bag.gold >= spell.fee))
+  else if (spell.scroll ? !p.bag[spell.scroll] : spell.fee !== 0 && (!spell.fee || !(p.bag.gold >= spell.fee)))
     lock = 'Schriftrolle oder Unterrichtsgeld fehlt.'
   return {
     title: spell.name + ' · Rang ' + spell.level,
     description: spellText(p, id, spell, now),
     timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') +
       (duration ? ' · ' + duration + ' ms Zauberzeit · ' + t(damageBreaksSpell(id) ? 'Durch Schaden unterbrechbar' : 'Wirkt trotz Schaden') : state.artActions ? ' · Sofort' : '') +
-      ' · ' + recoverySeconds[id] + ' s Pause',
+      ' · ' + (spell.cooldown??recoverySeconds[id]) + ' s Pause' +
+      (state.duel && spell.selfHeal!=null ? ' · Selbstheilung × '+spell.selfHeal+' %' : ''),
     supplies, source: known ? '' : 'Alriks Unterricht · ' + price,
     action: known ? 'Wirken · ' + spell.name + (touch ? '' : spellKeys(p, id)) : 'Lernen · ' + spell.name,
     hint: lock || (known ? mana + ' MP' : price),

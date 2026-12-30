@@ -26,6 +26,7 @@ import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
 import { allied, friends } from './teams.js'
 import { freeCombat } from './testProfile.js'
+import {lightHeal} from './masteryEffects.js'
 import { healingPower } from '../client/vitals.js'
 import { samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
@@ -368,11 +369,12 @@ export function groupTargets(g, p, key) {
       (key === 'chorus' || !(q.aegis > g.now)),
   )
 }
-export function groupSpell(g, p, key, group) {
+export function groupSpell(g, p, key, group, duration=12) {
+  if(p.lightSparkUntil>g.now && key==='chorus')group.sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)
   let healed = false, helped = false
   for (const q of group) {
     if (key === 'chorus') {
-      const amount = Math.min(maxima(q).hp - q.hp, g.healing(q, healingPower(p, key, q)))
+      const amount = Math.min(maxima(q).hp - q.hp, lightHeal(g,p,q,g.healing(q, healingPower(p, key, q))))
       if (amount > 0) {
         healed = true
         if (q !== p) helped = true
@@ -382,7 +384,7 @@ export function groupSpell(g, p, key, group) {
       g.event(p, key, q, Math.ceil(amount) || undefined)
     } else {
       g.support(p, q, 1)
-      q.aegis = g.now + boostDuration(p,q,12000)
+      q.aegis = g.now + boostDuration(p,q,duration*1000)
       g.event(p, key, q)
     }
     g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · ' + (q.aegis - g.now) / 1000 + ' s')

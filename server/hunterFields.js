@@ -10,6 +10,8 @@ import { angry } from './taming.js'
 import { boss } from './warrior.js'
 import { versusPlayer } from './combat.js'
 
+import {mastery} from '../client/masteries.js'
+import {prime} from './masteryEffects.js'
 const trap = id => id === 'F04' || id === 'F17' || id === 'F22'
 const status = { F17: 'smokeUntil', F18: 'suppressedUntil', F21: 'cloudUntil', F22: 'caltropsUntil' }
 const ready = (g, p) => {
@@ -53,7 +55,7 @@ export class HunterFields {
     const { x, z } = id === 'F04' ? p : point
     const armed = id === 'F04' || id === 'F17'
     const duration = armed ? arts.F04.duration : id === 'F18' ? art.interval : art.duration
-    const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius: art.radius,
+    const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius: art.radius+(id==='F17' && mastery(p,'trapper')>=50?0.3:0),
       at, until: at + duration, normal, armed, step, focus: g.online.get(focus)?.p,
       occupants: [], credit, distances: id === 'F22' ? new WeakMap() : null }
     if (!this.live(f)) return
@@ -119,6 +121,7 @@ export class HunterFields {
       if (f.armed) {
         const [m] = this.targets(f, arts.F04.radius)
         if (!m) continue
+        prime(f.owner,'trapper',this.g.now,m)
         if (f.id === 'F04') {
           if (this.g.war.root(f.owner, m, f.id, 4000)) {
             this.g.war.combos.open(f.owner, f.id, m, f.book)
@@ -152,6 +155,7 @@ export class HunterFields {
         total = Math.min(total, Math.floor(maxima(m).hp * cap), versusPlayer(f.normal, 950, false, lock))
       } else if (id !== 'F18' && boss(m)) total *= 0.8
       let damage = Math.round(pulse * total / count) - Math.round((pulse - 1) * total / count)
+      if (pulse===1 && id==='F21' && mastery(f.owner,'trapper')>=75)damage=Math.round(damage*1.05)
       if (m.name && id !== 'F18') damage = g.war.dotDamage(f.owner, m, id, damage)
       if (damage > 0) {
         this.train(f)
@@ -166,6 +170,7 @@ export class HunterFields {
       const meters = walked(f, from, m)
       if (!meters || !this.live(f) || !this.hostile(f, m)) continue
       const before = f.distances.get(m) || 0
+      if(!before)prime(f.owner,'trapper',this.g.now,m)
       const hp = m.name && maxima(m).hp
       const cost = d => hp ? Math.floor(hp * Math.min(0.10, 0.015 * d)) : Math.round(f.normal * Math.min(1.8, 0.18 * d))
       const damage = cost(before + meters) - cost(before)

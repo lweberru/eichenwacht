@@ -1,7 +1,7 @@
 import { cap, around, floor, vec } from './elementFX.js'
 import * as T from './vendor/three.module.min.js'
 import { ground } from './relief.js'
-import { zonesOfMagic, maxIceCuts, shattered } from './elements.js'
+import { zonesOfMagic, maxIceCuts, shattered, spread } from './elements.js'
 import { grain } from './surfaces.js'
 
 const { PI, sin, cos } = Math,
@@ -22,6 +22,7 @@ function sigil(scene) {
   const geometry = new T.PlaneGeometry(2, 2, 24, 24)
   const uniforms = {
     clock: { value: 0 },
+    spread: { value: 1 },
     tint: { value: new T.Color() },
     shade: { value: 0 },
     fade: { value: 1 },
@@ -61,7 +62,7 @@ function sigil(scene) {
       return 1.-smoothstep(.0,.047,b-a);
     }
     uniform vec3 tint;
-    uniform float clock,shade,fade;
+    uniform float clock,shade,fade,spread;
     varying vec2 q, worldXZ;
     float band(float r,float s){return 1.-smoothstep(.006,.021,abs(r-s));}
     void main(){
@@ -70,7 +71,8 @@ function sigil(scene) {
       float stone=texture2D(noiseMap,q*.23).a;
       // Outside a disc alpha is exactly zero. Keep texture derivatives
       // uniform, but skip the expensive ice fracture in the corners.
-      if(shade>=.5 && r>=1.) discard;
+      float front=shade<.5 ? max(abs(q.x),abs(q.y)) : r;
+      if(front>=spread) discard;
       float a=atan(q.y,q.x+.00001);
       float edge=band(r,.963);
       float body=.24+.21*n;
@@ -98,7 +100,7 @@ function sigil(scene) {
       }else{
         shine=band(r,fract(clock))*.52;
       }
-      float power=edge+shine;
+      float power=edge+shine+(1.-smoothstep(.0,.06,spread-front))*min(1.,(1.-spread)*10.);
       float alpha=min(.92,body+power)*(1.-smoothstep(.94,1.,r));
       gl_FragColor=vec4(tint*(.42+.47*n+power)+vec3(.69*power),alpha*fade);
       #include <colorspace_fragment>
@@ -112,7 +114,7 @@ function sigil(scene) {
 }
 function matches(old, o) {
   return old.start === o.start && old.a === o.a && old.x === o.x && old.z === o.z &&
-    old.key === o.key && old.blast === o.blast
+    old.r === o.r && old.width === o.width && old.key === o.key && old.blast === o.blast
 }
 function place(m, o, r, width) {
   const { position, uv } = m.geometry.attributes
@@ -127,7 +129,7 @@ function place(m, o, r, width) {
   }
   position.needsUpdate = true
   const { start, a, x, z, key, blast } = o
-  m.userData = { start, a, x, z, key, blast, points: [] }
+  m.userData = { start, a, x, z, key, blast, r:o.r, width:o.width, points: [] }
 }
 export function fieldEffects(scene, fx) {
   const pool = []
@@ -144,7 +146,7 @@ export function fieldEffects(scene, fx) {
     let j = index + 1
     while (j < pool.length && !matches(pool[j].userData, o)) j++
     if (j === pool.length) {
-      place(m, o, r, def.width || r)
+      place(m, o, r, o.width || def.width || r)
       m.material.uniforms.tint.value.set(colors[o.key])
       m.material.uniforms.shade.value =
         def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
@@ -172,7 +174,7 @@ export function fieldEffects(scene, fx) {
     // Stagger the two banks so there is fire even when looking down the wall.
     for (let i = 0; i < n; i++) {
       const d = ((2 * (i + 0.5)) / n - 1) * r
-      const w = (i % 2 ? 0.28 : -0.28) + 0.15 * sin(i * 1.7 + t)
+      const w = ((i % 2 ? 0.37 : -0.37) + 0.18 * sin(i * 1.7 + t)) * (o.width || 1) * r / (o.r || r)
       const p = at(o.x + d * c + w * s, o.z - d * s + w * c, -0.15)
       const h = 2.21 + 0.65 * sin(t * 4 + i * 8) + 0.53 * cos(t * 5.7 + i * 2.35)
       const b = low ? 0.63 : 0.45
@@ -226,10 +228,10 @@ export function fieldEffects(scene, fx) {
     for (let i = 0; i < count; i++) {
       const time = t * (hail ? 1.86 : 1) + i * 0.618
       const f = time % 1, cycle = Math.floor(time)
-      if (points[i]?.cycle !== cycle) {
+      if (points[i]?.cycle !== cycle || points[i].r !== r) {
         const a = i * 2.4 + cycle * 1.62
         const d = r * Math.sqrt((i * 0.413 + 0.19) % 1) * 0.92
-        points[i] = { cycle, a, base: at(o.x + d * cos(a), o.z + d * sin(a), 0.12) }
+        points[i] = { cycle, r, a, base: at(o.x + d * cos(a), o.z + d * sin(a), 0.12) }
       }
       const b = point.copy(points[i].base)
       if (f < 0.77) {
@@ -254,8 +256,11 @@ export function fieldEffects(scene, fx) {
       if (!def || clock < o.start || clock >= o.until || (p && Math.hypot(p.x - o.x, p.z - o.z) > 38)) continue
       const t = (clock - o.start) * 0.001,
         fade = Math.min(1, (o.until - clock) / 370)
-      const r = def.trigger && !o.blast ? def.trigger : def.r
-      const m = prepare(used++, o, r, def)
+      const outer = def.trigger && !o.blast ? def.trigger : (o.r || def.r)
+      const size = spread(o, clock)
+      const r = outer * size
+      const m = prepare(used++, o, outer, def)
+      m.material.uniforms.spread.value = size
       const { points } = m.userData
       m.visible = true
       m.material.uniforms.clock.value = t
@@ -290,10 +295,12 @@ export function fieldEffects(scene, fx) {
         for (let i = 0; i < count; i++) {
           const f = (t * 0.44 + i * 0.618) % 1,
             a = i * 2.4
-          const ice = (points[i] ??= {
+          if (points[i]?.r !== r) points[i] = {
+            r,
             base: floor(around(o, a, r * (0.87 + 0.09 * sin(i)))),
             height: 0.32 + 0.5 * cos(i * 7.32) ** 2,
-          })
+          }
+          const ice = points[i]
           const q = point.copy(ice.base)
           if (shattered(o, ice.base)) {
             const cut = o.cuts.find(c => (q.x - c.x) ** 2 + (q.z - c.z) ** 2 <= c.r ** 2)

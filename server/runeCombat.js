@@ -30,9 +30,9 @@ export function hinder(m, ms, pvp = true) {
 
 // Shared by the main target, nearby enemies and field pulses. A shorter
 // effect must never cancel a longer slow. Durations don't stack.
-export function frostSlow(m, key, now, monsterMs) {
+export function frostSlow(m, key, now, monsterMs, duelMs = pvpFrostMs[key]) {
   if (m.willUntil > now) return
-  const ms = m.name ? pvpFrostMs[key] * (m.brace > now ? 0.5 : 1) : monsterMs
+  const ms = m.name ? duelMs * (m.brace > now ? 0.5 : 1) : monsterMs
   m.slow = Math.max(m.slow || 0, now + hinder(m, ms))
 }
 

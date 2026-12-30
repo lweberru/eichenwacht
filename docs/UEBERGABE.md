@@ -6,11 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Spezialisierungen · 30. Dezember 2026 · nur Konzept
+## Spezialisierungen · 30. Dezember 2026 · lokal
 
-[Entwurf und Prüfplan](SPEZIALISIERUNGEN.md) für fünf Magierwege, Angriff und Verteidigung beim Krieger sowie Scharfschütze und Fallensteller beim Jäger. Der Nutzer möchte eine vollständige, aufwendige Neuverteilung ermöglichen. Gold, persönliche Prüfung, sechs Stunden Vorbereitung und ein Preisaufschlag bei kurzer Folge sind Vorschläge. Der alte Plan bleibt bis zur Übernahme aktiv.
+[Spielbarer Stand und Messreihe](SPEZIALISIERUNGEN.md) auf Basis des vorbereiteten 1.3.146. Neun Wege, acht Zauber, freie Übung, Reset mit drei privaten Proben und wachsendes Gelände. Charakter → Meisterschaft bei Alrik, Garrik oder Elara. Regeln in `client/masteries.js`, Lehrer und Prüfungen in `server/masteries.js`, Kampf in `server/masteryEffects.js`. Die persönlichen Duellproben sind kürzer als die im Entwurf genannten Abenteuer. Es gibt noch keine automatischen kostenpflichtigen KI-Wechsel und keine neuen Gewichte. Schema 3 ist vom aktiven v2-Modell getrennt.
 
-Bei Umsetzungsauftrag mit S01 beginnen. Zuerst Lernwege und Kosten gegen den vorbereiteten Stand 1.3.146 prüfen und die Ausgangswerte messen. Die acht neuen Zauber benötigen bei der Lernarena eigene Aktionsplätze ohne Kollision mit den bisherigen Ausgaben 30–42. Keine Umsetzung, Simulation oder Freigabe mit diesem Dokument. Der Stand von 1.3.146 bleibt unverändert.
+Admin → Weltregeln → Zauberwerte speichert Änderungen je Welt. `client/spellBalance.js` verwaltet Grenzen und Revision. `server/fields.js` übernimmt die Geometrie beim Auslösen. Der Client verwendet denselben Fortschritt aus `client/elements.js`. Die Admin-Regeln wurden einschließlich Berechtigungen und Neustart im Netzwerktest geprüft. Der MCP-Test verwendet einen lokal erzeugten Katalog mit Standardwerten. Im Checkout bestanden 1.989 Spieltests und in der Arbeitskopie drei MCP-Wissenstests. Anschließend den Prüfungsstatus im HUD vom Ligamodus getrennt und mit den gezielten Prüfungs- und Duelltests sowie einem Browserdurchlauf von der Charakteransicht bis zur laufenden Prüfung kontrolliert.
+
+1.080 Einzelduelle, 360 weitere mit 80 % Selbstheilung, 180 Teamkämpfe zu zweit und 64 zu viert. Alle Magierduelle liefen bis zum Ende. Die pauschale Kürzung verschlechterte die Bilanz gegen Jäger erheblich und wurde verworfen. Nächste Schritte sind Angriffstiming gegen Schilde, Mischwege, die übrigen Viererteams und ein iPad-Test. Vor Freigabe den Teststand mit einer Figurenkopie prüfen. Kein Push oder Rollout. Der letzte bestätigte Live-Stand bleibt 1.3.145.
 
 ## 1.3.146 · PvP-Magie · 30. Dezember 2026 · vorbereitet
 

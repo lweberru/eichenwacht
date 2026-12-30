@@ -1,3 +1,4 @@
+import { newMagic } from '../client/masteries.js'
 import { specialist, mayTank, teamRole } from './teamRoles.js'
 import { artCost } from '../client/gear.js'
 import { arts, availableSupply, schoolRank } from '../client/martial.js'
@@ -45,6 +46,17 @@ export function study(g, r, unblocked) {
       return submit('Liest · ' + arts[id].name, { op: 'learnArt', art: id })
   }
   const group = weapons[p.weapon].group
+  if (group === 'magic' && p.mastery) {
+    const alrik = g.quests.people.find(n => n.id === 'alrik')
+    if (alrik && dist(p, alrik) <= 48 && unblocked(alrik)) {
+      const spell = Object.keys(newMagic).find(k => !p.book.includes(k) &&
+        spells[k].level <= rank(p,'magic') && (p.bag.gold || 0) >= spells[k].fee)
+      if (spell) {
+        if (dist(p, alrik) > 2.4) return visit(alrik, 1.9, 'Besucht Alrik')
+        return submit('Lernt · '+spells[spell].name,{op:'learn',spell})
+      }
+    }
+  }
   const teacher = group !== 'magic' && teacherFor(group)
   if (teacher && dist(p, teacher) <= 48 && unblocked(teacher)) {
     const level = schoolRank(p, { group })

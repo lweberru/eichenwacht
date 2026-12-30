@@ -1,5 +1,6 @@
 import { leagueLock } from './arenaRooms.js'
 import { recoveryLeft } from './recovery.js'
+import {trainedArt} from './masteries.js'
 import { artCost } from './gear.js'
 import { arts, availableSupply, martialItems } from './martial.js'
 import { rank, weapons } from './progression.js'
@@ -10,10 +11,11 @@ import { names, spells } from './world.js'
 // focus must never suggest a bonus against a different enemy.
 export function currentArt(state, id, focus) {
   const base = arts[id]
-  if (id !== 'N03' && id !== 'F12') return artCost(state.me, base)
+  if (id !== 'N03' && id !== 'F12') return trainedArt(state.me,id,artCost(state.me,base),
+    id==='F20' && !!state.marks?.includes(focus))
   const match = state.artCombos?.find(c => c.id === id && c.until > state.now &&
     (!c.to || c.to === focus) && (c.sp != null || c.windup != null))
-  return artCost(state.me,match ? { ...base, min: match.min ?? base.min, sp: match.sp ?? base.sp, windup: match.windup ?? base.windup } : base)
+  return trainedArt(state.me,id,artCost(state.me,match ? { ...base, min: match.min ?? base.min, sp: match.sp ?? base.sp, windup: match.windup ?? base.windup } : base))
 }
 
 export function comboBadge(button, id, state, focus) {
@@ -89,7 +91,7 @@ export function activeSchool(p) {
   return group === 'melee' || group === 'ranged' ? group : null
 }
 export const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
-const supportSpells = new Set(['heal', 'ward', 'lifeflow', 'spring', 'chorus', 'aegis'])
+const supportSpells = new Set(['veil','gust','heal', 'ward', 'lifeflow', 'spring', 'chorus', 'aegis'])
 const utilitySpells = new Set(['light', 'recall', 'disguise', 'invisible', 'portal'])
 export const spellCategory = key =>
   supportSpells.has(key) ? 'support' : utilitySpells.has(key) ? 'utility' : 'combat'

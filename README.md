@@ -797,6 +797,12 @@ Gold, Materialien, Schriftrollen und feste Gegenstände werden einmal erzeugt un
 
 **Wie hole ich die Königsgabe ab?** Nach dem Finale öffnest du **J → Die achte Glocke → Königsgabe wählen**. Entscheide dich für eines von 18 epischen Stücken und bestätige die Wahl. Du kannst dir Zeit lassen und später wiederkommen. Jede Figur kann die Gabe einmal abholen, auch wenn sie das Finale vor Version 0.34.0 abgeschlossen hat.
 
+### Meisterschaften und Zauberwerte im Teststand
+
+Unter **Charakter → Meisterschaft** planst du bis zu drei Wege. Besuche Alrik, Garrik oder Elara in Lichtfurt zu Fuß und außerhalb des Kampfes, um deine Aufteilung zu erproben oder zu übernehmen. Erstvergabe und neue Punkte sind kostenlos. Eine Umschulung kostet 20 Gold pro freigeschaltetem Punkt und verlangt drei persönliche Prüfungen sowie sechs Stunden Vorbereitung. Bei erneutem Wechsel binnen 72 Stunden fällt der doppelte Preis an. Du kannst bis zur letzten Bestätigung kostenlos abbrechen.
+
+**Admin → Weltregeln → Zauberwerte** bietet für jeden Buchzauber passende Eingabefelder und eine Rückkehr zu den Standardwerten. Speichere einen Zauber nach dem anderen. Bereits aktive Flächen und laufende Duelle behalten ihre Werte. Alle Details, Messreihen und die noch offenen Prüfungen stehen in [Spezialisierungen](docs/SPEZIALISIERUNGEN.md).
+
 ## Spezialangriffe und Weltbosse
 
 Wähle vor dem Kampf über die untere Leiste Nahkampf, Fernkampf oder Magie. Solange die Kampfanzeige aktiv ist, bleiben alle drei Waffenplätze gesperrt. Du kannst in dieser Zeit weder eine andere Waffe ziehen noch eine anlegen oder ablegen. In der Wildnis endet die Sperre in der Regel zwölf Sekunden nach der letzten Kampfhandlung oder Verfolgung. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **1**, **2** und **3** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.

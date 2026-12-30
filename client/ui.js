@@ -32,6 +32,8 @@ import { farms } from './farms.js'
 import { supplyPanel } from './supplyPanel.js'
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
+import { paths as masteryPaths } from './masteries.js'
+import {masteryPanel} from './masteryPanel.js'
 import { characterSheet, equipmentAction, showFigure } from './character.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
@@ -183,6 +185,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  mastery:'Meisterschaft',
   voyage: 'Der leere Stuhl',
   cups: 'Hirschwurf',
   venue: 'Zu Besuch',
@@ -807,6 +810,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main.scrollTop = 0
     render()
   }
+  const specialization=masteryPanel()
   function open(k, shopID, incoming = null, { school, instructor, lesson, section } = {}) {
     if (inBand()) band.cancel(state)
     const switching = (k==='home' && section && section!==tab) || k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
@@ -913,7 +917,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : page === 'cups' ? 'market'
           : ['chronicle','voyage','deeds','recap'].includes(page)
           ? 'quests'
-          : (page === 'wardrobe' || page === 'kits')
+          : (page === 'wardrobe' || page === 'kits' || page === 'mastery')
             ? 'bag'
             : page === 'shortcuts'
               ? 'settings'
@@ -1141,6 +1145,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (b.dataset.lootGuide) return open('guidebook', 'finds')
+    if(page==='mastery' && b.dataset.mastery){
+      specialization.click(state,b.dataset.mastery,send,()=>open(''))
+      signature=null
+      render()
+      return
+    }
     if (b.dataset.inspect) return open('armory', b.dataset.inspect)
     if (page === 'armory') {
       const { place, kit, turn, put, remove } = b.dataset
@@ -1622,6 +1632,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
+      page === 'mastery' ? [p.mastery,p.skills,p.bag.gold,!!state.combat,!!state.duel,p.mount,specialization.near(state),Math.floor(state.now/60000)] :
       page === 'runeForge' ? [p.fragments,p.fragmentMisses,p.lockedRunes,p.preferredWord,p.trialWord,p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id, practiceNear(p)?.id] :
       page === 'bossShop' ? [p.fragments,p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='recap'?[!!recapBook,state.worldEvent?.id,state.boss?.title]:
@@ -1808,7 +1819,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
-    if (page === 'armory') html = characterSheet(p, state.now, sheet)
+    if (page === 'mastery') html=specialization.view(state)
+    if (page === 'armory') html = (state.artActions && !state.duel?'<button data-go="mastery">✦ Meisterschaft</button>':'')+characterSheet(p, state.now, sheet)
     const trail = page === 'quests' && onboardingView(p, state.homes, state.boats)
     if (page === 'quests') {
       if (!state.guided && !dialog)
@@ -2866,6 +2878,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       league = null
     }
     state = data
+    if(state.me && state.rules?.spellBalance)state.me.spellBalance=state.rules.spellBalance
     const ask=leaguePrompt(state.league,state.now)
     if(ask!==lastPrompt){
       lastPrompt=ask
@@ -2928,11 +2941,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     peril.hidden = !!state.duel?.outcome || !state.combat && !(state.duel && !state.duel.preview) && !icy && !darkWarning
     $('#area').classList.toggle('danger-now', !!state.combat || !!icy || darkWarning)
     peril.classList.toggle('frozen', !!icy && !state.combat)
+    const trialState = state.duel?.training
     const combatLabel = state.duel?.preview ? '' : state.duel
       ? state.duel.start > state.now
-        ? (p.leagueFighter ? t('Waffe wählen') + ' · ' : '') +
+        ? (state.duel.court != null ? t('Waffe wählen') + ' · ' : '') +
           t('Duell beginnt in') + ' ' + Math.ceil((state.duel.start - state.now) / 1000) + ' s'
-        : (p.leagueFighter ? (state.duel.watching?t('Du beobachtest')+' '+state.duel.watching:'⚔ '+state.duel.living.join(' : '))+' · ':'Übungsduell · ') + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
+        : trialState
+          ? (trialState.stage == null ? t('Freies Üben') :
+            t('Kernaktionen') + ' ' + trialState.used + '/' + (trialState.stage+1)) +
+            ' · ' + Math.max(0,Math.ceil((state.duel.end-state.now)/1000)) + ' s'
+          : (state.duel.living ? (state.duel.watching?t('Du beobachtest')+' '+state.duel.watching:'⚔ '+state.duel.living.join(' : '))+' · ':'Übungsduell · ') + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
       : state.combat
         ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s'
         : ''
@@ -2999,7 +3017,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const meters = Math.round(altitude(p))
     setText(
       $('.location strong'),
-      p.leagueFighter?rooms[state.duel.court].name:loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
+      trialState ? t(masteryPaths[trialState.path][0]) : state.duel?.court!=null ? rooms[state.duel.court].name : loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
     )
     const inTown = !p.room && !p.trip && town(p)
     const passage = inTown && safePassage(p, state.now)
@@ -3009,11 +3027,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       !(passage || p.disguiseUntil > state.now || p.invisibleUntil > state.now || p.cloakUntil > state.now)
     const truce = state.rules.pvp && state.bossTruce && !safe(p)
     const remaining = truce && state.truceUntil ? Math.max(0, Math.ceil((state.truceUntil - state.now) / 1000)) : 0
-    const areaKey = state.duel?.side + String(!!truce) + remaining + loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
+    const areaKey = String(trialState?.path) + trialState?.stage + state.duel?.side + String(!!truce) + remaining + loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
     if (areaKey !== zoneName) {
       zoneName = areaKey
       $('#safe').className = truce || (safe(p) && !wanted) ? '' : 'danger'
-      $('#safe').innerHTML = state.duel?.preview ? t('Besichtigung') : p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
+      $('#safe').innerHTML = trialState ? (trialState.stage==null ? t('Übungsduell') : t('Meisterprüfung')+' '+(trialState.stage+1)+'/3') : state.duel?.preview ? t('Besichtigung') : p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
         ? icon('safe') + t('Bossrevier ohne PvP') + (remaining ? ' · ' + remaining + ' s' : '')
         : safe(p)
         ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
@@ -3031,6 +3049,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const status = lawStatus(p, state.now, !passage)
     setText(
       $('#climate'),
+      trialState ? (trialState.stage==null ? '' : t(['Übungspuppe','Bewegliches Ziel','Übungsduell'][trialState.stage])) :
       state.duel?.preview ? '/tp arena aus' : p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
         ? 'Innenraum'
         : state.weather === 'cave'

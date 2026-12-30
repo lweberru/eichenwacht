@@ -249,6 +249,11 @@
   opacity: 1;
   filter: none;
 }
+#rack-list button.mastery-ready {
+  outline: 2px solid #ffd777;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 12px #ffb82baa;
+}
 #rack-list .rack-selected,
 #rack-list button:hover {
   outline: 2px solid #84ffdb;

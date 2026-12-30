@@ -2,6 +2,7 @@ import {leagueAdmin} from './leagueAdmin.js'
 import { climateAdmin } from './climateAdmin.js'
 import { bosses } from './finds.js'
 import { events, grades } from './events.js'
+import {balanceForms} from './spellBalance.js'
 import { weatherNames } from './world.js'
 import { agentPanel } from './agents.js'
 
@@ -182,6 +183,7 @@ export function adminContent(page, m, {esc,button,icon,atelier,selected,filter})
     const check = (v) => v ? 'checked' : ''
     return `<h3>Kampf-KI</h3><div id="combat-mode">${combatMode(m.combatAI, button, m.monsterAI, m.worldExperience)}</div>
     ${packages(m.modelStore, button)}
+    ${balanceForms(r)}
     <form id="rules"><div class="options admin-rules">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
  <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>

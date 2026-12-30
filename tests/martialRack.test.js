@@ -397,10 +397,12 @@ test('Kampfprofil · 75 feste Einzelgriffe, gemeinsame Eröffnungen, keine Über
   for(const [school,weapon] of [['magic','magic'],['melee','blade'],['ranged','archery']]){
     p.weapon=weapon
     setAdventure(p,false)
-    const keys = schoolIds[school].map(id=>abilityKey(p,id))
+    const recommended=Object.keys(recommendations[school])
+    const keys = recommended.map(id=>abilityKey(p,id))
+    for(const id of schoolIds[school].filter(k=>!recommended.includes(k)))assert.equal(abilityKey(p,id),'')
     assert.deepEqual(new Set(keys),new Set(combatKeys))
     assert.ok(keys.every(k=>k.length===1 && !'WASDEXV'.includes(k)))
-    for (const id of schoolIds[school]) {
+    for (const id of recommended) {
       const key=recommendations[school][id]
       assert.equal(pressedAbility(p,{key}),id)
       assert.equal(pressedAbility(p,{key,shiftKey:true}),id)

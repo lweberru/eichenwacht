@@ -1,4 +1,8 @@
 import { leagueLock } from '../client/arenaRooms.js'
+import { awaken as learnMastery, chooseAgent, handleMastery } from './masteries.js'
+import { mastery as attuned, sacrifice } from '../client/masteries.js'
+import { tuned } from '../client/spellBalance.js'
+import { releaseMagic, spellFactor, afterMagic, absorbBlood, walking, lightHeal, spend, prime } from './masteryEffects.js'
 import { RegionalWeather, alongWind, inWeather, weatherAt, awareness } from './regionalWeather.js'
 import { CombatStats } from './combatStats.js'
 import { contract, expireContracts } from './contracts.js'
@@ -585,6 +589,7 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
+    if(this.martial&&!this.arena&&!this.db.testProfiles?.[p.id]){learnMastery(p);chooseAgent(p)}
     recoverFame(p)
     // Time keeps running while asleep. Do not replay missed healing on login.
     if (p.lifeflow && !prior) {
@@ -950,7 +955,7 @@ export class Game {
     return dealt
   }
   receive(p, damage, killer, defense, raw=damage, magic=false) {
-    damage = mythDefense(this,p,absorb(this, p, damage, killer),killer)
+    damage = absorbBlood(p,this.now,mythDefense(this,p,absorb(this, p, damage, killer),killer))
     if (this.martial && killer?.elite === 'boss' && damage > 0) {
       const limited = bossDamage(p, killer, damage, this.now)
       raw -= damage - limited // Reaction time is not a defensive achievement.
@@ -969,6 +974,11 @@ export class Game {
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
     this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage), defense)
     const prevented=Math.max(0,raw-damage)
+    if(prevented && this.war && attuned(p,'guard')>=50) {
+      const wall=this.war.get('N18',p)
+      if(wall && !wall.refunded){wall.refunded=true;p.sp=Math.min(maxima(p).sp,p.sp+4)}
+      if(wall || this.war.get('N02',p))prime(p,'guard',this.now)
+    }
     battleExtra(this,monster,p,'defended',prevented)
     battleNote(this,p,'taken',dealt)
     battleNote(this,p,'defended',prevented)
@@ -1561,6 +1571,7 @@ export class Game {
     )
       return this.housing.handle(s, m, pay)
     if (m.op === 'camp') return camp(this, s, pay, this.campRoll)
+    if (m.op === 'mastery')return handleMastery(this,s,m)
     if (m.op === 'learn') return learn(this, s, m.spell, pay)
     if (m.op === 'drink') return drink(this, s, k, pay)
     if (m.op === 'torch') {
@@ -2282,19 +2293,23 @@ export class Game {
     if (!p.boat && swimming(p, this.elements.ice) && !healingSpell)
       return err('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
     if (p.weapon !== 'magic') return err('Lege zuerst im Zauberbuch deinen Zauberstab an.')
-    const spell = spells[key]
-    if (p.fortressUntil > now && (spell.power || Object.hasOwn(zonesOfMagic, key))) return err('In der Schildfestung sind keine Angriffe möglich.')
+    const spell = tuned(p,key,this.rules.spellBalance)
+    const lifeCost = sacrifice(p,key)*maxima(p).hp
+    if(lifeCost && p.hp-lifeCost<0.15*maxima(p).hp)return err('Zu wenig Leben für das Blutopfer.')
+    if (p.fortressUntil > now && (spell.power || key==='bloodmark' || Object.hasOwn(zonesOfMagic, key))) return err('In der Schildfestung sind keine Angriffe möglich.')
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
     if (!ready(this, p, key)) return
     const lasting = Object.hasOwn(zonesOfMagic, key)
-    if (spell.power || lasting) {
+    const offensive = spell.power || lasting || key==='bloodmark'
+    if (offensive) {
       if (!releasing) id = this.attackId(p, id, spell.range)
       heading = shotHeading(p, heading)
       if (point && !inFront(p, point)) return err('Kein passendes Geländeziel in Reichweite.')
     }
     const field = point !== undefined
-    const foe = (spell.power || lasting) && !field ? this.enemy(p, id, spell.range, heading) : null
+    const foe = offensive && !field ? this.enemy(p, id, spell.range, heading) : null
+    if(key==='bloodmark' && !foe)return err('Wähle ein feindliches Ziel.')
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
     if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von 18 m.')
@@ -2334,7 +2349,7 @@ export class Game {
     const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
-    const windup = this.martial && castTime(p, key, this.duelTuning?.windup)
+    const windup = this.martial && castTime(p, key, spell.windup != null ? {[key]:spell.windup} : this.duelTuning?.windup)
     if (windup && !releasing) {
       if (s.art) return
       if (!freeCombat(this, p) && !p.leagueFighter) {
@@ -2351,11 +2366,11 @@ export class Game {
       return err(spell.name + ': Fehlt ' + (missing.join(', ') || 'Zutaten') + '.')
     }
     record?.()
-    if (spell.power || lasting) reveal(this, p)
+    if (offensive) reveal(this, p)
     p.mp -= manaCost
     this.completeOnboarding(p, 'magic')
     const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
-    recharge(p, key, now, duelHeal ? duelHealSeconds : recoverySeconds[key])
+    recharge(p, key, now, duelHeal ? Math.max(duelHealSeconds,spell.cooldown||0) : spell.cooldown ?? recoverySeconds[key])
     const pvpCast = !!(foe?.name || duelHeal || p.duelUntil > now)
     s.next =
       now +
@@ -2364,6 +2379,8 @@ export class Game {
       )
     if (releasing) s.next = Math.max(now + (this.duelTuning?.recovery ?? 350), s.next - windup)
     if (p.coldUntil>now) s.next+=240
+    this.recordTrial?.(p,key)
+    if(releaseMagic(this,p,key,spell,foe))return true
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(this, p, heading, spell.range)
@@ -2384,7 +2401,8 @@ export class Game {
       const affMult = !foe.name && elem ? elementMultiplier(foe.aspect || foe.type, elem, false) : 1
       const darkAtk = !foe.name ? this.darkState(p, now).attackMult : 1
       const stone = activeStone(p,0)?.id
-      const factor = attackFactor(p,foe)
+      const skillFactor = spellFactor(p,key,foe,now)
+      const factor = attackFactor(p,foe) * skillFactor
       const basePvE = spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk
       const pveRoll = rollDamage(basePvE * factor, p, 'magic', {
         pvp: false,
@@ -2403,7 +2421,7 @@ export class Game {
         damage = Math.min(maxima(foe).hp * 0.35, pvpRoll.damage)
         crit = pvpRoll.crit
       }
-      return this.projectiles.launch(p, key, foe, undefined, () => {
+      return this.projectiles.launch(p, key, foe, spell.radius ? {radius:spell.radius+(key==='blizzard'&&p.finish?.id==='frost'&&p.finish.until>now?0.75:0)} : undefined, () => {
         train(p, 'magic', 'evaluate')
         if (!foe.name && ['ice', 'bolt', 'blizzard', 'chain'].includes(key)) interruptWindUp(this, foe, p)
         if (!foe.name && foe.exposedUntil > this.now) this.event(p, 'counter', foe)
@@ -2412,23 +2430,26 @@ export class Game {
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
-        this.spellImpact(p, key, foe, damage, raw, crit, stone, factor, hidden)
+        const before = foe.hp
+        this.spellImpact(p, key, foe, damage, raw, crit, stone, factor, hidden,spell)
+        afterMagic(this,p,key,foe,Math.min(before,before-foe.hp),skillFactor,lifeCost)
         if (!foe.name && foe.hp > 0 && elem) {
           const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())
           if (status && status !== 'ice') this.event(foe, status, foe)
         }
       })
     }
-    if (group) return groupSpell(this, p, key, group)
+    if (group) return groupSpell(this, p, key, group,spell.duration)
     if (key === 'ward') train(p, 'magic', 'spirit')
     else if (!healing && key !== 'spring') train(p, 'magic')
+    const selfHeal = this.arena ? (spell.selfHeal ?? 100) / 100 : 1
     if (key === 'lifeflow') {
       // One stream per target, even across casters. Restart both clocks
       // only after the new cast has passed all checks and paid its costs.
       patient.lifeflow = {
         caster: p.id,
-        power: healingPower(p, key, patient) *
-          (this.arena && patient === p ? this.duelTuning?.selfStream ?? duelSelfStream : 1),
+        power: healingPower(p, key, patient) * (attuned(p,'light')>=25?1.04:1) *
+          (this.arena && patient === p ? selfHeal * (this.duelTuning?.selfStream ?? duelSelfStream) : 1),
         next: now + 1000,
         until: now + boostDuration(p,patient,spell.duration * 1000),
       }
@@ -2438,7 +2459,7 @@ export class Game {
     } else if (key === 'heal') {
       const n = Math.min(
         maxima(patient).hp - patient.hp,
-        this.healing(patient, healingPower(p, key, patient)),
+        lightHeal(this,p,patient,this.healing(patient, healingPower(p, key, patient))) * (patient===p?selfHeal:1),
         duelHeal ? duelHealLimit(p) : Infinity,
       )
       if (n > 0) train(p, 'heal', 'magic')
@@ -2450,20 +2471,21 @@ export class Game {
       return n > 0
     } else if (key === 'disguise' || key === 'invisible') {
       if (key === 'disguise') {
-        p.disguiseUntil = now + 90000
+        p.disguiseUntil = now + (spell.duration??90)*1000
         this.rankedAt = 0
       } else {
         if (this.martial) recharge(p, 'F19', now, 75)
-        p.invisibleUntil = now + 12000
+        p.invisibleUntil = now + (spell.duration??12)*1000
         s.pet = null
         for (const m of this.mobs) if (m.target === p.id) m.target = null
       }
       for (const m of this.watch.posts) if (m.target === p.id) m.target = null
       p.watchUntil = 0
       this.event(p, key)
-      this.note(p, spell.name + (key === 'disguise' ? ' · 90 Sekunden' : ' · 12 Sekunden'))
+      this.note(p, spell.name + ' · '+(spell.duration??(key==='disguise'?90:12))+' Sekunden')
     } else if (key === 'ward') {
-      patient.ward = now + boostDuration(p,patient,20000 + rank(p, 'spirit') * 180)
+      delete patient.bloodShield
+      patient.ward = now + boostDuration(p,patient,(spell.duration??20)*1000 + rank(p, 'spirit') * 180)
       this.support(p, patient, 1)
       this.event(p, key, patient)
       if (patient !== p) this.note(patient, p.name + ' wirkt Mondschutz auf dich.')
@@ -2472,12 +2494,12 @@ export class Game {
       p.litUntil = Math.max(p.litUntil || 0, until)
       p.lightSpellUntil = Math.max(p.lightSpellUntil || 0, until)
       this.event(p, key, p)
-      this.note(p, 'Laternenlicht erhellt deine Umgebung für 3 Minuten.')
+      this.note(p, 'Laternenlicht · '+spell.duration+' s')
     } else if (key === 'portal') {
       const place = depthAt(p)?.name || zone(p)
       this.teams.openPortal(p, place, spell.duration)
       this.event(p, key, p)
-      this.note(p, 'Teamportal geöffnet · 90 Sekunden (' + place + ').')
+      this.note(p, 'Teamportal geöffnet · '+spell.duration+' Sekunden (' + place + ').')
     } else if (key === 'recall') {
       this.instances.leave(p)
       Object.assign(p, { x: 0, z: 0 })
@@ -2493,8 +2515,9 @@ export class Game {
           (q === p || (this.arena ? allied(p, q) : friends(p, q))),
       )
       let healed = false, helped = false, refreshed = false
+      if(p.lightSparkUntil>now)friendsList.sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)
       for (const q of friendsList) {
-        const n = Math.min(maxima(q).hp - q.hp, this.healing(q, healingPower(p, key, q)))
+        const n = Math.min(maxima(q).hp - q.hp, lightHeal(this,p,q,this.healing(q, healingPower(p, key, q))) * (q===p?selfHeal:1))
         this.support(p, q, n, true)
         q.hp += n
         if (n > 0) {
@@ -2508,10 +2531,11 @@ export class Game {
       groupPractice(p, healed, helped, refreshed)
     }
   }
-  spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false) {
-    const now = this.now,
-      spell = spells[key]
-    if (key === 'ice') frostSlow(foe, key, now, foe.elite ? 1500 : 4500)
+  spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false, spell = spells[key]) {
+    const now = this.now
+    const extraSlow = attuned(p,'frost')>=10?100:0
+    if(key==='blizzard'&&spend(p,'frost',now))spell={...spell,radius:spell.radius+0.75}
+    if (key === 'ice') frostSlow(foe, key, now, (foe.elite ? 1500 : 4500)+extraSlow,(spell.pvpSlow??1900)+extraSlow)
     const rangedSpell = ['fire', 'ice', 'bolt', 'chain'].includes(key)
     this.event(
       p,
@@ -2521,7 +2545,7 @@ export class Game {
       crit ? { crit: true } : undefined,
     )
     const center = { x: foe.x, z: foe.z }
-    if (key === 'blizzard') frostSlow(foe, key, now, foe.elite ? 2000 : 6000)
+    if (key === 'blizzard') frostSlow(foe, key, now, foe.elite ? 2000 : 6000,spell.pvpSlow)
     if (key === 'drain') {
       const before=p.hp
       p.hp = Math.min(
@@ -2557,13 +2581,13 @@ export class Game {
       for (const m of extra) {
         // Re-evaluate the execution bonus for each enemy without rerolling the primary hit.
         const splashBase = m.name ? damage : raw * (attackFactor(p, m) / factor)
-        const sRoll = rollDamage(Math.floor(splashBase * 0.75), p, 'magic', {
+        const sRoll = rollDamage(Math.floor(splashBase * 0.75 * (key==='chain' && attuned(p,'storm')>=75 ? 1.05 : 1)), p, 'magic', {
           pvp: !!m.name,
           varianceRoll: this.damageRoll(),
           critRoll: this.critRoll(),
         })
         const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
-        if (key === 'blizzard') frostSlow(m, key, now, m.elite ? 2000 : 6000)
+        if (key === 'blizzard') frostSlow(m, key, now, m.elite ? 2000 : 6000,spell.pvpSlow)
         if (key === 'chain') {
           this.projectiles.launch(
             p,
@@ -2656,6 +2680,12 @@ export class Game {
         this.rankedAt = 0
       }
       if (p.pardonUntil <= now) delete p.pardonUntil
+      if(this.martial&&!this.arena && !this.db.testProfiles?.[p.id] && !(s.checkMastery>now)){
+        s.checkMastery=now+5000
+        learnMastery(p)
+        chooseAgent(p)
+      }
+      walking(p,now)
       ageSkills(this, p, dt)
       if (p.fire?.until <= now) delete p.fire
       if (s.saddle) finishSeat(this, s)
@@ -3378,6 +3408,7 @@ export class Game {
       })),
       scout: this.scout(p),
       artCombos: this.martial ? this.war.comboView(p) : undefined,
+      marks: this.martial && attuned(p,'sniper')>=75 ? this.war.list.filter(e=>e.id==='F05'&&e.source===p&&e.until>this.now).map(e=>e.target.id) : undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
       campError: s.campFailure?.until > this.now ? s.campFailure.text : undefined,
       autoRecovery: s.autoLock === s.next && s.next > this.now || undefined,

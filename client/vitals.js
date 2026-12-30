@@ -101,7 +101,7 @@ export const spellBonus = (p) => Math.floor((p.stats.int - 25) / 6 + 8 * growth(
 const magicPower = (p, now) => spellBonus(p) + (p.insight > now ? potionPower(p, 'insight') : 0)
 // A landed direct spell returns half its mana premium over a basic staff hit.
 // Charge the full cast first so misses and lost targets never grant a refund.
-export const duelRefund = (spell) => Math.round((spell.mana - 5) / 2)
+export const duelRefund = (spell) => Math.max(0, Math.round((spell.mana - 5) / 2))
 export const duelHealLimit = (p) => Math.round(21 + 0.12 * maxima(p).hp)
 
 export function spellDamage(p, spell, now, tier = 0, duel = false) {

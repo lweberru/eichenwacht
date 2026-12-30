@@ -691,7 +691,7 @@ export function travelSpeed(p, inWater, run, now, grade = 0, stride = 1) {
   const duel = p.duelUntil > now || p.arenaSpeed
   const wind = !inWater && !p.mount && !duel && !(p.engagedUntil > now || p.watchUntil > now ||
     p.lastHit + 12000 > now || p.lastAttack + 12000 > now) ? runePower(p, 'wind') : 0
-  const boost = wind + (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
+  const boost = wind + (p.gustUntil>now?0.2:0) + (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
     + (p.falconUntil > now ? 0.15 : 0)
   const slow = p.caltropsUntil > now || p.volleyUntil > now ? 0.5 : 1
   return pace * Math.min(movement, slow, stride) * (1 + Math.min(duel ? 0.25 : 0.5, boost))

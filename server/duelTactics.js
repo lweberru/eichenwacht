@@ -1,3 +1,4 @@
+import {mastery,paths} from '../client/masteries.js'
 import { dist } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
 import { damageBreaksSpell } from '../client/combat.js'
@@ -48,6 +49,10 @@ function magicScores(c) {
           : 0,
     fire: low || enemy.hp < 19 ? 93 : 52,
     ice: melee && !pinned && c.pressure ? 121 : melee && !pinned ? 88 + control : 47,
+    arcspark: p.gustUntil>now||p.mp<16 ? 88 : 62, ray: hp<0.82&&!(p.lightSparkUntil>now)?90:63,
+    sting:hp>0.6?64:0, bloodmark:hp<0.92 && !(p.bloodMark?.until>now)?91:0,
+    bloodreap:p.bloodMark?.until>now ? 106:62, veil:hp<0.5 && !covered(p)?94:0,
+    gust:threatened && !pinned?90:0, splinter:pinned?96:40,
     bolt: 87,
     drain: hp < 0.84 ? 94 + guard : 60,
     meteor: clustered ? 107 : 83,
@@ -57,7 +62,7 @@ function magicScores(c) {
     meteors: archer && p.mp >= 76 ? 92 + control : field ? 96 + control : 49,
     hail: archer && p.mp >= 64 ? 89 + control : field ? 83 + control : 45,
     firewall: field || threatened ? 78 + control : 46,
-    frostfield: !pinned && (clustered || melee) ? 76 + control : 0,
+    frostfield: !pinned && (clustered || melee) ? (threatened ? 117 : 83) + control : 0,
     trap: pinned || threatened ? 80 + control : 0,
     vortex: threatened || clustered ? 86 + control : 0,
     meditation: p.mp < 12 ? 119 : p.mp < 50 && (space || unseen || (covered(p) && d > 8)) ? 99 : 0,
@@ -151,7 +156,7 @@ export function duelAction(g, r, enemy, foes, party) {
   const type = school(p),
     weights = r.weights ?? duelWeights[type]
   const friends = party.filter((q) => q !== p && clearShot(g, p, q)).sort((a, b) => health(a) - health(b))
-  const { commands, full, d } = battleOptions(g, s, enemy, friends)
+  const { commands, full, d } = battleOptions(g, s, enemy, friends, undefined,true)
   const hp = p.hp / full.hp,
     low = p.mp < 32
   const open = clearShot(g, p, enemy)
@@ -200,7 +205,8 @@ export function duelAction(g, r, enemy, foes, party) {
   if (type === 'melee' && c.canInterrupt && commands[1]) offer(commands[1], 145)
   if (commands[35] && hp < 0.55) offer(commands[35], hp < 0.32 ? 129 : 96 + weights.guard)
   if (scores.meditation && canMeditate(g, s)) offer({ op: 'skill', skill: 'meditation' }, scores.meditation)
-  for (let i = 1; i <= 32; i++) {
+  for (let i = 1; i < commands.length; i++) {
+    if(i>32 && i<43)continue
     const cmd = commands[i]
     if (!cmd) continue
     if (i <= 4) {
@@ -213,7 +219,8 @@ export function duelAction(g, r, enemy, foes, party) {
     const score = typeof rule === 'function' ? rule(g.online.get(cmd.id).p) : rule
     if (!score || (c.pressure && damageBreaksSpell(key))) continue
     const combo = combos.some((v) => v.id === key && (!v.to || v.to === cmd.id))
-    offer(cmd, score + (combo ? 22 : 0))
+    const path=Object.keys(p.mastery?.plan||{}).find(id=>paths[id]?.[2].split(' ').includes(key))
+    offer(cmd, score + (combo ? 22 : 0)+(path?mastery(p,path)*0.16:0))
   }
   return best
 }

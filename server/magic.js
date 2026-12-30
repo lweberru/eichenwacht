@@ -1,3 +1,4 @@
+import { lightHeal } from './masteryEffects.js'
 import { record as battleNote } from './battleNotes.js'
 import { elixirs, master, spellLessons } from '../client/arcana.js'
 import { spells, dist, names } from '../client/world.js'
@@ -13,7 +14,9 @@ export function pulseLife(game, patient) {
   if (!flow || game.now < flow.next) return
   const count = 1 + Math.floor((Math.min(game.now, flow.until) - flow.next) / 1000)
   flow.next += count * 1000
-  const amount = Math.min(maxima(patient).hp - patient.hp, game.healing(patient, count * flow.power))
+  const first=game.healing(patient,flow.power)
+  const amount = Math.min(maxima(patient).hp - patient.hp, game.healing(patient, count * flow.power)+
+    (lightHeal(game,game.online.get(flow.caster)?.p, patient,first)-first))
   if (amount > 0) {
     const caster = game.online.get(flow.caster)
     if (caster && !caster.away && !caster.match && !caster.p.death && !caster.p.jail) {
@@ -46,7 +49,7 @@ export function learn(game, s, id, pay) {
     return fail('Besuche Alrik beim Brunnen in Lichtfurt.')
   if (p.book.includes(id)) return fail('Diesen Zauber kennst du schon.')
   if (rank(p, 'magic') < spell.level) return fail('Magie ' + spell.level + ' benötigt.')
-  if (spell.scroll ? !pay(p, { [spell.scroll]: 1 }) : !spell.fee || !pay(p, { gold: spell.fee }))
+  if (spell.scroll ? !pay(p, { [spell.scroll]: 1 }) : spell.fee !== 0 && (!spell.fee || !pay(p, { gold: spell.fee })))
     return fail('Schriftrolle oder Unterrichtsgeld fehlt.')
   p.book.push(id)
   game.note(p, 'Alrik lehrt dich ' + spell.name + '.')

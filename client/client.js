@@ -185,7 +185,7 @@ function cast(spell) {
   const terrain = fieldMagic[spell]
   cancelAim()
   const singleSupport = spell === 'heal' || spell === 'lifeflow' || spell === 'ward'
-  const offensive = !!(spells[spell].power || terrain?.duration)
+  const offensive = !!(spells[spell].power || spell === 'bloodmark' || terrain?.duration)
   if (offensive && teamProtected(state, focus)) {
     // Automatically deselect a chosen teammate as soon as you cast an offensive spell.
     focus = null
@@ -743,7 +743,7 @@ function effect(m) {
     actor.motion = {
       weapon: 'spell',
       spell: m.fx,
-      slot: spells[m.fx].power || fieldMagic[m.fx]?.duration ? 0 : 1,
+      slot: spells[m.fx].power || m.fx === 'bloodmark' || fieldMagic[m.fx]?.duration ? 0 : 1,
       ms: 690,
       began,
     }

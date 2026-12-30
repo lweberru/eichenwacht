@@ -6,6 +6,7 @@ import { around, cap, floor, glow, vec } from './elementFX.js'
 const { sin, cos, PI } = Math,
   tau = PI * 2
 const up = vec(0, 1, 0)
+const spellShapes = {arcspark:'bolt',ray:'fire',splinter:'ice',sting:'drain',bloodreap:'drain',gust:'heal',veil:'ward',bloodmark:'ward'}
 const electric = new Set(['bolt', 'chain', 'jump'])
 const projectiles = new Set(['fire', 'ice', 'burst', 'blizzard', 'meteor', 'drain'])
 const healing = new Set(['heal', 'lifeflow', 'spring', 'chorus', 'elixir'])
@@ -76,7 +77,8 @@ export function spellFX(fx) {
     light(p, a, s * 7)
   }
   return (v, age, low, halo, colors) => {
-    const { key, to, from } = v
+    const { to, from } = v
+    const key = spellShapes[v.key] || v.key
     const [a, b] = v.staffBolt?.colors || colors
     const impact = v.staffBolt?.travel ?? impactTime(key) / 1000
     const u = cap((age - impact) / (1.46 - impact))
@@ -155,7 +157,7 @@ export function spellFX(fx) {
     }
     if (age < impact || u >= 1) return
     if (projectiles.has(key) || electric.has(key)) {
-      const radius = spells[key]?.radius || 1.55
+      const radius = v.motion?.radius || spells[key]?.radius || 1.55
       const ring = Math.min(radius, 1.74) * (0.14 + Math.sqrt(u))
       if (electric.has(key))
         for (let i = 0; i < 2; i++)

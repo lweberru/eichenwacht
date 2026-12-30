@@ -133,14 +133,14 @@ test('Lernarena · private Übergabe beschränkt Menge, prüft aktuelle Wahl und
 })
 
 import { setup as battle } from '../tools/lernarena/party.mjs'
-import { drinks, books, modes, observeBattle, inputs, outputs, slot } from '../server/battleObservation.js'
+import { drinks, books, magicV3, modes, observeBattle, inputs, outputs, slot } from '../server/battleObservation.js'
 import { spells } from '../client/world.js'
 import { weapons } from '../client/progression.js'
 import { arts } from '../client/martial.js'
 import { techniques } from '../client/combat.js'
 
 test('Lernarena · der Server bestätigt jedes Buch, alle Waffen und Teamziele vor der Aufnahme', t=>{
-  assert.deepEqual(new Set(books.magic),new Set(Object.keys(spells)))
+  assert.deepEqual(new Set(magicV3),new Set(Object.keys(spells)))
   assert.deepEqual(new Set([...books.melee,...books.ranged]),new Set(Object.keys(arts)))
   assert.deepEqual(new Set(modes),new Set(Object.keys(weapons)))
   const dir=mkdtempSync(join(tmpdir(),'ew-all-'))

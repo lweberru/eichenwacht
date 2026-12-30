@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as T from '../client/vendor/three.module.min.js'
 import { loadEffects } from '../client/effectModels.js'
+import { zonesOfMagic, spread } from '../client/elements.js'
 import { sorcery } from '../client/sorcery.js'
 
 const data = await readFile(new URL('../client/art/weapons/effects.glb', import.meta.url))
@@ -26,6 +27,22 @@ function setup() {
   }
   return { paint, particles }
 }
+
+test('Wachsende Flächen nutzen dieselbe Front wie Treffer und behalten das Geländegitter', () => {
+  for (const low of [false,true]) {
+    const {paint}=setup()
+    const active=fields.slice(0,5).map(o=>({...o,...zonesOfMagic[o.key]}))
+    const cached=paint(active,0,low).map(m=>[m.geometry.attributes.position,m.geometry.attributes.position.version])
+    assert.equal(cached.length,5)
+    for (const now of [50,120,250,350,400,420,450,700]) {
+      paint(active,now,low).forEach((m,i)=>{
+        assert.equal(m.material.uniforms.spread.value,spread(active[i],now))
+        assert.equal(m.geometry.attributes.position,cached[i][0])
+        assert.equal(m.geometry.attributes.position.version,cached[i][1])
+      })
+    }
+  }
+})
 
 test('Auslaufende Felder lösen keine neuen Geländegitter-Uploads für verbleibende Zauber aus', () => {
   const { paint } = setup()

@@ -5,11 +5,25 @@ import { weapons } from '../client/progression.js'
 import { arts } from '../client/martial.js'
 import { teamRole } from './teamRoles.js'
 import { halt } from './navigation.js'
-import { books, observeBattle } from './battleObservation.js'
+import { books, observeBattle, battleOptions } from './battleObservation.js'
 import { withField } from './fieldObservation.js'
 import { clearShot } from '../client/cover.js'
 import { approvedModels, approvedMonster, memory } from './combatModels.js'
 
+// The installed v2 policy still controls movement and the action budget.
+// Only refine an existing attack in a learned school, never replace support.
+function schoolAttack(g,s,m,cmd) {
+  const {p}=s
+  if(p.weapon!=='magic'||!p.mastery||!(cmd?.op==='act'&&cmd.special==null||cmd?.spell==='fire'))return cmd
+  const path=Object.keys(p.mastery.plan).sort((a,b)=>p.mastery.plan[b]-p.mastery.plan[a])[0]
+  let key
+  if(path==='frost'&&m.slow>g.now)key='splinter'
+  if(path==='light'&&!(p.lightSparkUntil>g.now))key='ray'
+  if(path==='storm')key='arcspark'
+  if(path==='blood')key=p.bloodMark?.target===m.id&&p.bloodMark.until>g.now?'bloodreap':'bloodmark'
+  if(!key||!p.book.includes(key))return cmd
+  return battleOptions(g,s,m,[],undefined,true).commands.find(c=>c?.spell===key) || cmd
+}
 function tactical(row, group) {
   const { x } = row
   const mask = row.mask.slice()
@@ -142,7 +156,7 @@ export function combatController(g, models) {
         const proposal = models.decide(tactical(row, weapons[p.weapon].group))
         if (!proposal) return false
         const { action } = proposal
-        const cmd = row.commands[action]
+        const cmd = schoolAttack(g,s,m,row.commands[action])
         if (action && (!cmd || !row.mask[action])) return false
         const facing = Math.atan2(m.x - p.x, m.z - p.z)
         let move = proposal.move

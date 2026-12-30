@@ -27,7 +27,7 @@ function setup() {
 test('All books use a single material and the remaining uses include bound doses and full series', () => {
   const { p } = setup()
   const book = { ...arts, ...spells }
-  assert.equal(Object.keys(book).length, 75)
+  assert.equal(Object.keys(book).length, 83)
   for (const ability of Object.values(book)) assert.equal(Object.keys(ability.cost).length, 1)
   p.bag.emberSalt = 6
   p.artSupplies = { emberSalt: 1, arrow: 11 }

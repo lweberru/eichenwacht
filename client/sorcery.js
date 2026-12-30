@@ -47,6 +47,9 @@ function petImpact(fx, from, to, {animal, special}, age, low) {
 
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
 export const palettes = {
+  arcspark:[0xa0efff,0x697cff],ray:[0xffcd48,0xfffcd3],splinter:[0xd2fcff,0x45baff],
+  sting:[0xe42743,0x7d1840],bloodreap:[0xff152e,0x770021],gust:[0x57f9bd,0x99deff],
+  veil:[0xbd1330,0xfd6776],bloodmark:[0xab0a2e,0xff3030],
   firewall: [0xff531e, 0xffd970],
   frostfield: [0x47caff, 0xf5ffff],
   vortex: [0x4fe9b6, 0xb7ecff],

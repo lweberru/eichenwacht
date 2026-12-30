@@ -381,11 +381,11 @@ test('Alrik checks rank, proximity, actual scroll or gold, duplicate learning an
     p.skills.magic++
     p.bag = {}
     op('learn', { spell, scroll: v.scroll, gold: 100 })
-    assert.ok(!p.book.includes(spell))
+    assert.equal(p.book.includes(spell),v.fee===0)
     p.bag = before
     op('learn', { spell })
     assert.ok(p.book.includes(spell))
-    assert.equal(p.bag.gold, 100 - (v.fee || 0))
+    assert.equal(p.bag.gold ?? 0, 100 - (v.fee || 0))
     assert.ok(!p.bag[v.scroll])
     const paid = structuredClone(p.bag)
     op('learn', { spell })

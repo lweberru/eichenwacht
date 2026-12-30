@@ -11,6 +11,7 @@ import { samePlane } from './instances.js'
 const speedByShot = {
   arrow: 45,
   crossbow: 60,
+  arcspark: 100, sting:40, splinter:40, ray:40, bloodreap:40,
   spark: 40,
   fire: 34,
   ice: 40,
