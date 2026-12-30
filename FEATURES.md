@@ -1,12 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Repository 1.3.137 und Live 1.3.136 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository und Live 1.3.137 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.137 · Lautstärke für Natur, Wasser und Wetter · 30. Dezember 2026 · vorbereitet
+## 1.3.137 · Lautstärke für Natur, Wasser und Wetter · 30. Dezember 2026 · live
 
 - Unter **Zahnrad → Ton & Stimme** haben Vogelrufe und Frösche, Wassergeräusche und Wetter jeweils einen eigenen Regler mit Prozentanzeige. Der Donner folgt auch bei stummen Effekten dem Wetterregler. **Schankraum** regelt Gäste und Krüge unabhängig von der Musik der Band.
 - Der Browser übernimmt für jeden neuen Regler ohne eigenen Wert den bisherigen Umgebungspegel, auch 0 %. **Standardpegel** stellt alle vier auf jeweils 48 %. Die Einstellungen bleiben lokal im Browser.
 - 1.910 Spieltests einschließlich 17 Audiotests und vier zusätzliche MCP-Tests bestanden. Web-Audio-Messung am Browserausgang bestätigte das Donnersignal bei stummen Effekten und Stille bei stummem Wetter. Im Browser mit simuliertem Touch und Tastatur wurden Übernahme, getrennte Änderungen, erneutes Öffnen, gespeicherte Werte und Standardpegel geprüft. Kein Hörtest am physischen iPad.
+- Live mit [c0917ed](https://github.com/lweberru/eichenwacht/commit/c0917edc89990e090d4158149cd9eba917113fac), Build `8da47cbeaa0f`. Spielstart und Neuladen, ausgelieferte Skripte und CSS, Handbuch in vier Sprachen, HTTPS und WSS geprüft. Abschließender Produktionsplan leer.
+- Sicherungen vor und nach dem Wechsel erfolgreich geladen. Alle bisherigen Konten und Figuren vorhanden, geprüfte Spielfelder menschlicher Figuren unverändert. Karten, Häuser, Spawnpunkte und Wetterkonfiguration identisch.
 
 ## 1.3.136 · Wetter je Weltereignis · 30. Dezember 2026 · live
 
