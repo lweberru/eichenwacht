@@ -1,5 +1,16 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Kampfsteuerung": "Commandes de combat",
+  "Tastenblock": "Grille de boutons",
+  "Sprung links neben dem Angriff": "Saut à gauche de l’attaque",
+  "Daumenbogen": "Arc de boutons",
+  "Sprung über dem Angriff": "Saut au-dessus de l’attaque",
+  "Freie KI-Figuren nehmen die Einladung direkt an und warten auf den Start.": "Les personnages IA disponibles acceptent directement et attendent le début du duel.",
+  "Bereit zum Übungsduell": "Prêt pour le duel d’entraînement",
+  "Duellanfrage beendet": "Invitation au duel annulée",
+  "Nur zu Fuß": "À pied uniquement",
+  "Lade mindestens eine Figur auf die rote Seite ein.": "Invite au moins un personnage dans le camp rouge.",
+  "Warte auf die Zustimmung der Eingeladenen.": "Attends la réponse des personnes invitées.",
   "Natur": "Nature",
   "Schankraum": "Salle de taverne",
   "Vögel und Frösche": "Oiseaux et grenouilles",
@@ -6212,6 +6223,17 @@ export const french = {
 }
 
 export const spanish = {
+  "Kampfsteuerung": "Controles de combate",
+  "Tastenblock": "Botonera",
+  "Sprung links neben dem Angriff": "Salto a la izquierda del ataque",
+  "Daumenbogen": "Arco de botones",
+  "Sprung über dem Angriff": "Salto encima del ataque",
+  "Freie KI-Figuren nehmen die Einladung direkt an und warten auf den Start.": "Los personajes de IA disponibles aceptan al instante y esperan el inicio del duelo.",
+  "Bereit zum Übungsduell": "Listo para el duelo de práctica",
+  "Duellanfrage beendet": "Invitación al duelo cancelada",
+  "Nur zu Fuß": "Solo a pie",
+  "Lade mindestens eine Figur auf die rote Seite ein.": "Invita al menos a un personaje al equipo rojo.",
+  "Warte auf die Zustimmung der Eingeladenen.": "Espera a que los invitados acepten.",
   "Natur": "Naturaleza",
   "Schankraum": "Taberna",
   "Vögel und Frösche": "Aves y ranas",

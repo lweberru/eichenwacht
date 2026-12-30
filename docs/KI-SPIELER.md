@@ -4,6 +4,12 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
+## K23 · Übungsduelle · 1.3.138
+
+Eine freie KI bestätigt unter **Team → Übungsduell** die Einladung direkt. Im Umkreis von 18 m gelten Sicht, Kampfruhe, Fußweg und die bisherigen Sperren. Bei Gefahr oder zu großer Entfernung verlässt sie die Lobby. Die Anmeldefrist beträgt 90 Sekunden. Geänderte Besetzung erfordert erneut die Zustimmung menschlicher Gäste.
+
+Während der Wartezeit und im Duell pausieren Wegplanung und Alltagsaktionen in `server/autonomy.js`. Die Zeitpläne für An- und Abmeldung gelten weiter. `server/duels.js` verwaltet die Lobby und den abgetrennten Ring. `server/agentDuel.js` entscheidet nach drei Sekunden Vorlauf alle 300 ms für die Kopie. Sie behält ein gültiges Ziel, beachtet Seiten und Sicht, nutzt ihre Waffe, verfügbare Manöver und Kampfkünste, weicht Flächen aus und setzt bei Bedarf Willenskraft ein. Magier können auch Feuer, Heilung und Meditation verwenden. Die normale Kampfprüfung und der Verbrauch gelten im Ring. Die Entscheidungen sind regelbasiert. Weder Trainingsbeispiele noch Ausrüstung oder Gewinne aus dem Ring gelangen in die Spielwelt.
+
 ## K22 · Tagesablauf im Adminbereich · 1.3.132
 
 Unter **Admin → KI-Abenteurer** bietet das ausgewählte Profil bei aktivem Zeitplan genau den nächsten Wechsel an. „Aufwecken“ meldet die Figur mit ihrem bisherigen Spielstand an. „Schlafen legen“ meldet sie ab. Die normale Dauer für Spielen oder Schlafen beginnt mit dem Wechsel neu. Danach greift wieder der Zeitplan. Doppelte Anfragen verlängern die laufende Phase nicht. Ein deaktivierter Zeitplan bleibt aus, bis man ihn aktiviert.

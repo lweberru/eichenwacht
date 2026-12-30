@@ -596,6 +596,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const rack = spellRack(send, cast, notice, icon, book, () => trial?.target(), restock)
   const bar = $('#bar'),
     menu = $('#menu')
+  const pad = $('#strikepad')
+  try { pad.dataset.shape = localStorage.getItem('ew-strikepad') === 'arc' ? 'arc' : 'block' }
+  catch { pad.dataset.shape = 'block' }
   const modeButton = $('#key-mode')
   function changeMode() {
     setAdventure(state.me,!adventuring(state.me))
@@ -1223,6 +1226,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       syncKeyHints(state.me)
       render()
     })
+    if (b.dataset.padShape) {
+      pad.dataset.shape = b.dataset.padShape
+      try { localStorage.setItem('ew-strikepad', pad.dataset.shape) } catch {}
+      localSkills(state)
+      for (const option of main.querySelectorAll('[data-pad-shape]'))
+        option.setAttribute('aria-pressed', String(option === b))
+      return
+    }
     if (op === 'layoutKeys') {
       useClassic(!classic)
       signature = ''
@@ -2540,7 +2551,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '<h3>Kamera</h3><div id="view-controls"></div>'
       } else {
         html +=
-          '<div class="options">' +
+          '<h3>Kampfsteuerung</h3><div class="options tunes">' +
+          [['block', 'Tastenblock', 'Sprung links neben dem Angriff'],
+           ['arc', 'Daumenbogen', 'Sprung über dem Angriff']]
+            .map(([key,title,hint]) => '<button data-op="padShape" data-pad-shape="' + key + '" aria-pressed="' +
+              (pad.dataset.shape === key) + '"><span>' + title + '</span><small class="muted-hint">' +
+              hint + '</small></button>').join('') +
+          '</div><div class="options">' +
           button(
             classic ? 'Tastatur: Auf 1, 2, 3 & Shift wechseln' : 'Tastatur: Klassische Belegung',
             'layoutKeys',
@@ -2791,7 +2808,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if(c)setText(action,cupPrompt(c,state.now))
     const time=$('#cup-clock')
     if(c?.until&&time)setText(time,Math.max(0,Math.ceil((c.until-state.now)/1000))+' s')
-    localSkills(data)
     const p = state.me
     if (p.room?.venue && (p.room.venue !== previousVenue || page === 'home')) open('venue', p.room.venue)
     if (page === 'venue' && !p.room?.venue) open('')
@@ -2865,7 +2881,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     rack.update(state)
     syncKeyHints(p)
     portrait($('#portrait .art'), p)
-    strikepad($('#strikepad'), state, icon)
+    strikepad(pad, state, icon)
+    localSkills(data)
     $('#interior').hidden = !p.room
     const boss = $('#boss-event'),
       b = state.boss

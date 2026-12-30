@@ -3168,6 +3168,7 @@ export class Game {
         type: 'player',
         away: !!away,
         automated: q.automated || undefined,
+        duelBlocked: s.lobby ? this.duels.obstacle(s, session) : undefined,
         bossTruce: this.hunts.truce(q) || undefined,
         teamTruce: (!this.arena && this.teams.protectedPair(p, q)) || undefined,
         hostile: ((this.arena || (s.underAttackUntil > this.now && session.attacks?.get(s) > this.now && !away)) &&

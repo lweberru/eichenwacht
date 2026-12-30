@@ -1,5 +1,16 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Kampfsteuerung": "Combat controls",
+  "Tastenblock": "Button grid",
+  "Sprung links neben dem Angriff": "Jump to the left of Attack",
+  "Daumenbogen": "Thumb arc",
+  "Sprung über dem Angriff": "Jump above Attack",
+  "Freie KI-Figuren nehmen die Einladung direkt an und warten auf den Start.": "Available AI players accept immediately and wait for the duel to start.",
+  "Bereit zum Übungsduell": "Ready for a practice duel",
+  "Duellanfrage beendet": "Duel invitation closed",
+  "Nur zu Fuß": "On foot only",
+  "Lade mindestens eine Figur auf die rote Seite ein.": "Invite at least one player to the red side.",
+  "Warte auf die Zustimmung der Eingeladenen.": "Wait for the invited players to accept.",
   "Natur": "Nature",
   "Schankraum": "Taproom",
   "Vögel und Frösche": "Birds and frogs",

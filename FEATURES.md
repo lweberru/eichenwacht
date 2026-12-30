@@ -1,6 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Repository und Live 1.3.137 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Repository 1.3.138 und Live 1.3.137 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## 1.3.138 · Kampfsteuerung und KI-Duelle · 30. Dezember 2026 · vorbereitet
+
+- Unter **Zahnrad → Steuerung & Konto → Kampfsteuerung** wechselt der Spieler sofort zwischen **Tastenblock** und **Daumenbogen**. Die Auswahl bleibt im Browser gespeichert. Der Tastenblock ist voreingestellt. Der Standardangriff ist in beiden Anordnungen die größte Taste, der Sprung liegt links daneben oder darüber. Willenskraft bleibt neben den Fertigkeiten und leuchtet bei Kontrolleffekten auf.
+- Unter **Team → Übungsduell** bestätigen freie KI-Figuren direkt. Die Leitung startet den Kampf, sobald die Besetzung stimmt und alle zugesagt haben. Die Alltagssteuerung pausiert, im Ring agieren ausschließlich Kopien. [Ablauf und Grenzen der regelbasierten KI](docs/KI-SPIELER.md#k23--übungsduelle--13138).
+- Lokale Browserproben mit simuliertem Touch bei 1280 × 790, 1024 × 720, 844 × 390 und 390 × 844. Die Prüfung am physischen iPad steht aus.
+- 1.915 Spieltests und vier MCP-Tests bestanden. Im lokalen Browser wurde die Einladung einer KI bis zum Einzug in den Ring geprüft. Beide Duellmodi liefen in der Simulation mit je sieben KI-Figuren und einer Testfigur bis zur Rückkehr aus dem Ring. Alle KI-Figuren wählten Ziele der Gegenseite.
 
 ## 1.3.137 · Lautstärke für Natur, Wasser und Wetter · 30. Dezember 2026 · live
 

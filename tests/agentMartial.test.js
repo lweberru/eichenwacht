@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { duels } from '../client/duels.js'
 import { martialAttack } from '../server/agentMartial.js'
 import { Game } from '../server/game.js'
 import { biases } from '../client/agents.js'
@@ -273,4 +274,97 @@ test('KI-Schützin sucht um ein Spielerhaus herum eine freie Schussbahn', () => 
   assert.ok(!sent.some(m => ['cast', 'act', 'art'].includes(m.op)))
   assert.ok(!s.art && !g.projectiles.pending.length)
   assert.ok(r.path.some(pt => Math.abs(pt.x - 60) > 3.75))
+})
+
+function practice(mode = 'blade', sides = false) {
+  const { g, s, p, r } = setup(mode)
+  const host = g.create('guest', 'Sina')
+  const h = g.login('guest', () => {})
+  Object.assign(host, { x: 60, z: 60 })
+  Object.assign(p, { x: 60, z: 63 })
+  Object.assign(s, { dx: 1, dz: 1, goal: { x: 80, z: 80 } })
+  const duel = (action, data = {}, who = h) =>
+    g.handle(who, { op:'duel', action, id: who.lobby?.id, ...data })
+  duel('create', { mode: sides ? 'sides' : 'solo' })
+  duel('invite', { target: p.id, side: 1 })
+  const advance = ms => {
+    for (let t = 0; t < ms; t += 50) g.tick(.05, g.now + 50)
+  }
+  return { g, s, p, r, h, duel, advance }
+}
+
+for (const mode of ['blade', 'archery', 'magic']) {
+  test('Übungsduell · KI wartet, kämpft mit der Kopie und kehrt zurück · ' + mode, () => {
+    const { g, s, p, r, h, duel, advance } = practice(mode)
+    assert.equal(g.duels.describe(h).entries[1]?.ok, true)
+    assert.equal(s.goal, null)
+    const panel = duels(g.snapshot(h))
+    assert.match(panel, /Fenna · <span>KI/)
+    assert.match(panel, /✓ Bereit/)
+    assert.match(panel, /Duell starten/)
+    advance(900)
+    assert.deepEqual([p.x,p.z],[60,63])
+    const original = structuredClone([p.bag,p.skills,p.equipment,p.karma,p.weapon])
+    duel('start')
+    const match = h.match
+    assert.ok(match && match === s.match)
+    const bot = match.players.get(s).fighter.p
+    const hero = match.players.get(h).fighter.p
+    const hp = hero.hp
+    match.arena.attackRoll = () => 0
+    advance(2950)
+    assert.equal(hero.hp, hp)
+    assert.equal(bot.z, 148)
+    for (let i=0; i<160 && hero.hp === hp; i++) advance(50)
+    assert.ok(hero.hp < hp, JSON.stringify([bot.z,bot.x,bot.weapon,bot.mp,bot.sp]))
+    assert.deepEqual([p.bag,p.skills,p.equipment,p.karma,p.weapon], original)
+    assert.equal(g.db.players.guest.hp, hp)
+    duel('leave',{id:match.id})
+    assert.ok(!s.match && !h.match)
+    assert.equal(g.duels.active.size, 0)
+    assert.equal(g.agents.active.get(p.id), r)
+    assert.deepEqual([p.bag,p.skills,p.equipment,p.karma,p.weapon], original)
+  })
+}
+
+test('Übungsduell · Seiten, menschliche Zustimmung und Änderungen in der Lobby', () => {
+  const {g,s,p,h,duel,advance} = practice('blade',true)
+  const invite = (id,side) => {
+    const q = g.create(id,id)
+    const guest = g.login(id,()=>{})
+    Object.assign(q,{x:61,z:62})
+    duel('invite',{target:q.id,side})
+    return guest
+  }
+  const ally = invite('Bo',1)
+  duel('accept',{},ally)
+  const other = invite('Eva',0)
+  assert.equal(h.lobby.entries.get(ally).ok,false)
+  assert.equal(h.lobby.entries.get(s).ok,true)
+  duel('leave',{},other)
+  assert.doesNotMatch(duels(g.snapshot(h)), /Duell starten/)
+  duel('start')
+  assert.ok(!h.match)
+  duel('accept',{},ally)
+  duel('start')
+  const m = h.match, friend = m.players.get(ally).fighter.p
+  const hp = friend.hp
+  advance(3400)
+  assert.equal(m.players.get(s).agent.target,h.p.id)
+  assert.equal(friend.hp,hp)
+  assert.equal(m.arena.canPvP(m.players.get(s).fighter.p,friend),false)
+  assert.equal(s.p,p)
+})
+
+test('Übungsduell · KI verlässt die Lobby bei Gefahr oder wenn die Leitung fortgeht', () => {
+  for (const reason of ['combat','distance','cancel','timeout']) {
+    const {g,s,h,duel} = practice()
+    if (reason==='combat') s.p.lastHit = g.now
+    if (reason==='distance') h.p.x += 20
+    if (reason==='cancel') duel('leave')
+    if (reason==='timeout') g.now += 91000
+    g.duels.tick(.05)
+    assert.ok(!s.lobby && !s.match, reason)
+    assert.ok(!h.lobby?.entries.has(s), reason)
+  }
 })

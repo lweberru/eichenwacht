@@ -1,3 +1,4 @@
+import { duelTurn } from './agentDuel.js'
 import { blocked } from './contacts.js'
 import { mythTimers, syncMyth } from './mythicCombat.js'
 import { wordTimers } from './runeWords.js'
@@ -18,6 +19,8 @@ const available = (g, s) =>
   !(g.martial && (s.art || s.pendingCast)) &&
   !s.p.room &&
   !s.p.trip &&
+  !s.p.boat &&
+  !s.p.instance &&
   !s.p.death &&
   !s.p.jail &&
   !s.saddle &&
@@ -27,6 +30,12 @@ const available = (g, s) =>
   !g.db.testProfiles?.[s.p.id] &&
   !combatTime(s.p, g.now) &&
   !invisible(s.p, g.now)
+// Changing the roster requires fresh consent from human guests. Eligible
+// agents agree to either side and are rechecked every tick until the start.
+function reconfirm(l) {
+  for (const [member, entry] of l.entries)
+    entry.ok = member === l.host || !!member.p.automated
+}
 const near = (a, b) => dist(a.p, b.p) <= 18 && sight(a.p, b.p)
 export class Duels {
   constructor(game) {
@@ -74,10 +83,13 @@ export class Duels {
       const side = l.mode === 'solo' ? null : m.side === 0 ? 0 : 1
       if (side !== null && [...l.entries.values()].filter((e) => e.side === side).length >= 4)
         return fail('Diese Seite ist voll.')
-      for (const [member, entry] of l.entries) if (member !== s) entry.ok = false
       q.lobby = l
       l.entries.set(q, { side, ok: false })
-      g.note(q.p, p.name + ' lädt zum Übungsduell ein · Team → Duell')
+      reconfirm(l)
+      if (q.p.automated) {
+        Object.assign(q, { dx: 0, dz: 0, run: false, goal: null })
+        g.note(p, q.p.name + ' · Bereit zum Übungsduell')
+      } else g.note(q.p, p.name + ' lädt zum Übungsduell ein · Team → Duell')
       return
     }
     if (m.action !== 'start') return
@@ -105,12 +117,21 @@ export class Duels {
         s.inviteAfter = this.g.now + 3000
       } else {
         l.entries.delete(s)
-        for (const [q, e] of l.entries) if (q !== l.host) e.ok = false
+        reconfirm(l)
         delete s.lobby
         s.blockInvite = this.g.now + 10000
       }
     }
     if (s.match) this.exit(s.match, s, 'Duell verlassen')
+  }
+  // Expose only visible restrictions to the host. Keep blocks, test profiles
+  // and invitations to other matches private.
+  obstacle(host, guest) {
+    if (guest === host || host.lobby?.host !== host || !near(host, guest)) return
+    if (guest.p.mount || guest.saddle || guest.p.boat) return 'Nur zu Fuß'
+    if (combatTime(guest.p, this.g.now)) return 'Im Kampf'
+    if (!available(this.g, guest) || (guest.lobby && guest.lobby !== host.lobby) ||
+        blocked(host.p, guest.p) || guest.blockInvite > this.g.now) return 'Zurzeit nicht möglich'
   }
   describe(s) {
     const l = s.lobby
@@ -120,7 +141,7 @@ export class Duels {
       mode: l.mode,
       host: l.host.p.id,
       until: l.until,
-      entries: [...l.entries].map(([q, e]) => ({ id: q.p.id, name: q.p.name, ...e })),
+      entries: [...l.entries].map(([q, e]) => ({ id: q.p.id, name: q.p.name, automated: q.p.automated || undefined, ...e })),
     }
   }
   // An isolated simulation uses the normal combat engine. Only the original
@@ -196,7 +217,8 @@ export class Duels {
       arena.online.set(p.id, fighter)
       delete outer.trail
       Object.assign(outer, { match, dx: 0, dz: 0, goal: null, work: null, pet: null })
-      match.players.set(outer, { fighter, side })
+      const agent = p.automated ? { s: fighter, next: match.start, blocked: new Map(), onMission: true } : null
+      match.players.set(outer, { fighter, side, agent })
       outer.send({
         reset: true,
         log: 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
@@ -249,6 +271,7 @@ export class Duels {
     delete s.chart
     s.send({ reset: true, log: text, tone: 'gold' })
     if (new Set([...m.players.values()].map((v) => v.side)).size < 2) this.finish(m, true)
+    else if (![...m.players.keys()].some(q => !q.p.automated)) this.finish(m, false)
   }
   finish(m, won) {
     this.active.delete(m)
@@ -267,13 +290,31 @@ export class Duels {
   }
   tick(dt) {
     const g = this.g
-    for (const l of this.lobbies) if (l.until <= g.now || !available(g, l.host)) this.close(l)
+    for (const l of this.lobbies) {
+      if (l.until <= g.now || !available(g, l.host)) {
+        this.close(l)
+        continue
+      }
+      for (const guest of l.entries.keys()) {
+        if (guest === l.host || !guest.p.automated) continue
+        if (!available(g, guest) || !near(l.host, guest)) {
+          this.disconnect(guest)
+          g.note(l.host.p, guest.p.name + ' · Duellanfrage beendet', 'bad')
+        }
+      }
+    }
     for (const m of this.active) {
       if (g.now >= m.end) {
         this.finish(m, false)
         continue
       }
       m.arena.tick(dt, g.now)
+      for (const { agent } of m.players.values()) {
+        if (agent && agent.next <= g.now && agent.s.p.hp > 0) {
+          agent.next = g.now + 300
+          duelTurn(m.arena, agent)
+        }
+      }
       for (const [
         s,
         {

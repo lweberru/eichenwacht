@@ -138,11 +138,11 @@ export function skillMenu(send, act, open, art, icon) {
       list.style.maxHeight = Math.max(150, hud.clientHeight - 106) + 'px'
       return
     }
-    const ratio = rect.width / 228 / scale
+    const ratio = rect.width / pad.offsetWidth / scale
     const right =
       innerWidth <= 620 && innerWidth < innerHeight && document.body.classList.contains('touch')
         ? base.width / 2 / scale - 26 + (innerWidth <= 430 ? 9 : 0)
-        : (base.right - rect.left) / scale + 6
+        : (base.right - rect.left) / scale + 12
     const bar = document.querySelector('#bar').getBoundingClientRect()
     const bottom = Math.max(
       (base.bottom - rect.bottom) / scale + 7 * ratio,
@@ -152,6 +152,13 @@ export function skillMenu(send, act, open, art, icon) {
     hud.style.setProperty('--skills-bottom', bottom + 'px')
     root.style.right = right + 'px'
     root.style.bottom = bottom + 'px'
+    // Keep Willpower in the combat pad for multi-touch, anchored above Skills
+    // (above Chat as well when the two stack on a portrait phone).
+    const stack = matchMedia('(max-width: 620px) and (orientation: portrait)').matches &&
+      document.body.classList.contains('touch')
+    const lift = stack ? 120 : toggle.offsetHeight + 7
+    pad.style.setProperty('--will-right', (right - (base.right - rect.right) / scale) / ratio + 'px')
+    pad.style.setProperty('--will-bottom', (bottom + lift - (base.bottom - rect.bottom) / scale) / ratio + 'px')
     list.style.maxHeight = Math.max(150, hud.clientHeight - bottom - 82) + 'px'
   }
   const moon = '<svg class="art sleep-icon" viewBox="0 0 32 32" aria-hidden="true">' +
@@ -250,7 +257,7 @@ export function skillMenu(send, act, open, art, icon) {
     state = next
     const p = state.me
     root.hidden = !!(p.jail || p.death || p.trip)
-    const nextLayout = [innerWidth, innerHeight, p.room?.id, pad.hidden, document.body.className].join('/')
+    const nextLayout = [innerWidth, innerHeight, !!p.room, pad.hidden, pad.dataset.shape, document.body.className].join('/')
     if (layout !== nextLayout) {
       layout = nextLayout
       place()

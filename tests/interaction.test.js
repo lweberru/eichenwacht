@@ -199,6 +199,7 @@ test('An interaction replaces the main icon in peace and restores the weapon dur
     const combat = interactionIcon({ ...state, combat: 1 }, { type, id })
     primaryButton(root, state, combat, 'Benutzen', (s) => s)
     assert.equal(b.dataset.act, '1')
+    assert.equal(b.dataset.caption, 'Angriff')
     assert.equal(b.innerHTML, 'bow<kbd>Leertaste</kbd>')
   }
 })

@@ -272,6 +272,13 @@ export class Autonomy {
       if (!this.active.has(p.id)) this.phase(key, true, a.since)
       const r = this.active.get(p.id)
       if (!r) continue
+      // A practice duel has its own fighter and decisions. Never forward a
+      // wilderness action (or resume an old route) while waiting or fighting.
+      if (r.s.lobby || r.s.match) {
+        r.path = r.via = r.check = null
+        r.task = r.s.match ? 'Übungsduell' : 'Wartet auf den Duellstart'
+        continue
+      }
       if (g.now < r.next) {
         followRoute(g,r)
         continue

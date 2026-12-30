@@ -6,6 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.138 · Kampfsteuerung und KI-Duelle · 30. Dezember 2026 · vorbereitet
+
+- Unter **Zahnrad → Steuerung & Konto → Kampfsteuerung** wechselt der Spieler sofort zwischen **Tastenblock** und **Daumenbogen**. Die Auswahl bleibt im Browser gespeichert. Der Tastenblock ist voreingestellt. Der Standardangriff ist in beiden Anordnungen die größte Taste, der Sprung liegt links daneben oder darüber. Willenskraft bleibt neben den Fertigkeiten und leuchtet bei Kontrolleffekten auf.
+- Unter **Team → Übungsduell** bestätigen freie KI-Figuren direkt. Die Leitung startet den Kampf, sobald die Besetzung stimmt und alle zugesagt haben. Die Alltagssteuerung pausiert, im Ring agieren ausschließlich Kopien. [Ablauf und Grenzen der regelbasierten KI](KI-SPIELER.md#k23--übungsduelle--13138).
+- Lokale Browserproben mit simuliertem Touch bei 1280 × 790, 1024 × 720, 844 × 390 und 390 × 844. Die Prüfung am physischen iPad steht aus.
+- 1.915 Spieltests und vier MCP-Tests bestanden. Im lokalen Browser wurde die Einladung einer KI bis zum Einzug in den Ring geprüft. Beide Duellmodi liefen in der Simulation mit je sieben KI-Figuren und einer Testfigur bis zur Rückkehr aus dem Ring. Alle KI-Figuren wählten Ziele der Gegenseite.
+
 ## 1.3.137 · Lautstärke für Natur, Wasser und Wetter · 30. Dezember 2026 · live
 
 - Unter **Zahnrad → Ton & Stimme** haben Vogelrufe und Frösche, Wassergeräusche und Wetter jeweils einen eigenen Regler mit Prozentanzeige. Der Donner folgt auch bei stummen Effekten dem Wetterregler. **Schankraum** regelt Gäste und Krüge unabhängig von der Musik der Band.

@@ -4,7 +4,7 @@ const nearby = (s) =>
   s.entities.filter(
     (q) => q.type === 'player' && q.id !== s.me.id && !q.away && dist(q, s.me) <= 18 && sight(q, s.me),
   )
-export const duelKey = (s) => [s.lobby, s.duel, !!s.combat, !!s.me.mount, nearby(s).map((q) => q.id)]
+export const duelKey = (s) => [s.lobby, s.duel, !!s.combat, !!s.me.mount, nearby(s).map((q) => [q.id, q.duelBlocked])]
 export function duels(s) {
   const l = s.lobby,
     d = s.duel
@@ -33,11 +33,12 @@ export function duels(s) {
     )
   const help =
     '<p>Kampffrei und zu Fuß im Freien. Ihr spielt mit Kopien eurer Figuren. Ausrüstung, Vorräte, Übung und Karma bleiben unverändert. Alle müssen zustimmen. Bei Änderungen der Besetzung bitte erneut bestätigen.</p>'
+  const agents = '<p>Freie KI-Figuren nehmen die Einladung direkt an und warten auf den Start.</p>'
   if (!l)
     return (
       heading +
-      help +
-      (s.combat || s.me.mount || s.me.room || depthAt(s.me)
+      help + agents +
+      (s.combat || s.me.mount || s.me.room || s.me.boat || s.me.instance || s.testing || depthAt(s.me)
         ? '<small>Zurzeit nicht möglich</small>'
         : button('Jeder gegen jeden', 'create', 'solo') + button('Zwei Seiten', 'create', 'sides'))
     )
@@ -48,7 +49,7 @@ export function duels(s) {
     .map(
       (q) =>
         '<div class="row"><strong>' +
-        q.name +
+        q.name + (q.automated ? ' · <span>KI</span>' : '') +
         '</strong><span>' +
         (sides ? (q.side ? 'Rot · ' : 'Blau · ') : '') +
         (q.ok ? '✓ Bereit' : 'Eingeladen') +
@@ -60,14 +61,16 @@ export function duels(s) {
     .map(
       (q) =>
         '<div class="row"><b>' +
-        q.name +
+        q.name + (q.automated ? ' · <span>KI</span>' : '') +
         '</b><span>' +
-        (sides
+        (q.duelBlocked || (sides
           ? button('Blau', 'invite', q.id, 0) + button('Rot', 'invite', q.id)
-          : button('Einladen', 'invite', q.id)) +
+          : button('Einladen', 'invite', q.id))) +
         '</span></div>',
     )
     .join('')
+  const ready = l.entries.length > 1 && l.entries.every(q => q.ok) &&
+    (!sides || l.entries.some(q => q.side === 1))
   return (
     heading +
     '<strong>' +
@@ -76,9 +79,12 @@ export function duels(s) {
     help +
     list +
     (host
-      ? '<h3>In der Nähe · 18 m</h3>' +
-        (invites || '<p>Keine weiteren Figuren in der Nähe.</p>') +
-        button('Duell starten', 'start')
+      ? (ready ? button('Duell starten', 'start')
+          : sides && !l.entries.some(q => q.side === 1)
+            ? '<p>Lade mindestens eine Figur auf die rote Seite ein.</p>'
+            : l.entries.length > 1 ? '<p>Warte auf die Zustimmung der Eingeladenen.</p>' : '') +
+        '<h3>In der Nähe · 18 m</h3>' + agents +
+        (invites || '<p>Keine weiteren Figuren in der Nähe.</p>')
       : me?.ok
         ? ''
         : button('Annehmen', 'accept')) +

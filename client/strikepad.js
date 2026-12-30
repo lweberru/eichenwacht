@@ -242,7 +242,7 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
       b.dataset.captionSource === caption && b.dataset.captionLang === lang) return
   b.dataset.captionSource = caption
   b.dataset.captionLang = lang
-  b.dataset.caption = !symbol ? '' : lang === 'en' && caption === 'Löschen' ? 'Extinguish' : translate(caption)
+  b.dataset.caption = !symbol ? translate('Angriff') : lang === 'en' && caption === 'Löschen' ? 'Extinguish' : translate(caption)
   b.dataset.symbol = symbol || ''
   b.dataset.label = text
   b.dataset.act = symbol ? '0' : '1'
