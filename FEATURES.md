@@ -1,12 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.146 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.147 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.147 · Spezialisierung und Lehrerberatung · 30. Dezember 2026 · vorbereitet
+## 1.3.147 · Spezialisierung und Lehrerberatung · 30. Dezember 2026 · live
 
 - [Spezialisierung](docs/SPEZIALISIERUNGEN.md) am Stern und im Charakterfenster mit freien Punkten, neun Wegen, 16 anpassbaren Vorlagen und direktem Vergleich. Freie Vergabe ohne Lehrer, Umschulung in jeder Schutzzone.
 - KI-Beratung und Probekämpfe bei Alrik, Garrik und Elara. Vorschläge bleiben Entwürfe. Aktive Boni im Buch, Wegsymbole im Team und Berücksichtigung bei freiwilligen KI-Rollen.
 - Der Startwert der Lernarena bestimmt nun auch die Spezialisierung der Vergleichsfigur. Die Kampfwerte und produktiven Modellgewichte bleiben unverändert.
+- 1.993 Spieltests und drei Tests für das Spielwissen bestanden. Einstieg, Entwurf, Lehreraktion und Bestätigung in Chromium mit Touch-Eingaben geprüft. Offen bleibt die Beurteilung der individuellen Antworten mit dem echten Sprachmodell und auf dem iPad.
 
 ## Spezialisierungen · 30. Dezember 2026 · live
 

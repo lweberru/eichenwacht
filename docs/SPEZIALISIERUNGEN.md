@@ -1,6 +1,6 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Spielversion 1.3.147 · 30. Dezember 2026**
+**Spielversion 1.3.147 · live am 30. Dezember 2026 · Build `5b42b3eb0b13`**
 
 ## Spielbarer Stand
 

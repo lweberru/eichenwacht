@@ -192,6 +192,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Besänftigen | Aktiv | Intelligenz | 10 | Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger. Mindestens ein neues Ziel, sonst 1. | Besänftigen |
 | Dissonanz | Aktiv | Intelligenz | 10 | Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute. Erst nach Ende der Schwächung, sonst 1. | Missklang |
 
+## Bewegung und Arena
+
 Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.
 
 Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wische rechts über die Spielfläche. Vorwärts läufst du mit vollem Tempo, seitwärts mit 85 % und rückwärts mit 70 %. Sprinten geht nur vorwärts. Du kannst direkt vor dir und bis genau zur Seite angreifen. Ein grauer Zielring warnt dich, wenn ein Gegner hinter dir oder die Sicht versperrt ist. Ohne Ziel vor dir entsteht die Feuerwand in Blickrichtung. Wirbel, Supernova und bestehende Felder wirken weiterhin rundum.
@@ -199,11 +201,14 @@ Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wisch
 Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
 
 **Arena der Krone** · Über die Krone im Spielmenü öffnest du Antreten, Rangliste und Belohnungen. Wähle 1 vs 1, 2 vs 2 oder 4 vs 4. Im Doppel kannst du dich auch allein anmelden. Wähle „Nur Menschen“ oder „Mit KI“. Freie KI-Figuren können nach der angezeigten Wartezeit einspringen, standardmäßig nach zehn Sekunden. Mit „Wer kommt zum 2 gegen 2?“ kannst du im Welt- oder Regionschat Interessenten suchen. Melde dich anschließend selbst an. Das Duo gilt nur für die Runde. Übungsduelle und Gilden findest du über das Gruppensymbol.
-### Meisterschaft und Übungsplatz
+
+## Spezialisierung, Meisterschaft und Übungsplatz
 
 Öffne **Stern → Spezialisierung** oder **Charakter → Spezialisierung**. Die goldene Zahl am Stern zeigt freie Punkte. Wähle eine Vorlage oder tippe auf eine Stufe. Die Symbole zeigen die Boni der einzelnen Aktionen. Erst nach Bestätigung gilt die neue Verteilung. Ab Rang 10 einer Kampffertigkeit kannst du bis zu drei Wege kombinieren. Dein höchster erreichter Kampfrang bestimmt den Vorrat in Fünferschritten. Für jeden Weg brauchst du mindestens zehn Punkte. Die Boni bei 10, 25, 50, 75 und 100 setzen die passende Waffe und den entsprechenden aktuellen Rang voraus. Die fünf Kernaktionen lernst du weiterhin einzeln. Alrik unterrichtet auch Funkenstoß, Aderstich, Lichtlanze, Blutmal, Eissplitter, Blutschleier, Sturmschritt und Bluternte.
 
 Über **KI-Beratung** bei einem Lehrer erhältst du einen persönlichen Vorschlag. Er ändert nur den Entwurf. Probiere den Entwurf bei Alrik, Garrik oder Elara in Lichtfurt mit einer Kopie deiner Figur aus. Das kostet weder Vorräte noch Ligapunkte. Freie Punkte kannst du außerhalb von Kampf und Warteschlange ohne Lehrer kostenlos vergeben. Um Punkte zurückzunehmen, starte die Meisterprüfung in einer Schutzzone. Gewinnen musst du gegen ein ruhendes Ziel, ein bewegliches Ziel und einen Übungspartner. Setze dabei mindestens eine, zwei und zuletzt drei verschiedene Kernaktionen des Prüfungswegs ein. Bis du nach sechs Stunden bestätigst, gilt deine alte Wahl. Du zahlst dann 20 Gold pro freigeschaltetem Punkt. Innerhalb von 72 Stunden nach einem Wechsel verdoppelt sich der Preis. Abbrechen ist kostenlos.
+
+## Kampf und Steuerung
 
 Feuerwand, Eisfläche, Eisregen, Windwirbel und Meteoritenschauer breiten sich vom Zielpunkt nach außen aus. Der leuchtende Rand zeigt, wo der erste Impuls gerade ankommt. In der Mitte trifft er sofort, außen etwas später. Betrittst du das Feld erneut, löst du keinen weiteren Starttreffer aus. Die Tabellen nennen die Standardwerte. Maßgeblich sind die Einstellungen deiner Welt im Zauberbuch.
 
