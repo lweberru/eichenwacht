@@ -6,6 +6,8 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+**Planung vom 30. Dezember 2026** · [Regionales Wetter](REGIONALWETTER.md) beschreibt W01 bis W05. Noch keine Umsetzung oder Änderung an 1.3.134. KI-Figuren nutzen Begleiter, wählen den Modus bisher aber nicht selbst.
+
 ## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 
 - [Neun Tierbegleiter](BEGLEITER.md) mit eigenen Fähigkeiten und sichtbarer Bewegung zum Ziel und zurück. Unter **Heim & Tiere → Tiere** lassen sich Defensiv (Standard, 6 m), Unterstützend (eigener Treffer, 18 m) und Friedlich einzeln speichern. Spezialangriffe frühestens alle zehn Sekunden, auch bei Tierwechsel.

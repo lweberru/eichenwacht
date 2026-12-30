@@ -2,6 +2,8 @@
 
 **Repository und Live 1.3.134 vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+**In Planung** · [Regionales Wetter und Wahrnehmung](docs/REGIONALWETTER.md) mit Klimaprofilen, manueller Auslösung und gemeinsamer Sichtprüfung für Menschen und KI. Die eigenständige Moduswahl der KI-Begleiter ist separat vorgeschlagen.
+
 ## 1.3.134 · Kampfgefährten und zweite Chance beim Zähmen · 30. Dezember 2026 · live
 
 - [Neun Tierbegleiter](docs/BEGLEITER.md) mit eigenen Fähigkeiten und sichtbarer Bewegung zum Ziel und zurück. Unter **Heim & Tiere → Tiere** lassen sich Defensiv (Standard, 6 m), Unterstützend (eigener Treffer, 18 m) und Friedlich einzeln speichern. Spezialangriffe frühestens alle zehn Sekunden, auch bei Tierwechsel.

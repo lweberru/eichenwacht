@@ -41,6 +41,10 @@ Feuer und Eis berücksichtigen die elementare Stärke und Schwäche des Ziels. D
 - Begleiter eröffnen keinen Kampf gegen Spieler, Wachen, friedliche Wildtiere oder Übungsziele. In Schutzzonen, auf Booten und im Duell greifen sie nicht ein. Bei Verborgenheit verschwinden sie aus der Ansicht. Hindernisse, Instanz und erlaubtes Jagdgebiet werden berücksichtigt.
 - Während der Zähmung oder des Aufnahmeangebots ist das Tier geschützt. Nach einer misslungenen Zähmung schonen der eigene Begleiter und der automatische Standardangriff das Tier zwölf Sekunden. Manuelle Angriffe und bereits aktive Flächenzauber bleiben wirksam.
 
+## KI-Abenteurer
+
+Auch KI-Abenteurer können friedliche Tiere zähmen, aufnehmen und füttern. Ihre aktiven Begleiter nutzen denselben Kampfablauf und dieselben Spezialfähigkeiten wie die Tiere menschlicher Figuren. Die KI wählt aktuell weder den passenden Stallbewohner noch den Verhaltensmodus selbst. Ohne gespeicherte Wahl gilt Defensiv. Siehe auch [Vorschlag für eine situative Moduswahl](REGIONALWETTER.md#bezug-zu-ki-begleitern).
+
 ## Technik und Prüfung
 
 Die gemeinsamen Texte und Spielwerte stehen in `client/companions.js`. Der Server prüft `petMode` und speichert den Modus in `petProgress` beim jeweiligen Tier. Fehlt der Eintrag, gilt Defensiv. `petSpecialAt` hält den nächsten Zeitpunkt auf der Figur fest. Ziele und Suchzeiten bleiben in der Sitzung. Die Suche nach neuen Angreifern ist auf vier Durchläufe pro Sekunde und Begleiter begrenzt.
