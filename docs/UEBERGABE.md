@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · vorbereitet
+## 1.3.148 · Spezialisierung und Zauberbuch · 30. Dezember 2026 · live
 
 `rankPoints` in `client/masteries.js` rundet volle Fertigkeitsränge ab 10 auf das nächste Vielfache von fünf auf. `limits` berücksichtigt die gespeicherten Obergrenzen. `mastery` begrenzt Boni anhand der tatsächlich ausgerüsteten Waffe. `nextUnlock` liefert die nächste Schwelle für Gesamtvorrat und Gruppen. Vorhandene Pläne und laufende Prüfungen bleiben gültig. Tests decken die Grenzen 9/10 und 95/96 sowie eine freie Ergänzung bei Rang 78 über zwei Anmeldungen ab.
 
@@ -1015,6 +1015,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **30. Dezember 2026** ging **1.3.148** mit [Spielcommit 7eaa622](https://github.com/lweberru/eichenwacht/commit/7eaa622afa5878340ac0edcceea34bea9028c36c) und Build `f6492ceed0a5` in Produktion. 1.998 Spieltests und drei MCP-Wissenstests bestanden. Die Punkteanzeige und die kostenlose Vergabe wurden in vier Sprachen mit Touch-Eingaben in Chromium geprüft. Die privaten Sicherungen vor und nach dem Wechsel ließen sich laden. Die vorhandenen Verteilungen und Prüfaufträge waren mit den neuen Regeln gültig. Alle Konten und Figuren erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.147
 
 Am **30. Dezember 2026** ging **1.3.147** mit [Spielcommit 3f7dd49](https://github.com/lweberru/eichenwacht/commit/3f7dd49fc608688f0b659462762b0bb135c59e1a) und Build `5b42b3eb0b13` in Produktion. 1.993 Spieltests und drei MCP-Wissenstests bestanden. 28 Wiederholungen mit demselben Startwert verwenden denselben Weg. Chromium mit Touch-Eingaben, Lehrerantwort mit Testmodell, Rückfall, Entwurf und Bestätigung geprüft. Qualitative Rückmeldung zum produktiven Lehrer und ein echter iPad-Test stehen aus. Die privaten Sicherungen vor und nach dem Wechsel ließen sich laden. Alle Konten und Figuren erhalten, menschliche Spielstände, Häuser, Karten und Gegnerstandorte unverändert. Spielstart, Neuladen, HTTP über TLS, WSS, vier Sprachen, drei Ligen, Sicherungstimer und Dienste geprüft. Der MCP meldet das aktuelle Regelwissen. Der abschließende OpenTofu-Plan enthält keine Änderungen.
 

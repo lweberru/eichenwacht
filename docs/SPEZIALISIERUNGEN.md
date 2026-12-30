@@ -1,6 +1,6 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Spielversion 1.3.148 · 30. Dezember 2026**
+**Spielversion 1.3.148 · live am 30. Dezember 2026 · Build `f6492ceed0a5`**
 
 ## Punkte und Zauberbuch ab 1.3.148
 
