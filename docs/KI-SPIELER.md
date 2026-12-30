@@ -4,7 +4,7 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 **Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
-## K23 · Übungsduelle · 1.3.138
+## K25 · Übungsduelle · 1.3.138
 
 Eine freie KI bestätigt unter **Team → Übungsduell** die Einladung direkt. Im Umkreis von 18 m gelten Sicht, Kampfruhe, Fußweg und die bisherigen Sperren. Bei Gefahr oder zu großer Entfernung verlässt sie die Lobby. Die Anmeldefrist beträgt 90 Sekunden. Geänderte Besetzung erfordert erneut die Zustimmung menschlicher Gäste.
 
