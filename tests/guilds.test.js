@@ -261,7 +261,7 @@ test('Two guilds remain isolated. Guild chats do not reach the public feed, hist
   op(c, message)
   op(a, message)
   for (const s of [a, b])
-    assert.deepEqual(s.messages, [{ guildChat: message.text, guild: a.p.guild, name: a.p.name }])
+    assert.deepEqual(s.messages, [{ guildChat: message.text, guild: a.p.guild, name: a.p.name, id: a.p.id }])
   for (const s of [c, d]) assert.deepEqual(s.messages, [])
   assert.ok(!JSON.stringify(g.db).includes(message.text))
   guild(a, 'remove', { id: b.p.id })

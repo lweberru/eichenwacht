@@ -2,6 +2,11 @@
 
 **Version 1.3.150 · Live vom 31. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · vorbereitet
+
+- Im Chat öffnet der Name mit **＋** eine Teameinladung. Welt, Region, Gilde, empfangene Flüsternachrichten und lokale KI-Antworten unterstützen den Einstieg. Die Einladung funktioniert auch außerhalb der Region. Die Suche nach Figuren in der Umgebung bleibt auf 40 m begrenzt.
+- Eine KI, die dem Arena-Ruf folgt, kann so zum festen Partner werden. Nach dem Beitritt startet die Leitung die Suche. Das Gespräch allein startet keine Arena.
+
 ## 1.3.150 · Charakterbilder · 31. Dezember 2026 · live
 
 - Das Porträt links oben, die Charakterauswahl, die Garderobe und die Ausrüstungsansicht behalten bei Grafikaussetzern ihr letztes gültiges Bild. Beim erneuten Öffnen des Tabs oder nach Wiederherstellung der Grafik werden die sichtbaren Figuren neu gezeichnet. Vor dem ersten erfolgreichen Bild dient in der Ausrüstungsansicht das allgemeine Porträt als Platzhalter.

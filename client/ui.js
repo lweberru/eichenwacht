@@ -269,7 +269,7 @@ export function log(text, tone = '', packet) {
   const e = document.createElement('div')
   if (packet) {
     const badge = { world: 'Welt', team: 'Team', region: 'Region', guild: 'Gilde' }[tone]
-    chatLine(e, badge ? t(badge) + ' · ' + text : text, packet)
+    chatLine(e, badge ? t(badge) + ' · ' + text : text, packet, historyLog?.author?.(packet))
   } else e.textContent = text
   e.className = tone
   historyLog ??= chatHistory($('#history'))

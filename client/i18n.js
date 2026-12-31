@@ -324,9 +324,18 @@ export function initLanguages(send) {
     }
   })
 }
-export function chatLine(line, text, packet) {
+export function chatLine(line, text, packet, author) {
   line.translate = false
   line.textContent = text
+  if (author) {
+    // Replace only the label immediately before the body, even if it mentions other names.
+    const body = packet.whisper ?? packet.guildChat ?? packet.chat
+    const suffix = author.textContent + ' · ' + body
+    if (text.endsWith(suffix)) {
+      line.textContent = text.slice(0, -suffix.length)
+      line.append(author, document.createTextNode(' · ' + body))
+    }
+  }
   if (!packet?.original) return
   const details = document.createElement('details')
   const summary = document.createElement('summary')

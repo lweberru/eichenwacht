@@ -96,11 +96,48 @@ export function chatHistory(box, win = window) {
   }
 }
 
+export function chatAuthor(packet, me, send) {
+  const name = packet.name ?? packet.from
+  const { id } = packet
+  if (!me || !name || !id || id === me.id || packet.channel === 'team' || packet.dir === 'out') return
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'chat-author'
+  button.textContent = name
+  button.title = t('Ins Team einladen')
+  button.setAttribute('aria-label', name + ' · ' + button.title)
+  button.onclick = () => {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'chat-invitation'
+    dialog.translate = false
+    dialog.setAttribute('aria-label', button.getAttribute('aria-label'))
+    const title = document.createElement('strong')
+    title.textContent = name
+    title.translate = false
+    const invite = document.createElement('button'), cancel = document.createElement('button')
+    invite.textContent = t('Ins Team einladen')
+    cancel.textContent = t('Abbrechen')
+    invite.onclick = () => {
+      dialog.close()
+      if (button.isConnected) send({ op: 'team', action: 'chatInvite', id })
+    }
+    cancel.onclick = () => dialog.close()
+    dialog.onkeydown = e => e.stopPropagation()
+    dialog.onclick = e => { if (e.target === dialog) dialog.close() }
+    dialog.onclose = () => dialog.remove()
+    dialog.append(title, invite, cancel)
+    document.body.append(dialog)
+    dialog.showModal()
+  }
+  return button
+}
+
 export function setupChat($, send, notice, icon, history) {
   const panel = $('#chat'), toggle = $('#chat-toggle')
   const tabs = [...panel.querySelectorAll('[data-channel]')]
   const drafts = new Map()
   let player, channel = 'world'
+  history.author = packet => chatAuthor(packet, player, send)
   const input = $('#line'),
     hint = $('#command-note')
   const hud = $('#hud')
@@ -301,6 +338,7 @@ export function setupChat($, send, notice, icon, history) {
   function sync(me, party) {
     const changed = player?.id !== me?.id
     if (changed || !me) {
+      document.querySelector('.chat-invitation[open]')?.close()
       close()
       roster = undefined
       requestedAt = -Infinity

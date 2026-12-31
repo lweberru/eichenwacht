@@ -199,6 +199,34 @@
   overscroll-behavior: contain;
 }
 #hud #history:empty { display: none; }
+#hud #history .chat-author {
+  display: inline;
+  padding: 1px 3px;
+  min-height: 0;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  background: #10212bb3;
+  box-shadow: none;
+  border: 0;
+  border-radius: 4px;
+  touch-action: pan-y;
+}
+#history .chat-author::after { content: ' ＋'; color: #ffda8d; }
+#history .chat-author:is(:hover, :focus-visible) { outline: 1px solid #edc57d; }
+.chat-invitation {
+  color: #ffdf9c;
+  text-align: center;
+  background: #14222b;
+  border: 1px solid #c59855;
+  border-radius: 14px;
+  padding: 18px;
+  max-width: 90vw;
+}
+.chat-invitation::backdrop { background: #050e166b; }
+.chat-invitation strong { display: block; font-size: 19px; margin-bottom: 12px; }
+.chat-invitation button { min-height: 44px; margin: 3px; padding: 8px 14px; }
+.chat-invitation button:first-of-type { background: #1b5446; }
 #history .world, #history .sys { color: #fff2d6; }
 #history .region { color: #93ebff; }
 #history .team-ready, #history .team { color: #aaffb0; }

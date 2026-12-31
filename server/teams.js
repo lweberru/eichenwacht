@@ -53,8 +53,19 @@ export class Teams {
     return s && this.game.online.get(s.p.id) === s && !this.game.arena && !s.away && !s.match &&
       !s.p.death && s.p.hp > 0 && !s.p.jail && !s.p.trip && !(s.p.hidden > this.game.now) && !invisible(s.p, this.game.now)
   }
-  canInvite(s, other) {
-    return other !== s && this.available(other) && !blocked(s.p,other.p) && !other.p.team && this.available(s) && sameRegion(s, other)
+  // Keep only author IDs in the receiving session, bounded like the HUD history.
+  // Never grant reach merely because someone supplied a name or ID in a request.
+  heard(reader, id) {
+    const authors = reader.chatAuthors ??= new Set()
+    authors.delete(id)
+    authors.add(id)
+    if (authors.size > 100) authors.delete(authors.values().next().value)
+  }
+  canInvite(s, other, fromChat = false) {
+    if (other === s || !this.available(other) || !this.available(s) || blocked(s.p, other.p) || other.p.team)
+      return false
+    if (!fromChat) return sameRegion(s, other)
+    return !s.p.automated && !!s.chatAuthors?.has(other.p.id) && !s.ticket && !other.ticket && !s.lobby && !other.lobby
   }
   nearbyPlayers(s) {
     const { p } = s, ids = this.groups[p.team]
@@ -152,7 +163,8 @@ export class Teams {
     this.applications.delete(p.id)
     if (this.groups[team].length >= teamLimit) this.closeTeamRequests(team)
     delete s.invite
-    perform(this.game, p, 'greet', contact)
+    const nearby = this.game.online.get(contact.id)
+    if (nearby && sameRegion(s, nearby)) perform(this.game, p, 'greet', contact)
     for (const q of this.members(p)) {
       if (q !== p) {
         this.forgetFight(p, q)
@@ -403,12 +415,15 @@ export class Teams {
       delete s.invite
     }
     if (action === 'create' && !ids) return create()
-    if (action === 'invite') {
+    if (action === 'invite' || action === 'chatInvite') {
+      const fromChat = action === 'chatInvite'
       if (ids && !lead) return fail('Nur die Teamleitung kann einladen.')
       if (ids?.length >= teamLimit) return fail('Dein Team ist voll.')
       const other = g.online.get(id)
-      if (!this.canInvite(s, other))
-        return fail('Diese Figur ist nicht verfügbar oder zu weit entfernt.')
+      if (fromChat && s.ticket) return fail('Arena · Suche beenden')
+      if (fromChat && ids?.includes(id)) return fail('Im Team')
+      if (!this.canInvite(s, other, fromChat))
+        return fail(fromChat ? 'Figur nicht verfügbar' : 'Diese Figur ist nicht verfügbar oder zu weit entfernt.')
       if (other.invite?.until > g.now) return fail('Bei dieser Figur ist noch eine Einladung offen.')
       if (s.invitedAt > g.now) return fail('Warte kurz vor der nächsten Einladung.')
       // Only a valid invitation can start a party. A failed tap must leave both players as they were.
@@ -423,7 +438,7 @@ export class Teams {
         until: g.now + 45000,
       }
       g.note(other.p, p.name + ' lädt dich ins Team ein. Wähle Annehmen oder Ablehnen unter Team.')
-      perform(g, p, 'greet', other.p)
+      if (sameRegion(s, other)) perform(g, p, 'greet', other.p)
       g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')
       return
     }

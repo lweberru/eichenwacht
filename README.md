@@ -972,6 +972,8 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 
 ## Teams und Heilung
 
+**Über den Chat einladen.** Tippe im Verlauf auf den Namen mit **＋** und wähle **Ins Team einladen**. Das funktioniert auch über größere Entfernungen bei empfangenen Nachrichten aus Welt, Region und Gilde sowie beim Flüstern und bei Antworten von KI-Figuren. Der Absender muss noch verfügbar sein. Im Team lädt die Leitung ein. Für ein festes Arena-Doppel warte auf den Beitritt und öffne dann **Krone → Antreten → 2 vs 2 → Mit KI → Suche starten**.
+
 **Einem Team beitreten** · Bist du ohne Team, öffne **Team** (Taste **9**). Unter **Teams in der Nähe** findest du Gruppen mit freiem Platz und erreichbarer Leitung, sobald mindestens ein sichtbares Mitglied in deiner Region höchstens 40 m entfernt ist. Zu jedem Team siehst du die Gruppengröße und eine Person vor Ort. Wähle **Beitritt anfragen** und bleibe in der Nähe. Eine Anfrage bleibt bis zu 45 Sekunden offen. Mit **Zurückziehen** kannst du sie abbrechen.
 
 **Rollen absprechen.** Frag im Teamchat „Wer übernimmt die Heilung?“ oder „Wer tankt?“. Auch „Merle, machst du bitte Schaden?“ und „Ich tanke“ funktionieren per Text und Sprache. Die KI kann ablehnen. Mit „Rollen?“ hörst oder liest du die Zusagen. Eine Person hält die Front, eine heilt, mehrere können Schaden machen. Bei mehreren Zusagen für dieselbe Einzelrolle entscheidet der Waffenrang. Du kannst gezielt um einen Wechsel bitten oder mit „Ich gebe meine Rolle ab“ selbst Platz machen. Die Absprachen gelten für die aktuelle Teamsitzung.

@@ -130,12 +130,14 @@ test('Berechtigung für Gildenchat wird bei Eingang und nach der Übersetzung ge
   pending.resolve(answer('We attack at midnight.'))
   await settle()
   assert.equal(en.inbox.length + other.inbox.length, 0)
+  assert.ok(!en.chatAuthors?.has(de.p.id) && !other.chatAuthors?.has(de.p.id))
   say(de, text, channel)
   await settle()
   assert.equal(requests, 2)
   assert.equal(en.inbox.length, 0)
+  assert.ok(other.chatAuthors.has(de.p.id))
   assert.deepEqual(other.inbox, [{
-    guildChat: 'We attack at midnight.', guild: 'guild', name: 'Hanna', original: text, translatedFrom: 'de',
+    guildChat: 'We attack at midnight.', guild: 'guild', name: 'Hanna', id: de.p.id, original: text, translatedFrom: 'de',
   }])
 })
 
@@ -370,4 +372,45 @@ test('Chat folgt nach Einblenden und Umbruch, bewahrt die Leseposition bis zum e
   history.append('Answer')
   assert.equal(box.scrollTop, box.scrollHeight - box.clientHeight)
   assert.equal(box.parentElement.scrollTop, 30)
+})
+
+test('Nur eine zugestellte Chatzeile ermöglicht eine Ferneinladung. Sperren und Teamregeln gelten weiterhin.', () => {
+  const { game, de, en, other, say } = setup()
+  en.p.x += 200
+  const invite = (id, action = 'chatInvite') => game.handle(en, { op: 'team', action, id })
+  say(de, 'Hallo', { channel: 'region' })
+  invite(de.p.id)
+  assert.ok(!en.p.team && !de.invite)
+  say(de, 'Folge mir!')
+  assert.equal(en.inbox.at(-1).original, 'Folge mir!')
+  invite(other.p.id)
+  invite(de.p.id, 'invite')
+  assert.ok(!en.p.team && !de.invite && !other.invite)
+  de.p.contacts = { blocked: [en.p.id] }
+  invite(de.p.id)
+  assert.ok(!en.p.team)
+  delete de.p.contacts
+  de.p.hidden = game.now + 8000
+  invite(de.p.id)
+  assert.ok(!en.p.team)
+  de.p.hidden = 0
+  invite(de.p.id)
+  assert.equal(de.invite.owner, en.p.id)
+  assert.ok(!de.p.team)
+  game.handle(de, { op: 'team', action: 'accept', id: de.invite.id })
+  assert.equal(de.p.team, en.p.team)
+  assert.ok(!JSON.stringify(game.db).includes('chatAuthors'))
+})
+
+test('Flüstern setzt das Einladungsziel nur beim Empfänger. Der Name im Text ist kein Ziel.', () => {
+  const { game, de, en, other, say } = setup()
+  en.p.x += 180
+  say(de, '/w "Winter Rose" Hallo Aurel!')
+  assert.equal(en.inbox.at(-1).id, de.p.id)
+  assert.equal(other.chatAuthors, undefined)
+  assert.equal(de.chatAuthors, undefined)
+  game.handle(en, { op: 'team', action: 'chatInvite', id: other.p.id })
+  assert.ok(!en.p.team)
+  game.handle(en, { op: 'team', action: 'chatInvite', id: de.p.id })
+  assert.equal(de.invite.owner, en.p.id)
 })

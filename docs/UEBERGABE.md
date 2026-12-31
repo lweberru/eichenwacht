@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · vorbereitet
+
+`sendChat` in `server/translation.js` merkt sich erst bei der Zustellung bis zu 100 unterschiedliche Absender-IDs in der Empfängersitzung. Keine Nachrichtentexte oder Positionen werden dafür gespeichert. `Teams.handle` erlaubt `chatInvite` für diese Kontakte ohne regionale Begrenzung. Verfügbarkeit, Sperrlisten, Leitung, Teamgröße und Einladungspausen werden geprüft. Die lokale Suche bleibt unverändert. `tests/league.test.js` verfolgt eine KI-Antwort aus 240 m Entfernung bis in dieselbe Arena-Mannschaft. Weitere Prüfungen in `translation` und `guilds`.
+
 ## 1.3.150 · Charakterbilder · 31. Dezember 2026 · live
 
 In 1.3.149 lieferte ein simulierter Ausfall des separaten WebGL-Kontexts in Chromium zwei transparente Bilder. Beide blieben auch nach Wiederherstellung im Cache. `client/wardrobe.js` verwaltet jetzt die sichtbaren Bilder und übernimmt nur geprüfte Aufnahmen. Scheitert die normale Kopie, nutzt `recoverAvatar` beim nächsten Versuch die Pixel des kleinen Vorschaupuffers. Die Wiederholungen laufen bei anhaltenden Fehlern mit zunehmendem Abstand. Der Renderer für die Spielwelt bleibt unverändert.

@@ -199,6 +199,8 @@ function deliver(queue, reader, result, send) {
 // recipients. Never look up a replacement session or add a late joiner.
 export function sendChat(game, sender, readers, packet, allowed = () => true) {
   const field = packet.whisper ? 'whisper' : packet.guildChat ? 'guildChat' : 'chat'
+  // Guild messages and whispers also need an immutable author for invitations.
+  if (!packet.id) packet = { ...packet, id: sender.p.id }
   const original = packet[field]
   const canTranslate =
     sender.translateChat !== false &&
@@ -235,6 +237,7 @@ export function sendChat(game, sender, readers, packet, allowed = () => true) {
     deliver(queues[field], s, result, (text) => {
       if (game.online.get(s.p.id) !== s || s.away || !allowed(s)) return
       if (field === 'whisper') s.lastWhisper = sender.p.id
+      if (packet.channel !== 'team' && sender.p !== s.p) game.teams?.heard(s, sender.p.id)
       const translated = text && eligible() && restore(text, values)
       s.send(translated && translated !== original
         ? { ...packet, [field]: translated, original, translatedFrom: from }
