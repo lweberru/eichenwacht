@@ -657,7 +657,7 @@ test('Vorgemerkte Zauber achten auf Reichweite, Pausen und die tatsächlich ausg
     s.next = g.now + 120
     g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
     assert.ok(s.pendingCast)
-    if (changed === 'range') q.x += 15
+    if (changed === 'range') q.x += 33
     if (changed === 'weapon') p.weapon = 'blade'
     g.tick(0.05, s.next + (changed === 'late' ? 1000 : 0))
     assert.ok(!s.pendingCast && !p.lifeflow && !q.lifeflow, changed)

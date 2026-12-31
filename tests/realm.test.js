@@ -451,7 +451,7 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   for (const spell of ['chorus', 'aegis']) a.op('learn', { spell })
   assert.equal(p.bag.gold, 20)
   for (const member of [a, b, c]) Object.assign(member.p, { hp: 10, x: 0, z: -32 })
-  position(b.p, p, -19)
+  position(b.p, p, -37)
   p.weapon = 'magic'
   const cast = (spell) => a.op('cast', { spell })
   cast('chorus')

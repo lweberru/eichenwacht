@@ -188,6 +188,7 @@ export function windUp(g, m, q, strike) {
   m.a = aim
   const step = (m.pattern = (m.pattern || 0) + 1)
   const alternate = (m.elite || phasedBossTypes.has(m.type)) && step % 2 === 0
+  if (alternate && m.elite === 'boss' && g.hunts.quakes?.nearWave(m, g.now)) return false
   const type = alternate
     ? 'quake'
     : flame.includes(m.type)

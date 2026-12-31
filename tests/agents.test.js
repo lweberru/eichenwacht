@@ -3425,3 +3425,64 @@ test('Dungeontruhe verschwindet nach dem Öffnen nur aus den Schatzspuren der ei
   survey(caller)
   assert.notEqual(caller.trail?.id,id)
 })
+
+test('Weltchat · Wurzelkönig erreicht ein einsatzbereites KI-Team auch aus dem Kampf heraus', () => {
+  const {g, join, party, boss, step} = raiders()
+  Object.assign(boss, {type:'treant',title:'Der Wurzelkönig'})
+  const caller = join('Tala')
+  Object.assign(caller.p, {x: 150, z: -17, lastHit:g.now})
+  const lines = () => caller.messages.filter(m => m.chat && m.id !== caller.p.id)
+  g.handle(caller, {op:'chat', channel:'world', text:'Wer kommt mit zum Killen des Wurzelkönigs?'})
+  assert.equal(lines().length, 1)
+  assert.equal(lines()[0].channel, 'world')
+  assert.match(lines()[0].chat, /Wurzelkönig.*Team/)
+  assert.equal(lines()[0].id, party[0].id)
+  assert.ok(party.every(p => !g.agents.active.get(p.id).mission))
+  step()
+  assert.equal(g.agents.active.get(party[0].id).occasion, boss.id)
+  g.handle(caller,{op:'chat',text:'Hilfe beim Weltboss!'})
+  assert.equal(lines().length, 1)
+})
+
+test('Weltchat · ein freier Helfer lässt sich einladen, Warnung oder Niederlage lösen keinen Alleingang aus', () => {
+  const {g, join, r, p} = setup()
+  const boss = addBoss(g)
+  const caller = join('Tala')
+  Object.assign(caller.p, {x: 150, z:-17})
+  Object.assign(p,{weapon:'blade',hp:200,sp:200,mp:200})
+  p.skills.blade = 75
+  const lines = () => caller.messages.filter(m => m.chat && m.id === p.id)
+  const call = text => { g.now+=21000; g.handle(caller,{op:'chat',channel:'world',text}) }
+  call('Bitte Grimmfaust nicht angreifen!')
+  call('Wie kann ich Grimmfaust killen?')
+  call('Wer hat Grimmfaust besiegt?')
+  call('Wer kommt mit zum Wurzelkönig?')
+  r.profile.bossLosses = { orcChief:boss.id }
+  call('Wer hilft bei Grimmfaust?')
+  assert.equal(lines().length,0)
+  assert.ok(caller.messages.some(m => m.log?.includes('keine KI')))
+  delete r.profile.bossLosses
+  call('Wer mag Grimmfaust besiegen?')
+  assert.equal(lines().length,1)
+  assert.match(lines()[0].chat,/Lad mich/)
+  assert.ok(!r.mission && !p.team)
+  g.handle(caller,{op:'team',action:'chatInvite',id:lines()[0].id})
+  assert.equal(r.s.invite.owner, caller.p.id)
+})
+
+test('Weltchat · Bossrufe erkennen die Namen aus den vier Sprachfassungen', () => {
+  for (const [lang, text] of [
+    ['de','Wer hat Lust auf den Wurzelkoenig?'],
+    ['en','Who wants to join me against the Root King?'],
+    ['fr','Qui vient combattre le Roi des racines ?'],
+    ['es','¿Quién viene a por el Rey de las Raíces?'],
+  ]) {
+    const {g, join, party, boss} = raiders()
+    Object.assign(boss, {type:'treant',title:'Der Wurzelkönig'})
+    const caller = join('Tala')
+    caller.lang = lang
+    Object.assign(caller.p, {x: 150, z: -17})
+    g.handle(caller, {op:'chat', channel:'world', text})
+    assert.ok(caller.messages.some(m => m.channel === 'world' && m.chat && m.id === party[0].id), lang)
+  }
+})

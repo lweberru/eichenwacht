@@ -305,7 +305,7 @@ test('Heilung prüft ein Teamziel bei der Freigabe erneut und fällt nicht auf S
   const hp = p.hp
   g.handle(s, { op: 'cast', spell: 'heal', id: ally.id })
   const release = s.art.release
-  ally.x += 18
+  ally.x = p.x + 33
   g.tick(0, release)
   assert.equal(ally.hp, 25)
   assert.equal(p.hp, hp)
@@ -385,4 +385,14 @@ test('Ein freier Feuerring in der Arena trifft Gegner im Kreis und schont das ei
   g.projectiles.tick()
   assert.deepEqual([p.hp, ally.hp], hp.slice(0, 2))
   assert.ok(q.hp < hp[2])
+})
+
+test('KI · direkte Hilfe bis 32 m, hinter dem Brunnen nur Gruppenhilfe', () => {
+  const { g, s, p, q, ally, choose } = court('magic', 2)
+  Object.assign(p, { x: 3984, z: 304, hp: Math.floor(p.hp * 0.7), book: ['heal', 'chorus'] })
+  Object.assign(ally, { x: 4016, z: 304, hp: 35 })
+  assert.equal(battleOptions(g, s, q, [ally]).commands[30]?.id, ally.id)
+  ally.z = p.z = 300
+  assert.ok(!battleOptions(g, s, q, [ally]).commands[30])
+  assert.equal(choose()?.spell, 'chorus')
 })

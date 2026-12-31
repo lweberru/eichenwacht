@@ -23,10 +23,9 @@ import { species } from '../client/depths.js'
 import { swimming } from '../client/land.js'
 import { inDarkness } from '../client/exploration.js'
 import { possibleArt } from './martial.js'
-import { groupTargets } from './combat.js'
+import { groupTargets, supportProblem } from './combat.js'
 import { teamTarget } from './warrior.js'
 import { teamRole } from './teamRoles.js'
-import { invisible } from './karma.js'
 
 export const modes = ['blade', 'axe', 'mace', 'fencing', 'wrestle', 'archery', 'crossbow', 'magic']
 const school = (letter) => Array.from({ length: 25 }, (_, i) => letter + String(i + 1).padStart(2, '0'))
@@ -92,7 +91,7 @@ export function battleOptions(g, s, foe, party, point, extended=false) {
     d = dist(p, foe)
   const commands = Array(extended ? 51 : outputs).fill(null)
   const canHit = open && attack && g.hunts.canHit(p, foe) && g.enemy(p, foe.id, 34, undefined, foe) === foe
-  const nearby = party.filter((q) => dist(p, q) <= 10 && !invisible(q, now))
+  const nearby = party.filter((q) => q !== p && !supportProblem(g, p, q))
   const patient = nearby[0]
   if (open && attack && !water && !(p.boat && group === 'melee')) {
     for (let i = -1; i < 3; i++) {

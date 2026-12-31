@@ -813,7 +813,7 @@ export const spells = {
     mana: 16,
     cost: { herb: 1 },
     delay: 900,
-    desc: 'Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels.',
+    desc: 'Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels.',
   },
   ice: {
     name: 'Frostlanze',
@@ -835,7 +835,7 @@ export const spells = {
     mana: 20,
     cost: { shard: 1 },
     delay: 900,
-    desc: 'Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8.',
+    desc: 'Schützt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8.',
   },
   bolt: {
     name: 'Donnerkeil',
@@ -857,7 +857,7 @@ export const spells = {
     mana: 25,
     cost: { lifeEssence: 1 },
     delay: 1500,
-    desc: 'Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf.',
+    desc: 'Heilt dich, dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf.',
   },
   recall: {
     name: 'Heimkehr',

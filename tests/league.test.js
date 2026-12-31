@@ -1095,3 +1095,61 @@ test('Arena · entfernte KI aus ihrer Weltchat-Antwort ins feste Doppel einladen
   send(s, 'accept')
   assert.ok(s.match.league.teams.some(team => team.includes(s) && team.includes(q)))
 })
+
+test('Arena · direkt nach dem Start sind Einzelzauber auf das volle Teamziel bis 32 m möglich', () => {
+  const { g, all, begin } = setup(2)
+  const { match, arena, fighters: [a, b, foe] } = begin()
+  const room = arena.leagueRoom
+  g.now = arena.now = match.start + 50
+  Object.assign(a.p, { x: room.x - 36, z: room.z })
+  Object.assign(b.p, { x: room.x - 4, z: room.z })
+  const cast = spell => g.handle(all[0], { op: 'cast', spell, id: b.p.id })
+  assert.equal(g.snapshot(all[0]).party.members.find(q => q.id === b.p.id).online, true)
+  cast('ward')
+  assert.ok(b.p.ward > g.now)
+  g.now = arena.now = g.now + 1500
+  cast('lifeflow')
+  assert.equal(b.p.lifeflow.caster, a.p.id)
+  assert.ok(!a.p.ward && !a.p.lifeflow && !foe.p.ward)
+  assert.deepEqual(g.snapshot(all[0]).party.members.find(q => q.id === b.p.id).effects.map(e => e[0]).sort(), ['lifeflow', 'ward'])
+  g.now = arena.now = g.now + 1500
+  b.p.hp = 42
+  cast('heal')
+  assert.ok(a.art)
+  arena.tick(0, (g.now = a.art.release))
+  assert.ok(b.p.hp > 42)
+})
+
+test('Arena · bei Deckung scheitern Einzelzauber ohne Kosten, Gruppenmagie erreicht das Team bis 36 m', () => {
+  for (const spell of ['spring', 'chorus', 'aegis']) {
+    const { g, all, begin } = setup(2)
+    const { match, arena, fighters: [a, b, enemy] } = begin()
+    g.now = arena.now = match.start + 50
+    arena.leagueRoom = rooms[0]
+    const { x, z } = arena.leagueRoom
+    Object.assign(a.p, { x: x - 18, z })
+    Object.assign(b.p, { x: x + 18, z, hp: 32, sp: 4 })
+    Object.assign(enemy.p, { x: x + 10, z, hp: 32 })
+    const mp = a.p.mp
+    const single = key => {
+      g.handle(all[0], { op: 'cast', spell: key, id: b.p.id })
+      assert.ok(all[0].out.at(-1).support)
+      assert.equal(a.p.mp, mp)
+      assert.ok(!a.art && !b.p.lifeflow && !b.p.ward)
+      g.now = arena.now = g.now + 200
+      return all[0].out.at(-1).log
+    }
+    assert.match(single('lifeflow'), /36 m \/ 32 m/)
+    b.p.x = x + 6
+    assert.match(single('heal'), /Sichtlinie/)
+    assert.match(single('ward'), /Sichtlinie/)
+    b.p.x = x + 18
+    g.handle(all[0], { op: 'cast', spell })
+    if (a.art) arena.tick(0, (g.now = a.art.release))
+    if (spell === 'aegis') assert.ok(b.p.aegis > g.now)
+    else assert.ok(b.p.hp > 32)
+    if (spell === 'spring') assert.equal(b.p.sp, maxima(b.p).sp)
+    assert.equal(enemy.p.hp, 32)
+    assert.ok(!enemy.p.aegis)
+  }
+})

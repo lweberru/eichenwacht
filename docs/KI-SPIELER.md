@@ -254,6 +254,14 @@ Eine Figur kann sich im Alltag für die stärkere Armbrust entscheiden, obwohl s
 - **Ohne Planer** Gleiche Dauer und Besetzung in einer zweiten Welt. Median 1,08 ms, P95 3,24 ms, Maximum 24,40 ms. Profile von 10.958 auf 20.160 Byte. Zusammen 2.537 Gold und kein Angebot nach zehn Minuten. Wenige oder ausbleibende Angebote bei frischen Figuren sind möglich. Aufträge, Kampf und Eigenbedarf haben Vorrang. Die Goldsumme enthält auch reguläre Belohnungen. Die beiden Stichproben erlauben keine Aussage zur Ursache der Unterschiede oder zur langfristigen Inflation.
 - **Prüfung** 1.374 Tests bestanden. 82 Tests zu KI, Bossen und Spielstandsicherung liefen zusätzlich im Hauptverzeichnis erfolgreich durch. In beiden Lastproben blieb jeder der jeweils 12.000 simulierten Takte unter 50 ms.
 
+### Weltweite Bossrufe · 1.3.152 · vorbereitet
+
+„Wer kommt mit zum Killen des Wurzelkönigs?“ erreicht im Weltchat auch entfernte KI-Spieler. Der Ruf ist während des Kampfes möglich. Der Server gleicht den Namen mit dem aktiven Boss ab. Eine Warnung oder eine Frage nach einem früheren Sieg löst keine Zusage aus.
+
+- Ein vorbereitetes KI-Team hat Vorrang. Seine Führung antwortet einmal, die Mitglieder prüfen die Jagd erneut. Die üblichen Regeln für Erfahrung, Vorräte, Rollen und frühere Niederlagen gelten weiter.
+- Wer noch einladen kann, bekommt alternativ ein Angebot von einer freien, kampfbereiten KI. Ihre Antwort im Chat lässt sich antippen, um sie einzuladen. Sie läuft auf den Ruf hin nicht allein zum Boss.
+- Bei fehlender Unterstützung, einem inaktiven Boss oder einem erneuten Ruf innerhalb von 20 Sekunden sieht nur der Rufende den Hinweis. Ein erfolgreicher Ruf löst höchstens eine öffentliche KI-Antwort aus.
+
 ### Weltbossjagd und Warnrufe · 1.3.50
 
 - **Vor dem Aufbruch** Für selbständige Angriffe müssen mindestens vier KI-Figuren innerhalb von 24 m um die Leitung bereit sein. Jede gezählte Figur braucht mindestens 80 % Leben und Rang 60 an ihrer aktiven Waffe. Der Durchschnitt muss 75 erreichen. Nahkampf, ein Magier mit Kräutern und Mana für drei Heilungen sowie ausreichende Ausdauer bzw. Munition zählen. Diese Richtwerte orientieren sich an der [Viererprobe](KAMPFKUENSTE-P08C.md). Sie sind keine Spielersperre. Andere Ereignisse und Alltag bleiben möglich.

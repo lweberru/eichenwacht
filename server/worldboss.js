@@ -22,6 +22,8 @@ export function recoverBoss(g, m, dt) {
 }
 
 const warning = 2200
+const firstImpact = 10000
+const minInterval = 12000
 const radius = 32
 
 // Count actual health loss after shields, including redirected guard damage.
@@ -90,8 +92,8 @@ export class WorldQuakes {
     }
     if (this.start == null) {
       this.start = now
-      this.next = now + 7000
-      this.earliest = now + 2500
+      this.next = now + firstImpact
+      this.earliest = this.next - warning
       this.threshold = 0.84
     }
     if (!this.wave) {
@@ -117,12 +119,20 @@ export class WorldQuakes {
       g.event(boss, 'splash', p, dealt)
     }
     this.wave = this.warned = null
-    this.earliest = now + 2300
-    this.next = now + Math.max(4500, 8000 - 750 * (phase - 1) - 500 * pressure)
+    // Always leave time to run back into range and attack, even during a damage burst.
+    this.lastImpact = now
+    this.earliest = now + minInterval - warning
+    this.next = now + Math.max(minInterval, 16000 - 1000 * (phase - 1) - 500 * pressure)
+  }
+
+  // Do not start a second small quake just before, during or right after the world wave.
+  nearWave(m, now) {
+    return m === this.source && this.start != null &&
+      (!!this.wave || now >= this.earliest - 2500 || (this.lastImpact != null && now < this.lastImpact + 2500))
   }
 
   reset() {
-    this.start = this.next = this.earliest = this.threshold = this.wave = this.warned = null
+    this.lastImpact = this.start = this.next = this.earliest = this.threshold = this.wave = this.warned = null
   }
 
   warningFor(m, p) {

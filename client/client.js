@@ -609,7 +609,7 @@ function connect() {
       if (m.tone === 'bad') editor.error(m.log)
       if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
-      if (m.tone !== 'sys' && !$('#panel').hidden) notice(m.log, m.tone)
+      if (m.support || (m.tone === 'bad' && teammate(state, focus)) || (m.tone !== 'sys' && !$('#panel').hidden)) notice(m.log, m.tone)
       if (m.reset) {
         release()
         ui.open('')
@@ -701,6 +701,10 @@ function companionStrike(m, actor) {
 }
 
 function effect(m) {
+  if (m.id === state?.me.id && m.to !== m.id && ['heal', 'ward', 'lifeflow'].includes(m.fx)) {
+    const ally = state.party?.members.find(q => q.id === m.to)
+    if (ally) notice('✓ ' + t(spells[m.fx].name) + ' · ' + ally.name)
+  }
   if (m.fx === 'companion') {
     // The first hit can precede the snapshot that creates the pet.
     const actor = view.actors.get(m.id)

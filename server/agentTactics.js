@@ -1,3 +1,5 @@
+import { singleReach } from '../client/arcana.js'
+import { supportProblem } from './combat.js'
 import { specialist, teamRole, mayTank, canHeal } from './teamRoles.js'
 import { maxima, weapons } from '../client/progression.js'
 import { clearShot } from '../client/cover.js'
@@ -38,11 +40,12 @@ function medic(g,q,patient) {
     q.weapon === 'magic' && q.hp > 0 && !q.death && !q.jail && !q.trip && !q.room &&
     !(q.stunnedUntil > g.now || q.silencedUntil > g.now) &&
     teamRole(g,q) !== 'damage' && canHeal(q) &&
-    (q === patient || teamTarget(g,q,patient,10))
+    !supportProblem(g,q,patient)
 }
 
 function fieldMedic(g,party,patient) {
-  return specialist(g,party,'heal',patient,10) || party.find(q => medic(g,q,patient))
+  const lead = specialist(g,party,'heal',patient,singleReach)
+  return lead && medic(g,lead,patient) ? lead : party.find(q => medic(g,q,patient))
 }
 
 export function fieldSupport(g,r,party,m) {
@@ -52,8 +55,7 @@ export function fieldSupport(g,r,party,m) {
   if (p.weapon === 'magic') {
     const solidarity = Math.max(0, g.experience?.read(m).solidarity || 0)
     const threshold = teamRole(g,p) === 'heal' ? 0.8 : Math.min(0.78,r.style.heal)
-    const patient = party.filter(q => (q === p || teamTarget(g,p,q,10)) &&
-      !invisible(q,g.now) && fraction(q) < threshold + (q === p ? 0 : 0.08 * solidarity)).sort((a,b)=>fraction(a)-fraction(b))[0]
+    const patient = party.filter(q => !supportProblem(g,p,q) && fraction(q) < threshold + (q === p ? 0 : 0.08 * solidarity)).sort((a,b)=>fraction(a)-fraction(b))[0]
     if (patient && fieldMedic(g,party,patient) === p && !remaining(p,'heal',g.now)) {
       halt(g,r)
       const before = patient.hp

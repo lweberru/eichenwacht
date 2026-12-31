@@ -2,6 +2,14 @@
 
 **Version 1.3.151 · Live vom 31. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.152 · Teamzauber und Weltbosse · 31. Dezember 2026 · vorbereitet
+
+- **Heilung, Mondschutz und Lebensstrom** erreichen ein gewähltes Teammitglied bei freier Sicht bis 32 m. Die Zielkarte zeigt mit ausgerüstetem Zauberstab die Entfernung und warnt vor Deckung. Die Rückmeldung nennt das Ziel oder erklärt, was den Zauber verhindert.
+- **Quellsegen, Chor des Lebens und Sternenwall** wirken bis 36 m auch hinter Deckung. Außerhalb der Arena profitieren auch Gildenmitglieder. Räume und Dungeoninstanzen bleiben getrennt. Für KI und Menschen gelten dieselben Regeln.
+- **Weltenbeben** trifft beim Wurzelkönig und allen weiteren Weltbossen erstmals nach frühestens 10 Sekunden. Zwischen den Einschlägen liegen 12 bis 16 Sekunden. Der Boss streut direkt davor und danach kein kleines Zusatzbeben mehr ein.
+- **Bossrufe im Weltchat** erreichen auch entfernte KI-Spieler. Ein vorbereitetes Team meldet sich oder ein einzelner Helfer bietet sich zum Einladen an. Wenn niemand helfen kann, siehst du einen persönlichen Hinweis.
+- 2.017 Spieltests und drei MCP-Wissenstests bestanden. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Der Spielserver bleibt bis zum nächsten Update auf 1.3.151.
+
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 
 - Im Chat öffnet der Name mit **＋** eine Teameinladung. Welt, Region, Gilde, empfangene Flüsternachrichten und lokale KI-Antworten unterstützen den Einstieg. Die Einladung funktioniert auch außerhalb der Region. Die Suche nach Figuren in der Umgebung bleibt auf 40 m begrenzt.

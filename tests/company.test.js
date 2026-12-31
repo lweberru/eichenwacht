@@ -60,7 +60,7 @@ test('A group protects members from friendly fire and theft, validates healing a
   assert.equal(a.p.mp, 100)
   c.p.hp = b.p.hp = 20
   op(a, 'cast', { spell: 'heal', id: c.p.id })
-  b.p.x = 12
+  b.p.x = a.p.x + 33
   op(a, 'cast', { spell: 'heal', id })
   assert.equal(a.p.mp, 100)
   b.p.x = 1

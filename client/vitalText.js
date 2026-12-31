@@ -1,3 +1,4 @@
+import { singleReach, groupReach } from './arcana.js'
 import { language } from './i18n.js'
 import { fieldPvp, pvpFrostMs } from './pvpMagic.js'
 import { leagueLock } from './arenaRooms.js'
@@ -37,9 +38,10 @@ import {zone} from './spellBalance.js'
 export function spellText(p, key, spell, now) {
   if(leagueLock(p,key)) return leagueLock(p,key)
   if(p.leagueFighter && key==='aegis') return spell.desc.replace(' und nahe Gildenmitglieder','')
+  const single = 'Einzelheilung · Selbst oder Team bis ' + singleReach + ' m · freie Sicht'
   if (key === 'lifeflow')
     return (
-      'Einzelheilung · Selbst oder Team bis 10 m · ' +
+      single + ' · ' +
       spell.duration +
       ' s lang bei dir +' +
       healingPower(p, key) +
@@ -47,9 +49,9 @@ export function spellText(p, key, spell, now) {
     )
   if (['heal', 'spring', 'chorus'].includes(key)) {
     const text = {
-      heal: 'Einzelheilung · Selbst oder Team bis 10 m',
-      spring: 'Gruppenheilung (Team & Gilde) bis 7 m · volle Ausdauer',
-      chorus: 'Gruppenheilung (Team & Gilde) in Sichtweite bis 18 m',
+      heal: single,
+      spring: 'Gruppenheilung (Team & Gilde) bis ' + groupReach + ' m · auch hinter Deckung · volle Ausdauer',
+      chorus: 'Gruppenheilung (Team & Gilde) bis ' + groupReach + ' m · auch hinter Deckung',
     }[key]
     return (
       (p.leagueFighter ? text.replace('Team & Gilde','Team') : text) +

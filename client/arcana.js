@@ -1,4 +1,8 @@
 import { newMagic } from './masteries.js'
+
+export const singleReach = 32
+export const groupReach = 36
+
 export const herbs = {
   herb: ['Sternkraut', 0xe279ff, 'Alle Regionen'],
   nettle: ['Silbernessel', 0xe5f6df, 'Wälder und Wiesen'],
@@ -107,7 +111,7 @@ export const extraSpells = {
     cost: { lifeEssence: 1 },
     delay: 950,
     duration: 20,
-    desc: 'Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln.',
+    desc: 'Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln.',
   },
   light: {
     name: 'Laternenlicht',
@@ -214,7 +218,7 @@ export const extraSpells = {
     mana: 32,
     cost: { lifeEssence: 2 },
     delay: 1100,
-    desc: 'Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person.',
+    desc: 'Heilt dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 87 Leben pro Person.',
   },
   aegis: {
     name: 'Sternenwall',
@@ -223,7 +227,7 @@ export const extraSpells = {
     mana: 38,
     cost: { lifeEssence: 2 },
     delay: 1300,
-    desc: '12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m.',
+    desc: '12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m.',
   },
   burst: {
     name: 'Feuerring',

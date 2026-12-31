@@ -447,7 +447,7 @@ test('Lebensstrom rejects strangers, guild-only players, hidden or distant allie
   cast()
   assert.equal(q.lifeflow, undefined)
   p.team = q.team = 'duo'
-  q.x = p.x + 11
+  q.x = p.x + 33
   cast()
   q.x = p.x
   q.invisibleUntil = g.now + 5000
@@ -775,4 +775,54 @@ test('Arena zeigt PvP-Werte statt des Monsterschadens und der längeren Monsterb
   assert.match(spellText(p, 'firewall', spells.firewall, g.now), /\+ 9 ×/)
   assert.match(techniqueInfo('magic', 0, true, p), /23,075/)
   assert.match(techniqueInfo('magic', 1, true, p), /1,6 s/)
+})
+
+test('Welt · Einzelziel hinter einem Haus, verdeckte Gilde, Bereichswechsel und Reichweite', () => {
+  const { g, p, act } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  p.team = q.team = 'duo'
+
+  Object.assign(p, { x: 0, z: 0 })
+  Object.assign(q, { x: 0, z: -16 })
+  g.viewRange = () => 48
+  g.inWeather = () => true
+  const cast = spell => act({ op: 'cast', spell, id: q.id })
+  g.db.homes.push({ x: 0, z: -8, r: 2 })
+  cast('ward')
+  assert.ok(!q.ward)
+  g.db.homes.pop()
+  cast('ward')
+  assert.ok(q.ward > g.now)
+  delete p.team
+  delete q.team
+  p.guild = q.guild = 'Gilde'
+  q.hp = 30
+  q.z = -36.01
+  cast('spring')
+  assert.equal(q.hp, 30)
+  q.z = -36
+  q.room = { id: 'outside' }
+  cast('chorus')
+  assert.equal(q.hp, 30)
+  delete q.room
+  q.invisibleUntil = g.now + 60000
+  cast('chorus')
+  assert.ok(q.hp > 30)
+})
+
+test('Dungeon · Gruppenzauber bleiben in der eigenen Instanz', () => {
+  const { g, p, act } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  p.team = q.team = 'duo'
+  Object.assign(p, { x: 500, z: 0, instance: 'A' })
+  Object.assign(q, { x: 500, z: 0, instance: 'B', hp: 20 })
+  act({ op: 'cast', spell: 'spring' })
+  assert.equal(q.hp, 20)
+  q.instance = 'A'
+  act({ op: 'cast', spell: 'spring' })
+  assert.ok(q.hp > 20)
 })

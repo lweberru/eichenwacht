@@ -1,3 +1,5 @@
+import { singleReach } from './arcana.js'
+import { clearShot } from './cover.js'
 import {sigils} from './specializations.js'
 const symbols=q=>q.specialties?.length?' '+q.specialties.map(k=>sigils[k]).join(''):''
 import { lastSeconds } from './battleReview.js'
@@ -150,7 +152,7 @@ export function partyPanel(state) {
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Unabhängig vom Karma bleibt ihr nach dem Verlassen des Teams noch 10 Sekunden voreinander geschützt.</p><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons spielt ihr automatisch in derselben Instanz. Monsterbeute und Gold kommen direkt in den Rucksack. Für deinen Anteil zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Beim Abmelden oder Figurenwechsel verlässt du das Team. Nach einem Verbindungsabbruch hast du 60 Sekunden Zeit, zurückzukehren.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Unabhängig vom Karma bleibt ihr nach dem Verlassen des Teams noch 10 Sekunden voreinander geschützt.</p><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (32 m, freie Sicht). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) erreichen dein Team und Gildenmitglieder bis 36 m auch hinter Deckung. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons spielt ihr automatisch in derselben Instanz. Monsterbeute und Gold kommen direkt in den Rucksack. Für deinen Anteil zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Beim Abmelden oder Figurenwechsel verlässt du das Team. Nach einem Verbindungsabbruch hast du 60 Sekunden Zeit, zurückzukehren.</p>'
   )
 }
 
@@ -290,9 +292,14 @@ export function cooperation(send, select, action) {
     const next = playerCard(state, q, risk === q.id)
     // Keep button nodes stable between pointerdown and pointerup, also while running.
     if (previous !== next) card.innerHTML = previous = next
-    card.querySelector('small span').textContent =
-      Math.ceil(dist(q, state.me)) +
-      ' m' +
+    const distance = Math.ceil(dist(q, state.me))
+    const support = teammate(state, q.id) && state.me.weapon === 'magic'
+    const problem = !support ? '' : distance > singleReach ? 'Zu weit entfernt'
+      : !clearShot(state, state.me, q) ? 'Sichtlinie blockiert' : ''
+    const meter = card.querySelector('small span')
+    meter.style.color = problem ? '#ffb68a' : ''
+    meter.textContent = distance + (support ? ' / ' + singleReach : '') + ' m' +
+      (problem ? ' · ' + problem : '') +
       (q.lifeflowUntil > state.now
         ? ' · ✚ ' + Math.ceil((q.lifeflowUntil - state.now) / 1000) + ' s'
         : '')

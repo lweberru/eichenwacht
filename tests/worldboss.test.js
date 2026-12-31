@@ -33,7 +33,7 @@ test('Weltenbeben · Solo möglich, vollständige Warnzeit und nur ein Treffer n
   const { g, hero, boss, tick, cue } = encounter()
   assert.ok(boss.hp < boss.max)
   const hp = hero.hp
-  tick(4799)
+  tick(7799)
   assert.equal(cue(hero), undefined)
   tick(1)
   assert.deepEqual(g.snapshot(g.online.get(hero.id)).boss.quake,
@@ -49,16 +49,16 @@ test('Weltenbeben · Solo möglich, vollständige Warnzeit und nur ein Treffer n
   assert.equal(cue(hero), undefined)
 })
 
-test('Weltenbeben · schnelle Treffer ziehen die Warnung vor, niemals den Einschlag', () => {
+test('Weltenbeben · auch bei schnellen Treffern 10 s bis zum ersten und mindestens 12 s zwischen Einschlägen', () => {
   const { g, hero, boss, tick, cue } = encounter()
   boss.hp = 840
-  tick(2499)
+  tick(7799)
   assert.equal(cue(hero), undefined)
   tick(1)
   assert.equal(cue(hero).until, g.now + 2200)
   boss.hp = 220
   tick(2200)
-  tick(2299)
+  tick(9799)
   assert.equal(cue(hero), undefined)
   tick(1)
   assert.equal(cue(hero).until, g.now + 2200)
@@ -73,7 +73,7 @@ test('Weltenbeben · Team und Mitkämpfer im festen Kreis, Schutz und Rückzug',
   const passing = join('Fritz')
   g.hit(front, boss, 1)
   const hp = hero.hp
-  tick(4800)
+  tick(7800)
   assert.equal(cue(passing), undefined)
   assert.equal(cue(healer), cue(hero))
   const late = join('Gerd')
@@ -100,8 +100,10 @@ test('Weltenbeben · Nahkampf bindet und entlastet das Team nur bei aktiver Fron
   g.hit(hero, boss, 1)
   assert.equal(boss.target, tank.id)
   assert.ok(holdsBoss(g, boss))
+  tick(3000)
+  g.hit(tank, boss, 1)
   const other = encounter()
-  other.tick(4800)
+  other.tick(7800)
   other.tick(2200)
   tick(1000)
   assert.ok(hero.hp > other.hero.hp)
@@ -135,7 +137,7 @@ test('Weltenbeben · abgebrochene Kämpfe und geschützte Spieler', () => {
   ]) {
     const e = encounter()
     const hp = e.hero.hp
-    e.tick(4800)
+    e.tick(7800)
     assert.ok(e.cue(e.hero))
     change(e)
     e.tick(2200)
@@ -147,7 +149,7 @@ test('Weltenbeben · abgebrochene Kämpfe und geschützte Spieler', () => {
 test('Ohne Kampfprobe bleibt der Weltboss unverändert', () => {
   const { hero, tick, cue, g, boss } = encounter(false)
   const hp = hero.hp
-  tick(4800)
+  tick(7800)
   assert.equal(cue(hero), undefined)
   assert.equal('quake' in g.hunts.snapshot(hero), false)
   tick(2200)
@@ -204,7 +206,7 @@ test('Grimmfaust lässt PvP zu und respektiert eine abgeschaltete Weltregel', ()
 test('Weltboss · Beben und Folgetreffer lassen ein Reaktionsfenster, kein dauerhafter Schutz', () => {
   for (const first of ['wave', 'strike']) {
     const { g, hero, boss, tick } = encounter()
-    tick(4800)
+    tick(7800)
     if (first === 'strike') {
       tick(1600)
       g.hurt(hero, 65, boss, false, 1)
@@ -228,7 +230,7 @@ test('Weltboss · auch spät im Kampf höchstens ein halber Lebensbalken pro Beb
   const { g, hero, boss, tick } = encounter()
   hero.stats.str = 75
   hero.hp = 248
-  tick(4800)
+  tick(7800)
   boss.hp = 200
   tick(50000)
   assert.equal(hero.hp, 248 - g.damage(hero, 124, true, 0.9))
@@ -279,4 +281,38 @@ test('Heilzeichen teilen eine Instanzgruppe für beide Grafikstufen', async () =
   assert.deepEqual(aura.position, position)
   assert.notDeepEqual(aura.instanceMatrix.array.slice(0, 16), old)
   assert.equal(scene.children.length, 1)
+})
+
+test('Wurzelkönig · normale Folge nach 16 Sekunden und Abstand zum kleinen Beben', () => {
+  const { g, hero, boss, tick, cue } = encounter()
+  boss.type = 'treant'
+  tick(7800)
+  assert.ok(cue(hero))
+  assert.ok(g.hunts.quakes.nearWave(boss, g.now))
+  tick(2200)
+  assert.ok(g.hunts.quakes.nearWave(boss, g.now))
+  tick(3000)
+  assert.ok(!g.hunts.quakes.nearWave(boss, g.now))
+  g.hit(hero, boss, 1)
+  tick(10799)
+  assert.ok(!cue(hero))
+  tick(1)
+  assert.equal(cue(hero).until, g.now + 2200)
+})
+
+import { windUp } from '../server/techniques.js'
+test('Weltenbeben · kein zusätzliches kleines Beben rund um die Warnung und den Einschlag', () => {
+  const { g, hero, boss, tick } = encounter()
+  const quake = () => {
+    Object.assign(boss, { attacks:1, pattern:1 })
+    return windUp(g, boss, hero, 15)
+  }
+  tick(7500)
+  assert.equal(quake(), false)
+  tick(300)
+  assert.equal(quake(), false)
+  tick(2200)
+  assert.equal(quake(), false)
+  tick(3000)
+  assert.equal(quake(), true)
 })

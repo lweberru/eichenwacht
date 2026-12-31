@@ -6,6 +6,20 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.152 · Teamzauber und Weltbosse · 31. Dezember 2026 · vorbereitet
+
+Die Reichweiten der sechs Heil- und Schutzzauber gelten spielweit. In 1.3.151 ließen sich nach dem Öffnen des Gitters beide Sofortzauber auf ein Teammitglied mit vollem Leben wirken. Bei 10,01 m scheiterten beide. Für die gemeldete Runde fehlt eine Aufzeichnung der Zielentfernung.
+
+`client/arcana.js` definiert 32 m für ein Einzelziel und 36 m für die Gruppe. `supportProblem` in `server/combat.js` prüft Team, Sichtweite, Tarnung, Wetter und die Deckung über `clearShot`. Eine Auswahl über den Lebensbalken verlangt keine Drehung zum Verbündeten. `groupTargets` und `inGroupReach` lassen Gruppenmagie durch Deckung wirken. `sameArea` trennt Innenräume und Instanzen. Der Server prüft das Ziel bei der Freigabe erneut. Verlorene Teamziele führen zu keiner Selbstheilung. Auch KI-Heiler berücksichtigen Einzel- und Gruppenreichweite. Keine Änderung an gespeicherten Figuren oder Modellgewichten.
+
+Das erste Weltenbeben in `server/worldboss.js` trifft frühestens nach 10 Sekunden. Die folgenden Einschläge liegen je nach Phase, Druck und Schaden 12 bis 16 Sekunden auseinander, einschließlich 2,2 Sekunden Warnzeit. `server/techniques.js` lässt zusätzliche kleine Beben rund um die große Welle aus. Phasenwechsel, Schaden, Lebenspunkte und Erholung bleiben unverändert.
+
+Vergleich der beiden Zeitsteuerungen für den Wurzelkönig über 60 Sekunden mit 50-ms-Schritten und durchgehendem Ziel. Bei einem Treffer über 1 % des maximalen Lebens alle 1,5 Sekunden ab Zeit null gab es vorher acht große Beben und jetzt vier (10, 26, 41 und 55,5 Sekunden). Die kürzeste Pause bis zur nächsten Warnung war in dieser Simulation 12,3 statt 3,8 Sekunden. Die Messung erfasst ausschließlich das Weltenbeben.
+
+`worldBossCall` in `server/agentChat.js` verarbeitet Hilferufe vor dem lokalen Mithören. [Regeln für KI-Spieler](KI-SPIELER.md) und Handbuch beschreiben die Rückmeldung und Einladung. Ein Bossruf erteilt keinen Angriffsbefehl.
+
+2.017 Spieltests und drei MCP-Wissenstests bestanden. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
+
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 
 `sendChat` in `server/translation.js` merkt sich erst bei der Zustellung bis zu 100 unterschiedliche Absender-IDs in der Empfängersitzung. Keine Nachrichtentexte oder Positionen werden dafür gespeichert. `Teams.handle` erlaubt `chatInvite` für diese Kontakte ohne regionale Begrenzung. Verfügbarkeit, Sperrlisten, Leitung, Teamgröße und Einladungspausen werden geprüft. Die lokale Suche bleibt unverändert. `tests/league.test.js` verfolgt eine KI-Antwort aus 240 m Entfernung bis in dieselbe Arena-Mannschaft. Weitere Prüfungen in `translation` und `guilds`.

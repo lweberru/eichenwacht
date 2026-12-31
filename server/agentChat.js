@@ -1,3 +1,8 @@
+import { combatTime } from '../client/survival.js'
+import { blocked } from './contacts.js'
+import { bossConcern, huntReady, sameDefeat } from './agentHunts.js'
+import { teamLimit } from './teams.js'
+import { supportProblem } from './combat.js'
 import { agentKnowledge } from './agentKnowledge.js'
 import { asksInside, doorway, visitFacts, inviteInside, visitObstacle, coming } from './agentVisits.js'
 import { freeConversation } from './freeConversation.js'
@@ -47,8 +52,70 @@ const namedGoals = [
   ...Object.values(bosses).map((title) => ['boss', title]),
 ].map(([kind, title]) => ({
   kind, title,
-  names: [title, english[title] || t(title,'en'), t(title,'fr'), t(title,'es')].filter(Boolean).map((s) => normalize(s).replace(/^(der |the |le |la |el )/, '')),
+  names: [title, english[title] || t(title,'en'), t(title,'fr'), t(title,'es'),
+    ...(kind === 'boss' ? ['fr','es'].map(lang => t('Weltboss · ' + title, lang).split(' · ').at(-1)) : []),
+  ].filter(Boolean).map((s) => normalize(s).replace(/^(der |the |le |la |el )/, '')),
 }))
+
+// A world call may wake up a prepared expedition or recruit one volunteer.
+// It never overrides a team's assessment or sends a lone player into the fight.
+const bossAnswers = {
+  de: ['Wir kommen als Team!', 'Ich helfe mit. Lad mich ins Team ein!', 'Kein Weltboss dieses Namens ist gerade aktiv.', 'Gerade kann keine KI beim Weltboss helfen.', 'Der Bossruf ist schon angekommen.'],
+  en: ['Our team is coming!', 'I can help. Invite me to your team!', 'That world boss is not active.', 'No AI player can help with the world boss right now.', 'The call has already been heard.'],
+  fr: ['Notre équipe arrive !', 'Je peux aider. Invite-moi dans ton équipe !', 'Ce boss mondial est absent.', 'Aucune IA ne peut venir aider pour le moment.', 'Ton appel a déjà été entendu.'],
+  es: ['¡Vamos en equipo!', 'Puedo ayudar. ¡Invítame a tu equipo!', 'Ese jefe mundial no está activo.', 'Ninguna IA puede ayudar con el jefe mundial ahora.', 'Ya se ha oído la llamada.'],
+}
+export function worldBossCall(g, sender, text) {
+  if (sender.p.automated || /^[@/]/.test(text)) return false
+  const lang = languageOrDefault(sender.lang)
+  const input = intentBody(normalize(text), lang).replace(/wurzelkoenig/g,'wurzelkonig').replace(/grauruecken/g,'graurucken')
+  const padded = ' ' + input + ' '
+  const goal = namedGoals.find(o => o.kind === 'boss' && o.names.some(n => padded.includes(' ' + n + ' ') || padded.includes(' ' + n + 's ')))
+  if (!goal && !/\b(weltboss(?:es)?|world boss|boss mondial|jefe mundial)\b/.test(input)) return false
+  if (/\b(nicht|kein\w*|nie|spater|morgen|gestern|wann|warum|wie|wo|wer hat .*?(besiegt|erlegt|gekillt|getotet)|killed|when|where|why|how|not|never|don t|later|tomorrow|no|pas|jamais|manana|demain)\b/.test(input)) return false
+  if (!/\b(kommt?|mitkommen|wer (will|mag|mochte|kann|hilft|geht|macht|ist dabei|killt|besiegt|zum)|lust|bock|mitstreiter|jemand (mit|zum|fur|gegen)|auf geht s|wollen wir|zusammen|lass(t)? uns|auf zum|los zum|gehen wir|suche|brauche|verstarkung|helfen|helft|hilfe|hilf|join|come|anyone|who wants|who can|let s|help|looking for|qui vient|venez|aid(e|ez)|allons|quien viene|venid|ayuda|vamos|busco)\b/.test(input) && !/^(?:den )?[^ ]+ (?:killen|umhauen|legen|besiegen)$/.test(input)) return false
+  const words = bossAnswers[lang]
+  const notify = index => { g.note(sender.p, words[index], 'sys'); return true }
+  const boss = occasion(g, 'boss')?.goal
+  if (!boss || (goal && goal.title !== boss.title)) return notify(2)
+  if (boss.id === g.agents.calledBoss && g.agents.nextBossReply > g.now) return notify(4)
+  const team = g.teams.members(sender.p)
+  const canInvite = g.teams.available(sender) && !sender.ticket && !sender.lobby &&
+    (!sender.p.team || (team[0] === sender.p && team.length < teamLimit))
+  const free = r => r && outside(r.s) && g.teams.available(r.s) && !r.s.ticket && !r.s.lobby &&
+    !r.s.work && !r.s.taming && !r.s.invite && !r.speaking && !r.profile.retrieval && !r.mission &&
+    !r.sideHunt && !r.s.p.boat && !r.s.p.mount && !blocked(sender.p, r.s.p) &&
+    r.bossWarning !== boss.id && !sameDefeat(g, r.s.p, boss) && !combatTime(r.s.p, g.now)
+  const candidates = []
+  for (const r of g.agents.active.values()) {
+    const { s } = r, { p } = s
+    if (!free(r) || s.chatAt > g.now || !huntReady(p)) continue
+    const party = g.teams.members(p)
+    if (p.team) {
+      if (party[0] !== p || bossConcern(g, p, party) || !party.every(q => free(g.agents.active.get(q.id)))) continue
+    } else if (!canInvite) continue
+    candidates.push({ s, party, distance: dist(p, boss) })
+  }
+  candidates.sort((a,b) => b.party.length - a.party.length || a.distance - b.distance)
+  for (const {s, party} of candidates) {
+    const {p} = s
+    const chat = t(boss.title, lang) + ' · ' + words[party.length ? 0 : 1]
+    if (!g.checkChat(s, chat)) continue
+    s.chatAt = g.now + 1500
+    g.agents.calledBoss = boss.id
+    g.agents.nextBossReply = g.now + 20000
+    for (const q of party) {
+      const r = g.agents.active.get(q.id)
+      r.next = g.now
+      r.restUntil = 0
+      r.rally = boss.id
+    }
+    sendChat(g, {p,lang}, g.online.values(), { chat, name:p.name, id:p.id, channel:'world', voiceId:'agent:'+p.id },
+      reader => g.online.get(p.id) === s && !s.away && !blocked(p,reader.p))
+    return true
+  }
+  return notify(3)
+}
 
 function request(text) {
   if (/\b(nicht|kein\w*|nie|ohne|not|don t|dont|never|no)\b/.test(text)) return
@@ -310,7 +377,7 @@ export async function hearChannel(g, sender, channel, text) {
       .sort((a,b) => Number(teamRole(g,b.s.p) === 'heal') - Number(teamRole(g,a.s.p) === 'heal'))
     const healer = helpers.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
       !s.p.mount && s.p.weapon === 'magic' && s.p.book.includes('heal') && !(s.p.cooldowns?.heal > g.now) &&
-      s.p.bag.herb && s.p.mp >= spellMana(spells.heal, activeEnchants(s.p)) && dist(s.p,sender.p) <= 10 && !concealed(g,sender.p))
+      s.p.bag.herb && s.p.mp >= spellMana(spells.heal, activeEnchants(s.p)) && !supportProblem(g,s.p,sender.p))
     if (healer && sender.p.hp < maxima(sender.p).hp) {
       const hp = sender.p.hp
       g.handle(healer.s, {op:'cast',spell:'heal',id:sender.p.id})

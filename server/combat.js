@@ -1,3 +1,4 @@
+import { singleReach, groupReach } from '../client/arcana.js'
 import { offensiveBonus, pvpTick } from '../client/pvpMagic.js'
 import { rememberEnemy, startAutoRecovery } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
@@ -22,13 +23,13 @@ import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
 import { swimming } from '../client/land.js'
-import { sight, species } from '../client/depths.js'
+import { species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
 import { allied, friends } from './teams.js'
 import { freeCombat } from './testProfile.js'
 import {lightHeal} from './masteryEffects.js'
 import { healingPower } from '../client/vitals.js'
-import { samePlane } from './instances.js'
+import { sameArea, samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
 import { weaponAttackElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { darknessCombat } from '../client/exploration.js'
@@ -357,17 +358,33 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   for (const { m, d } of hits) apply(m, d)
 }
 
+function availableAlly(g, p, q) {
+  const other = q && g.online.get(q.id)
+  return other && other.p === q && !other.away && !other.match && q.hp > 0 &&
+    !q.death && !q.jail && !q.trip && sameArea(p, q)
+}
+
+// Manual and AI casts share the same validation, including at the end of a windup.
+export function supportProblem(g, p, q) {
+  if (q === p) return ''
+  if (!q || !allied(p, q) || !availableAlly(g, p, q))
+    return 'Kein lebendes Teammitglied im selben Bereich.'
+  if (concealed(g, q)) return 'Teammitglied ist verborgen.'
+  const d = dist(p, q)
+  if (d > singleReach) return 'Zu weit entfernt · ' + Math.ceil(d) + ' m / ' + singleReach + ' m'
+  if (d >= g.viewRange(p) || !g.inWeather(p, q)) return 'Außerhalb deiner Sichtweite.'
+  if (!clearShot(g, p, q)) return 'Sichtlinie blockiert.'
+  return ''
+}
+
+export function inGroupReach(g, p, q) {
+  return q === p || ((g.arena ? allied(p, q) : friends(p, q)) &&
+    availableAlly(g, p, q) && dist(p, q) <= groupReach)
+}
+
 export function groupTargets(g, p, key) {
-  if (!p.team && !p.guild) return []
-  return g.players.filter(
-    (q) =>
-      (q === p || (g.arena ? allied(p, q) : friends(p, q))) &&
-      samePlane(p, q) &&
-      !g.online.get(q.id)?.away &&
-      dist(q, p) <= 18 &&
-      sight(q, p) &&
-      (key === 'chorus' || !(q.aegis > g.now)),
-  )
+  if (key !== 'spring' && !p.team && !p.guild) return []
+  return g.players.filter((q) => inGroupReach(g, p, q) && (key !== 'aegis' || !(q.aegis > g.now)))
 }
 export function groupSpell(g, p, key, group, duration=12) {
   if(p.lightSparkUntil>g.now && key==='chorus')group.sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)

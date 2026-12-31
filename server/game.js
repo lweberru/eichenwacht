@@ -1,3 +1,4 @@
+import { groupReach } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
 import { mastery as attuned, sacrifice } from '../client/masteries.js'
@@ -36,7 +37,7 @@ import { forge, runeDrop } from './runeForge.js'
 import { runeStations } from '../client/runeLore.js'
 import { practice } from './runePractice.js'
 import { ownVoiceById } from '../client/voicePresets.js'
-import { channelAudience, hearChannel } from './agentChat.js'
+import { channelAudience, hearChannel, worldBossCall } from './agentChat.js'
 import { sendChat } from './translation.js'
 import { hasCommand, replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
@@ -86,6 +87,7 @@ import {
   ready,
   recharge,
   groupTargets,
+  supportProblem,
   groupSpell,
 } from './combat.js'
 import { rally, retaliate, retaliating, taunted, chooseTarget, focusOn, pursue } from './pursuit.js'
@@ -1272,7 +1274,8 @@ export class Game {
         }
         if (!visibleAction(s, now)) perform(this, p, 'speak')
         sendChat(this, s, this.online.values(), { chat: msg, name: p.name, id: p.id })
-        if (!this.arena && !this.duels.league.agents.hear(s,msg)) this.agents.overhear(s, msg)
+        if (!this.arena && !this.duels.league.agents.hear(s,msg) && !worldBossCall(this, s, msg))
+          this.agents.overhear(s, msg)
       }
       s.chatAt = now + 650
       return
@@ -1488,7 +1491,10 @@ export class Game {
     }
     if (m.op === 'supplies' && m.stop === true) return orderSupplies(this, s, m)
     if ((m.op === 'forge' || m.op === 'camp') && (s.art || s.saddle || now < s.next)) return err('Noch nicht bereit.')
-    if (s.art) return
+    if (s.art) {
+      if (m.op === 'cast') return err('Während der Vorbereitung nicht möglich.')
+      return
+    }
     if (s.saddle || now < s.next) {
       if (!s.saddle && s.autoLock === s.next && m.op === 'act' &&
           (m.key === 1 || m.key === 2 || m.key === 3 || m.key === 8)) {
@@ -2313,8 +2319,8 @@ export class Game {
     const foe = offensive && !field && !freeArea ? this.enemy(p, id, spell.range, heading) : null
     if(key==='bloodmark' && !foe)return err('Wähle ein feindliches Ziel.')
     if (foe && !this.hunts.canHit(p, foe, true)) return
-    const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
-    if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von 18 m.')
+    const group = ['spring', 'chorus', 'aegis'].includes(key) ? groupTargets(this, p, key) : null
+    if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von ' + groupReach + ' m.')
     if ((spell.power || lasting) && !foe && !field && id)
       return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
     const effect = lasting
@@ -2334,18 +2340,9 @@ export class Game {
     const singleSupport = healing || key === 'ward'
     const patient = singleSupport && id && id !== p.id ? this.online.get(id)?.p : p
     if (singleSupport) {
-      if (patient && this.online.get(patient.id)?.match) return err('Die Figur ist im Duell.')
-      if (
-        !patient ||
-        patient.death || (this.leagueRoom && patient.hp<=0) ||
-        patient.jail ||
-        (patient !== p && invisible(patient, now)) ||
-        (patient !== p &&
-          (!allied(p, patient) || !samePlane(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
-      )
-        return err('Wähle ein lebendes Teammitglied in Sichtweite bis 10 m.')
-      if (key === 'ward' && patient.ward > now)
-        return err(patient === p ? 'Der Schild ist bereits aktiv.' : 'Auf dieser Figur wirkt bereits Mondschutz.')
+      const blocked = supportProblem(this, p, patient) || (key === 'ward' && patient.ward > now &&
+        (patient === p ? 'Der Schild ist bereits aktiv.' : 'Auf dieser Figur wirkt bereits Mondschutz.'))
+      if (blocked) return s.send({ log: spell.name + ' · ' + blocked, tone: 'bad', support: true })
     }
     const ench = activeEnchants(p)
     const manaCost = spellMana(spell, ench)
@@ -2464,7 +2461,7 @@ export class Game {
         }
       })
     }
-    if (group) return groupSpell(this, p, key, group,spell.duration)
+    if (group && key !== 'spring') return groupSpell(this, p, key, group,spell.duration)
     if (key === 'ward') train(p, 'magic', 'spirit')
     else if (!healing && key !== 'spring') train(p, 'magic')
     const selfHeal = this.arena ? (spell.selfHeal ?? 100) / 100 : 1
@@ -2532,13 +2529,7 @@ export class Game {
       s.send({ reset: true, log: 'Zurück in Lichtfurt.', tone: 'sys' })
       this.event(p, key)
     } else if (key === 'spring') {
-      const friendsList = this.players.filter(
-        (q) =>
-          samePlane(p, q) &&
-          (!this.leagueRoom || q.hp>0) && dist(p, q) <= 7 &&
-          sight(p, q) &&
-          (q === p || (this.arena ? allied(p, q) : friends(p, q))),
-      )
+      const friendsList = group
       let healed = false, helped = false, refreshed = false
       if(p.lightSparkUntil>now)friendsList.sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)
       for (const q of friendsList) {

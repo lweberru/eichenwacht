@@ -1,3 +1,4 @@
+import { singleReach } from '../client/arcana.js'
 import { dist } from '../client/world.js'
 import { weapons, maxima } from '../client/progression.js'
 import { clearShot } from '../client/cover.js'
@@ -29,7 +30,7 @@ export function duelStep(g, r, enemy, foes, party) {
   const recover = p.mp < 45 || p.hp < maxima(p).hp * 0.68
   const strafe = !melee && d >= 7 && d <= 18
   const angle = Math.atan2(enemy.x - p.x, enemy.z - p.z)
-  const ally = party.find((q) => q !== p && dist(q, p) <= 10 && q.hp < maxima(q).hp * 0.65)
+  const ally = party.find((q) => q !== p && dist(q, p) <= singleReach && q.hp < maxima(q).hp * 0.65)
   const threats = foes.filter((q) => weapons[q.weapon].group === 'melee' && clearShot(g, p, q))
   let best,
     high = 0
@@ -38,7 +39,7 @@ export function duelStep(g, r, enemy, foes, party) {
       const a = angle + (i * Math.PI) / 6
       const q = { x: p.x + length * Math.sin(a), z: p.z + length * Math.cos(a) }
       if (!fits(room, q) || room.blocks.some((b) => crosses(b, p, q, 0.319))) continue
-      if (ally && (dist(ally, q) > 10 || !clearShot(g, q, ally))) continue
+      if (ally && (dist(ally, q) > singleReach || !clearShot(g, q, ally))) continue
       const gap = dist(q, enemy),
         cover = !clearShot(g, q, enemy)
       if (gap > 21 || threats.some((t) => dist(t, q) < Math.min(5, dist(t, p)))) continue

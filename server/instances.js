@@ -14,6 +14,12 @@ export function samePlane(a, b) {
   return (a.instance || null) === (b.instance || null)
 }
 
+// A wall inside one room can be bypassed by group magic, an instance boundary cannot.
+export function sameArea(p, q) {
+  return !!p.room === !!q.room && p.room?.id === q.room?.id && p.room?.venue === q.room?.venue &&
+    p.room?.royal === q.room?.royal && samePlane(p, q)
+}
+
 export class Instances {
   active = new Map()
   lastSweep = 0

@@ -10,7 +10,7 @@ Eigene Fertigkeiten, freigeschaltete Bücher, Ausrüstung, Runen und Runenwörte
 
 ### Fähigkeiten in der Liga
 
-Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, Musizieren und Alltagsaktionen entfallen. Meditation und Unsichtbarkeit bleiben einsetzbar. Heilung, Mondschutz und Lebensstrom gelten für die eigene Figur oder lebende Verbündete. Quellsegen heilt die eigene Seite und erneuert Ausdauer, auch allein. Chor des Lebens, Sternenwall, Leibwache und Rettungssprung stehen im 2 gegen 2 und 4 gegen 4 bereit. Gildenzugehörigkeit hat in der Arena keine Wirkung. Ausgeschiedene bleiben draußen. Die sechs Flächenzauber nutzen die Wände und Hindernisse der jeweiligen Arena als Grenzen für ihre Zielwahl. In der Außenwelt gelten weiterhin die normalen Regeln.
+Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, Musizieren und Alltagsaktionen entfallen. Meditation und Unsichtbarkeit bleiben einsetzbar. Heilung, Mondschutz und Lebensstrom erreichen ab dem Öffnen des Gitters die eigene Figur oder ein gewähltes lebendes Teammitglied bis 32 m bei freier Sicht. Wähle dafür den Lebensbalken oder die Figur. Wie in der offenen Welt wirken Quellsegen, Chor des Lebens und Sternenwall bis 36 m auch hinter Deckung. Quellsegen heilt die eigene Seite und erneuert Ausdauer, auch allein. Chor des Lebens, Sternenwall, Leibwache und Rettungssprung stehen im 2 gegen 2 und 4 gegen 4 bereit. Gildenzugehörigkeit hat in der Arena keine Wirkung. Ausgeschiedene bleiben draußen. Die sechs Flächenzauber nutzen die Wände und Hindernisse der jeweiligen Arena als Grenzen für ihre Zielwahl. In der Außenwelt gelten weiterhin die normalen Regeln.
 
 ## A02 · Königshof
 

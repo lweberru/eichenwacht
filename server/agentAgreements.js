@@ -1,3 +1,4 @@
+import { supportProblem } from './combat.js'
 // Build capabilities from live server objects. The model only sees their keys.
 // Neither target identity nor location can be supplied by a chat completion.
 import { doorway, inviteInside, visitObstacle } from './agentVisits.js'
@@ -42,7 +43,7 @@ export function capabilities(g, sender, channel, r) {
   if (r.mission?.caller === q.id || r.sideHunt?.caller === q.id) allowed.set('cancel',{})
   if (team) {
     if (canHeal(p) && teamRole(g,p) !== 'damage' && !p.mount && !(s.next > g.now) &&
-        !(p.cooldowns?.heal > g.now) && q.hp < maxima(q).hp && dist(p,q) <= 10) allowed.set('heal',{})
+        !(p.cooldowns?.heal > g.now) && q.hp < maxima(q).hp && !supportProblem(g,p,q)) allowed.set('heal',{})
     for (const [key,role] of Object.entries(roles)) {
       if (qualified(p,role) && (role === 'damage' || !g.teams.members(p).some(m => m !== p && teamRole(g,m) === role)))
         allowed.set(key,{role})

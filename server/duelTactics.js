@@ -1,3 +1,4 @@
+import { inGroupReach } from './combat.js'
 import {mastery,paths} from '../client/masteries.js'
 import { dist } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
@@ -19,7 +20,6 @@ function magicScores(c) {
   const { p, now, d, hp, group, melee, pinned, clustered, low, weights, enemy, open } = c
   const { guard, control } = weights
   const hurt = group.filter((q) => health(q) < 0.81)
-  const close = hurt.filter((q) => dist(p, q) <= 7)
   const shields = group.filter((q) => !(q.aegis > now))
   const threatened = melee && d < 8
   const space = !open || d > 22
@@ -38,8 +38,8 @@ function magicScores(c) {
     aegis: shields.length >= 2 && d <= 24 ? 109 + guard : 0,
     chorus: hurt.length >= 2 ? 103 + hurt.length * 6 + guard : 0,
     spring:
-      close.length >= 2 || hp < 0.57 || group.some((q) => q !== p && dist(p, q) <= 7 && q.sp < 20)
-        ? 92 + guard + close.length * 5
+      hurt.length >= 2 || hp < 0.57 || group.some((q) => q !== p && q.sp < 20)
+        ? 92 + guard + hurt.length * 5
         : 0,
     invisible:
       !unseen && c.pressure && hp < 0.78
@@ -160,7 +160,8 @@ export function duelAction(g, r, enemy, foes, party) {
   const hp = p.hp / full.hp,
     low = p.mp < 32
   const open = clearShot(g, p, enemy)
-  const group = [p, ...friends.filter((q) => dist(p, q) <= 18)]
+  const group = type === 'magic' ? party.filter((q) => inGroupReach(g, p, q))
+    : [p, ...friends.filter((q) => dist(p, q) <= 18)]
   const clustered =
     open &&
     foes.some((q) => q !== enemy && dist(enemy, q) <= 4 && clearShot(g, p, q) && clearShot(g, enemy, q))

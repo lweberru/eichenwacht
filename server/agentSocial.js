@@ -1,3 +1,4 @@
+import { supportProblem } from './combat.js'
 import { weatherText } from './regionalWeather.js'
 import { contact } from '../client/reputation.js'
 import { languageOrDefault } from '../client/languages.js'
@@ -16,7 +17,7 @@ import { sendChat } from './translation.js'
 import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
-import { friends, teamLimit } from './teams.js'
+import { teamLimit } from './teams.js'
 import { remember, recall } from './memories.js'
 import { memoryPrompt, personalNotes, proposeNote } from './personalMemory.js'
 import { localDialogue, unavailable, voice } from './agentDialogue.js'
@@ -244,7 +245,7 @@ function applyAction(controller, r, a, reader, action) {
   }
   if (action === 'heal') {
     if (
-      friends(p, listener) &&
+      !supportProblem(g, p, listener) &&
       (p.weapon === 'magic' || !combatTime(p, g.now)) &&
       p.book.includes('heal') &&
       p.bag.herb &&
