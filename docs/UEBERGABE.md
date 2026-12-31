@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · vorbereitet
+## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 
 `sendChat` in `server/translation.js` merkt sich erst bei der Zustellung bis zu 100 unterschiedliche Absender-IDs in der Empfängersitzung. Keine Nachrichtentexte oder Positionen werden dafür gespeichert. `Teams.handle` erlaubt `chatInvite` für diese Kontakte ohne regionale Begrenzung. Verfügbarkeit, Sperrlisten, Leitung, Teamgröße und Einladungspausen werden geprüft. Die lokale Suche bleibt unverändert. `tests/league.test.js` verfolgt eine KI-Antwort aus 240 m Entfernung bis in dieselbe Arena-Mannschaft. Weitere Prüfungen in `translation` und `guilds`.
 
@@ -1029,6 +1029,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **31. Dezember 2026** ging **1.3.151** mit [Spielcommit d996e07](https://github.com/lweberru/eichenwacht/commit/d996e079b697d15a34d5446b7f341ae88d05655c) und Build `91f19045f112` in Produktion. 2.007 Spieltests und drei MCP-Wissenstests bestanden. In Chromium mit simuliertem Touch und Maus wurden Einladen, Abbrechen und übersetzte Texte geprüft. Die privaten Sicherungen ließen sich vor und nach dem Wechsel laden. Alle Konten und Figuren blieben erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.150
 
 Am **31. Dezember 2026** ging **1.3.150** mit [Spielcommit 90c5852](https://github.com/lweberru/eichenwacht/commit/90c5852900958f10bdb39fb048e6c0b7ef561af5) und Build `a63567d840da` in Produktion. 2.004 Spieltests und drei MCP-Wissenstests bestanden. Porträt und große Ansicht für alle 24 Körpervorlagen in Chromium geprüft. Die privaten Sicherungen vor und nach dem Wechsel ließen sich laden. Alle Konten und Figuren blieben erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
 
