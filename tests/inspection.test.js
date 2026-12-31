@@ -1,4 +1,4 @@
-import { copyItemFrame } from '../client/wardrobe.js'
+import { copyItemFrame, recoverAvatar } from '../client/wardrobe.js'
 import { fitting } from '../client/itemViewer.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -101,4 +101,27 @@ test('Drehen leert auch die transparenten Bereiche vor jedem neuen Bild', () => 
     ['clear', 0, 0, 900, 812],
     ['draw', 'side', 0, 0],
   ])
+})
+
+test('Porträt verwirft leere, schwarze und verlorene Bilder, bevor sie die letzte Ansicht ersetzen', () => {
+  const data = new Uint8ClampedArray(16).fill(42)
+  const image = { width: 2, height: 2, data }
+  const pixels = new Uint8Array(16)
+  let lost = false
+  const gl = {
+    readPixels: (x, y, w, h, format, type, out) => out.set(pixels),
+    isContextLost: () => lost,
+  }
+  for (const alpha of [0, 255]) {
+    pixels[3] = alpha
+    assert.equal(recoverAvatar(gl, image), false)
+  }
+  pixels.set([40, 20, 10, 85])
+  pixels.set([12, 45, 80, 255], 8)
+  lost = true
+  assert.equal(recoverAvatar(gl, image), false)
+  assert.ok(data.every(v => v === 42))
+  lost = false
+  assert.equal(recoverAvatar(gl, image), true)
+  assert.deepEqual([...data], [12, 45, 80, 255, 0, 0, 0, 0, 120, 60, 30, 85, 0, 0, 0, 0])
 })

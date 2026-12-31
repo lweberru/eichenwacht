@@ -116,6 +116,16 @@
   height: 10%;
   background: radial-gradient(ellipse, #000a, transparent 70%);
 }
+.kit-model:empty::after {
+  content: '';
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  left: 17.5%;
+  top: 20%;
+  border-radius: 50%;
+  background: url(art/atlas.png) 0 0 / 411% 411%;
+}
 .kit-model canvas {
   border: none;
   position: absolute;

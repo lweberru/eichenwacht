@@ -6,7 +6,6 @@ import { runeItems } from './runeLore.js'
 import { language, t as displayName } from './i18n.js'
 import {
   armament,
-  equipmentView,
   gear,
   places,
   qualities,
@@ -26,7 +25,6 @@ import { outfits } from './appearance.js'
 import { art } from './itemArt.js'
 import { wears, thresholdWear, repairCost, damageRange, critChance } from './combat.js'
 import { modelPreview } from './wardrobe.js'
-import { avatarRevision, isRealisticReady } from './realisticHero.js'
 import { slotKey } from './keyboard.js'
 import { binding } from './bindings.js'
 import { combatTime } from './survival.js'
@@ -358,22 +356,5 @@ export function characterSheet(p, now, view) {
 export function showFigure(main, p, view) {
   const pathTitle=specialty(p)
   main.querySelector('[data-hero-name]').textContent = p.name+(pathTitle?' · '+displayName(pathTitle):'')
-  const el = main.querySelector('.kit-model')
-  const kind = p.look?.gender === 1 ? 'female' : 'male'
-  const kit = equipmentView(p)
-  const key = JSON.stringify([
-    avatarRevision({ ...kit, look: p.look, outfit: p.outfit, weapon: p.weapon }),
-    isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon),
-    p.color,
-    p.look,
-    p.outfit,
-    kit,
-    p.weapon,
-    view.angle,
-  ])
-  if (key !== view.key) {
-    modelPreview(el, p, view.angle, kit)
-    view.canvas = el.firstChild
-    view.key = key
-  } else el.replaceChildren(view.canvas)
+  modelPreview(main.querySelector('.kit-model'), p, view)
 }

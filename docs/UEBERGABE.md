@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.150 · Charakterbilder · 31. Dezember 2026 · vorbereitet
+
+In 1.3.149 lieferte ein simulierter Ausfall des separaten WebGL-Kontexts in Chromium zwei transparente Bilder. Beide blieben auch nach Wiederherstellung im Cache. `client/wardrobe.js` verwaltet jetzt die sichtbaren Bilder und übernimmt nur geprüfte Aufnahmen. Scheitert die normale Kopie, nutzt `recoverAvatar` beim nächsten Versuch die Pixel des kleinen Vorschaupuffers. Die Wiederholungen laufen bei anhaltenden Fehlern mit zunehmendem Abstand. Der Renderer für die Spielwelt bleibt unverändert.
+
+`node tools/avatar-check.mjs portraits` prüft mit Playwright den Verlust und die Wiederherstellung, das erneute Öffnen des Fensters und die transparente Kopie. `tests/inspection.test.js` deckt die Zeilenrichtung, den Alphakanal und ungültige Bilder ab. Ein physisches iPad wurde nicht geprüft.
+
 ## 1.3.149 · Flächenzauber · 30. Dezember 2026 · live
 
 `groundArea` in `client/elements.js` umfasst die sechs Bodenfelder und die drei einmaligen Flächentreffer. Ohne Auswahl überspringt `Game.cast` auch nach der Zauberzeit die automatische Zielsuche. `Fields.ahead` bestimmt den Punkt vor der Figur. `Fields.targets` prüft die Gegner am Boden, `Game.spellSplash` berechnet den Flächenschaden. Eine aktive KI-Aggression berechtigt zur Gegenwehr und verschiebt das Feld nicht. Tests in `facing`, `defense` und `duelTactics` prüfen die Steuerung, Selbstverteidigung und Arena.

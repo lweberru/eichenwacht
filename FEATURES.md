@@ -2,6 +2,11 @@
 
 **Version 1.3.149 · Live vom 30. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.150 · Charakterbilder · 31. Dezember 2026 · vorbereitet
+
+- Das Porträt links oben, die Charakterauswahl, die Garderobe und die Ausrüstungsansicht behalten bei Grafikaussetzern ihr letztes gültiges Bild. Beim erneuten Öffnen des Tabs oder nach Wiederherstellung der Grafik werden die sichtbaren Figuren neu gezeichnet. Vor dem ersten erfolgreichen Bild dient in der Ausrüstungsansicht das allgemeine Porträt als Platzhalter.
+- Chromium mit simuliertem WebGL-Verlust, Öffnen der Ausrüstung während der Störung und leerer Bildkopie geprüft. Bei allen 24 Körpervorlagen wurden Porträt und große Ansicht sichtbar aktualisiert. Der genaue Auslöser auf dem gemeldeten iPad ist offen.
+
 ## 1.3.149 · Flächenzauber · 30. Dezember 2026 · live
 
 - Ohne Ziel bleiben alle neun offensiven Flächenzauber vor der Figur, auch wenn ein Gegner während der Vorbereitung durch die Blickrichtung läuft. Gewählte Ziele und Geländepunkte haben Vorrang. Kettenblitz und Einzelgeschosse behalten ihre Zielhilfe.

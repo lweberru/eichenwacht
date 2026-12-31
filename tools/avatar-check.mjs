@@ -5,7 +5,7 @@ import { resolve, sep } from 'node:path'
 import assert from 'node:assert/strict'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const name = process.argv[2] || 'bench'
-assert.ok(['front', 'back', 'bow', 'sprint', 'bench', 'runes', 'mounted'].includes(name))
+assert.ok(['front', 'back', 'bow', 'sprint', 'bench', 'runes', 'mounted', 'portraits'].includes(name))
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
   const p = await browser.newPage()
@@ -27,6 +27,67 @@ try {
   const result = await p.evaluate(async (name) => {
     const T = await import('/vendor/three.module.min.js')
     const { preloadAvatar, realisticHero } = await import('/realisticHero.js')
+    if (name === 'portraits') {
+      document.body.innerHTML = '<div id="small"></div><div id="main"><div data-hero-name></div><div class="kit-model"></div></div>'
+      const small = document.querySelector('#small'), main = document.querySelector('#main')
+      let gl
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        const ctx = get.call(this, type, ...args)
+        if (type === 'webgl2') gl = ctx
+        return ctx
+      }
+      const { portrait } = await import('/wardrobe.js')
+      const { showFigure } = await import('/character.js')
+      const actor = { name: 'Test', look: { race: 1, gender: 1, hair: 4 }, color: 0, outfit: 3, weapon: 'magic', bag: {} }
+      const view = { angle: -0.42 }
+      await preloadAvatar('female', actor, actor.weapon)
+      const show = () => {
+        portrait(small, actor)
+        showFigure(main, actor, view)
+      }
+      const visible = () => {
+        const frames = [...document.querySelectorAll('canvas')]
+        if (frames.length !== 2) throw Error('Missing frame')
+        for (const canvas of frames) {
+          const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
+          if (!data.some((v, i) => i % 4 === 3 && v > 32)) throw Error('Empty frame')
+        }
+      }
+      const event = type => new Promise(resolve => gl.canvas.addEventListener(type, () => resolve(), { once: true }))
+      show()
+      visible()
+      const original = small.firstChild
+      const ext = gl.getExtension('WEBGL_lose_context')
+      const lost = event('webglcontextlost')
+      ext.loseContext()
+      await lost
+      actor.color++
+      view.angle += 1
+      show()
+      visible()
+      if (small.firstChild !== original) throw Error('Replaced a valid portrait while GL was unavailable')
+      // Reopen the sheet during context loss, with no previous cached pose.
+      main.querySelector('.kit-model').replaceWith(main.querySelector('.kit-model').cloneNode(false))
+      showFigure(main, actor, { angle: 0 })
+      const restored = event('webglcontextrestored')
+      await new Promise(resolve => setTimeout(resolve, 120))
+      ext.restoreContext()
+      await restored
+      visible()
+      const recovered = small.firstChild
+      if (recovered === original) throw Error('Stale portrait')
+      const copy = CanvasRenderingContext2D.prototype.drawImage
+      CanvasRenderingContext2D.prototype.drawImage = () => {}
+      actor.color++
+      portrait(small, actor)
+      if (small.firstChild !== recovered) throw Error('Cached a blank frame')
+      await new Promise(resolve => setTimeout(resolve, 500))
+      CanvasRenderingContext2D.prototype.drawImage = copy
+      if (small.firstChild === recovered) throw Error('No retry after blank copy')
+      visible()
+      return { restored: true, retry: true }
+    }
     const mounted = name === 'mounted'
     if (mounted) {
       const { preloadBeast } = await import('/beasts.js')

@@ -3,7 +3,7 @@ import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
 import { equipmentView } from './gear.js'
 import { hero } from './models.js'
-import { realisticHero, isRealisticReady, onAvatarReady } from './realisticHero.js'
+import { avatarRevision, realisticHero, isRealisticReady, onAvatarReady } from './realisticHero.js'
 import * as T from './vendor/three.module.min.js'
 
 function randomOption(list) {
@@ -79,12 +79,23 @@ export function readLook(root) {
   return { look, color: +root.querySelector('[name=color]:checked').value }
 }
 let renderer
+function previewRenderer() {
+  if (!renderer) {
+    renderer = new T.WebGLRenderer({ alpha: true, antialias: true })
+    // Three restores its internal state first. Repaint even static panels afterwards.
+    renderer.domElement.addEventListener('webglcontextrestored', restorePictures)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) restorePictures()
+    })
+  }
+  return renderer
+}
 export function drawItemScene(canvas, scene, camera) {
-  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
+  if (previewRenderer().getContext().isContextLost()) return
   if (renderer.domElement.width !== canvas.width || renderer.domElement.height !== canvas.height)
     renderer.setSize(canvas.width, canvas.height, false)
   renderer.render(scene, camera)
-  copyItemFrame(canvas, renderer.domElement)
+  if (!renderer.getContext().isContextLost()) copyItemFrame(canvas, renderer.domElement)
 }
 export function copyItemFrame(canvas, frame) {
   // Transparent pixels must replace the last pose too. The canvas is reused on every drag.
@@ -92,67 +103,139 @@ export function copyItemFrame(canvas, frame) {
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(frame, 0, 0)
 }
-export function modelPreview(holder, p, angle, kit = equipmentView(p)) {
-  draw(p.look, p.color, p.outfit, false, kit, p.weapon, angle, true)
-  const canvas = document.createElement('canvas')
-  canvas.width = 300
-  canvas.height = 420
-  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
-  holder.replaceChildren(canvas)
-}
-let lastPreview = null
-const portraits = new Map()
-onAvatarReady(() => {
-  if (lastPreview && lastPreview.root.isConnected) preview(lastPreview.root, lastPreview.outfit)
-  for (const [el, p] of portraits) {
-    if (!el.isConnected) portraits.delete(el)
-    else portrait(el, p)
+// A detached WebGL canvas can return a transparent frame without throwing.
+// Only inspect newly rendered avatars, never the main scene or animated items.
+function visibleAvatar(data) {
+  // Sample across the whole pose, including off-centre views with a long weapon.
+  for (let i = 3; i < data.length; i += 4 * 13) {
+    if (data[i] > 32 && (data[i - 1] | data[i - 2] | data[i - 3]) > 8) return true
   }
-})
+  return false
+}
+
+// A few mobile browsers lose the WebGL -> Canvas2D copy. Read the small
+// framebuffer directly only on a retry. WebGL rows start at the bottom.
+export function recoverAvatar(gl, image) {
+  const { width, height, data } = image
+  const pixels = new Uint8Array(data.length)
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+  if (gl.isContextLost() || !visibleAvatar(pixels)) return false
+  for (let y = 0; y < height; y++) {
+    const start = (height - 1 - y) * width * 4
+    data.set(pixels.subarray(start, start + width * 4), y * width * 4)
+  }
+  // The preview renderer uses premultiplied alpha, ImageData uses straight RGB.
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3]
+    if (!alpha || alpha === 255) continue
+    for (let c = i; c < i + 3; c++) data[c] *= 255 / alpha
+  }
+  return true
+}
+
+function avatarFrame(frame, close, gl, retry) {
+  if (gl.isContextLost()) return
+  const canvas = document.createElement('canvas')
+  canvas.width = close && !retry ? 172 : frame.width
+  canvas.height = close && !retry ? 172 : frame.height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return
+  if (retry) {
+    const image = ctx.createImageData(canvas.width, canvas.height)
+    if (recoverAvatar(gl, image)) {
+      ctx.putImageData(image, 0, 0)
+      return canvas
+    }
+  } else {
+    ctx.drawImage(frame, 0, 0, canvas.width, canvas.height)
+    if (visibleAvatar(ctx.getImageData(0, 0, canvas.width, canvas.height).data)) return canvas
+  }
+  canvas.width = 0
+}
+
+const pictures = new Map()
+function refreshPictures() {
+  for (const [holder, picture] of pictures) {
+    if (!holder.isConnected) pictures.delete(holder)
+    else paint(holder, picture)
+  }
+}
+function restorePictures() {
+  for (const picture of pictures.values()) {
+    picture.key = null
+    picture.failures = 0
+    clearTimeout(picture.retry)
+    picture.retry = null
+  }
+  refreshPictures()
+}
+onAvatarReady(refreshPictures)
+
+function paint(holder, picture) {
+  const { look, color, outfit, close, kit, weapon, angle, fit } = picture
+  const kind = look?.gender === 1 ? 'female' : 'male'
+  const ready = isRealisticReady(kind, { look, outfit, ...kit }, weapon)
+  const revision = fit && avatarRevision({ ...kit, look, outfit, weapon })
+  const key = JSON.stringify([ready, revision, look, color, outfit, kit, weapon, angle])
+  const previous = picture.canvas
+  if (previous && holder.firstChild !== previous) holder.replaceChildren(previous)
+  if (key === picture.key || picture.retry || renderer?.getContext().isContextLost()) return
+  let canvas
+  try {
+    const gl = previewRenderer().getContext()
+    if (gl.isContextLost()) return
+    draw(picture, ready)
+    canvas = avatarFrame(renderer.domElement, close, gl, picture.failures % 2)
+  } catch (error) {
+    if (!picture.failures) console.warn('Avatar preview', error)
+  }
+  if (!canvas) {
+    // Limit retries when graphics memory is exhausted. A restore wakes us immediately.
+    const delay = Math.min(15000, 250 * 4 ** Math.min(picture.failures++, 3))
+    picture.retry = setTimeout(() => {
+      picture.retry = null
+      const current = picture.holder
+      if (current.isConnected && pictures.get(current) === picture) paint(current, picture)
+    }, delay)
+    return
+  }
+  picture.failures = 0
+  picture.key = key
+  picture.canvas = canvas
+  canvas.addEventListener('contextrestored', () => {
+    if (picture.canvas === canvas) restorePictures()
+  })
+  holder.replaceChildren(canvas)
+  if (previous) previous.width = 0
+}
+
+function showPicture(holder, options, picture = pictures.get(holder) || { failures: 0 }) {
+  for (const node of pictures.keys()) if (!node.isConnected) pictures.delete(node)
+  picture.holder = holder
+  pictures.set(holder, picture)
+  Object.assign(picture, options)
+  paint(holder, picture)
+}
+
+export function modelPreview(holder, p, view) {
+  const { look, color, outfit, weapon } = p
+  view.picture ??= { failures: 0 }
+  showPicture(holder, { look, color, outfit, weapon, kit: equipmentView(p), angle: view.angle, fit: true }, view.picture)
+}
 export function preview(root, outfit = 0) {
   const holder = root.querySelector('.mannequin')
-  if (!holder) return
-  lastPreview = { root, outfit }
-  const { look, color } = readLook(root)
-  draw(look, color, outfit)
-  const canvas = document.createElement('canvas')
-  canvas.width = 300
-  canvas.height = 420
-  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
-  holder.replaceChildren(canvas)
+  if (holder) showPicture(holder, { ...readLook(root), outfit, kit: {} })
 }
 export function portrait(el, p) {
-  for (const node of portraits.keys()) if (!node.isConnected) portraits.delete(node)
-  portraits.set(el, p)
-  const kit = equipmentView(p)
+  const { look, color, outfit, weapon } = p
   // The account roster carries only the visual armor tier, without the inventory.
-  if (!p.equipment) {
-    kit.armorTier = p.armorTier
-    kit.accessories = p.accessories
-  }
-  const kind = p.look?.gender === 1 ? 'female' : 'male'
-  const ready = isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon)
-  const key = JSON.stringify([ready, p.look, p.color, p.outfit, kit.accessories, kit.armorTier, p.weapon])
-  if (el.dataset.key === key) return
-  el.dataset.key = key
-  draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier }, p.weapon)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 172
-  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, 172, 172)
-  el.replaceChildren(canvas)
+  const { accessories, armorTier } = p.equipment ? equipmentView(p) : p
+  showPicture(el, { look, color, outfit, weapon, close: true, kit: { accessories, armorTier } })
 }
-function draw(
-  look,
-  color,
-  outfit,
-  close = false,
-  kit = {},
-  weapon = 'wrestle',
-  angle = -0.4,
-  fit = false,
-) {
-  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
-  renderer.setSize(300, close ? 300 : 420, false)
+function draw({ look, color, outfit, close, kit, weapon = 'wrestle', angle = -0.4, fit }, ready) {
+  const height = close ? 300 : 420
+  if (renderer.domElement.width !== 300 || renderer.domElement.height !== height)
+    renderer.setSize(300, height, false)
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1.06, 1.06, 1.484, -1.484, 0.05, 12)
   const key = new T.DirectionalLight(0xffe4be, 2.47)
@@ -167,10 +250,7 @@ function draw(
     camera.lookAt(0, h * 2.04, 0)
   }
   const role = kit.armorTier === undefined ? 'hero' : 'armor'
-  const kind = look?.gender === 1 ? 'female' : 'male'
-  const realistic =
-    isRealisticReady(kind, { look, outfit, ...kit }, weapon) &&
-    realisticHero(role, color, weapon, '', { look, outfit, ...kit })
+  const realistic = ready && realisticHero(role, color, weapon, '', { look, outfit, ...kit })
   const body =
     realistic ||
     hero(role, color, weapon, '', {
@@ -202,10 +282,13 @@ function draw(
   const rim = new T.DirectionalLight(0xffc26e, 2.38)
   rim.position.set(-4, 3, -4)
   scene.add(body, key, rim, new T.HemisphereLight(0xe4efff, 0xcdaca1, 1.9))
-  renderer.render(scene, camera)
-  if (realistic) {
-    body.disposeAvatar()
-    body.traverse(part => part.skeleton?.dispose())
+  try {
+    renderer.render(scene, camera)
+  } finally {
+    if (realistic) {
+      body.disposeAvatar()
+      body.traverse(part => part.skeleton?.dispose())
+    }
   }
 }
 export const tailorAt = (p) => tailors.find((o) => dist(o, p) <= o.r + 2.3)
