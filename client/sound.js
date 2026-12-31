@@ -1,5 +1,5 @@
 import { forestVoices } from './birdCalls.js'
-import { winter, stormStrike } from './climate.js'
+import { winter } from './climate.js'
 import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
 import { cues, dragonCalls, floorSound } from './foley.js'
@@ -369,8 +369,13 @@ export function soundscape(host = window, worldTime = Date.now) {
     if (ctx?.state !== 'running' || d > 18 || !enabled || document.hidden) return
     if (fx === 'thunder') {
       if (!levels.weather) return
-      noiseBand('weather', 90, 0.91, 4)
-      return note('weather', 66, ctx.currentTime, 3, 0.17, 'sine', 31)
+      // A sharp crack and a lower rumble both survive small tablet speakers.
+      noiseBand('weather', 1100, .56, .46)
+      noiseBand('weather', 284, .85, 2.8)
+      noiseBand('weather', 113, 1.05, 5)
+      const now = ctx.currentTime
+      note('weather', 146, now, 1.1, .14, 'triangle', 58)
+      return note('weather', 81, now + .19, 3.8, .18, 'sine', 31, .12)
     }
     if (!levels.effect) return
     if (!space || !point) {
@@ -991,7 +996,7 @@ export function skyEffects(audio) {
     g = c.getContext('2d')
   let last = -1,
     previous = ''
-  return function draw(state) {
+  return function draw(state, strike) {
     const w = innerWidth,
       h = innerHeight
     if (c.width !== w || c.height !== h) {
@@ -1004,25 +1009,17 @@ export function skyEffects(audio) {
     const wind = sky === 'wind' && !state?.climate
     const storm = sky === 'storm' && !frost
     const time = (state?.now || 0) / 1000
-    const phase = time % 19
-    const delay=storm && state.me ? stormStrike(time,state.me).delay : 1
-    if(storm && phase > delay && phase < delay+.8 && last !== Math.floor(time / 19)) {
+    if (storm && strike && strike.age >= strike.delay && last !== strike.turn) {
       audio.effect('thunder')
-      last = Math.floor(time / 19)
+      last = strike.turn
     }
-    const lightning = storm && phase < 0.45 && !matchMedia('(prefers-reduced-motion)').matches
     const tint = frost ? '#adcde409' : storm ? '#0c173840' : sky==='rain' ? '#12214223' : ''
-    // Precipitation is drawn by the 3D renderer. Repaint the full-screen
-    // tint only on weather changes or lightning. Retain the wind trails.
-    if (!wind && !lightning && previous === tint) return
-    previous = wind || lightning ? null : tint
+    // The bolt illuminates the 3D scene, so the overlay only changes with the sky.
+    if (!wind && previous === tint) return
+    previous = wind ? null : tint
     g.clearRect(0,0,w,h)
     if(tint || wind) {
       g.fillStyle = wind ? '#899fca0b' : tint
-      g.fillRect(0,0,w,h)
-    }
-    if(lightning){
-      g.fillStyle = 'rgba(233,245,255,' + 0.19 * (1 - phase / 0.45) + ')'
       g.fillRect(0,0,w,h)
     }
     if(!wind) return

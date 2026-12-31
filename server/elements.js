@@ -2,7 +2,8 @@ import { clearShot } from '../client/cover.js'
 import { fieldMagic, insideField } from '../client/elements.js'
 import { recovery } from '../client/survival.js'
 import { outside, swimming } from '../client/land.js'
-import { dist, localObjects } from '../client/world.js'
+import { stormSlot, strikeTime } from '../client/climate.js'
+import { dist, localObjects, town } from '../client/world.js'
 import { changeKarma } from './karma.js'
 
 export class Elements {
@@ -25,13 +26,45 @@ export class Elements {
       if (b.eventId) g.events.scorched(b)
     }
   }
-  ignite(tree, eventId) {
+  // Check only on every fourth strike, once per slot, near occupied storm
+  // fronts. No per-tick tree search and no forest fires in unattended areas.
+  lightning() {
+    const g = this.game
+    const turn = Math.floor(g.now / stormSlot)
+    if (turn % 4 || turn === this.struck) return
+    const age = g.now - strikeTime(turn)
+    if (age < 0 || age > 400) return
+    this.struck = turn
+    const fires = []
+    for (const {p,away,match} of g.online.values()) {
+      if (away || match || p.automated || p.death || p.hp <= 0 || town(p)) continue
+      const w = g.climate.at(p)
+      if (w?.rain !== 2 || w.intensity < .5 || fires.some(b => dist(b,p)<36)) continue
+      const dx = Math.sin(p.a), dz = Math.cos(p.a)
+      let tree, best = Infinity
+      for (const o of localObjects(p,26)) {
+        if (o.type !== 'tree' || g.spent[o.id] > g.now || g.timber[o.id] || g.events.protects(o)) continue
+        const d = dist(p,o)
+        if (d < 8 || d > 26 || town(o)) continue
+        const score = Math.abs(d-17) - .55*((o.x-p.x)*dx+(o.z-p.z)*dz)
+        if (score >= best) continue
+        const sky = g.climate.at(o)
+        if (sky?.rain !== 2 || sky.intensity < .5) continue
+        best = score
+        tree = o
+      }
+      if (tree && this.ignite(tree, undefined, turn)) fires.push(tree)
+      if (fires.length >= 32) break
+    }
+  }
+  ignite(tree, eventId, strike) {
     const g = this.game
     if (tree.type !== 'tree' || g.spent[tree.id] > g.now) return false
     const { x, z, id } = tree
-    const until = g.now + (['rain', 'storm'].includes(g.weatherAt(tree)) ? 25000 : 45000)
-    this.blazes[id] = { id, x, z, until, eventId }
-    g.spent[id] = until + recovery.tree
+    const until = g.now + (strike != null ? 9000 : ['rain', 'storm'].includes(g.weatherAt(tree)) ? 25000 : 45000)
+    this.blazes[id] = { id, x, z, until, eventId, strike }
+    // A wet crown singes briefly. Keep the tree when the rain puts it out.
+    g.spent[id] = strike != null ? until : until + recovery.tree
     return true
   }
   extinguish(p, tree) {

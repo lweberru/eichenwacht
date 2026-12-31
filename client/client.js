@@ -1991,7 +1991,7 @@ function drawFrame(now) {
     const resource = updateAction(arr)
     const visual = sailingFrame(motion.sample(now),player)
     if (player.room?.kind === 'inn') state.innBeat = audio.innBeat()
-    view.draw(
+    const strike = view.draw(
       { ...state, entities: visual.entities, boats:visual.boats, focus },
       player,
       now * 0.001,
@@ -2004,7 +2004,7 @@ function drawFrame(now) {
       editor,
     )
     overlays(arr, now)
-    sky(state)
+    sky(state, strike)
     diagnostics?.hitches.phase('hud', performance.now())
     audio.follow(player, state.weather, state.me.mount, state, view.horizontal, view.songbirds, view.pond)
     diagnostics?.hitches.phase('sound', performance.now())

@@ -87,11 +87,9 @@ export function skyKey(w) {
   return wet===2 ? 'storm' : wet ? 'rain' : w.wind ? 'wind' : 'sun'
 }
 
-// The strike and its echo share an anchor in world space within each storm cell.
-export function stormStrike(seconds,p) {
-  const turn=Math.floor(seconds/19)
-  const x=Math.floor(p.x/64), z=Math.floor(p.z/64)
-  const a=turn*2.4+x*3.1+z*.97
-  const sx=x*64+32+Math.sin(a)*26, sz=z*64+32+Math.cos(a)*26
-  return {x:sx,z:sz,delay:.35+Math.min(2.4,Math.hypot(sx-p.x,sz-p.z)*.044)}
+// One shared pulse per slot, jittered by up to three seconds. The client
+// uses the same slot number to associate a burning tree with its bolt.
+export const stormSlot = 11000
+export function strikeTime(turn) {
+  return turn*stormSlot + Math.round(1500*(1 + Math.sin(turn*2.37)))
 }

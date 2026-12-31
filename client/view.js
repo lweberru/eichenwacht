@@ -8,7 +8,7 @@ import { language } from './i18n.js'
 import { outdoorLights } from './outdoorLights.js'
 import { encounterProp } from './encounterProps.js'
 import { encounterModel, encounterRevision } from './encounterModels.js'
-import { weatherScenery } from './weatherScenery.js'
+import { stormSequence, weatherScenery } from './weatherScenery.js'
 import { precipitation } from './precipitation.js'
 import { clearShot } from './cover.js'
 import { monsterFalls } from './monsterFalls.js'
@@ -245,7 +245,6 @@ export function createView(canvas) {
   scene.add(jetty())
   const fishSchool = createFishSchool(scene, lowQuality())
   const shower = precipitation(scene)
-  const scenery = weatherScenery(scene)
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion)')
   const fly = forestFlight(scene)
   let songbirds
@@ -256,6 +255,7 @@ export function createView(canvas) {
     scene.add(dock)
   }
   const glowTex = auraTexture()
+  const scenery = weatherScenery(scene, glowTex), storm = stormSequence()
   const pollen = []
   let martial, recovery
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
@@ -942,12 +942,15 @@ export function createView(canvas) {
           ? 0x120a24
           : 0x10121f
     scene.background.set(p.room ? 0x171422 : underground ? caveBg : 0x466635)
-    horizon(frame, state.weather, night, arena || underground || p.room, t, state.climate)
+    const strike = storm(state,p,frame,width,height,clock,reduced?.matches)
+    const flash = strike?.flash || 0
+    horizon(frame, state.weather, night, arena || underground || p.room, t, state.climate, flash)
     if(arena){
       scene.background.set(0x171b29)
       if(scene.fog){scene.fog.color.set(0x171b29);scene.fog.near=90;scene.fog.far=112}
     }
     hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
+    hemisphere.intensity += flash * 1.8
     hemisphere.color.set(
       underground
         ? underground.theme === 'cavern'
@@ -977,7 +980,7 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !arena && !underground && !p.room
     shower(p, state.weather, outside, base, t, night, low, false, state.climate)
-    scenery(p, outside ? state.climate : null, t, low, state.homes, night, clock/1000, reduced?.matches)
+    scenery(p, outside ? state.climate : null, t, low, state.homes, night, strike)
     vegetation(p,outside,low,state.homes)
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
@@ -1010,6 +1013,10 @@ export function createView(canvas) {
     if(nearbyRaid==='bloodmoon') {
       sun.color.set(0xff6047)
       sun.intensity=Math.max(0.65,sun.intensity*0.68)
+    }
+    if (flash) {
+      sun.intensity += flash * 3
+      sun.color.set(0xdce9ff)
     }
     // Automatic Day/Night streetlamps across all towns: OFF in daylight, warm flickering glow + point light at night!
     const lampOn = !p.room && !underground && night >= 0.08
@@ -1608,6 +1615,7 @@ export function createView(canvas) {
     }
     diagnostics?.hitches.phase('gl', performance.now())
     meter?.()
+    return strike
   }
   return {
     draw,

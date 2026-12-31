@@ -2646,6 +2646,7 @@ export class Game {
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
     this.elements.tick()
     if (!this.arena) {
+      if (this.climate) this.elements.lightning()
       this.events.tick()
       this.hunts.tick()
     }

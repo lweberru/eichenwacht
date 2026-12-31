@@ -122,20 +122,27 @@ export function weatherMagic(scene, shores, glowTex, pooledLight) {
       ))
       if (!glow.parent) scene.add(glow)
       glow.visible = true
-      glow.material.opacity = 0.85
       const tree = objects[Number(b.id.slice(1))]
       const form = treeForm(tree)
       const scale = tree.s * form.width
       const base = ground(b.x, b.z)
       const height = tree.s * form.height
+      const struck = b.strike != null
+      const fade = struck ? Math.min(1, Math.max(0, (b.until-s.now)/1800)) : 1
+      glow.material.opacity = .85*fade
+      glow.material.color.setHex(struck ? 0xff4400 : 0xff6b0d)
       glow.scale.setScalar((7 + 0.8 * Math.cos(14 * t)) * scale)
-      glow.position.set(b.x, base + 0.78 * height, b.z)
+      glow.position.set(b.x, base + (struck ? .39 : .78) * height, b.z)
       for (let i = 0; i < 32; i++) {
         const a = i * 2.39 + b.x
         const f = (t * 1.35 + i * 0.619) % 1,
           ring = i % 3
-        const y = base + height * (0.46 + 0.22 * ring) + f * 1.68 * scale
-        const r = scale * [3.16, 2.61, 1.47][ring] * (1 - 0.18 * f)
+        // A lightning scar climbs the trunk into the crown. The flames
+        // hug the bark instead of floating in a ring around tall trees.
+        const level = struck ? .12 + .72*i/32 : .46 + .22*ring
+        const y = base + height * level + f * (struck ? .78 : 1.68) * scale
+        const radius = struck ? .38 + Math.max(0, level-.46)*2.8 : [3.16,2.61,1.47][ring]
+        const r = scale * radius * (1 - 0.18 * f)
         const x = b.x + r * Math.sin(a) + f * 0.34,
           z = b.z + r * Math.cos(a)
         const h = 0.86 + 0.8 * Math.sin(f * 3.14)
@@ -144,24 +151,25 @@ export function weatherMagic(scene, shores, glowTex, pooledLight) {
           x,
           y,
           z,
-          (0.73 - 0.38 * f) * scale,
-          h * scale,
+          (0.73 - 0.38 * f) * scale * fade * (struck ? .54 : 1),
+          h * scale * fade * (struck ? .65 : 1),
           a + t * 5,
-          f < 0.42 ? 0xfff793 : f < 0.82 ? 0xffc42c : 0xff7c0e,
+          struck ? (f < .34 ? 0xffbf41 : f < .71 ? 0xff6309 : 0xff2803)
+            : f < 0.42 ? 0xfff793 : f < 0.82 ? 0xffc42c : 0xff7c0e,
         )
         const u = (i * 0.382 + 0.43 * t) % 1
         if (i < 11)
           part(
             smoke,
             b.x + Math.sin(a + u) + u * 1.55,
-            base + height + u * 5,
+            base + height * (struck ? .66 : 1) + u * 5,
             b.z + Math.cos(a + u),
-            0.29 + u * 0.58,
-            0.64 + u * 0.4,
+            (.29 + u * .58) * fade,
+            (.64 + u * .4) * fade,
             a + t,
             0x483936,
           )
-        part(embers, x + u, base + height * (0.42 + u * 0.83), z, 0.048, 0.118, a + t, 0xffdd44)
+        part(embers, x + u, base + height * ((struck ? .09 : .42) + u * .83), z, .048 * fade, .118 * fade, a + t, 0xffdd44)
       }
     }
     for (let i = fires; i < glows.length; i++) glows[i].visible = false

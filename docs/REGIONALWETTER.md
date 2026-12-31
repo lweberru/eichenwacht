@@ -1,12 +1,24 @@
 # Regionales Wetter und Wahrnehmung
 
-Stand 1.3.136 · 30. Dezember 2026. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
+Stand 1.3.152 · 31. Dezember 2026 · vorbereitet. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
 
 ## Das Spielerlebnis
 
 Wer morgens durchs Irrlichtermoor zieht, sieht Nebel zwischen den Binsen. Auf dem Weg nach oben liegen die Baumkronen schon in der Sonne. Zur gleichen Zeit kann in Nordlicht Schnee fallen und ein trockener Wirbel über die Kupfersteppe ziehen. Zwei Spieler am selben Wegweiser erleben dieselbe Böe. Wer den Wald kennt, kann das Wetter bei der Annäherung an ein Rudel nutzen.
 
 Die Automatik teilt die Welt in sechs Landschaftstypen mit einer gemeinsamen Schneegrenze für Nordlicht und Eisbucht ein. Zwei Orte im gleichen Klima teilen sich Wetterfronten mit einem kleinen zeitlichen Versatz. Weder der Name eines Stadtviertels noch das Betreten eines Hofes startet einen Wetterwechsel.
+
+## Nebelschwaden und Gewitter · 1.3.152
+
+Bodennahe Nebelschwaden ziehen unterschiedlich schnell mit dem Wind. Sie verformen sich und lassen Lücken frei. Der entfernte Dunst setzt bei Nebel später ein. Die spielerischen Sichtgrenzen für Menschen, KI-Spieler und Monster bleiben gleich. Eine optische Lücke erweitert die Zielreichweite nicht.
+
+Starkregen bringt alle 8 bis 14 Sekunden einen verzweigten Blitz mit kurzem Lichtschein in der Landschaft. Der Donner folgt je nach Entfernung nach etwa 0,4 bis 2,6 Sekunden. Unter **Zahnrad → Ton & Stimme → Wetter** regelst du ihn zusammen mit dem Regen. Die Geräteeinstellung für reduzierte Bewegung unterdrückt Blitz und Aufleuchten. Schneesturm und leichter Regen bleiben ohne Gewitter.
+
+Bei jedem vierten Blitz sucht der Server draußen bei anwesenden Spielern in 8 bis 26 Metern Entfernung einen passenden Baum. Am Baum muss es ebenfalls stark regnen. Geschützte Ereignisbäume, bereits gefällte oder brennende Bäume und Ortschaften bleiben verschont. Wenn kein Baum infrage kommt, bleibt es beim Licht- und Toneffekt.
+
+Alle in der Nähe sehen dasselbe Feuer. Du kannst es am Baum für acht Ausdauer oder mit geeigneter Eismagie löschen. Nach neun Sekunden erlischt es von selbst. Der Baum bleibt erhalten. Der Einschlag verletzt niemanden, löst keinen Flächenbrand aus und verändert kein Karma.
+
+Zum Ausprobieren unter **Admin → Wetter** am Waldrand erst dichten Nebel mit leichtem Wind starten, dann mindestens eine Minute lang starken Regen. Beobachte die Abstände zwischen Blitz und Donner, das Erlöschen eines Baumbrands sowie die Wirkung des Wetterreglers.
 
 ## Landschaften und Häufigkeit
 
@@ -79,7 +91,8 @@ Feste Wegpunkte bleiben für einen Angriffstrupp erreichbar. Das Wissen um das S
 
 - **W01** · In `client/climate.js` liegen die Profile, Sichtweiten und die Schneegrenze. `server/regionalWeather.js` berechnet die örtliche Lage und verwaltet `regionalSky` im Weltspielstand. Die Konfiguration, laufende Vorgaben mit absoluter Endzeit und der Ereigniszustand bleiben beim Neustart erhalten. `server/accounts.js` prüft die Berechtigung. `client/climateAdmin.js` zeigt Vorschau und Formulare.
 - **W02** · Je 4-m-Zelle und halber Sekunde wird das Wetter wiederverwendet. Eine Sichtlinie benötigt höchstens acht Stichproben. Spielwelt, Zielwahl, Wachen, Begleiter und KI verwenden die Wetterprüfung. Jagdgebiete bleiben ansteuerbar. Die Kampfbeobachtungen werden gefiltert, die Modellgewichte bleiben unverändert. Isolierte Trainingsläufe ohne regionales Wetter bleiben als Vergleich möglich.
-- **W03** · `client/precipitation.js`, `client/horizon.js` und `client/weatherScenery.js` teilen sich die Arbeit. Maximal ein naher Wirbel mit 82 Schmutzpartikeln und drei rollenden Pflanzen aus verzweigter Geometrie, auf niedriger Stufe 32 Partikel und eine Pflanze. Wege, Wasser, Stadtgrenzen und feste Hindernisse werden beim Suchen freier Bahnen berücksichtigt. Bodennahe Schwaden verwenden 22 oder 9 wiederverwendete Instanzen. Verästelte Blitze und verzögerter Donner teilen einen Zeit- und Ortsbezug. Reduzierte Bewegung unterdrückt die Blitze. Die Dekoration erzeugt keine Netzwerkobjekte.
+- **W03** · `client/precipitation.js`, `client/horizon.js` und `client/weatherScenery.js` teilen sich die Arbeit. Maximal ein naher Wirbel mit 82 Schmutzpartikeln und drei rollenden Pflanzen aus verzweigter Geometrie, auf niedriger Stufe 32 Partikel und eine Pflanze. Wege, Wasser, Stadtgrenzen und feste Hindernisse werden beim Suchen freier Bahnen berücksichtigt. Bodennahe Schwaden nutzen je nach Dichte 14 oder 22 Instanzen, bei niedriger Qualität 6 oder 9, in einem Zeichenaufruf. Das Material nutzt die vorhandene Rauschtextur der Oberflächen. Verästelte Blitze und verzögerter Donner teilen einen Zeit- und Ortsbezug. Reduzierte Bewegung unterdrückt die Blitze. Die Dekoration erzeugt keine Netzwerkobjekte.
+- **Blitze** · `client/climate.js` gibt den gemeinsamen Zeitpunkt vor. Reine Landschaftsblitze wählen einmalig einen Punkt im Sichtfeld des jeweiligen Spielers. Der Baumtreffer hat Vorrang und kommt als Eintrag in `blazes` mit der Nummer des Einschlags vom Server. `server/elements.js` prüft pro möglichem Baumtreffer einmal die Umgebung anwesender Spieler. Das Feuer nutzt die bereits vorhandenen Flammen, Funken, Rauch und Löschaktionen. Es entstehen keine neuen Lichtquellen und keine zusätzliche Nachricht pro Bild.
 - **W04** · Lokale Wetterabfragen steuern die bestehenden Effekte auf Lagerfeuer, brennende Bäume und Boote. Gespräche erhalten die Wetterlage der Figur. Für ältere Abfragen mit einem einzelnen Wetterfeld dient Lichtfurt als Bezugspunkt. Die Spielanzeige, Verwaltung und das Handbuch sind in vier Sprachen verfügbar.
 - **W05** · `tests/regionalWeather.test.js` simuliert je Profil 100 Stunden, prüft Speicherung, ungültige Werte, Sicht, Wind, Kopplung, Moduswahl und die Anzahl wiederverwendeter 3D-Objekte. `tests/network.test.js` prüft Adminrechte, Auslösen und Stoppen. Zum Praxistest die gleiche Strecke bei klarem Wetter, starkem Schneefall und dichtem Nebel auf dem iPad wiederholen. Messziel sind höchstens 5 % mehr Bildzeit im 95. Perzentil. Ein echter iPad-Vergleich steht noch aus.
 

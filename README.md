@@ -18,6 +18,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 **[Regionales Wetter ab 1.3.135](docs/REGIONALWETTER.md)** · Unter **Admin → Wetter** kannst du vor Ort ausprobieren, was Nebel, Gewitter, Schnee und Wind verändern. Alle sechs Landschaften haben eigene einstellbare Zeitanteile. KI-Abenteurer wählen jetzt den Modus ihres aktiven Begleiters situativ.
 
+Ab 1.3.152 treiben einzelne Nebelschwaden über den Boden. Bei Starkregen folgen auf einen sichtbaren Blitz ein Donnerschlag und längeres Grollen. Gelegentlich trifft es einen Baum. Du kannst ihn direkt am Stamm oder mit Eismagie löschen. Nach neun Sekunden löscht der Regen das Feuer und der Baum bleibt stehen. Die Lautstärke stellst du unter **Zahnrad → Ton & Stimme → Wetter** ein.
+
 **[Tierbegleiter ab 1.3.134](docs/BEGLEITER.md)** · Unter **Heim & Tiere → Tiere** wählst du pro Tier Defensiv, Unterstützend oder Friedlich. Alle neun Arten haben eigene Spezialfähigkeiten. Eine Pfote zeigt Schaden und Hilfe an.
 
 **KI-Abenteurer ab 1.3.132** · In **Admin → KI-Abenteurer** kannst du bei laufendem Zeitplan eine Figur aufwecken oder schlafen legen. Für einen Besuch gehst du zuerst ins Gildenhaus, Privathaus oder Wirtshaus. Bitte die Figur im Team- oder Gildenchat hinein, etwa „Merle, kommst du mit rein?“. An der Tür geht das auch persönlich mit `@Merle Bach`. Gildenmitglieder haben über den Gildenstein Zutritt. In Privathäusern gelten Schlüssel und Besuchsrechte. [Mehr zu Besuchen und Spielwissen](docs/KI-SPIELER.md).

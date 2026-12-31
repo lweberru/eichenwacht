@@ -223,3 +223,121 @@ test('northern rain becomes snow, automatic weather and local pauses still take 
   trigger(g,'pirates')
   assert.equal(c.data.event,undefined)
 })
+
+test('Nebelschwaden lassen den Vordergrund frei, ziehen mit dem Wind und teilen sich eine Geometrie', async () => {
+  const {Scene,Matrix4}=await import('../client/vendor/three.module.min.js')
+  const {weatherScenery}=await import('../client/weatherScenery.js')
+  const {atmosphere}=await import('../client/horizon.js')
+  const scene=new Scene(), draw=weatherScenery(scene), sky=atmosphere(scene)
+  const w={angle:90,fog:2,intensity:1,wind:1,range:16}
+  const camera={perspective:true,range:48,distance:8,x:0,y:3,z:0,far:90}
+  sky(camera,'wind',0,false,0,w)
+  assert.ok(scene.fog.near-camera.distance>8)
+  assert.ok(scene.fog.far-camera.distance>16)
+  draw(wood,w,0,false)
+  const mist=scene.getObjectByName('weather-ground-mist')
+  const a=new Matrix4(),b=new Matrix4()
+  assert.equal(mist.count,22)
+  mist.getMatrixAt(0,a)
+  draw(wood,w,1,false)
+  mist.getMatrixAt(0,b)
+  assert.ok(b.elements[12]>a.elements[12])
+  assert.equal(b.elements[14],a.elements[14])
+  draw(wood,{...w,fog:1},2,true)
+  assert.equal(mist.count,6)
+  assert.equal(scene.children.length,2)
+  draw(wood,null,3,false)
+  assert.ok(!mist.visible)
+})
+
+test('Blitz am Baum ist für Anwesende derselbe und lässt sich löschen oder nach 9 s ausregnen', async () => {
+  const {strikeTime}=await import('../client/climate.js')
+  const {objects}=await import('../client/world.js')
+  const {stormSequence}=await import('../client/weatherScenery.js')
+  const g=new Game({spawns:[]},{regionalWeather:true,martial:true})
+  const join=name=>{
+    g.create(name,name)
+    const s=g.login(name,()=>{})
+    Object.assign(s.p,wood,{a:Math.PI})
+    return s
+  }
+  const s=join('Alva'),q=join('Bero')
+  const pulse=turn=>{
+    g.now=strikeTime(turn)+50
+    g.elements.tick()
+    g.elements.lightning()
+    g.elements.lightning()
+    return g.snapshot(s)
+  }
+  g.now=strikeTime(64)-1000
+  g.climate.change({...start,rain:2,fog:0,scope:'world',duration:300})
+  const snap=pulse(64)
+  assert.equal(snap.blazes.length,1)
+  assert.deepEqual(g.snapshot(q).blazes,snap.blazes)
+  const [fire]=snap.blazes
+  assert.equal(fire.strike,64)
+  const hit=stormSequence()(snap,s.p,null,800,600,g.now)
+  assert.equal(hit.x,fire.x)
+  assert.equal(hit.z,fire.z)
+  const tree=objects[Number(fire.id.slice(1))]
+  assert.equal(tree.type,'tree')
+  assert.equal(g.spent[fire.id],fire.until)
+  g.now+=9000
+  g.elements.tick()
+  assert.equal(g.snapshot(s).blazes.length,0)
+  assert.ok(!g.snapshot(s).spent.includes(fire.id))
+  assert.equal(pulse(65).blazes.length,0)
+  const next=pulse(68).blazes[0]
+  g.elements.extinguish(s.p,objects[Number(next.id.slice(1))])
+  assert.equal(g.snapshot(q).blazes.length,0)
+  assert.equal(g.spent[next.id],undefined)
+  g.climate.change({...start,rain:1,fog:0,scope:'world'})
+  assert.equal(pulse(72).blazes.length,0)
+  g.climate.change({...start,rain:2,fog:0,scope:'world'})
+  s.away=q.away=true
+  assert.equal(pulse(76).blazes.length,0)
+})
+
+test('Gewitter · fester Einschlag trotz Bewegung, ein Donner, kein Blitz bei reduzierter Bewegung oder Schnee', async t => {
+  const {stormSequence,weatherScenery}=await import('../client/weatherScenery.js')
+  const {strikeTime}=await import('../client/climate.js')
+  const {Scene}=await import('../client/vendor/three.module.min.js')
+  const {skyEffects}=await import('../client/sound.js')
+  const canvas={getContext:()=>({clearRect(){},fillRect(){}})}
+  for(const [key,value] of Object.entries({document:{querySelector:()=>canvas},innerWidth:800,innerHeight:600})){
+    globalThis[key]=value
+    t.after(()=>delete globalThis[key])
+  }
+  const sounds=[],sky=skyEffects({effect:id=>sounds.push(id)}),strike=stormSequence()
+  const scene=new Scene(),draw=weatherScenery(scene)
+  const state={me:{...wood},weather:'storm',climate:{rain:2,intensity:1,angle:0},blazes:[]}
+  const frame={world:()=>({x:state.me.x+12,z:state.me.z})}
+  const at=(turn,age,reduced=false)=>{
+    state.now=strikeTime(turn)+age
+    const hit=strike(state,state.me,frame,800,600,state.now,reduced)
+    draw(state.me,state.climate,1,true,[],0,hit)
+    sky(state,hit)
+    return hit
+  }
+  const h=at(65,30)
+  const bolt=scene.getObjectByName('weather-lightning')
+  assert.ok(bolt.visible && bolt.geometry.index.count>500)
+  const point=bolt.position.clone()
+  state.me.x+=3
+  at(65,150)
+  assert.ok(point.equals(bolt.position))
+  at(65,h.delay-1)
+  assert.equal(sounds.length,0)
+  at(65,h.delay+400)
+  at(65,h.delay+500)
+  assert.ok(!bolt.visible)
+  assert.deepEqual(sounds,['thunder'])
+  at(66,40,true)
+  assert.ok(!bolt.visible)
+  at(66,2100,true)
+  assert.equal(sounds.length,2)
+  state.climate={snow:2,angle:0,intensity:1}
+  assert.equal(at(67,50),undefined)
+  at(67,2000)
+  assert.equal(sounds.length,2)
+})

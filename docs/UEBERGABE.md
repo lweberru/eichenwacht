@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.152 · Teamzauber und Weltbosse · 31. Dezember 2026 · vorbereitet
+## 1.3.152 · Teamzauber, Weltbosse und Wetter · 31. Dezember 2026 · vorbereitet
 
 Die Reichweiten der sechs Heil- und Schutzzauber gelten spielweit. In 1.3.151 ließen sich nach dem Öffnen des Gitters beide Sofortzauber auf ein Teammitglied mit vollem Leben wirken. Bei 10,01 m scheiterten beide. Für die gemeldete Runde fehlt eine Aufzeichnung der Zielentfernung.
 
@@ -18,7 +18,9 @@ Vergleich der beiden Zeitsteuerungen für den Wurzelkönig über 60 Sekunden mit
 
 `worldBossCall` in `server/agentChat.js` verarbeitet Hilferufe vor dem lokalen Mithören. [Regeln für KI-Spieler](KI-SPIELER.md) und Handbuch beschreiben die Rückmeldung und Einladung. Ein Bossruf erteilt keinen Angriffsbefehl.
 
-2.017 Spieltests und drei MCP-Wissenstests bestanden. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
+[Nebel und Gewitter](REGIONALWETTER.md) ergänzen den vorbereiteten Stand. `server/elements.js` markiert gemeinsame Baumtreffer mit `strike` im bestehenden Brandzustand. Sichtregeln und Wetterhäufigkeiten ändern sich nicht. `client/weatherScenery.js` hält den Einschlag bis zum Donner am selben Ort. Der Gewitterton folgt ausschließlich dem Wetterregler. Kein neuer Dienst und keine Migration erforderlich.
+
+2.020 Spieltests bestanden. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. Die drei MCP-Wissenstests zum vorherigen Teilstand waren erfolgreich. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
 
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 

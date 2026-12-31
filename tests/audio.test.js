@@ -217,7 +217,9 @@ test('Thunder uses weather even with effects off, respects mute and never uses t
   audio.effect('swing')
   assert.equal(ctx.gains.length, count)
   audio.effect('thunder')
-  assert.deepEqual(ctx.gains.slice(count).map(g => g.target === weather), [true, true])
+  const thunder = ctx.gains.slice(count)
+  assert.equal(thunder.length, 5)
+  assert.ok(thunder.every(g => g.target === weather))
   audio.volume('effect', 1)
   audio.volume('weather', 0)
   audio.effect('thunder')
@@ -227,7 +229,7 @@ test('Thunder uses weather even with effects off, respects mute and never uses t
   visible(true)
   audio.mute(true)
   audio.effect('thunder')
-  assert.equal(ctx.gains.length, count + 2)
+  assert.equal(ctx.gains.length, count + thunder.length)
 })
 
 test('Birds and frog calls use nature, a splash stays audible with only water enabled', () => {
