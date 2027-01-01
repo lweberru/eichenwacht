@@ -6,14 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · vorbereitet
+## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · live
 
 - Steigen, Sinken und Kurven neigen Drache und Reiter zusammen. Die Kamera und der Bodenschatten bleiben unabhängig. Die Animation nutzt die dargestellte Bewegung der eigenen und der anderen Figuren.
 - Erste Vergabe beim Start des Updates, danach täglich um 0 Uhr in Europe/Berlin. Die führende berechtigte Figur im Weltrang und die höchste persönliche Arena-Saisonwertung über 1v1, 2v2 und 4v4 erhalten den Himmelsdrachen bis zur nächsten Vergabe. Ein Doppelsieg zählt für beide Auszeichnungen. Offline-Figuren sind dabei, KI, Admins und gesperrte Konten sind ausgeschlossen.
 - Admins und KI sind in den Ranglisten markiert. Der Stall nennt den Leihgrund. Dauerhafte Zuweisungen bleiben unabhängig. Endet die Leihe im Flug, kehrt die Figur an den letzten sicheren Bodenpunkt zurück.
 - 2.050 Spieltests und fünf MCP-Tests bestanden. Lokaler Serverstart und Neustart mit vier Testkonten, WebGL mit 3D-Reiter und Anzeigen in vier Sprachen geprüft.
 
-## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · live
+## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027
 
 - Auf dem Himmelsdrachen löst die Sprungtaste das zweisekündige Abheben aus. Im Vorwärtsflug bestimmt der Blick die Höhe. Beim Schweben und seitlichen oder rückwärtigen Fliegen bleibt der Blick frei. Die manuellen Höhentasten haben Vorrang.
 - Beim Sinken auf 65 cm landet der Drache auf freiem, trockenem Boden. Der Start stellt einen flachen Blickwinkel ein, die Landung stellt die vorige Neigung wieder her.
@@ -1096,6 +1096,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.159** mit [Spielcommit 4bae7e6](https://github.com/lweberru/eichenwacht/commit/4bae7e6df90b6d41abd79023340af77ebe86f794) und Build `17a4d718006b` in Produktion. 2.050 Spieltests und fünf MCP-Tests bestanden. HTTPS und WSS melden den erwarteten Build. Browserstart, Neuladen, Flugneigung, Rangabzeichen, Leihgabe, vier Sprachen und drei Ligagrößen geprüft. OpenTofu meldet keine ausstehenden Änderungen.
+
+Die Sicherungen vor und nach dem Wechsel ließen sich jeweils zweimal stabil laden. Alle Konten, Figuren und dauerhaft vergebenen Drachen blieben erhalten. Die erste Leihgabe stimmt mit der berechtigten Spitze der Weltrangliste überein. Für die Arena gab es bei der Vergabe in keinem Format eine berechtigte persönliche Saisonwertung. Die nächste Prüfung erfolgt um Mitternacht in Europe/Berlin.
+
+## Frühere Veröffentlichung 1.3.158
 
 Am **1. Januar 2027** ging **1.3.158** mit [Spielcommit ea7b0ea](https://github.com/lweberru/eichenwacht/commit/ea7b0eae926f649c05aca09bc79ba8277bf58938) und Build `b027f1593a00` in Produktion. 2.046 Spieltests und drei MCP-Tests bestanden. Im lokalen Chromium-Test funktionierten Sprungstart, freier Blick beim Schweben, Steigen und Sinken im Vorwärtsflug, automatische Landung und Wiederherstellung der Kameraneigung. Die Eingabetests liefen mit simulierten Touchgesten und Tastatur. Die Außenansicht bei −22° wurde mit WebGL geprüft.
 
