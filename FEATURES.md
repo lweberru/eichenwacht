@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.159 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.160 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · vorbereitet
+## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · live
 
 - Bei Weltbossen berücksichtigen Anklicken und Zielhilfe für Flächenzauber die größere Körperbreite. Ein Treffer vorab ist nicht nötig. Bei fehlender Reichweite oder Deckung gibt es beim Ausweichen auf den Boden vor der Figur einen Hinweis.
 - Für die neun offensiven Flächenzauber gilt in Spielwelt, Duell und Arena dieselbe Reihenfolge. Manuelle Auswahl, letzter gültiger Angreifer mit Schaden innerhalb von zwölf Sekunden, automatisches Angriffsziel, Gegner in Blickrichtung, zuletzt freie Fläche. Keine automatische Eröffnung von PvP durch die Blickrichtung. Bei einer ungültigen Auswahl gibt es einen Hinweis mit Grund und Ersatzziel. Eine laufende Vorbereitung wechselt keinen Gegner.
@@ -11,9 +11,9 @@
 - Vor der Bestätigung stehen bisherige und neue Boni, Wortwirkung und veränderte Bosskräfte nebeneinander. Einzelpreise und Summe berücksichtigen Entnahmen, Rabatte und einen freien Einsatz.
 - Ein gemeinsamer Auftrag setzt alle gewählten Runen ein und aktiviert das Wort. Ersetzte Steine bleiben erhalten. Der Server berechnet das Angebot neu und lehnt veraltete Bestätigungen vor der Abbuchung ab. [Runenkunst](docs/RUNENKUNST.md)
 - Prüfung am 1. Januar 2027 mit 2.067 bestandenen Spieltests und 5 MCP-Tests. Sternenfall und Meteoritenschauer erfassten alle acht ruhenden Weltbosse aus zehn und 21 Metern sowie leicht seitlich versetzt. Bei 22 Metern oder einem Hügel im Weg griff die Bodenplatzierung mit Hinweis. Alle neun Flächenzauber zielten in einer lokalen Arena mit und ohne manuelle Auswahl auf den Gegner in zehn Metern Entfernung. Der Doppelton war im verdeckten Chromium-Tab messbar. Wiederholungen derselben Anfrage, bestehende Zusagen und Stummschaltung blieben still. Für die Runenwerkstatt wurden zwölf Touch-Abläufe mit drei Fenstergrößen und vier Sprachen geprüft. Ein Test auf einem echten iPad steht aus.
-- Für das nächste Update vorbereitet. Die Produktion bleibt auf 1.3.159.
+- Der Live-Build `7370e02cc153` ist über HTTPS und WSS bestätigt. Die neuen Module wurden beim Start und beim Neuladen im Browser geprüft.
 
-## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · live
+## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027
 
 - Steigen, Sinken und Kurven neigen Drache und Reiter zusammen. Die Kamera und der Bodenschatten bleiben unabhängig. Die Animation nutzt die dargestellte Bewegung der eigenen und der anderen Figuren.
 - Erste Vergabe beim Start des Updates, danach täglich um 0 Uhr in Europe/Berlin. Die führende berechtigte Figur im Weltrang und die höchste persönliche Arena-Saisonwertung über 1v1, 2v2 und 4v4 erhalten den Himmelsdrachen bis zur nächsten Vergabe. Ein Doppelsieg zählt für beide Auszeichnungen. Offline-Figuren sind dabei, KI, Admins und gesperrte Konten sind ausgeschlossen.
