@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { advanceArt } from '../server/martial.js'
+import { finishFlights } from './flights.js'
+import { bosses } from '../client/finds.js'
 import { Game } from '../server/game.js'
 import { inFront, combatStride } from '../client/facing.js'
 import { rigLeg } from '../client/locomotion.js'
@@ -552,4 +555,47 @@ test('Kein automatisches Umzielen während der Zauberzeit, kein Verbrauch bei ve
   assert.equal(p.mp, mp)
   assert.deepEqual(p.bag, before)
   assert.match(notes[0], /Blickwinkels · Zauber abgebrochen/)
+})
+
+function openBoss(type, spell, x, z, manual = false) {
+  const { g, p, s } = scene('magic')
+  p.skills.magic = 100
+  g.db.spawns = [{ x: 231, z: 225, type: 'treant' }]
+  const foe = g.hunts.spawn('boss', () => 0, type)
+  Object.assign(foe, { x: p.x + x, z: p.z + z })
+  foe.base = { x: foe.x, z: foe.z }
+  assert.ok(!foe.target)
+  const hp = foe.hp, events = []
+  s.send = m => events.push(m)
+  g.handle(s, { op: 'cast', spell, heading: 0, id: manual ? foe.id : undefined })
+  const locked = s.art?.target === foe
+  g.now = s.art.release
+  advanceArt(g, s)
+  finishFlights(g)
+  const impact = g.fields.active[0]?.area || events.find(m => m.fx === spell)
+  return { locked, impact, foe, damage: hp - foe.hp, notices: events.filter(m => m.areaAim).map(m => m.log) }
+}
+
+test('Beide Eröffnungszauber erfassen auch die Flanke aller acht ruhenden Weltbosse', () => {
+  for (const type of Object.keys(bosses)) for (const spell of ['meteor', 'meteors']) {
+    for (const [x, z] of [[0, 10], [2, 8], [-2, 8], [0, 21]]) {
+      const { locked, impact, foe, damage, notices } = openBoss(type, spell, x, z)
+      assert.ok(locked, [type, spell, x, z].join(' '))
+      assert.equal(dist(impact, foe), 0)
+      assert.ok(damage > 0)
+      assert.deepEqual(notices, [])
+    }
+  }
+})
+
+test('Die Bossbreite verlängert keine Reichweite und zieht keine Fläche seitlich oder nach hinten', () => {
+  for (const spell of ['meteor', 'meteors']) {
+    const far = openBoss('treant', spell, 0, 22)
+    assert.equal(far.locked, false)
+    assert.equal(far.damage, 0)
+    assert.deepEqual(far.notices, ['Außer Reichweite · Fläche vor dir'])
+    assert.equal(openBoss('treant', spell, 0, -8).locked, false)
+    assert.equal(openBoss('treant', spell, 5, 8).locked, false)
+    assert.equal(openBoss('treant', spell, 5, 8, true).locked, true)
+  }
 })

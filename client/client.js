@@ -31,7 +31,7 @@ import { numberKey, shiftControl, classicAttack } from './keyboard.js'
 import { gmPanel } from './gm.js'
 import { playback, correctionFactor } from './locomotion.js'
 import { slope, leap, ground } from './relief.js'
-import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
+import { contact, techniqueRange, eliteScale, bossAimScale, techniques, weaponReach, thresholds } from './combat.js'
 import { boatPlans, boatSpeed, seatOffset, steerHull, sailingFrame } from './boats.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
@@ -1136,7 +1136,7 @@ function pick(x, y, touchLabel) {
       v = view.local(pos.x, pos.z, h),
       s = v.scale
     if (!s) continue
-    let w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
+    let w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36) * bossAimScale(o)), (v.y - y) / (s * (h * 0.77 + 0.5)))
     if (t === 'sign' && !aiming) {
       const base = ground(o.x, o.z)
       w = Math.min(w, boardHit(o, x, y, (px, pz, h) => view.local(px, pz, h + base - ground(px, pz))))

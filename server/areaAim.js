@@ -1,3 +1,4 @@
+import { bossAimScale } from '../client/combat.js'
 import { clearShot } from '../client/cover.js'
 import { inFront } from '../client/facing.js'
 import { dist } from '../client/world.js'
@@ -17,10 +18,10 @@ export function rememberHit(g, s, foe) {
 }
 
 // Same narrow ray as a directed weapon attack, not the whole front half-plane.
-export function onRay(p, q, sin, cos) {
+export function onRay(p, q, sin, cos, scale = 1) {
   const dx = q.x - p.x, dz = q.z - p.z
   const along = dx * sin + dz * cos
-  return along >= 0 && Math.abs(dx * cos - dz * sin) < 0.62 + along * 0.14
+  return along >= 0 && Math.abs(dx * cos - dz * sin) < 0.62 * scale + along * 0.14
 }
 
 function problem(g, p, id, range) {
@@ -72,11 +73,17 @@ export function areaAim(g, s, id, range, heading, releasing) {
   const sin = Math.sin(a), cos = Math.cos(a)
   let best, nearest = Infinity
   for (const q of g.arena ? g.players : g.mobs) {
-    if (q.hp <= 0 || q === p || !onRay(p, q, sin, cos)) continue
+    if (q.hp <= 0 || q === p || !onRay(p, q, sin, cos, bossAimScale(q))) continue
     const d = dist(p, q)
     if (d >= nearest || d > range || !eligible(q)) continue
     nearest = d
     best = q
+  }
+  if (!best && !id && !g.arena) {
+    const boss = g.hunts.boss
+    if (boss?.hp > 0 && samePlane(p, boss) && inFront(p, boss) &&
+        onRay(p, boss, sin, cos, bossAimScale(boss)) && dist(p, boss) < g.viewRange(p) && g.inWeather(p, boss))
+      areaNotice(s, problem(g, p, boss.id, range) + ' · Fläche vor dir')
   }
   return fallback(best, best ? 'Gegner in Blickrichtung' : 'Fläche vor dir')
 }

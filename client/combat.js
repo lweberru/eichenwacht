@@ -244,6 +244,7 @@ export function rollDamage(base, p, mode, { spread = DAMAGE_SPREAD, pvp = false,
 }
 export const keys = ['1', '2', '3']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
+export const bossAimScale = o => o.elite === 'boss' ? eliteScale.boss : 1
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)
 export function techniqueInfo(mode, i, freeCombat = false, p) {
   const t = techniques[mode][i]
