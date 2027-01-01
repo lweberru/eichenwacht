@@ -1,13 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.155 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.156 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027
+## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027 · live
 
 - Der Himmelsdrache überfliegt Bodenhindernisse automatisch und kehrt zur gewählten Höhe zurück. Du kannst durch Laub und über niedrige Dächer fliegen, ohne abzubremsen. Die Höhenanzeige nennt den Grund beim Steigen oder bei gesperrter Landung und warnt am Kartenrand. Landen geht weiterhin nur auf freiem, trockenem Boden.
 - Der Sternhirsch heilt pro Spezialtreffer 10–20 Leben. Der Nebelschweif verlangsamt bis zu drei Gegner für 3–4 Sekunden. Beide sind schwieriger aufzuspüren und zu zähmen. [Werte und Regeln](docs/BEGLEITER.md)
+- Geprüft mit 2.040 Spieltests, drei MCP-Tests, 64 simulierten Flugstrecken, lokaler Tastatur- und Touchsteuerung sowie dem öffentlichen Spielstart und Neuladen.
 
-## 1.3.155 · Himmelsdrache · 1. Januar 2027 · live
+## 1.3.155 · Himmelsdrache · 1. Januar 2027
 
 - Der Himmelsdrache ist eine besondere Belohnung. Admins können ihn einzeln vergeben. Er erscheint weder in der Wildnis noch bei der Fährtensuche.
 - Auf dem Boden läuft der Drache mit angelegten Flügeln. **Abheben** startet eine zweisekündige Vorbereitung. Im Flug zeigen die Tasten rechts unten die Höhe und ersetzen die Angriffe. Flügelrauschen ersetzt die Schritte.
