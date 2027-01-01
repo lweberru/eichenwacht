@@ -188,29 +188,44 @@ Die Grundkosten betragen 10 Mana für Lebensstrom, 12 für Heilung, 20 für Quel
 | Meteoritenschauer, Sternenfall | 0,75 / 0,95 s |
 | Meisterschuss | 2,80 s im Stand, mit Jägermal 2,50 s gegen Figuren und 2,30 s gegen Monster. Ein aktiver Schattenmantel kann das Zielen verdecken |
 
-Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,69 gegen Fernkampf und 1,44 gegen Zauberstäbe. Für Jägermanöver gilt 0,71. Der eigene Lebensstrom wirkt mit 75 % Heilstärke. Für Verbündete zählt die volle Heilstärke. Die übrige Spielwelt behält ihre bisherigen Schadens- und Heilwerte.
+Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,69 gegen Fernkampf und 1,52 gegen Zauberstäbe. Für Jägermanöver gilt 0,71. Schockschlag und Bodenbrecher bekommen im gesamten PvP zusätzlich 7 % direkten Schaden, Schnellschuss und Herzsucher 4 %. Gegen Monster gelten die eigenen Faktoren im Handbuch.
+
+Im PvP hält Schockschlag bis zu 1,6 s, Bodenbrecher 1,2 s. Verteidigung verlängert diese Zeiten bei 25 Punkten um 0,4 s und ab 75 um insgesamt 0,6 s. Ab 50 Punkten senkt eine aktive Nahkampfwaffe den erlittenen Schaden um 8 % bis zur Schutzgrenze. Die Fangschlinge betäubt ab 25 Punkten im Fallenstellen 2 s und ab 75 Punkten 2,3 s. Alle drei teilen sich pro Opfer acht Sekunden Betäubungsschutz nach dem regulären Ende. [Verdeckte Fallen und Gegenmittel](docs/SPEZIALISIERUNGEN.md#jäger)
+
+Der eigene Lebensstrom wirkt mit 75 % Heilstärke. Für Verbündete zählt die volle Heilstärke. Die übrige Spielwelt behält ihre bisherigen Schadens- und Heilwerte.
 
 Willenskraft löst Betäubung, Fesseln und Verlangsamungen und schützt zwei Sekunden vor erneuter Bewegungskontrolle. Die Abklingzeit beträgt 90 Sekunden. Die KI setzt sie bei Betäubung oder bei Fesseln mit mehr als 0,8 Sekunden Restdauer ein. Eine bloße Verlangsamung reicht ihr dafür nicht. Direkter Schaden und die Zaubersperre des Störschusses bleiben wirksam.
 
 ### KI-Vergleich für 1.3.161
 
-In 384 Einzelduellen der Beta-Stufe 75 gab es keine Unentschieden. Für jede Paarung liefen alle vier Arenen mit vertauschten Startseiten und 16 Startwerten. Die erste Serie nutzte in `match` aus `tools/leagueBalance.mjs` die Werte `98412 + 271 × i`, die Kontrollserie `134579 + 1163 × i`, jeweils für i von 0 bis 7.
+In 384 Einzelduellen der Beta-Stufe 75 gab es keine Unentschieden. Für jede Paarung liefen alle vier Arenen mit vertauschten Startseiten und 16 Startwerten. Die erste Serie nutzte in `match` aus `tools/leagueBalance.mjs` die Werte `98412 + 271 × i`, die Kontrollserie `134579 + 1163 × i`, jeweils für i von 0 bis 7. Der erste Entwurf ist Commit `3f688c2` vor der Anpassung für Krieger und Jäger.
 
-| Paarung | Siege in Reihenfolge der Klassen | Mittlere Dauer |
-| --- | --- | --- |
-| Krieger gegen Jäger | 52 zu 76 | 47 s |
-| Krieger gegen Magier | 49 zu 79 | 98 s |
-| Jäger gegen Magier | 58 zu 70 | 81 s |
+| Paarung | Erster Entwurf | Nach Feinabstimmung | Mittlere Dauer jetzt |
+| --- | --- | --- | --- |
+| Krieger gegen Jäger | 52 zu 76 | 60 zu 68 | 48 s |
+| Krieger gegen Magier | 49 zu 79 | 59 zu 69 | 101 s |
+| Jäger gegen Magier | 58 zu 70 | 63 zu 65 | 81 s |
 
-Der Vergleich im Zweierteam nutzt je Version die ersten beiden Startwerte der ersten Serie, ebenfalls mit beiden Startseiten und allen vier Arenen. Jede Zeile umfasst je 16 Kämpfe.
+256 weitere Duelle mit 75 Punkten im jeweiligen Weg nutzten jeweils die ersten vier Startwerte beider Serien. Die Zeilen zeigen Siege in der Reihenfolge der Klassen.
 
-| Paarung | 1.3.160 | 1.3.161 |
-| --- | --- | --- |
-| Krieger und Magier gegen Krieger und Jäger | 16 zu 0 | 16 zu 0 |
-| Jäger und Magier gegen Krieger und Jäger | 13 zu 3 | 10 zu 6 |
-| Krieger und Magier gegen Jäger und Magier | 13 zu 3 | 10 zu 6 |
+| Paarung | Siege |
+| --- | --- |
+| Verteidiger gegen Fallensteller | 31 zu 33 |
+| Verteidiger gegen Scharfschütze | 47 zu 17 |
+| Angreifer gegen Fallensteller | 37 zu 27 |
+| Angreifer gegen Scharfschütze | 30 zu 34 |
 
-Die Dominanz von Krieger und Magier gegenüber Krieger und Jäger war schon vor der Änderung sichtbar. In der letzten Paarung liefen in beiden Versionen je drei Kämpfe bis zum Zeitlimit. Im Einzelduell liegt der Krieger gegen beide anderen Klassen zurück. Die Ergebnisse beschreiben die getesteten KI-Taktiken und lassen sich nur eingeschränkt auf menschliche Spieler übertragen.
+Die Fallensteller erzielten in 128 Kämpfen 362 Betäubungen durch Schlingen und 42 zusätzliche Treffer mit vorbereiteten Krähenfüßen. Der Verteidiger war besonders gegen Scharfschützen stark.
+
+Im Zweierteam nutzt der Vergleich die ersten beiden Startwerte der ersten Serie, ebenfalls mit beiden Startseiten und allen vier Arenen. Jede Zeile umfasst je 16 Kämpfe.
+
+| Paarung | 1.3.160 | Erster Entwurf | Nach Feinabstimmung |
+| --- | --- | --- | --- |
+| Krieger und Magier gegen Krieger und Jäger | 16 zu 0 | 16 zu 0 | 16 zu 0 |
+| Jäger und Magier gegen Krieger und Jäger | 13 zu 3 | 10 zu 6 | 10 zu 6 |
+| Krieger und Magier gegen Jäger und Magier | 13 zu 3 | 10 zu 6 | 14 zu 2 |
+
+Die Dominanz von Krieger und Magier gegenüber Krieger und Jäger war schon vor der Änderung sichtbar. In der letzten Paarung liefen nach der Feinabstimmung zwei Kämpfe bis zum Zeitlimit. Die Ergebnisse beschreiben die getesteten KI-Taktiken und lassen sich nur eingeschränkt auf menschliche Spieler übertragen.
 
 ### Ausweichen in der Arena und in der Welt
 

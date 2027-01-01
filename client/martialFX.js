@@ -196,7 +196,7 @@ export function martialFX(scene, actors, glow, camera) {
     const radius = a.radius || arts[a.id].radius
     const { x, y, z } = at
     const fade = a.active ? clamp((a.until - a.at) * (1 - t) / 400) : 1
-    if (a.armed) {
+    if (a.armed && a.id !== 'F22') {
       // Only the owner and observers permitted by the server get this.
       boundary(at, arts.F04.radius, tint, 0.8)
       if (a.id === 'F04') {

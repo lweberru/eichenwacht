@@ -3,7 +3,7 @@ import { rank, weapons } from './progression.js'
 // Only the new book attacks against players, before protection and damage caps.
 export const artPvp = { ranged: 1.12, melee: 0.94, meleeVsRanged: 0.72 }
 // Isolated duels and league only. Keep the open world and melee mirrors unchanged.
-export const duelDamageFactors = Object.freeze({ ranged: 0.71, melee: artPvp.melee, meleeVsRanged: 0.69, meleeVsMagic: 1.44 })
+export const duelDamageFactors = Object.freeze({ ranged: 0.71, melee: artPvp.melee, meleeVsRanged: 0.69, meleeVsMagic: 1.52 })
 
 export const martialItems = {
   leather: 'Leder',
@@ -68,7 +68,7 @@ export const arts = Object.fromEntries([
   warrior(9, 'Befreiung', control, 14, 40, 14, 'K', 30, instant,
     'Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung.', { target: 'self', duration: 3000 }),
   warrior(10, 'Schockschlag', control, 16, 'Lehrbuch I', 16, 'P', 16, [0, 750],
-    '120 % Schaden und je nach Waffenrang 1–3 s Betäubung.', { factor: 1.2 }),
+    '130 % Schaden und je nach Waffenrang 1–3 s Betäubung.', { factor: 1.3 }),
   warrior(11, 'Verwunden', attack, 18, 65, 15, 'B', 18, quick,
     '175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung.', { factor: 1.75, duration: 6000 }),
   warrior(12, 'Blutrausch', attack, 20, 'Lehrbuch I', 18, 'B', 24, heavy,
@@ -97,8 +97,8 @@ export const arts = Object.fromEntries([
   warrior(21, 'Letzter Widerstand', defense, 38, 'Lehrbuch II', 28, 'KK', 120, instant,
     'Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben.', { duration: 6000 }),
   warrior(22, 'Bodenbrecher', control, 40, 'Lehrbuch II', 25, 'R', 32, [0, 1300],
-    '200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um.',
-    { target: 'area', radius: 5, limit: 5, factor: 2 }),
+    '215 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um.',
+    { target: 'area', radius: 5, limit: 5, factor: 2.15 }),
   warrior(23, 'Hinrichtung', attack, 50, 'Lehrbuch II', 24, 'R', 25, heavy,
     '300 % Schaden. Unter 25 % Zielleben sind es 550 % ohne kritischen Treffer.', { factor: 3, execute: 5.5 }),
   warrior(24, 'Banner der Standhaftigkeit', command, 55, 'Lehrbuch II', 30, 'R', 75, [1200, 400],
@@ -136,7 +136,7 @@ function hunter(number, name, section, sp, items, cooldown, times, description, 
 }
 
 hunter(1, 'Schnellschuss', shots, 8, 'A', 4, fast,
-  'Nach 0,2 s ein schneller Schuss mit 140 % Schaden.', { factor: 1.4 })
+  'Nach 0,2 s ein schneller Schuss mit 150 % Schaden.', { factor: 1.5 })
 hunter(2, 'Windlauf', ranger, 12, 'J', 22, scout,
   '5 s lang 35 % schneller laufen, im PvP 22 %.', { target: 'self', duration: 5000 })
 hunter(3, 'Brandpfeil', ammo, 12, 'F', 10, special,
@@ -185,7 +185,7 @@ hunter(19, 'Schattenmantel', ranger, 23, 'SS', 75, scout,
   '15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %.',
   { target: 'self' })
 hunter(20, 'Herzsucher', shots, 20, 'M', 18, special,
-  '270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance.', { factor: 2.7, critBonus: 0.35 })
+  '290 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance.', { factor: 2.9, critBonus: 0.35 })
 hunter(21, 'Seuchenschuss', ammo, 25, 'G', 28, special,
   '8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung.', { radius: 4, duration: 8000 })
 hunter(22, 'Krähenfüße', traps, 22, 'J', 28, trap,

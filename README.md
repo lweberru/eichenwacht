@@ -605,6 +605,10 @@ In der Leistungsanzeige zeigt **Effekte 3/9 · 6,8 MiB** beispielsweise drei ger
 
 **Im Dorf** kannst du jederzeit die Figur wechseln, dich abmelden oder das Fenster schließen. Das Spiel speichert deine Figur. Außerhalb des Spiels pausieren alle Übungs- und Erholungszeiten.
 
+**Betäubungen und Hinterhalte.** Im PvP hält Schockschlag bis zu 1,6 Sekunden und Bodenbrecher 1,2 Sekunden. Mit 75 Punkten in Verteidigung werden daraus bis zu 2,2 und 1,8 Sekunden. Ab 50 Punkten verringert eine aktive Nahkampfwaffe den erlittenen Schaden um 8 % bis zur Schutzgrenze. Nach einer Betäubung bist du acht Sekunden gegen weitere Betäubungen geschützt.
+
+Als Fallensteller legst du Krähenfüße ab 10 Punkten am besten auf einen freien Weg und lockst Gegner hinein. Dort bleiben sie bis zu 45 Sekunden verborgen. Ab 50 Punkten trifft der erste Schritt zusätzlich für 180 % Waffenschaden, im PvP bis zu 12 % des maximalen Lebens. Legst du sie direkt unter einen Gegner, entfällt dieser Treffer. Die Fangschlinge betäubt ab 25 Punkten im PvP zwei Sekunden, ab 75 Punkten 2,3 Sekunden. Späherblick zeigt verborgene Fallen bis 18 m. [Alle Spezialisierungen](docs/SPEZIALISIERUNGEN.md)
+
 **Vorbereitungen im Kampf.** Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten auch außerhalb der Arena.
 
 **Im Kampf** zeigt die rote Anzeige, wie lange die Gefahr noch anhält. Angriffe, Treffer, Verfolgung und die Heilung eines kämpfenden Teammitglieds halten dich im Kampf. Erst nach zwölf ruhigen Sekunden kannst du draußen wieder ein Lager aufschlagen oder an deinem Feuer schlafen. Bist du auf Eis, siehst du auch dessen Restzeit.

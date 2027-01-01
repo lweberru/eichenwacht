@@ -53,10 +53,11 @@ export class HunterFields {
   place(p, id, point, normal, focus, step, credit, mode = p.weapon) {
     const g = this.g, art = arts[id], at = g.now
     const { x, z } = id === 'F04' ? p : point
-    const armed = id === 'F04' || id === 'F17'
+    const training = trap(id) ? mastery(p, 'trapper') : 0
+    const armed = id === 'F04' || id === 'F17' || (id === 'F22' && training >= 10)
     const duration = armed ? arts.F04.duration : id === 'F18' ? art.interval : art.duration
     const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius: art.radius+(id==='F17' && mastery(p,'trapper')>=50?0.3:0),
-      at, until: at + duration, normal, armed, step, focus: g.online.get(focus)?.p,
+      at, until: at + duration, normal, armed, training, step, focus: g.online.get(focus)?.p,
       occupants: [], credit, distances: id === 'F22' ? new WeakMap() : null }
     if (!this.live(f)) return
     // Each landed arrow supplies one quarter of covering fire. Interruption
@@ -64,6 +65,12 @@ export class HunterFields {
     if (id === 'F18') this.remove(old => old.owner === p && old.id === id)
     this.active.push(f)
     if (!armed) this.update(f)
+    else if (id === 'F22' && this.targets(f).length) {
+      // Dropping spikes on an occupied spot creates an ordinary field, not an instant bomb.
+      f.armed = false
+      f.until = at + art.duration
+      this.update(f)
+    }
   }
   train(f) {
     f.credit?.()
@@ -113,17 +120,39 @@ export class HunterFields {
     if (f.focus && inside(f.focus)) foes.push(f.focus)
     return foes
   }
+  springSpikes(f, m) {
+    const g = this.g
+    f.armed = false
+    f.at = g.now
+    f.until = g.now + arts.F22.duration
+    if (f.training < 50) return
+    const raw = Math.round(f.normal * 1.8 * attackFactor(f.owner, m))
+    const damage = m.name ? Math.min(raw, Math.floor(maxima(m).hp * 0.12)) : raw
+    this.train(f)
+    prime(f.owner, 'trapper', g.now, m)
+    g.hit(f.owner, m, damage, false, false, true, f.mode)
+  }
   tick() {
     if (!this.active.length) return
     this.remove(f => !this.live(f))
     for (const f of [...this.active]) {
       if (!this.live(f)) continue
       if (f.armed) {
+        if (f.id === 'F22') {
+          const [victim] = this.targets(f)
+          if (victim) {
+            this.springSpikes(f, victim)
+            this.update(f)
+          }
+          continue
+        }
         const [m] = this.targets(f, arts.F04.radius)
         if (!m) continue
         prime(f.owner,'trapper',this.g.now,m)
         if (f.id === 'F04') {
-          if (this.g.war.root(f.owner, m, f.id, 4000)) {
+          const duration = m.name ? (f.training >= 75 ? 2300 : 2000) : 4000
+          const stunned = f.training >= 25 && this.g.war.stun(f.id, f.owner, m, duration)
+          if (stunned || this.g.war.root(f.owner, m, f.id, 4000)) {
             this.g.war.combos.open(f.owner, f.id, m, f.book)
             this.train(f)
           }
@@ -169,6 +198,10 @@ export class HunterFields {
       if (f.id !== 'F22') continue
       const meters = walked(f, from, m)
       if (!meters || !this.live(f) || !this.hostile(f, m)) continue
+      if (f.armed) {
+        this.springSpikes(f, m)
+        if (m.hp <= 0) continue
+      }
       const before = f.distances.get(m) || 0
       if(!before)prime(f.owner,'trapper',this.g.now,m)
       const hp = m.name && maxima(m).hp

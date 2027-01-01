@@ -142,7 +142,10 @@ export function battleOptions(g, s, foe, party, point, extended=false) {
           : rule.target === 'ally'
             ? party.find((q) => teamTarget(g, p, q, rule.range))
             : p
-      const ground = rule.target === 'ground' ? point || { x: foe.x, z: foe.z } : undefined
+      let ground = rule.target === 'ground' ? point || { x: foe.x, z: foe.z } : undefined
+      // Place trained spikes between the hunter and the pursuer before validation.
+      if (!point && key === 'F22' && d >= 7 && d <= 17 && mastery(p, 'trapper') >= 10 && weapons[foe.weapon]?.group === 'melee')
+        ground = { x: p.x + (foe.x - p.x) * 0.1, z: p.z + (foe.z - p.z) * 0.1 }
       if (target && possibleArt(g, s, key, target, ground))
         commands[i + 5] = {
           op: 'art',

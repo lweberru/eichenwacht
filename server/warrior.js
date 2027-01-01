@@ -97,7 +97,7 @@ export class WarriorEffects {
       const e = this.list[i]
       if (!test(e)) continue
       this.list.splice(i, 1)
-      const key = fields[e.id]
+      const key = e.stun ? 'stunnedUntil' : fields[e.id]
       if (key && e.target[key] === e.until) delete e.target[key]
     }
   }
@@ -108,14 +108,17 @@ export class WarriorEffects {
   add(id, source, target, duration = arts[id].duration, data = {}) {
     const at = this.g.now
     const until = at + duration
-    const old = this.get(id, target)
+    const old = id === 'F04'
+      ? this.list.find(e => e.id === id && e.target === target && !!e.stun === !!data.stun && e.until > at)
+      : this.get(id, target)
     if (!data.flash && old && !data.total && id !== 'F05') {
       if (old.until >= until && (old.strength || 0) >= (data.strength || 0)) return false
       this.remove(e => e === old)
     }
     const effect = { id, source, target, at, until, instance: source.instance, ...data }
     this.list.push(effect)
-    if (fields[id] && !data.flash) target[fields[id]] = until
+    const key = data.stun ? 'stunnedUntil' : fields[id]
+    if (key && !data.flash) target[key] = until
     return true
   }
   flash(id, p, m, tick = false, contact) {
@@ -155,7 +158,8 @@ export class WarriorEffects {
     return e.shield && !hasShield(e.source) ? e.strength - 0.05 : e.strength
   }
   mitigation(p, protection, pvp) {
-    let factor = protection
+    // A defensive training plan only protects while wielding a melee weapon.
+    let factor = protection * (mastery(p, 'guard') >= 50 ? 0.92 : 1)
     for (const id of ['N02', 'N15', 'N18', 'N25']) {
       const e = this.get(id, p)
       if (e && (id !== 'N15' || allied(e.source, p))) factor *= 1 - this.protection(e)
@@ -211,9 +215,9 @@ export class WarriorEffects {
     delete p.slow
     delete p.rootUntil
     delete p.caltropsUntil
-    this.remove(e => ['N19', 'F04', 'F08'].includes(e.id) && e.target === p)
+    this.remove(e => ['N19', 'F04', 'F08'].includes(e.id) && !e.stun && e.target === p)
     if (will) {
-      this.remove(e => e.target === p && (e.id === 'N10' || e.id === 'N22'))
+      this.remove(e => e.target === p && e.stun)
       delete p.stunnedUntil
       p.willUntil = this.g.now + 2000
     } else p.rootImmune = this.g.now + 3000
@@ -238,9 +242,12 @@ export class WarriorEffects {
   stun(id, p, m, ms) {
     const g = this.g
     if (boss(m) || m.stunnedUntil > g.now || m.willUntil > g.now || m.stunImmune > g.now) return false
+    const guard = id === 'F04' ? 0 : mastery(p, 'guard')
+    const bonus = guard >= 75 ? 600 : guard >= 25 ? 400 : 0
+    if (m.name && id !== 'F04') ms = Math.min(ms, id === 'N10' ? 1600 : 1200)
+    ms += bonus
     if (m.elite) ms /= 2
     if (m.name) {
-      ms = Math.min(ms, id === 'N10' ? 1200 : 800)
       m.stunImmune = g.now + ms + 8000
       const session = g.online.get(m.id)
       if (session) {
@@ -250,7 +257,7 @@ export class WarriorEffects {
         session.goal = null
       }
     } else interruptWindUp(g, m, p)
-    return this.add(id, p, m, ms)
+    return this.add(id, p, m, ms, { stun: true })
   }
   // Defensive, team and self-targeted actions never roll weapon accuracy.
   support(id, p, q, combo = {}) {

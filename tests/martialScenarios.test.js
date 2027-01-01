@@ -82,7 +82,7 @@ test('T02 · Frostlanze, Befreiung, Ansturm, Mondschutz, Schockschlag, Finte und
   assert.ok(q.hp < maxima(q).hp)
   use('N10')
   advance(arts.N10.windup)
-  assert.equal(q.stunnedUntil - g.now, 1200)
+  assert.equal(q.stunnedUntil - g.now, 1600)
   ready(mage)
   const before = q.bag.stormSalt
   cast('vortex')

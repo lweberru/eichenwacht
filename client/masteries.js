@@ -99,9 +99,9 @@ export const bonuses = {
   ],
   guard: [
     'Eiserne Haut +300 ms',
-    'Schildstoß −2 AU',
-    'Schildfestung +4 AU bei Schutz',
-    'Banner +0,5 m',
+    'Schildstoß −2 AU, Betäubung +0,4 s',
+    'Schildfestung +4 AU bei Schutz, 8 % weniger Schaden mit Nahkampfwaffe',
+    'Banner +0,5 m, Betäubung insgesamt +0,6 s',
     'Gegenstoß · nach Abwehr Schildstoß +60 % Waffenschaden',
   ],
   sniper: [
@@ -112,10 +112,10 @@ export const bonuses = {
     'Ruhige Hand · markiertes Ziel nach 2 s Stand +8 %',
   ],
   trapper: [
-    'Fangschlinge −2 AU',
-    'Erschütterungsschuss +3 AU',
-    'Rauchfalle +0,3 m',
-    'Seuchenschuss +5 % erster Impuls',
+    'Fangschlinge −2 AU, Krähenfüße bis zu 45 s verborgen',
+    'Erschütterungsschuss +3 AU, Schlinge betäubt statt zu fesseln (PvP 2 s)',
+    'Rauchfalle +0,3 m, verdeckte Krähenfüße treffen den ersten Gegner mit 180 % Schaden (PvP bis 12 % Leben)',
+    'Seuchenschuss +5 % erster Impuls, Schlinge betäubt im PvP 2,3 s',
     'Hinterhalt · nach Fallentreffer +10 %',
   ],
 }

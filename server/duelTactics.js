@@ -73,7 +73,7 @@ function meleeScores(c) {
   const { p, now, d, hp, group, enemy, pinned, clustered, melee, open, weights } = c
   const { guard, control } = weights
   const near = open && d <= 5
-  const canStun = !(enemy.stunImmune > now || enemy.willUntil > now || enemy.stunnedUntil > now)
+  const canStun = c.canStun
   return {
     N01: 69,
     N02: d < 17 ? (!melee && d > 5 && !(p.avatarUntil > now) ? 107 : 78) + guard : 0,
@@ -107,6 +107,7 @@ function rangedScores(c) {
   const { p, now, d, hp, enemy, melee, pinned, clustered, weights, casting } = c
   const { guard, control } = weights
   const closing = melee && d < 10
+  const trapper = mastery(p, 'trapper')
   // Only spend the cloak when an actual shot, its ammunition and both
   // stamina costs are available. Avoid long stationary aim under pressure.
   const hidden = p.cloakUntil > now
@@ -122,7 +123,7 @@ function rangedScores(c) {
     F01: c.focus ? 150 : 47,
     F02: closing ? 77 + guard : 0,
     F03: 73,
-    F04: closing && !pinned ? 76 + control : 0,
+    F04: closing && !pinned ? (trapper >= 25 && c.canStun ? 113 : 76) + control : 0,
     F05: ambush && p.sp >= cost('F05') + cost('F12') + cost('F19') ? 125 : d > 12 ? 78 : 57,
     F06: 74,
     F07: 71,
@@ -141,7 +142,7 @@ function rangedScores(c) {
     F19: ambush ? 121 : hp < 0.38 && !invisible(p, now) ? 97 + guard : 0,
     F20: 92,
     F21: enemy.weapon === 'magic' ? 119 : clustered || enemy.lifeflow?.until > now ? 103 : 62,
-    F22: melee && !pinned ? 82 + control : 0,
+    F22: melee && !pinned ? (trapper >= 50 && d >= 7 && d <= 17 ? 112 : 82) + control : 0,
     F23: closing ? 69 : 90,
     F24: clustered || pinned ? 99 + control : 51,
     F25: d < 23 ? 91 : 0,
@@ -190,6 +191,7 @@ export function duelAction(g, r, enemy, foes, party) {
     zone:
       type === 'magic' &&
       g.fields.active.some((f) => f.owner === p && f.area.until > now && f.area.key !== 'trap'),
+    canStun: !(enemy.stunImmune > now || enemy.willUntil > now || enemy.stunnedUntil > now),
     pinned: enemy.rootUntil > now || enemy.stunnedUntil > now || enemy.slow > now,
     casting,
     focus: casting && needsFocus(preparation.id) && !(enemy.willUntil > now),

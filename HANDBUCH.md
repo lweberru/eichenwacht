@@ -329,7 +329,11 @@ Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüs
 
 Lebensstrom und beide Schilde wirken sofort. Heilung braucht 1500 ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1750–2600 ms. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.
 
-In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 144 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
+Schockschlag und Bodenbrecher betäuben im PvP bis zu 1,6 und 1,2 s. Beide verursachen 7 % mehr direkten PvP-Schaden als die Grundformel ergibt, Schnellschuss und Herzsucher 4 % mehr. Verteidigung verlängert beide Betäubungen ab 25 Punkten um 0,4 s, ab 75 um insgesamt 0,6 s. Ab 50 Punkten verringert eine Nahkampfwaffe den erlittenen Schaden um 8 % bis zur Schutzgrenze.
+
+Lege Fangschlinge und Rauchfalle im Voraus. Späherblick erkennt verborgene Fallen bis 18 m. Ab 10 Punkten als Fallensteller warten auch Krähenfüße auf freiem Boden bis zu 45 s verborgen. Ab 50 trifft der erste Schritt zusätzlich mit 180 % Waffenschaden, im PvP höchstens 12 % des maximalen Lebens. Direkt unter einem Gegner entfällt der Zusatztreffer. Ab 25 betäubt die Schlinge für 4 s, im PvP 2 s und ab 75 Punkten 2,3 s. Im achtsekündigen Schutzfenster nach einer Betäubung kann sie nur fesseln.
+
+In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 152 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
 
 Im offenen PvP gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 
@@ -447,7 +451,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | C | Schildstoß | Beherrschung | 12 | Garrik · 28 Gold | 12 | 1 × Lederwickel | 12 | 110 % Schaden und bis zu 4 m Rückstoß. Mit Schild 25 % mehr Schaden. |
 | H | Leibwache | Verteidigung | 14 | Garrik · 45 Gold | 16 | 1 × Lederwickel | 30 | 8 s lang 35 % des Schadens eines Teammitglieds übernehmen, mit Schild 40 %. |
 | B | Befreiung | Beherrschung | 14 | Garrik · 40 Gold | 14 | 1 × Kraftsalbe | 30 | Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung. |
-| U | Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 16 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
+| U | Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 16 | 130 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
 | Ü | Verwunden | Kampfkunst | 18 | Garrik · 65 Gold | 15 | 1 × Blutessenz | 18 | 175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung. |
 | J | Blutrausch | Kampfkunst | 20 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Blutessenz | 24 | Opfere 12 % des maximalen Lebens für 480 % Schaden. Erfordert mehr als 25 % Leben. |
 | Ä | Schlachtruf | Kriegskunst | 20 | Garrik · 55 Gold | 16 | 1 × Kraftsalbe | 40 | Verbündete im Umkreis von 10 m verursachen 12 s lang 12 % mehr physischen Schaden. |
@@ -459,7 +463,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | M | Furchtgebrüll | Kriegskunst | 30 | Garrik · 85 Gold | 20 | 1 × Blutessenz | 35 | Bis zu fünf gewöhnliche Gegner in 8 m fliehen 3 s. Im PvP 2 s Verlangsamung. |
 | Ö | Lebensentzug | Kampfkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Blutessenz | 22 | 240 % Schaden. Heilt dich um 40 % des Lebensverlustes, höchstens 18 % deines Lebens. |
 | I | Letzter Widerstand | Verteidigung | 38 | Buch II · Dungeontruhen, Champions und Bosse | 28 | 2 × Kraftsalbe | 120 | Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben. |
-| P | Bodenbrecher | Beherrschung | 40 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Runenstahl | 32 | 200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um. |
+| P | Bodenbrecher | Beherrschung | 40 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Runenstahl | 32 | 215 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um. |
 | Y | Hinrichtung | Kampfkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 24 | 1 × Runenstahl | 25 | 300 % Schaden. Unter 25 % Zielleben sind es 550 % ohne kritischen Treffer. |
 | L | Banner der Standhaftigkeit | Kriegskunst | 55 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 1 × Runenstahl | 75 | 15 s lang 20 % Schutz und schnellere Ausdauerregeneration für Verbündete in 7 m. |
 | Z | Avatar des Krieges | Kriegskunst | 65 | Meisterlehrbuch vom Kronenwächter | 38 | 2 × Runenstahl | 120 | 10 s lang 30 % mehr Waffenschaden, 25 % Schutz und 20 % mehr Lauftempo. |
@@ -470,7 +474,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 
 | Taste | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F | Schnellschuss | Schießkunst | 0 | Start | 8 | 1 × Pfeil | 4 | Nach 0,2 s ein schneller Schuss mit 140 % Schaden. |
+| F | Schnellschuss | Schießkunst | 0 | Start | 8 | 1 × Pfeil | 4 | Nach 0,2 s ein schneller Schuss mit 150 % Schaden. |
 | Q | Windlauf | Waldläufer | 0 | Start | 12 | 1 × Jagdschnur | 22 | 5 s lang 35 % schneller laufen, im PvP 22 %. |
 | T | Brandpfeil | Spezialmunition | 4 | Elara · 12 Gold | 12 | 1 × Brandspitze | 10 | 145 % Schaden. 75 % Chance auf 120 % Brand über 6 s. Baumbrände kosten Karma. |
 | K | Fangschlinge | Jagdtechnik | 6 | Elara · 16 Gold | 12 | 1 × Jagdschnur | 16 | Lege 45 s lang eine Schlinge an deinem Standort. Fesselt den ersten Gegner für 4 s. |
@@ -489,7 +493,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | + | Rauchfalle | Jagdtechnik | 26 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Schattenpulver | 30 | Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance. |
 | H | Deckungsfeuer | Waldläufer | 28 | Elara · 95 Gold | 22 | 4 × Pfeil | 30 | Vier Pfeile über 5 s. Insgesamt 175 % Schaden. Betroffene verursachen 25 % weniger Schaden. |
 | O | Schattenmantel | Waldläufer | 30 | Elara · 85 Gold | 23 | 2 × Schattenpulver | 75 | 15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %. |
-| M | Herzsucher | Schießkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Meisterspitze | 18 | 270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance. |
+| M | Herzsucher | Schießkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Meisterspitze | 18 | 290 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance. |
 | ß | Seuchenschuss | Spezialmunition | 38 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Giftessenz | 28 | 8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung. |
 | < | Krähenfüße | Jagdtechnik | 40 | Buch II · Dungeontruhen, Champions und Bosse | 22 | 1 × Jagdschnur | 28 | 10 s lang 50 % langsamer. Je selbst gelaufenem Meter 18 % Schaden, höchstens 180 %. |
 | P | Tödliche Serie | Schießkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 3 × Pfeil | 32 | Drei Schüsse in 2 s. Treffer verstärken den Folgeschuss, insgesamt bis zu 540 % Schaden. |

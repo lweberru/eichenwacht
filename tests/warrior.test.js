@@ -263,7 +263,7 @@ test('N09, N10, N22 · escape, willpower, lockout, immunity and boss exceptions'
   assert.equal(p.rootImmune, g.now + 3000)
   tick(450)
   cast('N10')
-  assert.equal(m.stunnedUntil, g.now + 1200)
+  assert.equal(m.stunnedUntil, g.now + 1600)
   const q = g.online.get(m.id)
   g.handle(q, { op: 'act', key: 1, id: p.id })
   assert.equal(p.hp, 100)
@@ -274,9 +274,9 @@ test('N09, N10, N22 · escape, willpower, lockout, immunity and boss exceptions'
   assert.equal(g.war.stun('N22', p, m, 2000), false)
   tick(3000)
   assert.equal(g.war.stun('N22', p, m, 2000), false)
-  tick(6200)
+  tick(6600)
   assert.ok(g.war.stun('N22', p, m, 2000))
-  assert.equal(m.stunnedUntil, g.now + 800)
+  assert.equal(m.stunnedUntil, g.now + 1200)
   send('will')
   assert.equal(p.cooldowns.will, g.now + 90000)
   for (const elite of ['champion', 'boss']) {
@@ -471,4 +471,22 @@ test('A shield bonus requires the equipped shield for the entire stance', () => 
   assert.equal(g.war.mitigation(p, 1, false), 0.65)
   delete p.equipment.shield
   assert.equal(g.war.mitigation(p, 1, false), 0.7)
+})
+
+test('Verteidiger verlängern beide Betäubungen, schützen nur in Nahkampfhaltung und respektieren das Schutzlimit', () => {
+  for (const [guard, extra] of [[24, 0], [25, 400], [50, 400], [75, 600]]) {
+    for (const [id, base] of [['N10', 1600], ['N22', 1200]]) {
+      const { g, p, m, cast } = setup({ player: true, shield: true })
+      p.skills.blade = 75
+      p.mastery = { plan: { guard } }
+      assert.equal(g.war.mitigation(p, 1, true), guard >= 50 ? 0.92 : 1)
+      assert.equal(g.war.mitigation(p, 0.55, true), 0.55)
+      assert.equal(g.war.mitigation(p, 1, false), guard >= 50 ? 0.92 : 1)
+      cast(id)
+      assert.equal(m.stunnedUntil, g.now + base + extra)
+      assert.equal(m.stunImmune, m.stunnedUntil + 8000)
+      p.weapon = 'magic'
+      assert.equal(g.war.mitigation(p, 1, false), 1)
+    }
+  }
 })

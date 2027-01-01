@@ -341,6 +341,9 @@ function strike(g, s, a, target) {
   let normal = damage * (ranged ? 950 : 750) / weapons[mode].delay
   if (pvp) {
     normal = versusPlayer(damage, delay, false, s.next - a.at, art, execute) / art.factor
+    // PvP uses action time rather than raw weapon multipliers.
+    if (id === 'N10' || id === 'N22') normal *= 1.07
+    if (id === 'F01' || id === 'F20') normal *= 1.04
     normal *= 0.82 + 0.36 * g.attackRoll()
     const factors = g.arena ? (g.duelTuning?.damage ?? duelDamageFactors) : artPvp
     normal *= ranged ? factors.ranged
@@ -525,6 +528,11 @@ export function artView(g, p, near) {
       actions.push(freeCue)
     if (!a || (actor !== p && !near(actor) && a.target !== p)) continue
     if (actor !== p && concealed(g, actor) && !detects(g, p, actor)) continue
+    if (actor !== p && (a.id === 'F04' || a.id === 'F17' || a.id === 'F22')) {
+      // Show the preparation, never send a hidden trap's destination.
+      actions.push({ id: a.id, from: actor.id, at: a.at, until: a.finish, release: a.release })
+      continue
+    }
     if (a.spell) {
       // Signal the casting window, never the chosen target or ground position.
       actions.push({ id: a.id, spell: true, from: actor.id, at: a.at, until: a.release })

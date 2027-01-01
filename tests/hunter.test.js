@@ -282,7 +282,7 @@ test('F20 and F25 increase crit chance, master lock is shared and boosts respect
   cast('F20')
   tick(550)
   tick(arrowTravel)
-  assert.equal(m.max - m.hp, Math.round(normal * 2.7 * 1.6))
+  assert.equal(m.max - m.hp, Math.round(normal * 2.9 * 1.6))
 })
 
 test('F03 requires a real tree, spends ammunition and uses the existing wildfire penalty on impact', () => {

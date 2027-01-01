@@ -9,8 +9,11 @@
 - Die Betäubungen lösen sofort aus. Störschuss verlässt sofort den Bogen und behält seine Flugzeit. Gewöhnlicher Schaden deckt Getarnte weiterhin auf. Bewegung bricht stationäres Zielen ab.
 - Die Lebensanzeige zeigt Name, Balken und Restzeit für sichtbare Vorbereitungen. Der Balken endet vor den Folgeangriffen einer Serie. Die Duell-KI wählt geeignete Konter und berücksichtigt Tarnung und Immunitäten.
 - Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga. Live bleibt 1.3.160.
-- In 384 KI-Einzelduellen lag der Krieger gegen beide anderen Klassen zurück. In je 48 Teamkämpfen pro Version gewannen Krieger und Magier gegen Krieger und Jäger wie schon mit 1.3.160 alle 16 Begegnungen. Diese Paarung bei Spielerduellen weiter beobachten.
-- 2.070 Spieltests und fünf MCP-Tests bestanden. Die Gegneranzeige wurde isoliert in Chromium mit Touch-Eingabe für Deutsch, Englisch, Französisch und Spanisch geprüft. Der Test auf einem echten iPad steht aus.
+- Schockschlag und Bodenbrecher betäuben im PvP bis zu 1,6 und 1,2 Sekunden und erhalten 7 % direkten Schadensbonus. Schnellschuss und Herzsucher erhalten 4 %. In der Liga und im Übungsduell steigt der Nahkampffaktor gegen Stäbe von 1,44 auf 1,52.
+- Verteidiger verlängern beide Betäubungen ab 25 Punkten um 0,4 s, ab 75 um insgesamt 0,6 s. Ab 50 Punkten senkt die aktive Nahkampfwaffe erlittenen Schaden um 8 % bis zur Schutzgrenze.
+- Fallensteller verbergen Krähenfüße auf freiem Boden ab 10 Punkten bis zu 45 s. Ab 50 gibt es einen zusätzlichen Treffer für den ersten Gegner. Ab 25 betäubt die Fangschlinge im PvP 2 s, ab 75 für 2,3 s. Späherblick, Willenskraft und gemeinsamer Betäubungsschutz bleiben wirksam. Die Duell-KI legt ausgebildete Fallen auf den Weg des Verfolgers.
+- 384 KI-Einzelduelle, 256 zusätzliche Duelle mit Spezialisierungen und 48 Zweierkämpfe. Krieger gewannen 60 von 128 gegen Jäger und 59 gegen Magier. Verteidiger gewannen 47 von 64 gegen Scharfschützen und 31 gegen Fallensteller. Krieger und Magier gewannen gegen Krieger und Jäger alle 16 Teamkämpfe. Die starken Konstellationen bei menschlichen Spielern weiter beobachten.
+- 2.075 Spieltests und fünf MCP-Tests bestanden. Die Gegneranzeige wurde isoliert in Chromium mit Touch-Eingabe für Deutsch, Englisch, Französisch und Spanisch geprüft. Der Test auf einem echten iPad steht aus.
 
 ## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · live
 

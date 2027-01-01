@@ -114,7 +114,7 @@ export function wordTick(g, p) {
     delete p.slow
     delete p.rootUntil
     delete p.caltropsUntil
-    g.war?.remove((e) => e.target === p && (e.id === 'F04' || e.id === 'F08'))
+    g.war?.remove((e) => e.target === p && !e.stun && (e.id === 'F04' || e.id === 'F08'))
     g.event(p, 'will', p)
   }
   if (w.id !== 'bastion' || !w.shield) return

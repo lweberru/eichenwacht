@@ -137,7 +137,7 @@ test('T05 · immunity is shared by attackers, willpower stops forced movement an
   const victim = hero('Cara', 'archery', 62)
   const p = victim.p
   art(a, 'N10', p)
-  assert.equal(p.stunnedUntil, g.now + 1200)
+  assert.equal(p.stunnedUntil, g.now + 1600)
   send(victim, 'will')
   assert.ok(!p.stunnedUntil)
   art(b, 'N07', p)
@@ -292,4 +292,26 @@ test('N05 benefits another player’s F12 while lifeflow heals the N12 sacrifice
   tick(350)
   assert.equal(Math.round(a.p.hp - paid), a.p.lifeflow.power)
   assert.ok(a.p.hp < hp)
+})
+
+test('Die gegnerische Anzeige zeigt die Vorbereitung, verrät aber keine Fallenkoordinaten', () => {
+  for (const id of ['F04', 'F17', 'F22']) {
+    const { hero, art, g, tick } = encounter()
+    const hunter = hero('Alva', 'archery', 60)
+    const observer = hero('Bero', 'blade', 72)
+    hunter.p.mastery = { plan: { trapper: 10 } }
+    art(hunter, id, observer.p, id === 'F04' ? undefined : { x: 60, z: 64 })
+    const seen = s => g.snapshot(s).artActions.find(a => a.id === id)
+    const cue = seen(observer)
+    assert.equal(cue.from, hunter.p.id)
+    assert.ok(cue.release > g.now)
+    assert.equal(cue.x, undefined)
+    assert.equal(cue.z, undefined)
+    tick(700)
+    assert.equal(seen(observer), undefined)
+    assert.ok(seen(hunter).armed)
+    observer.p.scoutUntil = g.now + 1000
+    assert.ok(seen(observer).armed)
+    assert.equal(seen(observer).from, undefined)
+  }
 })

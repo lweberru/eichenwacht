@@ -76,7 +76,7 @@ export function combatEffects({ me: p, now, artActions = [] }) {
     if (!a.active && a.from === p.id) add(a.id, a.until, false)
     if (!a.active || a.to !== p.id) continue
     if ((['F04', 'F08'].includes(a.id) && effects.has('root')) ||
-        (['N10', 'N22'].includes(a.id) && effects.has('stun')) ||
+        (['N10', 'N22', 'F04'].includes(a.id) && effects.has('stun')) ||
         (a.id === 'F14' && effects.has('silence'))) continue
     add(a.id, a.until, harmful.has(a.id) || arts[a.id].target === 'enemy')
   }

@@ -62,7 +62,7 @@ test('N07 → N03 after displacement costs 9 SP at 2 m. N03 → N10 only extends
     ready()
     p.sp = 25
     cast('N10')
-    assert.equal(m.stunnedUntil - g.now, player ? 1200 : 2800)
+    assert.equal(m.stunnedUntil - g.now, player ? 1600 : 2800)
   }
   const { g, m, cast, tick, combo } = setup()
   m.willUntil = g.now + 2000

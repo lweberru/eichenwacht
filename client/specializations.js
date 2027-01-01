@@ -78,6 +78,9 @@ export const effects = {
   trapper: ['F04', 'F13', 'F17', 'F21'],
 }
 export function applies(id, i, key) {
+  if (id === 'guard' && (key === 'N10' || key === 'N22')) return i === 1 || i === 3
+  if (id === 'trapper' && key === 'F04' && (i === 1 || i === 3)) return true
+  if (id === 'trapper' && key === 'F22' && (i === 0 || i === 2)) return true
   return i === 4
     ? (finishers[id] || { blood: ['bloodreap'], sniper: ['F12', 'F20'] }[id]).includes(key)
     : effects[id][i] === key
