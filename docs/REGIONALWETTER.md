@@ -1,6 +1,6 @@
 # Regionales Wetter und Wahrnehmung
 
-Stand 1.3.152 · 31. Dezember 2026 · vorbereitet. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
+Stand 1.3.152 · 1. Januar 2027 · live. Startwerte für den Spieltest. Die Wetterverwaltung ist über die Figurenwahl und im Spiel erreichbar.
 
 ## Das Spielerlebnis
 

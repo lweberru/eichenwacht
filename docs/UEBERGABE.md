@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · vorbereitet
+## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · live
 
 [Bühne und Hörraum](AUDIO.md) verwenden dieselben 112 Mischungen mit Zeitmarken und Text. Die 28 Kennungen bleiben für Musikwünsche und gespeicherte Gastspiele erhalten. `client/innPrograms.js` setzt für MP3 und JSON gemeinsam `mix=3`. `client/stage.js` bestimmt die Instrumente. `client/listeningStage.js` lädt erst nach dem Einschalten der 3D-Bühne. Anspielprobe über Frostwacht → Der Berg schlägt zurück → Refrain, dann Gesangssprache wechseln.
 
@@ -20,9 +20,9 @@ Vergleich der beiden Zeitsteuerungen für den Wurzelkönig über 60 Sekunden mit
 
 `worldBossCall` in `server/agentChat.js` verarbeitet Hilferufe vor dem lokalen Mithören. [Regeln für KI-Spieler](KI-SPIELER.md) und Handbuch beschreiben die Rückmeldung und Einladung. Ein Bossruf erteilt keinen Angriffsbefehl.
 
-[Nebel und Gewitter](REGIONALWETTER.md) ergänzen den vorbereiteten Stand. `server/elements.js` markiert gemeinsame Baumtreffer mit `strike` im bestehenden Brandzustand. Sichtregeln und Wetterhäufigkeiten ändern sich nicht. `client/weatherScenery.js` hält den Einschlag bis zum Donner am selben Ort. Der Gewitterton folgt ausschließlich dem Wetterregler. Kein neuer Dienst und keine Migration erforderlich.
+[Nebel und Gewitter](REGIONALWETTER.md) ergänzen das regionale Wetter. `server/elements.js` markiert gemeinsame Baumtreffer mit `strike` im bestehenden Brandzustand. Sichtregeln und Wetterhäufigkeiten ändern sich nicht. `client/weatherScenery.js` hält den Einschlag bis zum Donner am selben Ort. Der Gewitterton folgt ausschließlich dem Wetterregler. Kein neuer Dienst und keine Migration erforderlich.
 
-2.022 Spieltests und drei MCP-Wissenstests bestanden. 112 Audio-Prüfsummen mit der freigegebenen Hörprobe verglichen. 42 Auftritte mit den vorgesehenen Instrumenten in sieben 3D-Räumen bestätigt. Hörraum mit simuliertem Touch in Chromium in vier Sprachen geprüft. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
+2.022 Spieltests und drei MCP-Wissenstests bestanden. 112 Audio-Prüfsummen mit der freigegebenen Hörprobe verglichen. 42 Auftritte mit den vorgesehenen Instrumenten in sieben 3D-Räumen bestätigt. Hörraum mit simuliertem Touch in Chromium in vier Sprachen geprüft. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft.
 
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 
@@ -1047,6 +1047,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.152** mit [Spielcommit 63e67e0](https://github.com/lweberru/eichenwacht/commit/63e67e0b4b4955ba47c9244cd1cda9c2dc6f1a89) und Build `925b96a48167` in Produktion. 2.022 Spieltests und drei MCP-Wissenstests bestanden. HTTPS und WSS bestätigen den Build. Spielstart, Neuladen, alle Ligagrößen und vier Sprachen geprüft. Im öffentlichen Hörraum gelangen Refrainsprung, Sprachwechsel, Titelwechsel und 3D-Auftritte in Frostwacht und Hochquell. Alle 112 Zeitdateien und die angeforderten Bytebereiche aller 112 MP3s stimmten mit den lokalen Dateien überein. Das deutsche Rockstück wurde vollständig verglichen.
+
+Die Sicherungen vor und nach dem Wechsel bestanden Prüfsummenvergleich und zweimaliges Laden. Alle bisherigen Konten und Figuren sind vorhanden. Erkundete Karten, Häuser, Spawnpunkte und Wetterkonfiguration blieben identisch. Bei menschlichen Figuren entfiel nur ein temporärer Fesselstatus. Anmeldekennungen sowie Inventar und Tierfortschritt einer KI-Figur änderten sich. Dienst, Datenträger und Sicherungstimer geprüft. Der abschließende OpenTofu-Plan war leer.
+
+## Frühere Veröffentlichung 1.3.151
 
 Am **31. Dezember 2026** ging **1.3.151** mit [Spielcommit d996e07](https://github.com/lweberru/eichenwacht/commit/d996e079b697d15a34d5446b7f341ae88d05655c) und Build `91f19045f112` in Produktion. 2.007 Spieltests und drei MCP-Wissenstests bestanden. In Chromium mit simuliertem Touch und Maus wurden Einladen, Abbrechen und übersetzte Texte geprüft. Die privaten Sicherungen ließen sich vor und nach dem Wechsel laden. Alle Konten und Figuren blieben erhalten. HTTPS, WebSocket, Client-Dateien, Spielstart und Neuladen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
 
