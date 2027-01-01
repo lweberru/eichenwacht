@@ -27,13 +27,19 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range, terrain,
   const scale = zoom * Math.min(width / 24, height / 16.8)
   const radius = Math.max(eyeHeight > 2.65 ? 6.4 : 5.2, 8 / zoom)
   const distance = eyes ? 0 : perspective ? radius / blend : 70
-  const focus =
+  let focus =
     lift +
     (terrain ? terrain(p.x, p.z) : 0) +
     (eyes ? eyeHeight : blend * Math.max(1.05, eyeHeight * 0.76))
   const offset = (1 - blend) * 1.08
   const x = p.x - offset * s,
     z = p.z - offset * c
+  // A low third-person camera may look up without placing the lens
+  // underground. Apply the same offset to rendering, labels and picking.
+  if (!eyes && tilt < 10) {
+    const floor = terrain ? terrain(x + distance*cos*s, z + distance*cos*c) : 0
+    focus = Math.max(focus, floor + .35 - distance*sin)
+  }
   const focal = eyes
     ? height * 0.83 * Math.min(1.8, Math.max(0.83, zoom))
     : distance * (scale * (1 - blend) + (height * blend) / (1.04 * radius))
@@ -145,6 +151,7 @@ export function keyboardLook(rotate) {
     clear: () => held.clear(),
   }
 }
+const minTilt = -22, levelTilt = 6
 export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   let angle = 0,
     tilt = 45,
@@ -152,18 +159,18 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   const key = 'eichenwacht.camera'
   try {
     const v = JSON.parse(localStorage.getItem(key))
-    if (Number.isFinite(v?.angle) && Number.isFinite(v.tilt) && v.tilt >= 3 && v.tilt <= 80) {
+    if (Number.isFinite(v?.angle) && Number.isFinite(v.tilt) && v.tilt >= minTilt && v.tilt <= 80) {
       angle = v.angle
       tilt = v.tilt
     }
   } catch {}
   const $ = (s) => document.querySelector(s)
-  let save, lastCourse, outsideCourt
+  let save, lastCourse, outsideCourt, groundPitch, eyePitch
   const radar = $('#radar')
   function set(yaw, pitch) {
     angle = ((((yaw + 180) % 360) + 360) % 360) - 180
     const eyes = !!previous
-    tilt = Math.min(80, Math.max(eyes ? -45 : 3, pitch))
+    tilt = Math.min(80, Math.max(eyes ? -45 : minTilt, pitch))
     apply(orientation(angle, tilt, eyes))
     radar.style.setProperty('--yaw', angle + 'deg')
     const button = $('#eyes')
@@ -171,7 +178,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     button.title = eyes ? 'Zurück zur Außenansicht' : 'Durch die Augen der Figur'
     button.setAttribute('aria-label', button.title)
     if ($('#lens')) $('#lens').textContent = eyes ? 'Außenansicht' : 'Augenhöhe'
-    if ($('#tilt')) $('#tilt').min = eyes ? -45 : 3
+    if ($('#tilt')) $('#tilt').min = eyes ? -45 : minTilt
 
     for (const [id, n] of [
       ['angle', angle],
@@ -184,7 +191,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
       }
     }
     $('#compass svg').style.transform = 'rotate(' + angle + 'deg)'
-    if (eyes || outsideCourt) return
+    if (eyes || outsideCourt || groundPitch !== undefined) return
     clearTimeout(save)
     const saved = JSON.stringify({ angle, tilt })
     save = setTimeout(() => {
@@ -196,7 +203,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   function reset() {
     resetZoom()
     previous = null
-    set(0, 45)
+    set(0, groundPitch === undefined ? 45 : levelTilt)
   }
   function toggleEyes() {
     if (previous) {
@@ -314,7 +321,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Mit ← und → drehst du die Kamera. ↑ hebt den Blick, ↓ senkt ihn. Du kannst dabei mit WASD laufen. Mit der Maus die rechte Taste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt Richtung, Neigung und Spielzoom zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="-22" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Mit ← und → drehst du die Kamera. ↑ hebt den Blick, ↓ senkt ihn. Du kannst dabei mit WASD laufen. Mit der Maus die rechte Taste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt Richtung, Neigung und Spielzoom zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',
@@ -331,6 +338,22 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     set(angle, tilt)
   }
   return {
+    get pitch() { return tilt },
+    flight(active) {
+      if (active && groundPitch === undefined) {
+        eyePitch = previous ? tilt : undefined
+        groundPitch = previous?.pitch ?? tilt
+        if (previous) previous.pitch = levelTilt
+        set(angle, levelTilt)
+      } else if (!active && groundPitch !== undefined) {
+        const saved = groundPitch
+        groundPitch = undefined
+        if (previous) {
+          previous.pitch = saved
+          set(angle, eyePitch ?? 5)
+        } else set(angle, saved)
+      }
+    },
     court(facing) {
       if(Number.isFinite(facing)){
         outsideCourt??={angle,tilt,previous}

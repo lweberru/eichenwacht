@@ -353,6 +353,10 @@ for (const [i,lang] of ['en','fr','es'].entries()) {
   const flight = [
     ['Himmelsdrache','Sky dragon','Dragon céleste','Dragón celeste'],
     ['Abheben','Take off','Décoller','Despegar'],
+    ['Im Vorwärtsflug steuert dein Blick die Höhe. Zum Landen auf freien Boden zusteuern.',
+      'Look up or down while flying forward to change altitude. Descend towards clear ground to land.',
+      'En avançant, regarde vers le haut ou le bas pour changer d’altitude. Descends vers un terrain dégagé pour atterrir.',
+      'Al avanzar, mira arriba o abajo para cambiar de altura. Desciende hacia un terreno despejado para aterrizar.'],
     ['Hoch','Ascend','Monter','Subir'],
     ['Runter','Descend','Descendre','Bajar'],
     ['Bild auf','Page Up','Page précédente','Re Pág'],

@@ -377,3 +377,58 @@ test('All player house sizes have distinct profiles and a future roof never bloc
   assert.equal(p.flight.blocked,'land')
   assert.equal(p.flight.obstacle,'roof')
 })
+
+test('Jump takes off, forward pitch climbs and descends, hovering and manual controls take precedence',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Flug','Flug')
+  const s=g.login('Flug',()=>{}),p=s.p
+  Object.assign(p,{x:1,z:-38,sp:2,mount:'skywing',steeds:['skywing']})
+  const tick=n=>{for(let i=0;i<n;i++)g.tick(.05,g.now+50)}
+  const move=(dx,pitch)=>g.handle(s,{op:'move',dx,dz:0,pitch})
+  g.handle(s,{op:'leap'})
+  assert.equal(p.sp,2)
+  assert.equal(p.flight.height,0)
+  tick(60)
+  assert.equal(p.flight.height,4)
+  move(0,80)
+  tick(5)
+  assert.equal(p.flight.height,4)
+  move(.05,-21)
+  tick(5)
+  assert.ok(Math.abs(p.flight.height-5.5)<.01)
+  move(.05,6)
+  tick(4)
+  assert.ok(Math.abs(p.flight.height-5.5)<.01)
+  move(.05,80)
+  g.handle(s,{op:'flight',direction:1})
+  tick(3)
+  assert.ok(p.flight.height>6)
+  g.handle(s,{op:'flight',direction:0})
+  tick(5)
+  assert.ok(p.flight.height<5)
+  move(.05,Infinity)
+  const hover=p.flight.height
+  tick(3)
+  assert.equal(p.flight.height,hover)
+  move(.05,40)
+  tick(17)
+  assert.equal(p.flight,undefined)
+  assert.equal(p.mount,'skywing')
+})
+
+test('Looking down cannot land on water, and stale input cannot continue to steer a hover',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Flug','Flug')
+  const s=g.login('Flug',()=>{}),p=s.p
+  Object.assign(p,{x:river(80),z:80,mount:'skywing',steeds:['skywing'],
+    flight:{height:4,cruise:4,launched:true,x:1,z:-38,ready:g.now}})
+  g.handle(s,{op:'move',dx:.01,dz:0,pitch:80})
+  for(let i=0;i<18;i++)g.tick(.05,g.now+50)
+  assert.equal(p.flight.height,2)
+  assert.equal(p.flight.blocked,'land')
+  s.movingAt=g.now-2000
+  Object.assign(p,{x:1,z:-38})
+  g.tick(.05,g.now+50)
+  assert.equal(p.flight.vertical,0)
+  assert.ok(p.flight)
+})

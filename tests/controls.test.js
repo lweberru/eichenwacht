@@ -707,3 +707,15 @@ test('mount and companion stay within reach without covering the stick or hotbar
   const mouse = animalDock(hud, { width: 0 }, bar, pair, 1)
   assert.ok(mouse.left + pair.width < bar.left && mouse.top >= bar.top)
 })
+
+import { flightPitch, pitchLift } from '../client/flight.js'
+test('The flight camera controls ascent only on forward input in any compass direction',()=>{
+  for (const yaw of [0,45,90,-90,180]){
+    const camera={forward:yaw*Math.PI/180+Math.PI,pitch:-18}
+    for(const [x,z,expected] of [[0,0,0],[1,0,0],[0,1,0],[0,-1,-18],[.7,-.7,-18]]){
+      const {dx,dz}=orientation(yaw,6).ground(x,z)
+      assert.equal(flightPitch(camera,dx,dz),expected)
+    }
+  }
+  assert.deepEqual([-45,-12,-3,0,6,12,22,80,Infinity,NaN,'20'].map(pitchLift),[1,.5,0,0,0,0,-.5,-1,0,0,0])
+})

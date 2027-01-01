@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · vorbereitet
+
+- Auf dem Himmelsdrachen löst die Sprungtaste das zweisekündige Abheben aus. Im Vorwärtsflug bestimmt der Blick die Höhe. Beim Schweben und seitlichen oder rückwärtigen Fliegen bleibt der Blick frei. Die manuellen Höhentasten haben Vorrang.
+- Beim Sinken auf 65 cm landet der Drache auf freiem, trockenem Boden. Der Start stellt einen flachen Blickwinkel ein, die Landung stellt die vorige Neigung wieder her.
+- Auch zu Fuß kannst du in der Außenansicht bis zu 22° über den Horizont schauen.
+
 ## 1.3.157 · Flug über Dächer · 1. Januar 2027 · live
 
 - Die Flugsteuerung richtet sich über Häusern nach dem 3D-Dach. Die Meldung „Landung gesperrt“ bezieht sich nur auf die aktuelle Position. „↑ Dach“ zeigt das automatische Steigen an.

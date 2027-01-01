@@ -55,7 +55,7 @@ import { camps, bastions, frontier } from '../client/frontier.js'
 import { armament, gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { mounts, skywing } from '../client/mounts.js'
-import { flightSpeed, maxFlight, launchMs } from '../client/flight.js'
+import { flightSpeed, maxFlight, launchMs, landingHeight } from '../client/flight.js'
 import {
   groups,
   skillMode,
@@ -596,7 +596,7 @@ table(
   ]),
 )
 out.push(
-  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Der Drache steigt vor Baumstämmen und Dächern bei Bedarf automatisch und kehrt danach auf die gewählte Höhe zurück. Die Dachform bestimmt die nötige Höhe. ↑ Dach kündigt den Überflug an. Landung gesperrt bezieht sich nur auf die Stelle direkt unter dir. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
+  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen. Die Sprungtaste wird zu Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Im Vorwärtsflug schaust du zum Steigen nach oben und zum Sinken nach unten. Beim Schweben kannst du dich frei umsehen. Hoch und Runter oder Bild auf und Bild ab steuern unabhängig vom Blick die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Der Drache steigt vor Baumstämmen und Dächern bei Bedarf automatisch und kehrt danach auf die gewählte Höhe zurück. Die Dachform bestimmt die nötige Höhe. ↑ Dach kündigt den Überflug an. Landung gesperrt bezieht sich nur auf die Stelle direkt unter dir. Beim Sinken auf ${Math.round(landingHeight*100)} cm über freiem, trockenem Boden landest du automatisch. Während des Fluges ist der Kampf gesperrt.`,
   '',
   'Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.',
   '',

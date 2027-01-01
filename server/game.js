@@ -1098,6 +1098,7 @@ export class Game {
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s || s.match?.returnAt) return
     if (m.op === 'flight') return steerFlight(this,s,m.direction)
+    if (m.op === 'leap' && p.mount === 'skywing' && !p.flight) return steerFlight(this,s,1)
     if (p.flight && !['move','chat','guildChat','whisper','ranking','personalNotes'].includes(m.op)) {
       if (!(s.flightWarning > now)) {
         s.flightWarning = now + 1500
@@ -1230,6 +1231,7 @@ export class Game {
           ? { x: m.x, z: m.z, stop: Math.max(0, Math.min(m.stop, weapons.crossbow.range)) }
           : null
       s.movingAt = now
+      if (p.flight) s.flightPitch = flying(p) && Number.isFinite(m.pitch) ? m.pitch : 0
       s.dx = m.dx / len
       s.dz = m.dz / len
       if (!Number.isFinite(m.facing) && (s.dx || s.dz) && !p.boat) p.a = Math.atan2(s.dx, s.dz)

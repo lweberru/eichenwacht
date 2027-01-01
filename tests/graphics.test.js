@@ -261,6 +261,8 @@ test('Screen projection, picking and Three.js agree from overhead to eye level',
       [29.99, false],
       [22, false],
       [3, false],
+      [0, false],
+      [-22, false],
       [0, true],
       [45, true],
       [-16, true],
@@ -1274,4 +1276,16 @@ test('Waldrufe folgen anwesenden Vögeln mit Pausen, Entfernung und Raumklang', 
   b.position.z=1
   at(21,[b])
   assert.equal(count,2)
+})
+
+test('Looking up keeps the lens above the ground and excludes the sky from picking',()=>{
+  const p={x:2,z:5}
+  for(const zoom of [.68,1,2.65]) for(const lift of [0,4,24]){
+    const f=framing(orientation(23,-22),p,1200,820,zoom,2.18,48,()=>3,lift)
+    assert.ok(f.y>=3.34)
+    assert.equal(f.world(600,150),null)
+    assert.equal(f.world(600,410),null)
+    const target=f.project(p.x,p.z,5.18+lift)
+    assert.ok(target.scale>0 && target.y>0 && target.y<820)
+  }
 })

@@ -7,7 +7,7 @@ const obstacles = {
 export function flightStatus(f) {
   const height = Math.round(f.height)+' m'
   if (f.blocked === 'edge') return height+' · '+t('Kartenrand')
-  if (!f.obstacle) return height
+  if (!f.obstacle) return height + (f.vertical > 0 ? ' ↗' : f.vertical < 0 ? ' ↘' : '')
   const reason = t(obstacles[f.obstacle])
   return height+' · '+(f.blocked === 'land' ? t('Landung gesperrt')+' · ' : '↑ ')+reason
 }

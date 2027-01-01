@@ -722,7 +722,7 @@ export function createView(canvas) {
       if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin',
         'relic', 'stoneCircle', 'statue', 'wreck', 'oakShrine', 'obelisk', 'lanternPost'].includes(o.type)) {
         const width = o.type === 'arch' ? 4.5 : o.r
-        const reach = m.structureHeight ? m.structureHeight * axes.cos / axes.sin + width : 11
+        const reach = m.structureHeight ? m.structureHeight * axes.cos / Math.max(.05,axes.sin) + width : 11
         const above = flightHeight && base + flightHeight >= altitude(o) + (m.structureHeight ?? 11)
         const hide = !above && !axes.eyes && dz > 0 && dz < reach && Math.abs(lateral) < width + 1
         if (m.isRealistic3d) m.visible = !hide
@@ -746,7 +746,7 @@ export function createView(canvas) {
           (inn && Math.abs(p.x-o.x) < (o.hx || o.r) && Math.abs(p.z-o.z) < (o.hz || o.r)))
         const hidden = !above && !axes.eyes && !cut && (tree
           ? obscuresPlayer(m, lateral, dz, base, cameraDepth, frame.y)
-          : dz > -0.3 && dz < (height * axes.cos) / axes.sin + r && Math.abs(lateral) < r)
+          : dz > -0.3 && dz < (height * axes.cos) / Math.max(.05,axes.sin) + r && Math.abs(lateral) < r)
         if (frame.perspective && !hidden && inn && o.r)
           structures.push({ o, height: height + altitude(o) })
         const activeTree = tree && hidden && target?.id === o.id && Math.hypot(lateral, dz) < o.r + 2.45
@@ -898,11 +898,13 @@ export function createView(canvas) {
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
-    if (!arena && !axes.eyes && !underground && !p.room) {
+    // At low angles framing raises the lens itself, preserving the pitch
+    // used for steering even with a hill behind the rider.
+    if (!arena && !axes.eyes && axes.tilt >= 10 && !underground && !p.room) {
       // Lifting the camera over a ridge keeps the avatar in frame on a descent.
       let incline = 0
       for (let d = 1; d <= 17; d += 0.5) {
-        const rise = ground(p.x + d * axes.s, p.z + d * axes.c) - base
+        const rise = ground(p.x + d * axes.s, p.z + d * axes.c) - base - flightHeight
         incline = Math.max(incline, (rise - 0.35) / d)
       }
       const pitch = Math.min(79, (Math.atan(incline) * 180) / Math.PI + 2)

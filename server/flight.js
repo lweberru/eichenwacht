@@ -1,7 +1,7 @@
 import { flightClearance } from './roofFlight.js'
 import { combatTime } from '../client/survival.js'
 import { leap } from '../client/relief.js'
-import { launchMs, flightSpeed, maxFlight, climbRate, landingSite, flightStep, flying } from '../client/flight.js'
+import { launchMs, flightSpeed, maxFlight, climbRate, pitchLift, landingHeight, landingSite, flightStep, flying } from '../client/flight.js'
 
 function ready(g,s) {
   const p = s.p, now = g.now
@@ -21,7 +21,7 @@ export function steerFlight(g,s,direction) {
       return g.note(p,'Zum Start brauchst du Ruhe und freien, trockenen Boden.','bad')
     p.flight = {x:p.x,z:p.z,ready:g.now+launchMs,height:0}
     p.hidden = 0
-    s.tapLift = s.autoUntil = 0
+    s.flightPitch = s.tapLift = s.autoUntil = 0
     s.goal = null
     s.dx = s.dz = 0
   } else if (direction < 0 && !flying(p)) {
@@ -53,13 +53,17 @@ export function fly(g,s,dt) {
   s.sprinting = false
   if (g.now < f.ready) return true
   const step = climbRate * dt
-  const dir = g.now < s.liftUntil ? s.lift || s.tapLift : 0
+  const moving = g.now-s.movingAt < 1600 && (s.dx || s.dz)
+  const manual = g.now < s.liftUntil ? s.lift || s.tapLift : 0
+  const dir = manual || (moving && f.launched ? pitchLift(s.flightPitch) : 0)
+  f.vertical = Math.sign(dir)
   s.tapLift = 0
   // The chosen height survives automatic climbs. A held descent can land
   // only on a dry, unobstructed site, never just because a roof ended.
   if (dir < 0) f.launched = true
   const next = (dir > 0 ? f.height : f.cruise ?? f.height) + step * (f.launched ? dir : 1)
-  if (f.height <= step && next <= 0 && dir < 0 && landingSite(p,g.db.homes)) {
+  if (dir < 0 && next <= landingHeight && f.height <= landingHeight + step &&
+      landingSite(p,g.db.homes) && !flightClearance(p,g.db.homes).below) {
     delete p.flight
     s.next = g.now + 350
     s.lift = 0
@@ -71,7 +75,6 @@ export function fly(g,s,dt) {
     if (!dir) f.cruise = 4
   }
   if (f.launched && !dir) f.cruise = Math.max(1, f.cruise)
-  const moving = g.now-s.movingAt < 1600 && (s.dx || s.dz)
   let advancing = false
   f.blocked = undefined
   if (moving) {

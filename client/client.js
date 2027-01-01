@@ -1,5 +1,5 @@
 import { flightControls } from './flightControls.js'
-import { flightStep, flightSpeed, flying } from './flight.js'
+import { flightStep, flightSpeed, flightPitch, flying } from './flight.js'
 import { cancelConfirmation } from './confirmDialog.js'
 import { bridgeNotice } from './bridgeNotice.js'
 import { profileViewer } from './heroProfile.js'
@@ -134,6 +134,7 @@ function leave() {
   ready = false
   arenaResult(null)
   state = null
+  camera.flight(false)
   updateFlight(null)
   ui.setTrial(null)
   trial?.remove()
@@ -576,6 +577,11 @@ function connect() {
       }
       arenaResult(m.duel, m.now)
       bridgeNotice(m)
+      if (m.me.flight && !state?.me.flight) {
+        goal = null
+        notice(t('Im Vorwärtsflug steuert dein Blick die Höhe. Zum Landen auf freien Boden zusteuern.'))
+      }
+      camera.flight(!!m.me.flight)
       state = m
       updateFlight(m)
       isTurnIn = turnInCheck(m)
@@ -803,10 +809,11 @@ function steer(dx, dz, run = false, force = false) {
   const facing = player?.a
   const lock = auto ? focus : undefined
   if (force && player && !state.me.boat) player.a = camera.forward
+  const pitch = flying(state?.me) ? flightPitch(camera, dx, dz) : undefined
   const changedMotion = !!(dx || dz) !== !!(dir.dx || dir.dz)
   if (!force && !changedMotion && dir.auto === auto && now - lastSend < 40) return
   if (
-    !force && dir.facing === facing && dir.auto === auto && dir.focus === lock &&
+    !force && dir.pitch === pitch && dir.facing === facing && dir.auto === auto && dir.focus === lock &&
     dx === dir.dx &&
     dz === dir.dz &&
     dir.run === run &&
@@ -814,7 +821,7 @@ function steer(dx, dz, run = false, force = false) {
     (!goal || (goal.x === dir.x && goal.z === dir.z))
   )
     return
-  dir = { dx, dz, run, facing: force ? camera.forward : facing, auto, focus: lock, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
+  dir = { dx, dz, run, pitch, facing: force ? camera.forward : facing, auto, focus: lock, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
   lastSend = now
   send({ op: 'move', ...dir, menu:ui.page?true:undefined })
 }
@@ -930,7 +937,8 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'Backslash' || k === '#' || k === 'pageup') {
     e.preventDefault()
-    return send({ op: 'leap' })
+    if (!e.repeat || state?.me.mount !== 'skywing') return send({ op: 'leap' })
+    return
   }
   if (k === 'x' && stt.ptt && stt.enabled) {
     if (!e.repeat) stt.setPttHeld(true)
