@@ -2,6 +2,14 @@
 
 **Version 1.3.159 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.160 · Runenwörter direkt wechseln · 1. Januar 2027 · vorbereitet
+
+- Alle zwölf Wörter unterscheiden Besitz und angelegte Runen. Die Werkstatt zeigt Herkunft, mögliche Alternativen, fehlende Voraussetzungen und die erreichbare Güte.
+- Vor der Bestätigung stehen bisherige und neue Boni, Wortwirkung und veränderte Bosskräfte nebeneinander. Einzelpreise und Summe berücksichtigen Entnahmen, Rabatte und einen freien Einsatz.
+- Ein gemeinsamer Auftrag setzt alle gewählten Runen ein und aktiviert das Wort. Ersetzte Steine bleiben erhalten. Der Server berechnet das Angebot neu und lehnt veraltete Bestätigungen vor der Abbuchung ab. [Runenkunst](docs/RUNENKUNST.md)
+- Prüfung am 1. Januar 2027 mit 2.058 bestandenen Spieltests und 5 MCP-Tests. Die 68 Runentests und 12 lokale Touch-Abläufe in Chromium mit drei Fenstergrößen und vier Sprachen wurden abschließend erneut geprüft. Ein Test auf einem echten iPad steht aus.
+- Für das nächste Update vorbereitet. Die Produktion bleibt auf 1.3.159.
+
 ## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · live
 
 - Steigen, Sinken und Kurven neigen Drache und Reiter zusammen. Die Kamera und der Bodenschatten bleiben unabhängig. Die Animation nutzt die dargestellte Bewegung der eigenen und der anderen Figuren.

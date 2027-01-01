@@ -502,3 +502,88 @@
     padding-block: 8px;
   }
 }
+
+/* Rune book. The two counts stay aligned with the column headings. */
+#panel .rd .rune-book .rd-grid {
+  grid-template-columns: minmax(340px, .87fr) 1.13fr;
+  --h: clamp(365px, calc(96dvh - 350px), 640px);
+}
+#panel .rd .rune-book .rd-left h3 { margin: 0 }
+#panel .rd .rune-book .rd-left button:has(span:nth-child(3)),
+#panel .rd .wr-columns {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 6em);
+  padding-inline: 8px;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+#panel .rd .wr-columns {
+  position: sticky;
+  top: -1px;
+  background: #101c23;
+  color: #b7c9c7;
+  padding-block: 4px;
+  border: 1px solid transparent;
+}
+.wr-columns span:first-child { grid-column: 2 }
+.wr-columns span { font-size: .88em }
+.wr-columns span, .rune-book .rd-left button span:not(:first-child) { text-align: center }
+#panel .rd .wr-count, .wr-price, .wr-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+}
+#panel .rd .wr-count strong {
+  font-size: .94em;
+  color: #ffda96;
+}
+#panel .rd .wr-effect, #panel .rd .wr-total {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  color: #ffe2af;
+}
+#panel .rd .wr-total { font-weight: bold; margin-top: 4px }
+#panel .rd .wr-warn { color: #ffbd97 }
+#panel .rd .rune-book article small { display:block; line-height:1.35; margin-top:2px }
+#panel .rd .rune-book article .word-part { margin-block: 9px }
+#panel .rd .rune-book article .word-part details { padding:0; border:0 }
+#panel .rd .word-part summary { color:#ffda96; cursor:pointer; padding: 6px 0 }
+#panel .rd .wr-pair { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:9px 0 }
+#panel .rd .wr-pair strong { grid-column:1/-1; color:#ffda96 }
+#panel .rd .wr-pair div { padding:8px; border-left:2px solid #c99473; background:#302523; overflow-wrap:anywhere }
+#panel .rd .wr-pair div:last-child { background:#173733; border-color:var(--aqua) }
+#panel .rd .wr-pair div span { display:block; color:#edc4a0; font-size:.86em; margin-bottom:4px }
+#panel .rd .wr-pair div:last-child span { color:var(--aqua) }
+.wr-price { font-size:.91em; margin-top:7px; color:#ccdad6 }
+#panel .rd .wr-actions { padding:4px 0 }
+#panel .rd .wr-actions button { flex:auto }
+#panel .rd :is([data-forge=wordReview],[data-forge=wordCommit]):enabled {
+  background:#20554c; border-color:#92dfc5; color:#fff6e2
+}
+#panel .rd [data-forge=wordReview] { width:100%; margin:0 0 7px }
+@media (max-width: 470px) {
+  #panel .rd .rune-book .rd-left button:has(span:nth-child(3)), #panel .rd .wr-columns {
+    grid-template-columns:minmax(0, 1fr) repeat(2, 5.7em); font-size:12px; padding-inline:4px
+  }
+  #panel .rd .wr-pair { font-size:13px }
+  #panel .rd .rune-book article .word-part { flex-wrap:wrap; gap:5px }
+  #panel .rd .word-part > div { flex:1 1 145px }
+}
+
+@media (min-width:791px) {
+  #panel .rd .rune-book .rd-right { padding-block: 10px 0; scroll-padding-bottom:100px }
+  #panel .rd .rune-book article h3 { margin: 0 0 6px }
+  #panel .rd .wr-pair { margin: 6px 0; gap: 4px }
+  #panel .rd .wr-pair div { padding: 6px 8px }
+  #panel .rd .wr-price { margin-top: 4px }
+  #panel .rd .wr-footer:has(button:enabled):not(:has(.wr-guide)) {
+    position:sticky;
+    bottom:0;
+    background:#131c22;
+    padding-bottom:5px;
+    box-shadow:0 -4px 10px #131c22aa;
+  }
+}

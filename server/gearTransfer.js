@@ -23,16 +23,16 @@ function save(p, id, rows) {
 }
 
 // Call after changing counts. Market offers hold one item outside a bag.
-export function transferDetails(from, to, id, n = 1, dest = id, socket = false) {
+export function transferDetails(from, to, id, n = 1, dest = id, socket = false, first = socket) {
   if (!Object.hasOwn(gear, id)) return
   const rest = {},
     next = {}
   const old = (to.bag?.[dest] || n) - n
   for (const [i, row] of Object.entries(records(to, dest))) {
-    if (+i < old) next[+i + (socket ? n : 0)] = row
+    if (+i < old) next[+i + (first ? n : 0)] = row
   }
   for (const [i, row] of Object.entries(records(from, id))) {
-    if (+i < n) next[+i + (socket ? 0 : old)] = row
+    if (+i < n) next[+i + (first ? 0 : old)] = row
     else rest[+i - n] = row
   }
   save(from, id, rest)

@@ -4,13 +4,25 @@ Weltweite Fundmeldungen erscheinen ab Selten für Runen und ab Episch für Ausr�
 
 Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanleitung](../HANDBUCH.md)
 
+## Runenwörter direkt wechseln · 1.3.160
+
+**Vorhanden** zählt die passenden Runenarten ab Selten, einschließlich gebundener und geschützter Runen. **Ausgerüstet** zählt davon nur die tatsächlich getragenen Runen, bei Waffen die gezogene Waffe. Erst mit allen drei passenden Runen kann das Wort wirken. Die schwächste bestimmt seine Güte. Ein bereits vollständig angelegtes Wort lässt sich ohne Sockelgebühr auswählen.
+
+Bei **Asche und Glut** mit Glutrune V auf der Waffe und Fokusrune III auf dem Amulett zählt eine lose Jagdrune III im Rucksack für 3/3 vorhanden und 2/3 ausgerüstet. Trägst du eine Geschickrune III auf den Armschienen, kostet die Entnahme regulär 40 Gold und 8 Runenstaub, der Einsatz der Jagdrune 75 Gold und 15 Runenstaub. Für insgesamt 115 Gold und 23 Runenstaub erhältst du das seltene Wort. Die Geschickrune kommt lose in den Rucksack.
+
+1. Wähle das Wort und prüfe die Herkunft der drei Runen. Bei mehreren passenden Steinen kannst du die Quelle ändern. Die Vorauswahl bevorzugt verwendbare lose Runen und innerhalb gleicher Voraussetzungen die niedrigere Güte. Bei einer gebundenen Rune kannst du auch selbst das andere Stück anlegen.
+2. **Runenwechsel und Aktivierung prüfen** zeigt je betroffenem Sockel den bisherigen und den neuen Bonus sowie das aktive und das künftige Wort. Eine veränderte Bosskraft erscheint separat. Die Summe enthält auch Entnahmen von anderen Stücken, persönliche Rabatte und gegebenenfalls den ersten kostenlosen Einsatz.
+3. **Wechseln und aktivieren** bestätigt alle Schritte zusammen. Die Vorschau funktioniert unterwegs und bei fehlendem Guthaben. Für Sockelarbeiten musst du außerhalb des Kampfes beim geeigneten Runenmeister stehen. Geschützte Steine bleiben gesperrt. Die Vorschau weist auf fehlende Runen, zu geringe Ausrüstungsgüte oder einen fehlenden Ausrüstungsplatz hin.
+
+Client und Server berechnen mit `client/wordPlan.js` über dieselben Einzelgebühren einen vollständigen Plan auf einer Kopie. `server/runeForge.js` prüft Auswahl, Ausrüstung, Werkstatt, Revision und Angebot vor der ersten Änderung. Der Server wertet erst den fertigen Zustand für die Entdeckung des Worts aus.
+
 ## Runenwerkstatt · 1.3.127
 
 Öffne **Rucksack → Runenwerkstatt** oder besuche Sivra in Lichtfurt oder Tharion in Goldhain. Unterwegs kannst du planen und dir den Weg zeigen lassen. Änderungen bestätigt der Runenmeister vor Ort außerhalb des Kampfes.
 
 - **Meine Runen** zeigt die gezogene Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Ein Tipp auf einen Platz beschränkt die Liste auf dessen Runen. „Alle Plätze“ hebt diese Einschränkung auf. Suche nach Name oder Wirkung und die Auswahl der Güte lassen sich kombinieren. Die rechte Seite zeigt den gewählten Stein, die Anzahl und die möglichen Arbeiten. Ziehen dreht den Stein.
 - **Einsetzen prüfen** öffnet die Kosten und die Wirkung auf das getragene Set. Am belegten Platz findest du **Rune entnehmen**, auch für Gegenstände im Gepäck. In der Bestätigung siehst du die zurückkehrende Rune. Eine verstaute Zweitwaffe verändert die aktiven Boni erst beim Ziehen.
-- **Runenwörter** sortiert die zwölf Kombinationen nach fehlenden Steinen und Güte. Eine passende lose Rune führt direkt zur Auswahl des Gegenstands. Am Übungsplatz öffnet „An der Puppe testen“ die gewählte Kombination mit Leihsteinen.
+- **Runenwörter** sortiert die zwölf Kombinationen nach fehlenden Steinen und Güte. Die Vorschau zeigt den Ursprung jeder Rune und den geplanten Wechsel auf der angelegten Ausrüstung. Am Übungsplatz öffnet „An der Puppe testen“ die gewählte Kombination mit Leihsteinen.
 - **Mythische Rituale** zeigt alle acht Bosskräfte. Wähle eine Kraft für die Wirkung, die passende legendäre Rune, deinen Fragmentstand und deine Fehlversuche. Bei Tharion kannst du mit fünf passenden Fragmenten, 2.500 Gold und 500 Staub das Ritual prüfen und bestätigen. Nur eine Bosskraft wirkt. Die Reihenfolge der fünf Plätze entscheidet.
 - **Übungspuppe** öffnet vor Ort die kostenlose Probe. Die obere Reihe zeigt weiterhin deine Ausrüstung, die Plätze bei der Puppe sind Leihsteine. Außerhalb der Reichweite bietet das Spiel die Wegführung an.
 

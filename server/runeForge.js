@@ -1,3 +1,4 @@
+import { wordPlan } from '../client/wordPlan.js'
 import { runeWords } from '../client/runeWords.js'
 import { socketPlan } from '../client/runeSockets.js'
 import { gear } from '../client/gear.js'
@@ -62,11 +63,66 @@ export function dustReward(source, weight, roll = Math.random) {
   return roll() < Math.min(1, weight) * (rich ? 0.5 : 0.05) ? (rich ? 3 : 1) : 0
 }
 
+// Apply only after the whole order has been re-priced and validated. No
+// intermediate word is activated, discovered or allowed to clamp vitals.
+function applyWord(g, p, plan) {
+  const swaps = new Map()
+  for (const step of plan.steps) {
+    const { from, to, donor } = step
+    p.bag = step.bag
+    const place = gear[from].place
+    const worn = p.equipment[place] === from
+    // An identical spare must not take the wear or signature of the worn
+    // unsocketed target when both end up in the same stack.
+    transferDetails(p, p, from, 1, to, true, !donor || worn)
+    if (worn) p.equipment[place] = to
+    if (step.free) p.runeGift.freeInsert = false
+    if (donor) swaps.set(from, to)
+    else if (step.action === 'insert') swaps.set(plan.parts.find((q) => q.slot === step.slot).piece.id, to)
+  }
+  for (const [slot, id] of Object.entries(p.quick || {})) if (swaps.has(id)) p.quick[slot] = swaps.get(id)
+  if (plan.gold) p.bag.gold -= plan.gold
+  if (plan.dust) p.runeDust -= plan.dust
+  p.preferredWord = plan.word.id
+  p.forgeRevision = (p.forgeRevision || 0) + 1
+  updateLoadout(p)
+  g.rankedAt = 0
+  if (plan.steps.length) perform(g, p, 'inscription')
+  g.note(p, 'Runenwort · ' + plan.word.name, 'gold')
+}
+
 export function forge(g, s, m) {
   const { p } = s
   const fail = (text) => g.note(p, text, 'bad')
   if (g.arena || !g.runecraft || p.hp <= 0 || p.death || s.match || p.trip || p.jail) return
   if (m.revision !== (p.forgeRevision || 0)) return fail('Prüfe deine Runenauswahl.')
+  if (m.action === 'applyWord') {
+    if (
+      p.runeTrial ||
+      m.confirmed !== true ||
+      !m.sources ||
+      typeof m.sources !== 'object' ||
+      combatTime(p, g.now) ||
+      g.trading.sessions.has(p.id)
+    )
+      return fail('Prüfe deine Runenauswahl.')
+    const shop = smiths.find((o) => o.id === m.shop)
+    const plan = wordPlan(p, m.word, m.sources, shop)
+    if (
+      !plan?.canApply ||
+      m.quote !== plan.order.quote ||
+      m.gold !== plan.gold ||
+      m.dust !== plan.dust ||
+      Object.entries(plan.order.sources).some(([kind, id]) => m.sources[kind] !== id)
+    )
+      return fail('Prüfe deine Runenauswahl.')
+    if (
+      plan.steps.length &&
+      (!shop || p.instance || p.room || p.boat || dist(p, shop) > 2.45 || !sight(p, shop))
+    )
+      return fail('Besuche die Runenwerkstatt außerhalb des Kampfes.')
+    return applyWord(g, p, plan)
+  }
   if (m.action === 'word' || m.action === 'tryWord') {
     if (combatTime(p, g.now) || g.trading.sessions.has(p.id)) return fail('Prüfe deine Runenauswahl.')
     const word = words.find((w) => w.id === m.word)

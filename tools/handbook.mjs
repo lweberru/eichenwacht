@@ -364,6 +364,7 @@ out.push(
   'Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenstaub. Drei lose, ungeschützte legendäre Waffenrunen ergeben eine andere legendäre Waffenrune. Die Zielart darf unter den drei Zutaten nicht vorkommen. Inschriftenkunde ab Rang 25 senkt das Einsetzen auf 450 Gold und 100 Staub. Ab Rang 75 kostet das Entnehmen 200 Gold und 40 Staub.',
   '',
 )
+out.push('Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Runen im Rucksack oder auf einem anderen Stück. **Ausgerüstet** zählt die angelegten Runen ab Selten und die Rune der gezogenen Waffe. Mit **Runenwechsel und Aktivierung prüfen** vergleichst du Boni und Gebühren. Erst **Wechseln und aktivieren** führt alle Entnahmen und Einsätze zusammen aus. Ersetzte Runen bleiben dir im Rucksack erhalten.', '')
 table('Runenwörter ab seltener Güte', ['Wort','Kombination','Wirkung für Selten / Episch / Legendär'],
   words.map(o=>[o.name,o.kinds.map(k=>runeKinds[k].name).join(' · '),wordDetail(o)]))
 out.push('**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)', '')

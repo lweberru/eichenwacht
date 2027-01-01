@@ -1,6 +1,7 @@
 import { deskHead, displayStone, inventory, bindInventory, changes, wordHint } from './runeDesk.js'
 import { practicePanel, practiceNear } from './runePractice.js'
 import { myths, byBase, ritual as recipe } from './mythic.js'
+import { wordPlan } from './wordPlan.js'
 import { introView, bookView } from './runeBook.js'
 import { gear, activeMyth, activeStone } from './gear.js'
 import { betaTier, socketKey, socketPlan } from './runeSockets.js'
@@ -281,6 +282,8 @@ export function workshop(celebrate) {
   let chapter,
     book,
     focus,
+    wordChoices = {},
+    wordOrder,
     bookTier = 4
   let trialOpen = false,
     trialTier = 4,
@@ -301,7 +304,8 @@ export function workshop(celebrate) {
     if (!keepFilter) Object.assign(filter, { query: '', filter: 0, quality: '', scroll: 0 })
     slot = ritual = remoteDummy = undefined
     practice.reset()
-    chapter = book = focus = undefined
+    chapter = book = focus = wordOrder = undefined
+    wordChoices = {}
     trialOpen = false
     pending = undefined
     order = loan = teacher = finished = selected = output = confirm = undefined
@@ -311,7 +315,26 @@ export function workshop(celebrate) {
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (book && ['wordSource', 'wordReview', 'wordCancel', 'wordCommit'].includes(op)) {
+      if (op === 'wordSource') {
+        const stone = runeItems[gear[item]?.stone || item]
+        if (stone) wordChoices[stone.kind] = item
+      }
+      const previous = wordOrder
+      wordOrder = undefined
+      if (op === 'wordReview' || op === 'wordCommit') {
+        const plan = wordPlan(p, item, wordChoices, shop)
+        if (!plan?.order) return
+        focus = item
+        if (op === 'wordReview') wordOrder = plan.order
+        else if (plan.canApply && previous && JSON.stringify(previous) === JSON.stringify(plan.order))
+          send({ ...previous, confirmed: true })
+      }
+      return
+    }
     if (['inventory', 'slot', 'book', 'myths', 'dummy', 'forgeHome'].includes(op)) {
+      wordOrder = undefined
+      wordChoices = {}
       practice.reset()
       order = confirm = chapter = focus = book = remoteDummy = ritual = undefined
       trialOpen = false
@@ -568,8 +591,17 @@ export function workshop(celebrate) {
     const head = (tab) => deskHead(p, shop, slot ?? 0, tab, button, fighting)
     if (practice.active) return head('dummy') + practice.render(button) + '</div>'
     if (chapter != null) return introView(chapter, button, read)
-    if (book)
-      return head('book') + bookView(p, focus, bookTier, fighting, button, !!practiceNear(p)) + '</div>'
+    if (book) {
+      if (wordOrder) {
+        const plan = wordPlan(p, focus, wordChoices, shop)
+        if (fighting || !plan?.order || JSON.stringify(plan.order) !== JSON.stringify(wordOrder)) wordOrder = undefined
+      }
+      return (
+        head('book') +
+        bookView(p, focus, bookTier, fighting, button, !!practiceNear(p), shop, wordChoices, wordOrder) +
+        '</div>'
+      )
+    }
     if (loan && shop) return lessonView(p, shop, loan, finished, button)
     const guides = smiths
       .filter((s) => s !== shop)

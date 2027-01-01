@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { words, runeKinds, stoneId, tharionLessons, wordClue } from '../client/runeLore.js'
+import { wordPlan } from '../client/wordPlan.js'
+import { words, smiths, runeKinds, stoneId, tharionLessons, wordClue } from '../client/runeLore.js'
 import { runeWords } from '../client/runeWords.js'
 import { activeStone, gear, prepare } from '../client/gear.js'
 import { socketKey } from '../client/runeSockets.js'
@@ -269,4 +270,230 @@ test('Tharion offers five optional narrated pages and a safe route into the book
   p.x -= 10
   assert.deepEqual(p, before)
   assert.equal(t(wordClue('scroll_ice').de, 'en'), wordClue('scroll_ice').en)
+})
+
+function wordSetup() {
+  const state = setup()
+  const { p } = state
+  Object.assign(p, { x: 8, z: -21, bag: { gold: 5000 }, runeDust: 800, equipment: {} })
+  p.skills.inscription = 0
+  function equip(base, kind, tier = 2) {
+    const id = kind ? socketKey(base, stoneId(kind, tier)) : base
+    p.bag[id] = 1
+    assert.ok(prepare(p, gear[id], true))
+    return id
+  }
+  return { ...state, equip }
+}
+
+function ashesSetup() {
+  const state = wordSetup()
+  const { p, equip } = state
+  equip('sword4', 'ember', 4)
+  equip('amulet4', 'focus')
+  const old = equip('bracers4', 'skill')
+  const hunt = stoneId('hunt', 2)
+  p.bag[hunt] = 1
+  p.quick = { 3: old }
+  p.wear = { [old]: 12 }
+  p.makers = { [old]: 'Arin' }
+  return { ...state, old, hunt }
+}
+
+test('Asche und Glut · drei vorhanden, zwei getragen, Entnahme und Einsetzen gemeinsam bestätigen', () => {
+  const { p, send, hunt, old } = ashesSetup()
+  const w = workshop()
+  const click = (op) => w.click(op, 'ashes', p, send)
+  const before = structuredClone(p)
+  click('book')
+  const html = w.render(p)
+  for (const lang of ['en', 'fr', 'es']) assert.match(t('Lose im Rucksack', lang), /backpack|sac|mochila/)
+  for (const label of [
+    '3/3 Vorhanden',
+    '2/3 Ausgerüstet',
+    'Ersetzt Geschickrune',
+    'Lose im Rucksack',
+    '115 Gold · 23 Runenstaub',
+    'Noch nicht aktiv',
+  ])
+    assert.ok(html.includes(label), label)
+  click('wordReview')
+  const preview = w.render(p)
+  for (const label of [
+    'Geschickrune',
+    'Abklingzeit',
+    'Jagdrune',
+    'Schaden gegen Monster',
+    '40 Gold · 8',
+    '75 Gold · 15',
+    'Wechseln und aktivieren',
+  ])
+    assert.ok(preview.includes(label), label)
+  click('wordCancel')
+  click('wordCommit')
+  assert.deepEqual(p, before)
+  click('wordReview')
+  click('wordCommit')
+  const now = socketKey('bracers4', hunt)
+  assert.equal(p.equipment.bracers, now)
+  assert.deepEqual([p.bag.gold, p.runeDust, p.forgeRevision], [4885, 777, 1])
+  assert.deepEqual([p.quick[3], p.makers[now], p.wear[now]], [now, 'Arin', 12])
+  assert.equal(p.bag[old], undefined)
+  assert.equal(p.bag[hunt], undefined)
+  assert.equal(p.bag[stoneId('skill', 2)], 1)
+  assert.equal(p.wordState.id, 'ashes')
+  assert.equal(p.wordState.power, 3)
+  assert.deepEqual(p.knownWords, ['ashes'])
+  assert.match(w.render(p), /Asche und Glut · Aktiv/)
+})
+
+test('All twelve words can be socketed in a single transaction on the worn pieces', () => {
+  for (const word of words) {
+    const { p, equip, send } = wordSetup()
+    for (const kind of word.kinds) {
+      equip(['sword4', 'armor4', 'bracers4', 'boots4', 'amulet4'][runeKinds[kind].slot])
+      p.bag[stoneId(kind, 2)] = 1
+    }
+    const plan = wordPlan(p, word.id, {}, smiths[1])
+    assert.equal(plan.result.id, word.id)
+    assert.equal(plan.steps.length, 3)
+    const msg = { ...plan.order, confirmed: true }
+    send(msg)
+    send(msg)
+    assert.equal(p.wordState.id, word.id)
+    assert.deepEqual([p.bag.gold, p.runeDust, p.forgeRevision], [4775, 755, 1])
+  }
+})
+
+test('Repriced, locked, unaffordable, distant, unconfirmed, stale or trial orders never partly pay or change a slot', () => {
+  for (const change of [
+    (_, m) => m.gold--,
+    (_, m) => m.dust--,
+    (_, m) => (m.confirmed = false),
+    (_, m) => (m.sources.hunt = 'bad'),
+    (_, m) => (m.quote = ''),
+    (p) => (p.bag.gold = 99),
+    (p) => (p.runeDust = 20),
+    (p) => (p.x = 20),
+    (p) => (p.runeTrial = {}),
+    (p) => (p.lockedRunes = [stoneId('hunt', 2)]),
+    (p) => (p.skills.inscription = 100),
+    (p) => delete p.bag[stoneId('hunt', 2)],
+    (p) => (p.forgeRevision = 5),
+    (p, m, g) => (p.watchUntil = g.now + 6000),
+    (p, m, g) => g.trading.sessions.set(p.id, {}),
+    (p, m, g, equip) => equip('bracers4', 'rage'),
+    (p, m, g, equip) => equip('sword4', 'ember', 3),
+  ]) {
+    const { g, p, send, equip } = ashesSetup()
+    const msg = { ...wordPlan(p, 'ashes', {}, smiths[1]).order, confirmed: true }
+    change(p, msg, g, equip)
+    const before = structuredClone(p)
+    send(msg)
+    assert.deepEqual(p, before, String(change))
+  }
+})
+
+test('A spare piece with the required rune keeps its own wear. The original bracers stay equipped', () => {
+  const { p, equip, send } = wordSetup()
+  equip('sword4', 'ember')
+  equip('amulet4', 'focus')
+  const target = equip('bracers4')
+  const donor = socketKey(target, stoneId('hunt', 2))
+  p.bag[donor] = 1
+  p.wear = { [target]: 7, [donor]: 54 }
+  p.makers = { [target]: 'Arin', [donor]: 'Mira' }
+  p.quick = { 1: target, 2: donor }
+  const plan = wordPlan(p, 'ashes', {}, smiths[1])
+  assert.deepEqual([plan.gold, plan.dust], [115, 23])
+  send({ ...plan.order, confirmed: true })
+  assert.deepEqual([p.wear[target], p.wear[donor]], [54, 7])
+  assert.deepEqual([p.makers[target], p.makers[donor]], ['Mira', 'Arin'])
+  assert.deepEqual([p.quick[1], p.quick[2], p.equipment.bracers], [donor, target, donor])
+  assert.equal(p.wordState.id, 'ashes')
+})
+
+test('Costs honor free sockets, inscription, shop limit and selected grade. A free ready word works away from town', () => {
+  const { p, hunt, send } = ashesSetup()
+  const epic = stoneId('hunt', 3)
+  p.bag[epic] = 1
+  p.skills.inscription = 75
+  p.runeGift = { freeInsert: true, choice: hunt }
+  const high = wordPlan(p, 'ashes', { hunt: epic }, smiths[1])
+  assert.equal(high.canApply, false)
+  assert.deepEqual([high.gold, high.dust], [212, 47])
+  send({ ...high.order, confirmed: true })
+  assert.ok(p.bag[epic])
+  const low = wordPlan(p, 'ashes', {}, smiths[1])
+  assert.deepEqual([low.gold, low.dust], [32, 7])
+  send({ ...low.order, confirmed: true })
+  assert.equal(p.runeGift.freeInsert, false)
+  p.x = 43
+  set(p, 'moon', 2)
+  set(p, 'hope', 4)
+  const ready = wordPlan(p, 'moon')
+  assert.deepEqual([ready.gold, ready.dust, ready.steps.length], [0, 0, 0])
+  send({ ...ready.order, confirmed: true })
+  assert.equal(p.wordState.id, 'moon')
+})
+
+test('Insufficient item grade, missing weapon and locked sources are separate from ownership', () => {
+  const { p, equip, hunt } = ashesSetup()
+  equip('bracers')
+  const part = () => wordPlan(p, 'ashes').parts[1]
+  assert.equal(part().problem, 'grade')
+  assert.ok(part().present)
+  p.lockedRunes = [hunt]
+  assert.equal(part().problem, 'locked')
+  delete p.equipment.melee
+  assert.equal(wordPlan(p, 'ashes').parts[0].problem, 'piece')
+  delete p.bag[hunt]
+  assert.equal(part().problem, 'missing')
+})
+
+test('Preview compares the previous word and myth, and only the final word gets discovered', () => {
+  const { p, send, equip } = wordSetup()
+  Object.assign(p, { x: -144, z: 206 })
+  equip('sword4', 'frost', 5)
+  equip('bracers4', 'precision')
+  equip('boots4', 'wind')
+  equip('amulet4', 'focus')
+  syncWords(p)
+  assert.equal(p.wordState.id, 'winter')
+  p.bag[stoneId('ember', 2)] = 1
+  p.bag[stoneId('hunt', 2)] = 1
+  const w = workshop()
+  w.click('book', 'ashes', p, send)
+  w.click('wordReview', 'ashes', p, send)
+  const html = w.render(p)
+  for (const label of ['Winterjäger', 'Asche und Glut', 'Bosskraft', '690 Gold · 138 Runenstaub'])
+    assert.ok(html.includes(label), label)
+  w.click('wordCommit', 'ashes', p, send)
+  assert.equal(p.wordState.id, 'ashes')
+  assert.deepEqual(p.knownWords, ['winter', 'ashes'])
+  assert.equal(p.bag[stoneId('frost', 5)], 1)
+  assert.equal(p.bag[stoneId('precision', 2)], 1)
+})
+
+test('Out of town or short of dust, prices remain visible but the client cannot confirm or reuse a preview', () => {
+  const { p, equip } = ashesSetup()
+  const w = workshop()
+  const click = (op) => w.click(op, 'ashes', p, () => assert.fail('stale preview'))
+  click('book')
+  for (const [x, dust, label] of [
+    [56, 500, 'data-smith'],
+    [8, 20, 'Es fehlen'],
+  ]) {
+    Object.assign(p, { x, runeDust: dust })
+    click('wordReview')
+    const html = w.render(p)
+    assert.match(html, /data-forge="wordCommit" data-item="ashes" disabled/)
+    assert.ok(html.includes(label))
+    click('wordCommit')
+  }
+  p.runeDust = 30
+  click('wordReview')
+  equip('bracers4', 'rage')
+  assert.doesNotMatch(w.render(p), /data-forge="wordCommit"/)
+  click('wordCommit')
 })

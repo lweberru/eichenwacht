@@ -1037,8 +1037,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         if (target) target.scrollTop = 0
         if (target && matchMedia('(max-width:790px)').matches && ['pick','component','myths'].includes(b.dataset.forge)) target.scrollIntoView({block:'start'})
       }
-      if (b.dataset.forge==='book' && item && matchMedia('(max-width:790px)').matches)
-        main.querySelector('.rune-book article')?.scrollIntoView({block:'start'})
+      if (item && ['book','wordReview','wordCancel','wordCommit','wordSource'].includes(b.dataset.forge)) {
+        const article = main.querySelector('.rune-book article')
+        if (article) {
+          article.scrollTop = 0
+          if (matchMedia('(max-width:790px)').matches) article.scrollIntoView({block:'start'})
+        }
+      }
       if (['review','result'].includes(b.dataset.forge))
         main.querySelector('.rd-right .rune-bill')?.scrollIntoView({block:'nearest'})
       return

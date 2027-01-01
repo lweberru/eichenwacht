@@ -411,6 +411,8 @@ Der Effekt gilt für die aktive Waffe. Für eine legendäre Waffenrune brauchst 
 
 Beim Wechsel der Runenart kosten legendäre Waffenrunen 500 Gold und 100 Runenstaub. Drei lose, ungeschützte legendäre Waffenrunen ergeben eine andere legendäre Waffenrune. Die Zielart darf unter den drei Zutaten nicht vorkommen. Inschriftenkunde ab Rang 25 senkt das Einsetzen auf 450 Gold und 100 Staub. Ab Rang 75 kostet das Entnehmen 200 Gold und 40 Staub.
 
+Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Runen im Rucksack oder auf einem anderen Stück. **Ausgerüstet** zählt die angelegten Runen ab Selten und die Rune der gezogenen Waffe. Mit **Runenwechsel und Aktivierung prüfen** vergleichst du Boni und Gebühren. Erst **Wechseln und aktivieren** führt alle Entnahmen und Einsätze zusammen aus. Ersetzte Runen bleiben dir im Rucksack erhalten.
+
 ## Runenwörter ab seltener Güte
 
 | Wort | Kombination | Wirkung für Selten / Episch / Legendär |

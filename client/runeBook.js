@@ -1,19 +1,9 @@
 import { runeWords } from './runeWords.js'
-import {
-  grades,
-  gradeEN,
-  runeKinds,
-  runeItems,
-  sockets,
-  socketEN,
-  stoneId,
-  wordDetail,
-  words,
-  tharionLessons,
-} from './runeLore.js'
-import { language } from './i18n.js'
+import { runeKinds, grades, gradeEN, stoneId, wordDetail, words, tharionLessons } from './runeLore.js'
+import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
-import { gear } from './gear.js'
+import { wordPlan, wordStock } from './wordPlan.js'
+import { reviewView, wordSummary } from './wordReview.js'
 
 export function introView(step, button, read) {
   const en = language() === 'en'
@@ -59,55 +49,20 @@ export function wordLink(p) {
     : (en ? 'Rune book' : 'Runenbuch') + ' · ' + (p.knownWords?.length || 0) + ' / ' + words.length
 }
 
-function component(p, ids, kind, en, button) {
-  const r = runeKinds[kind]
-  const equipped = runeItems[ids[r.slot]]
-  const ok = equipped?.kind === kind && equipped.tier >= 2
-  const names = en ? gradeEN : grades
-  let loose
-  let hint
-  if (ok) hint = names[equipped.tier]
-  else {
-    const usable = (key) => runeItems[key]?.kind === kind && runeItems[key].tier >= 2
-    const keys = Object.keys(p.bag).filter((id) => p.bag[id] > 0)
-    loose = keys.find(usable)
-    if (keys.some((id) => usable(gear[id]?.stone)))
-      hint = en ? 'Equip or draw the item' : 'Stück anlegen oder Waffe ziehen'
-    else if (keys.some(usable)) hint = en ? 'Ready to socket' : 'Lose im Rucksack'
-    else if (equipped?.kind === kind) hint = names[equipped.tier] + ' → ' + names[2]
-    else hint = en ? 'Missing · Rare or better' : 'Fehlt · ab Selten'
-  }
-  return (
-    '<div class="word-part' +
-    (ok ? ' complete' : '') +
-    '">' +
-    art(ok ? equipped.id : stoneId(kind, 2)) +
-    '<div><b>' +
-    (ok ? '✓ ' : '') +
-    (en ? r.en : r.name) +
-    '</b><small>' +
-    (en ? socketEN : sockets)[r.slot] +
-    ' · ' +
-    hint +
-    '</small></div>' +
-    (loose
-      ? button('component', loose, 'Einsetzen')
-      : !ok
-        ? '<button data-go="guidebook">Bestiarium</button>'
-        : '') +
-    '</div>'
-  )
-}
-
-export function bookView(p, focus, tier, fighting, button, canPractice = false) {
+export function bookView(p, focus, tier, fighting, button, canPractice = false, shop, choices, review) {
   const en = language() === 'en'
-  const { active, matches, ids, ready } = runeWords(p)
+  const { active, matches, ready } = runeWords(p)
   const known = p.knownWords || []
   const names = en ? gradeEN : grades
   const title = (w) => (en ? w.en : w.name)
-  const ranked = [...matches].sort((a, b) => a.missing.length - b.missing.length || b.tier - a.tier)
+  const stock = wordStock(p)
+  const owned = (w) => 3 - w.missing.filter((k) => !stock.has(k)).length
+  const ranked = [...matches].sort(
+    (a, b) => a.missing.length - b.missing.length || owned(b) - owned(a) || b.tier - a.tier,
+  )
   const current = matches.find((w) => w.id === focus) || active || ranked[0]
-  const tierShown = current.tier < 2 ? (p.runeTrial ? tier : 2) : current.tier
+  const tierShown = current.tier < 2 ? tier : current.tier
+  const plan = wordPlan(p, current.id, choices, shop, stock)
   let html =
     '<div class="rune-shop rune-book">' +
     '<h3>' +
@@ -133,24 +88,38 @@ export function bookView(p, focus, tier, fighting, button, canPractice = false) 
       ' · ' +
       names[active.tier] +
       '</strong>'
-  if (ready.length > 1)
+  if (p.runeTrial && ready.length > 1)
     html +=
       '<div class="options">' +
       ready.map((w) => button('word', w.id, title(w), fighting || w === active, w === active)).join('') +
       '</div>'
   if (fighting)
     html += '<small>' + (en ? 'Change words after combat.' : 'Wechsel nach Kampfende.') + '</small>'
-  html +=
-    '<div class="rd-grid"><article class="rd-right"><h3>' +
-    title(current) +
-    ' · ' +
-    names[tierShown] +
-    '</h3>' +
-    current.kinds.map((k) => component(p, ids, k, en, button)).join('') +
-    '<p>' +
-    wordDetail(current, tierShown, en) +
-    '</p>'
-  if (canPractice) html += button('dummy', current.id, 'An der Puppe testen', fighting)
+  html += '<div class="rd-grid"><article class="rd-right">'
+  if (p.runeTrial) {
+    html +=
+      '<h3>' +
+      title(current) +
+      ' · ' +
+      names[tierShown] +
+      '</h3>' +
+      current.kinds
+        .map(
+          (k) =>
+            '<div class="word-part">' +
+            art(stoneId(k, tierShown)) +
+            (current.missing.includes(k) ? t('Fehlt') + ' · ' : '✓ ') +
+            t(runeKinds[k].name) +
+            '</div>',
+        )
+        .join('') +
+      '<p>' +
+      wordDetail(current, tierShown, en) +
+      '</p>'
+  } else {
+    html += review ? reviewView(p, plan, shop, button) : wordSummary(p, plan, shop, fighting, button)
+  }
+  if (canPractice && !review) html += button('dummy', current.id, 'An der Puppe testen', fighting)
   if (current.id === 'rock')
     html +=
       '<small>' +
@@ -173,6 +142,9 @@ export function bookView(p, focus, tier, fighting, button, canPractice = false) 
       button('tryWord', current.id, en ? 'Test this word' : 'Dieses Wort testen', fighting)
   html +=
     '</article><section class="rd-left"><h3>' + (en ? 'All combinations' : 'Alle Kombinationen') + '</h3>'
+  if (!p.runeTrial)
+    html +=
+      '<div class="wr-columns"><span>' + t('Vorhanden') + '</span><span>' + t('Ausgerüstet') + '</span></div>'
   for (const w of ranked)
     html += button(
       'book',
@@ -180,9 +152,11 @@ export function bookView(p, focus, tier, fighting, button, canPractice = false) 
       '<span>' +
         (active === w ? '✦ ' : known.includes(w.id) ? '✓ ' : '') +
         title(w) +
-        '</span><span>' +
+        '</span>' +
+        (p.runeTrial ? '' : '<span>' + owned(w) + '/3</span>') +
+        '<span>' +
         (3 - w.missing.length) +
-        ' / 3</span>',
+        '/3</span>',
       false,
       w === current,
     )
