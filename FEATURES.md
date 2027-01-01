@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.152 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.153 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027
+## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027 · live
 
 - **Profil & Freigaben** im Charakterfenster mit drehbarer Vorschau. Namen in Chat, Team, Gilde, Kontakten, Duellen, Ranglisten und der Zielkarte öffnen das Profil. Alle sehen mindestens die Basis. Freigaben können Spezialisierungen und getragene Ausrüstung ergänzen. Admins sehen auch die Spezialisierung in der Figurenverwaltung.
 - **Arenasuche** bleibt beim Laufen, Pflücken, Angeln, Ernten und Abbauen erhalten. Der Kampf beendet die Suche weiterhin.

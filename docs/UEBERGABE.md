@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027
+## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027 · live
 
 - `server/accounts.js` bindet `heroProfile` an die aktuelle Sitzung. `server/heroProfiles.js` liefert nur die erlaubten Felder. Ohne `p.sharing` gilt Stufe 0. Die höchste passende Gruppenstufe gewinnt, eine persönliche Ausnahme per Figuren-ID hat Vorrang. Maximal 128 Ausnahmen je Figur. Stufe 1 ergänzt die verteilten Punkte und das Budget, Stufe 2 die getragene Ausrüstung. Fremde Rucksäcke, Fertigkeiten und Zauberbücher bleiben Admins vorbehalten. Die Freigaben selbst fehlen in den regulären Snapshots. `client/heroProfile.js` prüft offene Fremdprofile alle fünf Sekunden erneut.
 - `server/league.js` lässt beim Warten reine Sammelarbeit zu. Die bestehende Matchübernahme räumt `work` ab. Siehe [ARENA.md](../ARENA.md).
@@ -1054,6 +1054,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.153** mit [Spielcommit dd8029a](https://github.com/lweberru/eichenwacht/commit/dd8029aedf9394991d1e69f421ccbb5569e6a24b) und Build `f03a45c78d24` in Produktion. 2.028 Spieltests und drei MCP-Wissenstests bestanden. In Chromium mit lokalem Testkonto eine Profilfreigabe gespeichert. Für alle fünf Reittiere und neun Begleiter die GLB-Darstellung und sichtbare Pixel geprüft. Der Test auf echter iPad-Hardware steht aus.
+
+HTTPS und WSS melden denselben Build. Spielstart, Neuladen, alle vier Sprachen und drei Ligagrößen geprüft. Beide Sicherungen bestanden die Prüfsummen- und Ladeprüfungen. Alle bisherigen Figuren und Konten sind vorhanden. Karten, Häuser, Spawnpunkte und Wetterkonfiguration blieben identisch. Bei den geprüften Fortschrittsfeldern menschlicher Figuren gab es keine Abweichungen. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+## Frühere Veröffentlichung 1.3.152
 
 Am **1. Januar 2027** ging **1.3.152** mit [Spielcommit 63e67e0](https://github.com/lweberru/eichenwacht/commit/63e67e0b4b4955ba47c9244cd1cda9c2dc6f1a89) und Build `925b96a48167` in Produktion. 2.022 Spieltests und drei MCP-Wissenstests bestanden. HTTPS und WSS bestätigen den Build. Spielstart, Neuladen, alle Ligagrößen und vier Sprachen geprüft. Im öffentlichen Hörraum gelangen Refrainsprung, Sprachwechsel, Titelwechsel und 3D-Auftritte in Frostwacht und Hochquell. Alle 112 Zeitdateien und die angeforderten Bytebereiche aller 112 MP3s stimmten mit den lokalen Dateien überein. Das deutsche Rockstück wurde vollständig verglichen.
 
