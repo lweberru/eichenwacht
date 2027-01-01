@@ -1,3 +1,5 @@
+import { bridgeNotice } from './bridgeNotice.js'
+import { profileViewer } from './heroProfile.js'
 import { silentBeat } from './innPrograms.js'
 import { arenaResult } from './arenaResult.js'
 import { prizes } from './arenaRooms.js'
@@ -102,10 +104,12 @@ function transmit(m) {
   if (aiming?.art && ['weapon', 'equip', 'unequip', 'act', 'art', 'will'].includes(m.op)) cancelAim()
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
+const profiles = profileViewer(transmit, () => state?.me.id, release)
 const memories = memoryBook(send, log)
 const finds = lootFeed(log)
 const motion = playback()
 function leave() {
+  profiles.close()
   memories.reset()
   stalls.reset()
   diagnostics?.reset()
@@ -429,6 +433,7 @@ document.addEventListener('click', e => {
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
+    profiles.close()
     arenaResult(null)
     memories.reset()
     document.getElementById('gear-viewer')?.close()
@@ -438,6 +443,8 @@ function connect() {
   ws.onmessage = (e) => {
     const received = performance.now()
     const m = JSON.parse(e.data)
+    if (m.heroProfile) return profiles.receive(m)
+    if (m.roster || m.role !== undefined || (m.state && state?.me.id !== m.me.id)) profiles.close()
     if (m.probe !== undefined) return diagnostics?.echo(performance.now(), m)
     if (m.noteAvailable) return memories.offer()
     if (m.personalNotes && m.owner === state?.me.id) return memories.show(m.personalNotes)
@@ -557,6 +564,7 @@ function connect() {
         goal = null
       }
       arenaResult(m.duel, m.now)
+      bridgeNotice(m)
       state = m
       isTurnIn = turnInCheck(m)
       requiredJobIds = requiredJobs(m.me)

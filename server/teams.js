@@ -1,3 +1,4 @@
+import { profileLevel } from './heroProfiles.js'
 import { rankedPaths } from '../client/specializations.js'
 import { summarize } from './battleNotes.js'
 import { blocked } from './contacts.js'
@@ -326,7 +327,7 @@ export class Teams {
     if (this.groups[p.team]?.[0] === p.id)
       for (const req of this.applications.values())
         if (req.leader === s && this.validRequest(req))
-          requests.push({ id:req.id, name:req.sender.p.name, reason:req.reason, automated:req.sender.p.automated || undefined })
+          requests.push({ id:req.id, person:req.sender.p.id, name:req.sender.p.name, reason:req.reason, automated:req.sender.p.automated || undefined })
     const portal = this.portalFor(p)
     return {
       requests: requests.length ? requests : undefined,
@@ -346,7 +347,7 @@ export class Teams {
       members: this.members(p).map((q) => ({
         id: q.id,
         name: q.name,
-        ...(q.mastery?.plan && {specialties:rankedPaths(q.mastery.plan)}),
+        ...(q.mastery?.plan && profileLevel(q,p) >= 1 && {specialties:rankedPaths(q.mastery.plan)}),
         online: this.game.connected(q.id),
         ...(q.automated && { automated: true }),
         effects: q !== p && this.game.connected(q.id) && !this.game.online.get(q.id)?.match ? this.effects(q) : undefined,

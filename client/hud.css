@@ -212,7 +212,7 @@
   border-radius: 4px;
   touch-action: pan-y;
 }
-#history .chat-author::after { content: ' ＋'; color: #ffda8d; }
+#history .chat-author::after { content: ' ↗'; color: #ffda8d; }
 #history .chat-author:is(:hover, :focus-visible) { outline: 1px solid #edc57d; }
 .chat-invitation {
   color: #ffdf9c;
@@ -427,3 +427,8 @@
 #panel.map .place-info small {color:#b7d9d4;}
 #panel.map .place-info footer {display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
 #panel.map .place-info footer button {min-height:40px; margin-left:auto;}
+#bridge-notice:not([hidden]) {
+  position:absolute; top:23%; left:50%; transform:translateX(-50%); pointer-events:none;
+  color:#fff1bd; background:#381b12ed; border:1px solid #ffc367; border-radius:10px;
+  padding:.55em .9em; max-width:76vw; text-align:center; font-weight:700; z-index:12;
+}

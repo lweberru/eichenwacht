@@ -22,11 +22,14 @@ export const petMoves = {
   wyrm: ['Flammenatem', 'Speit Feuer auf ein Ziel in bis zu 6 m Entfernung.'],
 }
 
+export const animalPortrait = type =>
+  '<canvas class="animal-portrait" aria-hidden="true" data-species="' + type + '"></canvas>'
+
 export function modePanel(p) {
   if (!p.pets.length || p.stabled) return ''
   const mode = petMode(p)
   const [ability, description] = petMoves[p.pets[0]]
-  return '<section class="pet-modes"><strong>' + species[p.pets[0]].name + '</strong><div>' +
+  return '<section class="pet-modes">' + animalPortrait(p.pets[0]) + '<strong>' + species[p.pets[0]].name + '</strong><div>' +
     Object.entries(petModes).map(([key,[label]]) =>
       '<button data-op="petMode" data-item="' + key + '" aria-pressed="' + (key === mode) + '">' + label + '</button>'
     ).join('') + '</div><p>' + petModes[mode][1] +
@@ -95,6 +98,7 @@ export function companionList(p, now, row, button) {
                 ) + button('Einstallen', 'stable', i)
               : button('Rufen', 'pet', i)),
           button('Freilassen', 'release', i),
+          animalPortrait(v),
         )
       })
       .join('') +

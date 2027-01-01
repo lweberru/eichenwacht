@@ -2,6 +2,14 @@
 
 **Version 1.3.152 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027
+
+- **Profil & Freigaben** im Charakterfenster mit drehbarer Vorschau. Namen in Chat, Team, Gilde, Kontakten, Duellen, Ranglisten und der Zielkarte öffnen das Profil. Alle sehen mindestens die Basis. Freigaben können Spezialisierungen und getragene Ausrüstung ergänzen. Admins sehen auch die Spezialisierung in der Figurenverwaltung.
+- **Arenasuche** bleibt beim Laufen, Pflücken, Angeln, Ernten und Abbauen erhalten. Der Kampf beendet die Suche weiterhin.
+- **Zugbrücken** warnen vier Sekunden lang und öffnen in einer Sekunde. Das Boot wartet bis zur Durchfahrt. Auf dem geöffneten Teil gelten die Wasserregeln. Neue Fußgänger setzen die Frist nicht zurück.
+- **Heim & Tiere** zeigt die fünf Reittierarten und alle neun Begleiterarten mit ihren animierten 3D-Modellen. Nur sichtbare Modelle werden mit höchstens zwölf Bildern pro Sekunde gezeichnet. Der Stall zählt die verfügbaren Rassen dynamisch.
+- 2.028 Spieltests und drei MCP-Wissenstests bestanden. In Chromium alle 14 Tierarten mit sichtbaren GLB-Modellen geprüft. Profilansicht bei 320, 390, 768 und 1.280 Pixel Breite ohne horizontalen Überlauf. Die Leistung auf einem echten iPad ist noch offen.
+
 ## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · live
 
 - **[Sieben Schänken](docs/AUDIO.md)** spielen 28 Lieder in vier Sprachen. Die fünf Bandmitglieder wechseln passend zum Lied ihre Instrumente. In Frostwacht gibt es Hardrock mit „Der Berg schlägt zurück“.

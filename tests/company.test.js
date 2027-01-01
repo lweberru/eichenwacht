@@ -563,3 +563,41 @@ test('Ranking pages keep world ties across pages and locate the actual row even 
   assert.equal(responses.at(-1).standings.serial,0)
   assert.equal(responses.at(-1).ranking.length,20)
 })
+
+import { heroProfile } from '../server/heroProfiles.js'
+test('Profile · Freigaben gehören der eigenen Figur, Ausnahmen und Entzug gelten auch im Team', () => {
+  const {g,a,b,c,invite,team} = setup()
+  const accounts = g.db.accounts = {}
+  for (const [s,key] of [[a,'Ada'],[b,'Bela'],[c,'Cara']]) accounts[s.p.id] = {id:s.p.id,chars:[key]}
+  let saved = 0
+  const read = (s,q,change) => heroProfile(g, accounts[s.p.id], s, {id:q.p.id,change,admin:true,access:2},()=>saved++)
+  a.p.mastery = {plan:{frost:42}}
+  invite()
+  for (const key of ['mastery','model','equipped','private','settings']) assert.ok(!(key in read(b,a)))
+  assert.equal(g.snapshot(b).party.members.find(x=>x.id===a.p.id).specialties,undefined)
+  assert.equal(read(a,a,{scope:'team',value:1}).settings.team,1)
+  assert.deepEqual(read(b,a).mastery.plan,{frost:42})
+  assert.equal(read(b,a).equipped,undefined)
+  assert.equal(read(c,a).access,0)
+  assert.equal(read(a,b,{scope:'person',id:b.p.id,value:0}).grant,0)
+  assert.equal(read(b,a).access,0)
+  assert.equal(read(a,b,{scope:'person',id:b.p.id,value:null}).grant,null)
+  assert.equal(read(b,a).access,1)
+  team(b,'leave')
+  assert.equal(read(b,a).access,0)
+  a.p.guild=b.p.guild='guild'
+  read(a,a,{scope:'guild',value:2})
+  assert.ok(Array.isArray(read(b,a).equipped))
+  assert.equal(read(b,a).private,undefined)
+  delete b.p.guild
+  delete a.p.guild
+  assert.equal(read(b,a).access,0)
+  assert.equal(read(b,a,{scope:'everyone',value:3}).error,'invalid')
+  assert.equal(saved,4)
+  assert.equal(g.snapshot(a).me.sharing,undefined)
+  const copy = new Game(JSON.parse(JSON.stringify(g.db)))
+  assert.equal(copy.db.players.Ada.sharing.team,1)
+  accounts[b.p.id].admin=true
+  assert.deepEqual(read(b,a).private.bag,a.p.bag)
+  assert.equal(heroProfile(g,{...accounts[b.p.id]},b,{id:a.p.id}).error,'missing')
+})

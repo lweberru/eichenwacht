@@ -34,6 +34,10 @@ Die Krone im Spielmenü öffnet die Arena direkt. **Antreten** enthält Format, 
 
 Im 1 vs 1 startet man allein. Im 4 vs 4 braucht man ein vollständiges Team. Im 2 vs 2 kann man als festes Paar antreten oder allein **Partner suchen** wählen. Die Leitung eröffnet die Anmeldung, jedes menschliche Mitglied bestätigt. Während der Suche bleibt das Spiel bedienbar. Eine geänderte Besetzung hebt die Anmeldung auf. Bei einem Treffer haben alle 20 Sekunden zur Annahme. Der Server kontrolliert Verfügbarkeit und Besetzung nochmals vor dem Wechsel. Eine abgewiesene Gegenseite soll ihren Platz behalten. Optional sind nur menschliche Gegner zulässig.
 
+### Sammeln während der Suche ab 1.3.153
+
+Laufen, Kräuterpflücken, Holzfällen, Schürfen, Ernten und Angeln lassen das Ticket und die bisherige Wartezeit bestehen. Das gilt auch für jedes Mitglied eines angemeldeten Teams. Bei der Übernahme in die Arena endet ein angefangener Sammelvorgang ohne zusätzliche Beute. Fertige Erträge bleiben erhalten. Die Annahmefrist und der Abbruch bei Kampf, Handel, Vorratsherstellung, Reiten, Bootsfahrt, Instanzwechsel oder einer ungültig gewordenen Teamzusammensetzung gelten weiter. Die Prüfung liegt in `server/league.js` und der Wechsel in die Kampfsimulation in `server/duels.js`.
+
 ### Zufälliges Doppel ab 1.3.143
 
 Die Einzelanmeldung zum Doppel bleibt in der Zweierwertung. Der Server bevorzugt passende Menschen und lost unter ähnlich guten Kandidaten. Dabei berücksichtigt er die persönliche Zweierwertung, Ausrüstung, Sperrliste und Kontozugehörigkeit. Wenn beide Menschen zusammen spielen, gilt die strengere KI-Einstellung. Bei „Mit KI“ darf standardmäßig nach zehn Sekunden auch eine freie KI einspringen. Das Duo kann auf andere Zufallsduos oder feste Teams treffen.

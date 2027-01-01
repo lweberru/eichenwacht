@@ -1,3 +1,4 @@
+import { holdBoat } from './drawbridges.js'
 import { bank, faceWater, iceAt, onPier, outside, swimming, wet } from './land.js'
 import { depthAt } from './depths.js'
 import { dist } from './world.js'
@@ -200,6 +201,7 @@ export function moveBoat(boat, dx, dz, ice, boats = []) {
       nz = boat.z + dz / n
     const oldX = boat.x,
       oldZ = boat.z
+    if (holdBoat(boat,{x:nx,z:nz},ice)) break
     if (waterClear({ x: nx, z: nz }, ice, boats, boat.id)) {
       boat.x = nx
       boat.z = nz

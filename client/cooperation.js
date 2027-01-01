@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { singleReach } from './arcana.js'
 import { clearShot } from './cover.js'
 import {sigils} from './specializations.js'
@@ -45,7 +46,7 @@ export function partyKey(state) {
 }
 function joinPanel(state, lead) {
   const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-  const name = q => escape(q.name) + (q.automated ? ' (KI)' : '')
+  const name = q => profileLink(q.person || q.local?.[0]?.id || q.id,q.name) + (q.automated ? ' (KI)' : '')
   const requests = state.party?.requests
   if (lead && requests?.length)
     return '<section class="team-requests"><h3>Beitrittsanfragen</h3>' +
@@ -89,7 +90,7 @@ export function partyPanel(state) {
   if (invite)
     html +=
       '<section class="loadout"><strong>' +
-      invite.name +
+      profileLink(invite.owner,invite.name) +
       (invite.automated ? ' (KI)' : '') +
       ' lädt dich ein' +
       (invite.reason ? ' · ' + invite.reason : '') +
@@ -105,7 +106,7 @@ export function partyPanel(state) {
       '<section class="loadout"><strong>◎ Teamportal · ' +
       portal.place +
       '</strong><p>Geöffnet von ' +
-      portal.ownerName +
+      profileLink(portal.owner,portal.ownerName) +
       ' · noch ' +
       left +
       ' s.</p><div class="options">' +
@@ -120,7 +121,7 @@ export function partyPanel(state) {
     for (const [i, q] of team.entries()) {
       html +=
         '<div class="row"><div><strong>' +
-        q.name + symbols(q) +
+        profileLink(q.id,q.name) + symbols(q) +
         '</strong><small>' +
         (i ? 'Mitglied' : 'Leitung') +
         ' · ' +
@@ -141,7 +142,7 @@ export function partyPanel(state) {
         .map(
           (q) =>
             '<div class="row"><div>' +
-            q.name + (q.automated ? ' (KI)' : '') +
+            profileLink(q.id,q.name) + (q.automated ? ' (KI)' : '') +
             '</div>' +
             (q.invited ? '<small>Eingeladen</small>' : button('Einladen', 'invite', q.id)) +
             '</div>',
@@ -225,7 +226,7 @@ export function playerCard(state, q, risk = false) {
   }
   return (
     '<div><strong>' +
-    q.name +
+    profileLink(q.id,q.name) +
     (q.guildmate ? ' · Gilde' : '') +
     (q.teamTruce ? ' · <span>Teamschutz</span>' : '') +
     ' · ⚖ ' +
@@ -273,7 +274,7 @@ export function cooperation(send, select, action) {
         request.dataset.id = invite.id
         request.innerHTML =
           '<div><strong>' +
-          invite.name +
+          profileLink(invite.owner,invite.name) +
           (invite.automated ? ' (KI)' : '') +
           '</strong><small>' +
           (invite.reason || 'Teameinladung') +

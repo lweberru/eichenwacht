@@ -1,3 +1,4 @@
+import { heroProfile } from './heroProfiles.js'
 import { editBalance } from '../client/spellBalance.js'
 import { precipitationRates, weatherMinutes } from '../client/climate.js'
 import { population } from './infoFeed.js'
@@ -913,6 +914,11 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           c.lastPair = Date.now()
           try { return send(feed.personal(a, m.action)) }
           catch { return fail('Freigabe nicht verfügbar.') }
+        }
+        if (m.op === 'heroProfile') {
+          if (!Number.isSafeInteger(m.serial) || typeof m.id !== 'string' || m.id.length > 100) return
+          if (!c.inWorld() || controllers.get(session)?.detach !== detach) return
+          return send({ heroProfile:heroProfile(game, a, session, m, save), serial:m.serial, owner:session.p.id })
         }
         if (m.op === 'preferences') {
           if (validLanguage(m.lang)) a.lang = m.lang

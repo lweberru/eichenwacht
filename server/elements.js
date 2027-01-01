@@ -1,3 +1,4 @@
+import { bindCrossings } from '../client/drawbridges.js'
 import { clearShot } from '../client/cover.js'
 import { fieldMagic, insideField } from '../client/elements.js'
 import { recovery } from '../client/survival.js'
@@ -12,7 +13,7 @@ export class Elements {
     this.data = game.db.elements ??= { ice: [], blazes: {} }
   }
   get ice() {
-    return this.data.ice
+    return bindCrossings(this.data.ice,this.game.bridges?.active)
   }
   get blazes() {
     return this.data.blazes

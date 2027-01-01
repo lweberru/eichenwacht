@@ -109,6 +109,7 @@ export class Guilds {
         count: members.length,
         level: guildLevel(g.renown),
         master: members.find((q) => q.guildRank === 4)?.name,
+        masterId: members.find((q) => q.guildRank === 4)?.id,
       }
       directory.push(summary)
       for (const r of g.requests) {
@@ -118,7 +119,7 @@ export class Guilds {
             until: r.until,
             group: g.id,
             name: g.name,
-            by: this.characters.get(r.by)?.name,
+            byId: r.by, by: this.characters.get(r.by)?.name,
           })
       }
       if (p.guild !== g.id) continue
@@ -149,8 +150,8 @@ export class Guilds {
         mine.requests = g.requests.map((r) => ({
           id: r.id,
           until: r.until,
-          name: this.characters.get(r.player).name,
-          by: this.characters.get(r.by)?.name,
+          person: r.player, name: this.characters.get(r.player).name,
+          byId: r.by, by: this.characters.get(r.by)?.name,
         }))
     }
     directory.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'))

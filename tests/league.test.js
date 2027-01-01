@@ -1153,3 +1153,40 @@ test('Arena · bei Deckung scheitern Einzelzauber ohne Kosten, Gruppenmagie erre
     assert.ok(!enemy.p.aegis)
   }
 })
+
+import { gatherHerb } from '../server/gathering.js'
+test('Liga · Laufen und Sammeln behalten die Anmeldung bis zum Match', () => {
+  const {g,all:[s,b],send}=setup()
+  send(s,'join')
+  const ticket=s.ticket
+  assert.ok(ticket)
+  g.handle(s,{op:'move',dx:1,dz:0})
+  gatherHerb(g,s,{id:'plant',type:'herb',plant:'herb',x:s.p.x,z:s.p.z})
+  assert.equal(s.work.kind,'herb')
+  g.now+=600
+  g.duels.tick(.05)
+  assert.equal(s.ticket,ticket)
+  send(b,'join')
+  g.now+=550
+  g.duels.tick(.05)
+  send(s,'accept')
+  send(b,'accept')
+  assert.ok(s.match)
+  assert.equal(s.work,null)
+})
+test('Liga · Auch das Team kann angeln und abbauen, Kampf beendet die Suche', () => {
+  const {g,sides:[[s,b]],send}=setup(2)
+  send(s,'join')
+  send(b,'accept')
+  const ticket=s.ticket
+  assert.ok(ticket)
+  b.work={id:'tree',required:3,done:1,until:g.now+20000}
+  s.work={kind:'fish',until:g.now+20000}
+  g.duels.tick(.05)
+  assert.equal(b.ticket,ticket)
+  b.p.watchUntil=g.now+5000
+  b.p.lastHit=g.now
+  g.now+=550
+  g.duels.tick(.05)
+  assert.ok(!s.ticket && !b.ticket)
+})

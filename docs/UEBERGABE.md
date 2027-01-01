@@ -6,6 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027
+
+- `server/accounts.js` bindet `heroProfile` an die aktuelle Sitzung. `server/heroProfiles.js` liefert nur die erlaubten Felder. Ohne `p.sharing` gilt Stufe 0. Die höchste passende Gruppenstufe gewinnt, eine persönliche Ausnahme per Figuren-ID hat Vorrang. Maximal 128 Ausnahmen je Figur. Stufe 1 ergänzt die verteilten Punkte und das Budget, Stufe 2 die getragene Ausrüstung. Fremde Rucksäcke, Fertigkeiten und Zauberbücher bleiben Admins vorbehalten. Die Freigaben selbst fehlen in den regulären Snapshots. `client/heroProfile.js` prüft offene Fremdprofile alle fünf Sekunden erneut.
+- `server/league.js` lässt beim Warten reine Sammelarbeit zu. Die bestehende Matchübernahme räumt `work` ab. Siehe [ARENA.md](../ARENA.md).
+- `server/bridges.js` steuert Anfahrt, Warnzeit, Öffnung und Schließen auf Hauptfluss und Nebenarmen. `client/drawbridges.js` verknüpft den flüchtigen Zustand mit dem jeweiligen Wasserkontext für Bewegung und Vorhersage. Keine Brückentimer im Spielstand. `client/bridgeNotice.js` zeigt den Countdown in vier Sprachen.
+- `client/guideModels.js` teilt den Renderer des Bestiariums mit dem Tiermenü. Die Sichtbarkeitsprüfung aktiviert nur sichtbare Modelle. Im Stall gelten 12 Bilder pro Sekunde und bei reduzierter Bewegung Standbilder.
+
 ## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · live
 
 [Bühne und Hörraum](AUDIO.md) verwenden dieselben 112 Mischungen mit Zeitmarken und Text. Die 28 Kennungen bleiben für Musikwünsche und gespeicherte Gastspiele erhalten. `client/innPrograms.js` setzt für MP3 und JSON gemeinsam `mix=3`. `client/stage.js` bestimmt die Instrumente. `client/listeningStage.js` lädt erst nach dem Einschalten der 3D-Bühne. Anspielprobe über Frostwacht → Der Berg schlägt zurück → Refrain, dann Gesangssprache wechseln.

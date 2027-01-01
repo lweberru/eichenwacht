@@ -485,3 +485,69 @@
 .kit-book .loss, .diff .loss { color: #ffafa0 }
 .diff .gain { color: #a4eab9 }
 .diff { margin-top: .4em; line-height: 1.5; white-space: normal }
+
+/* Names remain compact in the team, chat, ladder and guild lists. */
+body button.hero-link {
+  display:inline!important; width:auto!important; min-width:0!important; min-height:0!important;
+  height:auto!important; padding:0!important; margin:0!important; max-width:100%;
+  border:0!important; background:none!important; box-shadow:none!important;
+  font:inherit; color:inherit; text-align:inherit; text-decoration:underline dotted #d5b579;
+  text-underline-offset:.2em; overflow-wrap:anywhere; cursor:pointer; pointer-events:auto;
+}
+body button.hero-link:is(:hover,:focus-visible) { color:#ffdf91; text-decoration-style:solid }
+#panel .book-tabs.portrait-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#hero-profile {
+  color:#f6ebd6; border:1px solid #cda45c; border-radius:16px; padding:0;
+  background:linear-gradient(125deg,#243237,#121d24 55%,#17292b);
+  width:min(770px,94vw); max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  box-shadow:0 12px 58px #000b; font-size:16px; line-height:1.35;
+}
+#hero-profile::backdrop { background:#071115a8 }
+#hero-profile header,.hero-turn,.hero-share label {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+#hero-profile header {
+  position:sticky; top:0; z-index:2; padding:9px 16px; background:#192329;
+  border-bottom:1px solid #9a764c; color:#ffda8f; font:bold 1.18em Georgia,serif;
+}
+#hero-profile output { margin-left:auto; color:#94efce; font:14px system-ui }
+#hero-profile :is(select,button) {
+  border-radius:8px; border:1px solid #a17f50; background:#101a20; color:#ffe3a9;
+  padding:7px; min-height:40px; min-width:40px; max-width:100%; font:inherit;
+}
+#hero-profile button { font-size:21px; line-height:1 }
+#hero-profile :is(select,button):hover { border-color:#ffda8f }
+.hero-body { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:14px; padding:14px }
+.hero-info,.hero-private,.hero-items,.hero-paths,.hero-share { display:grid; gap:10px; align-content:start; min-width:0 }
+.hero-figure,.hero-private,.hero-items,.hero-paths,.hero-share {
+  padding:14px; background:#07131775; border:1px solid #c398574d; border-radius:12px;
+}
+.hero-figure {
+  position:sticky; top:74px; align-self:start; text-align:center;
+  background:radial-gradient(ellipse at center,#476063 0%,#1a333b 53%,#121d24 88%);
+}
+.hero-model { height:min(34vh,300px) }
+.hero-model canvas { width:100%; height:100%; object-fit:contain }
+.hero-figure h2 { margin:2px 0; color:#ffdf9a; overflow-wrap:anywhere; font:bold 1.55em Georgia,serif }
+#hero-profile small,.hero-paths p,.hero-share p { color:#c2d5d0; margin:0; font-size:.9em }
+.hero-turn { font-size:.92em }
+.hero-share label span { overflow-wrap:anywhere }
+.hero-share select { width:59% }
+.hero-info strong,.hero-paths strong { color:#f8d18c }
+.hero-paths>div { display:grid; grid-template-columns:minmax(6em,auto) 1fr 2em; gap:8px; align-items:center }
+.hero-paths meter { width:100%; min-width:0; accent-color:var(--path) }
+.hero-paths meter::-webkit-meter-optimum-value { background:var(--path) }
+.hero-paths b { text-align:right }
+.hero-items>div { display:flex; gap:10px; align-items:center }
+.hero-items .art { width:42px; height:42px; flex:none }
+.hero-items small,.hero-items b { display:block }
+#hero-profile summary { color:#90dfca; cursor:pointer; padding:6px 0 }
+@media(max-width:640px) {
+  .hero-body { grid-template-columns:minmax(0,1fr); padding:8px; gap:8px }
+  .hero-model { height:21dvh }
+  .hero-figure { position:static; padding:8px }
+  #hero-profile { font-size:14px }
+  #hero-profile header { padding:6px 9px }
+  .hero-share label { flex-wrap:wrap; gap:4px }
+  .hero-share select { flex:auto }
+}

@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
 
@@ -161,10 +162,11 @@ export function leagueView(state, view) {
   const controls = state.league ? '<div class="league-row">' + prompt(state.league, state.now) + '</div>' : ''
   if (!d) return header + controls
   const w = d.wallet
+  const names = (members,name) => members?.map(q=>profileLink(q.id,q.name)).join(' + ') || esc(name)
   const line = (q) =>
     '<div class="league-place"><strong>' +
     (q.rank ? '#' + q.rank + ' ' : '') +
-    esc(q.name) +
+    names(q.members,q.name) +
     '</strong><b>' +
     q.score +
     '</b>' +
@@ -242,11 +244,11 @@ export function leagueView(state, view) {
       '</b>' +
       (state.league ? '' : tabs) +
       '<p>' +
-      t('Team oder Einzelspieler, zu Fuß und kampffrei im Freien.') +
+      t('Team oder Einzelspieler, zu Fuß und kampffrei im Freien.')+' '+t('Beim Warten kannst du weiterlaufen und sammeln. Beim Eintritt endet eine laufende Ernte.') +
       '</p><strong>' +
       t('Besetzung') +
       ' · ' +
-      (team.length ? team.map((q) => esc(q.name)).join(' + ') : esc(state.me.name)) +
+      (team.length ? team.map((q) => profileLink(q.id,q.name)).join(' + ') : esc(state.me.name)) +
       (randomPartner
         ? ' + ' + (esc(state.league?.partner || '') || t('Zufälliger Partner'))
         : ' · ' + (team.length || 1) + ' / ' + n) +
@@ -330,7 +332,7 @@ export function leagueView(state, view) {
               h.seconds +
               ' s<br>' +
               h.names
-                .map((name, i) => (h.winner === i ? '♛ ' : '') + esc(name))
+                .map((name, i) => (h.winner === i ? '♛ ' : '') + names(h.members?.[i],name))
                 .join(h.winner === -1 ? ' = ' : ' ⚔ ') +
               '</p>',
           )

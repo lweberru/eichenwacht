@@ -1,3 +1,4 @@
+import { profilePaths } from './heroLinks.js'
 import { names, skills, spells } from './world.js'
 import { gear, equipped } from './equipment.js'
 import { groups, maxima } from './progression.js'
@@ -19,6 +20,7 @@ const numeric = (label, action, n, min = 0, max = 100, icon = '') =>
 const toggle = (on, cmd) => button(on ? 'Entfernen' : 'Hinzufügen', cmd + (on ? ' aus' : ' an'))
 const pages = {
   stats: 'Figur',
+  specialization: 'Spezialisierung',
   skills: 'Fertigkeiten',
   book: 'Zauber',
   bag: 'Gepäck',
@@ -53,6 +55,7 @@ function contents(data, page) {
         .join('')
     )
   }
+  if (page === 'specialization') return profilePaths(p.mastery)
   if (p.locked) return '<p>Bearbeitung nach Wiederkehr, Haft oder Fahrt möglich.</p>'
   if (p.testing && p.id !== data.self) return '<p>Diese Figur verwendet gerade ein Testprofil.</p>'
   if (page === 'stats') {

@@ -48,14 +48,14 @@ function setup(card, modern) {
   pivot.position.sub(bounds.getCenter(new T.Vector3()))
   // Grazing extends the muzzle well beyond a standing animal. Wings can
   // also be folded when the initial bounds are measured.
-  const padding = ['cow', 'pinto', 'dun', 'frostmare', 'bat'].includes(type) ? 0.65
+  const padding = ['cow', 'pinto', 'dun', 'frostmare', 'moonhorn', 'embermane', 'bat'].includes(type) ? 0.65
     : actor.isMonsterRig ? 0.74 : 0.82
   cell.scale.setScalar(padding / Math.max(size.x, size.y, 0.01))
   Object.assign(card, { actor, cell, pivot, modern })
   canvas.dataset.model = actor.isRealisticBeast || actor.isRealisticFoe ? 'glb' : 'mesh'
 }
 
-export function displayGuide(grid) {
+export function displayGuide(grid, fps = 18) {
   stop?.()
   if (!grid) return
   studio ||= createStudio()
@@ -89,7 +89,7 @@ export function displayGuide(grid) {
   function draw(now) {
     if (!grid.isConnected || grid.closest('[hidden]')) return stop()
     frame = requestAnimationFrame(draw)
-    if (now - last < 1000 / 18 || !visible.size) return
+    if (now - last < 1000 / fps || !visible.size) return
     last = now
     const queue = []
     for (const card of visible.values()) {

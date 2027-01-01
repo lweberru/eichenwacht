@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { dist } from './world.js'
 import { sight, depthAt } from './depths.js'
 const nearby = (s) =>
@@ -52,7 +53,7 @@ export function duels(s) {
     .map(
       (q) =>
         '<div class="row"><strong>' +
-        q.name + (q.automated ? ' · <span>KI</span>' : '') +
+        profileLink(q.id,q.name) + (q.automated ? ' · <span>KI</span>' : '') +
         '</strong><span>' +
         (sides ? (q.side ? 'Rot · ' : 'Blau · ') : '') +
         (q.ok ? '✓ Bereit' : 'Eingeladen') +
@@ -64,7 +65,7 @@ export function duels(s) {
     .map(
       (q) =>
         '<div class="row"><b>' +
-        q.name + (q.automated ? ' · <span>KI</span>' : '') +
+        profileLink(q.id,q.name) + (q.automated ? ' · <span>KI</span>' : '') +
         '</b><span>' +
         (q.duelBlocked || (sides
           ? button('Blau', 'invite', q.id, 0) + button('Rot', 'invite', q.id)

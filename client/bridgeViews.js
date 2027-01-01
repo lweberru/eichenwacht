@@ -114,22 +114,10 @@ export function liftDeck(model,stream,classic) {
   return root
 }
 
-// Begin lifting about 1.5 s before a fast ship arrives. Distance drives
-// the easing, so a change of course reverses the movement without a timer.
-export function liftAt(crossing,boats) {
-  const {x,z}=crossing.classic.position
-  const {s=1,c=0,halfLen=5.4}=crossing.stream || {}
-  let level=0
-  for(const b of boats) {
-    const dx=b.x-x,dz=b.z-z
-    if(Math.abs(dx)>24 || Math.abs(dz)>24) continue
-    const along=Math.abs(dx*s+dz*c), gap=Math.abs(dz*s-dx*c)
-    if(along>halfLen+3) continue
-    const reach=b.crew?.length ? (21-gap)/15 : (6-gap)/2
-    const t=Math.max(0,Math.min(1,reach,(halfLen+3-along)/3))
-    level=Math.max(level,t*t*(3-2*t))
-  }
-  return level
+// Match the authoritative opening fraction, easing the hinges at both ends.
+export function liftAt(i,states) {
+  const t = states.find(b=>b.i===i)?.lift || 0
+  return t*t*(3-2*t)
 }
 
 // The banks and hinge pins remain in place when the timber deck lifts.
@@ -163,9 +151,9 @@ export function bridgeViews(scene, crossings) {
     }
     scene.add(base)
   }
-  return (boats=[],viewer) => {
+  return (states=[],viewer) => {
     const key = realisticPropKey(bridge)
-    for (const crossing of crossings) {
+    for (const [i,crossing] of crossings.entries()) {
       const { classic, stream } = crossing
       if (key && !crossing.oak) {
         crossing.oak = fitBridge(realisticProp(key, bridge), classic, stream)
@@ -184,7 +172,7 @@ export function bridgeViews(scene, crossings) {
       }
       let next = key ? crossing.oak : classic
       const local=viewer && Math.abs(viewer.x-classic.position.x)<90 && Math.abs(viewer.z-classic.position.z)<90
-      const level=local && boats.length ? liftAt(crossing,boats) : 0
+      const level = local && states.length ? liftAt(i,states) : 0
       if(level>0) {
         const slot=key?'oakLift':'classicLift'
         next=crossing[slot] ??= liftDeck(next,stream,!key)

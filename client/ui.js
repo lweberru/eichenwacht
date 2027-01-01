@@ -220,8 +220,8 @@ export const menus = {
   settings: 'O',
   map: 'M',
 }
-const row = (k, text, btn = '') =>
-  '<div class="row">' + (k ? art(k) : '') + '<div>' + text + '</div>' + btn + '</div>'
+const row = (k, text, btn = '', portrait = '') =>
+  '<div class="row">' + (k ? art(k) : portrait) + '<div>' + text + '</div>' + btn + '</div>'
 const button = (txt, op, item = '', disabled = false) =>
   '<button data-op="' +
   op +
@@ -633,8 +633,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic', lesson })
   }
   let fromPortrait=false
+  const sharingButton = () => '<button data-hero-profile="'+state.me.id+'">'+t('Profil & Freigaben')+'</button>'
   function portraitTabs(){
-    return '<div class="book-tabs portrait-tabs"><button data-go="armory" aria-pressed="'+(page==='armory')+'">'+t('Charakter & Ausrüstung')+'</button><button data-go="mastery" aria-pressed="'+(page==='mastery')+'">'+t('Spezialisierung')+'</button></div>'
+    return '<div class="book-tabs portrait-tabs"><button data-go="armory" aria-pressed="'+(page==='armory')+'">'+t('Charakter & Ausrüstung')+'</button><button data-go="mastery" aria-pressed="'+(page==='mastery')+'">'+t('Spezialisierung')+'</button>'+sharingButton()+'</div>'
   }
   function bookTabs() {
     if (!state.me.arts) return ''
@@ -1774,6 +1775,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       ],
                       page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
                       p.pets,
+                      page === 'home' && tab === 'animals' && [p.steeds,p.petMode],
                       p.petProgress,
                       p.stabled,
                       p.petProgress?.[0]?.until > state.now,
@@ -1860,7 +1862,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'mastery') html=(fromPortrait?portraitTabs():bookTabs())+specialization.view(state)
-    if (page === 'armory') html = (p.arts?portraitTabs():'')+characterSheet(p, state.now, sheet)
+    if (page === 'armory') html = (p.arts?portraitTabs():sharingButton())+characterSheet(p, state.now, sheet)
     const trail = page === 'quests' && onboardingView(p, state.homes, state.boats)
     if (page === 'quests') {
       if (!state.guided && !dialog)
@@ -2765,6 +2767,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (keepLessonsOpen) main.querySelector('.start-list').open = true
     if (page === 'guidebook') displayGuide(main.querySelector('.bestiary-grid'))
+    if (page === 'home') displayGuide(tab === 'animals' ? main : null, 12)
     showGuildMatches = page === 'guilds' ? bindGuildInvite(main, p.guild, send) : undefined
     if (page === 'bag') {
       const input = $('#pack-search')

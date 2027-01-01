@@ -217,6 +217,9 @@ function showPicture(holder, options, picture = pictures.get(holder) || { failur
   paint(holder, picture)
 }
 
+export function profileModel(holder, { look, color, outfit, weapon }, kit, angle) {
+  showPicture(holder, { look, color, outfit, weapon, kit, angle, fit:true })
+}
 export function modelPreview(holder, p, view) {
   const { look, color, outfit, weapon } = p
   view.picture ??= { failures: 0 }

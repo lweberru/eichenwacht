@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { names } from './world.js'
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const groups={pending:'Kontaktanfragen',friends:'Meine Kontakte',sent:'Gesendet',near:'In der Nähe',whisper:'Letzte private Nachricht',blocked:'Blockiert'}
@@ -16,7 +17,7 @@ function person(row){
     if(list!=='near' && list!=='whisper') actions.push(button(row,'remove',list==='pending'?'Ablehnen':list==='sent'?'Zurückziehen':'Entfernen'))
     actions.push(button(row,'block','Blockieren'))
   }
-  return '<section><b translate="no">'+escape(row.name)+'</b><div>'+actions.join(' ')+'</div></section>'
+  return '<section><b translate="no">'+profileLink(row.id,row.name)+'</b><div>'+actions.join(' ')+'</div></section>'
 }
 function acquaintance(row){
   const out=[]
@@ -24,7 +25,7 @@ function acquaintance(row){
   if(row.letter) out.push(button(row,'cancelLetter','Brief abbestellen'))
   else if(row.canWrite) out.push(button(row,'letter','Um Brief bitten'))
   if(row.gift) out.push(button(row,'gift','Geschenk annehmen · '+names[row.gift]))
-  return '<section><b translate="no">'+escape(row.name)+'</b> · <strong>'+row.status+'</strong>'+
+  return '<section><b translate="no">'+profileLink(row.id,row.name)+'</b> · <strong>'+row.status+'</strong>'+
     '<p>'+row.last+'<br>Vertrauen '+row.trust+' · Dankbarkeit '+row.thanks+' · Rivalität '+row.rivalry+'</p>'+
     '<div>'+out.join(' ')+'</div></section>'
 }

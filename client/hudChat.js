@@ -97,15 +97,20 @@ export function chatHistory(box, win = window) {
 }
 
 export function chatAuthor(packet, me, send) {
-  const name = packet.name ?? packet.from
-  const { id } = packet
-  if (!me || !name || !id || id === me.id || packet.channel === 'team' || packet.dir === 'out') return
+  const outgoing = packet.dir === 'out'
+  const name = outgoing ? packet.to : packet.name ?? packet.from
+  const id = outgoing ? packet.recipient : packet.id
+  if (!me || !name || !id || id === me.id) return
   const button = document.createElement('button')
   button.type = 'button'
   button.className = 'chat-author'
   button.textContent = name
-  button.title = t('Ins Team einladen')
+  button.title = t('Charakterprofil')
   button.setAttribute('aria-label', name + ' · ' + button.title)
+  if (packet.channel === 'team' || outgoing) {
+    button.dataset.heroProfile = id
+    return button
+  }
   button.onclick = () => {
     const dialog = document.createElement('dialog')
     dialog.className = 'chat-invitation'
@@ -125,7 +130,10 @@ export function chatAuthor(packet, me, send) {
     dialog.onkeydown = e => e.stopPropagation()
     dialog.onclick = e => { if (e.target === dialog) dialog.close() }
     dialog.onclose = () => dialog.remove()
-    dialog.append(title, invite, cancel)
+    const profile = document.createElement('button')
+    profile.dataset.heroProfile = id
+    profile.textContent = t('Charakterprofil')
+    dialog.append(title, profile, invite, cancel)
     document.body.append(dialog)
     dialog.showModal()
   }

@@ -1,3 +1,4 @@
+import { Bridges } from './bridges.js'
 import { groupReach } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
@@ -334,6 +335,7 @@ export class Game {
     this.hazards = new Hazards(this)
     this.elements = new Elements(this)
     this.boats = new Boats(this)
+    this.bridges = new Bridges()
     this.fields = new Fields(this)
     this.instances = new Instances(this)
     this.instances.restore()
@@ -533,7 +535,7 @@ export class Game {
     s.chatAt = now + 650
     // Names can be reassigned by an admin while a translation is in flight.
     s.lastWhisper = target.p.id
-    s.send({ whisper: text, from: p.name, to: target.p.name, dir: 'out' })
+    s.send({ whisper: text, from: p.name, to: target.p.name, recipient:target.p.id, dir: 'out' })
     sendChat(this, s, [target], { whisper: text, from: p.name, to: target.p.name, dir: 'in' }, () => !blocked(p,target.p))
   }
   weatherAt(p) { return weatherAt(this,p) }
@@ -2644,6 +2646,7 @@ export class Game {
     if (this.tickCount % 1200 === 0) this.housing.tick()
     if (this.tickCount % 20 === 0)
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
+    this.bridges.tick(this.db.boats,now)
     this.elements.tick()
     if (!this.arena) {
       if (this.climate) this.elements.lightning()
@@ -2741,6 +2744,7 @@ export class Game {
           let step = dt * boatSpeed(p, vessel, s.run, now)
           if (s.goal) step = Math.min(step, Math.max(0, dist(vessel, s.goal) - s.goal.stop))
           if (step > 0) {
+            this.bridges.approach(vessel,vx,vz,now)
             const moved = moveBoat(vessel, vx * step, vz * step, this.elements.ice, this.db.boats)
             vessel.a = Math.atan2(vx, vz)
             p.a = vessel.a
@@ -3397,8 +3401,8 @@ export class Game {
       windHint: this.climate && p.hidden>this.now ? Math.round(alongWind(this,p)) || undefined : undefined,
       climate: this.climate?.at(p) || undefined,
       now: this.now,
-      me: bench || p.botany || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, botany: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.sharing || p.botany || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), sharing:undefined, lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, botany: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       adventures: this.adventures || undefined,
       masterTrial: trialStatus(this,s),
@@ -3409,6 +3413,7 @@ export class Game {
       timber: this.timber,
       fields: this.fields.visible(p, range),
       blazes: Object.values(this.elements.blazes).filter((o) => dist(o, p) < 65),
+      crossings: this.bridges.active.length ? this.bridges.active.filter(b=>dist(b,p)<95).map(b=>({...b})) : undefined,
       ice: this.elements.ice.filter((o) => dist(o, p) < 65),
       fires: this.players
         .filter((q) => q.fire?.until > this.now && near(q.fire))

@@ -137,3 +137,19 @@ test('No slow against elites and no attacks on players or unrelated wildlife', (
   assert.ok(g.mobs.every(e=>e.hp===hp))
   assert.equal(petStats(p).xp,1)
 })
+
+import { mounts } from '../client/mounts.js'
+import { stables } from '../client/loadout.js'
+test('Stall · jedes Reittier und jeder Begleiter zeigt sein eigenes 3D-Modell',()=>{
+  const {p}=setup()
+  const ids = html => Array.from(html.matchAll(/data-species="([^"]+)"/g),m=>m[1])
+  p.steeds=Object.keys(mounts).slice(0,4)
+  const html=stables(p,()=> '')
+  assert.ok(html.includes('4 / '+Object.keys(mounts).length))
+  assert.deepEqual(ids(html),Object.keys(mounts))
+  for (const id of Object.keys(petMoves)) {
+    p.pets=[id]
+    assert.deepEqual(ids(modePanel(p)),[id])
+    assert.deepEqual(ids(companionList(p,0,(_,text,buttons,portrait)=>portrait+text,()=>'')),[id])
+  }
+})

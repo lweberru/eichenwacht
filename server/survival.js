@@ -76,7 +76,7 @@ export function sleep(g, s) {
 }
 const skillKeys = Object.keys(catalog)
 const armorSlots = Object.keys(places).filter(k => !['melee', 'ranged', 'magic', 'outfit'].includes(k))
-export function ranking(game) {
+export function ranking(game, profiles = false) {
   const rows = Object.values(game.db.players)
     .map((hero) => {
       const original = game.db.testProfiles?.[hero.id]
@@ -93,6 +93,7 @@ export function ranking(game) {
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
       return {
         name: p.name,
+        ...(profiles && {id:p.id}),
         ...(p.communityTitle ? { communityTitle: p.communityTitle } : {}),
         ...(p.automated ? { automated: true } : {}),
         karma: shownKarma(p, game.now),
@@ -124,7 +125,7 @@ const pageSize = 20
 const fold = name => name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß','ss')
 export function rankingPage(game, player, request) {
   if (!(game.rankedAt > game.now)) {
-    const rows = ranking(game)
+    const rows = ranking(game, true)
     const byName = new Map(rows.map((row, i) => [row.name, i]))
     const online = rows.filter(row => row.online).length
     game.leaders = { rows, byName, online, names: rows.map(row => fold(row.name)) }

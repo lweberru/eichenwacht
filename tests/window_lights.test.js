@@ -183,11 +183,11 @@ test('Zugbrücke · beide Hälften heben sich aus der Mitte und geben das Fahrwa
     const classic=stream?streamBridgeModel(stream):bridgeModel(3)
     const {x,z}=classic.position
     const {s=1,c=0}=stream||{}
-    const level=(d,crew=[1])=>liftAt({classic,stream},[{x:x+c*d,z:z-s*d,crew}])
-    assert.equal(level(23),0)
-    assert.equal(level(0),1)
-    assert.equal(level(11,[]),0)
-    assert.ok(level(8)>level(14) && level(-14)>level(-20))
+    const level=lift=>liftAt(0,[{i:1,lift:1},{i:0,lift}])
+    assert.equal(liftAt(0,[{i:1,lift:1}]),0)
+    assert.equal(level(0),0)
+    assert.equal(level(1),1)
+    assert.ok(level(.25)<.25 && level(.75)>.75)
     for(const model of [classic,fitBridge(new T.Group().add(oak.clone()),classic,stream)]){
       const deck=liftDeck(model,stream,model===classic)
       const ray=new T.Raycaster(new T.Vector3(x+.2*s,11,z+.2*c),new T.Vector3(0,-1,0))

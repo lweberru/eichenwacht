@@ -22,6 +22,7 @@ import { weapons, decimal, skillValue } from './progression.js'
 import { catalog, manuals } from './martialEconomy.js'
 import { arts, availableSupply, martialItems } from './martial.js'
 import { names, travelSpeed } from './world.js'
+import { animalPortrait } from './companions.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
 import { burning } from './exploration.js'
@@ -331,7 +332,7 @@ export function stables(p, button) {
   let html =
     '<h3>Reittiere · ' +
     p.steeds.length +
-    ' / 3</h3><p>Tierzähmung ' +
+    ' / ' + Object.keys(mounts).length + '</h3><p>Tierzähmung ' +
     decimal(skillValue(p, 'tame')) +
     ' · Reiten ' +
     decimal(skillValue(p, 'ride')) +
@@ -341,9 +342,7 @@ export function stables(p, button) {
       limit = ridingLimit(p, v)
     const speed = travelSpeed({ ...p, slow: 0, mount: k }, false, false, 0)
     html +=
-      '<div class="row"><i class="steed ' +
-      k +
-      '"></i><div><strong>' +
+      '<div class="row">' + animalPortrait(k) + '<div><strong>' +
       v.name +
       '</strong> · ' +
       speed.toFixed(1).replace('.', ',') +

@@ -34,6 +34,7 @@ test('Only an active admin can inspect or edit an explicit hero, even when offli
   const { g, p, q, db, apply, send, account, saves } = setup()
   const read = apply('/admin Ada von See')
   assert.equal(read.hero.id, q.id)
+  assert.ok(read.hero.mastery.budget >= 0)
   assert.ok(!JSON.stringify(read).includes('owner'))
   assert.equal(read.rows.find((o) => o.id === q.id).active, false)
   assert.equal(saves(), 0)

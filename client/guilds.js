@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { language as uiLanguage } from './i18n.js'
 import { charges, tinctures, shield, crestParts, stoneCost, guildRanks } from './heraldry.js'
 import { guildOrders, orderById, guildPurse, thresholds, objectiveNames } from './guildOrders.js'
@@ -76,7 +77,7 @@ export function previewCrest(main) {
 function directory(book, p) {
   let html = ''
   for (const r of book.inbox.filter((r) => r.by))
-    html += `<div class="guild-card"><strong>${esc(r.name)}</strong><p>${esc(r.by)} lädt dich ein.</p>
+    html += `<div class="guild-card"><strong>${esc(r.name)}</strong><p>${profileLink(r.byId,r.by)} lädt dich ein.</p>
  <div class="options">${btn('accept', 'Annehmen', r.id)}${btn('decline', 'Ablehnen', r.id)}</div></div>`
   html += `<div class="guild-row"><strong>${book.directory.length} Gilden</strong>${btn('list', 'Aktualisieren')}</div>`
   if (!book.directory.length)
@@ -84,7 +85,7 @@ function directory(book, p) {
       '<p>Noch steht kein Gildenstein in Eichenwacht. Unter „Gründen“ kannst du dir die Wappen und Baukosten ansehen.</p>'
   for (const [i, g] of book.directory.entries()) {
     const pending = book.inbox.find((r) => r.group === g.id)
-    html += `<div class="guild-row"><b>${i + 1}</b>${crest(g.crest)}<div><strong>${esc(g.name)}</strong><small>Stufe ${g.level} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'} · ${esc(g.master)}</small></div>
+    html += `<div class="guild-row"><b>${i + 1}</b>${crest(g.crest)}<div><strong>${esc(g.name)}</strong><small>Stufe ${g.level} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'} · ${profileLink(g.masterId,g.master)}</small></div>
   ${p.guild ? (g.id === p.guild ? btn('mine', 'Öffnen') : '') : pending ? (pending.by ? 'Eingeladen' : btn('cancel', 'Zurückziehen', pending.id)) : btn('apply', 'Bewerben', g.id)}</div>`
   }
   if (!p.guild)
@@ -93,7 +94,7 @@ function directory(book, p) {
   return html
 }
 function memberRow(q, p, hall) {
-  let html = `<div class="guild-row"><i class="guild-dot ${q.online ? 'lit' : ''}" aria-label="${q.online ? 'Online' : 'Offline'}"></i><div><strong>${esc(q.name)}${q.id === p.id ? ' · Du' : ''}</strong><small>${q.rank} · ${guildRanks[q.rank]}${q.id === hall?.owner ? ' · Hausbesitz' : ''}</small></div></div>`
+  let html = `<div class="guild-row"><i class="guild-dot ${q.online ? 'lit' : ''}" aria-label="${q.online ? 'Online' : 'Offline'}"></i><div><strong>${profileLink(q.id,q.name)}${q.id === p.id ? ' · Du' : ''}</strong><small>${q.rank} · ${guildRanks[q.rank]}${q.id === hall?.owner ? ' · Hausbesitz' : ''}</small></div></div>`
   if (p.guildRank === 4 && q.id !== p.id)
     html += `<details class="guild-manage"><summary>${esc(q.name)} verwalten</summary><div class="options">
  <select aria-label="Rang für ${esc(q.name)}">${guildRanks
@@ -187,7 +188,7 @@ function own(g, state, home) {
  <ul id="guild-matches" role="listbox" aria-label="Gildenlose Figuren" hidden></ul>
  <small id="guild-hint" role="status"></small>`
     for (const r of g.requests)
-      html += `<div class="guild-row"><div><strong>${esc(r.name)}</strong><small>${r.by ? 'Eingeladen von ' + esc(r.by) : 'Bewerbung'}</small></div>
+      html += `<div class="guild-row"><div><strong>${profileLink(r.person,r.name)}</strong><small>${r.by ? 'Eingeladen von ' + profileLink(r.byId,r.by) : 'Bewerbung'}</small></div>
   ${r.by ? btn('cancel', 'Zurückziehen', r.id) : btn('approve', 'Aufnehmen', r.id) + btn('reject', 'Ablehnen', r.id)}</div>`
   }
   html += '<h3>Mitglieder</h3>' + g.members.map((q) => memberRow(q, p, hall)).join('')

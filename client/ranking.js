@@ -1,3 +1,4 @@
+import { profileLink } from './heroLinks.js'
 import { t, language } from './i18n.js'
 import { word } from './community.js'
 import { karmaText } from './justice.js'
@@ -93,7 +94,7 @@ export function openRanking(main, name, send) {
     const status = q.online ? t('Online') : t('Offline')
     return `<tr class="${q.name === name ? 'mine' : ''}">
       <td><span class="${q.place <= 3 ? 'rank-medal rank-'+q.place : ''}">${q.place}</span></td>
-      <td><i class="${q.online?'lit':''}" role="img" aria-label="${status}" title="${status}"></i>${esc(q.name)}${q.automated?' <em>'+t('KI')+'</em>':''}
+      <td><i class="${q.online?'lit':''}" role="img" aria-label="${status}" title="${status}"></i>${profileLink(q.id,q.name)}${q.automated?' <em>'+t('KI')+'</em>':''}
         ${q.communityTitle ? '<small>'+esc(word(q.communityTitle))+'</small>' : ''}
         <small class="rank-parts">${columns[3]} ${number(q.ability)} · ${columns[4]} ${q.gear} · ${columns[5]} ${q.magic}</small></td>
       <td class="${q.karma < 0 ? 'outlaw' : 'virtue'}">${karmaText(q.karma)}</td>

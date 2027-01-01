@@ -52,7 +52,9 @@ export class League {
       g.online.get(s.p.id) === s &&
       s.p.hp > 0 &&
       !s.lobby &&
-      !s.work &&
+      // Gathering is interruptible. Duels.start clears the unfinished action on entry.
+      (!s.work || s.work.until <= g.now || ['herb','fish'].includes(s.work.kind) ||
+        (!s.work.kind && s.work.id != null && s.work.required > 0)) &&
       !s.supplyJob &&
       !g.trading.activeFor(s.p.id) &&
       (planning || !s.p.exposed) &&
@@ -210,12 +212,16 @@ export class League {
     const pages = Math.max(1, Math.ceil(rows.length / 10))
     page = Math.max(0, Math.min(pages - 1, Number.isInteger(page) ? page : 0))
     const names = (ids) => ids.map((id) => roster.get(id)?.name || '–').join(' + ')
+    // Only the authenticated in-game table has clickable profiles.
+    const members = ids => p ? ids.map(id => ({ id, name:roster.get(id)?.name || '–' })) : undefined
+    const entry = row => ({ ...publicRow(row), members:members(db.ratings[row.id].ids) })
     const mine = p && rows.find((q) => db.ratings[q.id].ids.includes(p.id))
     const recent = db.history
       .filter((h) => h.n === n)
       .slice(0, 6)
       .map((h) => ({
         names: h.teams.map(names),
+        members: p ? h.teams.map(members) : undefined,
         court: h.court,
         winner: h.winner,
         seconds: h.seconds,
@@ -238,10 +244,10 @@ export class League {
       end: db.start + duration,
       played: db.played?.[n] || 0,
       waiting: [...this.queue].filter((t) => size(t) === n).length,
-      rows: rows.slice(page * 10, page * 10 + 10).map(publicRow),
-      mine: mine && publicRow(mine),
+      rows: rows.slice(page * 10, page * 10 + 10).map(entry),
+      mine: mine && entry(mine),
       recent,
-      previous: previous?.top.map((t) => ({ name: names(t.ids), score: t.score })),
+      previous: previous?.top.map((t) => ({ name: names(t.ids), members:members(t.ids), score: t.score })),
     }
   }
   // Keep the original tickets until everyone accepts. A decline only removes

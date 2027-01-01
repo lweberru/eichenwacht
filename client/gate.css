@@ -1108,16 +1108,25 @@ main .meet {
   color: #ffdf9a;
   font: 20px Title;
 }
-.steed {
-  width: 67px;
-  height: 67px;
-  background: url(art/wesen.webp) 0 0/600% 700%;
+#panel canvas.animal-portrait {
+  width:clamp(54px, 16vw, 86px);
+  height:auto;
+  aspect-ratio:1;
+  flex:none;
+  background:radial-gradient(ellipse at 50% 63%, #42606099, #14262c70 75%);
+  border:1px solid #cfa75c55;
+  border-radius:12px;
 }
-.steed.dun {
-  background-position: 20% 0;
+.pet-modes .animal-portrait {
+  float:left;
+  margin:0 12px 6px 0;
 }
-.steed.frostmare {
-  background-position: 40% 0;
+.pet-modes { display:flow-root }
+@media(max-width:480px) {
+  #panel .row:has(> .animal-portrait) { flex-wrap:wrap }
+  #panel .row:has(> .animal-portrait) > div { min-width:55% }
+  #panel .row:has(> .animal-portrait) > button { margin-left:auto }
+  .pet-modes > div { clear:both }
 }
 #panel.bag {
   width: min(434px, 94vw);

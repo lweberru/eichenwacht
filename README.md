@@ -4,6 +4,10 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**Charakterprofile ab 1.3.153** · Öffne dein Porträt und dann **Profil & Freigaben**. Jede Figur startet mit einem Basisprofil aus Aussehen, Volk, Waffentyp und Karma. Du kannst Spezialisierung und danach zusätzlich getragene Ausrüstung für alle, dein Team oder deine Gilde freigeben. Die höchste passende Stufe gilt. Für eine Ausnahme öffne den Namen der anderen Figur und wähle, wie viel sie von dir sehen darf. Auch eine niedrigere persönliche Stufe hat Vorrang. Mit „Gruppenregeln verwenden“ entfernst du die Ausnahme. Fremde Rucksäcke, Fertigkeitslisten und Zauberbücher sind Admins vorbehalten.
+
+**Unterwegs** · Bei der Arenasuche kannst du weiterlaufen und sammeln. Warte vor einer Zugbrücke am Ufer, wenn ein Boot kommt. Die Warnung gibt dir vier Sekunden zum Räumen. Danach klappt die Brücke hoch und wer noch über Wasser steht, muss schwimmen. Unter **Heim & Tiere → Tiere** zeigen die animierten Modelle die fünf Reittierarten und deine Begleiter.
+
 **[Wirtshausmusik ab 1.3.152](docs/AUDIO.md)** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du nach Ort oder Stil auswählen, die 3D-Bühne einschalten und mitlesen. Für den Hardrock wähle Frostwacht und „Der Berg schlägt zurück“.
 
 **[PvP-Magie ab 1.3.146](HANDBUCH.md#magier-im-pvp--arena-und-duelle)** · Verschaffe dir mit Frostlanze Abstand, bremse Gruppen mit Eissturm und nutze kurze Lücken mit Feuerring oder Feuerkugel. Feuerwand und Meteoritenschauer treffen beim ersten Impuls am härtesten. Im Handbuch kannst du die PvP-Wirkung von Stab und Buch bei 5 und 11 Metern vergleichen.

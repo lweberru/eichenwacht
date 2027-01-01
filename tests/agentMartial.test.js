@@ -299,7 +299,7 @@ for (const mode of ['blade', 'archery', 'magic']) {
     assert.equal(g.duels.describe(h).entries[1]?.ok, true)
     assert.equal(s.goal, null)
     const panel = duels(g.snapshot(h))
-    assert.match(panel, /Fenna · <span>KI/)
+    assert.match(panel, /data-hero-profile="[^"]+"[^>]*>Fenna<\/button> · <span>KI/)
     assert.match(panel, /✓ Bereit/)
     assert.match(panel, /Duell starten/)
     advance(900)

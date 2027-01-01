@@ -519,3 +519,56 @@ test('Bootsfahrt · Rumpf, Sitzplätze und Kamera gleiten zwischen den Nachricht
   assert.equal(captain.z,seatOffset(hull,0).z)
   assert.equal(vessel.z,0)
 })
+
+import { deckHeight } from '../client/bridgeProfile.js'
+import { bindCrossings } from '../client/drawbridges.js'
+
+test('Zugbrücke · fester Vorrang, Fußgänger im Wasser, Ufer sicher, danach wieder begehbar',()=>{
+  const {g,a,b,c}=world()
+  const z=-39, x=river(z)
+  const boat={id:'test',owner:a.p.id,x:river(z-8),z:z-8,a:0,size:0,hp:100,crew:[a.p.id],helm:a.p.id,visited:g.now}
+  g.db.boats.push(boat)
+  a.p.boat=boat.id
+  g.boats.placeCrew(boat)
+  Object.assign(b.p,{x,z})
+  Object.assign(c.p,{x:x+6,z})
+  const step = () => {
+    const d = river(boat.z+.5)-boat.x
+    Object.assign(a.s,{dx:d/Math.hypot(d,.5),dz:.5/Math.hypot(d,.5),movingAt:g.now})
+    g.tick(.05,g.now+50)
+  }
+  step()
+  const opens=g.snapshot(b.s).crossings[0].opens
+  assert.equal(opens,g.now+4000)
+  for(let i=0;i<79;i++) step()
+  assert.equal(g.snapshot(b.s).crossings[0].opens,opens)
+  assert.ok(boat.z<z-4.8)
+  assert.ok(!swimming(b.p,g.elements.ice))
+  assert.ok(deckHeight(b.p,g.elements.ice)>.9)
+  for(let i=0;i<10;i++) step()
+  const state=g.snapshot(b.s)
+  assert.ok(state.crossings[0].lift>0 && state.crossings[0].lift<1)
+  assert.ok(swimming(b.p,g.elements.ice))
+  assert.equal(deckHeight(b.p,g.elements.ice),0)
+  assert.ok(swimming(b.p,bindCrossings(state.ice,state.crossings)))
+  assert.ok(!swimming(c.p,g.elements.ice))
+  assert.ok(boat.z<z-4.8)
+  for(let i=0;i<80;i++) step()
+  assert.ok(boat.z>z+6)
+  assert.ok(!swimming(b.p,g.elements.ice))
+  assert.equal(g.bridges.active.length,0)
+})
+test('Zugbrücke · kein Auslösen beim Wegfahren, keine Verlängerung durch weitere Boote',()=>{
+  const {g}=world()
+  const deck=streamBridges[0]
+  const p={x:deck.x+deck.c*8,z:deck.z-deck.s*8,helm:'a'}
+  g.bridges.approach(p,deck.c,-deck.s,g.now)
+  assert.ok(!g.bridges.active.some(b=>b.x===deck.x))
+  g.bridges.approach(p,-deck.c,deck.s,g.now)
+  const entry=g.bridges.active.find(b=>b.x===deck.x)
+  assert.equal(entry.opens,g.now+4000)
+  g.bridges.approach(p,-deck.c,deck.s,g.now+2000)
+  assert.equal(entry.opens,g.now+4000)
+  g.bridges.tick([],g.now+2200)
+  assert.equal(g.bridges.active.length,0)
+})

@@ -1,3 +1,4 @@
+import { masterySummary } from './heroProfiles.js'
 import { refreshSkill } from '../client/recovery.js'
 import { runeNames } from '../client/runeLore.js'
 import { skills, names, zone } from '../client/world.js'
@@ -325,6 +326,7 @@ function singleCommand(g, account, s, m, save) {
       rows,
       hero: {
         ...data,
+        mastery: masterySummary(p),
         automated: !!p.automated,
         zone: zone(p),
         betaLevel: g.martial ? (p.betaLevel || 0) : undefined,
