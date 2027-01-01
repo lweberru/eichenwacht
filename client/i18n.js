@@ -348,3 +348,21 @@ export function chatLine(line, text, packet, author) {
   line.append(details)
 }
 export const confirmText = (text, options) => gameConfirm(t(text), current, options)
+
+for (const [i,lang] of ['en','fr','es'].entries()) {
+  const flight = [
+    ['Himmelsdrache','Sky dragon','Dragon céleste','Dragón celeste'],
+    ['Abheben','Take off','Décoller','Despegar'],
+    ['Hoch','Ascend','Monter','Subir'],
+    ['Runter','Descend','Descendre','Bajar'],
+    ['Bild auf','Page Up','Page précédente','Re Pág'],
+    ['Bild ab','Page Down','Page suivante','Av Pág'],
+    ['Landeplatz suchen','Find a landing spot','Cherche où atterrir','Busca dónde aterrizar'],
+    ['Höher steigen','Climb higher','Prends de la hauteur','Sube más'],
+    ['Bitte zuerst landen.','Land first.','Atterris d’abord.','Aterriza primero.'],
+    ['Flug abgebrochen.','Flight cancelled.','Vol annulé.','Vuelo cancelado.'],
+    ['Zum Start brauchst du Ruhe und freien, trockenen Boden.','Take off out of combat on clear, dry ground.','Décolle hors combat sur un sol sec et dégagé.','Despega fuera de combate en terreno despejado y seco.'],
+    ['Belohnung · Flug 17 m/s · Start nur außerhalb des Kampfes','Reward · Flight 17 m/s · Take off out of combat','Récompense · Vol 17 m/s · Décollage hors combat','Recompensa · Vuelo 17 m/s · Despega fuera de combate'],
+  ]
+  addPhrases(Object.fromEntries(flight.map(row=>[row[0],row[i+1]])),lang)
+}

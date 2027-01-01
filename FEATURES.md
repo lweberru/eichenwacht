@@ -2,6 +2,14 @@
 
 **Version 1.3.154 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.155 · Himmelsdrache · 1. Januar 2027 · vorbereitet
+
+- Der Himmelsdrache ist eine besondere Belohnung. Admins können ihn einzeln vergeben. Er erscheint weder in der Wildnis noch bei der Fährtensuche.
+- Auf dem Boden läuft der Drache mit angelegten Flügeln. **Abheben** startet eine zweisekündige Vorbereitung. Im Flug zeigen die Tasten rechts unten die Höhe und ersetzen die Angriffe. Flügelrauschen ersetzt die Schritte.
+- Landung nur auf freiem, trockenem Boden. Angriffe, Zauber und automatische Treffer bleiben im Flug gesperrt. Bei Verbindungsverlust kehrt die Figur zum letzten freien Boden zurück.
+
+**Geprüft** · 2.035 Spieltests und drei MCP-Tests bestanden. Flug und Landung in der 3D-Testwelt mit Tastatur geprüft. Simulierte Touch-Eingaben für Abheben, Steigen und Landen separat mit deaktivierten WebGL-Zeichenaufrufen geprüft, nachdem der vollständige Touch-Durchlauf beim Software-Rendering das Zeitlimit überschritten hatte. Ein Test auf einem echten iPad steht aus.
+
 ## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · live
 
 - Hirsche röhren, Pferde wiehern und Hasen rascheln im Gras. Insgesamt 20 Varianten für friedliche Wildtiere, wilde Reittiere, Kühe und Schweine. **Ton & Stimme → Natur** regelt die Lautstärke. Entfernung, Blickrichtung und Hindernisse beeinflussen den Klang.

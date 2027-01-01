@@ -1,3 +1,5 @@
+import { flightControls } from './flightControls.js'
+import { flightStep, flightSpeed, flying } from './flight.js'
 import { cancelConfirmation } from './confirmDialog.js'
 import { bridgeNotice } from './bridgeNotice.js'
 import { profileViewer } from './heroProfile.js'
@@ -132,6 +134,7 @@ function leave() {
   ready = false
   arenaResult(null)
   state = null
+  updateFlight(null)
   ui.setTrial(null)
   trial?.remove()
   trial = undefined
@@ -210,6 +213,7 @@ function cast(spell) {
     ...(offensive ? target : { id: singleSupport && isMate ? focus : undefined }),
   })
 }
+const updateFlight = flightControls(send)
 function send(data) {
   if (!ready) return
   if (state?.combat && (data.op === 'art' || data.op === 'cast' || data.op === 'act') &&
@@ -573,6 +577,7 @@ function connect() {
       arenaResult(m.duel, m.now)
       bridgeNotice(m)
       state = m
+      updateFlight(m)
       isTurnIn = turnInCheck(m)
       requiredJobIds = requiredJobs(m.me)
       if (!trial) {
@@ -1341,7 +1346,7 @@ function walk(dt, now, arr) {
     p.a = state.me.a
     return
   }
-  if (state.saddle) {
+  if (state.saddle || (state.me.flight && state.me.flight.height < 1)) {
     steer(0, 0)
     p.x = state.me.x
     p.z = state.me.z
@@ -1407,6 +1412,17 @@ function walk(dt, now, arr) {
     steerHull(p.hull,vessel,dx,dz,pace,dt,age,state.ice,state.boats)
     Object.assign(p,seatOffset(p.hull,0))
     if(dx || dz) p.a=p.hull.a
+    return
+  }
+  if (flying(state.me)) {
+    const height = state.me.flight.height
+    const step = Math.min(flightSpeed * dt, goal ? dist(goal,p) : Infinity)
+    const age = Math.max(0, Math.min(.09, (now-anchor)*.001))
+    p.sprinting = false
+    if (dx || dz) flightStep(p,dx*step,dz*step,height,state.homes)
+    const factor = 1-Math.exp(-dt*20)
+    p.x += (state.me.x + dx*flightSpeed*age - p.x)*factor
+    p.z += (state.me.z + dz*flightSpeed*age - p.z)*factor
     return
   }
   const speed = travelSpeed(
@@ -1506,7 +1522,7 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        o.boat ? 3.1 : o.mount ? 3.9 : shoreHeight(view.actors.get(o.id), 2.65 + leap(o, state.now), 1.38),
+        o.boat ? 3.1 : o.mount ? 3.9 + (o.flight?.height || 0) : shoreHeight(view.actors.get(o.id), 2.65 + leap(o, state.now), 1.38),
         o.name + t(
           (prizes[o.crown]?' · ♛ '+prizes[o.crown][0]:'') +
           (o.automated ? ' · KI' : '') +

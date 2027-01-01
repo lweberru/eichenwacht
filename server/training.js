@@ -1,6 +1,6 @@
 import { catalog, attributes, growth, maxima, exercises, statExercises } from '../client/progression.js'
 import { runePower, reconcile } from '../client/equipment.js'
-import { mounts, ridingLimit } from '../client/mounts.js'
+import { rideables as mounts, ridingLimit } from '../client/mounts.js'
 
 // Run once, after restoring any interrupted admin test. Never refill a
 // partially spent bar on login or during normal attribute progression.

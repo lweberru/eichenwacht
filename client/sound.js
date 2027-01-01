@@ -41,6 +41,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     rain,
     water, nextBubble = 0, lastPondPhase,
     listener,
+    wingAt = 0,
     steps = 0,
     enabled = true,
     micDuck = 'off'
@@ -794,7 +795,10 @@ export function soundscape(host = window, worldTime = Date.now) {
     }
   }
   function footstep(p,sky,mount,state,t) {
-    if (state?.me?.climbing) {
+    if (mount === 'skywing') {
+      noiseBand('steps', 265, .17, .18)
+      note('steps', 90, t, .135, .16, 'sine', 41)
+    } else if (state?.me?.climbing) {
       noiseBand('steps', 850, 0.16, 0.28)
       note('steps', 152, t, 0.19, 0.12, 'triangle', 72)
     } else if (swimming(p, state?.ice)) {
@@ -838,7 +842,14 @@ export function soundscape(host = window, worldTime = Date.now) {
     const t = ctx.currentTime
     if (area.startsWith('tavern')) taproom(p,t)
     const canStep = p && enabled && levels.effect && stepLevel && !document.hidden
-    if (canStep && listener && active) {
+    if (canStep && state?.me?.flight?.height) {
+      steps = 0
+      if (t >= wingAt) {
+        wingAt = t + 2 * Math.PI / 5.7
+        noiseSweep('steps', 465, 92, .115, .49, .85, 0, .14)
+        noiseSweep('steps', 710, 187, .046, .28, 1, .34, .1)
+      }
+    } else if (canStep && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance
       if (steps > (mount ? 2.45 : 1.46)) {

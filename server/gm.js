@@ -6,7 +6,7 @@ import { t } from '../client/i18n.js'
 import { attributes, maxima } from '../client/progression.js'
 import { gear, prepare } from '../client/equipment.js'
 import { combatTime } from '../client/survival.js'
-import { mounts } from '../client/mounts.js'
+import { mounts, rideables } from '../client/mounts.js'
 import {
   choices,
   looks,
@@ -102,9 +102,9 @@ function alter(g, p, op, arg) {
     const m = arg.match(/^(.+) (an|aus|on|off)$/i)
     const magic = op === 'zauber'
     if (!m) return 'Gib den Namen und an oder aus an.'
-    const table = magic ? spellNames : titles(mounts)
+    const table = magic ? spellNames : titles(rideables)
     const k = lookup(table, m[1])
-    const keys = allKeys(m[1]) ? Object.keys(table) : k ? [k] : []
+    const keys = allKeys(m[1]) ? Object.keys(magic || !enabled(m[2]) ? table : mounts) : k ? [k] : []
     if (!keys.length) return 'Unbekannter Name.'
     const owned = new Set(magic ? p.book : p.steeds)
     for (const id of keys)
@@ -113,6 +113,7 @@ function alter(g, p, op, arg) {
     if (magic) p.book = [...owned]
     else {
       p.steeds = [...owned]
+      if (p.mount && !owned.has(p.mount)) p.mount = null
       if (!owned.has(p.favorite)) delete p.favorite
     }
   } else if (op === 'tier') {
@@ -236,6 +237,7 @@ function singleCommand(g, account, s, m, save) {
   const testing = () => !!g.db.testProfiles?.[p.id]
   let message
   if (!inspect) {
+    if (p.flight) return bad('Bitte zuerst landen.')
     if (p.death || p.jail || p.trip) return bad('Erst nach Wiederkehr, Haft oder Fahrt bearbeiten.')
     if (testing() && p !== s?.p) return bad('Die Figur testet gerade ein Profil.')
     if (op === 'tp' || op === 'teleport' || op === 'test' || op === 'verbrauch') {

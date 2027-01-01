@@ -260,6 +260,7 @@ export function createView(canvas) {
   let martial, recovery
   const preparations = new Map(), stances = new Map(), disruptions = new Map()
   const actors = new Map()
+  let flightHeight = 0
   const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position, actors)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
@@ -886,6 +887,9 @@ export function createView(canvas) {
         : state.me.boat
           ? standing + 0.12
           : shoreHeight(actors.get(p.id), standing + 0.77 * lift, 0.56))
+    const requestedHeight = state.me.flight?.height || 0
+    flightHeight += (requestedHeight-flightHeight)*(1-Math.exp(-dt*15))
+    if (flightHeight < .01) flightHeight = 0
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
@@ -908,7 +912,7 @@ export function createView(canvas) {
       eyeHeight,
       range,
       ground,
-      air * (axes.eyes ? 1 : 0.32) + (arena || state.me.boat || p.room || underground ? 0 : Math.max(0,deckHeight(p,state.ice)-base)),
+      flightHeight + air * (axes.eyes ? 1 : 0.32) + (arena || state.me.boat || p.room || underground ? 0 : Math.max(0,deckHeight(p,state.ice)-base)),
     )
     land(p, frame.perspective ? range + 12 : Math.hypot(width, height / lensAxes.sin) / (2 * scale) + 14)
     const camera = frame.perspective ? lens : overview
@@ -1365,6 +1369,14 @@ export function createView(canvas) {
       m.position.y = aboard
         ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
         : (arena || p.room || underground ? altitude(m.position) : Math.max(altitude(m.position),deckHeight(m.position,state.ice))) + jump
+      const liftHeight = remote.flight?.height || 0
+      if (remote.type === 'player') {
+        m.flightHeight = remote.id === p.id ? flightHeight :
+          (m.flightHeight ?? liftHeight) + (liftHeight - (m.flightHeight ?? liftHeight))*(1-Math.exp(-dt*15))
+        m.position.y += m.flightHeight
+        const spread = remote.flight ? Math.max(0,Math.min(1,1+(time-remote.flight.ready)/1600)) : 0
+        m.wingSpread = spread || (m.wingSpread || 0)*Math.exp(-dt*7)
+      }
       if(remote.airUntil>state.now) m.position.y+=2.6*Math.sin(Math.PI*Math.min(1,(remote.airUntil-state.now)/2400))
       if (m.strikeYaw !== undefined && m.swing < 0.44) m.strikeYaw = undefined
       const a = (m.strikeYaw ?? o.a) - m.rotation.y
@@ -1377,13 +1389,13 @@ export function createView(canvas) {
       // Check the companion's interpolated position. It can still be on
       // the bank, on a bridge or on ice while its owner is already swimming.
       if (remote.type === 'player' || (remote.pet && m.paddles)) {
-        if (remote.type === 'player') shorePose(m, remote, state.ice, jump, dt)
+        if (remote.type === 'player') shorePose(m, remote, state.ice, jump + m.flightHeight, dt)
         else {
           const afloat = !jump && !remote.vehicle && !remote.boat && swimming(m.position, state.ice)
           m.swim += ((afloat ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
         }
         m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
-        m.shadow.position.y = 0.044 - jump
+        m.shadow.position.y = 0.044 - jump - (m.flightHeight || 0)
         m.shadow.visible = m.swim + m.wade < 0.3 && !remote.boat && !remote.veiled
         wake(m)
       } else if (species[remote.type]?.aquatic || species[remote.type]?.amphibious) {

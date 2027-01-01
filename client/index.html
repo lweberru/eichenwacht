@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="specializations.css" />
     <script src="vendor/nacl.js"></script>
     <link rel="stylesheet" href="/confirmDialog.css">
+    <link rel="stylesheet" href="/flight.css">
   </head>
   <body>
     <canvas id="scene" aria-label="Spielwelt, zum Laufen klicken"></canvas>
@@ -150,10 +151,16 @@
       <div id="animals" role="group" aria-label="Reittier und Begleiter">
         <button id="saddle" data-op="ride" aria-keyshortcuts="V" hidden></button>
         <button id="companion" data-item="0" hidden></button>
+        <button id="takeoff" aria-keyshortcuts="PageUp" hidden><svg viewBox="0 0 24 24"><path d="M12 19 9 12 3 10 1 4l8 3 3 4 3-4 8-3-2 6-6 2Z M5 13l3 2m11-2-3 2"/></svg><span></span></button>
       </div>
       <div id="bar"></div>
       <button id="key-mode" type="button" hidden></button>
       <div id="local-skills" hidden><button type="button" aria-expanded="false" aria-controls="skills-here" aria-label="Fertigkeiten in der Nähe"></button><div id="skills-here" hidden></div></div>
+      <div id="flightpad" hidden>
+        <output></output>
+        <button aria-keyshortcuts="PageUp"><svg viewBox="0 0 24 24"><path d="m4 13 8-8 8 8M6 19l6-6 6 6"/></svg><span></span></button>
+        <button aria-keyshortcuts="PageDown"><svg viewBox="0 0 24 24"><path d="m4 13 8-8 8 8M6 19l6-6 6 6"/></svg><span></span></button>
+      </div>
       <div id="strikepad" role="group" aria-label="Waffenangriffe"></div>
       <button id="interior"  data-op="exit" hidden>Ins Freie</button>
       <div id="menu" role="group" aria-label="Spielmenü · Zum Verschieben ziehen"></div>

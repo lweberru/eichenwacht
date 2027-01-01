@@ -1,7 +1,7 @@
 import { runeNames } from './runeLore.js'
 import { choices, looks, values, itemLabel, normalized, pets, spellNames, titles } from './gmData.js'
 import { gear } from './equipment.js'
-import { mounts } from './mounts.js'
+import { rideables as mounts } from './mounts.js'
 import { names, skills } from './world.js'
 import { t } from './i18n.js'
 

@@ -4,6 +4,13 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**Himmelsdrache · besondere Belohnung** · Ein Admin kann das Reittier der ausgewählten Figur mit `/reittier Himmelsdrache an` zuweisen. Mit `/reittier Himmelsdrache aus` entfernt er es wieder. Die Sammelfreigabe vergibt nur die fünf zähmbaren Reittiere.
+
+1. Wähle **Heim & Tiere → Tiere → Himmelsdrache → Aufsteigen**. Am Boden läuft der Drache langsamer als ein Pferd.
+2. Suche außerhalb des Kampfes eine trockene, freie Stelle und drücke **Abheben** oder **Bild auf**. Zwei Sekunden lang kannst du noch abbrechen. Ein Treffer unterbricht den Start.
+3. Steuere wie beim Reiten und halte rechts unten **Hoch** oder **Runter** gedrückt. An der Tastatur funktionieren **Bild auf** und **Bild ab**. Lässt du los, hält der Drache seine Höhe über dem Gelände. Er fliegt mit bis zu 17 m/s in maximal 24 m Höhe.
+4. Überfliege Hindernisse mit mindestens 14 m Abstand zum Boden. Über Wasser hält der Drache mindestens 2 m Höhe. Zum Landen halte **Runter** über freiem, trockenem Boden. Erst nach der Landung kannst du kämpfen oder absteigen.
+
 **Heim & Tiere → Tiere** · Beim Freilassen eines Begleiters zeigt das Spiel Tierart und Erfahrung. Erst ein zweiter Druck auf **Freilassen** bestätigt die Entscheidung. Mit **Abbrechen** oder Escape behältst du das Tier. Bei den Reittieren siehst du neben dem Tempo, wie viel Ausdauer Mondhorn und Glutmähne beim Sprinten sparen.
 
 **Charakterprofile ab 1.3.153** · Öffne dein Porträt und dann **Profil & Freigaben**. Jede Figur startet mit einem Basisprofil aus Aussehen, Volk, Waffentyp und Karma. Du kannst Spezialisierung und danach zusätzlich getragene Ausrüstung für alle, dein Team oder deine Gilde freigeben. Die höchste passende Stufe gilt. Für eine Ausnahme öffne den Namen der anderen Figur und wähle, wie viel sie von dir sehen darf. Auch eine niedrigere persönliche Stufe hat Vorrang. Mit „Gruppenregeln verwenden“ entfernst du die Ausnahme. Fremde Rucksäcke, Fertigkeitslisten und Zauberbücher sind Admins vorbehalten.

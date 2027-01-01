@@ -53,6 +53,9 @@ export const mounts = {
     hide: 0x582323, mane: 0xe2581d, voice: [290, 760, 3, 'triangle'],
   },
 }
+// Rewards live outside the species, spawn, tracking and taming registries.
+export const skywing = { name:'Himmelsdrache', pace:1.26, need:0, ride:0 }
+export const rideables = { ...mounts, skywing }
 export const wildCompanions = {
   mistfox: {
     name: 'Nebelschweif', habitat: 'frost', track: 15, tame: true, need: 30,

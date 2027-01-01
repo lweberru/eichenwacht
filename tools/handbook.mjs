@@ -54,7 +54,8 @@ import fs from 'node:fs'
 import { camps, bastions, frontier } from '../client/frontier.js'
 import { armament, gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
-import { mounts } from '../client/mounts.js'
+import { mounts, skywing } from '../client/mounts.js'
+import { flightSpeed, maxFlight, launchMs } from '../client/flight.js'
 import {
   groups,
   skillMode,
@@ -595,6 +596,8 @@ table(
   ]),
 )
 out.push(
+  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
+  '',
   'Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.',
   '',
   '**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.',

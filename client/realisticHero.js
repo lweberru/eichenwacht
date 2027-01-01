@@ -1258,6 +1258,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const flex = rider ? seatFlex(phase, effort, rideRun, jump) * sit : 0
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     if (rider) rider.travel = root.travel
+    if (rider?.isSkywing) {
+      rider.air = root.flightHeight || 0
+      rider.spread = root.wingSpread || 0
+    }
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
 
     if (flame) {

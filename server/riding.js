@@ -1,4 +1,4 @@
-import { mounts, ridingLimit, saddleTime } from '../client/mounts.js'
+import { rideables as mounts, ridingLimit, saddleTime } from '../client/mounts.js'
 import { depthAt } from '../client/depths.js'
 import { swimming } from '../client/land.js'
 
@@ -24,7 +24,7 @@ export function changeSeat(game, s, choice) {
   p.hidden = 0
   s.next = game.now + saddleTime
   s.saddle = { type, down, until: s.next }
-  if (!down) game.cry({ type, x: p.x, z: p.z }, 'idle')
+  if (!down && type !== 'skywing') game.cry({ type, x: p.x, z: p.z }, 'idle')
 }
 
 export function finishSeat(game, s) {

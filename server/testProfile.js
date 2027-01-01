@@ -1,7 +1,7 @@
 import { clampGearEffects } from './gearTransfer.js'
 import { skills, spells } from '../client/world.js'
 import { attributes, maxima } from '../client/progression.js'
-import { mounts, ridingLimit } from '../client/mounts.js'
+import { rideables as mounts, ridingLimit } from '../client/mounts.js'
 import { reconcile } from '../client/equipment.js'
 
 // Only copy training and the spell book. Rolling back a bag could duplicate traded items.

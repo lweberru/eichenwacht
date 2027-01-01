@@ -860,6 +860,8 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 | Mondhorn | Wald | 60 | 40 | 55 | 18 × Sternkraut | 1 | 211 % | 75 % |
 | Glutmähne | Steppe | 70 | 50 | 68 | 4 × Feuerherz | 1 | 221 % | 90 % |
 
+**Himmelsdrache** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst 2 Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis 24 m. Flugtempo 17 m/s. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.
+
 Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.
 
 **Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.

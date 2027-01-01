@@ -28,6 +28,7 @@ import { herbModel } from './botanicals.js'
 import { outfits, skins, hairs } from './appearance.js'
 import { interiorShell } from './interiors.js'
 import { layout } from './estate.js'
+import { skyDragon } from './skyDragon.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { beastReady, realisticBeast } from './beasts.js'
@@ -3313,6 +3314,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
     if (rider) rider.travel = root.travel
+    if (rider?.isSkywing) {
+      rider.air = root.flightHeight || 0
+      rider.spread = root.wingSpread || 0
+    }
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
     if (rider) {
       rider.position.set(1.05 * (1 - smoothStep(seat, 0.32, 0.83)), 0, -1.65 * approach)
@@ -3587,6 +3592,7 @@ export function classicAnimal(type, saddled = false) {
     sweep,
     shape,
   }
+  if (type === 'skywing') return skyDragon(root,kit)
   if (type === 'cow' || type === 'pig') return livestock(type, root, kit)
   if (species[type].pace) return horse(type, root, kit, saddled === true)
   if (['fox', 'wolf', 'bear', 'stag', 'boar', 'hare', 'mistfox', 'starstag'].includes(type)) return quadruped(type, root, kit)

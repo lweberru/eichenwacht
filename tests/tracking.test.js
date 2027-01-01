@@ -176,3 +176,119 @@ test('Fantasy mounts lead in speed and stamina with the hardest trails and tamin
   }
   assert.ok(trackable.embermane.track > trackable.moonhorn.track && trackable.moonhorn.track > trackable.frostmare.track)
 })
+
+import { landingSite, flightStep, maxFlight } from '../client/flight.js'
+import { species } from '../client/depths.js'
+
+test('Belohnungsdrache bleibt aus der Wildnis, hebt verzögert ab und kämpft nur am Boden',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Testflug','Testflug')
+  const s=g.login('Testflug',()=>{}), p=s.p
+  const send=(op,props={})=>g.handle(s,{op,...props})
+  const tick=n=>{for(let i=0;i<n;i++)g.tick(.05,g.now+50)}
+  const press=direction=>send('flight',{direction})
+  const hold=(dir,n)=>{for(let i=0;i<n;i++){press(dir);tick(5)}}
+  Object.assign(p,{x:1,z:-38})
+  assert.ok(landingSite(p,[]))
+  assert.equal(trackable.skywing,undefined)
+  assert.equal(species.skywing,undefined)
+  assert.equal(odds(p,'skywing'),0)
+  send('ride',{item:'skywing'})
+  tick(27)
+  assert.ok(!p.mount)
+  p.steeds.push('skywing')
+  send('ride',{item:'skywing'})
+  tick(27)
+  assert.equal(p.mount,'skywing')
+  p.lastHit=g.now
+  press(1)
+  assert.ok(!p.flight)
+  p.lastHit=0
+  press(1)
+  tick(20)
+  assert.equal(p.flight.height,0)
+  press(-1)
+  assert.ok(!p.flight)
+  press(1)
+  tick(30)
+  p.lastHit=g.now
+  tick(1)
+  assert.ok(!p.flight)
+  p.lastHit=0
+  press(1)
+  tick(56)
+  assert.ok(p.flight.height>=4)
+  assert.equal(g.snapshot(s).entities.find(q=>q.id===p.id).flight.height,p.flight.height)
+  hold(1,17)
+  assert.equal(p.flight.height,maxFlight)
+  const hp=p.hp, mp=p.mp, next=s.next
+  g.hurt(p,50)
+  send('act',{key:1})
+  send('cast',{spell:'heal'})
+  send('ride')
+  send('leap')
+  send('art',{art:'N01'})
+  assert.deepEqual([p.hp,p.mp,s.next,p.mount],[hp,mp,next,'skywing'])
+  const start=p.x
+  send('move',{dx:1,dz:0,auto:true})
+  tick(6)
+  assert.ok(p.x-start>4.9)
+  assert.equal(s.autoUntil,0)
+  send('move',{dx:-1,dz:0})
+  tick(6)
+  send('move',{dx:0,dz:0})
+  hold(-1,17)
+  assert.ok(!p.flight)
+  assert.equal(p.mount,'skywing')
+  tick(9)
+  press(1)
+  tick(50)
+  assert.ok(p.flight.height>0)
+  const dry={x:p.x,z:p.z}
+  p.x=999
+  g.leave(s)
+  assert.equal(p.x,dry.x)
+  assert.ok(!p.flight)
+})
+
+test('Flug beachtet Kartenrand, Häuser und freien Landeplatz',()=>{
+  const p={x:1,z:-38}, homes=[{x:3,z:-38,r:1}]
+  assert.equal(flightStep(p,2,0,4,homes),false)
+  assert.equal(flightStep(p,2,0,18,homes),true)
+  assert.equal(landingSite(p,homes),false)
+  assert.equal(flightStep(p,9000,0,24,homes),false)
+})
+
+import { river, wet } from '../client/land.js'
+
+test('Über Wasser bleibt der Himmelsdrache in der Luft, Kurzbefehle wirken und PvP ist gesperrt',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Flug','Flug')
+  g.create('Boden','Boden')
+  const s=g.login('Flug',()=>{}), p=s.p, q=g.login('Boden',()=>{}).p
+  const start={x:1,z:-38}
+  Object.assign(p,{...start,mount:'skywing',steeds:['skywing']})
+  const press=direction=>g.handle(s,{op:'flight',direction})
+  const tick=n=>{for(let i=0;i<n;i++)g.tick(.05,g.now+50)}
+  press(1)
+  tick(60)
+  assert.equal(p.flight.height,4)
+  press(1)
+  press(0)
+  tick(1)
+  assert.ok(p.flight.height>4)
+  p.x=river(80)
+  p.z=80
+  Object.assign(q,{x:p.x,z:p.z})
+  assert.ok(wet(p))
+  assert.equal(g.canPvP(p,q),false)
+  assert.equal(g.canPvP(q,p),false)
+  for(let i=0;i<5;i++){press(-1);tick(5)}
+  assert.ok(p.flight.height>=2)
+  assert.equal(p.flight.blocked,'land')
+  const reloaded=new Game(JSON.parse(JSON.stringify(g.db)))
+  const saved=reloaded.login('Flug',()=>{}).p
+  assert.ok(!saved.flight)
+  assert.equal(saved.x,start.x)
+  assert.equal(saved.z,start.z)
+})

@@ -6,6 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.155 · Himmelsdrache · 1. Januar 2027 · vorbereitet
+
+- `client/mounts.js` trennt zähmbare Tiere von der Liste der Reittiere. Nur der explizite Admin-Befehl `/reittier Himmelsdrache an` oder der Einzelschalter vergibt `skywing`. Eine automatische Belohnungsvergabe ist offen.
+- `server/flight.js` prüft Besitz, Kampf, Start, Höhe und Landung. `client/flight.js` liefert die gemeinsamen Bewegungsregeln. Die Höhe bezieht sich auf den Boden. Hindernisse nutzen eine einheitliche Überflughöhe von 14 m. Eine genaue Dach- oder Baumkronenvermessung findet nicht statt.
+- `client/flightControls.js` unterstützt Touch, Maus und Bild auf/ab. `client/skyDragon.js` nutzt zwischengespeicherte Teilgeometrien mit animierten Beinen, Flügeln und Schwanz. Das Flugmodell wird für andere Spieler ebenfalls dargestellt.
+- Begleiterwerte bleiben unverändert. Lindwurm hat den höchsten Grundschaden, Sternhirsch heilt und Nebelschweif verlangsamt.
+
 ## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · live
 
 - `client/wildlifeVoices.js` lädt `client/foley/wildlife-v1.mp3` erst in Tiernähe und wertet die vorhandenen Weltdaten viermal pro Sekunde aus. Ein Stimmenkanal, getrennte Pausen je Tierfamilie, kein Abspielen aus einem veralteten Ladeauftrag. Die 20 eigens erzeugten und geschnittenen Tiergeräusche laufen über Natur. Signale bei Angriffen bleiben getrennt.

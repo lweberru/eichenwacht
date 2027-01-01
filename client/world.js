@@ -1,3 +1,4 @@
+import { rideables } from './mounts.js'
 import { roomAt, fits } from './arenaRooms.js'
 import {arcadeParts} from './regionalPlans.js'
 import { fitSites } from './siteScale.js'
@@ -150,6 +151,7 @@ export const hints = [
 export const objects = [],
   creatures = []
 export const label = {
+  skywing: rideables.skywing.name,
   sign: 'Wegweiser',
   venue: 'Gebäude',
   relic: 'Fundort',
@@ -680,7 +682,7 @@ export function travelSpeed(p, inWater, run, now, grade = 0, stride = 1) {
     : SPEED *
       (p.swiftness > now ? 1 + potionPower(p, 'swiftness') / 100 : 1) *
       (1 + speedBonus(p.stats?.agi)) *
-      (p.mount ? species[p.mount].pace + rank(p, 'ride') * 0.002 : 1) *
+      (p.mount ? rideables[p.mount].pace + rank(p, 'ride') * 0.002 : 1) *
       (run && p.sp > 1 ? (p.mount ? 1.32 : 1.56) : 1)
   const climbing = grade > 0.48 && !inWater
   const factor = climbing ? (p.sp > 0 ? 0.38 + rank(p, 'climb') * 0.0035 : 0.25) / Math.max(1, grade) : 1

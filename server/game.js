@@ -130,7 +130,9 @@ import {
 } from '../client/equipment.js'
 import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
-import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
+import { fly, recallFlight, steerFlight } from './flight.js'
+import { flying } from '../client/flight.js'
+import { mounts, rideables, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
 import { burning, visibility, darkness, darknessCombat, chartFor, indexAt, seen } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
@@ -593,6 +595,7 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
+    recallFlight(p)
     if(this.martial&&!this.arena&&!this.db.testProfiles?.[p.id]){learnMastery(p);chooseAgent(p)}
     recoverFame(p)
     // Time keeps running while asleep. Do not replay missed healing on login.
@@ -616,8 +619,8 @@ export class Game {
     if (
       p.mount &&
       (!p.steeds.includes(p.mount) ||
-        !mounts[p.mount] ||
-        ridingLimit(p, mounts[p.mount]) ||
+        !rideables[p.mount] ||
+        ridingLimit(p, rideables[p.mount]) ||
         depthAt(p) ||
         swimming(p, this.elements.ice))
     )
@@ -662,6 +665,7 @@ export class Game {
     delete s.supplyJob
     const { p } = s
     if (this.online.get(p.id) !== s) return
+    recallFlight(p)
     this.rankedAt = 0
     this.presence++
     if (s.art) interruptArt(this, s)
@@ -729,7 +733,7 @@ export class Game {
   }
   get players() {
     return [...this.online.values()]
-      .filter((s) => !s.match)
+      .filter((s) => !s.match && !flying(s.p))
       .map((s) => s.p)
       .filter((p) => !p.death && !p.jail)
   }
@@ -912,7 +916,7 @@ export class Game {
   // Town protection applies at both ends, even when the local guard is dead.
   canPvP(p, q, area = false) {
     return (
-      this.rules.pvp &&
+      this.rules.pvp && !flying(p) && !flying(q) &&
       !this.online.get(p.id)?.match &&
       !this.online.get(q.id)?.match &&
       p !== q &&
@@ -930,6 +934,7 @@ export class Game {
     )
   }
   hurt(p, d, killer, magic = false, pierce = 0, ranged = false, area = false) {
+    if (flying(p) || flying(killer)) return
     if (!killer?.name && killer?.suppressedUntil > this.now) d *= 0.75
     if (this.online.get(p.id)?.match) return
     if (killer?.name && !this.canPvP(killer, p, area)) return
@@ -1007,7 +1012,7 @@ export class Game {
   }
   hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon, directStone, contact) {
     if (this.online.get(p.id)?.match) return
-    if (m.jail || !this.hunts.canHit(p, m)) return
+    if (flying(p) || flying(m) || m.jail || !this.hunts.canHit(p, m)) return
     if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
     if (p.suppressedUntil > this.now) d = Math.round(d * 0.75)
     if (!m.name) rememberEnemy(this.online.get(p.id), m, this.now)
@@ -1092,6 +1097,14 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s || s.match?.returnAt) return
+    if (m.op === 'flight') return steerFlight(this,s,m.direction)
+    if (p.flight && !['move','chat','guildChat','whisper','ranking','personalNotes'].includes(m.op)) {
+      if (!(s.flightWarning > now)) {
+        s.flightWarning = now + 1500
+        err('Bitte zuerst landen.')
+      }
+      return
+    }
     if(this.leagueRoom && (m.op==='cast'||m.op==='art')){
       const reason=leagueLock(p,m.op==='cast'?m.spell:m.art)
       if(reason) return err(reason)
@@ -1203,7 +1216,7 @@ export class Game {
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
       // Only a live, foreground controller can maintain automatic attacks.
       if (!p.automated) {
-        s.autoUntil = m.auto === true ? now + 950 : 0
+        s.autoUntil = !p.flight && m.auto === true ? now + 950 : 0
         const focus = typeof m.focus === 'string' ? m.focus : null
         if (focus !== s.autoFocus) s.autoCheck = 0
         s.autoFocus = focus
@@ -2207,7 +2220,7 @@ export class Game {
   autoAttack(s) {
     const { p } = s, now = this.now
     const recovering = autoRecovering(s, now)
-    if (!(s.autoUntil > now) || s.pendingCast || s.art || s.saddle || s.taming || s.supplyJob ||
+    if (p.flight || !(s.autoUntil > now) || s.pendingCast || s.art || s.saddle || s.taming || s.supplyJob ||
         s.away || s.sprinting || p.room || p.boat || p.hp <= 0 || p.fortressUntil > now ||
         p.stunnedUntil > now || p.hidden > now || concealed(this, p)) {
       delete s.autoAim
@@ -2658,7 +2671,7 @@ export class Game {
     this.hazards.tick()
     this.fields.tick()
     this.quests.tick(dt)
-    for (const {p,match} of this.online.values()) if (!match && p.quests?.length) advanceEncounter(this,p,dt)
+    for (const {p,match} of this.online.values()) if (!match && !p.flight && p.quests?.length) advanceEncounter(this,p,dt)
     const homes = this.db.homes
     if (this.tickCount % 20 === 0) {
       this.teams.returnDue()
@@ -2667,6 +2680,10 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      if (p.flight && fly(this,s,dt)) {
+        s.pet = null
+        continue
+      }
       if (this.adventures && !p.automated && this.tickCount % 20 === 0 && (p.room?.kind === 'inn' || s.performance))
         trackPerformance(this,s)
       observeProtection(this,s)
@@ -2856,7 +2873,7 @@ export class Game {
         (distanceInWater > 0 ||
           (!airborne && swimming(p, this.elements.ice)) ||
           depthAt(p) ||
-          ridingLimit(p, mounts[p.mount]))
+          ridingLimit(p, rideables[p.mount]))
       ) {
         p.mount = null
         this.note(p, 'Abgestiegen. Dein Pferd ist im Stall.')
@@ -3290,12 +3307,13 @@ export class Game {
         veiled: hidden || undefined,
         detected: (hidden && q !== p) || undefined,
         mount: q.mount,
+        flight: q.flight && { height:q.flight.height, ready:q.flight.ready },
         saddle,
         lit: burning(q, this.now),
         ...equipmentView(q),
         weapon: q.weapon,
       })
-      if (pet && !hidden && !away && !q.room && !q.trip && !q.stabled && q.hp > 0 && q.pets[0] === pet.type) {
+      if (pet && !q.flight && !hidden && !away && !q.room && !q.trip && !q.stabled && q.hp > 0 && q.pets[0] === pet.type) {
         const feeding = visibleAction(session, this.now)
         entities.push({
           ...pet,
