@@ -1,6 +1,7 @@
+import { flightClearance } from './roofFlight.js'
 import { combatTime } from '../client/survival.js'
 import { leap } from '../client/relief.js'
-import { launchMs, flightSpeed, maxFlight, climbRate, landingSite, flightClearance, flightStep, flying } from '../client/flight.js'
+import { launchMs, flightSpeed, maxFlight, climbRate, landingSite, flightStep, flying } from '../client/flight.js'
 
 function ready(g,s) {
   const p = s.p, now = g.now
@@ -79,10 +80,14 @@ export function fly(g,s,dt) {
     if (advancing) s.movedAt = g.now
     else f.blocked = 'edge'
   }
-  const {floor,obstacle} = flightClearance(p,g.db.homes,advancing ? s.dx : 0,advancing ? s.dz : 0)
+  const {floor,obstacle,below,under} = flightClearance(p,g.db.homes,advancing ? s.dx : 0,advancing ? s.dz : 0)
   f.obstacle = floor > f.cruise ? obstacle : undefined
-  if (!f.blocked && dir < 0 && next < floor) f.blocked = 'land'
   f.height = Math.max(floor, f.cruise, f.height - step)
-  if (landingSite(p,g.db.homes)) { f.x = p.x; f.z = p.z }
+  const limit = Math.max(below,.01)
+  if (!below && landingSite(p,g.db.homes)) { f.x = p.x; f.z = p.z }
+  else if (!f.blocked && dir < 0 && f.height <= limit && next < limit) {
+    f.blocked = 'land'
+    f.obstacle = under || 'object'
+  }
   return true
 }

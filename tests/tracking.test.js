@@ -1,10 +1,11 @@
+import { flightClearance } from '../server/roofFlight.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { readPrints, rememberStep, restHerd, trailStart } from '../server/herds.js'
 import { trackable, wildCompanions } from '../client/mounts.js'
 import { biome } from '../client/land.js'
-import { dist, clear, nearby } from '../client/world.js'
+import { objects, dist, clear, nearby } from '../client/world.js'
 import { adminContent } from '../client/admin.js'
 import { bosses } from '../client/finds.js'
 import { opportunities } from '../client/skillMenu.js'
@@ -177,7 +178,7 @@ test('Fantasy mounts lead in speed and stamina with the hardest trails and tamin
   assert.ok(trackable.embermane.track > trackable.moonhorn.track && trackable.moonhorn.track > trackable.frostmare.track)
 })
 
-import { landingSite, flightStep, flightClearance, maxFlight } from '../client/flight.js'
+import { landingSite, flightStep, maxFlight } from '../client/flight.js'
 import { species } from '../client/depths.js'
 
 test('Belohnungsdrache bleibt aus der Wildnis, hebt verzögert ab und kämpft nur am Boden',()=>{
@@ -252,9 +253,9 @@ test('Belohnungsdrache bleibt aus der Wildnis, hebt verzögert ab und kämpft nu
 })
 
 test('Flug beachtet Kartenrand, Häuser und freien Landeplatz',()=>{
-  const p={x:1,z:-38}, homes=[{x:3,z:-38,r:1}]
+  const p={x:1,z:-38}, homes=[{type:'house',size:0,x:3,z:-38,r:3.75}]
   assert.equal(flightStep(p,2,0),true)
-  assert.ok(flightClearance(p,homes).floor >= 10)
+  assert.ok(flightClearance(p,homes).floor < 7.5)
   assert.equal(landingSite(p,homes),false)
   assert.equal(flightStep(p,9000,0),false)
 })
@@ -309,7 +310,7 @@ test('Low flight climbs over a roof without losing speed, descends and stops onl
   g.handle(s,{op:'flight',direction:1})
   const tick=()=>g.tick(.05,g.now+50)
   for(let i=0;i<60;i++) tick()
-  g.db.homes.push({type:'house',x:10,z:-38,r:2,guests:[],owner:'Other'})
+  g.db.homes.push({type:'house',size:1,x:10,z:-38,r:3.75,guests:[],owner:'Other'})
   const move=()=>{g.handle(s,{op:'move',dx:1,dz:0});tick()}
   for(let i=1;i<=110;i++){
     move()
@@ -341,4 +342,38 @@ test('Leaves do not trigger climbing and a low roof does not change a higher cru
     assert.equal(p.flight.obstacle,undefined)
     assert.ok(Math.abs(p.x-(1+i*.85))<.001)
   }
+})
+
+test('Weidenbrück workshop follows its actual sloping roof independently of ground cover',()=>{
+  const shop = objects.find(o=>o.x===-500 && o.z===-20 && o.kind==='wood')
+  assert.equal(shop.cover,11)
+  const ridge = flightClearance(shop,[])
+  const eaves = flightClearance({x:shop.x+3,z:shop.z},[])
+  assert.equal(ridge.under,'roof')
+  assert.ok(Math.abs(ridge.floor-7.05)<.01)
+  assert.ok(eaves.floor>4 && eaves.floor<5)
+  assert.equal(flightClearance({x:shop.x+3,z:shop.z},[],1,0).floor,eaves.floor)
+})
+
+test('All player house sizes have distinct profiles and a future roof never blocks the current landing',()=>{
+  const home={type:'house',x:10,z:-38,r:3.75,guests:[],owner:'Other'}
+  const heights=[0,1,2].map(size=>flightClearance(home,[{...home,size}]).floor)
+  assert.ok(heights[0]<7 && heights[1]>12 && heights[2]>9 && heights[2]<11)
+  const g=new Game({spawns:[]})
+  g.create('Testflug','Testflug')
+  const s=g.login('Testflug',()=>{}), p=s.p
+  Object.assign(p,{x:1,z:-38,mount:'skywing',steeds:['skywing']})
+  Object.assign(s,{dx:1,dz:0,movingAt:g.now})
+  p.flight={height:4,cruise:4,ready:g.now,launched:true,x:1,z:-38}
+  g.db.homes.push({...home,size:1})
+  g.handle(s,{op:'flight',direction:-1})
+  g.tick(.05,g.now+50)
+  assert.equal(p.flight.obstacle,'roof')
+  assert.equal(p.flight.blocked,undefined)
+  assert.equal(flightClearance(p,g.db.homes).below,0)
+  Object.assign(p,{x:home.x,z:home.z})
+  s.dx=0
+  g.tick(.05,g.now+50)
+  assert.equal(p.flight.blocked,'land')
+  assert.equal(p.flight.obstacle,'roof')
 })

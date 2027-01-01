@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.157 · Flug über Dächer · 1. Januar 2027 · vorbereitet
+
+- Die Flugsteuerung richtet sich über Häusern nach dem 3D-Dach. Die Meldung „Landung gesperrt“ bezieht sich nur auf die aktuelle Position. „↑ Dach“ zeigt das automatische Steigen an.
+- Die Kamera lässt bereits überflogene Dächer sichtbar. Die Deckung im Kampf bleibt unverändert.
+- Geprüft mit 2.042 Spieltests, drei MCP-Tests und 64 simulierten Flugstrecken. Im lokalen Browserflug über die Zimmerei in Weidenbrück stieg der Drache von 4 auf 7,05 m. Das Dach blieb sichtbar. Die vorherige Grenze betrug 12 m.
+
+Nach Änderungen an Gebäudemodellen, Ausrichtung, Platzierung oder Skalierung mit Playwright `node tools/flight-roofs.mjs` ausführen und `server/roofData.js` mit einchecken. Mit `--check` lässt sich der Bestand prüfen. Das Werkzeug vermisst die fertigen 3D-Modelle im Weltraster von 25 cm. Der Server liest die Höhe in Dezimetern aus dem unmittelbaren Umfeld und rechnet 25 cm Abstand sowie den Höhenunterschied zwischen Gebäudefuß und Gelände am Flugort ein. `server/roofFlight.js` trennt vorausschauendes Steigen von der Landungsprüfung. Die Angaben zu pauschalen Höhen in früheren Versionen sind überholt.
+
 ## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027 · live
 
 - Der Himmelsdrache überfliegt Bodenhindernisse automatisch und kehrt zur gewählten Höhe zurück. Du kannst durch Laub und über niedrige Dächer fliegen, ohne abzubremsen. Die Höhenanzeige nennt den Grund beim Steigen oder bei gesperrter Landung und warnt am Kartenrand. Landen geht weiterhin nur auf freiem, trockenem Boden.

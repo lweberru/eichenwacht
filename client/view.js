@@ -723,7 +723,8 @@ export function createView(canvas) {
         'relic', 'stoneCircle', 'statue', 'wreck', 'oakShrine', 'obelisk', 'lanternPost'].includes(o.type)) {
         const width = o.type === 'arch' ? 4.5 : o.r
         const reach = m.structureHeight ? m.structureHeight * axes.cos / axes.sin + width : 11
-        const hide = !axes.eyes && dz > 0 && dz < reach && Math.abs(lateral) < width + 1
+        const above = flightHeight && base + flightHeight >= altitude(o) + (m.structureHeight ?? 11)
+        const hide = !above && !axes.eyes && dz > 0 && dz < reach && Math.abs(lateral) < width + 1
         if (m.isRealistic3d) m.visible = !hide
         else m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
@@ -739,7 +740,11 @@ export function createView(canvas) {
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal' || o.type === 'cellGate') {
         const r = inn ? (o.parcel ? Math.abs(axes.c)*o.hx+Math.abs(axes.s)*o.hz+.52 : o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : m.updateGate ? 3.9 : 1.55
         const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : 4)
-        const hidden = !axes.eyes && !cut && (tree
+        // Ground-level occlusion used to hide a whole building even when
+        // the rider could see its roof from above.
+        const above = flightHeight && !tree && (base + flightHeight >= altitude(o) + height ||
+          (inn && Math.abs(p.x-o.x) < (o.hx || o.r) && Math.abs(p.z-o.z) < (o.hz || o.r)))
+        const hidden = !above && !axes.eyes && !cut && (tree
           ? obscuresPlayer(m, lateral, dz, base, cameraDepth, frame.y)
           : dz > -0.3 && dz < (height * axes.cos) / axes.sin + r && Math.abs(lateral) < r)
         if (frame.perspective && !hidden && inn && o.r)

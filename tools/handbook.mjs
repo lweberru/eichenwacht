@@ -596,7 +596,7 @@ table(
   ]),
 )
 out.push(
-  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Der Drache steigt vor Bäumen und Dächern automatisch und kehrt danach auf die gewählte Höhe zurück. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
+  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Der Drache steigt vor Baumstämmen und Dächern bei Bedarf automatisch und kehrt danach auf die gewählte Höhe zurück. Die Dachform bestimmt die nötige Höhe. ↑ Dach kündigt den Überflug an. Landung gesperrt bezieht sich nur auf die Stelle direkt unter dir. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
   '',
   'Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.',
   '',
