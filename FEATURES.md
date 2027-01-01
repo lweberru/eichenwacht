@@ -2,12 +2,14 @@
 
 **Version 1.3.159 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.160 · Runenwörter direkt wechseln · 1. Januar 2027 · vorbereitet
+## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · vorbereitet
 
+- Für die neun offensiven Flächenzauber gilt in Spielwelt, Duell und Arena dieselbe Reihenfolge. Manuelle Auswahl, letzter gültiger Angreifer mit Schaden innerhalb von zwölf Sekunden, automatisches Angriffsziel, Gegner in Blickrichtung, zuletzt freie Fläche. Keine automatische Eröffnung von PvP durch die Blickrichtung. Bei einer ungültigen Auswahl gibt es einen Hinweis mit Grund und Ersatzziel. Eine laufende Vorbereitung wechselt keinen Gegner.
+- Ein Doppelton über „Effekte“ meldet jede neue Arena-Zusageaufforderung einmal, auch im Hintergrund bei laufendem Browserton. Stummschaltung, bereits zugesagte und abgelaufene Anfragen bleiben berücksichtigt.
 - Alle zwölf Wörter unterscheiden Besitz und angelegte Runen. Die Werkstatt zeigt Herkunft, mögliche Alternativen, fehlende Voraussetzungen und die erreichbare Güte.
 - Vor der Bestätigung stehen bisherige und neue Boni, Wortwirkung und veränderte Bosskräfte nebeneinander. Einzelpreise und Summe berücksichtigen Entnahmen, Rabatte und einen freien Einsatz.
 - Ein gemeinsamer Auftrag setzt alle gewählten Runen ein und aktiviert das Wort. Ersetzte Steine bleiben erhalten. Der Server berechnet das Angebot neu und lehnt veraltete Bestätigungen vor der Abbuchung ab. [Runenkunst](docs/RUNENKUNST.md)
-- Prüfung am 1. Januar 2027 mit 2.058 bestandenen Spieltests und 5 MCP-Tests. Die 68 Runentests und 12 lokale Touch-Abläufe in Chromium mit drei Fenstergrößen und vier Sprachen wurden abschließend erneut geprüft. Ein Test auf einem echten iPad steht aus.
+- Prüfung am 1. Januar 2027 mit 2.065 bestandenen Spieltests und 5 MCP-Tests. Alle neun Flächenzauber zielten in einer lokalen Arena mit und ohne manuelle Auswahl auf den Gegner in zehn Metern Entfernung. Der Doppelton war im verdeckten Chromium-Tab messbar. Wiederholungen derselben Anfrage, bestehende Zusagen und Stummschaltung blieben still. Für die Runenwerkstatt wurden zwölf Touch-Abläufe mit drei Fenstergrößen und vier Sprachen geprüft. Ein Test auf einem echten iPad steht aus.
 - Für das nächste Update vorbereitet. Die Produktion bleibt auf 1.3.159.
 
 ## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · live

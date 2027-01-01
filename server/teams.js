@@ -181,6 +181,7 @@ export class Teams {
       s.autoFoes?.delete(other)
       s.attacks?.delete(other)
     }
+    s.areaHits?.delete(q)
     if (s.opponent?.id === q.id) delete s.opponent
     const agent = this.game.agents.active.get(p.id)
     if (agent?.revenge?.player === q) delete agent.revenge

@@ -396,3 +396,29 @@ test('KI · direkte Hilfe bis 32 m, hinter dem Brunnen nur Gruppenhilfe', () => 
   assert.ok(!battleOptions(g, s, q, [ally]).commands[30])
   assert.equal(choose()?.spell, 'chorus')
 })
+
+test('Arena · Flächen folgen der Blickrichtung, einem Angreifer oder der manuellen Auswahl', () => {
+  for (const mode of ['ray', 'hit', 'selected', 'covered']) {
+    const { g, s, p, q, ally } = court('magic', 2)
+    const attacker = g.players.find(o => o !== p && o !== q && o !== ally)
+    Object.assign(attacker, {x:p.x + 1, z:p.z + 6})
+    if (mode === 'hit' || mode === 'selected') g.hurt(p, 4, attacker)
+    const notes = []
+    s.send = m => { if (m.areaAim) notes.push(m.log) }
+    if (mode === 'covered') {
+      const wall = g.leagueRoom.blocks.find(b => !b.water && !b.rim)
+      Object.assign(p, { x:wall.x - 4, z:wall.z })
+      Object.assign(q, { x:wall.x + 4, z:wall.z })
+      assert.ok(!clearShot(g, p, q))
+    }
+    g.handle(s, {op:'cast', spell:'frostfield', id:['selected','covered'].includes(mode) ? q.id : undefined})
+    const area = g.fields.active[0]?.area
+    if (mode === 'covered') {
+      assert.match(notes[0], /Sichtlinie blockiert/)
+      assert.notEqual(area?.x, q.x)
+    } else {
+      const target = mode === 'hit' ? attacker : q
+      assert.deepEqual([area?.x, area?.z], [target.x,target.z], mode)
+    }
+  }
+})

@@ -23,6 +23,7 @@ import { paths } from '../client/paths.js'
 import { recoverFame } from './regionalOrders.js'
 import { shopPrice } from '../client/reputation.js'
 import { forecast } from '../client/climate.js'
+import { areaAim, onRay, rememberHit } from './areaAim.js'
 import { aiming, autoProfile, autoRecovering, autoTarget, rememberEnemy } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { deliverLetters } from './agentFriends.js'
@@ -777,6 +778,7 @@ export class Game {
     const session = this.online.get(p.id)
     if (session) {
       delete session.masterFloor
+      delete session.areaHits
       delete session.autoFoes
       delete session.autoLast
       delete session.autoAim
@@ -971,6 +973,7 @@ export class Game {
       damage = limited
     }
     const dealt = Math.max(0, Math.min(p.hp, damage))
+    if (dealt > 0) rememberHit(this, this.online.get(p.id), killer)
     if (dealt > 0 && this.martial) {
       reveal(this, p)
       const session = this.online.get(p.id)
@@ -2297,12 +2300,7 @@ export class Game {
         if ((id && id !== o.id) || !reach(p, o, range) || !visible(o)) return false
         if (auto && (o.pet || !this.hunts.canHit(p, o) || (o.elite === 'boss' && !o.target && !id))) return false
         if (id || !Number.isFinite(heading)) return true
-        const dx = o.x - p.x,
-          dz = o.z - p.z,
-          s = Math.sin(heading),
-          c = Math.cos(heading)
-        const along = dx * s + dz * c
-        return along >= 0 && Math.abs(dx * c - dz * s) < 0.62 + along * 0.14
+        return onRay(p, o, Math.sin(heading), Math.cos(heading))
       })
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
   }
@@ -2327,19 +2325,21 @@ export class Game {
     const lasting = Object.hasOwn(zonesOfMagic, key)
     const offensive = spell.power || lasting || key==='bloodmark'
     if (offensive) {
-      if (!releasing) id = this.attackId(p, id, spell.range)
+      if (!releasing && !groundArea(key)) id = this.attackId(p, id, spell.range)
       heading = shotHeading(p, heading)
       if (point && !inFront(p, point)) return err('Kein passendes Geländeziel in Reichweite.')
     }
     const field = point !== undefined
-    // A free area cast stays free, including the second validation after windup.
-    const freeArea = !field && !id && groundArea(key)
-    const foe = offensive && !field && !freeArea ? this.enemy(p, id, spell.range, heading) : null
+    const area = !field && groundArea(key)
+    const foe = area ? areaAim(this, s, id, spell.range, heading, releasing)
+      : offensive && !field ? this.enemy(p, id, spell.range, heading) : null
+    if (area && releasing && id && !foe) return
+    const freeArea = area && !foe
     if(key==='bloodmark' && !foe)return err('Wähle ein feindliches Ziel.')
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = ['spring', 'chorus', 'aegis'].includes(key) ? groupTargets(this, p, key) : null
     if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von ' + groupReach + ' m.')
-    if ((spell.power || lasting) && !foe && !field && id)
+    if (!area && (spell.power || lasting) && !foe && !field && id)
       return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
     const effect = lasting
       ? this.fields.prepare(p, key, spell.range, point, foe, heading)
@@ -2682,6 +2682,7 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      if (s.areaHits && !(p.lastHit + 12000 > now)) delete s.areaHits
       if (p.flight && fly(this,s,dt)) {
         s.pet = null
         continue

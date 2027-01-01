@@ -152,6 +152,7 @@ function leave() {
   $('#herald').hidden = true
   $('#world-event').hidden = true
   sky(null)
+  audio.arenaPrompt(null)
   audio.follow(null, 'sun')
 }
 let aiming
@@ -199,14 +200,17 @@ function cast(spell) {
   const offensive = !!(spells[spell].power || spell === 'bloodmark' || terrain?.duration)
   if (offensive && teamProtected(state, focus)) {
     // Automatically deselect a chosen teammate as soon as you cast an offensive spell.
+    if (groundArea(spell)) notice(t('Teamziel abgewählt'))
     focus = null
   } else if (offensive && ally) {
     return notice('Dieses Ziel gehört zu deiner Gilde.')
   }
   const activeTarget = state?.entities.find((o) => o.id === focus && !o.pet)
-  const target = offensive && aim(activeTarget?.id, spells[spell].range)
-  // An out-of-range focus must not turn a free field away from the camera.
-  if (target && !target.id && groundArea(spell)) target.heading = camera.heading
+  // Keep the manual lock even outside reach or behind us. The server can
+  // explain why it changed targets and still use the real camera direction.
+  const target = groundArea(spell)
+    ? { id: activeTarget && activeTarget.hp == null ? undefined : focus || undefined, heading: camera.forward }
+    : offensive && aim(activeTarget?.id, spells[spell].range)
   // Keep the hostile focus for the next attack. Only an explicit teammate redirects support.
   send({
     op: 'cast',
@@ -575,6 +579,7 @@ function connect() {
         document.getElementById('gear-viewer')?.close()
         goal = null
       }
+      audio.arenaPrompt(m.league, m.now)
       arenaResult(m.duel, m.now)
       bridgeNotice(m)
       if (m.me.flight && !state?.me.flight) {
@@ -636,7 +641,7 @@ function connect() {
       if (m.tone === 'bad') editor.error(m.log)
       if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
-      if (m.support || (m.tone === 'bad' && teammate(state, focus)) || (m.tone !== 'sys' && !$('#panel').hidden)) notice(m.log, m.tone)
+      if (m.areaAim || m.support || (m.tone === 'bad' && teammate(state, focus)) || (m.tone !== 'sys' && !$('#panel').hidden)) notice(m.log, m.tone)
       if (m.reset) {
         release()
         ui.open('')

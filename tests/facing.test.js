@@ -437,12 +437,13 @@ test('Tatsächliche Seitenschritte halbieren das automatische Bogentempo im lauf
   assert.ok(p.hp > 0)
 })
 
-test('Freie Flächen ignorieren unmarkierte Ziele. Eine bewusste Auswahl bleibt maßgeblich.', () => {
+test('Alle neun Flächen bevorzugen eine Auswahl, dann den Gegner im Blick und zuletzt den Boden.', () => {
   for (const spell of ['firewall', 'frostfield', 'hail', 'meteors', 'vortex', 'trap', 'burst', 'blizzard', 'meteor']) {
     for (const mode of ['empty', 'ahead', 'lock']) {
       const { g, p, s, mob, tick } = scene('magic')
       g.mobs = []
       const q = mode === 'empty' ? null : mob(p.x, p.z + 13)
+      if (mode === 'lock') mob(p.x, p.z + 7)
       const events = []
       s.send = m => events.push(m)
       g.handle(s, { op: 'cast', spell, heading: 0, id: mode === 'lock' ? q.id : undefined })
@@ -450,7 +451,7 @@ test('Freie Flächen ignorieren unmarkierte Ziele. Eine bewusste Auswahl bleibt 
       const impact = events.find(m => m.fx === spell)
       assert.ok(impact, spell + ' ' + mode)
       assert.equal(impact.x, p.x)
-      const distance = mode === 'lock' ? 13 : spell === 'firewall' ? 3.2 : 3.8
+      const distance = mode !== 'empty' ? 13 : spell === 'firewall' ? 3.2 : 3.8
       assert.equal(impact.z, p.z + distance, spell + ' ' + mode)
       if (g.fields.active.length) assert.equal(g.fields.active[0].area.z, impact.z)
     }
@@ -475,9 +476,9 @@ test('Freie Einschläge wirken am sichtbaren Bodenpunkt. Einzelgeschosse behalte
   for (const spell of ['blizzard', 'meteor', 'burst', 'ice', 'chain']) {
     const { g, p, s, mob, tick } = scene('magic')
     g.mobs = []
-    const far = mob(p.x, p.z + 13)
-    const near = mob(p.x + 2.5, p.z + 3.8)
     const direct = spell === 'chain' || spell === 'ice'
+    const far = mob(p.x + (direct ? 0 : 6), p.z + 13)
+    const near = mob(p.x + 2.5, p.z + 3.8)
     g.handle(s, { op: 'cast', spell, heading: 0 })
     if (s.art) tick(s.art.release - g.now)
     assert.equal(g.projectiles.pending.length, 1, spell)
@@ -487,4 +488,68 @@ test('Freie Einschläge wirken am sichtbaren Bodenpunkt. Einzelgeschosse behalte
     assert.equal(far.hp < far.max, direct, spell)
     if (spell === 'blizzard') assert.ok(near.slow > g.now)
   }
+})
+
+test('Flächenwahl · manuell vor letztem Treffer, vor automatischem Angriff, vor Blickrichtung', () => {
+  for (const mode of ['selected', 'hit', 'back', 'auto', 'expired', 'spared', 'no-auto']) {
+    const { g, p, s, mob, move } = scene('magic')
+    g.mobs = []
+    const straight = mob(60, 67)
+    const auto = mob(63, 66)
+    auto.target = p.id
+    move()
+    g.autoAttack(s)
+    assert.equal(s.autoLast, auto)
+    g.now = s.next
+    move({auto: mode !== 'no-auto'})
+    const first = mob(52, 61), last = mob(69, 61), selected = mob(60, 73)
+    if (['selected', 'hit', 'back', 'expired', 'spared'].includes(mode)) {
+      g.receive(p, 1, first, [])
+      g.receive(p, 1, last, [])
+    }
+    if (mode === 'back') last.z = 55
+    if (mode === 'expired') g.now += 12001
+    if (mode === 'spared') last.tameGrace = new Map([[p, g.now + 5000]])
+    const expected = { selected, hit: last, back: first, auto, expired: straight, spared: first, 'no-auto': straight }[mode]
+    g.handle(s, { op:'cast', spell:'frostfield', id:mode === 'selected' ? selected.id : undefined })
+    const area = g.fields.active[0]?.area
+    assert.deepEqual([area?.x, area?.z], [expected.x, expected.z], mode)
+  }
+})
+
+test('Unbrauchbare Auswahl meldet den Grund und das Ersatzziel. Ein gesetzter Bodenpunkt bleibt unverändert.', () => {
+  for (const [z, reason] of [[55, 'Ziel außerhalb des Blickwinkels'], [99, 'Außer Reichweite'], [null, 'Ziel nicht verfügbar']]) {
+    const { g, s, mob } = scene('magic')
+    g.mobs = []
+    const bad = z ? mob(60, z).id : 'lost'
+    const valid = mob(60, 69)
+    const notes = []
+    s.send = m => { if (m.areaAim) notes.push(m.log) }
+    g.handle(s, { op:'cast', spell:'frostfield', id:bad })
+    assert.deepEqual(notes, [reason + ' · Gegner in Blickrichtung'])
+    assert.equal(g.fields.active[0].area.z, valid.z)
+  }
+  const { g, s, p, mob } = scene('magic')
+  const q = mob(60, 69)
+  g.receive(p, 2, q, [])
+  g.handle(s, { op:'cast', spell:'frostfield', point:{ x:62, z:65 } })
+  assert.equal(g.fields.active[0].area.x, 62)
+})
+
+test('Kein automatisches Umzielen während der Zauberzeit, kein Verbrauch bei verlorenem Ziel', () => {
+  const { g, p, s, mob, tick } = scene('magic')
+  g.mobs = []
+  const q = mob(60, 69)
+  const notes = []
+  s.send = m => { if (m.areaAim) notes.push(m.log) }
+  const before = structuredClone(p.bag), mp = p.mp
+  g.handle(s, {op:'cast', spell:'hail'})
+  assert.equal(s.art.target, q)
+  mob(60, 65)
+  q.z = 54
+  tick(s.art.release - g.now)
+  assert.equal(g.fields.active.length, 0)
+  assert.equal(p.mp, mp)
+  assert.deepEqual(p.bag, before)
+  assert.match(notes[0], /Blickwinkels · Zauber abgebrochen/)
 })

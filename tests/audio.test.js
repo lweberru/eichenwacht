@@ -624,3 +624,54 @@ test('Wildlife checks proximity after decoding, varies calls and limits a whole 
   assert.equal(stopped,2)
   assert.equal(loads,1)
 })
+
+test('Arena · einmal je Zusage im Hintergrund, ohne andere Spielgeräusche oder Wiederholung', () => {
+  const { audio, contexts, touch, visible } = player()
+  touch('keydown')
+  const ctx = contexts[0]
+  visible(false)
+  const n = ctx.notes
+  const ticket = {id:'team', until:45000}
+  audio.arenaPrompt({...ticket, waiting:true}, 500)
+  audio.arenaPrompt({...ticket, ready:true}, 500)
+  audio.arenaPrompt({...ticket, until:100}, 500)
+  assert.equal(ctx.notes, n)
+  audio.arenaPrompt(ticket, 1000)
+  audio.arenaPrompt(ticket, 1050)
+  assert.equal(ctx.notes, n + 4)
+  const path = ctx.gains.at(-1).target
+  assert.equal(path.gain.value, audio.levels.effect)
+  for (const bus of ctx.gains.slice(0, Object.keys(audio.levels).length)) assert.equal(bus.gain.value, 0)
+  const pair = { ...ticket, pair:'match' }
+  audio.arenaPrompt(pair, 4000)
+  audio.arenaPrompt(pair, 5000)
+  assert.equal(ctx.notes, n + 8)
+  audio.mute(true)
+  assert.equal(path.gain.value, 0)
+  audio.arenaPrompt({...pair, pair:'mute'}, 6000)
+  audio.volume('effect', 0)
+  audio.mute(false)
+  audio.arenaPrompt({...pair, pair:'off'}, 7000)
+  assert.equal(ctx.notes, n + 8)
+  audio.volume('effect', .31)
+  audio.arenaPrompt({...pair, pair:'new'}, 8000)
+  assert.equal(path.gain.value, .31)
+  assert.equal(ctx.notes, n + 12)
+})
+
+test('Arena · ein unterbrochener Tonkanal darf nur eine noch offene Zusage melden', () => {
+  const { audio, contexts, touch, visible } = player()
+  touch('keydown')
+  const ctx = contexts[0]
+  visible(false)
+  const n = ctx.notes
+  ctx.state = 'suspended'
+  const ticket = {id:'match', until:45000}
+  audio.arenaPrompt(ticket, 1000)
+  assert.equal(ctx.state, 'running')
+  assert.equal(ctx.notes, n)
+  audio.arenaPrompt(ticket, 46000)
+  assert.equal(ctx.notes, n)
+  audio.arenaPrompt({...ticket, pair:'next', until:64000}, 47000)
+  assert.equal(ctx.notes, n+4)
+})

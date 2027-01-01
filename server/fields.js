@@ -66,7 +66,7 @@ export class Fields {
           if (idx >= 0) this.active.splice(idx, 1)
         }
       }
-      // Self-defence grants permission to hit the attacker, never a new aim point.
+      // Target selection is complete. A free field keeps its original position.
       const duel = foe?.name ? foe.id : !foe && point === undefined ? this.g.aggressor(p, range)?.id : null
       const instance = { area, def, opening: def.grow ? new Set() : null, owner: p, duel, next: area.start }
       this.active.push(instance)

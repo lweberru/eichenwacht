@@ -330,7 +330,7 @@ test('Staff, bow and crossbow use their full reach, including specials and their
   }
 })
 
-test('All offensive spells reach a distant target or ground point, but reject one centimetre beyond', () => {
+test('Alle Offensivzauber respektieren die exakte Reichweite. Nur Flächen mit ungültiger Gegnerauswahl weichen aus.', () => {
   const ranges = {
     fire: 18,
     ice: 20,
@@ -355,26 +355,32 @@ test('All offensive spells reach a distant target or ground point, but reject on
     Object.keys(ranges).sort(),
   )
   for (const [key, d] of Object.entries(ranges)) {
-    const { g, p, spawn, command } = encounter('magic')
     const spell = spells[key]
     assert.equal(spell.range, d)
-    const m = spawn(0, d + 0.01)
-    p.skills.magic = 100
-    p.book = [key]
-    Object.assign(p.bag, spell.cost)
-    const cast = () =>
-      command('cast', { spell: key, ...(spell.power || key==='bloodmark' ? { id: m.id } : { point: { x: m.x, z: m.z } }) })
-    const before = structuredClone([p.mp, p.bag, p.cooldowns])
-    cast()
-    assert.deepEqual([p.mp, p.bag, p.cooldowns], before, key)
-    assert.equal(g.fields.active.length, 0)
-    assert.equal(m.hp, m.max)
-    m.z = p.z + d
-    cast()
-    assert.equal(p.mp, 100 - spell.mana, key)
-    if (spell.power) assert.ok(m.hp < m.max, key)
-    else if(key==='bloodmark')assert.equal(p.bloodMark.target,m.id)
-    else assert.equal(dist(p, g.fields.active[0].area), d, key)
+    for (const extra of [0.01, 0]) {
+      const { g, p, spawn, command, messages } = encounter('magic')
+      const m = spawn(0, d + extra)
+      p.skills.magic = 100
+      p.book = [key]
+      Object.assign(p.bag, spell.cost)
+      const before = structuredClone([p.mp, p.bag, p.cooldowns])
+      const target = spell.power || key === 'bloodmark' ? { id: m.id } : { point: { x: m.x, z: m.z } }
+      command('cast', { spell: key, ...target })
+      if (extra) {
+        assert.equal(g.fields.active.length, 0)
+        assert.equal(m.hp, m.max)
+        if (['burst', 'blizzard', 'meteor'].includes(key)) {
+          assert.equal(p.mp, 100 - spell.mana, key)
+          assert.equal(messages.find(o => o.areaAim)?.log, 'Außer Reichweite · Fläche vor dir')
+          assert.equal(messages.find(o => o.fx === key)?.z, p.z + 3.8)
+        } else assert.deepEqual([p.mp, p.bag, p.cooldowns], before, key)
+        continue
+      }
+      assert.equal(p.mp, 100 - spell.mana, key)
+      if (spell.power) assert.ok(m.hp < m.max, key)
+      else if (key === 'bloodmark') assert.equal(p.bloodMark.target, m.id)
+      else assert.equal(dist(p, g.fields.active[0].area), d, key)
+    }
   }
 })
 

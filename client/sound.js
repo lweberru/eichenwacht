@@ -244,6 +244,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       let factor = speaking && k !== 'effect' ? 0.38 : 1
       if (micDuck === 'talking') factor = Math.min(factor, k === 'effect' ? 0.08 : 0.04)
       else if (micDuck === 'idle') factor = Math.min(factor, k === 'effect' ? 0.42 : k === 'music' ? 0.16 : 0.18)
+      if (k === 'effect') bus.arena.gain.setTargetAtTime(enabled ? levels.effect * factor : 0, ctx.currentTime, 0.01)
       const value = enabled && !document.hidden ? levels[k] * factor : 0
       bus[k].gain.setTargetAtTime(value, ctx.currentTime, speaking || micDuck === 'talking' ? 0.03 : 0.1)
     }
@@ -294,6 +295,8 @@ export function soundscape(host = window, worldTime = Date.now) {
     // One filter and fader for recorded and synthesized movement, including
     // hoofbeats. The room send taps the filtered signal after this fader.
     bus.steps = gain(bus.effect, stepLevel)
+    // Only an actionable arena invitation bypasses background muting.
+    bus.arena = gain(mix, 0)
     bus.stepFilter = ctx.createBiquadFilter()
     bus.stepFilter.type = 'lowpass'
     bus.stepFilter.frequency.value = 3200
@@ -356,6 +359,36 @@ export function soundscape(host = window, worldTime = Date.now) {
     document.addEventListener('visibilitychange', restore)
     host.addEventListener('pageshow', restore)
     host.addEventListener('focus', restore)
+  }
+  // Snapshots arrive over the socket even when animation frames are paused.
+  // A party invitation and a later match are separate confirmations.
+  let alerted, resumeAttempt
+  function arenaPrompt(ticket, now) {
+    if (!ticket || ticket.waiting || ticket.ready || !(ticket.until > now)) {
+      alerted = resumeAttempt = undefined
+      return
+    }
+    const key = ticket.pair || ticket.id
+    if (!key || key === alerted) return
+    if (!enabled || !levels.effect) {
+      alerted = key
+      return
+    }
+    if (!ctx || ctx.state === 'closed') return
+    if (ctx.state !== 'running') {
+      // Retry playback on the next live snapshot, never from a stale timer.
+      if (resumeAttempt !== key) {
+        resumeAttempt = key
+        ctx.resume().catch(() => {})
+      }
+      return
+    }
+    alerted = key
+    const t = ctx.currentTime + 0.02
+    for (const delay of [0, 0.22]) {
+      note('arena', 880, t + delay, 0.48, 0.32, 'sine', 865, 0.006)
+      note('arena', 2210, t + delay, 0.18, 0.095, 'sine', 2200, 0.003)
+    }
   }
   function test(restart = false) {
     if (restart && ctx) release()
@@ -966,6 +999,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       mixLevels()
     },
     follow,
+    arenaPrompt,
     signal,
     effect,
     voice,

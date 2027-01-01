@@ -383,3 +383,15 @@ for (const [i,lang] of ['en','fr','es'].entries()) {
   ]
   addPhrases(Object.fromEntries(flight.map(row=>[row[0],row[i+1]])),lang)
 }
+
+const areaAiming = [
+  ['Ziel nicht verfügbar', 'Target unavailable', 'Cible indisponible', 'Objetivo no disponible'],
+  ['Ziel außerhalb des Blickwinkels', 'Target outside your field of view', 'Cible hors du champ de vision', 'Objetivo fuera del campo de visión'],
+  ['Angreifer anvisiert', 'Targeting attacker', 'Attaquant ciblé', 'Apuntando al atacante'],
+  ['Ziel des automatischen Angriffs', 'Auto-attack target', 'Cible de l’attaque automatique', 'Objetivo del ataque automático'],
+  ['Gegner in Blickrichtung', 'Enemy ahead', 'Ennemi en face', 'Enemigo al frente'],
+  ['Fläche vor dir', 'Area in front of you', 'Zone devant toi', 'Área delante de ti'],
+  ['Zauber abgebrochen', 'Spell cancelled', 'Sort annulé', 'Hechizo cancelado'],
+]
+for (const [i, lang] of ['en', 'fr', 'es'].entries())
+  addPhrases(Object.fromEntries(areaAiming.map(row => [row[0], row[i + 1]])), lang)

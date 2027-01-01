@@ -213,7 +213,7 @@ for (const action of ['leave', 'remove']) test('Gegenseitiger Teamschutz vor Kar
   assert.equal(Object.keys(g.db.teamTruces).length, 0)
 })
 
-test('Freies Zielen erlaubt Gegenwehr am Einschlagort, zieht die Fläche aber nicht zum KI-Angreifer', () => {
+test('Erst ein Treffer macht die fremde KI zum automatischen Flächenziel', () => {
   for (const attacked of [false, true]) {
     const { g, s, p, q } = encounter()
     if (attacked) g.hurt(p, 2, q)
@@ -225,11 +225,27 @@ test('Freies Zielen erlaubt Gegenwehr am Einschlagort, zieht die Fläche aber ni
   }
   const { g, s, p, q } = encounter()
   q.z = p.z - 7
-  const before = q.hp
   g.hurt(p, 2, q)
   g.handle(s, { op: 'cast', spell: 'frostfield', heading: Math.PI })
   const field = g.fields.active[0]
-  assert.equal(field.area.z, p.z - 3.8)
+  assert.equal(field.area.z, q.z)
   assert.equal(field.duel, q.id)
-  assert.equal(q.hp, before)
+  assert.equal(field.area.x, q.x)
+})
+
+test('Ein menschlicher Angreifer in der Welt hat Vorrang, ein unbeteiligter Spieler bleibt verschont', () => {
+  for (const mode of ['none', 'miss', 'hit', 'team', 'exit']) {
+    const { g, s, p } = encounter()
+    const q = g.create('other', 'Konrad')
+    const other = g.login('other', () => {})
+    Object.assign(q, { x: 0, z: -36 })
+    if (mode === 'miss') g.incoming(q, p)
+    else if (mode !== 'none') g.hurt(p, 5, q)
+    if (mode === 'team') p.team = q.team = 'allies'
+    if (mode === 'exit') g.online.set(q.id, {...other})
+    g.handle(s, { op: 'cast', spell: 'frostfield' })
+    const field = g.fields.active[0]
+    assert.equal(field.area.z, mode === 'hit' ? q.z : p.z - 3.8, mode)
+    assert.equal(field.duel === q.id, mode === 'hit', mode)
+  }
 })
