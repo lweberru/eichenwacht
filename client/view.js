@@ -29,6 +29,7 @@ import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
 import { stride } from './locomotion.js'
 import { ORIGIN, piers, streamBridges } from './land.js'
+import { flightPose } from './skyDragon.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
@@ -1274,7 +1275,8 @@ export function createView(canvas) {
         } else if (!useRealistic && remote.type === 'player' && (remote.veiled || remote.id === p.id || redPlayer(state, remote))) {
           const surface = remote.veiled ? veiled : remote.id === p.id ? foreground : outlaw
           // Keep the rider's outline or karma tint off horses and vehicles.
-          m.children[0].traverse((piece) => {
+          const character = m.flightBody || m.children[0]
+          character.traverse((piece) => {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface
           })
         }
@@ -1389,6 +1391,7 @@ export function createView(canvas) {
       const a = (m.strikeYaw ?? o.a) - m.rotation.y
       const turnRate = m.strikeYaw !== undefined ? 39 : 19
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * turnRate))
+      if (m.flightRig) flightPose(m, distance, dt)
       stride(m, aboard ? 0 : distance, resident ? residentDt : dt, sprinting, resident ? remote.type : undefined)
       m.swing = m.foeShot
         ? Math.max(0, 1 - Math.max(0, t - m.foeShot.began) * 2.14)

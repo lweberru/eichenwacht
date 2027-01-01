@@ -31,6 +31,7 @@ import { directoryCache } from './agentDirectory.js'
 import { startModels } from './modelStore.js'
 import { worldExperience } from './worldExperience.js'
 import { Game } from './game.js'
+import { awardDragons } from './dragonLoans.js'
 import { importDeeds } from './deedHistory.js'
 import { stepMeter } from './diagnostics.js'
 
@@ -468,12 +469,16 @@ function save() {
   }
   pulse?.saved()
 }
-let last = Date.now()
+let last = Date.now(), nextAwardCheck = 0
 setInterval(() => {
   const start = meter.begin()
   const now = Date.now()
   const gap = now - last
   game.tick(Math.min(0.1, (now - last) / 1000), now)
+  if (now >= nextAwardCheck) {
+    nextAwardCheck = Math.floor(now / 1000) * 1000 + 1000
+    if (awardDragons(game)) save()
+  }
   last = now
   for (const s of game.online.values()) if (!s.away && !s.p.automated) game.sendSnapshot(s)
   meter.finish(start)

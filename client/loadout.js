@@ -23,7 +23,7 @@ import { catalog, manuals } from './martialEconomy.js'
 import { arts, availableSupply, martialItems } from './martial.js'
 import { names, travelSpeed } from './world.js'
 import { animalPortrait } from './companions.js'
-import { mounts, rideables, ridingLimit } from './mounts.js'
+import { hasSteed, mounts, rideables, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
 import { burning } from './exploration.js'
 
@@ -329,17 +329,17 @@ export function inventory(p, now, filters) {
   )
 }
 export function stables(p, button) {
-  const stable = p.steeds.includes('skywing') ? rideables : mounts
+  const stable = hasSteed(p,'skywing') ? rideables : mounts
   let html =
     '<h3>Reittiere · ' +
-    p.steeds.length +
+    (p.steeds.length + Number(!!p.dragonLoan && !p.steeds.includes('skywing'))) +
     ' / ' + Object.keys(stable).length + '</h3><p>Tierzähmung ' +
     decimal(skillValue(p, 'tame')) +
     ' · Reiten ' +
     decimal(skillValue(p, 'ride')) +
     '<span class="key-hint"> · V zum Auf- und Absteigen</span>. Pferde haben eigene Plätze. Du brauchst kein Haus.</p>'
   for (const [k, v] of Object.entries(stable)) {
-    const owned = p.steeds.includes(k),
+    const owned = hasSteed(p,k),
       limit = ridingLimit(p, v)
     const speed = travelSpeed({ ...p, slow: 0, mount: k }, false, false, 0)
     html +=
@@ -348,6 +348,7 @@ export function stables(p, button) {
       '</strong> · ' +
       speed.toFixed(1).replace('.', ',') +
       ' m/s<small>' +
+      (k === 'skywing' && p.dragonLoan ? t('Leihgabe bis Mitternacht') + ' · ' + t({world:'Weltrang', arena:'Arena', both:'Weltrang und Arena'}[p.dragonLoan]) + '<br>' : '') +
       (k === 'skywing' ? t('Belohnung · Flug 17 m/s · Start nur außerhalb des Kampfes') + '<br>' : '') +
       (v.sprint ? '−' + Math.round(100 * (1 - v.sprint)) + ' % ' + t('Ausdauer beim Sprinten') + '<br>' : '') +
       (owned

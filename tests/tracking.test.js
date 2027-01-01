@@ -432,3 +432,96 @@ test('Looking down cannot land on water, and stale input cannot continue to stee
   assert.equal(p.flight.vertical,0)
   assert.ok(p.flight)
 })
+
+import { awardDragons, updateEligibility } from '../server/dragonLoans.js'
+import { rankingPage } from '../server/survival.js'
+import { hasSteed } from '../client/mounts.js'
+import { rankedLink } from '../client/heroLinks.js'
+
+function dragonWorld() {
+  const g = new Game({spawns:[]})
+  const [admin,bot,a,b,blocked] = ['Admina','Bot','Ada','Bela','Caro'].map(name=>g.create(name,name))
+  g.db.accounts = {one:{chars:['Admina'],admin:true},two:{chars:['Ada']},three:{chars:['Bela']},
+    four:{chars:['Caro'],blocked:true}}
+  g.now = Date.parse('2027-01-02T22:59:59Z')
+  bot.automated = true
+  admin.steeds.push('skywing')
+  for (const p of [bot,admin,blocked]) p.skills.wood = 99
+  a.skills.wood = 38
+  b.skills.wood = 24
+  const ratings = {}
+  for (const [n,p,r] of [[1,admin,2300],[1,bot,2100],[4,blocked,2400],[1,a,1500],[2,b,1500.2],[4,a,1450]])
+    ratings[n+':'+p.id] = {ids:[p.id],games:2,r,wins:1,kind:p.automated?'ai':'human'}
+  ratings['T2:'+a.id+'|'+admin.id] = {ids:[a.id,admin.id],games:1,r:2650,wins:1,kind:'human'}
+  g.db.league = {number:1,start:g.now,ratings,history:[],archives:[]}
+  return {g,admin,bot,a,b,blocked,ratings}
+}
+
+test('Beide Leihdrachen zählen nur für berechtigte Figuren, auch offline. Ranglisten zeigen Rollen ohne Kontodaten',()=>{
+  const {g,admin,bot,a,b,blocked} = dragonWorld()
+  assert.ok(awardDragons(g))
+  assert.equal(g.db.dragonDay,'2027-01-02')
+  assert.equal(a.dragonLoan,'world')
+  assert.equal(b.dragonLoan,'arena')
+  for (const p of [bot,admin,blocked]) assert.equal(p.dragonLoan,undefined)
+  assert.ok(hasSteed(admin,'skywing'))
+  const rows = rankingPage(g,a,{}).ranking
+  assert.match(rankedLink(rows.find(q=>q.id===admin.id)), /<em>Admin/)
+  assert.match(rankedLink(rows.find(q=>q.id===bot.id)), /<em>KI/)
+  assert.match(rankedLink(rows.find(q=>q.id===a.id)), /Leihdrache/)
+  const league = g.duels.league
+  assert.ok(league.board(2,true).rows[0].members[1].admin)
+  assert.equal(league.board(2).rows[0].members[0].dragonLoan,'arena')
+  assert.ok(!JSON.stringify(league.board(1)).includes(admin.id))
+  assert.equal(league.board(1,false,'all',0,a).rows[0].members[0].id,admin.id)
+})
+
+test('Mitternacht wechselt die Leihgabe einmal, auch nach Neustart und Zeitumstellung. Ein Doppelsieg dupliziert nichts',()=>{
+  const {g,a,b} = dragonWorld()
+  awardDragons(g)
+  b.skills.wood=95
+  const h=new Game(structuredClone(g.db))
+  const {Ada,Bela,Admina}=h.db.players
+  h.now=g.now
+  assert.equal(awardDragons(h),false)
+  assert.equal(Ada.dragonLoan,'world')
+  h.now+=1000
+  assert.ok(awardDragons(h))
+  assert.equal(Bela.dragonLoan,'both')
+  assert.deepEqual(Bela.steeds,[])
+  assert.equal(hasSteed(Ada,'skywing'),false)
+  assert.deepEqual(Admina.steeds,['skywing'])
+  Bela.steeds.push('skywing')
+  Bela.mount='skywing'
+  h.db.league.ratings={}
+  Ada.skills.wood=99
+  h.now=Date.parse('2027-07-02T22:00:00Z')
+  assert.ok(awardDragons(h))
+  assert.equal(h.db.dragonDay,'2027-07-03')
+  assert.equal(Ada.dragonLoan,'world')
+  assert.equal(Bela.dragonLoan,undefined)
+  assert.equal(Bela.mount,'skywing')
+  assert.ok(hasSteed(Bela,'skywing'))
+})
+
+test('Eine Leihgabe allein reicht für Aufsteigen und Abheben. Bei Ablauf sichere Rückkehr und kein neuer Start',()=>{
+  const {g,a,b} = dragonWorld()
+  awardDragons(g)
+  const s = g.login('Ada',()=>{})
+  Object.assign(a,{x:1,z:-38})
+  g.handle(s,{op:'ride'})
+  for(let i=0;i<27;i++)g.tick(.05,g.now+50)
+  assert.equal(a.mount,'skywing')
+  g.handle(s,{op:'leap'})
+  for(let i=0;i<60;i++)g.tick(.05,g.now+50)
+  assert.ok(a.flight.height>0)
+  a.x+=20
+  b.skills.wood=95
+  awardDragons(g)
+  assert.deepEqual([a.x,a.z,a.mount,a.flight,a.favorite],[1,-38,null,undefined,undefined])
+  g.handle(s,{op:'ride',item:'skywing'})
+  assert.ok(!s.saddle)
+  g.db.accounts.three.admin=true
+  updateEligibility(g,g.db.accounts.three)
+  assert.equal(b.dragonLoan,undefined)
+})

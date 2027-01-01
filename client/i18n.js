@@ -351,6 +351,13 @@ export const confirmText = (text, options) => gameConfirm(t(text), current, opti
 
 for (const [i,lang] of ['en','fr','es'].entries()) {
   const flight = [
+    ['Um Mitternacht (Berliner Zeit) erhält die erste Figur ohne KI- oder Adminstatus den Himmelsdrachen bis zur nächsten Vergabe. Du findest ihn unter Heim & Tiere → Tiere.','At midnight Berlin time the highest-ranked non-admin human character borrows the sky dragon until the next award. Find it under Home & animals → Animals.','À minuit, heure de Berlin, le dragon céleste est prêté au premier personnage hors IA et admins jusqu’à la prochaine attribution. Retrouvez-le dans Maison et animaux → Animaux.','A medianoche, hora de Berlín, el primer personaje que no sea IA ni administrador recibe el dragón celeste hasta la próxima entrega. Está en Hogar y animales → Animales.'],
+    ['Jede Nacht um 0 Uhr (Berliner Zeit) erhält die höchste persönliche Saisonwertung aus 1v1, 2v2 und 4v4 den Leihdrachen. KI und Admins zählen nicht. Du findest ihn unter Heim & Tiere → Tiere.','At midnight Berlin time the highest individual season rating across 1v1, 2v2 and 4v4 earns the dragon loan. AI and admins are excluded. Find it under Home & animals → Animals.','À minuit, heure de Berlin, le dragon est prêté au meilleur score individuel de la saison en 1v1, 2v2 ou 4v4, hors IA et admins. Retrouvez-le dans Maison et animaux → Animaux.','A medianoche, hora de Berlín, el dragón se presta a quien tenga la mejor puntuación individual de la temporada en 1v1, 2v2 o 4v4, sin IA ni administradores. Está en Hogar y animales → Animales.'],
+    ['Leihgabe bis Mitternacht','On loan until midnight','Prêt jusqu’à minuit','En préstamo hasta medianoche'],
+    ['Weltrang und Arena','World and arena','Monde et arène','Mundo y arena'],
+    ['Leihdrache','Dragon on loan','Dragon prêté','Dragón prestado'],
+    ['Himmelsdrache · Leihgabe im Stall','Sky dragon · On loan in your stable','Dragon céleste · En prêt dans votre écurie','Dragón celeste · En préstamo en tu establo'],
+    ['Himmelsdrache · Leihgabe beendet','Sky dragon · Loan ended','Dragon céleste · Fin du prêt','Dragón celeste · Fin del préstamo'],
     ['Himmelsdrache','Sky dragon','Dragon céleste','Dragón celeste'],
     ['Abheben','Take off','Décoller','Despegar'],
     ['Im Vorwärtsflug steuert dein Blick die Höhe. Zum Landen auf freien Boden zusteuern.',

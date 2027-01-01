@@ -173,10 +173,11 @@ if(leagueSection){
       if(!response.ok) return
       const d=await response.json()
       if(seq!==request) return
+      const member=q=>esc(q.name)+(q.admin?' · Admin':q.automated?' · '+(locale==='de'?'KI':locale==='en'?'AI':'IA'):'')+(q.dragonLoan?' ♛':'')
       const tab=(v,name,on)=>'<button data-court="'+v+'" aria-pressed="'+on+'">'+name+'</button>'
       leagueSection.innerHTML='<h2>♛ '+words[0]+'</h2><p>'+words[1]+' '+d.number+' · '+d.played+' '+words[2]+'</p>'+
         [1,2,4].map(v=>tab(v,v+' vs '+v,n===v)).join('')+(n===1?'':tab('toggle',words[teams?4:3]+' ⇄',true))+
-        (d.rows.length?'<ol>'+d.rows.map(q=>'<li>'+esc(q.name)+' <strong>'+q.score+'</strong> · '+q.wins+'/'+q.games+'</li>').join('')+'</ol>':'<p>'+words[5]+'</p>')+
+        (d.rows.length?'<ol>'+d.rows.map(q=>'<li>'+(q.members?.map(member).join(' + ')||esc(q.name))+' <strong>'+q.score+'</strong> · '+q.wins+'/'+q.games+'</li>').join('')+'</ol>':'<p>'+words[5]+'</p>')+
         (d.recent.length?'<h3>'+words[6]+'</h3>'+d.recent.slice(0,3).map(h=>'<p>'+h.names.map((name,i)=>(h.winner===i?'♛ ':'')+esc(name)).join(h.winner===-1?' = ':' ⚔ ')+' · '+h.seconds+' s</p>').join(''):'')
       leagueSection.hidden=false
     }catch{}

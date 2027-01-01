@@ -6,7 +6,7 @@ import { t } from '../client/i18n.js'
 import { attributes, maxima } from '../client/progression.js'
 import { gear, prepare } from '../client/equipment.js'
 import { combatTime } from '../client/survival.js'
-import { mounts, rideables } from '../client/mounts.js'
+import { hasSteed, mounts, rideables } from '../client/mounts.js'
 import {
   choices,
   looks,
@@ -113,8 +113,8 @@ function alter(g, p, op, arg) {
     if (magic) p.book = [...owned]
     else {
       p.steeds = [...owned]
-      if (p.mount && !owned.has(p.mount)) p.mount = null
-      if (!owned.has(p.favorite)) delete p.favorite
+      if (p.mount && !hasSteed(p, p.mount)) p.mount = null
+      if (!hasSteed(p, p.favorite)) delete p.favorite
     }
   } else if (op === 'tier') {
     const k = lookup(pets, key)

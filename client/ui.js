@@ -74,7 +74,7 @@ import { paintHome, paintBoat } from './homePin.js'
 import { plazas, park } from './streets.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
-import { saddleTime, trackable } from './mounts.js'
+import { firstSteed, saddleTime, trackable } from './mounts.js'
 import { repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
@@ -1783,7 +1783,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       ],
                       page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
                       p.pets,
-                      page === 'home' && tab === 'animals' && [p.steeds,p.petMode],
+                      page === 'home' && tab === 'animals' && [p.steeds,p.dragonLoan,p.petMode],
                       p.petProgress,
                       p.stabled,
                       p.petProgress?.[0]?.until > state.now,
@@ -2963,7 +2963,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       companion.setAttribute('aria-label', t(action))
       setText(companion.lastChild, p.stabled ? 'Rufen' : 'Einstallen')
     }
-    saddle.hidden = !p.steeds.length || unavailable || !!depthAt(p)
+    saddle.hidden = !firstSteed(p) || unavailable || !!depthAt(p)
     if (!saddle.hidden) {
       const down = !!p.mount
       const caption = state.saddle
@@ -2974,7 +2974,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ? 'Absteigen'
           : 'Aufsteigen'
       setText(saddle.lastChild, caption)
-      saddle.title = caption + ' · ' + label[p.mount || p.favorite || p.steeds[0]] + (assignedAbility(p,'V') ? '' : ' · V')
+      saddle.title = caption + ' · ' + label[p.mount || p.favorite || firstSteed(p)] + (assignedAbility(p,'V') ? '' : ' · V')
       saddle.classList.toggle('mounted', down)
       saddle.disabled = !!state.saddle || data.cool > 0
       if (state.saddle)

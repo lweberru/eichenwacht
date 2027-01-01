@@ -28,7 +28,7 @@ import { herbModel } from './botanicals.js'
 import { outfits, skins, hairs } from './appearance.js'
 import { interiorShell } from './interiors.js'
 import { layout } from './estate.js'
-import { skyDragon } from './skyDragon.js'
+import { attachFlightRig, skyDragon } from './skyDragon.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { beastReady, realisticBeast } from './beasts.js'
@@ -2118,6 +2118,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     body = new T.Group()
   root.add(body)
   if (rider) root.add(rider)
+  if (rider?.isSkywing) attachFlightRig(root, body, rider)
   if (rider && kit.harness) dressMount(rider)
   const vehicle = kit.vehicle ? transport(root, kit.vehicle) : null
   const boating = !!kit.boat && !vehicle

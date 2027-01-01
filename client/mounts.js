@@ -56,6 +56,8 @@ export const mounts = {
 // Rewards live outside the species, spawn, tracking and taming registries.
 export const skywing = { name:'Himmelsdrache', pace:1.26, need:0, ride:0 }
 export const rideables = { ...mounts, skywing }
+export const hasSteed = (p, type) => p.steeds.includes(type) || (type === 'skywing' && !!p.dragonLoan)
+export const firstSteed = p => p.steeds[0] || (p.dragonLoan ? 'skywing' : undefined)
 export const wildCompanions = {
   mistfox: {
     name: 'Nebelschweif', habitat: 'frost', track: 50, tame: true, need: 60,

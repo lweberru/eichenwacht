@@ -1,4 +1,4 @@
-import { profileLink } from './heroLinks.js'
+import { profileLink, rankedLink } from './heroLinks.js'
 import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
 
@@ -162,7 +162,7 @@ export function leagueView(state, view) {
   const controls = state.league ? '<div class="league-row">' + prompt(state.league, state.now) + '</div>' : ''
   if (!d) return header + controls
   const w = d.wallet
-  const names = (members,name) => members?.map(q=>profileLink(q.id,q.name)).join(' + ') || esc(name)
+  const names = (members,name) => members?.map(rankedLink).join(' + ') || esc(name)
   const line = (q) =>
     '<div class="league-place"><strong>' +
     (q.rank ? '#' + q.rank + ' ' : '') +
@@ -208,7 +208,8 @@ export function leagueView(state, view) {
       w.marks +
       ' ' +
       t('Kronenmarken') +
-      '</h3>' +
+      '</h3><div class="league-box"><strong>' + t('Himmelsdrache') + '</strong><p>' +
+      t('Jede Nacht um 0 Uhr (Berliner Zeit) erhält die höchste persönliche Saisonwertung aus 1v1, 2v2 und 4v4 den Leihdrachen. KI und Admins zählen nicht. Du findest ihn unter Heim & Tiere → Tiere.') + '</p></div>' +
       prizes
         .map(
           ([name, price, tint], i) =>

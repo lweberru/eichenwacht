@@ -1,3 +1,4 @@
+import { badges, rankRoles } from './rankRoles.js'
 import { randomUUID, randomInt } from 'node:crypto'
 import { rooms, formats, prizes, fits, crosses } from '../client/arenaRooms.js'
 import { maxima } from '../client/progression.js'
@@ -213,7 +214,11 @@ export class League {
     page = Math.max(0, Math.min(pages - 1, Number.isInteger(page) ? page : 0))
     const names = (ids) => ids.map((id) => roster.get(id)?.name || '–').join(' + ')
     // Only the authenticated in-game table has clickable profiles.
-    const members = ids => p ? ids.map(id => ({ id, name:roster.get(id)?.name || '–' })) : undefined
+    const roles = rankRoles(g.db)
+    const members = ids => ids.map(id => {
+      const hero = roster.get(id)
+      return { ...(p && {id}), name:hero?.name || '–', ...badges(hero, roles) }
+    })
     const entry = row => ({ ...publicRow(row), members:members(db.ratings[row.id].ids) })
     const mine = p && rows.find((q) => db.ratings[q.id].ids.includes(p.id))
     const recent = db.history

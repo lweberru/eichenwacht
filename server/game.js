@@ -132,7 +132,7 @@ import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
 import { fly, recallFlight, steerFlight } from './flight.js'
 import { flying } from '../client/flight.js'
-import { mounts, rideables, ridingLimit, requiresFooting } from '../client/mounts.js'
+import { hasSteed, mounts, rideables, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
 import { burning, visibility, darkness, darknessCombat, chartFor, indexAt, seen } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
@@ -618,7 +618,7 @@ export class Game {
     if (!p.death) reconcile(p)
     if (
       p.mount &&
-      (!p.steeds.includes(p.mount) ||
+      (!hasSteed(p, p.mount) ||
         !rideables[p.mount] ||
         ridingLimit(p, rideables[p.mount]) ||
         depthAt(p) ||

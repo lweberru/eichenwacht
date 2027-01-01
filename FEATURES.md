@@ -2,6 +2,13 @@
 
 **Version 1.3.158 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.159 · Kurvenflug und Leihdrachen · 1. Januar 2027 · vorbereitet
+
+- Steigen, Sinken und Kurven neigen Drache und Reiter zusammen. Die Kamera und der Bodenschatten bleiben unabhängig. Die Animation nutzt die dargestellte Bewegung der eigenen und der anderen Figuren.
+- Erste Vergabe beim Start des Updates, danach täglich um 0 Uhr in Europe/Berlin. Die führende berechtigte Figur im Weltrang und die höchste persönliche Arena-Saisonwertung über 1v1, 2v2 und 4v4 erhalten den Himmelsdrachen bis zur nächsten Vergabe. Ein Doppelsieg zählt für beide Auszeichnungen. Offline-Figuren sind dabei, KI, Admins und gesperrte Konten sind ausgeschlossen.
+- Admins und KI sind in den Ranglisten markiert. Der Stall nennt den Leihgrund. Dauerhafte Zuweisungen bleiben unabhängig. Endet die Leihe im Flug, kehrt die Figur an den letzten sicheren Bodenpunkt zurück.
+- 2.050 Spieltests und fünf MCP-Tests bestanden. Lokaler Serverstart und Neustart mit vier Testkonten, WebGL mit 3D-Reiter und Anzeigen in vier Sprachen geprüft.
+
 ## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · live
 
 - Auf dem Himmelsdrachen löst die Sprungtaste das zweisekündige Abheben aus. Im Vorwärtsflug bestimmt der Blick die Höhe. Beim Schweben und seitlichen oder rückwärtigen Fliegen bleibt der Blick frei. Die manuellen Höhentasten haben Vorrang.

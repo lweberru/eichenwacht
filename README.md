@@ -4,11 +4,17 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
-**Himmelsdrache · besondere Belohnung** · Ein Admin kann das Reittier der ausgewählten Figur mit `/reittier Himmelsdrache an` zuweisen. Mit `/reittier Himmelsdrache aus` entfernt er es wieder. Die Sammelfreigabe vergibt nur die fünf zähmbaren Reittiere.
+**Himmelsdrache · tägliche Leihgabe**
+
+Um **0 Uhr deutscher Zeit** bekommen die beste berechtigte Figur der Weltrangliste und die Figur mit der höchsten persönlichen Arena-Saisonwertung aus 1v1, 2v2 und 4v4 den Drachen für einen Tag. Offline-Figuren zählen mit. KI, Admins und gesperrte Konten sind von der Vergabe ausgenommen. Bei einem Doppelsieg trägt ein Drache beide Auszeichnungen. Wer vorne bleibt, behält die Leihgabe. Wenn die Leihe im Flug endet, kehrst du an den letzten sicheren Bodenpunkt zurück.
+
+In der Weltrangliste und in der Arena siehst du die Kennzeichnungen **Admin**, **KI** und **♛ Leihdrache**. Unter **Heim & Tiere → Tiere** steht, für welche Wertung du ihn erhalten hast.
+
+**Dauerhafte Zuweisung** · Ein Admin kann das Reittier der ausgewählten Figur mit `/reittier Himmelsdrache an` zuweisen. Mit `/reittier Himmelsdrache aus` entfernt er es wieder. Die Sammelfreigabe vergibt nur die fünf zähmbaren Reittiere.
 
 1. Wähle **Heim & Tiere → Tiere → Himmelsdrache → Aufsteigen**. Am Boden läuft der Drache langsamer als ein Pferd.
 2. Drücke auf freiem, trockenem Boden außerhalb des Kampfes die Sprungtaste. Auf dem Drachen heißt sie **Abheben**. Der Start dauert zwei Sekunden. Ein Treffer unterbricht ihn.
-3. Fliege vorwärts und blicke nach oben zum Steigen oder nach unten zum Sinken. Nutze **↑ / ↓**, die rechte Maustaste mit Ziehen oder wische auf einer freien Fläche. Ein fast waagerechter Blick hält die Höhe. Beim Schweben kannst du dich frei umsehen. **Hoch** und **Runter** bzw. **Bild auf** und **Bild ab** haben Vorrang. Die Flughöhe beträgt maximal 24 m, das Tempo bis zu 17 m/s.
+3. Fliege vorwärts und blicke nach oben zum Steigen oder nach unten zum Sinken. Nutze **↑ / ↓**, die rechte Maustaste mit Ziehen oder wische auf einer freien Fläche. Ein fast waagerechter Blick hält die Höhe. Drache und Reiter neigen sich gemeinsam beim Steigen, Sinken und in Kurven. Beim Schweben kannst du dich frei umsehen. **Hoch** und **Runter** bzw. **Bild auf** und **Bild ab** haben Vorrang. Die Flughöhe beträgt maximal 24 m, das Tempo bis zu 17 m/s.
 4. Vor Stämmen und Dächern steigt der Drache bei Bedarf und sinkt dahinter wieder auf deine gewählte Höhe. Er folgt der Dachform. Über der Traufe kannst du niedriger fliegen als über dem First. Über Wasser hält der Drache mindestens 2 m Höhe. Die Höhenanzeige nennt dir das Hindernis beim automatischen Steigen und bei gesperrter Landung. Laub kannst du durchfliegen. Sinke über freiem, trockenem Boden auf 65 cm oder tiefer. Der Drache landet dann automatisch und die vorherige Kameraneigung kehrt zurück. Erst nach der Landung kannst du kämpfen oder absteigen.
 
 **Heim & Tiere → Tiere** · Beim Freilassen eines Begleiters zeigt das Spiel Tierart und Erfahrung. Erst ein zweiter Druck auf **Freilassen** bestätigt die Entscheidung. Mit **Abbrechen** oder Escape behältst du das Tier. Bei den Reittieren siehst du neben dem Tempo, wie viel Ausdauer Mondhorn und Glutmähne beim Sprinten sparen.

@@ -1,4 +1,4 @@
-import { profileLink } from './heroLinks.js'
+import { rankedLink } from './heroLinks.js'
 import { t, language } from './i18n.js'
 import { word } from './community.js'
 import { karmaText } from './justice.js'
@@ -39,7 +39,7 @@ export function openRanking(main, name, send) {
       <label><input type="number" inputmode="numeric" min="1" value="1" aria-label="${t('Seite')}"> / <b>1</b></label>
       ${nav('next','›','Nächste Seite')}${nav('last','»','Letzte Seite')}
     </div>
-    <footer><details><summary>${t('Punkteberechnung')}</summary><p>${t(scoring)}</p></details>
+    <footer><details><summary>${t('Punkteberechnung')}</summary><p>${t('Um Mitternacht (Berliner Zeit) erhält die erste Figur ohne KI- oder Adminstatus den Himmelsdrachen bis zur nächsten Vergabe. Du findest ihn unter Heim & Tiere → Tiere.')}</p><p>${t(scoring)}</p></details>
       <button data-go="guilds">${t('Gildenverzeichnis')}<span class="key-hint"> · F3</span></button>
     </footer>
   </section>`
@@ -94,7 +94,7 @@ export function openRanking(main, name, send) {
     const status = q.online ? t('Online') : t('Offline')
     return `<tr class="${q.name === name ? 'mine' : ''}">
       <td><span class="${q.place <= 3 ? 'rank-medal rank-'+q.place : ''}">${q.place}</span></td>
-      <td><i class="${q.online?'lit':''}" role="img" aria-label="${status}" title="${status}"></i>${profileLink(q.id,q.name)}${q.automated?' <em>'+t('KI')+'</em>':''}
+      <td><i class="${q.online?'lit':''}" role="img" aria-label="${status}" title="${status}"></i>${rankedLink(q)}
         ${q.communityTitle ? '<small>'+esc(word(q.communityTitle))+'</small>' : ''}
         <small class="rank-parts">${columns[3]} ${number(q.ability)} · ${columns[4]} ${q.gear} · ${columns[5]} ${q.magic}</small></td>
       <td class="${q.karma < 0 ? 'outlaw' : 'virtue'}">${karmaText(q.karma)}</td>

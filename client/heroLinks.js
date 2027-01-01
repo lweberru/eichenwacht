@@ -46,6 +46,12 @@ export function profileLink(id, name) {
   return '<button type="button" class="hero-link" data-hero-profile="'+escProfile(id)+'" title="'+
     escProfile(t('Charakterprofil'))+'" translate="no">'+escProfile(name)+'</button>'
 }
+export function rankedLink(q) {
+  const badge = q.admin ? 'Admin' : q.automated ? t('KI') : ''
+  const loan = q.dragonLoan ? t({world:'Weltrang', arena:'Arena', both:'Weltrang und Arena'}[q.dragonLoan]) : ''
+  return profileLink(q.id,q.name) + (badge ? ' <em>'+badge+'</em>' : '') +
+    (loan ? ' <small title="'+escProfile(t('Leihgabe bis Mitternacht')+' · '+loan)+'">♛ '+t('Leihdrache')+'</small>' : '')
+}
 export function profilePaths(mastery) {
   if (!mastery) return ''
   const rows = Object.entries(mastery.plan)

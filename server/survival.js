@@ -1,3 +1,4 @@
+import { badges, rankRoles } from './rankRoles.js'
 import { available } from './practice.js'
 import { perform } from './performance.js'
 import { shownKarma } from './karma.js'
@@ -76,7 +77,7 @@ export function sleep(g, s) {
 }
 const skillKeys = Object.keys(catalog)
 const armorSlots = Object.keys(places).filter(k => !['melee', 'ranged', 'magic', 'outfit'].includes(k))
-export function ranking(game, profiles = false) {
+export function ranking(game, profiles = false, roles = rankRoles(game.db)) {
   const rows = Object.values(game.db.players)
     .map((hero) => {
       const original = game.db.testProfiles?.[hero.id]
@@ -95,7 +96,7 @@ export function ranking(game, profiles = false) {
         name: p.name,
         ...(profiles && {id:p.id}),
         ...(p.communityTitle ? { communityTitle: p.communityTitle } : {}),
-        ...(p.automated ? { automated: true } : {}),
+        ...badges(p, roles),
         karma: shownKarma(p, game.now),
         online: game.connected(p.id),
         ability,

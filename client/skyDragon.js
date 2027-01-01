@@ -1,5 +1,38 @@
 import * as T from './vendor/three.module.min.js'
 
+// The pivot is at chest height. Ground shadows and markers stay upright.
+export function attachFlightRig(root, body, rider) {
+  const pivot = root.flightRig = new T.Group(), seat = new T.Group()
+  root.flightBody = body
+  pivot.position.y = 1.18
+  seat.position.y = -1.18
+  seat.add(body, rider)
+  pivot.add(seat)
+  root.add(pivot)
+}
+
+// Use rendered motion for local and remote riders. Positive yaw turns
+// toward local +X, so the top of the rider banks there with negative roll.
+export function flightPose(root, distance, dt) {
+  const rig = root.flightRig, height = root.flightHeight || 0
+  const rise = height - (rig.lastHeight ?? height)
+  const turn = root.rotation.y - (rig.lastYaw ?? root.rotation.y)
+  rig.lastHeight = height
+  rig.lastYaw = root.rotation.y
+  if (!height || distance >= 3 || !(dt > 0)) {
+    rig.rotation.set(0, 0, 0)
+    return
+  }
+  const fade = Math.min(1, height / 1.6)
+  const limit = v => Math.max(-1, Math.min(1, v))
+  const pitch = -.31 * limit(rise / (6 * dt))
+  const bank = -.47 * limit(Math.atan2(Math.sin(turn), Math.cos(turn)) / (1.7 * dt)) *
+    Math.min(1, distance / (dt * 9))
+  const blend = 1 - Math.exp(-7 * dt)
+  rig.rotation.x += (pitch * fade - rig.rotation.x) * blend
+  rig.rotation.z += (bank * fade - rig.rotation.z) * blend
+}
+
 // Sew a shallow, scalloped sail between each pair of wing fingers.
 // The two windings share the figure material used for scales and harness.
 function sail(a,b,c) {

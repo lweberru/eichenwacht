@@ -1,3 +1,4 @@
+import { hasSteed } from '../client/mounts.js'
 import { flightClearance } from './roofFlight.js'
 import { combatTime } from '../client/survival.js'
 import { leap } from '../client/relief.js'
@@ -5,7 +6,7 @@ import { launchMs, flightSpeed, maxFlight, climbRate, pitchLift, landingHeight, 
 
 function ready(g,s) {
   const p = s.p, now = g.now
-  return p.mount === 'skywing' && p.steeds.includes(p.mount) && !g.arena && !s.match && !s.ticket &&
+  return p.mount === 'skywing' && hasSteed(p, p.mount) && !g.arena && !s.match && !s.ticket &&
     !s.away && !s.saddle && !(s.work?.until > now) && !s.supplyJob && !s.art && !s.taming && !s.pendingCast &&
     !p.instance && !p.room && !p.boat && !p.trip && !p.death && !p.jail && p.hp > 0 &&
     !leap(p,now) && !(p.stunnedUntil > now || p.rootUntil > now || p.artLock > now) &&

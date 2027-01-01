@@ -1,9 +1,9 @@
-import { rideables as mounts, ridingLimit, saddleTime } from '../client/mounts.js'
+import { hasSteed, firstSteed, rideables as mounts, ridingLimit, saddleTime } from '../client/mounts.js'
 import { depthAt } from '../client/depths.js'
 import { swimming } from '../client/land.js'
 
 function problem(game, p, type) {
-  if (!p.steeds.includes(type) || !mounts[type])
+  if (!hasSteed(p, type) || !mounts[type])
     return 'Zähme zuerst ein Reittier. Hinweise unter Heim & Tiere.'
   const limit = ridingLimit(p, mounts[type])
   if (limit) return limit + ' benötigt.'
@@ -15,7 +15,7 @@ export function changeSeat(game, s, choice) {
   const { p } = s
   const down = !!p.mount
   if (down && choice && choice !== p.mount) return game.note(p, 'Steig vor dem Pferdewechsel ab.', 'bad')
-  const type = p.mount || choice || p.favorite || p.steeds[0]
+  const type = p.mount || choice || p.favorite || firstSteed(p)
   if (!down) {
     const reason = problem(game, p, type)
     if (reason) return game.note(p, reason, 'bad')

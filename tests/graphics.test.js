@@ -1289,3 +1289,34 @@ test('Looking up keeps the lens above the ground and excludes the sky from picki
     assert.ok(target.scale>0 && target.y>0 && target.y<820)
   }
 })
+
+import { flightPose } from '../client/skyDragon.js'
+
+test('Drache und Reiter neigen sich gemeinsam. Schwebedrehung, Winkelübergang und Landung bleiben stabil',()=>{
+  const root = hero('hero',0,'blade','',{mount:'skywing'})
+  const rig = root.flightRig, [body,dragon] = rig.children[0].children
+  assert.ok(dragon.isSkywing && body===root.flightBody)
+  root.flightHeight=4
+  root.rotation.y=Math.PI-.01
+  flightPose(root,0,.05)
+  root.rotation.y=-Math.PI+.04
+  root.flightHeight+=.3
+  flightPose(root,.85,.05)
+  assert.ok(rig.rotation.z<0 && rig.rotation.z>-.12 && rig.rotation.x<0)
+  assert.equal(root.rotation.z,0)
+  for(let i=0;i<6;i++) {
+    root.rotation.y-=.1
+    root.flightHeight-=.3
+    flightPose(root,.85,.05)
+  }
+  assert.ok(rig.rotation.x>0 && rig.rotation.z>0)
+  for(let i=0;i<30;i++) {
+    root.rotation.y+=.1
+    flightPose(root,0,.05)
+  }
+  assert.ok(Math.abs(rig.rotation.z)<.001 && Math.abs(rig.rotation.x)<.001)
+  root.flightHeight=0
+  flightPose(root,.4,.05)
+  assert.equal(rig.rotation.x,0)
+  assert.equal(rig.rotation.z,0)
+})

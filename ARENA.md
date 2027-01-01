@@ -97,6 +97,14 @@ Die Einstellungen liegen in `world.json` unter `league.activity`. [Grenzen und V
 
 Eine Saison dauert 56 Tage. Ergebnis, Historie und Marken werden einmalig abgerechnet. 10 Kronenmarken für einen Sieg, 5 für ein Unentschieden, 3 für eine aktive Niederlage, 15 zusätzlich für den ersten Tagessieg. Kosmetische Belohnungen ohne Kampfwerte. Titel, Rahmen und optische Auszeichnungen bilden den Anfang. Weitere Ideen sind neue Modelle, besondere Runeneffekte, Reittier- und Begleitererscheinungen. Saisonwechsel archiviert Ranglisten und setzt die Wertung teilweise zurück.
 
+### Himmelsdrache ab 1.3.159
+
+Jede Nacht um 0 Uhr in der Zeitzone Europe/Berlin vergibt der Server einen Arena-Leihdrachen. Es zählt die höchste ungerundete persönliche Glicko-2-Wertung der laufenden Saison über alle drei Formate ab der ersten abgeschlossenen Partie. Bei Gleichstand entscheiden mehr Siege in der betreffenden Wertung, dann die bestehende Reihenfolge der Konten und Figuren. Die zehn Platzierungsspiele bleiben Voraussetzung für die Ligastufe. Eine feste Teamaufstellung kann den persönlichen Preis nicht gewinnen.
+
+Parallel vergibt die Weltrangliste einen Drachen nach Gesamtpunkten und bei Gleichstand nach der dortigen Namensreihenfolge. Beide Auszeichnungen können dieselbe Figur treffen. Nur menschliche Figuren aktiver, ungesperrter Konten ohne Adminrechte nehmen teil, auch offline. Fehlt eine berechtigte Wertung, bleibt die jeweilige Leihgabe für diesen Tag frei. Dauerhafte Drachen bleiben erhalten.
+
+Die Hauptwelt speichert das Vergabedatum in `dragonDay` und die Auszeichnung an der Figur in `dragonLoan`. Nach einem Ausfall wird die Prüfung beim ersten Welttakt nachgeholt. Am selben Tag erfolgt keine Neuberechnung. Bei Ernennung zum Admin oder Sperre endet eine Leihe sofort. Die nächste Vergabe findet um Mitternacht statt.
+
 ## A10 · Betrieb und Öffentlichkeit
 
 Im Spiel und auf der Homepage sollen Ligen, Aufstellungen, Ergebnisse und Statistiken sichtbar sein. Öffentlich nur Spielnamen und sportliche Daten. Keine internen IDs, Kontodaten oder Koordinaten. Administration für Betrieb und Pausen, Schutz vor wiederholtem Absprechen von Ergebnissen, Doppelanmeldungen und Testprofilen. Eine öffentliche zeitversetzte Zuschauerübertragung ist eine spätere Erweiterung.

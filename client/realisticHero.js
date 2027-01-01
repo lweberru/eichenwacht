@@ -14,6 +14,7 @@ import { colors as paletteColors } from './world.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { smoothStep, seatHeight } from './mounts.js'
+import { attachFlightRig } from './skyDragon.js'
 import { animal, transport } from './models.js'
 import { realisticBeast } from './beasts.js'
 import { notifyAvatarReady } from './avatarReady.js'
@@ -872,6 +873,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     ? (kit.realisticMount && realisticBeast(kit.mount, true)) || animal(kit.mount, true)
     : null
   if (rider) root.add(rider)
+  if (rider?.isSkywing) attachFlightRig(root, bodyWrap, rider)
   if (rider && kit.harness) dressMount(rider)
 
   const pieceTiers = {}

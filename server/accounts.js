@@ -1,3 +1,4 @@
+import { updateEligibility } from './dragonLoans.js'
 import { heroProfile } from './heroProfiles.js'
 import { editBalance } from '../client/spellBalance.js'
 import { precipitationRates, weatherMinutes } from '../client/climate.js'
@@ -476,6 +477,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
           return fail('Einrichtungscode ungültig.')
         db.founder = c.acc.id
         c.acc.admin = true
+        updateEligibility(game, c.acc)
         save()
         fs.unlinkSync(adminFile)
         roster()
@@ -702,6 +704,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         )
           return fail('Nur der erste Admin kann andere aktive Konten ernennen oder abberufen.')
         target.admin = m.action === 'promote'
+        updateEligibility(game, target)
         for (const peer of connections)
           if (peer.acc === target) {
             peer.adminView = false
@@ -807,6 +810,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         if (m.action !== 'unblock') handoff.revoke(target.id)
         if (m.action !== 'kick') {
           target.blocked = m.action === 'block'
+          updateEligibility(game, target)
           if (target.blocked) target.rememberTokens = []
         }
         if (m.action !== 'unblock')
