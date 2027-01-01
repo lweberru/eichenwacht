@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.157 · Flug über Dächer · 1. Januar 2027 · vorbereitet
+## 1.3.157 · Flug über Dächer · 1. Januar 2027 · live
 
 - Die Flugsteuerung richtet sich über Häusern nach dem 3D-Dach. Die Meldung „Landung gesperrt“ bezieht sich nur auf die aktuelle Position. „↑ Dach“ zeigt das automatische Steigen an.
 - Die Kamera lässt bereits überflogene Dächer sichtbar. Die Deckung im Kampf bleibt unverändert.
@@ -14,7 +14,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 Nach Änderungen an Gebäudemodellen, Ausrichtung, Platzierung oder Skalierung mit Playwright `node tools/flight-roofs.mjs` ausführen und `server/roofData.js` mit einchecken. Mit `--check` lässt sich der Bestand prüfen. Das Werkzeug vermisst die fertigen 3D-Modelle im Weltraster von 25 cm. Der Server liest die Höhe in Dezimetern aus dem unmittelbaren Umfeld und rechnet 25 cm Abstand sowie den Höhenunterschied zwischen Gebäudefuß und Gelände am Flugort ein. `server/roofFlight.js` trennt vorausschauendes Steigen von der Landungsprüfung. Die Angaben zu pauschalen Höhen in früheren Versionen sind überholt.
 
-## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027 · live
+## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027
 
 - Der Himmelsdrache überfliegt Bodenhindernisse automatisch und kehrt zur gewählten Höhe zurück. Du kannst durch Laub und über niedrige Dächer fliegen, ohne abzubremsen. Die Höhenanzeige nennt den Grund beim Steigen oder bei gesperrter Landung und warnt am Kartenrand. Landen geht weiterhin nur auf freiem, trockenem Boden.
 - Der Sternhirsch heilt pro Spezialtreffer 10–20 Leben. Der Nebelschweif verlangsamt bis zu drei Gegner für 3–4 Sekunden. Beide sind schwieriger aufzuspüren und zu zähmen. [Werte und Regeln](BEGLEITER.md)
@@ -1082,6 +1082,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.157** mit [Spielcommit f7138af](https://github.com/lweberru/eichenwacht/commit/f7138af948c4dd665ac03f02e876cd6c430f266f) und Build `b9ffe51d4b5b` in Produktion. 2.042 Spieltests und drei MCP-Tests bestanden. Alle 279 Höhenprofile ließen sich reproduzieren. Beim öffentlichen Spielstart und Neuladen ergab die Messung der 3D-Zimmerei in Weidenbrück 6,78 m in der Mitte und 4,40 m am Rand. Die Flugprüfung ergibt an diesen Stellen 7,05 m und 4,75 m.
+
+Beide Sicherungen ließen sich zweimal stabil laden. Alle Konten und Figuren blieben erhalten. Karten, Häuser, Spawns und Wetterkonfiguration unverändert. HTTPS und WSS melden den erwarteten Build. Browserstart, Neuladen, vier Sprachen und drei Ligagrößen geprüft. OpenTofu meldet keine ausstehenden Änderungen.
+
+## Frühere Veröffentlichung 1.3.156
 
 Am **1. Januar 2027** ging **1.3.156** mit [Spielcommit c9cd6c0](https://github.com/lweberru/eichenwacht/commit/c9cd6c04011f0cc855f93df5b8e070ca32c282e0) und Build `8e7691e001be` in Produktion. 2.040 Spieltests und drei MCP-Tests bestanden. 64 simulierte Flüge mit 8.320 Schritten über acht Gebiete liefen ohne unerwarteten Stopp. Lokal Abheben und Landen im Browser mit 3D-Darstellung und Tastatur getestet. Touchsteuerung separat mit deaktivierten Zeichenaufrufen geprüft.
 
