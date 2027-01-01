@@ -39,10 +39,9 @@ export async function company(scene, footfalls, { troupe, tables, friends, dance
     const play = performanceFor(actor, p, i, tools)
     const right = arm(actor, 'r'),
       left = arm(actor, 'l')
-    const prop = actor.children.at(-1)
     return (t, beat, applause) => {
-      play(t, beat)
-      if (p.action === 'flute') {
+      const prop = play(t, beat)
+      if (prop.name === 'stage/flute') {
         prop.position.y -= 0.107
         right(-0.398, prop.position.y - 0.093, 0.335)
         left(-0.041, prop.position.y - 0.048, 0.283)

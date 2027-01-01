@@ -53,16 +53,23 @@ function button(parent, caption, fn) {
 function mark(parent, active) {
   for (const b of parent.children) b.setAttribute('aria-pressed',String(b===active))
 }
-function select(items, index, name, change) {
+function select(items, index, name, change, redraw = true) {
   const list = document.createElement('select')
   list.setAttribute('aria-label',name)
   items.forEach(item => list.add(new Option(item)))
   list.selectedIndex = index
-  list.onchange = () => { change(list.selectedIndex); show(mode) }
+  list.onchange = () => { change(list.selectedIndex); if (redraw) show(mode) }
   options.append(list)
 }
 function stop() {
   generation++
+  theatre?.release()
+  song = timing = undefined
+  pendingTime = 0
+  title.lang = current
+  lyric.textContent = ''
+  stage.hidden = lyric.hidden = controls.hidden = true
+  record.classList.remove('tavern')
   player.pause()
   player.removeAttribute('src')
   player.load()
@@ -76,10 +83,10 @@ function stop() {
 }
 stopButton.textContent = text('Stopp','Stop')
 stopButton.onclick = stop
-trailer?.addEventListener('play',stop)
+trailer?.addEventListener('play', () => mode === 1 ? player.pause() : stop())
 player.onplay = () => trailer?.pause()
-window.addEventListener('pagehide',stop)
-document.addEventListener('visibilitychange',()=> { if (document.hidden) stop() })
+window.addEventListener('pagehide', () => { if (mode === 1) player.pause(); else stop() })
+document.addEventListener('visibilitychange',()=> { if (document.hidden) { if (mode === 1) player.pause(); else stop() } })
 
 function track(caption, url) {
   button(tracks,caption,() => {
@@ -151,6 +158,164 @@ async function live(index, caption) {
     if (generation === id) { stop(); label.textContent = error }
   }
 }
+const local = (de,en,fr,es) => ({ de,en,fr,es })[current] || de
+const genres = ['Folk', 'Country', 'Jazz', 'Pop', 'Rock']
+const family = [0,1,2,3, 0,4,2,3, 4,1,0,2, 0,3,4,2, 0,1,2,4, 1,2,3,4, 0,3,1,4]
+const record = find('.record')
+const stage = document.createElement('div')
+stage.className = 'listen-stage'
+const photo = new Image(), canvas = document.createElement('canvas')
+photo.alt = ''
+photo.loading = 'lazy'
+canvas.hidden = true
+const play = document.createElement('button')
+play.type = 'button'
+play.textContent = '▶'
+play.onclick = () => playSong(0)
+stage.append(photo, canvas, play)
+record.prepend(stage)
+const lyric = document.createElement('div'), controls = document.createElement('div')
+lyric.className = 'listen-line'
+controls.className = 'listen-cues'
+player.before(lyric)
+player.after(controls)
+const verse = local('Strophe','Verse','Couplet','Estrofa')
+const chorus = local('Refrain','Chorus','Refrain','Estribillo')
+const animate = local('3D-Bühne','3D stage','Scène 3D','Escenario 3D')
+const unavailable = local('3D nicht verfügbar','3D unavailable','3D indisponible','3D no disponible')
+function control(caption, fn) {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'btn btn-sm'
+  b.textContent = caption
+  b.onclick = fn
+  controls.append(b)
+  return b
+}
+let song, timing, theatre, animated = false, queue = [], pendingTime = 0
+const jumps = [verse, chorus].map((caption, i) => control(caption, () => {
+  const line = timing.lines.find(([, part]) => part === (i ? 'C' : '1'))
+  playSong(Math.max(0, line[0] * timing.bar - .42))
+}))
+const toggle = control(animate, () => {
+  animated = !animated
+  updateStage()
+})
+async function updateStage() {
+  const id = generation
+  toggle.setAttribute('aria-pressed', String(animated))
+  if (!animated) return theatre?.release()
+  if (!timing) return
+  toggle.textContent = animate + ' …'
+  try {
+    const { createStage } = await import('./listeningStage.js')
+    if (generation !== id || !animated) return
+    theatre ??= createStage(canvas, player)
+    await theatre.show(song.id, timing)
+    if (generation === id) toggle.textContent = animate
+  } catch {
+    if (generation !== id) return
+    animated = false
+    theatre?.release()
+    toggle.textContent = unavailable
+    toggle.setAttribute('aria-pressed', 'false')
+  }
+}
+function sing() {
+  const t = player.currentTime
+  const line = timing?.lyrics.find(([a,,b]) => t >= a && t < b)
+  const value = line?.[1] || ''
+  if (lyric.textContent !== value) lyric.textContent = value
+}
+player.addEventListener('timeupdate',sing)
+player.addEventListener('seeked',sing)
+player.addEventListener('loadedmetadata', () => {
+  if (song && pendingTime) player.currentTime = pendingTime
+  pendingTime = 0
+})
+function playSong(time, paused = false) {
+  const url = new URL(innTrack(song.id, lang), import.meta.url).href
+  if (player.src !== url) {
+    pendingTime = time
+    player.src = url
+    if (paused) player.load()
+  } else if (player.readyState) player.currentTime = time
+  else pendingTime = time
+  player.hidden = false
+  play.hidden = true
+  const id = generation
+  if (!paused) player.play().catch(e => {
+    if (generation === id && e.name !== 'AbortError') label.textContent = error
+  })
+}
+function choose(next, start, paused) {
+  const id = ++generation
+  theatre?.stop()
+  song = next
+  timing = undefined
+  lyric.textContent = ''
+  title.lang = lyric.lang = lang
+  title.textContent = song[lang]
+  play.hidden = !player.hidden
+  play.setAttribute('aria-label', local('Abspielen','Play','Écouter','Reproducir') + ' · ' + song[lang])
+  const index = Number(song.id) - 1
+  label.textContent = towns[Math.floor(index / 4)] + ' · ' + styles[index]
+  photo.src = '/home/band-' + song.id + '.webp'
+  mark(tracks, tracks.children[queue.indexOf(song)])
+  toggle.textContent = animate
+  for (const b of [...jumps, toggle]) b.disabled = true
+  if (start !== undefined) playSong(start, paused)
+  const path = innTrack(song.id, lang).replace('.mp3', '.json')
+  fetch(new URL(path, import.meta.url)).then(r => {
+    if (!r.ok) throw Error('Timing')
+    return r.json()
+  }).then(data => {
+    if (id !== generation) return
+    timing = data
+    for (const b of [...jumps, toggle]) b.disabled = false
+    sing()
+    updateStage()
+  }).catch(() => {
+    if (id === generation) toggle.textContent = unavailable
+  })
+}
+player.addEventListener('ended', () => {
+  const next = queue[queue.indexOf(song) + 1]
+  if (song && next) choose(next, 0)
+})
+function programme() {
+  tracks.replaceChildren()
+  queue = innPrograms[town] ?? innPrograms.flat().filter(s => family[Number(s.id)-1] === town - towns.length)
+  for (const s of queue) {
+    const duration = Math.floor(s.duration/60) + ':' + String(s.duration%60).padStart(2,'0')
+    button(tracks, s[lang], () => choose(s, 0))
+    const b = tracks.lastChild
+    b.lang = lang
+    const info = document.createElement('span')
+    info.textContent = styles[Number(s.id)-1] + ' · ' + duration
+    info.lang = current
+    b.append(info)
+  }
+}
+function tavern() {
+  const city = text('Ort','Town')
+  const style = local('Stil','Style','Style','Estilo')
+  select([...towns.map(t=>city+' · '+t), ...genres.map(g=>style+' · '+g)], town, city+' / '+style, value=>town=value)
+  const codes = Object.keys(languages)
+  select(Object.values(languages), codes.indexOf(lang), text('Gesang','Vocals'), value => {
+    lang = codes[value]
+    programme()
+    choose(song, player.hidden ? undefined : pendingTime || player.currentTime, player.paused)
+  }, false)
+  programme()
+  choose(queue[0])
+  note.textContent = local('28 Lieder aus sieben Schänken. Beim Sprachwechsel bleibt die Stelle erhalten.',
+    '28 songs from seven taverns. Switch languages without losing your place.',
+    '28 chansons de sept tavernes. Changez de langue sans perdre le fil.',
+    '28 canciones de siete tabernas. Cambia de idioma sin perder el punto de escucha.') + ' ' +
+    local('Gesang mit','Vocals with','Chant avec','Voces con') + ' CHiAKi (DiffSinger).'
+}
+
 function show(index) {
   mode = index
   stop()
@@ -173,11 +338,10 @@ function show(index) {
     note.textContent = text('Je zwei KI-generierte Stücke für das offene Land, den Norden und die Verliese.',
       'Two AI-generated tracks each for the open country, the north and the dungeons.')
   } else if (mode === 1) {
-    select(towns,town,text('Ort','Town'),value=>town=value)
-    select(Object.values(languages),Object.keys(languages).indexOf(lang),text('Gesang','Vocals'),value=>lang=Object.keys(languages)[value])
-    for (const song of innPrograms[town]) track(song[lang]+' · '+styles[Number(song.id)-1],innTrack(song.id,lang))
-    note.textContent = text('Vier eigene Lieder pro Ort. Gesang mit CHiAKi (DiffSinger).',
-      'Four original songs per town. Vocals with CHiAKi (DiffSinger).')
+    record.classList.add('tavern')
+    stage.hidden = lyric.hidden = controls.hidden = false
+    tavern()
+    return
   } else {
     let list
     if (mode === 2) {
@@ -194,5 +358,5 @@ function show(index) {
   title.textContent = tracks.firstChild.textContent
 }
 categories.forEach((name,index)=>button(modes,name,()=>show(index)))
-mark(modes, modes.firstChild)
-show(0)
+mark(modes, modes.children[1])
+show(1)

@@ -1,3 +1,4 @@
+import { silentBeat } from './innPrograms.js'
 import { arenaResult } from './arenaResult.js'
 import { prizes } from './arenaRooms.js'
 import { boardHit } from './wayfinding.js'
@@ -1990,7 +1991,7 @@ function drawFrame(now) {
     simulate(now, arr)
     const resource = updateAction(arr)
     const visual = sailingFrame(motion.sample(now),player)
-    if (player.room?.kind === 'inn') state.innBeat = audio.innBeat()
+    if (player.room?.kind === 'inn') state.innBeat = audio.innBeat() ?? silentBeat(player.room.station, state.now, state.innShow)
     const strike = view.draw(
       { ...state, entities: visual.entities, boats:visual.boats, focus },
       player,

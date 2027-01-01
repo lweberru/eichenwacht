@@ -1,3 +1,4 @@
+import { stageInstrument, stageModel, fretted } from './stage.js'
 import * as T from './vendor/three.module.min.js'
 import { residents3D, residentModel } from './residents3d.js'
 
@@ -11,6 +12,7 @@ const maple = 0xde9d56,
 
 function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
   return cached('gaststube/' + kind, () => {
+    if (stageModel(kind, { box, cyl, ring, beam, oval })) return
     if (kind === 'drink') {
       cyl(spruce, 0, 0, 0, 0.091, 0.212, 1.08, 14)
       for (const y of [-0.082, 0.082]) cyl(brass, 0, y, 0, 0.105, 0.026, 1, 14)
@@ -26,7 +28,10 @@ function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
       for (const x of [-0.335, -0.308, 0.26, 0.334]) cyl(brass, x, 0, 0, 0.028, 0.011, 1, 16, 0, 0, PI / 2)
     } else if (kind === 'fiddle') {
       // Twin bouts, waist, fingerboard and bridge in instrument-local space.
-      for (const [x, r] of [[-0.108, 0.118], [0.049, 0.099]]) {
+      for (const [x, r] of [
+        [-0.108, 0.118],
+        [0.049, 0.099],
+      ]) {
         oval(leather, x, 0, 0, r, r, 0.046)
         oval(spruce, x, 0, 0.022, r * 0.98, r * 0.98, 0.034)
       }
@@ -46,11 +51,11 @@ function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
       beam(cream, 0, -0.35, 0, 0, 0.35, 0, 0.005)
       for (const y of [-0.35, 0.35]) box(ebony, 0, y, 0.015, 0.019, 0.023, 0.036)
     } else if (kind === 'tambourine') {
-      cyl(cream, 0, 0, 0, 0.169, 0.032, 1, 24, PI/2)
+      cyl(cream, 0, 0, 0, 0.169, 0.032, 1, 24, PI / 2)
       for (const z of [-0.028, 0.028]) ring(spruce, 0, 0, z, 0.17)
       for (let j = 0; j < 10; j++) {
-        const a = PI * j / 5
-        for (const z of [-0.01, 0.01]) oval(brass, 0.178*cos(a), 0.178*sin(a), z, 0.035, 0.035, 0.009)
+        const a = (PI * j) / 5
+        for (const z of [-0.01, 0.01]) oval(brass, 0.178 * cos(a), 0.178 * sin(a), z, 0.035, 0.035, 0.009)
       }
     } else if (kind === 'drum') {
       cyl(0x9d2b3b, 0, 0, 0, 0.311, 0.435, 1, 28, 0)
@@ -67,7 +72,7 @@ function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
           0.318 * sin(b),
           i % 2 ? -0.206 : 0.206,
           0.318 * cos(b),
-          0.011
+          0.011,
         )
       }
     } else {
@@ -133,10 +138,27 @@ export function arm(actor, side) {
   }
 }
 export function performanceFor(actor, p, i, tools) {
-  const prop = equipment(p.action, tools)
-  actor.add(prop)
-  const bow = p.action === 'fiddle' && equipment('bow', tools)
-  if (bow) actor.add(bow)
+  // Keep the loaded musician and rig. Only swap the cached instrument meshes.
+  let kind, prop, bow, sticks
+  const rack = new Map()
+  function equip(next) {
+    if (next === kind) return
+    if (kind) actor.remove(...rack.get(kind))
+    kind = next
+    if (!rack.has(kind)) {
+      const parts = [equipment(kind, tools)]
+      if (kind === 'fiddle') parts.push(equipment('bow', tools))
+      if (kind === 'kit') parts.push(equipment('stick', tools), equipment('stick', tools))
+      rack.set(kind, parts)
+    }
+    const parts = rack.get(kind)
+    prop = parts[0]
+    prop.name = 'stage/' + kind
+    bow = kind === 'fiddle' && parts[1]
+    sticks = kind === 'kit' && parts.slice(1)
+    actor.add(...parts)
+  }
+  equip(p.action)
   const right = arm(actor, 'r'),
     left = arm(actor, 'l')
   const head = actor.getObjectByName('head'),
@@ -145,10 +167,13 @@ export function performanceFor(actor, p, i, tools) {
   const rest = { weight: 1, r: [-0.21, 0.42, 0.36], l: [0.24, 0.48, 0.36] }
   actor.innActivity = rest
   return (t, barPosition) => {
+    if (!seated && barPosition?.song) equip(stageInstrument(barPosition.song, p.action))
     const phase = barPosition?.phase ?? barPosition
     const singing = p.action === 'tambourine' && !actor.speech ? barPosition?.syllable || 0 : 0
     const a = seated || phase == null ? t * PI * 2 * 0.7 : phase * PI * 2
     const beat = sin(a)
+    const pulse = a * (barPosition?.beats || 4)
+    rest.vocal = (rest.vocal || 0) + (singing - (rest.vocal || 0)) * 0.16
     const u = (t * 0.126 + i * 0.618) % 1,
       raise = actor.speech ? 0 : T.MathUtils.smoothstep(u, 0.23, 0.39) * (1 - T.MathUtils.smoothstep(u, 0.51, 0.69))
     rest.nod = seated ? 0.104 * cos(u * PI * 4) - 0.25 * raise : beat * 0.16 - singing * 0.105
@@ -166,7 +191,47 @@ export function performanceFor(actor, p, i, tools) {
       prop.rotation.set(drink ? -0.94 * raise : 0, 0.062 * beat, drink ? -0.13 * raise : 0.26 * raise)
       right(x - 0.138, h - 0.038, z - 0.079)
       left(0.26, 0.834 + 0.052 * cos(a / 3 + i), 0.361)
-    } else if (p.action === 'lute') {
+    } else if (fretted.has(kind)) {
+      prop.position.set(0, y - 0.551 + 0.021 * beat, 0.343)
+      prop.rotation.z = 0.24 + 0.036 * beat
+      right(-0.106, prop.position.y - 0.074 + 0.071 * sin(pulse), 0.451)
+      left(0.315 + 0.057 * sin(a), prop.position.y + 0.037, 0.442)
+    } else if (kind === 'kit') {
+      prop.position.set(0, 0, 0.435)
+      prop.scale.set(1.09, 1.235, 1.06)
+      const lift = 0.12 * (1 - cos(pulse * 0.5))
+      right(-0.255, 1.132 + lift * 0.43, 0.346)
+      left(0.25, 1.231 - lift * 0.43, 0.34)
+      sticks[0].position.set(-0.249, 1.132 + lift * 0.43, 0.335)
+      sticks[0].rotation.x = 0.53 - 3.1 * lift
+      sticks[1].position.set(0.249, 1.231 - lift * 0.43, 0.335)
+      sticks[1].rotation.x = -0.214 + 3.1 * lift
+    } else if (kind === 'piano' || kind === 'keys') {
+      prop.position.set(0, 0, 0.505)
+      prop.scale.y = 1.168
+      right(-0.186 + 0.092 * cos(a), 1.033 + 0.021 * beat, 0.405)
+      left(0.165 + 0.068 * sin(a * 2), 1.04 + 0.022 * sin(pulse), 0.415)
+    } else if (kind === 'upright') {
+      prop.position.set(0.123, 0, 0.311)
+      prop.scale.set(1.1, 1.17, 1.14)
+      prop.rotation.z = -0.109
+      right(0.137, 1.014 + 0.049 * beat, 0.501)
+      left(0.283, 1.468 + 0.096 * sin(a), 0.468)
+    } else if (kind === 'trumpet') {
+      prop.position.set(0, y - 0.12, 0.239)
+      right(-0.079, y - 0.104 + 0.012 * beat, 0.398)
+      left(0.078, y - 0.182, 0.379)
+    } else if (kind === 'sax' || kind === 'clarinet') {
+      prop.position.set(0, y - 0.112, 0.258)
+      prop.rotation.set(-0.79 + 0.046 * beat, 0, -0.29)
+      right(-0.221, y - 0.435, 0.525)
+      left(-0.022, y - 0.339 + 0.018 * beat, 0.396)
+    } else if (kind === 'mic') {
+      prop.position.set(0.007, y - 0.122 - 0.083 * (1 - rest.vocal), 0.314)
+      prop.rotation.x = -0.49
+      right(-0.036, prop.position.y - 0.13, 0.361)
+      left(0.34 + 0.054 * beat, y - 0.619 + 0.116 * rest.vocal, 0.346)
+    } else if (kind === 'lute') {
       prop.position.set(0, y - 0.571 + 0.033 * beat, 0.347)
       prop.rotation.z = 0.312 + 0.022 * beat
       right(-0.219, prop.position.y - 0.113 + 0.112 * sin(2 * a), 0.508)
@@ -177,16 +242,16 @@ export function performanceFor(actor, p, i, tools) {
       prop.position.set(0.084, y - 0.36 + 0.018 * beat, 0.302)
       prop.rotation.z = -0.27
       bow.rotation.z = -0.27
-      bow.position.set(0.054 + 0.267*stroke, prop.position.y + 0.008 + 0.964*stroke, 0.393)
+      bow.position.set(0.054 + 0.267 * stroke, prop.position.y + 0.008 + 0.964 * stroke, 0.393)
       left(0.34, prop.position.y - 0.075, 0.32)
       right(bow.position.x - 0.086, bow.position.y - 0.31, 0.414)
-    } else if (p.action === 'tambourine') {
-      const shake = sin(4*a) * (1 - 0.6 * singing)
-      prop.position.set(0.196 + 0.038*shake, y - 0.482 + 0.055*beat, 0.403)
-      prop.rotation.set(0.16, -0.48 + 0.18*shake, 0.24*beat)
+    } else if (kind === 'tambourine') {
+      const shake = sin(4 * a) * (1 - 0.6 * singing)
+      prop.position.set(0.196 + 0.038 * shake, y - 0.482 + 0.055 * beat, 0.403)
+      prop.rotation.set(0.16, -0.48 + 0.18 * shake, 0.24 * beat)
       left(prop.position.x + 0.12, prop.position.y - 0.055, 0.45)
-      right(-0.109 + 0.126*cos(2*a), prop.position.y - 0.05, 0.388)
-    } else if (p.action === 'flute') {
+      right(-0.109 + 0.126 * cos(2 * a), prop.position.y - 0.05, 0.388)
+    } else if (kind === 'flute') {
       prop.position.set(-0.225, y - 0.085, 0.29)
       prop.rotation.set(0, 0.28, 0.12)
       right(-0.398, y - 0.178 + beat * 0.013, 0.335)
@@ -197,6 +262,7 @@ export function performanceFor(actor, p, i, tools) {
       right(-0.139, y - 0.44 + 0.088 * (1 - cos(a * 2)), 0.408)
       left(0.143, y - 0.44 + 0.074 * (1 + cos(a * 2)), 0.413)
     }
+    return prop
   }
 }
 

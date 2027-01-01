@@ -1,6 +1,6 @@
 import { t } from './i18n.js'
 import { battles, landscapes, overtures } from './recordings.js'
-import { innTrack, innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
+import { songBeat, innTrack, innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
 
 // Reuse at most two streaming elements. Only overlap them during a transition.
 // Standalone previews use wall time. The game supplies its server clock.
@@ -200,7 +200,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       }
       audio.src = new URL(path, import.meta.url).href
       play()
-      if (!song.path) host.fetch?.(new URL(path.replace(/\.mp3\?.*$/, '.json'), import.meta.url))
+      if (!song.path) host.fetch?.(new URL(path.replace('.mp3', '.json'), import.meta.url))
         .then((r) => r.ok ? r.json() : null)
         .then((data) => { if (entry === current) entry.timing = data })
         .catch(() => {}) // Missing animation data must never stop the music.
@@ -238,17 +238,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
   function beat() {
     const timing = current?.timing
     if (!playing || !timing) return
-    const ms = audio.currentTime * 1000
-    const cues = timing.cues
-    let lo = 0, hi = cues.length
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1
-      if (cues[mid][1] <= ms) lo = mid + 1
-      else hi = mid
-    }
-    const cue = cues[lo]
-    const syllable = cue && ms >= cue[0] ? Math.sin(Math.PI * (ms - cue[0]) / (cue[1] - cue[0])) : 0
-    return { phase: (ms / 1000 / timing.bar) % 1, syllable }
+    return songBeat(current.song.id, timing, audio.currentTime)
   }
   return {
     instrumental, next, suspend, beat,

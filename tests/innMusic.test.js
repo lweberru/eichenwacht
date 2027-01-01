@@ -4,9 +4,14 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { musicTransition } from '../client/music.js'
 import { innMusic } from '../client/innMusic.js'
-import { innPrograms, innPosition } from '../client/innPrograms.js'
+import { innPrograms, innPosition, silentBeat } from '../client/innPrograms.js'
 import { settlements, venues } from '../client/provinces.js'
 import '../client/world.js'
+import { stageInstrument } from '../client/stage.js'
+
+const elapsed = (count, station = 0) =>
+  innPrograms[station].slice(0, count).reduce((sum, song) => sum + song.duration * 1000, 0)
+
 
 test('Four exclusive songs in four languages per inn, complete media and ordered singer cues', () => {
   const dir = new URL('../client/innSongs/', import.meta.url)
@@ -31,6 +36,16 @@ test('Four exclusive songs in four languages per inn, complete media and ordered
         hashes.add(createHash('sha256').update(data).digest('hex'))
         const timing = JSON.parse(readFileSync(new URL(file + '.json', dir)))
         assert.equal(track.duration, timing.duration)
+        for (const key of ['bar', 'beats', 'offset']) assert.equal(track[key], timing[key])
+        assert.ok(timing.lyrics.length >= 20)
+        let lastLyric = -1
+        for (const [start, line, end] of timing.lyrics) {
+          assert.ok(start > lastLyric && start >= 0 && start < end && end <= track.duration)
+          assert.ok(line.trim())
+          lastLyric = start
+        }
+        assert.ok([3,4].includes(timing.beats))
+        assert.ok([0,.08].includes(timing.offset))
         assert.ok(timing.duration > 115 && timing.bar > 1 && timing.bar < 3)
         assert.deepEqual([...new Set(timing.lines.map(([, code]) => code))].sort(), ['1','2','3','4','C'])
         assert.ok(timing.lines.filter(([, code]) => code === 'C').length >= 2)
@@ -48,6 +63,9 @@ test('Four exclusive songs in four languages per inn, complete media and ordered
         if (de) {
           assert.equal(timing.duration, de.duration)
           assert.deepEqual(timing.lines, de.lines)
+          assert.equal(timing.beats, de.beats)
+          assert.equal(timing.bar, de.bar)
+          assert.equal(timing.offset, de.offset)
         } else de = timing
       }
     }
@@ -91,34 +109,34 @@ test('Room, language, playback, skip, return and mute share one stream and the m
   assert.equal(instances.length, 0)
   assert.ok(music.schedule(0,'de'))
   const a = instances[0]
-  assert.match(a.src,/01de\.mp3\?mix=2$/)
+  assert.match(a.src,/01de\.mp3\?mix=3$/)
   await new Promise(resolve => setImmediate(resolve))
   a.currentTime = 2.2
   assert.ok(music.beat().syllable > .99)
   clock.now = 3000
   a.currentTime = 3
-  assert.deepEqual(music.beat(), {phase:.5,syllable:0})
+  assert.deepEqual(music.beat(), {phase:.5,syllable:0,song:'01',beats:4})
   music.schedule(0,'en')
   a.onloadedmetadata()
   assert.equal(a.currentTime,3)
   assert.match(music.title(),/Seventh Mug/)
   for (const [i,id] of ['02','03','04','01'].entries()) {
-    clock.now = [122000,279000,403000,556000][i]
+    clock.now = elapsed(i + 1)
     a.onended()
-    assert.ok(a.src.endsWith(id+'en.mp3?mix=2'))
+    assert.ok(a.src.endsWith(id+'en.mp3?mix=3'))
   }
   music.next()
   a.currentTime = 45
   music.schedule(6,'en')
   // At Lichtfurt's wraparound, Hochquell is already in its fourth song.
-  assert.match(a.src,/28en\.mp3\?mix=2$/)
+  assert.match(a.src,/28en\.mp3\?mix=3$/)
   a.onloadedmetadata()
-  assert.equal(a.currentTime,74)
+  assert.equal(a.currentTime, (elapsed(4) - elapsed(3, 6)) / 1000)
   music.schedule(undefined,'en')
   assert.equal(a.src,'')
   music.schedule(0,'en')
   a.onloadedmetadata()
-  assert.match(a.src,/01en\.mp3\?mix=2$/)
+  assert.match(a.src,/01en\.mp3\?mix=3$/)
   assert.equal(a.currentTime,0)
   music.suspend(true)
   assert.ok(a.paused)
@@ -149,7 +167,7 @@ test('Buffering, browser autoplay and load errors leave the instrumental fallbac
   assert.equal(music.instrumental.gain.value,1)
   assert.equal(music.schedule(1,'en'),false)
   music.next()
-  assert.match(a.src,/07en\.mp3\?mix=2$/)
+  assert.match(a.src,/07en\.mp3\?mix=3$/)
 })
 
 test('Login and roster retain playback and can skip or advance without changing the inn cursor', () => {
@@ -170,7 +188,7 @@ test('Login and roster retain playback and can skip or advance without changing 
   a.onended()
   assert.match(a.src,/king.mp3$/)
   music.schedule(0,'en')
-  assert.match(a.src,/01en.mp3\?mix=2$/)
+  assert.match(a.src,/01en.mp3\?mix=3$/)
   music.schedule('gate','en')
   assert.match(a.src,/king.mp3$/)
   a.onended()
@@ -205,7 +223,7 @@ test('Regional streams ignore short border crossings, fade, resume after combat 
   lateEnd()
   assert.equal(a.currentTime, 27)
   music.schedule(0, 'en')
-  assert.match(a.src, /01en.mp3\?mix=2$/)
+  assert.match(a.src, /01en.mp3\?mix=3$/)
   assert.equal(instances.length, 2)
 })
 
@@ -374,30 +392,30 @@ test('Two guests join the same verse, including delayed metadata and a return af
   const one = setup(clock), two = setup(clock)
   one.music.schedule(0,'de')
   const a = one.instances[0]
-  assert.match(a.src,/02de\.mp3\?mix=2$/)
+  assert.match(a.src,/02de\.mp3\?mix=3$/)
   clock.now += 1700
   a.onloadedmetadata()
   assert.equal(a.currentTime,24.7)
   two.music.schedule(0,'en')
   const b = two.instances[0]
   b.onloadedmetadata()
-  assert.match(b.src,/02en\.mp3\?mix=2$/)
+  assert.match(b.src,/02en\.mp3\?mix=3$/)
   assert.equal(b.currentTime,a.currentTime)
   one.music.next()
-  assert.match(a.src,/03de\.mp3\?mix=2$/)
+  assert.match(a.src,/03de\.mp3\?mix=3$/)
   a.currentTime = 8
   one.music.schedule(0,'en')
   a.onloadedmetadata()
-  assert.match(a.src,/03en\.mp3\?mix=2$/)
+  assert.match(a.src,/03en\.mp3\?mix=3$/)
   assert.equal(a.currentTime,8)
-  assert.match(b.src,/02en\.mp3\?mix=2$/)
+  assert.match(b.src,/02en\.mp3\?mix=3$/)
   one.music.schedule(undefined,'en')
   two.music.schedule(undefined,'en')
   assert.equal(a.src+b.src,'')
-  clock.now = 465250
+  clock.now = elapsed(3) + 62250
   one.music.schedule(0,'de')
   a.onloadedmetadata()
-  assert.match(a.src,/04de\.mp3\?mix=2$/)
+  assert.match(a.src,/04de\.mp3\?mix=3$/)
   assert.equal(a.currentTime,62.25)
   assert.equal(one.instances.length,1)
 })
@@ -409,7 +427,7 @@ test('An inn catches up after a hidden tab, late stream and stalled playback wit
   const a = instances[0], late = a.onloadedmetadata
   clock.now = 124000
   late()
-  assert.match(a.src,/02de\.mp3\?mix=2$/)
+  assert.match(a.src,/02de\.mp3\?mix=3$/)
   a.onloadedmetadata()
   assert.equal(a.currentTime,2)
   a.onwaiting()
@@ -417,15 +435,15 @@ test('An inn catches up after a hidden tab, late stream and stalled playback wit
   a.onplaying()
   assert.equal(a.currentTime,7)
   music.suspend(true)
-  clock.now = 409000
+  clock.now = elapsed(3) + 6000
   music.suspend(false)
-  assert.match(a.src,/04de\.mp3\?mix=2$/)
+  assert.match(a.src,/04de\.mp3\?mix=3$/)
   a.onloadedmetadata()
   assert.equal(a.currentTime,6)
-  clock.now = 555980
+  clock.now = elapsed(4) - 20
   a.onended()
-  assert.match(a.src,/01de\.mp3\?mix=2$/)
-  clock.now = 556250
+  assert.match(a.src,/01de\.mp3\?mix=3$/)
+  clock.now = elapsed(4) + 250
   a.onloadedmetadata()
   assert.equal(a.currentTime,.25)
   music.schedule('gate','de')
@@ -442,9 +460,9 @@ test('A fresh server snapshot corrects a stale wake-up clock, with no seeking du
   music.suspend(true)
   music.suspend(false)
   clock.currentTime = 6
-  clock.now = 287000
+  clock.now = elapsed(2) + 8000
   music.schedule(0,'de')
-  assert.match(a.src,/03de\.mp3\?mix=2$/)
+  assert.match(a.src,/03de\.mp3\?mix=3$/)
   assert.equal(a.currentTime,8)
   a.currentTime = 13.95
   clock.currentTime += 6
@@ -457,7 +475,7 @@ test('A fresh server snapshot corrects a stale wake-up clock, with no seeking du
   assert.equal(a.src,'')
   music.suspend(false)
   music.schedule(0,'de')
-  assert.match(a.src,/03de\.mp3\?mix=2$/)
+  assert.match(a.src,/03de\.mp3\?mix=3$/)
   assert.equal(a.currentTime,14)
 })
 
@@ -467,12 +485,12 @@ test('Wunschlied überblendet auch lokales Weiterschalten und bleibt für späte
   music.schedule(0,'de')
   const old=instances[0]
   music.next()
-  assert.match(old.src,/02de\.mp3\?mix=2$/)
+  assert.match(old.src,/02de\.mp3\?mix=3$/)
   const show={index:3,start:clock.now}
   music.schedule(0,'de',show)
   assert.equal(instances.length,2)
   const request=instances[1]
-  assert.match(request.src,/04de\.mp3\?mix=2$/)
+  assert.match(request.src,/04de\.mp3\?mix=3$/)
   clock.currentTime=5
   clock.now+=11000
   music.schedule(0,'de',{...show})
@@ -480,11 +498,11 @@ test('Wunschlied überblendet auch lokales Weiterschalten und bleibt für späte
   assert.ok(old.paused)
   const newcomer=setup(clock)
   newcomer.music.schedule(0,'en',show)
-  assert.match(newcomer.instances[0].src,/04en\.mp3\?mix=2$/)
+  assert.match(newcomer.instances[0].src,/04en\.mp3\?mix=3$/)
   assert.equal(newcomer.instances[0].currentTime,11)
-  clock.now=show.start+153000
+  clock.now=show.start + innPrograms[0][3].duration * 1000
   request.onended()
-  assert.match(request.src,/01de\.mp3\?mix=2$/)
+  assert.match(request.src,/01de\.mp3\?mix=3$/)
   assert.equal(request.currentTime,0)
   assert.equal(instances.length,2)
 })
@@ -515,23 +533,23 @@ test('Ein Gastlied spielt genau einmal in der ausgehandelten Sprache und kehrt z
     const show = {start:5000,guest:'05',index:2,sing:'en'}
     music.schedule(0,lang,show)
     const a=instances[0]
-    assert.match(a.src,/05en\.mp3\?mix=2$/)
+    assert.match(a.src,/05en\.mp3\?mix=3$/)
     assert.equal(a.currentTime,12)
     assert.match(music.title(),/White Owl Calling/)
     clock.now=148000
     a.onended()
-    assert.ok(a.src.endsWith('03'+lang+'.mp3?mix=2'))
+    assert.ok(a.src.endsWith('03'+lang+'.mp3?mix=3'))
     assert.equal(a.currentTime,0)
-    clock.now+=556000
+    clock.now += elapsed(4)
     assert.deepEqual(innPosition(0,clock.now,show),{index:2,time:0})
   }
   const clock={currentTime:0,now:20000}
   const {music,instances}=setup(clock)
   music.schedule(0,'en',{start:19000,index:0,sing:'de'})
-  assert.match(instances[0].src,/01de\.mp3\?mix=2$/)
+  assert.match(instances[0].src,/01de\.mp3\?mix=3$/)
   clock.now+=122000
   instances[0].onended()
-  assert.match(instances[0].src,/02en\.mp3\?mix=2$/)
+  assert.match(instances[0].src,/02en\.mp3\?mix=3$/)
 })
 
 test('Gespräch und Verhandlung haben Vorrang vor Schlagwörtern in längeren Sätzen',async()=>{
@@ -545,4 +563,30 @@ test('Gespräch und Verhandlung haben Vorrang vor Schlagwörtern in längeren S�
   assert.equal(bandIntent('Nummer zwei',0,true),'song1')
   assert.equal(bandIntent('Ja, spielt los!',0,true),'confirm')
   assert.equal(bandIntent('Nein danke',0,true),'cancel')
+})
+
+test('Die Besetzung folgt der Liednummer, auch bei Gastliedern und nach der Rückkehr zum Folk', async () => {
+  const lineup = (id) => ['lute','drum','flute','fiddle','tambourine'].map(role => stageInstrument(id, role))
+  const folk = ['lute','drum','flute','fiddle','tambourine']
+  assert.deepEqual(lineup('01'), folk)
+  assert.deepEqual(lineup('06'), ['electric','kit','bass','lead','mic'])
+  assert.deepEqual(lineup('03'), ['piano','kit','clarinet','upright','mic'])
+  assert.deepEqual(lineup(undefined), folk)
+  assert.equal(stageInstrument('06', 'drink'), 'drink')
+  const clock = {currentTime:0,now:17000}
+  const {music,instances} = setup(clock)
+  music.schedule(0,'en',{start:5000,guest:'06',index:0,sing:'de'})
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(music.beat().song, '06')
+  clock.now = 5000 + innPrograms[1][1].duration * 1000
+  instances[0].onended()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(lineup(music.beat().song), folk)
+})
+
+test('Muted guests see the travelling band change instruments on the shared clock', () => {
+  const show = { start: 1000, guest: '06', index: 1 }
+  assert.equal(silentBeat(0, 1000, show).song, '06')
+  assert.equal(silentBeat(0, 121000, show).song, '02')
+  assert.equal(silentBeat(0, 121000, show).syllable, 0)
 })

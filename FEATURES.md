@@ -2,14 +2,17 @@
 
 **Version 1.3.151 · Live vom 31. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.152 · Teamzauber, Weltbosse und Wetter · 31. Dezember 2026 · vorbereitet
+## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · vorbereitet
+
+- **[Sieben Schänken](docs/AUDIO.md)** spielen 28 Lieder in vier Sprachen. Die fünf Bandmitglieder wechseln passend zum Lied ihre Instrumente. In Frostwacht gibt es Hardrock mit „Der Berg schlägt zurück“.
+- **[Hörraum](https://eichenwacht.klue.de/#hoerraum)** mit 3D-Bühne auf Wunsch, Auswahl nach Ort oder Stil, mitlaufendem Liedtext und direktem Sprung zu Strophe und Refrain.
 
 - **Heilung, Mondschutz und Lebensstrom** erreichen ein gewähltes Teammitglied bei freier Sicht bis 32 m. Die Zielkarte zeigt mit ausgerüstetem Zauberstab die Entfernung und warnt vor Deckung. Die Rückmeldung nennt das Ziel oder erklärt, was den Zauber verhindert.
 - **Quellsegen, Chor des Lebens und Sternenwall** wirken bis 36 m auch hinter Deckung. Außerhalb der Arena profitieren auch Gildenmitglieder. Räume und Dungeoninstanzen bleiben getrennt. Für KI und Menschen gelten dieselben Regeln.
 - **Weltenbeben** trifft beim Wurzelkönig und allen weiteren Weltbossen erstmals nach frühestens 10 Sekunden. Zwischen den Einschlägen liegen 12 bis 16 Sekunden. Der Boss streut direkt davor und danach kein kleines Zusatzbeben mehr ein.
 - **Bossrufe im Weltchat** erreichen auch entfernte KI-Spieler. Ein vorbereitetes Team meldet sich oder ein einzelner Helfer bietet sich zum Einladen an. Wenn niemand helfen kann, siehst du einen persönlichen Hinweis.
 - **[Regionales Wetter](docs/REGIONALWETTER.md)** zeigt windbewegte Nebelschwaden und bei Starkregen verzweigte Blitze mit verzögertem Donner. Gelegentlich brennt ein Baum. Man kann ihn löschen oder neun Sekunden warten, bis der Regen ihn löscht. Spieler und Holzvorräte bleiben unbeschädigt.
-- 2.020 Spieltests bestanden. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. Die drei MCP-Wissenstests zum vorherigen Teilstand waren erfolgreich. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Der Spielserver bleibt bis zum nächsten Update auf 1.3.151.
+- 2.022 Spieltests und drei MCP-Wissenstests bestanden. 112 Audio-Prüfsummen mit der freigegebenen Hörprobe verglichen. 42 Auftritte mit den vorgesehenen Instrumenten in sieben 3D-Räumen bestätigt. Hörraum mit simuliertem Touch in Chromium in vier Sprachen geprüft. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Der Spielserver bleibt bis zum nächsten Update auf 1.3.151.
 
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 

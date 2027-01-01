@@ -2,6 +2,14 @@
 
 **25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse live mit 1.3.12**
 
+## Bühne und Hörraum · 1.3.152
+
+Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) wählst du einen Ort oder eine Musikrichtung. Starte mit dem Pfeil, einer Liedzeile in der Liste oder direkt mit „Refrain“. Die Gesangssprache lässt sich während der Wiedergabe wechseln. Nach dem letzten Lied der Auswahl endet die Wiedergabe.
+
+[stage.js](../client/stage.js) ordnet jeder Liednummer fünf Bühnenrollen zu. Die Figuren und ihre Gesprächsziele bleiben beim Liedwechsel erhalten. [tavernPlayers.js](../client/tavernPlayers.js) wechselt die 3D-Instrumente und steuert Hände, Bogen und Schlagzeugstöcke. Mundbewegungen, Bühnentakt und Text im Hörraum folgen der laufenden Aufnahme. Bei stummgeschalteter Musik verwendet das Spiel für die Instrumente und den Takt die gemeinsame Uhr der Gaststube.
+
+Die Homepage zeigt zunächst ein Bühnenfoto. Erst „3D-Bühne“ lädt den Raum und die Figuren. Die Vorschau läuft mit höchstens 25 Bildern pro Sekunde und pausiert außerhalb des sichtbaren Bereichs. Der Audioplayer funktioniert auch ohne WebGL. Bei einem neuen Mix die Versionsnummer in `innTrack` für Ton und Zeitdatei gemeinsam erhöhen.
+
 ## Vier Gesangssprachen und Wasser im Hochland
 
 Die Band spielt 28 ortsgebundene Lieder. Deutsch, Englisch, Französisch und Spanisch teilen sich je Lied Arrangement, Takt, Länge und Strophenfolge. Für jede Fassung gibt es eine eigene CHiAKi-Gesangsspur im fertigen Mix und eigene Mundbewegungen. [Neue Liedtexte](WIRTSHAUS-FR-ES.md). Der Browser lädt nur die aktuelle Fassung. Solostimmen und private Produktionsdateien bleiben außerhalb des Repositories.
@@ -54,24 +62,24 @@ Pro Waffe haben die drei Spezialangriffe einen eigenen Klang. [Sternlanze](https
 
 Abgemischte MP3s und aktualisierte Pegel in den Begleitdateien. Die neuen Aufnahmen liegen zwischen −17,1 und −17,0 LUFS, höchste Spitze −2,1 dBTP. Keine isolierten Stimmspuren im Projekt. Die Musikeranimation nutzt unverändert die Takte und Silbenzeiten. Die sichtbaren Instrumente der Band bleiben gleich.
 
-## Die sieben Schänken · 1.3.6
+## Die sieben Schänken · 1.3.152
 
-**Gesang mit CHiAKi (DiffSinger)**. Jeder Ort hat vier eigene Kompositionen mit jeweils vier Strophen, Refrain und Instrumentalteilen. Es gibt je eine singbare deutsche und englische Fassung. Die Sammlung dauert je Sprache 68:48 Minuten. „Der siebte Krug“ erzählt in den neuen Strophen von der Mutter am Fenster und vom Platz für den Heimkehrer. Der Ausgang der Quest bleibt offen.
+**Gesang mit CHiAKi (DiffSinger)**. Die 28 Lieder dauern je Sprache zusammen 67:22 Minuten. 26 Stücke wurden neu komponiert. „Der siebte Krug“ und „Ruf der weißen Eule“ behalten die deutschen und englischen Aufnahmen. Alle 28 haben neue französische und spanische Gesangsfassungen. In Frostwacht spielt die Band als zweites Lied „Der Berg schlägt zurück“.
 
 | Wirtshaus | Dauer | Titel in Spielreihenfolge |
 | --- | ---: | --- |
-| Lichtfurt · Zum stillen Hirsch | 9:16 | Der siebte Krug / The Seventh Mug (2:02)<br>Die Mühle lacht / The Miller's Reel (2:37)<br>Fünf Augen aus Holz / Five Wooden Eyes (2:04)<br>Unter der Brücke / Under the Bridge (2:33) |
-| Frostwacht · Zur weißen Eule | 10:16 | Ruf der weißen Eule / White Owl Calling (2:23)<br>Das Lied der Erzklopfer / Iron in the Wall (2:45)<br>Äpfel im Eis / Apples on Ice (2:07)<br>Nordlicht über Glas / A Ribbon in the Sky (3:01) |
-| Dornhafen · Zum goldenen Anker | 9:20 | Salz auf dem Ärmel / Salt on My Sleeve (2:40)<br>Der König der Möwen / King of the Gulls (2:00)<br>In der Tiefe schlägt die Uhr / The Bell Below (2:28)<br>Das Fass mit den Beinen / A Barrel on the Run (2:12) |
-| Goldhain · Zum Kronenkelch | 10:05 | Der Imker und die Krone / Honey for a Crown (2:06)<br>Rosen vor dem Tor / Roses at the Gate (3:12)<br>Des Bäckers List / The Baker's Bargain (2:06)<br>Wenn die Kerzen kürzer sind / When the Candles Burn Low (2:41) |
-| Falkenfels · Zur Falkenfeder | 9:10 | Feder im Wind / Feather on the Wind (2:11)<br>Hufschlag am Pass / Hooves on the Pass (2:27)<br>Zwei Schatten am Seil / Two on the Rope (2:22)<br>Pfeif auf den Zoll / Whistle at the Toll (2:10) |
-| Weidenbrück · Zum Schilfboot | 9:47 | Der Brückenbauer / Oak and Willow (2:49)<br>Tanz der Frösche / The Frogs' Wedding (2:01)<br>Schilfmeer / The Reed Sea (2:23)<br>Der Wald gibt Antwort / Answer in the Wood (2:34) |
-| Hochquell · Zum letzten Licht | 10:54 | Wo die Quelle singt / Where the Spring Sings (2:22)<br>Der letzte Docht / The Last Wick (3:42)<br>Die Ziege auf dem Dach / The Goat on the Roof (1:58)<br>Bis die Pässe offen sind / Till the Pass Is Clear (2:52) |
+| Lichtfurt · Zum stillen Hirsch | 8:47 | Der siebte Krug / The Seventh Mug (2:02)<br>Die Mühle lacht / The Miller's Reel (2:18)<br>Fünf Augen aus Holz / Five Wooden Eyes (2:01)<br>Unter der Brücke / Under the Bridge (2:26) |
+| Frostwacht · Zur weißen Eule | 8:48 | Ruf der weißen Eule / White Owl Calling (2:23)<br>Der Berg schlägt zurück / The Mountain Hits Back (2:00)<br>Äpfel im Eis / Apples on Ice (2:02)<br>Nordlicht über Glas / A Ribbon in the Sky (2:23) |
+| Dornhafen · Zum goldenen Anker | 9:08 | Salz auf dem Ärmel / Salt on My Sleeve (2:10)<br>Der König der Möwen / King of the Gulls (2:03)<br>In der Tiefe schlägt die Uhr / The Bell Below (2:48)<br>Das Fass mit den Beinen / A Barrel on the Run (2:07) |
+| Goldhain · Zum Kronenkelch | 10:01 | Der Imker und die Krone / Honey for a Crown (2:05)<br>Rosen vor dem Tor / Roses at the Gate (2:50)<br>Des Bäckers List / The Baker's Bargain (2:11)<br>Wenn die Kerzen kürzer sind / When the Candles Burn Low (2:55) |
+| Falkenfels · Zur Falkenfeder | 9:40 | Feder im Wind / Feather on the Wind (2:11)<br>Hufschlag am Pass / Hooves on the Pass (2:13)<br>Zwei Schatten am Seil / Two on the Rope (3:13)<br>Pfeif auf den Zoll / Whistle at the Toll (2:03) |
+| Weidenbrück · Zum Schilfboot | 11:05 | Der Brückenbauer / Oak and Willow (2:54)<br>Tanz der Frösche / The Frogs' Wedding (2:01)<br>Schilfmeer / The Reed Sea (3:46)<br>Der Wald gibt Antwort / Answer in the Wood (2:24) |
+| Hochquell · Zum letzten Licht | 9:53 | Wo die Quelle singt / Where the Spring Sings (2:20)<br>Der letzte Docht / The Last Wick (2:35)<br>Die Ziege auf dem Dach / The Goat on the Roof (2:07)<br>Bis die Pässe offen sind / Till the Pass Is Clear (2:51) |
 
 - [x] [Vier Titel je Ort](../client/innPrograms.js), [Abspieler](../client/innMusic.js), [Mischungen und Zeitmarken](../client/innSongs/) und [Tests](../tests/innMusic.test.js). Der Client lädt pro aktivem Titel einen Stereomix und die passende kleine Zeitdatei. Seit 1.3.57 folgt die Wiedergabe beim Eintreten der gemeinsamen Uhr. Der Wechsel der Spielsprache behält die Position bei. „Nächstes Stück“ springt zum nächsten Lied. Nach dem vierten beginnt die örtliche Folge erneut.
-- [x] Die Lautstärke bleibt am Musikregler. Dialoge und Spracherkennung senken die Musik wie bisher. Bei Ladeproblemen stehen die bisherigen Instrumentalprogramme einschließlich der Varianten der Hafenquest bereit. Der Bühnentakt folgt der Wiedergabeposition. Die Sängerin reagiert mit Kopf und Schellentrommel auf die Silben, beim Sprechen pausiert die Gesangsgeste.
-- [x] Alle 56 MP3s auf Länge, Pegel, Credits, Zeitmarken, unterschiedliche Melodien und vorhandene Gesangszeilen geprüft. Stichproben angehört. Isolierter Test in Chromium und WebKit mit allen sieben Orten, Sprachwechsel, Rückkehr, Stummschaltung, Titelende und Überspringen. Das private Album liegt als `H02/Wirtshaus/Wirtshaus.html` mit dem Ordner `Lieder` daneben vor. Arbeitsdateien für weitere Fassungen liegen lokal in `work/h02/album/`.
-- [ ] Hörabnahme auf dem iPad Air, insbesondere bei Hintergrundwechsel, Unterbrechungen, Kampfwechsel und Sprachwiedergabe. Die deutsche Aussprache kann einen Akzent haben. Es gibt noch keine Bewegung einzelner Lippenformen.
+- [x] Die Lautstärke bleibt am Musikregler. Dialoge und Spracherkennung senken die Musik wie bisher. Bei Ladeproblemen stehen die bisherigen Instrumentalprogramme einschließlich der Varianten der Hafenquest bereit. Der Bühnentakt folgt der Wiedergabeposition. Die Sängerin singt je nach Stück mit Schellentrommel oder am Mikrofon, beim Sprechen pausiert die Gesangsgeste.
+- [x] Für alle 112 Mischungen sind Gesangseinsätze und Textzeilen hinterlegt. Die Sprachfassungen jedes Titels teilen sich Takt, Länge und Versatz.
+- [ ] Auf dem iPad Air Sprachwechsel, Wechsel in den Hintergrund und Rückkehr in eine laufende Darbietung prüfen. Synthetischer Gesang kann insbesondere bei der französischen Aussprache abweichen.
 
 ## H01 · So vergleichen wir
 

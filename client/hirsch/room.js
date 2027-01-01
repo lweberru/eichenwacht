@@ -71,9 +71,10 @@ export async function buildInn(station, venue, keepsake = false) {
       player.set((visitor.x - root.position.x) * plan.sign, 0, visitor.z)
       tools.sightline(eye, player)
     }
-    if (beat?.track) {
-      if (lastTrack && lastTrack !== beat.track) claps = t + 2.45
-      lastTrack = beat.track
+    const track = beat?.song || beat?.track
+    if (track) {
+      if (lastTrack && lastTrack !== track) claps = t + 2.45
+      lastTrack = track
     }
     perform(t, beat, Math.max(applause, (claps - t) / 2.45, 0), eye, dt, visitor ? player : eye)
   }

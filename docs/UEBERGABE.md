@@ -6,7 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.152 · Teamzauber, Weltbosse und Wetter · 31. Dezember 2026 · vorbereitet
+## 1.3.152 · Wirtshausmusik, Teamzauber, Weltbosse und Wetter · 1. Januar 2027 · vorbereitet
+
+[Bühne und Hörraum](AUDIO.md) verwenden dieselben 112 Mischungen mit Zeitmarken und Text. Die 28 Kennungen bleiben für Musikwünsche und gespeicherte Gastspiele erhalten. `client/innPrograms.js` setzt für MP3 und JSON gemeinsam `mix=3`. `client/stage.js` bestimmt die Instrumente. `client/listeningStage.js` lädt erst nach dem Einschalten der 3D-Bühne. Anspielprobe über Frostwacht → Der Berg schlägt zurück → Refrain, dann Gesangssprache wechseln.
 
 Die Reichweiten der sechs Heil- und Schutzzauber gelten spielweit. In 1.3.151 ließen sich nach dem Öffnen des Gitters beide Sofortzauber auf ein Teammitglied mit vollem Leben wirken. Bei 10,01 m scheiterten beide. Für die gemeldete Runde fehlt eine Aufzeichnung der Zielentfernung.
 
@@ -20,7 +22,7 @@ Vergleich der beiden Zeitsteuerungen für den Wurzelkönig über 60 Sekunden mit
 
 [Nebel und Gewitter](REGIONALWETTER.md) ergänzen den vorbereiteten Stand. `server/elements.js` markiert gemeinsame Baumtreffer mit `strike` im bestehenden Brandzustand. Sichtregeln und Wetterhäufigkeiten ändern sich nicht. `client/weatherScenery.js` hält den Einschlag bis zum Donner am selben Ort. Der Gewitterton folgt ausschließlich dem Wetterregler. Kein neuer Dienst und keine Migration erforderlich.
 
-2.020 Spieltests bestanden. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. Die drei MCP-Wissenstests zum vorherigen Teilstand waren erfolgreich. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
+2.022 Spieltests und drei MCP-Wissenstests bestanden. 112 Audio-Prüfsummen mit der freigegebenen Hörprobe verglichen. 42 Auftritte mit den vorgesehenen Instrumenten in sieben 3D-Räumen bestätigt. Hörraum mit simuliertem Touch in Chromium in vier Sprachen geprüft. Nebel, Bodenblitz und Baumbrand im WebGL-Client in Chromium geprüft, Donner am Web-Audio-Ausgang bei stummen Kampfeffekten und stummem Wetter gemessen. Der Vergleich auf einem echten iPad steht aus. 32 Testzauber in allen vier Arenen auf beiden Seiten im Doppel und Viererteam erfolgreich. Zielkarte mit Maus und simuliertem Touch in Chromium sowie die Entfernungs- und Deckungshinweise in vier Sprachen geprüft. Auslieferung erst mit dem nächsten vom Betreiber freigegebenen Update. Der letzte bestätigte Live-Stand ist weiterhin 1.3.151.
 
 ## 1.3.151 · Teameinladungen im Chat · 31. Dezember 2026 · live
 

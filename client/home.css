@@ -1364,3 +1364,31 @@ kbd {
   #rotate { grid-column: 1 / -1 }
   .video-frame { aspect-ratio: 1 }
 }
+
+/* The stage stays in the listening room, including on narrow touch displays. */
+.listening:has(.tavern) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+.record.tavern {
+  padding: clamp(14px, 2vw, 24px);
+  gap: 8px;
+  min-width: 0;
+  background: linear-gradient(160deg, #332319, #091318 77%);
+  justify-content: center;
+}
+.listen-stage { width: 100%; aspect-ratio: 48 / 25; position: relative; overflow: hidden; border-radius: 9px }
+.listen-stage img, .listen-stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.listen-stage button {
+  position: absolute; bottom: 10px; left: 10px;
+  background: #10191bed; color: var(--gold-bright); border: 1px solid var(--gold);
+  border-radius: 50%; width: 46px; height: 46px; font-size: 19px; cursor: pointer;
+}
+.listen-line { min-height: 1.55em; font-style: italic; color: var(--gold-bright); line-height: 1.4 }
+.listen-cues { display: flex; flex-wrap: wrap; gap: 6px }
+.listen-cues button { font: inherit; font-size: .88rem; padding: 8px 11px; min-height: 40px }
+.listen-cues button:disabled { opacity: .6 }
+.listen-cues button[aria-pressed=true] { color: #141711; background: var(--gold-bright) }
+.listen-tracks span { margin-left: auto; font-size: .82rem; text-align: right; color: var(--gold-bright) }
+@media (max-width: 840px) {
+  .listening:has(.tavern) { grid-template-columns: minmax(0,1fr) }
+  .listen-cues button { padding: 7px; font-size: .81rem }
+  .listen-options select { min-width: 0; max-width: 100% }
+}

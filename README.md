@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Wirtshausmusik ab 1.3.152](docs/AUDIO.md)** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du nach Ort oder Stil auswählen, die 3D-Bühne einschalten und mitlesen. Für den Hardrock wähle Frostwacht und „Der Berg schlägt zurück“.
+
 **[PvP-Magie ab 1.3.146](HANDBUCH.md#magier-im-pvp--arena-und-duelle)** · Verschaffe dir mit Frostlanze Abstand, bremse Gruppen mit Eissturm und nutze kurze Lücken mit Feuerring oder Feuerkugel. Feuerwand und Meteoritenschauer treffen beim ersten Impuls am härtesten. Im Handbuch kannst du die PvP-Wirkung von Stab und Buch bei 5 und 11 Metern vergleichen.
 
 **[Neu in 1.3.145](ARENA.md#rundenende-ab-13145)** · Nach einem Ligakampf siehst du beide Teams, den Ausgang, deine Wertung und Kronenmarken. Nach drei Sekunden zählt die Arena von fünf herunter und bringt dich zurück. Auf „Arena 2v2?“ im Weltchat können sich jetzt mehrere interessierte KI-Figuren kurz mit dem Modus melden. Wer beschäftigt ist oder keine Lust hat, bleibt still.
@@ -1228,7 +1230,7 @@ Laufe mit dem Steuerkreis links unten oder W A S D und ziehe im Bild zum Umsehen
 
 [Sieh dich in der Gaststube um und hör der Band zu](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Über **Musik an** hörst du in der Galerie die Stücke aus dem Spiel. Wähle **Tisch**, **Tresen** oder **Bühne**, um näher heranzurücken.
 
-Laute, Trommel, Flöte, Fiedel und Sängerin mit Schellentrommel spielen im Stillen Hirsch „Der siebte Krug“, „Die Mühle lacht“, „Fünf Augen aus Holz“ und „Unter der Brücke“. Alle Gäste hören beim Eintreten die gerade gespielte Passage. Gehst du kurz nach draußen, spielt die Band weiter. Mit **Nächstes Stück** wechselst du für dich zum Anfang des nächsten Lieds. Beim erneuten Betreten hörst du wieder das gemeinsame Programm. Die anderen sechs Schänken haben jeweils vier andere Lieder. Wechselst du die Spielsprache, singt die Band ab derselben Stelle auf Deutsch oder Englisch.
+Die Band wechselt passend zum Lied ihre Instrumente. Im Stillen Hirsch hörst du „Der siebte Krug“, „Die Mühle lacht“, „Fünf Augen aus Holz“ und „Unter der Brücke“. Alle Gäste hören beim Eintreten die gerade gespielte Passage. Gehst du kurz nach draußen, spielt die Band weiter. Mit **Nächstes Stück** wechselst du für dich zum Anfang des nächsten Lieds. Beim erneuten Betreten hörst du wieder das gemeinsame Programm. Die anderen sechs Schänken haben jeweils vier andere Lieder. Wechselst du die Spielsprache, singt die Band ab derselben Stelle auf Deutsch oder Englisch.
 
 Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen tippst du erneut auf deinen Platz oder läufst los. Du stehst dann neben dem Stuhl im freien Gang. Bei der nächsten Anmeldung stehst du wieder am Eingang.
 

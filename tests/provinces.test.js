@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { innPrograms } from '../client/innPrograms.js'
 import { Game } from '../server/game.js'
 import { sleep } from '../server/survival.js'
 import { offRoad } from '../server/habitats.js'
@@ -547,7 +548,7 @@ test('Alle 105 Wirtshausplätze führen beim Aufstehen und Loslaufen auf einen b
 })
 
 test('Musikwunsch wird erst nach Bestätigung einmalig bezahlt und gilt nur für das eigene Wirtshaus', async () => {
-  const {innPosition, innPrograms} = await import('../client/innPrograms.js')
+  const {innPosition} = await import('../client/innPrograms.js')
   const {g,s,p,op,visit,messages} = setup()
   const origin = station('inn'), other = station('inn',1)
   const offer = {action:'offer',venue:origin.id,request:1,index:2,payment:'gold'}
@@ -558,7 +559,8 @@ test('Musikwunsch wird erst nach Bestätigung einmalig bezahlt und gilt nur für
   }
   assert.equal(ask(),undefined)
   visit(origin)
-  g.now=Math.ceil(g.now/556000)*556000+10000
+  const period = innPrograms[0].reduce((ms, song) => ms + song.duration * 1000, 0)
+  g.now = Math.ceil(g.now / period) * period + 10000
   assert.equal(ask({index:0}).status,'playing')
   assert.equal(ask({index:4}).status,'expired')
   assert.equal(ask({payment:'__proto__'}).status,'expired')
@@ -596,7 +598,6 @@ test('Musikwunsch wird erst nach Bestätigung einmalig bezahlt und gilt nur für
 })
 
 test('Bier für die Band, abgelaufene Angebote und konkurrierende Gäste in allen sieben Gaststuben', async () => {
-  const {innPrograms} = await import('../client/innPrograms.js')
   const {g,s,p,visit,op,messages} = setup()
   const other=g.create('guest','Nele'), out=[], b=g.login('guest',m=>out.push(m))
   other.bag.gold=90
@@ -645,7 +646,8 @@ function bandTest() {
   const {g,s,p,visit,op,messages}=setup()
   const origin=station('inn')
   visit(origin)
-  g.now=Math.ceil(g.now/556000)*556000+10000
+  const period = innPrograms[0].reduce((ms, song) => ms + song.duration * 1000, 0)
+  g.now = Math.ceil(g.now / period) * period + 10000
   p.bag.grain=10
   let request=0
   async function ask(data) {
