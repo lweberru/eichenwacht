@@ -1,3 +1,5 @@
+import { spellMana, activeEnchants } from '../client/enchanting.js'
+import { tuned } from '../client/spellBalance.js'
 import { supportProblem } from './combat.js'
 import { weatherText } from './regionalWeather.js'
 import { contact } from '../client/reputation.js'
@@ -249,7 +251,7 @@ function applyAction(controller, r, a, reader, action) {
       (p.weapon === 'magic' || !combatTime(p, g.now)) &&
       p.book.includes('heal') &&
       p.bag.herb &&
-      p.mp >= 16 &&
+      p.mp >= spellMana(tuned(p, 'heal', g.rules?.spellBalance), activeEnchants(p)) &&
       !(p.cooldowns?.heal > g.now)
     ) {
       g.handle(s, { op: 'weapon', item: 'magic' })

@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { healingPower } from '../client/vitals.js'
-import { castTime } from '../client/combat.js'
+import { finishFlights } from './flights.js'
+import { advanceArt } from '../server/martial.js'
+import { preparing, castEnd, castTime } from '../client/combat.js'
 import { Game } from '../server/game.js'
 import { betaStart } from '../server/beta.js'
 import { battleOptions, books } from '../server/battleObservation.js'
@@ -11,7 +13,9 @@ import { duelTurn } from '../server/agentDuel.js'
 import { sidestepChance } from '../server/projectiles.js'
 import { clearShot } from '../client/cover.js'
 import { fits } from '../client/arenaRooms.js'
-import { dist } from '../client/world.js'
+import { dist, spells } from '../client/world.js'
+import { defaults, editBalance } from '../client/spellBalance.js'
+import { duelRefund } from '../client/vitals.js'
 
 function court(type = 'magic', size = 1, opponentWeapon = 'blade') {
   const world = new Game({ spawns: [] }, { martial: true, runecraft: true })
@@ -217,7 +221,7 @@ test('Lebensstrom und Schilde starten sofort. Gruppenheilung skaliert mit Heilst
     const { g, s, p, ally } = court('magic', 2)
     ally.hp = p.hp = 18
     const ms = castTime(p, spell)
-    assert.ok(ms > castTime(p, 'heal') && ms <= 1800)
+    assert.ok(ms > castTime(p, 'heal') && ms <= 2600)
     assert.ok(ms > castTime({ ...p, skills: { ...p.skills, heal: 0, magic: 0, spirit: 0 } }, spell))
     g.handle(s, { op: 'cast', spell })
     assert.equal(s.art.release - g.now, ms)
@@ -257,45 +261,107 @@ test('Angriffe bleiben durch Störschuss und Betäubung gezielt konterbar', () =
   }
 })
 
-test('Lebenspunktverlust unterbricht beide Gruppenheilungen vor dem Verbrauch', () => {
-  for (const spell of ['spring', 'chorus']) {
+test('Heilen bleibt bezahlbar, schwere Angriffe kosten auch nach PvP-Erstattung mehr', () => {
+  const keys = ['lifeflow', 'heal', 'spring', 'chorus', 'meteor', 'meteors']
+  assert.deepEqual(keys.map(id => spells[id].mana), [10, 12, 20, 24, 48, 52])
+  assert.equal(spells.meteor.mana - duelRefund(spells.meteor), 26)
+  const rules = {}
+  const change = (id, windup) => editBalance(rules, {
+    id, revision: rules.balanceRevision || 0, values: { ...defaults(id), windup },
+  })
+  assert.ok(change('heal', 1600))
+  assert.ok(!change('spring', 1600))
+  assert.ok(!change('heal', 1750))
+  assert.ok(change('chorus', 2000))
+  assert.ok(change('heal', 1800))
+  assert.ok(!editBalance(rules, { id: 'chorus', revision: rules.balanceRevision, reset: true }))
+})
+
+test('Normale Treffer lassen Einzel- und Gruppenheilungen bis zum Auslösen weiterlaufen', () => {
+  for (const spell of ['heal', 'spring', 'chorus']) {
     const { g, s, p, q, ally } = court('magic', 2, 'archery')
-    ally.hp = p.hp = 18
+    ally.hp = p.hp = 42
     const mana = p.mp
     g.handle(s, { op: 'cast', spell })
     const release = s.art.release
     g.receive(p, 4, q, [])
-    assert.ok(!s.art)
-    g.tick(0, release)
-    assert.equal(ally.hp, 18)
+    g.receive(p, 3, q, [])
+    assert.equal(s.art.id, spell)
+    if (spell === 'heal') assert.equal(release - g.now, 1500)
+    g.tick(0, release - 1)
+    assert.equal(p.hp, 35)
     assert.equal(p.mp, mana)
-    assert.ok(!p.cooldowns?.[spell])
+    g.tick(0, release)
+    assert.ok(p.hp > 35 && p.mp < mana && p.cooldowns[spell] > g.now)
+    if (spell !== 'heal') assert.ok(ally.hp > 42)
   }
 })
 
-test('Heilung wirkt erst am Ende, Schaden unterbricht, ohne Mana oder Abklingzeit zu verbrauchen', () => {
-  const { g, s, p, q } = court()
-  p.hp = 42
-  const mana = p.mp
-  g.handle(s, { op: 'cast', spell: 'heal', id: p.id })
-  assert.equal(s.art.id, 'heal')
-  const release = s.art.release
-  assert.equal(release - g.now, 1000)
-  g.tick(0, release - 1)
-  assert.equal(p.hp, 42)
-  assert.equal(p.mp, mana)
-  g.receive(p, 0, q, [])
-  assert.equal(s.art.id, 'heal')
-  g.receive(p, 4, q, [])
-  assert.ok(!s.art)
-  g.tick(0, release + 1)
-  assert.equal(p.hp, 38)
-  assert.equal(p.mp, mana)
-  assert.ok(!p.cooldowns?.heal)
-  g.now = s.next
-  g.handle(s, { op: 'cast', spell: 'heal' })
-  g.tick(0, s.art.release)
-  assert.ok(p.hp > 38 && p.mp < mana && p.cooldowns.heal > g.now)
+function counter(weapon, key, victim, action) {
+  const { g, s, p, q, choose } = court(weapon, action === 'chorus' ? 2 : 1, victim)
+  g.attackRoll = () => 0
+  g.critRoll = () => 1
+  const other = g.online.get(q.id)
+  if (weapon === 'blade') q.x = p.x + (key === 'N03' ? 7 : 1.4)
+  if (action === 'heal' || action === 'chorus') q.hp -= 40
+  if (action === 'N04') q.sp -= 40
+  const use = (s, id, key) => g.handle(s, /^[NF]/.test(key)
+    ? { op: 'art', art: key, id } : { op: 'cast', spell: key, id })
+  use(other, action === 'heal' ? q.id : p.id, action)
+  assert.equal(other.art?.id, action)
+  const bar = g.snapshot(s).artActions.find(a => a.from === q.id && preparing(a, g.now))
+  assert.equal(bar?.id, action)
+  assert.equal(castEnd(bar), other.art.release)
+  const ai = choose()
+  const mana = q.mp, stamina = q.sp
+  use(s, q.id, key)
+  if (['N10', 'N22', 'F14'].includes(key)) assert.ok(!s.art)
+  if (s.art) {
+    g.now = s.art.finish
+    advanceArt(g, s)
+  }
+  finishFlights(g)
+  assert.equal(q.mp, mana)
+  assert.equal(q.sp, stamina)
+  assert.ok(!q.cooldowns?.[action])
+  return { g, q, s, other, ai: ai?.art || ai?.spell }
+}
+
+test('Gezielte Konter stoppen alle drei Schulen vor der Zahlung. KI wählt verfügbare Konter.', () => {
+  for (const [weapon, key, victim, action] of [
+    ['blade', 'N03', 'magic', 'heal'], ['blade', 'N10', 'magic', 'heal'], ['blade', 'N22', 'archery', 'F12'],
+    ['blade', 'N07', 'magic', 'chorus'], ['archery', 'F14', 'magic', 'heal'],
+    ['archery', 'F01', 'magic', 'heal'], ['archery', 'F13', 'blade', 'N04'], ['magic', 'bolt', 'blade', 'N24'],
+    ['magic', 'bolt', 'archery', 'F12'], ['magic', 'bolt', 'magic', 'heal'],
+  ]) {
+    const { other, ai } = counter(weapon, key, victim, action)
+    assert.ok(!other.art, key + ' gegen ' + action)
+    assert.ok(({ blade: ['N10','N22','N07','N03'], archery: ['F14','F13','F01'], magic: ['bolt'] })[weapon].includes(ai), weapon + ' ' + ai)
+  }
+})
+
+test('Eine begonnene Serie meldet nur das erste Ausholen. Willenskraft schützt die Konzentration.', () => {
+  const { g, s, p, q } = court('archery')
+  const watcher = g.online.get(q.id)
+  g.handle(s, { op: 'art', art: 'F10', id: q.id })
+  const cue = () => g.snapshot(watcher).artActions.find(a => a.from === p.id && preparing(a, g.now))
+  assert.equal(castEnd(cue()), s.art.release)
+  p.willUntil = g.now + 2000
+  g.disruptFocus(p, 'bolt')
+  assert.equal(s.art.id, 'F10')
+  g.now = s.art.release
+  advanceArt(g, s)
+  assert.ok(s.art.paid)
+  assert.equal(cue(), undefined)
+  delete p.willUntil
+  g.disruptFocus(p, 'bolt')
+  assert.ok(s.art.paid)
+})
+
+test('Donnerkeil stoppt keine Angriffszauber, normale Magie keine Heilung', () => {
+  assert.ok(!counter('archery','F14','magic','meteor').other.art)
+  assert.equal(counter('magic','bolt','magic','meteor').other.art.id, 'meteor')
+  assert.equal(counter('magic','fire','magic','heal').other.art.id, 'heal')
 })
 
 test('Heilung prüft ein Teamziel bei der Freigabe erneut und fällt nicht auf Selbstheilung zurück', () => {
@@ -333,9 +399,10 @@ test('Jäger plant Mal, Schattenmantel und Meisterschuss nur bei verfügbarer Fo
   assert.ok(g.snapshot(watcher).artActions.some((a) => a.id === 'F12'))
   const release = s.art.release
   g.receive(p, 3, q, [])
-  assert.ok(!s.art && !p.cloakUntil)
+  assert.ok(s.art && !p.cloakUntil)
+  assert.ok(g.snapshot(watcher).artActions.some(a => a.id === 'F12' && preparing(a, g.now)))
   g.tick(0, release)
-  assert.ok(!p.cooldowns?.F12 && !g.projectiles.pending.length)
+  assert.ok(p.cooldowns?.F12 > g.now)
 })
 
 test('Labor übernimmt neue Werte nur zwischen Spiegelpaaren und verwirft ungültige Änderungen', async (t) => {
@@ -360,7 +427,7 @@ test('Labor übernimmt neue Werte nur zwischen Spiegelpaaren und verwirft ungül
     '{}x',
     '{"windup":{"unknown":1}}',
     '{"windup":{"heal":499}}',
-    '{"windup":{"heal":1001}}',
+    '{"windup":{"heal":2001}}',
     '{"windup":{"spring":1000}}',
     '{"windup":{"lifeflow":500}}',
     '{"damage":{"ranged":6}}',
@@ -372,7 +439,7 @@ test('Labor übernimmt neue Werte nur zwischen Spiegelpaaren und verwirft ungül
     assert.throws(() => readTuning(file))
   }
   writeFileSync(file, '{}')
-  assert.equal(readTuning(file).windup.heal, 1000)
+  assert.equal(readTuning(file).windup.heal, 1500)
 })
 
 test('Ein freier Feuerring in der Arena trifft Gegner im Kreis und schont das eigene Team', () => {

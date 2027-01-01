@@ -364,14 +364,14 @@ test('A second mage restarts Lebensstrom for twenty seconds without adding a sec
   const start = g.now
   q.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [238, 8, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [240, 8, 7])
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 20000)
   assert.ok(!p.lifeflow)
   g.tick(0.05, start + 1500)
   assert.equal(q.hp, 20)
   const mana = q.mp
   g.handle(target, { op: 'cast', spell: 'lifeflow' })
-  assert.deepEqual([q.mp, q.bag.herb, q.bag.lifeEssence], [mana - 12, 8, 7])
+  assert.deepEqual([q.mp, q.bag.herb, q.bag.lifeEssence], [mana - 10, 8, 7])
   assert.equal(q.lifeflow.caster, q.id)
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 21500)
   for (const [ms, hp] of [
@@ -413,12 +413,12 @@ test('Lebensstrom refreshes a healthy teammate only after the cooldown and succe
   assert.deepEqual(q.lifeflow, first)
   assert.equal(p.mp, mana)
   g.now = start + 3000
-  p.mp = 11
+  p.mp = 9
   cast()
   assert.deepEqual(q.lifeflow, first)
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [11, 8, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [9, 8, 7])
   g.tick(0.05, start + 3500)
-  p.mp = 12
+  p.mp = 10
   cast()
   assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [0, 8, 6])
   assert.deepEqual(q.lifeflow, { ...first, next: start + 4500, until: start + 23500 })
@@ -601,7 +601,7 @@ test('Staff quality boosts direct spells and areas favour the spell book without
     ['bolt', 18, spellDamage(p, spells.bolt, g.now, 4), spellDamage(p, spells.bolt, g.now, 4), spellLock('bolt')],
     ['chain', 28, spellDamage(p, spells.chain, g.now, 4), spellDamage(p, spells.chain, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.chain, g.now, 4) * 0.75), spellLock('chain')],
     ['blizzard', 30, spellDamage(p, spells.blizzard, g.now, 4), spellDamage(p, spells.blizzard, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.blizzard, g.now, 4) * 0.75), spellLock('blizzard')],
-    ['meteor', 42, spellDamage(p, spells.meteor, g.now, 4), spellDamage(p, spells.meteor, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.meteor, g.now, 4) * 0.75), spellLock('meteor')],
+    ['meteor', 48, spellDamage(p, spells.meteor, g.now, 4), spellDamage(p, spells.meteor, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.meteor, g.now, 4) * 0.75), spellLock('meteor')],
   ]) {
     g.now += 30000
     const start = g.now
@@ -641,12 +641,12 @@ test('Only a confirmed PvP impact restores mana, with separate damage for nearby
     g.now += 30000
     p.mp = 250
     g.handle(s, { op: 'cast', spell: 'meteor', id: victim.id })
-    assert.equal(p.mp, 208)
+    assert.equal(p.mp, 202)
   }
   cast()
   victim.z = 0
   finishFlights(g)
-  assert.equal(p.mp, 208)
+  assert.equal(p.mp, 202)
   assert.equal(victim.hp, 100)
   assert.equal(wolf.hp, 1000)
   victim.z = -306
@@ -654,13 +654,13 @@ test('Only a confirmed PvP impact restores mana, with separate damage for nearby
   assert.equal(victim.hp, 100)
   finishFlights(g)
   assert.equal(victim.hp, 65)
-  assert.equal(p.mp, 227)
+  assert.equal(p.mp, 224)
   const splash = Math.floor(spellDamage(p, spells.meteor, g.now, 4) * 0.75)
   assert.equal(wolf.hp, 1000 - splash)
   g.attackRoll = () => 0.999
   cast()
   finishFlights(g)
-  assert.equal(p.mp, 208)
+  assert.equal(p.mp, 202)
   assert.equal(victim.hp, 65)
   assert.equal(wolf.hp, 1000 - splash)
 })
@@ -739,7 +739,7 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   p.mp = 250
   act({ op: 'cast', spell: 'meteor', id: m.id })
   assert.equal(600 - m.hp, expectedMeteor)
-  assert.equal(p.mp, 208)
+  assert.equal(p.mp, 202)
 })
 
 test('Spielstand vor 1.3.129 · Leben anteilig einmal umstellen, Mana und Ausdauer unverändert', () => {

@@ -75,7 +75,7 @@ import { plazas, park } from './streets.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
 import { firstSteed, saddleTime, trackable } from './mounts.js'
-import { repairCost, thresholdWear, remaining } from './combat.js'
+import { repairCost, thresholdWear, remaining, preparing, castEnd } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { storyKey, storyBearing, storyPage, cupPage, cupPrompt } from './tales.js'
@@ -3059,11 +3059,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
-    const aim = data.artActions?.find(a => a.from === p.id && !a.active && (a.spell || a.id === 'F12') && a.until > data.now)
+    const aim = data.artActions?.find(a => a.from === p.id && preparing(a, data.now))
     windup.hidden = !aim
     if (aim) {
-      setText(windup, t((aim.spell ? spells : arts)[aim.id].name) + ' · ' + ((aim.until - data.now) / 1000).toFixed(1) + ' s')
-      windup.style.setProperty('--cast', 100 * (data.now - aim.at) / (aim.until - aim.at) + '%')
+      setText(windup, t((aim.spell ? spells : arts)[aim.id].name) + ' · ' + (Math.ceil((castEnd(aim) - data.now) / 100) / 10).toFixed(1) + ' s')
+      windup.style.setProperty('--cast', 100 * (data.now - aim.at) / (castEnd(aim) - aim.at) + '%')
     }
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))

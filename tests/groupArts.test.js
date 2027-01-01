@@ -55,10 +55,9 @@ test('N22 can land on empty ground. Only allied ice at release shatters', () => 
     const { g, p, mage, ice } = team()
     const s = g.online.get(p.id), steel = p.bag.runeSteel
     const area = ice()
-    g.handle(s, { op: 'art', art: 'N22' })
-    assert.equal(s.art.id, 'N22')
     if (!allied) delete mage.team
-    g.tick(0.05, g.now + 700)
+    g.handle(s, { op: 'art', art: 'N22' })
+    assert.ok(!s.art)
     assert.equal(area.cuts?.length || 0, allied ? 1 : 0)
     assert.equal(p.bag.runeSteel, steel - 1)
   }

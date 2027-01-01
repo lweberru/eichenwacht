@@ -531,7 +531,7 @@ export function artView(g, p, near) {
       continue
     }
     if (a.target !== p && concealed(g, a.target) && !detects(g, p, a.target)) continue
-    actions.push({ x: a.point?.x, z: a.point?.z, id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, radius: a.art.radius })
+    actions.push({ x: a.point?.x, z: a.point?.z, id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, release: !a.paid ? a.release : undefined, radius: a.art.radius })
   }
   g.war.view(p, near, actions)
   g.hunterFields.view(p, near, actions)

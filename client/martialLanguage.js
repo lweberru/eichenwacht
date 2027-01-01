@@ -39,7 +39,7 @@ const translations = {
   F09: ['Evasive leap', 'Leap back up to # m and remove slows.'],
   F10: ['Barrage', 'Fire five shots for #% damage each over # s. Move at half speed while firing.'],
   F11: ['Armor breaker', '#% damage. For # s, reduce the enemy’s armor by #%.'],
-  F12: ['Master shot', 'Aim without moving for # s to deal #% damage. Moving or taking damage cancels the shot with a # s cooldown. Shadow cloak lasts through aiming unless it expires.'],
+  F12: ['Master shot', 'Aim without moving for # s to deal #% damage. Moving or a targeted interrupt cancels the shot with a # s cooldown. Shadow cloak lasts through aiming unless it expires.'],
   F13: ['Concussive shot', '#% damage and up to # m of knockback.'],
   F14: ['Disrupting shot', '#% damage. Interrupts preparations and blocks special abilities for # s.'],
   F15: ['Scout’s eye', 'For # s, detect enemies within # m and traps within # m. Stealth reduces detection range.'],

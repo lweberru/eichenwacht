@@ -182,7 +182,7 @@ test('spellStatus names the exact missing reagent or mana deficit for icons and 
   assert.equal(ready.missingId, '')
 })
 
-test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebensstrom', async () => {
+test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel neun Mana für Lebensstrom', async () => {
   const { spellStatus } = await import('../client/spellRack.js')
   const { g, a } = setup(1)
   const p = a.p
@@ -193,12 +193,12 @@ test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebens
   p.bag.wand = 1
   p.equipment = { magic: 'wand' }
   p.enchants = { wand: 'focus' }
-  p.mp = 11
+  p.mp = 9
   const status = spellStatus(p, 'lifeflow', g.now)
-  assert.equal(status.mana, 11)
+  assert.equal(status.mana, 9)
   assert.equal(status.reason, '')
   const entry = spellEntry(g.snapshot(a), 'lifeflow')
-  assert.match(entry.timing, /^11 MP/)
+  assert.match(entry.timing, /^9 MP/)
   assert.equal(entry.disabled, false)
   g.handle(a, { op: 'cast', spell: 'lifeflow' })
   assert.equal(p.mp, 0)

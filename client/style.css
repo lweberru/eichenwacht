@@ -965,6 +965,21 @@ body:has(#panel:not([hidden])) #quest-tracker {
   color: #a0ffcb;
 }
 .tag .affinity b + b { color: #ffc499 }
+.tag .cast-label {
+  display: grid;
+  gap: 3px;
+  min-width: 100%;
+  color: #ffdf97;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: linear-gradient(#382c24, #382c24) bottom / 100% 4px no-repeat;
+}
+.tag .cast-label b {
+  height: 4px;
+  background: linear-gradient(90deg, #d3983c, #fff2bd);
+  transform-origin: left;
+}
 .tag .hp-bar {
   display: block;
   width: 82px;

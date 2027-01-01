@@ -73,11 +73,13 @@ for (const id of ids) test(id + ' · release time, cost, cooldown and duplicate 
   p.bag[first] = before[first]
   cast(id)
   cast(id)
-  assert.equal(s.art?.id, id)
-  tick(art.windup - 1)
-  assert.equal(p.bag[first], before[first])
-  assert.equal(m.hp, m.max)
-  tick(1)
+  if (art.windup) {
+    assert.equal(s.art?.id, id)
+    tick(art.windup - 1)
+    assert.equal(p.bag[first], before[first])
+    assert.equal(m.hp, m.max)
+    tick(1)
+  } else assert.equal(s.art, undefined)
   assert.equal(p.cooldowns[id], at + art.windup + art.cooldown * 1000)
   assert.equal(p.bag[first], before[first] - (art.hits ? 1 : art.cost[first]))
   for (let n = 1; n < art.hits; ++n) {
@@ -196,7 +198,7 @@ test('F14 interrupts F12 before payment and blocks new skills for 2 s', () => {
   g.handle(q, { op: 'art', art: 'F12', id: p.id })
   assert.ok(q.art)
   cast('F14')
-  tick(200)
+  assert.ok(q.art, 'Pfeil ist noch unterwegs')
   tick(arrowTravel)
   assert.ok(!q.art)
   assert.equal(m.bag.arrow, 40)

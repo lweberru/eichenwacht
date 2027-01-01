@@ -214,6 +214,7 @@ export class Hazards {
         }
         if (z.ice && !(p.willUntil > now)) p.slow = now + hinder(p,1700,false)
         const dealt = game.hurt(p, damage, source, true, 0.5)
+        if (attacker && dealt > 0 && (z.tech === 'shock' || z.tech === 'quake')) game.disruptFocus(p, z.tech)
         game.event(p, z.ice ? 'blizzard' : z.tech && z.tech !== 'fire' ? 'splash' : 'burst', p, dealt)
       }
       if (attacker) {

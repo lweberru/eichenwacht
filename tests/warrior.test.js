@@ -263,7 +263,6 @@ test('N09, N10, N22 · escape, willpower, lockout, immunity and boss exceptions'
   assert.equal(p.rootImmune, g.now + 3000)
   tick(450)
   cast('N10')
-  tick(250)
   assert.equal(m.stunnedUntil, g.now + 1200)
   const q = g.online.get(m.id)
   g.handle(q, { op: 'act', key: 1, id: p.id })
@@ -283,7 +282,6 @@ test('N09, N10, N22 · escape, willpower, lockout, immunity and boss exceptions'
   for (const elite of ['champion', 'boss']) {
     const f = setup({ elite })
     f.cast('N22')
-    f.tick(650)
     assert.ok(f.m.hp < 1000)
     assert.equal(f.m.stunnedUntil, elite === 'boss' ? undefined : f.g.now + 1000)
   }
@@ -427,7 +425,6 @@ test('A stun interrupts a prepared shot before immediate willpower can release t
   g.handle(q, { op: 'art', art: 'F12', id: p.id })
   assert.equal(q.art.id, 'F12')
   cast('N10')
-  tick(250)
   g.handle(q, { op: 'will' })
   assert.equal(q.art, undefined)
   assert.equal(q.next, g.now + 2000)

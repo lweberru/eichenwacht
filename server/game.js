@@ -47,7 +47,7 @@ import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { orderSupplies, advanceSupplies, craftBatch, supplyHistory } from './provisions.js'
 import { paySupplies } from './academy.js'
-import { availableSupply } from '../client/martial.js'
+import { arts, availableSupply } from '../client/martial.js'
 import { catalog } from '../client/martialEconomy.js'
 import { markTrader, markPrices, tradeRange } from '../client/bossShop.js'
 import { instructors, practiceTargets } from '../client/martialGrounds.js'
@@ -78,7 +78,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { castTime, damageBreaksSpell, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, duelSelfStream, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { castTime, needsFocus, disruptsFocus, attackCost, castBufferMs, recoverySeconds, duelHealSeconds, duelSelfStream, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { bossDamage, bossRecovering, recoverBoss } from './worldboss.js'
 import { Hunts } from './hunts.js'
 import {
@@ -820,6 +820,13 @@ export class Game {
   cancelArt(session, reason) {
     interruptArt(this, session, reason)
   }
+  disruptFocus(p, id) {
+    const s = this.online.get(p.id)
+    const a = s?.art
+    if (!a || a.paid || a.release <= this.now || !needsFocus(a.id) || p.willUntil > this.now) return
+    const name = arts[id]?.name || spells[id]?.name || (id === 'quake' ? 'Weltenbeben' : 'Schockwelle')
+    interruptArt(this, s, name + '.')
+  }
   canShatterIce(p) {
     return this.fields.iceOverlap(p).length > 0
   }
@@ -974,13 +981,7 @@ export class Game {
     }
     const dealt = Math.max(0, Math.min(p.hp, damage))
     if (dealt > 0) rememberHit(this, this.online.get(p.id), killer)
-    if (dealt > 0 && this.martial) {
-      reveal(this, p)
-      const session = this.online.get(p.id)
-      const action = session?.art
-      if (action && (action.spell ? damageBreaksSpell(action.id) : action.id === 'F12'))
-        interruptArt(this, session, 'Treffer.')
-    }
+    if (dealt > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
@@ -2472,6 +2473,7 @@ export class Game {
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
         const before = foe.hp
         this.spellImpact(p, key, foe, damage, raw, crit, stone, factor, hidden,spell)
+        if (foe.name && disruptsFocus(key) && foe.hp > 0 && foe.hp < before) this.disruptFocus(foe, key)
         afterMagic(this,p,key,foe,Math.min(before,before-foe.hp),skillFactor,lifeCost)
         if (!foe.name && foe.hp > 0 && elem) {
           const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())

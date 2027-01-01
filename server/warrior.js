@@ -1,3 +1,4 @@
+import { disruptsFocus } from '../client/combat.js'
 import { inWeather } from './regionalWeather.js'
 import { record as battleNote } from './battleNotes.js'
 import { clearShot } from '../client/cover.js'
@@ -323,6 +324,7 @@ export class WarriorEffects {
       if (id !== 'F12') this.flash(id, p, m, false, contact)
       return true
     }
+    if (m.name && dealt > 0 && disruptsFocus(id)) g.disruptFocus(m, id)
     switch (id) {
       case 'F08':
         if (this.root(p, m, id, 3000)) this.combos.open(p, id, m, a.book)

@@ -31,7 +31,7 @@ import { numberKey, shiftControl, classicAttack } from './keyboard.js'
 import { gmPanel } from './gm.js'
 import { playback, correctionFactor } from './locomotion.js'
 import { slope, leap, ground } from './relief.js'
-import { contact, techniqueRange, eliteScale, bossAimScale, techniques, weaponReach, thresholds } from './combat.js'
+import { contact, techniqueRange, eliteScale, bossAimScale, preparing, castEnd, needsFocus, techniques, weaponReach, thresholds } from './combat.js'
 import { boatPlans, boatSpeed, seatOffset, steerHull, sailingFrame } from './boats.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
@@ -1470,6 +1470,7 @@ function walk(dt, now, arr) {
 function overlays(arr, now) {
   let keep = new Set()
   const raiders = []
+  const clock = state.now + Math.max(0, now - anchor)
 
   const useHint = document.body.classList.contains('touch') || assignedAbility(state.me,'E') ? '' : ' · E'
   function tag(id, x, z, h, text, style = '', symbol = '', bar = null, crown) {
@@ -1526,14 +1527,34 @@ function overlays(arr, now) {
       el._bar.parentElement.remove()
       el._bar = null
     }
+    const cast = bar?.cast
+    if (cast) {
+      if (!el._cast) {
+        const label = document.createElement('small')
+        label.className = 'cast-label'
+        label.translate = false
+        const fill = document.createElement('b')
+        label.append(document.createElement('span'), fill)
+        el.append(label)
+        el._cast = label
+      }
+      const label = el._cast, end = castEnd(cast)
+      const seconds = (Math.ceil((end - clock) / 100) / 10).toFixed(1).replace('.', language() === 'en' ? '.' : ',')
+      const title = (cast.spell ? spells : arts)[cast.id].name
+      setText(label.firstChild, (needsFocus(cast.id) ? '◆ ' : '✦ ') + t(title) + ' · ' + seconds + ' s')
+      label.lastChild.style.transform = 'scaleX(' + Math.max(0, (clock - cast.at) / (end - cast.at)) + ')'
+    } else if (el._cast) {
+      el._cast.remove()
+      el._cast = null
+    }
     updateAffinity(el, bar?.species, language())
   }
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
-    const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
+    const cast = o.type === 'player' && state.artActions?.find(a => a.from === o.id && preparing(a, clock))
+    const limit = o.hp && !o.pet ? Math.max(cast ? 36 : 27, weaponReach[state.me.weapon]) : 27
     if (!o.id || dist(o, player) > (state.duel?.court!=null?2*state.duel.center.r:limit)) continue
     if (o.type === 'player') {
-      const cast = state.artActions?.find(a => a.from === o.id && a.spell && state.now < a.until)
       tag(
         o.id,
         o.x,
@@ -1550,11 +1571,10 @@ function overlays(arr, now) {
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + t(o.honor) : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : '') +
-          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')) +
-          (cast ? ' · ✦ ' + t(spells[cast.id].name) : ''),
+          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
         playerTag(state, o),
         '',
-        o.max ? { hp: o.hp, max: o.max } : null, o.crown,
+        o.max ? { hp: o.hp, max: o.max, cast } : null, o.crown,
       )
     } else if (o.type === 'boat') {
       const plan = boatPlans[o.size] || boatPlans[0]

@@ -66,7 +66,7 @@ test('A group protects members from friendly fire and theft, validates healing a
   b.p.x = 1
   op(a, 'cast', { spell: 'heal', id })
   assert.equal(b.p.hp, 48)
-  assert.equal(a.p.mp, 84)
+  assert.equal(a.p.mp, 88)
   assert.equal(a.p.bag.herb, 1)
   const m = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(m, { x: 1, z: -25 })

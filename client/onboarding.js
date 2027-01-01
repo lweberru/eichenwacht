@@ -77,7 +77,7 @@ export const ONBOARDING_STEPS = [
   {
     id: 'magic',
     title: 'Wirke einen Zauber',
-    hint: 'Wähle unten den Stab und rechts „Heilung“. Das kostet 16 Mana und 1 Sternkraut. Auch bei vollem Leben möglich.',
+    hint: 'Wähle unten den Stab und rechts „Heilung“. Das kostet 12 Mana und 1 Sternkraut. Auch bei vollem Leben möglich.',
     reward: { gold: 20, herb: 2 },
     rewardText: '+20 Gold · 2 Sternkraut',
   },

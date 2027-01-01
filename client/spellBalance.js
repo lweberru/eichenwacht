@@ -70,7 +70,7 @@ export function editBalance(rules, { id, revision, values, reset }) {
     if (
       values.low > values.high ||
       (values.duration > 30 && zonesOfMagic[id]?.grow) ||
-      (id === 'heal' && (values.windup < 580 || values.windup > 1000)) ||
+      (id === 'heal' && (values.windup < 580 || values.windup > 2000)) ||
       (['spring', 'chorus'].includes(id) && values.windup < 1050) ||
       (id === 'meteor' && values.windup < 150) ||
       (id === 'trap' && values.r < zonesOfMagic.trap.trigger)
@@ -80,6 +80,10 @@ export function editBalance(rules, { id, revision, values, reset }) {
   const next = { ...rules.spellBalance }
   if (Object.keys(change).length) next[id] = change
   else delete next[id]
+  if (['heal', 'spring', 'chorus'].includes(id)) {
+    const time = key => next[key]?.windup ?? spellWindup[key]
+    if (time('heal') >= Math.min(time('spring'), time('chorus'))) return false
+  }
   rules.spellBalance = next
   rules.balanceRevision = revision + 1
   return true

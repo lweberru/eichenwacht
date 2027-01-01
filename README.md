@@ -605,6 +605,8 @@ In der Leistungsanzeige zeigt **Effekte 3/9 · 6,8 MiB** beispielsweise drei ger
 
 **Im Dorf** kannst du jederzeit die Figur wechseln, dich abmelden oder das Fenster schließen. Das Spiel speichert deine Figur. Außerhalb des Spiels pausieren alle Übungs- und Erholungszeiten.
 
+**Vorbereitungen im Kampf.** Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten auch außerhalb der Arena.
+
 **Im Kampf** zeigt die rote Anzeige, wie lange die Gefahr noch anhält. Angriffe, Treffer, Verfolgung und die Heilung eines kämpfenden Teammitglieds halten dich im Kampf. Erst nach zwölf ruhigen Sekunden kannst du draußen wieder ein Lager aufschlagen oder an deinem Feuer schlafen. Bist du auf Eis, siehst du auch dessen Restzeit.
 
 Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Lautstärke → Musik** ein.
@@ -872,7 +874,7 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Duell gegen Spieler** – Die Schadensprozente im Handbuch gelten für Monster. Im PvP zählt bei Waffen die Zeit bis zur nächsten Aktion einschließlich des Ausholens. Offensive Manöver erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Rüstung, Deckung und magischer Schutz reduzieren den Schaden. Wenn du mit Bogen oder Armbrust auf eine andere Figur schießt, bewegst du dich kurz mit 62 % Tempo. Stehst du vor dem Schuss eine Viertelsekunde still, triffst du härter. Gegen Monster kannst du weiter im Laufen mit voller Wirkung schießen.
 
-**Magie im PvP** folgt eigenen Schadenswerten. Die Werte im Zauberbuch gelten vor Abwehr und auf kurze Entfernung. Ab 5 m sinkt die Wirkung direkter Magie und der Stabangriffe allmählich, ab 11 m um 9 %. Pro direktem Treffer gilt dieselbe 35-%-Grenze wie bei Waffen. Triffst du eine andere Figur mit einem direkten Buchzauber, bekommst du die Hälfte der Manakosten über 5 Mana aufgerundet zurück. Für Sternenfall brauchst du 42 Mana und erhältst beim Treffer 19 zurück. Bei Fehlschüssen und Feldern gibt es keine Erstattung.
+**Magie im PvP** folgt eigenen Schadenswerten. Die Werte im Zauberbuch gelten vor Abwehr und auf kurze Entfernung. Ab 5 m sinkt die Wirkung direkter Magie und der Stabangriffe allmählich, ab 11 m um 9 %. Pro direktem Treffer gilt dieselbe 35-%-Grenze wie bei Waffen. Triffst du eine andere Figur mit einem direkten Buchzauber, bekommst du die Hälfte der Manakosten über 5 Mana aufgerundet zurück. Für Sternenfall brauchst du 48 Mana und erhältst beim Treffer 22 zurück. Bei Fehlschüssen und Feldern gibt es keine Erstattung.
 
 Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** auf dich selbst höchstens 21 plus 12 % deines maximalen Lebens, gerundet. Bei 380 Leben sind das 67. Dann hat der Spruch 9 statt 4 Sekunden Abklingzeit. Beim Heilen von Verbündeten gelten die normalen Werte. Lebensstrom und Gruppenheilung bleiben unverändert.
 
@@ -908,7 +910,7 @@ Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und 
 
 **Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Direkte Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
 
-**Lebensstrom** kostet 12 Mana und eine Lebensessenz. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 32 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
+**Lebensstrom** kostet 10 Mana und eine Lebensessenz. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 32 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
 
 Nach drei Sekunden kannst du den Spruch erneut wirken. Auf einem bereits versorgten Ziel beginnt die Laufzeit von 20 Sekunden neu. Es bleibt bei einem Heilimpuls pro Sekunde, auch wenn ein anderes Teammitglied den Spruch erneuert.
 
@@ -918,8 +920,8 @@ Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
-| Lebensstrom | Magie 14, 45 Gold | 12 Mana, 1 Lebensessenz | 20 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 3 s |
-| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 2 Lebensessenzen | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
+| Lebensstrom | Magie 14, 45 Gold | 10 Mana, 1 Lebensessenz | 20 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 3 s |
+| Chor des Lebens | Magie 18, 65 Gold | 24 Mana, 2 Lebensessenzen | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
 | Sternenwall | Magie 28, 95 Gold | 38 Mana, 2 Lebensessenzen | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 | Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Lebensessenz | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
 | Unsichtbarkeit | Magie 30, 85 Gold | 32 Mana, 1 Lebensessenz | Verbirgt dich und deinen Begleiter 12 Sekunden lang vor Spielern, Wachen und Monstern | 75 s |

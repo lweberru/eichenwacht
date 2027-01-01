@@ -173,13 +173,17 @@ Seit 1.3.142 vergleicht die KI in Übungsduellen und in der Liga nur Aktionen, d
 
 ### Vorbereitung und Unterbrechung
 
-Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer mit Lebenspunktverlust unterbricht Heilung, Quellsegen, Chor des Lebens und Meisterschuss. Offensivzauber wie Eisregen und Meteoritenschauer laufen bei gewöhnlichen Treffern weiter. Störschuss oder Betäubung können sie gezielt stoppen. Eine vollständig abgefangene Attacke reicht nicht aus. Beim Abbruch werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
+Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Unter der Lebensleiste einer sichtbaren Figur erkennst du am Namen, am goldenen Balken und an der Restzeit, wie lange sie noch vorbereitet. Ein getarnter Schütze bleibt verborgen, bis du ihn entdeckst. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die beiden Betäubungen wirken sofort. Beim Schockschlag liegen 16 Sekunden zwischen zwei Einsätzen, beim Bodenbrecher 32 Sekunden, beim Störschuss 9 Sekunden. Beim Störschuss startet der Pfeil sofort, muss aber rechtzeitig treffen. ◆ gilt für Heilung, Quellsegen, Chor des Lebens, Durchatmen, Blutrausch, Banner der Standhaftigkeit, Dauerbeschuss, Meisterschuss und Deckungsfeuer. Die übrigen Vorbereitungen tragen ✦.
+
+Für eine Störung der Konzentration muss der Treffer vor der Auslösung Leben kosten. Auch angekündigte Schockangriffe und Beben von Monstern können die Konzentration brechen. Willenskraft schützt zwei Sekunden vor diesen Störungen und Betäubung. Störschuss sperrt weiterhin zwei Sekunden lang Spezialfähigkeiten. Bewegung beendet den Meisterschuss. Ein normaler Treffer kann den Schattenmantel aufheben, ohne das Zielen abzubrechen. Beim Abbruch vor der Auslösung werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
+
+Die Grundkosten betragen 10 Mana für Lebensstrom, 12 für Heilung, 20 für Quellsegen und 24 für Chor des Lebens. Sternenfall kostet 48 Mana und erstattet bei einem direkten PvP-Treffer 22. Das dauerhafte Feld Meteoritenschauer kostet 52 Mana. Die Heilstärke sinkt im Verlauf des Kampfes nicht.
 
 | Fähigkeit | Vorbereitung |
 | --- | --- |
 | Lebensstrom, Mondschutz, Sternenwall | sofort. Lebensstrom heilt ab der ersten Sekunde in Schritten |
-| Heilung | 1,00 s |
-| Quellsegen, Chor des Lebens | 1,05 bis 1,80 s. Je fünf Punkte Heilkraft über 20 kommen gerundet 50 ms hinzu. Referenz ist der Zaubernde |
+| Heilung | 1,50 s, mit Licht ab 75 Punkten 1,42 s |
+| Quellsegen, Chor des Lebens | 1,85 bis 2,60 s bzw. 1,75 bis 2,50 s. Je fünf Punkte Heilkraft über 20 kommen gerundet 50 ms hinzu. Referenz ist der Zaubernde |
 | Blutpakt, Kettenblitz, Eisregen, Eissturm | 0,45 / 0,50 / 0,55 / 0,65 s |
 | Meteoritenschauer, Sternenfall | 0,75 / 0,95 s |
 | Meisterschuss | 2,80 s im Stand, mit Jägermal 2,50 s gegen Figuren und 2,30 s gegen Monster. Ein aktiver Schattenmantel kann das Zielen verdecken |
@@ -187,6 +191,26 @@ Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Ein Treffer mit Lebens
 Nur im Duell und in der Liga endet der Ansturm gegen Figuren 0,85 m vor dem Ziel. Für Nahkampfmanöver aus dem Buch gelten vor Schadensgrenzen die Faktoren 0,94 gegen Nahkampf, 0,69 gegen Fernkampf und 1,44 gegen Zauberstäbe. Für Jägermanöver gilt 0,71. Der eigene Lebensstrom wirkt mit 75 % Heilstärke. Für Verbündete zählt die volle Heilstärke. Die übrige Spielwelt behält ihre bisherigen Schadens- und Heilwerte.
 
 Willenskraft löst Betäubung, Fesseln und Verlangsamungen und schützt zwei Sekunden vor erneuter Bewegungskontrolle. Die Abklingzeit beträgt 90 Sekunden. Die KI setzt sie bei Betäubung oder bei Fesseln mit mehr als 0,8 Sekunden Restdauer ein. Eine bloße Verlangsamung reicht ihr dafür nicht. Direkter Schaden und die Zaubersperre des Störschusses bleiben wirksam.
+
+### KI-Vergleich für 1.3.161
+
+In 384 Einzelduellen der Beta-Stufe 75 gab es keine Unentschieden. Für jede Paarung liefen alle vier Arenen mit vertauschten Startseiten und 16 Startwerten. Die erste Serie nutzte in `match` aus `tools/leagueBalance.mjs` die Werte `98412 + 271 × i`, die Kontrollserie `134579 + 1163 × i`, jeweils für i von 0 bis 7.
+
+| Paarung | Siege in Reihenfolge der Klassen | Mittlere Dauer |
+| --- | --- | --- |
+| Krieger gegen Jäger | 52 zu 76 | 47 s |
+| Krieger gegen Magier | 49 zu 79 | 98 s |
+| Jäger gegen Magier | 58 zu 70 | 81 s |
+
+Der Vergleich im Zweierteam nutzt je Version die ersten beiden Startwerte der ersten Serie, ebenfalls mit beiden Startseiten und allen vier Arenen. Jede Zeile umfasst je 16 Kämpfe.
+
+| Paarung | 1.3.160 | 1.3.161 |
+| --- | --- | --- |
+| Krieger und Magier gegen Krieger und Jäger | 16 zu 0 | 16 zu 0 |
+| Jäger und Magier gegen Krieger und Jäger | 13 zu 3 | 10 zu 6 |
+| Krieger und Magier gegen Jäger und Magier | 13 zu 3 | 10 zu 6 |
+
+Die Dominanz von Krieger und Magier gegenüber Krieger und Jäger war schon vor der Änderung sichtbar. In der letzten Paarung liefen in beiden Versionen je drei Kämpfe bis zum Zeitlimit. Im Einzelduell liegt der Krieger gegen beide anderen Klassen zurück. Die Ergebnisse beschreiben die getesteten KI-Taktiken und lassen sich nur eingeschränkt auf menschliche Spieler übertragen.
 
 ### Ausweichen in der Arena und in der Welt
 

@@ -465,7 +465,7 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   assert.equal(g.damage(b.p, 20), 13)
   assert.equal(g.damage(c.p, 20), 20)
   assert.equal(p.aegis, b.p.aegis)
-  assert.equal(p.mp, 30)
+  assert.equal(p.mp, 38)
   p.mp = 100
   cast('chorus')
   assert.equal(p.mp, 100)
@@ -478,7 +478,7 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   assert.equal(c.p.hp, 10)
   cast('aegis')
   assert.equal(g.damage(b.p, 20), 20)
-  assert.equal(p.mp, 68)
+  assert.equal(p.mp, 76)
 })
 test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team presence and expiry', () => {
   const { g, a, b, c, party } = realm({})

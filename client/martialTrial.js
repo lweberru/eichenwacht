@@ -17,7 +17,7 @@ import { arts, martialItems, schoolRank, availableSupply } from './martial.js'
 import { names, dist, skills, spells } from './world.js'
 import { rank, weapons } from './progression.js'
 import { castBufferMs, remaining } from './combat.js'
-import { atMaster, herbList, lessonCost, mageStats, spellEntry } from './grimoire.js'
+import { atMaster, herbList, lessonCost, mageStats, spellEntry, counterHint } from './grimoire.js'
 
 const sections = {
   Kampf: 'M12 2l2 7 6-2-4 6 5 3-7 1-2 5-2-5-7-1 5-3-4-6 6 2z',
@@ -491,7 +491,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     text(title, art.name + ' · Rang ' + art.rank)
     describe(p, art.description, learned)
     text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
-      seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
+      (duration ? seconds(duration) : 'Sofort') + ' + ' + seconds(art.recovery) + ' Erholung',
+      counterHint(selected, art.windup)].filter(Boolean).join(' · ').replaceAll('.', ','))
     const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
     text(supplies, items.map(([k, n]) => names[k] + ' ' + availableSupply(p, k) + '/' + n +
       (p.artSupplies?.[k] ? ' (' + p.artSupplies[k] + ' gebunden)' : '')).join(' · '))

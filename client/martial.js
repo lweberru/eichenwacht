@@ -67,7 +67,7 @@ export const arts = Object.fromEntries([
     { target: 'ally', range: 8, duration: 8000 }),
   warrior(9, 'Befreiung', control, 14, 40, 14, 'K', 30, instant,
     'Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung.', { target: 'self', duration: 3000 }),
-  warrior(10, 'Schockschlag', control, 16, 'Lehrbuch I', 16, 'P', 20, quick,
+  warrior(10, 'Schockschlag', control, 16, 'Lehrbuch I', 16, 'P', 16, [0, 750],
     '120 % Schaden und je nach Waffenrang 1–3 s Betäubung.', { factor: 1.2 }),
   warrior(11, 'Verwunden', attack, 18, 65, 15, 'B', 18, quick,
     '175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung.', { factor: 1.75, duration: 6000 }),
@@ -96,7 +96,7 @@ export const arts = Object.fromEntries([
     '240 % Schaden. Heilt dich um 40 % des Lebensverlustes, höchstens 18 % deines Lebens.', { factor: 2.4 }),
   warrior(21, 'Letzter Widerstand', defense, 38, 'Lehrbuch II', 28, 'KK', 120, instant,
     'Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben.', { duration: 6000 }),
-  warrior(22, 'Bodenbrecher', control, 40, 'Lehrbuch II', 25, 'R', 32, heavy,
+  warrior(22, 'Bodenbrecher', control, 40, 'Lehrbuch II', 25, 'R', 32, [0, 1300],
     '200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um.',
     { target: 'area', radius: 5, limit: 5, factor: 2 }),
   warrior(23, 'Hinrichtung', attack, 50, 'Lehrbuch II', 24, 'R', 25, heavy,
@@ -162,11 +162,11 @@ hunter(10, 'Dauerbeschuss', shots, 24, 'AAAAA', 18, [500, 500],
 hunter(11, 'Rüstungsbrecher', ammo, 16, 'M', 18, special,
   '180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung.', { factor: 1.8, duration: 8000 })
 hunter(12, 'Meisterschuss', shots, 26, 'M', 22, [2800, 400],
-  '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder Schaden bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter.',
+  '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder ein gezielter Konter bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter.',
   { range: 30, factor: 6, noCrit: true, stationary: true, interrupt: 2000 })
 hunter(13, 'Erschütterungsschuss', traps, 16, 'F', 20, special,
   '130 % Schaden und bis zu 5 m Rückstoß.', { factor: 1.3 })
-hunter(14, 'Störschuss', traps, 14, 'J', 22, fast,
+hunter(14, 'Störschuss', traps, 14, 'J', 9, [0, 650],
   '90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s.',
   { factor: 0.9, duration: 2000 })
 hunter(15, 'Späherblick', ranger, 15, 'S', 45, scout,

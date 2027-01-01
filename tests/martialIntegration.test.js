@@ -137,7 +137,6 @@ test('T05 · immunity is shared by attackers, willpower stops forced movement an
   const victim = hero('Cara', 'archery', 62)
   const p = victim.p
   art(a, 'N10', p)
-  tick(250)
   assert.equal(p.stunnedUntil, g.now + 1200)
   send(victim, 'will')
   assert.ok(!p.stunnedUntil)
@@ -238,7 +237,6 @@ for (const elite of ['champion', 'boss']) test(elite + ' · control exceptions n
   assert.equal(m.rootUntil, boss ? undefined : g.now + 1500)
   const before = m.hp
   art(b, 'F14', m)
-  tick(200)
   tick(700)
   assert.ok(m.hp < before)
   assert.equal(m.silencedUntil, boss ? undefined : g.now + 2000)

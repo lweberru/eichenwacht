@@ -39,8 +39,8 @@ export const startEnglish = {
   'Bleib in Reichweite und greife weiter an. Bei wenig Leben zieh dich in den Ort zurück.':
     'Stay in range and keep attacking. Retreat to town if your health runs low.',
   'Wirke einen Zauber': 'Cast a spell',
-  'Wähle unten den Stab und rechts „Heilung“. Das kostet 16 Mana und 1 Sternkraut. Auch bei vollem Leben möglich.':
-    'Select the staff at the bottom and Heal on the right. It costs 16 mana and one Starwort. It works even at full health.',
+  'Wähle unten den Stab und rechts „Heilung“. Das kostet 12 Mana und 1 Sternkraut. Auch bei vollem Leben möglich.':
+    'Select the staff at the bottom and Heal on the right. It costs 12 mana and one Starwort. It works even at full health.',
   'Entzünde eine Fackel': 'Light a torch',
   'Tippe unten auf die Fackel oder drücke L. Erneutes Tippen löscht sie und bewahrt die restliche Brenndauer.':
     'Tap the torch at the bottom or press L. Tap again to put it out and save the remaining burn time.',

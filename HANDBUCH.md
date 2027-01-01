@@ -216,7 +216,7 @@ Sobald die Arena deine Zusage braucht, hörst du einmal einen Doppelton. Die Tea
 
 Feuerwand, Eisfläche, Eisregen, Windwirbel und Meteoritenschauer breiten sich vom Zielpunkt nach außen aus. Der leuchtende Rand zeigt, wo der erste Impuls gerade ankommt. In der Mitte trifft er sofort, außen etwas später. Betrittst du das Feld erneut, löst du keinen weiteren Starttreffer aus. Die Tabellen nennen die Standardwerte. Maßgeblich sind die Einstellungen deiner Welt im Zauberbuch.
 
-**Zauber unterbrechen** · Im Buch siehst du die Zauberzeit. Beginnt eine sichtbare Figur einen Zauber mit Vorbereitung, steht dessen Name neben ihrer Lebensanzeige. Ein Treffer mit Lebenspunktverlust unterbricht Heilung, Quellsegen, Chor des Lebens und den Meisterschuss. Um einen Angriffszauber zu stoppen, nutze Betäubung oder Störschuss. Deinen eigenen Fortschritt siehst du am Balken. Such dir zum Heilen Deckung. Heilung dauert eine Sekunde. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1,05 bis 1,8 Sekunden. Frostlanze, Mondschutz und Sternenwall wirken sofort. Auch Lebensstrom startet sofort und heilt dann schrittweise.
+**Zauber unterbrechen** · Unter der Lebensleiste einer sichtbaren Figur erkennst du am Namen, am goldenen Balken und an der Restzeit, wie lange sie noch vorbereitet. Ein getarnter Schütze bleibt verborgen, bis du ihn entdeckst. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die beiden Betäubungen wirken sofort. Beim Störschuss startet der Pfeil sofort, muss aber rechtzeitig treffen. ◆ gilt für Heilung, Quellsegen, Chor des Lebens, Durchatmen, Blutrausch, Banner der Standhaftigkeit, Dauerbeschuss, Meisterschuss und Deckungsfeuer. Die übrigen Vorbereitungen tragen ✦. Für eine Störung der Konzentration muss der Treffer vor der Auslösung Leben kosten. Auch angekündigte Schockangriffe und Beben von Monstern können die Konzentration brechen. Willenskraft schützt zwei Sekunden vor diesen Störungen und Betäubung. Störschuss sperrt weiterhin zwei Sekunden lang Spezialfähigkeiten. Bewegung beendet den Meisterschuss. Ein normaler Treffer kann den Schattenmantel aufheben, ohne das Zielen abzubrechen. Heilung dauert 1,5 Sekunden, mit Licht ab 75 Punkten 1,42 Sekunden. Chor des Lebens braucht je nach Heilstärke 1,75 bis 2,50 Sekunden, Quellsegen 1,85 bis 2,60 Sekunden. Frostlanze, Mondschutz und Sternenwall wirken sofort. Auch Lebensstrom startet sofort und heilt dann schrittweise.
 
 **Waffenwahl in der Liga** · Wechsle deine Waffe während der 15 Sekunden in der Startbox. Sobald sich das Gitter öffnet, bleibst du bis zum Rundenende im Kampf. Auch hinter Deckung kannst du die Waffe dann nicht mehr wechseln.
 
@@ -327,7 +327,7 @@ Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive W
 
 Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Jägerfallen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
 
-Lebensstrom und beide Schilde wirken sofort. Heilung braucht 1000 ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1050–1800 ms. Lebenspunktverlust unterbricht Heilung, Quellsegen, Chor des Lebens und Meisterschuss. Gegen Angriffszauber helfen Betäubung und Störschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.
+Lebensstrom und beide Schilde wirken sofort. Heilung braucht 1500 ms. Quellsegen und Chor des Lebens brauchen je nach Heilstärke 1750–2600 ms. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Mana und Material werden erst beim Auslösen verbraucht. Dann beginnt die Abklingzeit. Für den Meisterschuss musst du stillstehen. Der Schattenmantel verbirgt dich beim Zielen bis zum Schuss, sofern er noch wirkt. Späher können dich entdecken.
 
 In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 144 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
 
@@ -447,7 +447,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | C | Schildstoß | Beherrschung | 12 | Garrik · 28 Gold | 12 | 1 × Lederwickel | 12 | 110 % Schaden und bis zu 4 m Rückstoß. Mit Schild 25 % mehr Schaden. |
 | H | Leibwache | Verteidigung | 14 | Garrik · 45 Gold | 16 | 1 × Lederwickel | 30 | 8 s lang 35 % des Schadens eines Teammitglieds übernehmen, mit Schild 40 %. |
 | B | Befreiung | Beherrschung | 14 | Garrik · 40 Gold | 14 | 1 × Kraftsalbe | 30 | Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung. |
-| U | Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 20 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
+| U | Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 16 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
 | Ü | Verwunden | Kampfkunst | 18 | Garrik · 65 Gold | 15 | 1 × Blutessenz | 18 | 175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung. |
 | J | Blutrausch | Kampfkunst | 20 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Blutessenz | 24 | Opfere 12 % des maximalen Lebens für 480 % Schaden. Erfordert mehr als 25 % Leben. |
 | Ä | Schlachtruf | Kriegskunst | 20 | Garrik · 55 Gold | 16 | 1 × Kraftsalbe | 40 | Verbündete im Umkreis von 10 m verursachen 12 s lang 12 % mehr physischen Schaden. |
@@ -481,9 +481,9 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | R | Ausweichsprung | Waldläufer | 14 | Elara · 40 Gold | 14 | 1 × Jagdschnur | 18 | Springe bis zu 5 m zurück und löse Verlangsamungen. |
 | J | Dauerbeschuss | Schießkunst | 16 | Buch I · Welttruhen und starke Gegner | 24 | 5 × Pfeil | 18 | Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo. |
 | Ü | Rüstungsbrecher | Spezialmunition | 18 | Elara · 65 Gold | 16 | 1 × Meisterspitze | 18 | 180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung. |
-| Y | Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder Schaden bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter. |
+| Y | Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung oder ein gezielter Konter bricht mit 2 s Pause ab. Schattenmantel wirkt beim Zielen bis zum Ablauf weiter. |
 | U | Erschütterungsschuss | Jagdtechnik | 20 | Elara · 55 Gold | 16 | 1 × Brandspitze | 20 | 130 % Schaden und bis zu 5 m Rückstoß. |
-| B | Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Jagdschnur | 22 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
+| B | Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Jagdschnur | 9 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
 | Ä | Späherblick | Waldläufer | 24 | Elara · 75 Gold | 15 | 1 × Schattenpulver | 45 | 15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite. |
 | G | Explosivpfeil | Spezialmunition | 25 | Buch I · Welttruhen und starke Gegner | 21 | 1 × Brandspitze | 18 | 230 % Schaden am Ziel und 140 % an bis zu fünf weiteren Gegnern in 4 m. |
 | + | Rauchfalle | Jagdtechnik | 26 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Schattenpulver | 30 | Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance. |
@@ -503,7 +503,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch außerhalb der Liga | Grundwirkung im PvE | Gegen Spieler |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. | 17–27 vor Boni |
-| R | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. | – |
+| R | Heilung | 0 | Bei Spielbeginn | 12 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. | – |
 | C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. | 12–19 vor Boni |
 |  | Funkenstoß | 4 | 0 Gold | 9 | 3 s | 1 × Sternkraut | Reichweite 16 m · Ein schneller Blitz während der Bewegung. | 15–23 vor Boni |
 |  | Aderstich | 4 | 0 Gold | 8 | 4 s | 1 × Sternkraut | Reichweite 16 m · Opfere 2 % Leben. Bei einem eigenen Blutmal holst du den Einsatz bei Schaden zurück. | 16–24 vor Boni |
@@ -513,10 +513,10 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | G | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutsalz | Reichweite 18 m · 12 × 3,2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. | Siehe PvP-Felder |
 | ß | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Sturmsalz | Nach 10 s ohne Treffer zurück nach Lichtfurt. | – |
 |  | Blutmal | 12 | 24 Gold | 12 | 12 s | 1 × Sternkraut | Reichweite 18 m · Markiere ein feindliches Ziel für 6 s für Aderstich oder Bluternte. | – |
-| K | Lebensstrom | 14 | 45 Gold | 12 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. | – |
+| K | Lebensstrom | 14 | 45 Gold | 10 | 3 s | 1 × Lebensessenz | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln. | – |
 | M | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Frostsalz | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 5,4 m. | Siehe PvP-Felder |
-| H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. | – |
-| L | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 87 Leben pro Person. | – |
+| H | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 20 | 20 s | 1 × Lebensessenz | Heilt dich, dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. | – |
+| L | Chor des Lebens | 18 | 65 Gold | 24 | 18 s | 2 × Lebensessenz | Heilt dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 87 Leben pro Person. | – |
 | T | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Sturmsalz | Reichweite 16 m · 45 Schaden. | 34–44 vor Boni |
 | Ä | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Lebensessenz | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. | – |
 |  | Eissplitter | 20 | 0 Gold | 12 | 5 s | 1 × Frostsalz | Reichweite 18 m · 15 % mehr Schaden gegen verlangsamte Ziele. | 14–21 vor Boni |
@@ -533,8 +533,8 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Sturmsalz | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. | 23–37 vor Boni |
 | Z | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostsalz | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 6,5 m. Verlangsamt 6 Sekunden. | 17–26 vor Boni |
 |  | Bluternte | 50 | 100 Gold | 26 | 14 s | 1 × Sternkraut | Reichweite 17 m · Verbraucht dein Blutmal und heilt 30 % des Schadens bis 6 % deines Lebens. | 24–34 vor Boni |
-| P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. | Siehe PvP-Felder |
-| Y | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. | 37–50 vor Boni |
+| P | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 52 | 28 s | 2 × Glutsalz | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. | Siehe PvP-Felder |
+| Y | Sternenfall | 65 | Rolle · Kronenwächter | 48 | 22 s | 2 × Glutsalz | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. | 37–50 vor Boni |
 
 ## Magier im PvP · Arena und Duelle
 
@@ -551,7 +551,7 @@ PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen
 | Blutpakt | Buch · 29–33 vor Boni · Vorbereitung 0,45 s | 31 / 28 | 23 (Treffer erstattet 9) | 10 s | – |
 | Kettenblitz | Buch · 23–37 vor Boni · Vorbereitung 0,5 s | 30 / 27 | 28 (Treffer erstattet 12) | 12 s | – |
 | Eissturm | Buch · 17–26 vor Boni · Vorbereitung 0,65 s | 21 / 19 | 30 (Treffer erstattet 13) | 16 s | 2,4 s langsam |
-| Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 43 / 39 | 42 (Treffer erstattet 19) | 22 s | – |
+| Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 43 / 39 | 48 (Treffer erstattet 22) | 22 s | – |
 | Funkenstoß | Buch · 15–23 vor Boni · Vorbereitung 0 s | 19 / 17 | 9 (Treffer erstattet 2) | 3 s | – |
 | Aderstich | Buch · 16–24 vor Boni · Vorbereitung 0 s | 20 / 18 | 8 (Treffer erstattet 2) | 4 s | – |
 | Lichtlanze | Buch · 20–29 vor Boni · Vorbereitung 0,35 s | 24 / 22 | 12 (Treffer erstattet 4) | 4 s | – |

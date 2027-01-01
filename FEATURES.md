@@ -2,6 +2,16 @@
 
 **Version 1.3.160 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · vorbereitet
+
+- Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.
+- Lebensstrom kostet 10 Mana und wirkt sofort. Heilung kostet 12 Mana und dauert 1,50 s, bei 75 Lichtpunkten 1,42 s. Chor des Lebens braucht 1,75–2,50 s und 24 Mana, Quellsegen 1,85–2,60 s und 20 Mana. Sternenfall kostet 48, Meteoritenschauer 52 Mana. Die Heilstärke bleibt unverändert.
+- Die Betäubungen lösen sofort aus. Störschuss verlässt sofort den Bogen und behält seine Flugzeit. Gewöhnlicher Schaden deckt Getarnte weiterhin auf. Bewegung bricht stationäres Zielen ab.
+- Die Lebensanzeige zeigt Name, Balken und Restzeit für sichtbare Vorbereitungen. Der Balken endet vor den Folgeangriffen einer Serie. Die Duell-KI wählt geeignete Konter und berücksichtigt Tarnung und Immunitäten.
+- Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga. Live bleibt 1.3.160.
+- In 384 KI-Einzelduellen lag der Krieger gegen beide anderen Klassen zurück. In je 48 Teamkämpfen pro Version gewannen Krieger und Magier gegen Krieger und Jäger wie schon mit 1.3.160 alle 16 Begegnungen. Diese Paarung bei Spielerduellen weiter beobachten.
+- 2.070 Spieltests und fünf MCP-Tests bestanden. Die Gegneranzeige wurde isoliert in Chromium mit Touch-Eingabe für Deutsch, Englisch, Französisch und Spanisch geprüft. Der Test auf einem echten iPad steht aus.
+
 ## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · live
 
 - Bei Weltbossen berücksichtigen Anklicken und Zielhilfe für Flächenzauber die größere Körperbreite. Ein Treffer vorab ist nicht nötig. Bei fehlender Reichweite oder Deckung gibt es beim Ausweichen auf den Boden vor der Figur einen Hinweis.

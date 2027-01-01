@@ -1,6 +1,6 @@
 import { tuned } from './spellBalance.js'
 import { addPhrases, t } from './i18n.js'
-import { accuracy, castTime, damageBreaksSpell, recoverySeconds, critChance } from './combat.js'
+import { accuracy, castTime, needsFocus, disruptsFocus, stopsAnyCast, recoverySeconds, critChance } from './combat.js'
 import { availableSupply, usesLeft } from './martial.js'
 import { spellText } from './vitalText.js'
 import { art } from './itemArt.js'
@@ -11,11 +11,20 @@ import { rank, decimal, skillValue } from './progression.js'
 import { dist, names, spells } from './world.js'
 
 const castHints = [
-  ['Durch Schaden unterbrechbar', 'Interrupted by damage', 'Interrompu par les dégâts', 'Se interrumpe al recibir daño'],
-  ['Wirkt trotz Schaden', 'Continues through damage', 'Continue malgré les dégâts', 'Continúa al recibir daño'],
+  ['Braucht Konzentration', 'Requires focus', 'Demande de la concentration', 'Requiere concentración'],
+  ['Stört Konzentration', 'Breaks focus', 'Brise la concentration', 'Rompe la concentración'],
+  ['Stoppt jede Vorbereitung', 'Stops any preparation', 'Interrompt toute préparation', 'Interrumpe toda preparación'],
+  ['Nur Betäubung oder Störschuss', 'Only stun or Disrupting Shot', 'Seulement étourdissement ou tir perturbateur', 'Solo aturdimiento o disparo disruptivo'],
 ]
 for (const [i, lang] of ['en', 'fr', 'es'].entries())
   addPhrases(Object.fromEntries(castHints.map((w) => [w[0], w[i + 1]])), lang)
+
+export function counterHint(id, windup) {
+  if (stopsAnyCast(id)) return t('Stoppt jede Vorbereitung')
+  if (disruptsFocus(id)) return '◆ ' + t('Stört Konzentration')
+  if (!windup) return ''
+  return needsFocus(id) ? '◆ ' + t('Braucht Konzentration') : '✦ ' + t('Nur Betäubung oder Störschuss')
+}
 
 export const atMaster = state => state.entities.some(o => o.id === master && dist(state.me, o) <= 2.6)
 export const herbList = () =>
@@ -54,7 +63,8 @@ export function spellEntry(state, id, touch = false) {
     title: spell.name + ' · Rang ' + spell.level,
     description: spellText(p, id, spell, now),
     timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') +
-      (duration ? ' · ' + duration + ' ms Zauberzeit · ' + t(damageBreaksSpell(id) ? 'Durch Schaden unterbrechbar' : 'Wirkt trotz Schaden') : state.artActions ? ' · Sofort' : '') +
+      (duration ? ' · ' + duration + ' ms Zauberzeit' : state.artActions ? ' · Sofort' : '') +
+      (state.artActions && (duration || disruptsFocus(id)) ? ' · ' + counterHint(id, duration) : '') +
       ' · ' + (spell.cooldown??recoverySeconds[id]) + ' s Pause' +
       (state.duel && spell.selfHeal!=null ? ' · Selbstheilung × '+spell.selfHeal+' %' : ''),
     supplies, source: known ? '' : 'Alriks Unterricht · ' + price,

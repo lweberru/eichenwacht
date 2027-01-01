@@ -23,10 +23,8 @@ function checked(input, base, path = '') {
     if (!Object.hasOwn(base, key)) throw new Error('Unknown setting ' + path + key)
     if (typeof base[key] === 'object') copy[key] = checked(value, base[key], key + '.')
     else {
-      if (path === 'windup.' && key === 'heal' && !(value >= 500 && value <= 1000))
-        throw new Error('heal must be between 500 and 1000 ms')
-      if (path === 'windup.' && ['spring', 'chorus'].includes(key) && value <= 1000)
-        throw new Error('Group heals must take longer than single heals')
+      if (path === 'windup.' && key === 'heal' && !(value >= 500 && value <= 2000))
+        throw new Error('heal must be between 500 and 2000 ms')
       if (key === 'selfStream') {
         if (!Number.isFinite(value) || value < 0.5 || value > 1) throw new Error('Out of range ' + key)
         copy[key] = value
@@ -50,6 +48,8 @@ function checked(input, base, path = '') {
       copy[key] = value
     }
   }
+  if (path === 'windup.' && copy.heal >= Math.min(copy.spring, copy.chorus))
+    throw new Error('Group heals must take longer than single heals')
   return Object.freeze(copy)
 }
 export function readTuning(file) {

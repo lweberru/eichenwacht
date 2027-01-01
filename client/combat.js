@@ -8,12 +8,21 @@ import { equipped, runePower } from './equipment.js'
 // are instant. Recovery and the per-spell cooldown are separate clocks.
 export const spellWindup = Object.freeze({
   ray:350, bloodreap:650,
-  heal: 1000, spring: 1050, chorus: 1050,
+  heal: 1500, spring: 1850, chorus: 1750,
   drain: 450, chain: 500, blizzard: 650, hail: 550, meteors: 750, meteor: 950,
 })
 
-// A normal hit can break a prepared heal. Stuns and silence are separate counters.
-export const damageBreaksSpell = (key) => key === 'heal' || key === 'spring' || key === 'chorus'
+// Stuns and silence stop any preparation. A disruption only breaks focus
+// before payment, without disabling the next ability or an ongoing volley.
+const focusActions = new Set(['heal', 'spring', 'chorus', 'N04', 'N12', 'N24', 'F10', 'F12', 'F18'])
+export const needsFocus = id => focusActions.has(id)
+export const disruptsFocus = id => id === 'N03' || id === 'N07' || id === 'F01' || id === 'F13' || id === 'bolt'
+export const stopsAnyCast = id => id === 'N10' || id === 'N22' || id === 'F14'
+
+// The end of a multi-hit action includes its follow-up blows. Only the
+// preparation deadline belongs to the cast bar.
+export const castEnd = a => a.spell ? a.until : a.release
+export const preparing = (a, now) => !a.active && castEnd(a) > now && castEnd(a) > a.at
 
 // Use a stable reference patient (the caster), so moving allies and missing
 // health cannot change the cost in time once the cast has started.
