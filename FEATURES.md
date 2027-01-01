@@ -1,21 +1,22 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.160 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.161 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · vorbereitet
+## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · live
 
 - Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.
 - Lebensstrom kostet 10 Mana und wirkt sofort. Heilung kostet 12 Mana und dauert 1,50 s, bei 75 Lichtpunkten 1,42 s. Chor des Lebens braucht 1,75–2,50 s und 24 Mana, Quellsegen 1,85–2,60 s und 20 Mana. Sternenfall kostet 48, Meteoritenschauer 52 Mana. Die Heilstärke bleibt unverändert.
 - Die Betäubungen lösen sofort aus. Störschuss verlässt sofort den Bogen und behält seine Flugzeit. Gewöhnlicher Schaden deckt Getarnte weiterhin auf. Bewegung bricht stationäres Zielen ab.
 - Die Lebensanzeige zeigt Name, Balken und Restzeit für sichtbare Vorbereitungen. Der Balken endet vor den Folgeangriffen einer Serie. Die Duell-KI wählt geeignete Konter und berücksichtigt Tarnung und Immunitäten.
-- Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga. Live bleibt 1.3.160.
+- Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga.
 - Schockschlag und Bodenbrecher betäuben im PvP bis zu 1,6 und 1,2 Sekunden und erhalten 7 % direkten Schadensbonus. Schnellschuss und Herzsucher erhalten 4 %. In der Liga und im Übungsduell steigt der Nahkampffaktor gegen Stäbe von 1,44 auf 1,52.
 - Verteidiger verlängern beide Betäubungen ab 25 Punkten um 0,4 s, ab 75 um insgesamt 0,6 s. Ab 50 Punkten senkt die aktive Nahkampfwaffe erlittenen Schaden um 8 % bis zur Schutzgrenze.
 - Fallensteller verbergen Krähenfüße auf freiem Boden ab 10 Punkten bis zu 45 s. Ab 50 gibt es einen zusätzlichen Treffer für den ersten Gegner. Ab 25 betäubt die Fangschlinge im PvP 2 s, ab 75 für 2,3 s. Späherblick, Willenskraft und gemeinsamer Betäubungsschutz bleiben wirksam. Die Duell-KI legt ausgebildete Fallen auf den Weg des Verfolgers.
 - 384 KI-Einzelduelle, 256 zusätzliche Duelle mit Spezialisierungen und 48 Zweierkämpfe. Krieger gewannen 60 von 128 gegen Jäger und 59 gegen Magier. Verteidiger gewannen 47 von 64 gegen Scharfschützen und 31 gegen Fallensteller. Krieger und Magier gewannen gegen Krieger und Jäger alle 16 Teamkämpfe. Die starken Konstellationen bei menschlichen Spielern weiter beobachten.
 - 2.075 Spieltests und fünf MCP-Tests bestanden. Die Gegneranzeige wurde isoliert in Chromium mit Touch-Eingabe für Deutsch, Englisch, Französisch und Spanisch geprüft. Der Test auf einem echten iPad steht aus.
+- Build `710102b36316` ist live. Chromium bestätigte Kampfwerte, Konter und Spezialisierungsangaben beim Start und nach dem Neuladen. Alle Konten und Figuren blieben erhalten.
 
-## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · live
+## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027
 
 - Bei Weltbossen berücksichtigen Anklicken und Zielhilfe für Flächenzauber die größere Körperbreite. Ein Treffer vorab ist nicht nötig. Bei fehlender Reichweite oder Deckung gibt es beim Ausweichen auf den Boden vor der Figur einen Hinweis.
 - Für die neun offensiven Flächenzauber gilt in Spielwelt, Duell und Arena dieselbe Reihenfolge. Manuelle Auswahl, letzter gültiger Angreifer mit Schaden innerhalb von zwölf Sekunden, automatisches Angriffsziel, Gegner in Blickrichtung, zuletzt freie Fläche. Keine automatische Eröffnung von PvP durch die Blickrichtung. Bei einer ungültigen Auswahl gibt es einen Hinweis mit Grund und Ersatzziel. Eine laufende Vorbereitung wechselt keinen Gegner.

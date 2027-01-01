@@ -6,20 +6,20 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · vorbereitet
+## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · live
 
 - Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.
 - Lebensstrom kostet 10 Mana und wirkt sofort. Heilung kostet 12 Mana und dauert 1,50 s, bei 75 Lichtpunkten 1,42 s. Chor des Lebens braucht 1,75–2,50 s und 24 Mana, Quellsegen 1,85–2,60 s und 20 Mana. Sternenfall kostet 48, Meteoritenschauer 52 Mana. Die Heilstärke bleibt unverändert.
 - Die Betäubungen lösen sofort aus. Störschuss verlässt sofort den Bogen und behält seine Flugzeit. Gewöhnlicher Schaden deckt Getarnte weiterhin auf. Bewegung bricht stationäres Zielen ab.
 - Die Lebensanzeige zeigt Name, Balken und Restzeit für sichtbare Vorbereitungen. Der Balken endet vor den Folgeangriffen einer Serie. Die Duell-KI wählt geeignete Konter und berücksichtigt Tarnung und Immunitäten.
-- Die [Konterregeln](../ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga. Live bleibt 1.3.160.
+- Die [Konterregeln](../ARENA.md#vorbereitung-und-unterbrechung) gelten im freien Kampf, im Duell und in der Liga.
 - Schockschlag und Bodenbrecher betäuben im PvP bis zu 1,6 und 1,2 Sekunden und erhalten 7 % direkten Schadensbonus. Schnellschuss und Herzsucher erhalten 4 %. In der Liga und im Übungsduell steigt der Nahkampffaktor gegen Stäbe von 1,44 auf 1,52.
 - Verteidiger verlängern beide Betäubungen ab 25 Punkten um 0,4 s, ab 75 um insgesamt 0,6 s. Ab 50 Punkten senkt die aktive Nahkampfwaffe erlittenen Schaden um 8 % bis zur Schutzgrenze.
 - Fallensteller verbergen Krähenfüße auf freiem Boden ab 10 Punkten bis zu 45 s. Ab 50 gibt es einen zusätzlichen Treffer für den ersten Gegner. Ab 25 betäubt die Fangschlinge im PvP 2 s, ab 75 für 2,3 s. Späherblick, Willenskraft und gemeinsamer Betäubungsschutz bleiben wirksam. Die Duell-KI legt ausgebildete Fallen auf den Weg des Verfolgers.
 - 384 KI-Einzelduelle, 256 zusätzliche Duelle mit Spezialisierungen und 48 Zweierkämpfe. Krieger gewannen 60 von 128 gegen Jäger und 59 gegen Magier. Verteidiger gewannen 47 von 64 gegen Scharfschützen und 31 gegen Fallensteller. Krieger und Magier gewannen gegen Krieger und Jäger alle 16 Teamkämpfe. Die starken Konstellationen bei menschlichen Spielern weiter beobachten.
 - 2.075 Spieltests und fünf MCP-Tests bestanden. Die Gegneranzeige wurde isoliert in Chromium mit Touch-Eingabe für Deutsch, Englisch, Französisch und Spanisch geprüft. Der Test auf einem echten iPad steht aus.
 
-## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027 · live
+## 1.3.160 · Runenwörter, Zielwahl und Arena-Signal · 1. Januar 2027
 
 - Bei Weltbossen berücksichtigen Anklicken und Zielhilfe für Flächenzauber die größere Körperbreite. Ein Treffer vorab ist nicht nötig. Bei fehlender Reichweite oder Deckung gibt es beim Ausweichen auf den Boden vor der Figur einen Hinweis.
 - Für die neun offensiven Flächenzauber gilt in Spielwelt, Duell und Arena dieselbe Reihenfolge. Manuelle Auswahl, letzter gültiger Angreifer mit Schaden innerhalb von zwölf Sekunden, automatisches Angriffsziel, Gegner in Blickrichtung, zuletzt freie Fläche. Keine automatische Eröffnung von PvP durch die Blickrichtung. Bei einer ungültigen Auswahl gibt es einen Hinweis mit Grund und Ersatzziel. Eine laufende Vorbereitung wechselt keinen Gegner.
@@ -1120,6 +1120,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.161** mit [Spielcommit 591b297](https://github.com/lweberru/eichenwacht/commit/591b297e83efca979d0e6a79663641b147b4de2b) und Build `710102b36316` in Produktion. 2.075 Spieltests und fünf MCP-Tests bestanden. Die Kampfvergleiche liefen in isolierten Welten. Live geprüft wurden HTTPS, WSS, Serverauskunft, alle vier Sprachen und drei Ligagrößen. Chromium bestätigte beim Start und nach dem Neuladen die Konter, Zauberzeiten, Manakosten, Angriffswerte und Spezialisierungsangaben. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+Die Sicherungen vor und nach dem Wechsel ließen sich jeweils zweimal stabil laden. Alle Konten und Figuren blieben erhalten. Bei den geprüften Fortschritts- und Ausrüstungsdaten der menschlichen Figuren gab es keine Abweichungen. Bei einer KI-Figur änderten sich Inventar, Fertigkeiten, Aufträge und Runenstaub.
+
+## Frühere Veröffentlichung 1.3.160
 
 Am **1. Januar 2027** ging **1.3.160** mit [Spielcommit a6c55ba](https://github.com/lweberru/eichenwacht/commit/a6c55bacf26c0319d86a1c5ba7c0ede06cf8e184) und Build `7370e02cc153` in Produktion. 2.067 Spieltests und fünf MCP-Tests bestanden. Die Kampftests liefen in einer isolierten Welt. HTTPS, WSS, Serverauskunft, alle vier Sprachen und drei Ligagrößen wurden live geprüft. Chromium lud Zielhilfe, Arena-Ton und Runenplanung beim Browserstart und Neuladen ohne Fehler. OpenTofu meldet keine ausstehenden Änderungen.
 
