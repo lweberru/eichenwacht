@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.153 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.154 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · vorbereitet
+## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · live
 
 - Hirsche röhren, Pferde wiehern und Hasen rascheln im Gras. Insgesamt 20 Varianten für friedliche Wildtiere, wilde Reittiere, Kühe und Schweine. **Ton & Stimme → Natur** regelt die Lautstärke. Entfernung, Blickrichtung und Hindernisse beeinflussen den Klang.
 - Im Stall hat die Glutmähne das höchste Tempo. Das Mondhorn hat die größte Reichweite im Sprint. Fährten und Zähmung beider Arten verlangen mehr Können und Futter. Bereits gezähmte Tiere erhalten die Vorteile sofort.

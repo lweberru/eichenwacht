@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · vorbereitet
+## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · live
 
 - `client/wildlifeVoices.js` lädt `client/foley/wildlife-v1.mp3` erst in Tiernähe und wertet die vorhandenen Weltdaten viermal pro Sekunde aus. Ein Stimmenkanal, getrennte Pausen je Tierfamilie, kein Abspielen aus einem veralteten Ladeauftrag. Die 20 eigens erzeugten und geschnittenen Tiergeräusche laufen über Natur. Signale bei Angriffen bleiben getrennt.
 - `client/confirmDialog.js` stellt modale Bestätigungen für Spiel, Verwaltung, Feedback und Statistik bereit. Bei Verbindungsverlust oder Figurenwechsel wird abgebrochen. Beim Freilassen gleichen Client und Server zusätzlich zum Listenplatz Art und EP ab.
@@ -1060,6 +1060,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.154** mit [Spielcommit c4b1dcd](https://github.com/lweberru/eichenwacht/commit/c4b1dcd28b9f9c69286a8fff38a462ca1f351db5) und Build `7f1cdee1e049` in Produktion. 2.032 Spieltests und drei MCP-Tests bestanden. Der lokale Browsertest deckt die Bestätigung mit einem simulierten Tierbestand ab. Ein Test auf einem echten iPad steht aus.
+
+HTTPS und WSS melden denselben Build. Alle vier Sprachen und drei Ligagrößen geprüft. Der Live-Browser hat bei Start und Neuladen die Tierstimmen dekodiert, den Dialog geöffnet und abgebrochen sowie Tempo, Sprintkosten und Zähmchancen beider Fantasiereittiere bestätigt. Spielstände vor und nach dem Wechsel gesichert und jeweils zweimal geladen. Alle Figuren und Konten vorhanden. Die geprüften Spielfelder menschlicher Figuren blieben unverändert. OpenTofu meldet keine ausstehenden Änderungen.
+
+## Frühere Veröffentlichung 1.3.153
 
 Am **1. Januar 2027** ging **1.3.153** mit [Spielcommit dd8029a](https://github.com/lweberru/eichenwacht/commit/dd8029aedf9394991d1e69f421ccbb5569e6a24b) und Build `f03a45c78d24` in Produktion. 2.028 Spieltests und drei MCP-Wissenstests bestanden. In Chromium mit lokalem Testkonto eine Profilfreigabe gespeichert. Für alle fünf Reittiere und neun Begleiter die GLB-Darstellung und sichtbare Pixel geprüft. Der Test auf echter iPad-Hardware steht aus.
 
