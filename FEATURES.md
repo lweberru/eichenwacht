@@ -1,8 +1,8 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.154 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.155 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.155 · Himmelsdrache · 1. Januar 2027 · vorbereitet
+## 1.3.155 · Himmelsdrache · 1. Januar 2027 · live
 
 - Der Himmelsdrache ist eine besondere Belohnung. Admins können ihn einzeln vergeben. Er erscheint weder in der Wildnis noch bei der Fährtensuche.
 - Auf dem Boden läuft der Drache mit angelegten Flügeln. **Abheben** startet eine zweisekündige Vorbereitung. Im Flug zeigen die Tasten rechts unten die Höhe und ersetzen die Angriffe. Flügelrauschen ersetzt die Schritte.

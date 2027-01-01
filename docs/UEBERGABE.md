@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.155 · Himmelsdrache · 1. Januar 2027 · vorbereitet
+## 1.3.155 · Himmelsdrache · 1. Januar 2027 · live
 
 - `client/mounts.js` trennt zähmbare Tiere von der Liste der Reittiere. Nur der explizite Admin-Befehl `/reittier Himmelsdrache an` oder der Einzelschalter vergibt `skywing`. Eine automatische Belohnungsvergabe ist offen.
 - `server/flight.js` prüft Besitz, Kampf, Start, Höhe und Landung. `client/flight.js` liefert die gemeinsamen Bewegungsregeln. Die Höhe bezieht sich auf den Boden. Hindernisse nutzen eine einheitliche Überflughöhe von 14 m. Eine genaue Dach- oder Baumkronenvermessung findet nicht statt.
@@ -1067,6 +1067,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.155** mit [Spielcommit 98e9202](https://github.com/lweberru/eichenwacht/commit/98e92023ae5fc01994c58f169dba26ef1f18e3ad) und Build `596e801e847c` in Produktion. 2.035 Spieltests und drei MCP-Tests bestanden. In der lokalen Testwelt wurden Admin-Zuweisung und Flug mit Reiter geprüft. Die Touch-Eingabe wurde separat ohne WebGL-Zeichenaufrufe geprüft. Ein echter iPad-Test steht aus.
+
+HTTPS und WSS melden denselben Build. Browserstart und Neuladen mit 3D-Modell, Flugsteuerung und Prüfung der getrennten Tierlisten, vier Sprachen und drei Ligagrößen erfolgreich. Beide Sicherungen geprüft und je zweimal geladen. Konten, Figuren und Kartenbestand erhalten. Häuser und Spawns unverändert. OpenTofu meldet keine ausstehenden Änderungen.
+
+## Frühere Veröffentlichung 1.3.154
 
 Am **1. Januar 2027** ging **1.3.154** mit [Spielcommit c4b1dcd](https://github.com/lweberru/eichenwacht/commit/c4b1dcd28b9f9c69286a8fff38a462ca1f351db5) und Build `7f1cdee1e049` in Produktion. 2.032 Spieltests und drei MCP-Tests bestanden. Der lokale Browsertest deckt die Bestätigung mit einem simulierten Tierbestand ab. Ein Test auf einem echten iPad steht aus.
 
