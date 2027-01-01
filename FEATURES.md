@@ -1,14 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.157 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.158 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · vorbereitet
+## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · live
 
 - Auf dem Himmelsdrachen löst die Sprungtaste das zweisekündige Abheben aus. Im Vorwärtsflug bestimmt der Blick die Höhe. Beim Schweben und seitlichen oder rückwärtigen Fliegen bleibt der Blick frei. Die manuellen Höhentasten haben Vorrang.
 - Beim Sinken auf 65 cm landet der Drache auf freiem, trockenem Boden. Der Start stellt einen flachen Blickwinkel ein, die Landung stellt die vorige Neigung wieder her.
 - Auch zu Fuß kannst du in der Außenansicht bis zu 22° über den Horizont schauen.
+- Geprüft mit 2.046 Spieltests, drei MCP-Tests sowie lokalen Browserflügen mit simulierten Touchgesten und Tastatur.
 
-## 1.3.157 · Flug über Dächer · 1. Januar 2027 · live
+## 1.3.157 · Flug über Dächer · 1. Januar 2027
 
 - Die Flugsteuerung richtet sich über Häusern nach dem 3D-Dach. Die Meldung „Landung gesperrt“ bezieht sich nur auf die aktuelle Position. „↑ Dach“ zeigt das automatische Steigen an.
 - Die Kamera lässt bereits überflogene Dächer sichtbar. Die Deckung im Kampf bleibt unverändert.

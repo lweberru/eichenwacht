@@ -6,13 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · vorbereitet
+## 1.3.158 · Drachenflug mit Blicksteuerung · 1. Januar 2027 · live
 
 - Auf dem Himmelsdrachen löst die Sprungtaste das zweisekündige Abheben aus. Im Vorwärtsflug bestimmt der Blick die Höhe. Beim Schweben und seitlichen oder rückwärtigen Fliegen bleibt der Blick frei. Die manuellen Höhentasten haben Vorrang.
 - Beim Sinken auf 65 cm landet der Drache auf freiem, trockenem Boden. Der Start stellt einen flachen Blickwinkel ein, die Landung stellt die vorige Neigung wieder her.
 - Auch zu Fuß kannst du in der Außenansicht bis zu 22° über den Horizont schauen.
+- Geprüft mit 2.046 Spieltests, drei MCP-Tests sowie lokalen Browserflügen mit simulierten Touchgesten und Tastatur.
 
-## 1.3.157 · Flug über Dächer · 1. Januar 2027 · live
+## 1.3.157 · Flug über Dächer · 1. Januar 2027
 
 - Die Flugsteuerung richtet sich über Häusern nach dem 3D-Dach. Die Meldung „Landung gesperrt“ bezieht sich nur auf die aktuelle Position. „↑ Dach“ zeigt das automatische Steigen an.
 - Die Kamera lässt bereits überflogene Dächer sichtbar. Die Deckung im Kampf bleibt unverändert.
@@ -1088,6 +1089,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **1. Januar 2027** ging **1.3.158** mit [Spielcommit ea7b0ea](https://github.com/lweberru/eichenwacht/commit/ea7b0eae926f649c05aca09bc79ba8277bf58938) und Build `b027f1593a00` in Produktion. 2.046 Spieltests und drei MCP-Tests bestanden. Im lokalen Chromium-Test funktionierten Sprungstart, freier Blick beim Schweben, Steigen und Sinken im Vorwärtsflug, automatische Landung und Wiederherstellung der Kameraneigung. Die Eingabetests liefen mit simulierten Touchgesten und Tastatur. Die Außenansicht bei −22° wurde mit WebGL geprüft.
+
+Beide Sicherungen ließen sich zweimal stabil laden. Alle Konten und Figuren blieben erhalten. HTTPS und WSS melden den erwarteten Build. Browserstart, Neuladen, Blicksteuerung, Landeschwelle, vier Sprachen und drei Ligagrößen geprüft. OpenTofu meldet keine ausstehenden Änderungen.
+
+## Frühere Veröffentlichung 1.3.157
 
 Am **1. Januar 2027** ging **1.3.157** mit [Spielcommit f7138af](https://github.com/lweberru/eichenwacht/commit/f7138af948c4dd665ac03f02e876cd6c430f266f) und Build `b9ffe51d4b5b` in Produktion. 2.042 Spieltests und drei MCP-Tests bestanden. Alle 279 Höhenprofile ließen sich reproduzieren. Beim öffentlichen Spielstart und Neuladen ergab die Messung der 3D-Zimmerei in Weidenbrück 6,78 m in der Mitte und 4,40 m am Rand. Die Flugprüfung ergibt an diesen Stellen 7,05 m und 4,75 m.
 
