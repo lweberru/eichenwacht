@@ -2,6 +2,14 @@
 
 **Version 1.3.153 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · vorbereitet
+
+- Hirsche röhren, Pferde wiehern und Hasen rascheln im Gras. Insgesamt 20 Varianten für friedliche Wildtiere, wilde Reittiere, Kühe und Schweine. **Ton & Stimme → Natur** regelt die Lautstärke. Entfernung, Blickrichtung und Hindernisse beeinflussen den Klang.
+- Im Stall hat die Glutmähne das höchste Tempo. Das Mondhorn hat die größte Reichweite im Sprint. Fährten und Zähmung beider Arten verlangen mehr Können und Futter. Bereits gezähmte Tiere erhalten die Vorteile sofort.
+- Das Spiel zeigt Bestätigungen im eigenen Fenster, auch auf den Feedback- und Statistikseiten. Beim Freilassen sind Tierart und Erfahrung vor der Entscheidung sichtbar.
+
+**Geprüft** · 2.032 Tests und drei MCP-Tests bestanden. Lokaler Chromium-Test mit Web-Audio-Wiedergabe, simuliertem Tierbestand, Abbrechen, Escape und einmaliger Freigabe. Der Server-Test prüft veraltete Anfragen und das letzte aktive Tier. Ein Praxistest auf dem iPad steht aus.
+
 ## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027 · live
 
 - **Profil & Freigaben** im Charakterfenster mit drehbarer Vorschau. Namen in Chat, Team, Gilde, Kontakten, Duellen, Ranglisten und der Zielkarte öffnen das Profil. Alle sehen mindestens die Basis. Freigaben können Spezialisierungen und getragene Ausrüstung ergänzen. Admins sehen auch die Spezialisierung in der Figurenverwaltung.

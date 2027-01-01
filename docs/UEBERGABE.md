@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.154 · Tierstimmen, Reittiere und Bestätigungen · 1. Januar 2027 · vorbereitet
+
+- `client/wildlifeVoices.js` lädt `client/foley/wildlife-v1.mp3` erst in Tiernähe und wertet die vorhandenen Weltdaten viermal pro Sekunde aus. Ein Stimmenkanal, getrennte Pausen je Tierfamilie, kein Abspielen aus einem veralteten Ladeauftrag. Die 20 eigens erzeugten und geschnittenen Tiergeräusche laufen über Natur. Signale bei Angriffen bleiben getrennt.
+- `client/confirmDialog.js` stellt modale Bestätigungen für Spiel, Verwaltung, Feedback und Statistik bereit. Bei Verbindungsverlust oder Figurenwechsel wird abgebrochen. Beim Freilassen gleichen Client und Server zusätzlich zum Listenplatz Art und EP ab.
+- Tempo und Sprintverbrauch der beiden seltenen Reittiere stehen in `client/mounts.js`. Die höheren Anforderungen an die Fährtensuche und die niedrigeren Chancen in `client/taming.js` gelten beim Erwerb. Die Voraussetzungen für den Sattel bleiben unverändert.
+
 ## 1.3.153 · Charakterprofile, Arenasuche, Zugbrücken und Tieransicht · 1. Januar 2027 · live
 
 - `server/accounts.js` bindet `heroProfile` an die aktuelle Sitzung. `server/heroProfiles.js` liefert nur die erlaubten Felder. Ohne `p.sharing` gilt Stufe 0. Die höchste passende Gruppenstufe gewinnt, eine persönliche Ausnahme per Figuren-ID hat Vorrang. Maximal 128 Ausnahmen je Figur. Stufe 1 ergänzt die verteilten Punkte und das Budget, Stufe 2 die getragene Ausrüstung. Fremde Rucksäcke, Fertigkeiten und Zauberbücher bleiben Admins vorbehalten. Die Freigaben selbst fehlen in den regulären Snapshots. `client/heroProfile.js` prüft offene Fremdprofile alle fünf Sekunden erneut.

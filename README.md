@@ -4,6 +4,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**Heim & Tiere → Tiere** · Beim Freilassen eines Begleiters zeigt das Spiel Tierart und Erfahrung. Erst ein zweiter Druck auf **Freilassen** bestätigt die Entscheidung. Mit **Abbrechen** oder Escape behältst du das Tier. Bei den Reittieren siehst du neben dem Tempo, wie viel Ausdauer Mondhorn und Glutmähne beim Sprinten sparen.
+
 **Charakterprofile ab 1.3.153** · Öffne dein Porträt und dann **Profil & Freigaben**. Jede Figur startet mit einem Basisprofil aus Aussehen, Volk, Waffentyp und Karma. Du kannst Spezialisierung und danach zusätzlich getragene Ausrüstung für alle, dein Team oder deine Gilde freigeben. Die höchste passende Stufe gilt. Für eine Ausnahme öffne den Namen der anderen Figur und wähle, wie viel sie von dir sehen darf. Auch eine niedrigere persönliche Stufe hat Vorrang. Mit „Gruppenregeln verwenden“ entfernst du die Ausnahme. Fremde Rucksäcke, Fertigkeitslisten und Zauberbücher sind Admins vorbehalten.
 
 **Unterwegs** · Bei der Arenasuche kannst du weiterlaufen und sammeln. Warte vor einer Zugbrücke am Ufer, wenn ein Boot kommt. Die Warnung gibt dir vier Sekunden zum Räumen. Danach klappt die Brücke hoch und wer noch über Wasser steht, muss schwimmen. Unter **Heim & Tiere → Tiere** zeigen die animierten Modelle die fünf Reittierarten und deine Begleiter.
@@ -465,7 +467,7 @@ Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um 
 
 **Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **O → Ton & Stimme** kannst du mit **Neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik auf 43 %, Effekte auf 62 %, Schritte und Hufe auf 25 % des Effektpegels und alle vier Umgebungsregler auf je 48 %.
 
-**Umgebungsgeräusche** findest du unter **Zahnrad → Ton & Stimme**. „Natur“ regelt Vogelrufe und Frösche, „Wasser“ das Platschen, Bäche, Wasserfälle und Brandung, „Wetter“ den Wind, Regen und Donner. Mit „Schankraum“ stellst du die Gäste und Krüge im Wirtshaus leiser oder lauter. Die Band folgt „Musik“. Alle vier Regler übernehmen anfangs deine bisherige Umgebungslautstärke. Der Browser speichert jede Änderung einzeln. Bei stummen Effekten bleibt der Donner hörbar, solange „Wetter“ aufgedreht ist.
+**Umgebungsgeräusche** findest du unter **Zahnrad → Ton & Stimme**. „Natur“ regelt Vogelrufe, Frösche und die Rufe friedlicher Wild- und Hoftiere, „Wasser“ das Platschen, Bäche, Wasserfälle und Brandung, „Wetter“ den Wind, Regen und Donner. Mit „Schankraum“ stellst du die Gäste und Krüge im Wirtshaus leiser oder lauter. Die Band folgt „Musik“. Alle vier Regler übernehmen anfangs deine bisherige Umgebungslautstärke. Der Browser speichert jede Änderung einzeln. Bei stummen Effekten bleibt der Donner hörbar, solange „Wetter“ aufgedreht ist.
 
 Die Sprachprobe prüft nur die Sprachausgabe. Für die Rufe der Monster ist der Regler **Effekte** zuständig. In einem Umkreis von 18 m hörst du Angriffe, das Ausholen für Spezialangriffe und Reaktionen auf Treffer.
 
@@ -1120,8 +1122,10 @@ Pferde und seltene Begleiter wechseln beim Wiedererscheinen ihre Weide. Suche in
 | Auenschecke | Obstwiesen | 0 | 10 | 0 | 6 Sternkraut |
 | Steppenfalbe | Steppe | 10 | 30 | 15 | 5 Brot |
 | Frostschimmel | Schneefelder | 25 | 55 | 35 | 2 Feuerherzen |
-| Mondhorn | Wald | 40 | 60 | 40 | 12 Sternkraut |
-| Glutmähne | Steppe | 55 | 70 | 50 | 3 Feuerherzen |
+| Mondhorn | Wald | 55 | 60 | 40 | 18 Sternkraut |
+| Glutmähne | Steppe | 68 | 70 | 50 | 4 Feuerherzen |
+
+Die Glutmähne ist am schnellsten und spart beim Sprint 10 % Ausdauer. Das Mondhorn spart 25 % und hält am längsten durch. Beide überholen bei gleichem Reitwert den Frostschimmel. Bei Tierzähmung 100 gelingt ein Versuch beim Mondhorn mit 48 % und bei der Glutmähne mit 40 % Wahrscheinlichkeit.
 | Nebelschweif | Schneefelder | 15 | 30 | Begleiter | 1 Forelle |
 | Sternhirsch | Wald | 35 | 50 | Begleiter | 1 Sternkraut |
 

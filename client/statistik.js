@@ -1,3 +1,4 @@
+import { gameConfirm, cancelConfirmation } from './confirmDialog.js'
 import { t } from './i18n.js'
 import { feedbackAdmin } from './feedbackAdmin.js'
 import { trafficPanel } from './traffic.js'
@@ -51,6 +52,7 @@ function connect() {
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   socket = ws
   ws.onclose = () => {
+  cancelConfirmation()
     if (socket !== ws) return
     clear()
     status.textContent = en ? 'Disconnected. Reload this page.' : label('Verbindung getrennt. Bitte Seite neu laden.')
@@ -131,9 +133,9 @@ if (en) {
   q('#readerLabel').textContent = 'Access name'
   q('#issue').textContent = 'Create one-time code'
 }
-function change(action, name) {
+async function change(action, name) {
   if (names.some(n => n.toLowerCase() === name.toLowerCase()) &&
-      !confirm((en ? 'Revoke the existing access for ' : fr ? 'Révoquer l’accès de ' : es ? '¿Revocar el acceso de ' : 'Bestehenden Zugang widerrufen für ') + name + '?')) return
+      !await gameConfirm((en ? 'Revoke the existing access for ' : fr ? 'Révoquer l’accès de ' : es ? '¿Revocar el acceso de ' : 'Bestehenden Zugang widerrufen für ') + name + '?',lang)) return
   pairing.textContent = ''
   socket.send(JSON.stringify({op:'reader', action, name}))
 }

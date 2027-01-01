@@ -155,3 +155,24 @@ test('All eight manual bosses use the normal lifecycle while automatic events ar
   }
   assert.ok(new Game({spawns:[]}).hunts.startBoss('dragon'))
 })
+
+import { sprintCost } from '../client/progression.js'
+import { travelSpeed } from '../client/world.js'
+
+test('Fantasy mounts lead in speed and stamina with the hardest trails and taming rolls', () => {
+  const mounts = ['frostmare','moonhorn','embermane']
+  for (const ride of [50,100]) {
+    const riders = mounts.map(mount => ({mount, skills:{ride,tame:100}, sp:100}))
+    const [regular,moon,fire] = riders.map(sprintCost)
+    assert.equal(moon,regular*.75)
+    assert.equal(fire,regular*.9)
+    for (const sprint of [false,true]) {
+      const [a,b,c] = riders.map(p=>travelSpeed(p,false,sprint,1000))
+      assert.ok(a < b && b < c)
+    }
+    const [a,b,c] = mounts.map(k=>odds(riders[0],k))
+    assert.ok(a > b && b > c)
+    assert.deepEqual([b,c],[48,40])
+  }
+  assert.ok(trackable.embermane.track > trackable.moonhorn.track && trackable.moonhorn.track > trackable.frostmare.track)
+})

@@ -4,7 +4,7 @@ import { gear, equipped } from './equipment.js'
 import { groups, maxima } from './progression.js'
 import { mounts } from './mounts.js'
 import { help, englishHelp, choices, looks, titles, pets, values, bounds, normalized, teleportPoint } from './gmData.js'
-import { language, t } from './i18n.js'
+import { language, t, confirmText } from './i18n.js'
 import { art } from './itemArt.js'
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -197,17 +197,17 @@ export function gmPanel(send, feedback) {
     filter = ''
   }
   const request = (text, target) => send({ op: 'gm', text, ...(target ? { target } : {}) })
-  const run = (text) => {
+  const run = async (text) => {
     if (!text) return
     const p = current.hero
     const tp = text.startsWith('/tp ')
     if (
       !tp &&
       (p.id !== current.self || /^\/(?:beta |paket|skill alle|zauber alle aus|name )/.test(text)) &&
-      !confirm(p.name + ' · ' + text + '\n' + t('Änderung übernehmen?'))
+      !await confirmText(p.name + ' · ' + text + '\n' + t('Änderung übernehmen?'))
     )
       return
-    request(text, tp ? current.self : p.id)
+    if (allowed && current?.hero.id === p.id) request(text, tp ? current.self : p.id)
   }
   function applyFilter() {
     for (const el of dialog.querySelectorAll('.gm-row'))

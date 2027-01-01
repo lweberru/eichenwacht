@@ -26,7 +26,7 @@ import { fusion } from './runeFusion.js'
 import { runeItems, smiths, runeDummies } from './runeLore.js'
 import { workshop, smithNear } from './runeWorkshop.js'
 import { diagnostics, stalls } from './performanceMeter.js'
-import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
+import { chatLine, languagePicker, confirmText, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality, cycleRunes, runeQuality } from './quality.js'
 import { farms } from './farms.js'
 import { supplyPanel } from './supplyPanel.js'
@@ -982,7 +982,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.querySelector('.path-card.picked')?.scrollIntoView({ block: 'center' })
   }
   $('#close').onclick = () => open('')
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
@@ -1304,8 +1304,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!op) return
     if (op==='past') return send({op:'voyage',action:'read',back:+item})
     if (['storyChoose','storyAct','storyNext','claimVoyage'].includes(op)){
-      if(op==='claimVoyage'&&!confirm('„'+gear[item].name+'“ als einmaliges Andenken wählen? Die Wahl ist endgültig.'))return
-      if(op==='storyChoose'&&folio?.branch&&!confirm('Diesen Weg einschlagen? Nur vom dritten Weg kannst du noch zu den beiden anderen zurückkehren.'))return
+      if(op==='claimVoyage'&&!await confirmText('„'+gear[item].name+'“ als einmaliges Andenken wählen? Die Wahl ist endgültig.'))return
+      if(op==='storyChoose'&&folio?.branch&&!await confirmText('Diesen Weg einschlagen? Nur vom dritten Weg kannst du noch zu den beiden anderen zurückkehren.'))return
       const action={storyAct:'act',storyNext:'next',storyChoose:'choose',claimVoyage:'gift'}[op]
       return send({op:'voyage',turn:folio?.turn,action,index:+item,item})
     }
@@ -1380,13 +1380,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'leap') return send({ op })
     if (op === 'strike') return act(1, undefined, +item)
     if (op === 'demolish') {
-      if (confirm('Dieses Haus wirklich dauerhaft entfernen? Dieser Schritt lässt sich nicht rückgängig machen.'))
+      if (await confirmText('Dieses Haus wirklich dauerhaft entfernen? Dieser Schritt lässt sich nicht rückgängig machen.'))
         send({ op, item, house: b.dataset.house || item })
       return
     }
     if (op === 'boat') {
       const action = b.dataset.action
-      if (action === 'remove' && !confirm('Dieses Boot wirklich dauerhaft entfernen?')) return
+      if (action === 'remove' && !await confirmText('Dieses Boot wirklich dauerhaft entfernen?')) return
       if (action === 'build') return send({ op, action, size: +item })
       if (action === 'paint')
         return send({
@@ -1403,7 +1403,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'claimCrown') {
       if (
         gear[item] &&
-        confirm(
+        await confirmText(
           '„' +
             gear[item].name +
             '“ als einmalige Königsgabe wählen? Diese Wahl kann nicht geändert werden.',
@@ -1482,7 +1482,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       const { npc, action } = b.dataset
       if (
         action !== 'cancel' ||
-        confirm('Diesen Auftrag wirklich aufgeben? Der Fortschritt geht verloren.')
+        await confirmText('Diesen Auftrag wirklich aufgeben? Der Fortschritt geht verloren.')
       )
         send({ op, action: action==='donate'?'turnIn':action, npc, id: item, ...(action==='donate' && {donate:true}) })
       return
@@ -1515,7 +1515,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       const offer = myths.find(m => m.boss === item)
       const balance = state.me.bossMarks
       if (!offer || !(balance >= ritual.marks)) return
-      if (confirm(language()==='en' ? 'Spend 10 tokens on one fragment for '+offer.en+'?' :
+      if (await confirmText(language()==='en' ? 'Spend 10 tokens on one fragment for '+offer.en+'?' :
         'Für ein Fragment von „'+offer.name+'“ 10 Bossmarken ausgeben?'))
         send({op:'redeemMarks',fragment:item,balance})
       return
@@ -1528,7 +1528,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       const question = language() === 'en'
         ? 'Spend ' + cost + ' boss tokens on “' + t(name) + '”?'
         : 'Für „' + name + '“ ' + cost + ' Bossmarken ausgeben?'
-      if (confirm(question)) send({ op, item, balance })
+      if (await confirmText(question)) send({ op, item, balance })
       return
     }
     if (op === 'tab') {
@@ -1589,8 +1589,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'pet' || op === 'release') {
-      if (op === 'release' && !confirm('Dieses Tier endgültig freilassen?')) return
-      send({ op: 'pet', index: +item, release: op === 'release' })
+      const index = +item
+      if (op === 'pet') return send({ op:'pet', index })
+      const owner = state.me.id, type = state.me.pets[index]
+      if (!type) return
+      const xp = state.me.petProgress?.[index]?.xp || 0
+      const title = t(species[type].name) + ' · ' + xp + ' ' + t('EP')
+      if (!await confirmText('Dieses Tier endgültig freilassen?', { title, accept:t('Freilassen') })) return
+      if (state?.me.id !== owner || state.me.pets[index] !== type ||
+          (state.me.petProgress?.[index]?.xp || 0) !== xp) return
+      send({ op:'pet', index, release:true, type, xp })
       return
     }
     send(b.dataset.house ? { op, item, house: b.dataset.house } : { op, item })

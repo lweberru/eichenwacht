@@ -1,3 +1,4 @@
+import { mounts } from './mounts.js'
 import { catalog, rank } from './skillCatalog.js'
 import { learningFactor } from './recovery.js'
 import { runePower } from './gear.js'
@@ -107,7 +108,8 @@ export function train(p, ...keys) {
 }
 export const herbChance = (level) => Math.min(100, 60 + Math.floor(level / 2))
 export const strokeCost = { wood: 6, ore: 7 }
-export const sprintCost = (p) => (p.mount ? 6 - rank(p, 'ride') * 0.03 : 7) * (1 - runePower(p, 'travel'))
+export const sprintCost = (p) =>
+  (p.mount ? (6 - rank(p, 'ride') * 0.03) * (mounts[p.mount]?.sprint ?? 1) : 7) * (1 - runePower(p, 'travel'))
 export const strokes = (level) => Math.max(2, 5 - Math.floor(level / 25))
 export const harvestBonus = (level, roll) => roll < 0.1 + 0.003 * level
 export function byproduct(item, level, roll) {

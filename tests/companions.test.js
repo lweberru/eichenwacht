@@ -153,3 +153,24 @@ test('Stall · jedes Reittier und jeder Begleiter zeigt sein eigenes 3D-Modell',
     assert.deepEqual(ids(companionList(p,0,(_,text,buttons,portrait)=>portrait+text,()=>'')),[id])
   }
 })
+
+test('Confirming a release checks the displayed pet and progress, including the last active pet', () => {
+  const {g,s,p,step} = setup()
+  p.pets.push('owl')
+  p.petProgress = [{type:'wolf',xp:37},{type:'owl',xp:1}]
+  const release = (index,type,xp) => {
+    g.now += 200
+    g.handle(s,{op:'pet',release:true,index,type,xp})
+  }
+  release(0,'owl',1)
+  release(0,'wolf',36)
+  assert.deepEqual(p.pets,['wolf','owl'])
+  release(1,'owl',1)
+  assert.deepEqual(p.pets,['wolf'])
+  assert.equal(p.petProgress[0].xp,37)
+  release(0,'wolf',37)
+  step()
+  assert.deepEqual(g.snapshot(s).me.pets,[])
+  assert.deepEqual(p.petProgress,[])
+  assert.equal(s.pet,null)
+})

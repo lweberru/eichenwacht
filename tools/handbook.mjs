@@ -220,7 +220,7 @@ out.push(
   '',
   'Monsterbeute geht direkt in den Rucksack. Du kannst durch Angriff, erlittenen Schaden oder wirksame Heilung anderer eine [persönliche Beutechance](#beutechancen) verdienen. Auch mehrere Teams und Einzelspieler können am selben Kampf teilnehmen. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',
   '',
-  `Sprinten kostet zu Fuß ${sprintCost({})} Ausdauer je Sekunde. Im Sattel sind es anfangs ${sprintCost({ mount: true, skills: {} })} und bei Reiten 100 noch ${sprintCost({ mount: true, skills: { ride: 100 } })}. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.`,
+  `Sprinten kostet zu Fuß ${sprintCost({})} Ausdauer je Sekunde. Auf gewöhnlichen Reittieren sind es anfangs ${sprintCost({ mount: true, skills: {} })} und bei Reiten 100 noch ${sprintCost({ mount: true, skills: { ride: 100 } })}. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.`,
   '',
   `Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet ${strokeCost.wood}, Bergbau ${strokeCost.ore} Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **E**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.`,
   '',
@@ -581,7 +581,7 @@ out.push(
 )
 table(
   'Reittiere',
-  ['Art', 'Gebiet', 'Zähmen ab', 'Reiten ab', 'Fährtenlesen ab', 'Futter', 'Tiere in freier Wildbahn', 'Tempo ohne Boni'],
+  ['Art', 'Gebiet', 'Zähmen ab', 'Reiten ab', 'Fährtenlesen ab', 'Futter', 'Tiere in freier Wildbahn', 'Tempo ohne Boni', 'Ausdauerverbrauch im Sprint'],
   Object.entries(mounts).map(([id, v]) => [
     v.name,
     habitat(id),
@@ -591,6 +591,7 @@ table(
     v.amount + ' × ' + names[v.food],
     v.spots,
     Math.round(v.pace * 100) + ' %',
+    Math.round(100 * (v.sprint ?? 1)) + ' %',
   ]),
 )
 out.push(

@@ -43,13 +43,13 @@ export const mounts = {
     voice: [618, 1420, 3, 'sine'],
   },
   moonhorn: {
-    name: 'Mondhorn', hp: 145, habitat: 'wood', track: 40, pace: 1.91, need: 60, ride: 40,
-    food: 'herb', amount: 12, spots: 1, seconds: 1080,
+    name: 'Mondhorn', hp: 145, habitat: 'wood', track: 55, pace: 2.11, sprint: .75, need: 60, ride: 40,
+    food: 'herb', amount: 18, spots: 1, seconds: 1080,
     hide: 0x9ee4ed, mane: 0x287a98, voice: [720, 1280, 3, 'sine'],
   },
   embermane: {
-    name: 'Glutmähne', hp: 155, habitat: 'steppe', track: 55, pace: 1.96, need: 70, ride: 50,
-    food: 'ruby', amount: 3, spots: 1, seconds: 1200,
+    name: 'Glutmähne', hp: 155, habitat: 'steppe', track: 68, pace: 2.21, sprint: .90, need: 70, ride: 50,
+    food: 'ruby', amount: 4, spots: 1, seconds: 1200,
     hide: 0x582323, mane: 0xe2581d, voice: [290, 760, 3, 'triangle'],
   },
 }

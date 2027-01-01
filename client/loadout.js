@@ -347,6 +347,7 @@ export function stables(p, button) {
       '</strong> · ' +
       speed.toFixed(1).replace('.', ',') +
       ' m/s<small>' +
+      (v.sprint ? '−' + Math.round(100 * (1 - v.sprint)) + ' % ' + t('Ausdauer beim Sprinten') + '<br>' : '') +
       (owned
         ? limit
           ? limit + ' benötigt'

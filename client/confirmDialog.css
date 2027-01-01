@@ -1,0 +1,22 @@
+dialog.game-confirm {
+  position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(440px,92vw);
+  max-height:86dvh; overflow:auto; overscroll-behavior:contain;
+  padding:0; border:1px solid #d5ab60; border-radius:15px;
+  color:#fff1d2; background:linear-gradient(125deg,#2c3738,#111b22 70%);
+  box-shadow:0 12px 64px #010910bb; font:16px/1.5 system-ui,sans-serif;
+  text-align:left; overflow-wrap:anywhere; color-scheme:dark;
+}
+dialog.game-confirm::backdrop { background:#040b10ad }
+.game-confirm h2 {
+  margin:0; padding:16px 21px; border-bottom:1px solid #916d3b88;
+  color:#ffe0a2; font:bold 1.25em/1.3 Georgia,serif;
+}
+.game-confirm p { margin:0; padding:18px 21px; white-space:pre-line; color:#f4ede0 }
+.game-confirm > div { display:flex; flex-wrap:wrap; gap:12px; padding:4px 20px 20px }
+.game-confirm button {
+  flex:1 1 124px; min-height:46px; padding:8px 12px; border-radius:9px;
+  border:1px solid #ad8d58; color:#ffedc5; background:#203939; font:inherit; cursor:pointer;
+}
+.game-confirm button:last-child { background:#573528; border-color:#c08359 }
+.game-confirm button:hover { filter:brightness(1.2) }
+.game-confirm button:focus-visible { outline:2px solid #ffdc94; outline-offset:3px }

@@ -1,5 +1,5 @@
 import {teacherLinks} from './masteryPanel.js'
-import { confirmText as confirm, t } from './i18n.js'
+import { confirmText, t } from './i18n.js'
 import { speech } from './speech.js'
 import { residents } from './quests.js'
 
@@ -87,8 +87,8 @@ export function beginDialogue(main, id, send, reading) {
     request('say', text)
     speech.speak('own', text)
   }
-  forget.onclick = () => {
-    if (confirm('Die Erinnerung von ' + n.name + ' an dieses Gespräch für deine Figur löschen?'))
+  forget.onclick = async () => {
+    if (await confirmText('Die Erinnerung von ' + n.name + ' an dieses Gespräch für deine Figur löschen?') && forget.isConnected)
       request('forget')
   }
   request('open')

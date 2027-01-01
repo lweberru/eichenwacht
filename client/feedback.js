@@ -1,3 +1,4 @@
+import { gameConfirm, cancelConfirmation } from './confirmDialog.js'
 import { word, gift } from './community.js'
 import { feedbackText as textFor, scales } from './feedbackLanguage.js'
 import { topics, levels } from './feedbackStats.js'
@@ -108,12 +109,14 @@ form.onsubmit = e => {
   const fields = { ratings, liked:q('#liked').value, improve:q('#improve').value, share:q('#share').checked }
   send({ op:'feedbackSubmit', account:signed, website:q('#website').value, ...fields })
 }
-q('#remove').onclick = () => {
+q('#remove').onclick = async () => {
   if (!signed && !q('#code').value.trim()) return q('#code').focus()
-  if (confirm(t('Feedback dauerhaft löschen?', 'Permanently delete feedback?')))
-    send({ op:'feedbackSubmit', account:signed, remove:signed || q('#code').value.trim() })
+  const remove = signed || q('#code').value.trim()
+  if (await gameConfirm(t('Feedback dauerhaft löschen?', 'Permanently delete feedback?'),document.documentElement.lang))
+    send({ op:'feedbackSubmit', account:signed, remove })
 }
 ws.onclose = () => {
+  cancelConfirmation()
   lock(true)
   if (!form.hidden) notice(t('Verbindung getrennt. Bitte neu laden.', 'Disconnected. Reload this page.'))
 }

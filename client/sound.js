@@ -1,3 +1,4 @@
+import { wildlifeVoices } from './wildlifeVoices.js'
 import { forestVoices } from './birdCalls.js'
 import { winter } from './climate.js'
 import { fallProfile } from './lastWords.js'
@@ -249,6 +250,7 @@ export function soundscape(host = window, worldTime = Date.now) {
   function update() {
     if (ctx && ctx.state !== 'closed') {
       if (!enabled || document.hidden || !levels.effect || ctx.state !== 'running') space?.clear()
+      if (!enabled || document.hidden || !levels.nature || ctx.state !== 'running') animals.clear()
       mixLevels()
       if (ctx.state === 'running') failed = false
       score()
@@ -257,6 +259,7 @@ export function soundscape(host = window, worldTime = Date.now) {
   }
   function release() {
     host.clearInterval(timer)
+    animals.dispose()
     space?.dispose()
     space = undefined
     bossPlayer?.reset()
@@ -809,7 +812,7 @@ export function soundscape(host = window, worldTime = Date.now) {
       note('steps', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
     }
   }
-  const birds = forestVoices()
+  const birds = forestVoices(), animals = wildlifeVoices(host)
   function follow(p, sky, mount, state, horizontal, flock, pond) {
     innShow = p?.room?.kind === 'inn' ? state?.innShow : undefined
     area = sceneFor(p, state)
@@ -861,6 +864,7 @@ export function soundscape(host = window, worldTime = Date.now) {
     )
     rain.setTargetAtTime(!active || !p || p.room || (state?.climate ? state.climate.snow : winter(p.x,p.z)) ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     const audible = enabled && !away && !document.hidden && sky !== 'cave' && sky !== 'storm'
+    animals.follow(ctx, bus.nature, p, audible && levels.nature ? state?.entities : null, spatial ? horizontal : null)
     birds(ctx, bus.nature, p, audible && levels.nature ? flock : undefined, spatial ? horizontal : null)
     // A short, pulsed throat call, then a soft splash at the first ring.
     // Trigger only on crossings, never replay a jump on returning to the tab.

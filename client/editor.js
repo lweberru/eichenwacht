@@ -1,4 +1,4 @@
-import { confirmText as confirm } from './i18n.js'
+import { confirmText } from './i18n.js'
 import { dungeonSize } from './deepWings.js'
 import { ORIGIN } from './land.js'
 import { surface, ready } from './chart.js'
@@ -124,9 +124,10 @@ export function editor(root, points, transmit, selected, area) {
       seconds: +fields.seconds.value,
     })
   }
-  q('#remove').onclick = () => {
-    if (current() && confirm('Diesen Spawnpunkt und alle zugehörigen Kreaturen löschen?'))
-      transmit({ op: 'admin', action: 'removeSpawn', id: list.value, version: current().version || 0 })
+  q('#remove').onclick = async () => {
+    const point = current()
+    if (point && await confirmText('Diesen Spawnpunkt und alle zugehörigen Kreaturen löschen?') && list.isConnected && current() === point)
+      transmit({ op: 'admin', action: 'removeSpawn', id: point.id, version: point.version || 0 })
   }
   filter(p?.id)
   ready(() => {

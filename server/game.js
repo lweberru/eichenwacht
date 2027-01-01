@@ -1846,6 +1846,7 @@ export class Game {
     }
     if (m.op === 'pet') {
       if (!Number.isInteger(m.index) || !p.pets[m.index]) return
+      if (m.release && (m.type !== p.pets[m.index] || m.xp !== (p.petProgress?.[m.index]?.xp || 0))) return
       perform(this, p, m.release ? 'release' : 'call')
       const [data] = roster(p).splice(m.index, 1)
       const [t] = p.pets.splice(m.index, 1)
@@ -3016,11 +3017,11 @@ export class Game {
           inWeather(this,m,p) &&
           (m.eventId && retaliating(m, p, now) ? sight(m, p) : clearShot(this, m, p)),
       )
-      if (!(m.callAt > now)) {
+      if (kind.dmg && !(m.callAt > now)) {
         if (
           visible.length &&
           !m.target &&
-          (!kind.dmg || visible.every((q) => safe(q) || dist(q, m) >= 7.8))
+          visible.every((q) => safe(q) || dist(q, m) >= 7.8)
         )
           this.cry(m, 'idle')
         m.callAt = now + 8000 + Math.random() * 8000

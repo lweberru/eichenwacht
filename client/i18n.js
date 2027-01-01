@@ -1,3 +1,4 @@
+import { gameConfirm } from './confirmDialog.js'
 import {specializationWords} from './specializationWords.js'
 import { validLanguage as supported, languages, gameTitles } from './languages.js'
 import { french, spanish } from './romance.js'
@@ -113,6 +114,9 @@ export function addPhrases(dict, lang = 'en') {
   pack.add(dict)
 }
 addPhrases(catalog)
+addPhrases({'Ausdauer beim Sprinten':'sprint stamina cost'})
+addPhrases({'Ausdauer beim Sprinten':'d’endurance en sprint'}, 'fr')
+addPhrases({'Ausdauer beim Sprinten':'de aguante al esprintar'}, 'es')
 addPhrases({ ...martialEnglish, ...runeEnglish })
 addPhrases(startEnglish)
 addPhrases(french, 'fr')
@@ -343,4 +347,4 @@ export function chatLine(line, text, packet, author) {
   details.append(summary, document.createTextNode(packet.original))
   line.append(details)
 }
-export const confirmText = (text) => window.confirm(t(text))
+export const confirmText = (text, options) => gameConfirm(t(text), current, options)

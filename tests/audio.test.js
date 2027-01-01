@@ -576,3 +576,51 @@ test('Speech schedules the next speaker on the audio clock at the selected tempo
   assert.deepEqual(busy,[true,false,true,false])
   assert.equal(ctx.gains[0].gain.value,audio.levels.music)
 })
+
+import { wildlife, wildlifeVoices } from '../client/wildlifeVoices.js'
+
+test('All peaceful wild animals and grazing livestock have nearby nature sounds', () => {
+  for (const [type,v] of Object.entries(species)) if (!v.dmg) assert.ok(wildlife[type], type)
+  assert.ok(wildlife.cow && wildlife.pig)
+})
+
+test('Wildlife checks proximity after decoding, varies calls and limits a whole herd', async () => {
+  let loads = 0, stopped = 0
+  const calls = [], p = { x:1, z:-38 }, herd = ['stag','starstag'].map(type => ({...p, type, hp:20}))
+  const sounds = wildlifeVoices({fetch:async () => {
+    loads++
+    return {ok:true, arrayBuffer:async () => new ArrayBuffer(8)}
+  }}, () => 0)
+  const ctx = {
+    currentTime:0,
+    decodeAudioData:async () => ({sampleRate:100, duration:30, getChannelData:() => [0,0,0,0,0,.8]}),
+    createGain:() => ({gain:{}, connect(){}, disconnect(){}}),
+    createBufferSource:() => ({
+      playbackRate:{}, connect(){}, disconnect(){},
+      start(...args){calls.push(args)}, stop(){stopped++;this.onended()},
+    }),
+  }
+  const at = (time, entities) => {
+    ctx.currentTime = time
+    sounds.follow(ctx, {}, p, entities)
+  }
+  at(0,[{...herd[0],x:30},{...herd[1],hp:0}])
+  assert.equal(loads,0)
+  at(1,herd)
+  at(2,[])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls.length,0)
+  at(3,herd)
+  at(4,herd)
+  assert.deepEqual(calls,[[4,.2,1.35]])
+  at(5,null)
+  assert.equal(stopped,1)
+  at(9,herd)
+  at(10,herd)
+  assert.equal(calls.length,1)
+  at(15,herd)
+  assert.deepEqual(calls[1],[15,1.6+.05,2.16])
+  sounds.dispose()
+  assert.equal(stopped,2)
+  assert.equal(loads,1)
+})

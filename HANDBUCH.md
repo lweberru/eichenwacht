@@ -106,7 +106,7 @@ Unter dem Lebensbalken eines Monsters zeigt „Schwach“, welches Element mehr 
 
 Monsterbeute geht direkt in den Rucksack. Du kannst durch Angriff, erlittenen Schaden oder wirksame Heilung anderer eine [persönliche Beutechance](#beutechancen) verdienen. Auch mehrere Teams und Einzelspieler können am selben Kampf teilnehmen. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
-Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
+Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Auf gewöhnlichen Reittieren sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
 
 Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet 6, Bergbau 7 Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **E**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
@@ -852,13 +852,13 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 
 ## Reittiere
 
-| Art | Gebiet | Zähmen ab | Reiten ab | Fährtenlesen ab | Futter | Tiere in freier Wildbahn | Tempo ohne Boni |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 10 | 0 | 0 | 6 × Sternkraut | 6 | 155 % |
-| Steppenfalbe | Steppe | 30 | 15 | 10 | 5 × Brot | 3 | 177 % |
-| Frostschimmel | Schneefelder | 55 | 35 | 25 | 2 × Feuerherz | 1 | 198 % |
-| Mondhorn | Wald | 60 | 40 | 40 | 12 × Sternkraut | 1 | 191 % |
-| Glutmähne | Steppe | 70 | 50 | 55 | 3 × Feuerherz | 1 | 196 % |
+| Art | Gebiet | Zähmen ab | Reiten ab | Fährtenlesen ab | Futter | Tiere in freier Wildbahn | Tempo ohne Boni | Ausdauerverbrauch im Sprint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Auenschecke | Obstwiesen | 10 | 0 | 0 | 6 × Sternkraut | 6 | 155 % | 100 % |
+| Steppenfalbe | Steppe | 30 | 15 | 10 | 5 × Brot | 3 | 177 % | 100 % |
+| Frostschimmel | Schneefelder | 55 | 35 | 25 | 2 × Feuerherz | 1 | 198 % | 100 % |
+| Mondhorn | Wald | 60 | 40 | 55 | 18 × Sternkraut | 1 | 211 % | 75 % |
+| Glutmähne | Steppe | 70 | 50 | 68 | 4 × Feuerherz | 1 | 221 % | 90 % |
 
 Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.
 
@@ -1460,8 +1460,8 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Auenschecke | Obstwiesen | 100 | 0 | Friedlich | 6 × Sternkraut | 33 % ab Rang 10 |
 | Steppenfalbe | Steppe | 115 | 0 | Friedlich | 5 × Brot | 37 % ab Rang 30 |
 | Frostschimmel | Schneefelder | 130 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
-| Mondhorn | Wald | 145 | 0 | Friedlich | 12 × Sternkraut | 39 % ab Rang 60 |
-| Glutmähne | Steppe | 155 | 0 | Friedlich | 3 × Feuerherz | 39 % ab Rang 70 |
+| Mondhorn | Wald | 145 | 0 | Friedlich | 18 × Sternkraut | 18 % ab Rang 60 |
+| Glutmähne | Steppe | 155 | 0 | Friedlich | 4 × Feuerherz | 17 % ab Rang 70 |
 | Nebelschweif | Schneefelder | 32 | 0 | Friedlich | 1 × Forelle | 38 % ab Rang 30 |
 | Sternhirsch | Wald | 110 | 0 | Friedlich | 1 × Sternkraut | 41 % ab Rang 50 |
 | Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 33 % ab Rang 0 |

@@ -2,7 +2,7 @@ import { skyCommand, skyPreview, skyUpdate, climateAdmin } from './climateAdmin.
 import { communityPanel, gift, shareLink, word } from './community.js'
 import { sealAccountRequest } from './accountRequest.js'
 import { learningPanel } from './learningPanel.js'
-import { language, languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
+import { language, languagePicker, loginLanguage, t, confirmText } from './i18n.js'
 import { adminShell, markPage, adminContent, combatMode } from './admin.js'
 import { agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
@@ -41,7 +41,7 @@ export function gate(transmit, leave, audio, gm, icon) {
   let page, data, selected, filter, creating, saved, submitting
   let arenaRefresh
   const dirty = () => q('form[data-edited]')
-  const discard = () => !dirty() || confirm('Ungespeicherte Eingaben verwerfen?')
+  const discard = () => confirmText('Ungespeicherte Eingaben verwerfen?')
   function openWorld(section = 'overview', fromChat = false) {
     if (!account?.admin || world.open) return
     world.append(root)
@@ -67,9 +67,9 @@ export function gate(transmit, leave, audio, gm, icon) {
       if (!playing) transmit({op:'roster'})
     }
   }
-  world.oncancel = (e) => {
+  world.oncancel = async (e) => {
     e.preventDefault()
-    if (discard()) closeWorld()
+    if (!dirty() || await discard()) closeWorld()
   }
   function filterUsers() {
     for (const row of root.querySelectorAll('[data-search]'))
@@ -108,8 +108,8 @@ export function gate(transmit, leave, audio, gm, icon) {
       drawAgent(q('.traveller'))
     }
   }
-  function switchPage(next, target, fromChat = false) {
-    if (!discard()) {
+  async function switchPage(next, target, fromChat = false) {
+    if (dirty() && !await discard()) {
       q('#admin-page').value = page
       return
     }
@@ -446,8 +446,8 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (btn) btn.disabled = true
     transmit(sealAccountRequest({ ...payload, ...loginLanguage(), directory }, key))
   }
-  function selectAgent(id) {
-    if (!discard()) {
+  async function selectAgent(id) {
+    if (dirty() && !await discard()) {
       q('#agent-choice').value = selected
       return
     }
@@ -455,14 +455,14 @@ export function gate(transmit, leave, audio, gm, icon) {
     q('#account-error').textContent = ''
     paintAdmin()
   }
-  function editSkyRegion(region) {
+  async function editSkyRegion(region) {
     const current=q('#sky-settings').dataset.region
     const auto=q('#sky-auto')
     if (region===current) {
       q('#sky-live').elements.scope.value=region
       return skyPreview(root,data.climate)
     }
-    if (auto.dataset.profile && !confirm('Ungespeicherte Eingaben verwerfen?')) {
+    if (auto.dataset.profile && !await confirmText('Ungespeicherte Eingaben verwerfen?')) {
       auto.elements.region.value=current
       return
     }
@@ -515,7 +515,7 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (mode === 'create' && e.target.name !== 'character') preview(root)
     if (mode === 'admin') q('#account-error').textContent = ''
   }
-  root.onsubmit = (e) => {
+  root.onsubmit = async (e) => {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.target))
     if (world.open) submitting = e.target
@@ -531,7 +531,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       const successor = whole && account.successors?.find(u => u.id === values.successor)
       const transfer = successor ? '\n' + t('Serverleitung übergeben an') + ' ' + successor.name : ''
       e.target.elements.currentPassword.value = ''
-      if (!window.confirm(t(question) + '\n' + name + transfer)) return
+      if (!await confirmText(t(question) + '\n' + name + transfer) || mode !== 'deletion' || deletion?.id !== id) return
       q('#account-error').textContent = ''
       return secret({
         op: whole ? 'deleteAccount' : 'deleteCharacter',
@@ -612,7 +612,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       if(dialog)dialog.innerHTML=languagePicker()+learningPanel({...account.learning,ask:true},language(),true)
     }
   })
-  root.onclick = (e) => {
+  root.onclick = async (e) => {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
@@ -666,7 +666,7 @@ export function gate(transmit, leave, audio, gm, icon) {
       return drawAgent(b.form)
     }
     if (world.open && op === 'back') {
-      if (discard()) closeWorld()
+      if (!dirty() || await discard()) closeWorld()
       return
     }
     if (op === 'nextMusic') {
@@ -690,7 +690,7 @@ export function gate(transmit, leave, audio, gm, icon) {
     }
     if (
       ['promote', 'demote'].includes(op) &&
-      !confirm(
+      !await confirmText(
         b.closest('.character').querySelector('strong').textContent +
           (op === 'promote'
             ? ' vollen Zugriff auf die Weltverwaltung erteilen?'
@@ -703,18 +703,18 @@ export function gate(transmit, leave, audio, gm, icon) {
       const title = b.closest('.topline')?.querySelector('b')?.textContent
       const prompt = op === 'modelSelect' ? 'Für die ganze Welt zu ' + title + ' wechseln?' :
         id === 'on' ? 'Modellwechsel für diese Welt sperren?' : 'Modellwechsel wieder erlauben?'
-      if (!revision || !confirm(prompt)) return
+      if (!revision || !await confirmText(prompt)) return
       return transmit({ op:'admin', action:op, id, revision })
     }
-    if (op === 'startBoss' && !confirm(t('Weltboss für alle rufen?') + '\n' + b.textContent)) return
-    if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
+    if (op === 'startBoss' && !await confirmText(t('Weltboss für alle rufen?') + '\n' + b.textContent)) return
+    if (op === 'stopEvent' && !await confirmText('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
       return deletionForm(op === 'removeAccount', id)
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
     if (op === 'takeover') {
       const current = account?.chars.find((c) => c.id === id && c.online)
-      if (!current || !confirm(current.name + ' hier weiterspielen? Das andere Gerät wird abgemeldet.')) return
+      if (!current || !await confirmText(current.name + ' hier weiterspielen? Das andere Gerät wird abgemeldet.')) return
       return transmit({ op: 'select', id, takeover: true, proof: updates.proof() })
     }
     if (op === 'select') return transmit({ op, id, proof: updates.proof() })
@@ -726,7 +726,7 @@ export function gate(transmit, leave, audio, gm, icon) {
     if (op === 'import') return transmit({ op, id })
     if (
       ['kick', 'block', 'mute'].includes(op) &&
-      !confirm(
+      !await confirmText(
         'Dieses Konto wirklich ' +
           (op === 'kick' ? 'trennen' : op === 'mute' ? 'für 1 Stunde stummschalten' : 'sperren') +
           '?',
