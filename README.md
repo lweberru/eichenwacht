@@ -9,7 +9,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 1. Wähle **Heim & Tiere → Tiere → Himmelsdrache → Aufsteigen**. Am Boden läuft der Drache langsamer als ein Pferd.
 2. Suche außerhalb des Kampfes eine trockene, freie Stelle und drücke **Abheben** oder **Bild auf**. Zwei Sekunden lang kannst du noch abbrechen. Ein Treffer unterbricht den Start.
 3. Steuere wie beim Reiten und halte rechts unten **Hoch** oder **Runter** gedrückt. An der Tastatur funktionieren **Bild auf** und **Bild ab**. Lässt du los, hält der Drache seine Höhe über dem Gelände. Er fliegt mit bis zu 17 m/s in maximal 24 m Höhe.
-4. Überfliege Hindernisse mit mindestens 14 m Abstand zum Boden. Über Wasser hält der Drache mindestens 2 m Höhe. Zum Landen halte **Runter** über freiem, trockenem Boden. Erst nach der Landung kannst du kämpfen oder absteigen.
+4. Vor Baumkronen und Dächern steigt der Drache selbstständig und sinkt dahinter wieder auf deine gewählte Höhe. Über Wasser hält der Drache mindestens 2 m Höhe. Die Höhenanzeige nennt dir das Hindernis beim automatischen Steigen und bei gesperrter Landung. Laub kannst du durchfliegen. Zum Landen halte **Runter** über freiem, trockenem Boden. Erst nach der Landung kannst du kämpfen oder absteigen.
 
 **Heim & Tiere → Tiere** · Beim Freilassen eines Begleiters zeigt das Spiel Tierart und Erfahrung. Erst ein zweiter Druck auf **Freilassen** bestätigt die Entscheidung. Mit **Abbrechen** oder Escape behältst du das Tier. Bei den Reittieren siehst du neben dem Tempo, wie viel Ausdauer Mondhorn und Glutmähne beim Sprinten sparen.
 

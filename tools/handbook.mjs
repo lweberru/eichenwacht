@@ -596,11 +596,11 @@ table(
   ]),
 )
 out.push(
-  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
+  `**${skywing.name}** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst ${launchMs/1000} Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis ${maxFlight} m. Flugtempo ${flightSpeed} m/s. Der Drache steigt vor Bäumen und Dächern automatisch und kehrt danach auf die gewählte Höhe zurück. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.`,
   '',
   'Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.',
   '',
-  '**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.',
+  '**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 50 bzw. 60 und zum Zähmen Rang 60 bzw. 70. Der Nebelschweif verlangsamt bis zu drei Gegner für 3–4 Sekunden. Der Sternhirsch heilt je nach Stufe 10–20 Leben.',
   '',
   'Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit. [Alle neun Fähigkeiten und Kampfregeln](docs/BEGLEITER.md)',
   '',

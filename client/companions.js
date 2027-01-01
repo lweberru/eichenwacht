@@ -17,8 +17,8 @@ export const petMoves = {
   boar: ['Keileransturm', 'Stürmt vor und verlangsamt gewöhnliche Gegner für 1,5 s.'],
   stag: ['Geweihstoß', 'Verzögert den nächsten Angriff gewöhnlicher Gegner um bis zu 1 s.'],
   owl: ['Sturzflug', 'Ein Sturzflug gibt dir 4 Mana zurück.'],
-  mistfox: ['Nebelfrost', 'Ein Eisstoß auf bis zu 5 m verlangsamt gewöhnliche Gegner für 2 s.'],
-  starstag: ['Sternengeweih', 'Ein magischer Stoß auf bis zu 5 m heilt dich um bis zu 4 Leben.'],
+  mistfox: ['Nebelfrost', 'Eisstoß bis 7 m. Verlangsamt das Ziel und bis zu zwei weitere Angreifer im Umkreis von 3 m je nach Tierstufe für 3–4 s. Eliten sind immun.'],
+  starstag: ['Sternengeweih', 'Ein magischer Treffer bis 5 m heilt dich je nach Tierstufe um 10–20 Leben.'],
   wyrm: ['Flammenatem', 'Speit Feuer auf ein Ziel in bis zu 6 m Entfernung.'],
 }
 

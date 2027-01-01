@@ -1346,7 +1346,7 @@ function walk(dt, now, arr) {
     p.a = state.me.a
     return
   }
-  if (state.saddle || (state.me.flight && state.me.flight.height < 1)) {
+  if (state.saddle || (state.me.flight && state.me.flight.height === 0)) {
     steer(0, 0)
     p.x = state.me.x
     p.z = state.me.z
@@ -1415,14 +1415,17 @@ function walk(dt, now, arr) {
     return
   }
   if (flying(state.me)) {
-    const height = state.me.flight.height
     const step = Math.min(flightSpeed * dt, goal ? dist(goal,p) : Infinity)
     const age = Math.max(0, Math.min(.09, (now-anchor)*.001))
     p.sprinting = false
-    if (dx || dz) flightStep(p,dx*step,dz*step,height,state.homes)
+    const predicted = {x:state.me.x,z:state.me.z}
+    if (dx || dz) {
+      flightStep(p,dx*step,dz*step)
+      flightStep(predicted,dx*flightSpeed*age,dz*flightSpeed*age)
+    }
     const factor = 1-Math.exp(-dt*20)
-    p.x += (state.me.x + dx*flightSpeed*age - p.x)*factor
-    p.z += (state.me.z + dz*flightSpeed*age - p.z)*factor
+    p.x += (predicted.x - p.x)*factor
+    p.z += (predicted.z - p.z)*factor
     return
   }
   const speed = travelSpeed(

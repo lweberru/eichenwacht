@@ -860,11 +860,11 @@ Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in G
 | Mondhorn | Wald | 60 | 40 | 55 | 18 × Sternkraut | 1 | 211 % | 75 % |
 | Glutmähne | Steppe | 70 | 50 | 68 | 4 × Feuerherz | 1 | 221 % | 90 % |
 
-**Himmelsdrache** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst 2 Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis 24 m. Flugtempo 17 m/s. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.
+**Himmelsdrache** · Nur als besondere Belohnung erhältlich. Wähle im Stall Aufsteigen und dann Abheben. Du brauchst 2 Sekunden Ruhe auf freiem, trockenem Boden. Hoch und Runter oder Bild auf und Bild ab steuern die Flughöhe bis 24 m. Flugtempo 17 m/s. Der Drache steigt vor Bäumen und Dächern automatisch und kehrt danach auf die gewählte Höhe zurück. Zum Landen über freiem Land Runter halten. Während des Fluges ist der Kampf gesperrt.
 
 Im Moor ziehen Nebelbänke auf, im Norden schneit es und in der Kupfersteppe rollen Steppenläufer im Wind. Dichter Nebel begrenzt die Sicht am Tag auf 16 m. Auch Gegner und KI-Abenteurer sehen weniger. Der Pfeil zeigt, wohin der Wind weht. Mit Rückenwind näherst du dich unauffälliger. Bei Gegenwind entdecken dich Monster und Wachen früher.
 
-**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 15 und 35.
+**Skills → Tierfährte lesen** zeigt die Tierarten und nötigen Ränge. Die Tiere wechseln ihre Weide. Bei Erfolg führt der erste Hinweis zu einer älteren Spur. Gehe den Abdrücken nach und halte auf den letzten Metern selbst Ausschau. Mit Übung werden sie deutlicher und dichter. Du kannst jedes Tier auch ohne Fährte entdecken. Für die Begleiter Nebelschweif und Sternhirsch brauchst du zum Spurenlesen Rang 50 bzw. 60 und zum Zähmen Rang 60 bzw. 70. Der Nebelschweif verlangsamt bis zu drei Gegner für 3–4 Sekunden. Der Sternhirsch heilt je nach Stufe 10–20 Leben.
 
 Unter Heim und Tiere wählst du für jedes gerufene Tier einen Modus. Defensiv schützt es dich bis 6 m, unterstützend folgt es deinem letzten Treffer bis 18 m. Friedlich greift es nie an. Die Pfote kennzeichnet seine Treffer. Jede Tierart hat eine eigene Spezialfähigkeit mit 10 Sekunden Wartezeit. [Alle neun Fähigkeiten und Kampfregeln](docs/BEGLEITER.md)
 
@@ -1464,8 +1464,8 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Frostschimmel | Schneefelder | 130 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
 | Mondhorn | Wald | 145 | 0 | Friedlich | 18 × Sternkraut | 18 % ab Rang 60 |
 | Glutmähne | Steppe | 155 | 0 | Friedlich | 4 × Feuerherz | 17 % ab Rang 70 |
-| Nebelschweif | Schneefelder | 32 | 0 | Friedlich | 1 × Forelle | 38 % ab Rang 30 |
-| Sternhirsch | Wald | 110 | 0 | Friedlich | 1 × Sternkraut | 41 % ab Rang 50 |
+| Nebelschweif | Schneefelder | 32 | 0 | Friedlich | 1 × Forelle | 21 % ab Rang 60 |
+| Sternhirsch | Wald | 110 | 0 | Friedlich | 1 × Sternkraut | 21 % ab Rang 70 |
 | Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 33 % ab Rang 0 |
 | Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 40 % ab Rang 0 |
 | Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 28 % ab Rang 0 |

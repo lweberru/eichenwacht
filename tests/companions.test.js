@@ -1,3 +1,4 @@
+import { maxima } from '../client/progression.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -41,7 +42,7 @@ test('All tameable companions have a named ability and individual hit feedback',
     assert.equal(petStats(p).xp,1)
     if(type==='hare') assert.equal(p.sp,54)
     if(type==='owl') assert.equal(p.mp,54)
-    if(type==='starstag') assert.equal(p.hp,54)
+    if(type==='starstag') assert.equal(p.hp,60)
     if(type==='stag') assert.equal(m.attackAt,g.now+1000)
     if(type==='boar' || type==='mistfox') assert.ok(m.slow>g.now)
     if(['fox','wolf','wyrm'].includes(type)) assert.ok(hit.value>base,type)
@@ -173,4 +174,35 @@ test('Confirming a release checks the displayed pet and progress, including the 
   assert.deepEqual(g.snapshot(s).me.pets,[])
   assert.deepEqual(p.petProgress,[])
   assert.equal(s.pet,null)
+})
+
+test('Sternhirsch heals by pet level and respects healing modifiers and maximum health', () => {
+  for (const [hp, factor, gain] of [[50,1,20],[50,.5,10]]) {
+    const {g,p,step,events} = setup('starstag')
+    p.petProgress = [{type:'starstag',xp:1000}]
+    g.healing = (_,amount) => amount * factor
+    step()
+    assert.equal(p.hp,hp+gain)
+    assert.equal(events.find(e=>e.fx==='companion').motion.gain,gain)
+  }
+  const {p,step} = setup('starstag')
+  const max = maxima(p).hp
+  p.hp = max - 1
+  step()
+  assert.equal(p.hp,max)
+})
+
+
+test('Nebelfrost spreads only to two additional nearby attackers, without damage or pulls', () => {
+  for (const [xp,duration] of [[0,3000],[1000,4000]]) {
+    const {g,p,m,step} = setup('mistfox')
+    p.petProgress = [{type:'mistfox',xp}]
+    const others = [{elite:true},{willUntil:g.now+5000},{target:null},{x:5.2},{},{},{}]
+      .map((spec,i)=>({...m,id:'mob'+i,x:2,...spec}))
+    g.mobs.push(...others)
+    step()
+    assert.equal(m.slow,g.now+duration)
+    assert.deepEqual(others.map(o=>o.slow||0),[0,0,0,0,m.slow,m.slow,0])
+    assert.ok(others.every(o=>o.hp===90))
+  }
 })

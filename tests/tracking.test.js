@@ -177,7 +177,7 @@ test('Fantasy mounts lead in speed and stamina with the hardest trails and tamin
   assert.ok(trackable.embermane.track > trackable.moonhorn.track && trackable.moonhorn.track > trackable.frostmare.track)
 })
 
-import { landingSite, flightStep, maxFlight } from '../client/flight.js'
+import { landingSite, flightStep, flightClearance, maxFlight } from '../client/flight.js'
 import { species } from '../client/depths.js'
 
 test('Belohnungsdrache bleibt aus der Wildnis, hebt verzögert ab und kämpft nur am Boden',()=>{
@@ -253,10 +253,10 @@ test('Belohnungsdrache bleibt aus der Wildnis, hebt verzögert ab und kämpft nu
 
 test('Flug beachtet Kartenrand, Häuser und freien Landeplatz',()=>{
   const p={x:1,z:-38}, homes=[{x:3,z:-38,r:1}]
-  assert.equal(flightStep(p,2,0,4,homes),false)
-  assert.equal(flightStep(p,2,0,18,homes),true)
+  assert.equal(flightStep(p,2,0),true)
+  assert.ok(flightClearance(p,homes).floor >= 10)
   assert.equal(landingSite(p,homes),false)
-  assert.equal(flightStep(p,9000,0,24,homes),false)
+  assert.equal(flightStep(p,9000,0),false)
 })
 
 import { river, wet } from '../client/land.js'
@@ -286,9 +286,59 @@ test('Über Wasser bleibt der Himmelsdrache in der Luft, Kurzbefehle wirken und 
   for(let i=0;i<5;i++){press(-1);tick(5)}
   assert.ok(p.flight.height>=2)
   assert.equal(p.flight.blocked,'land')
+  assert.equal(g.snapshot(s).me.flight.obstacle,'water')
   const reloaded=new Game(JSON.parse(JSON.stringify(g.db)))
   const saved=reloaded.login('Flug',()=>{}).p
   assert.ok(!saved.flight)
   assert.equal(saved.x,start.x)
   assert.equal(saved.z,start.z)
+})
+
+test('Rare companions are the two hardest companions to tame',()=>{
+  const p={skills:{tame:100}}
+  assert.deepEqual(['mistfox','starstag'].map(t=>odds(p,t)),[51,44])
+  for(const [type,def] of Object.entries(species))
+    if(def.companion && !wildCompanions[type]) assert.ok(odds(p,type)>51,type)
+})
+
+test('Low flight climbs over a roof without losing speed, descends and stops only at the map edge',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Testflug','Testflug')
+  const s=g.login('Testflug',()=>{}), p=s.p
+  Object.assign(p,{x:1,z:-38,mount:'skywing',steeds:['skywing']})
+  g.handle(s,{op:'flight',direction:1})
+  const tick=()=>g.tick(.05,g.now+50)
+  for(let i=0;i<60;i++) tick()
+  g.db.homes.push({type:'house',x:10,z:-38,r:2,guests:[],owner:'Other'})
+  const move=()=>{g.handle(s,{op:'move',dx:1,dz:0});tick()}
+  for(let i=1;i<=110;i++){
+    move()
+    if(i===3) assert.ok(p.flight.height>4 && p.flight.height<10)
+    assert.ok(Math.abs(p.x-(1+i*.85))<.001)
+    if(i===10) {
+      assert.ok(p.flight.height>=10)
+      assert.equal(g.snapshot(s).me.flight.obstacle,'roof')
+    }
+    if(i===45) assert.equal(p.flight.height,4)
+  }
+  Object.assign(p,{x:395,z:0})
+  move()
+  assert.equal(p.x,395)
+  assert.equal(g.snapshot(s).me.flight.blocked,'edge')
+})
+
+test('Leaves do not trigger climbing and a low roof does not change a higher cruise altitude',()=>{
+  const g=new Game({spawns:[]})
+  g.create('Testflug','Testflug')
+  const s=g.login('Testflug',()=>{}),p=s.p
+  Object.assign(p,{x:1,z:-38,mount:'skywing',steeds:['skywing']})
+  Object.assign(s,{dx:1,dz:0,movingAt:g.now})
+  p.flight={height:9,cruise:9,ready:g.now,launched:true,x:1,z:-38}
+  g.db.homes.push({type:'house',cover:7,x:3,z:-38,r:1},{type:'tree',s:2,x:3,z:-36.4,r:.45})
+  for(let i=1;i<=5;i++) {
+    g.tick(.05,g.now+50)
+    assert.equal(p.flight.height,9)
+    assert.equal(p.flight.obstacle,undefined)
+    assert.ok(Math.abs(p.x-(1+i*.85))<.001)
+  }
 })

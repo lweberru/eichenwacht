@@ -6,7 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.155 · Himmelsdrache · 1. Januar 2027 · live
+## 1.3.156 · Freier Drachenflug und seltene Begleiter · 1. Januar 2027
+
+- Der Himmelsdrache überfliegt Bodenhindernisse automatisch und kehrt zur gewählten Höhe zurück. Du kannst durch Laub und über niedrige Dächer fliegen, ohne abzubremsen. Die Höhenanzeige nennt den Grund beim Steigen oder bei gesperrter Landung und warnt am Kartenrand. Landen geht weiterhin nur auf freiem, trockenem Boden.
+- Der Sternhirsch heilt pro Spezialtreffer 10–20 Leben. Der Nebelschweif verlangsamt bis zu drei Gegner für 3–4 Sekunden. Beide sind schwieriger aufzuspüren und zu zähmen. [Werte und Regeln](BEGLEITER.md)
+
+Die Höhenprüfung in `client/flight.js` nutzt Gebäudehöhen der Ortsplanung und Schätzwerte je Objekttyp. Der Server prüft bis zu 16 m voraus entlang der Flugrichtung. Die Begrenzung auf 24 m über Grund bleibt. Browser und Server prüfen horizontal nur den Rand der Oberwelt. Die Höhenanzeige nutzt den vom Server ermittelten Hindernistyp. Die Werte unten zu 14 m und Begleitern beschreiben den alten Stand.
+
+## 1.3.155 · Himmelsdrache · 1. Januar 2027
 
 - `client/mounts.js` trennt zähmbare Tiere von der Liste der Reittiere. Nur der explizite Admin-Befehl `/reittier Himmelsdrache an` oder der Einzelschalter vergibt `skywing`. Eine automatische Belohnungsvergabe ist offen.
 - `server/flight.js` prüft Besitz, Kampf, Start, Höhe und Landung. `client/flight.js` liefert die gemeinsamen Bewegungsregeln. Die Höhe bezieht sich auf den Boden. Hindernisse nutzen eine einheitliche Überflughöhe von 14 m. Eine genaue Dach- oder Baumkronenvermessung findet nicht statt.

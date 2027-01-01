@@ -1,8 +1,8 @@
 # Tierbegleiter in Eichenwacht
 
-Stand 1.3.135 · 30. Dezember 2026
+Stand 1.3.156 · 1. Januar 2027
 
-Ein gerufenes Tier hilft im Kampf gegen Monster. Seine Bewegung, Stimme und Treffer zeigen, wann es eingreift. Der Spieler entscheidet pro Tier, wie weit es sich vom Charakter entfernen darf und ob es kämpfen soll. Die fünf Reittiere bleiben davon unabhängig.
+Ein gerufenes Tier hilft im Kampf gegen Monster. Seine Bewegung, Stimme und Treffer zeigen, wann es eingreift. Der Spieler entscheidet pro Tier, wie weit es sich vom Charakter entfernen darf und ob es kämpfen soll. Die Reittiere bleiben davon unabhängig.
 
 ## Bedienung
 
@@ -16,6 +16,15 @@ Unter **Heim & Tiere → Tiere** erscheint das gerufene Tier direkt unter den Re
 
 Eine Zielauswahl allein löst keinen Unterstützungsangriff aus. Schaden über Zeit und die Treffer des Tiers verlängern den Auftrag nicht. Ist das Ziel besiegt oder außer Reichweite, sucht das Tier bei Bedarf einen Angreifer oder kehrt zurück. Ein Wechsel zu Friedlich wirkt auch während der eigenen Angriffswartezeit.
 
+## Seltene Begleiter
+
+| Tier | Fährtenlesen | Tierzähmung | Chance bei Tierzähmung 100 |
+| --- | ---: | ---: | ---: |
+| Nebelschweif | 50 | 60 | 51 % |
+| Sternhirsch | 60 | 70 | 44 % |
+
+Die Fährte ist optional. Bei der Zähmung zählt der effektive Fertigkeitswert. Bereits gezähmte Tiere behalten ihren Fortschritt. Der Sternhirsch heilt auf Stufe 1 um 10 Leben, danach pro Stufe um eins mehr. Die Verlangsamung des Nebelschweifs beginnt bei 3 Sekunden und steigt je Stufe um 0,1 Sekunden. Sie springt nur von einem erfolgreich verlangsamten Ziel auf sichtbare Angreifer des Tierführers über. Die zusätzlichen Ziele erleiden keinen Schaden. Willenskraft schützt jedes Ziel einzeln.
+
 ## Fähigkeiten
 
 Der erste erfolgreiche Treffer nutzt die Spezialfähigkeit. Danach ist sie nach zehn Sekunden beim nächsten Treffer wieder verfügbar. Der Timer gilt gemeinsam für alle Begleiter einer Figur. Der normale Angriff hat 1,45 Sekunden Abstand. Seine Stärke steigt wie bisher mit Tierkunde und Stufe. Die Prozentwerte beziehen sich auf diesen Schaden vor der Schadensberechnung am Gegner.
@@ -28,8 +37,8 @@ Der erste erfolgreiche Treffer nutzt die Spezialfähigkeit. Danach ist sie nach 
 | Wildkeiler | Keileransturm | Stürmt mit höherem Tempo an und bremst gewöhnliche Gegner 1,5 Sekunden lang. |
 | Kronenhirsch | Geweihstoß | Senkt den Kopf und verschiebt den nächsten regulären Angriff eines gewöhnlichen Gegners auf frühestens eine Sekunde nach dem Treffer. Laufende Angriffsvorbereitungen bleiben bestehen. |
 | Schnee-Eule | Sturzflug | Stößt herab und gibt bis zu 4 Mana zurück. |
-| Nebelschweif | Nebelfrost | Trifft mit Eis aus bis zu 5 m und verlangsamt gewöhnliche Gegner für 2 Sekunden. |
-| Sternhirsch | Sternengeweih | Sendet aus bis zu 5 m einen magischen Stoß aus und heilt bis zu 4 Leben. |
+| Nebelschweif | Nebelfrost | Eisstoß bis 7 m. Verlangsamt das Ziel und bis zu zwei weitere Angreifer im Umkreis von 3 m je nach Tierstufe für 3–4 s. Eliten sind immun. |
+| Sternhirsch | Sternengeweih | Ein magischer Treffer bis 5 m heilt dich je nach Tierstufe um 10–20 Leben. |
 | Lindwurm | Flammenatem | Speit Feuer auf ein einzelnes Ziel aus bis zu 6 m. Grundschaden des Spezialtreffers +40 %. |
 
 Feuer und Eis berücksichtigen die elementare Stärke und Schwäche des Ziels. Die Reichweiten der Spezialangriffe gelten ab dem Tier. Reguläre Angriffe erfordern höchstens 1,65 m Abstand. Champions und Weltbosse sind von der Verlangsamung und Angriffsverzögerung ausgenommen. Ein erfolgreicher Treffer gibt 1 EP, auch beim Doppelbiss. Füttern, Fortschritt, Stufen und Stallplätze bleiben erhalten.

@@ -59,9 +59,21 @@ function findEnemy(g, s) {
   return s.petThreat
 }
 
+// Capture attackers before the direct hit can alert nearby pack members.
+function frostTargets(g, p, enemy) {
+  const targets = []
+  for (const m of g.mobs) {
+    if (m === enemy || m.target !== p.id || m.elite || m.willUntil > g.now ||
+        dist(enemy,m) > 3 || !eligible(g,p,m) || !clearShot(g,enemy,m)) continue
+    targets.push(m)
+    if (targets.length === 2) break
+  }
+  return targets
+}
+
 function strike(g, s, enemy, special) {
   const { pet, p } = s, type = pet.type
-  const { damage, until } = petStats(p)
+  const { damage, until, level } = petStats(p)
   const element = special && ({ wyrm: 'fire', mistfox: 'ice' })[type]
   const factor = !special ? 1 :
     type === 'fox' && enemy.hp < enemy.max / 2 ? 1.75 :
@@ -70,6 +82,7 @@ function strike(g, s, enemy, special) {
   const before = enemy.hp, at = { x:enemy.x, z:enemy.z, id:enemy.id }
   const magic = !!element || (special && type === 'starstag')
   s.petAt = g.now + 1450
+  const attackers = element === 'ice' && frostTargets(g,p,enemy)
   g.hit(p, enemy, Math.round(damage * factor), magic, magic, false, 'lore')
   const dealt = before - Math.max(0, enemy.hp)
   if (!(dealt > 0)) return
@@ -82,12 +95,17 @@ function strike(g, s, enemy, special) {
     const stat = ({ hare:'sp', owl:'mp', starstag:'hp' })[type]
     if (stat) {
       const was = p[stat]
-      p[stat] = Math.min(maxima(p)[stat], was + (stat === 'hp' ? Math.min(4,g.healing(p,4)) : 4))
+      const amount = stat === 'hp' ? g.healing(p, 9 + level) : 4
+      p[stat] = Math.min(maxima(p)[stat], was + amount)
       gain = Math.round(p[stat] - was)
     }
     if (enemy.hp > 0 && !enemy.elite && !(enemy.willUntil > g.now)) {
-      if (type === 'boar' || type === 'mistfox')
-        enemy.slow = Math.max(enemy.slow || 0, g.now + (type === 'boar' ? 1500 : 2000))
+      if (type === 'boar') enemy.slow = Math.max(enemy.slow || 0, g.now + 1500)
+      if (attackers) {
+        const end = g.now + 3000 + (level - 1) * 100
+        enemy.slow = Math.max(enemy.slow || 0, end)
+        for (const m of attackers) m.slow = Math.max(m.slow || 0, end)
+      }
       if (type === 'stag' && !enemy.windup)
         enemy.attackAt = Math.max(enemy.attackAt || 0, g.now + 1000)
     }
@@ -119,7 +137,7 @@ export function tickCompanion(g, s, dt) {
   const enemy = !feeding && findEnemy(g,s)
   const goal = enemy || p, d = dist(pet,goal)
   const special = !(p.petSpecialAt > now)
-  const range = special && ({ mistfox:5, starstag:5, wyrm:6 })[pet.type] || 1.65
+  const range = special && ({ mistfox:7, starstag:5, wyrm:6 })[pet.type] || 1.65
   const stop = enemy ? range - 0.25 : feeding ?
     ({ hare:0.94, fox:1.41, boar:1.71, wolf:1.97, stag:2.06, owl:1.25, wyrm:2.04 })[pet.type] ?? 1.4 : 1.45
   if (d > 0.01 && (enemy || feeding || d > stop)) pet.a = Math.atan2(goal.x-pet.x,goal.z-pet.z)

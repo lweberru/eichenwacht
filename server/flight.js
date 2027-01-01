@@ -1,8 +1,6 @@
 import { combatTime } from '../client/survival.js'
 import { leap } from '../client/relief.js'
-import { wet } from '../client/land.js'
-import { clear, nearby } from '../client/world.js'
-import { launchMs, flightSpeed, maxFlight, climbRate, landingSite, flightStep, flying } from '../client/flight.js'
+import { launchMs, flightSpeed, maxFlight, climbRate, landingSite, flightClearance, flightStep, flying } from '../client/flight.js'
 
 function ready(g,s) {
   const p = s.p, now = g.now
@@ -56,27 +54,35 @@ export function fly(g,s,dt) {
   const step = climbRate * dt
   const dir = g.now < s.liftUntil ? s.lift || s.tapLift : 0
   s.tapLift = 0
-  // One tap takes off and settles into a low hover. Down always overrides automatic ascent.
+  // The chosen height survives automatic climbs. A held descent can land
+  // only on a dry, unobstructed site, never just because a roof ended.
   if (dir < 0) f.launched = true
-  const floor = !clear(p,nearby(p,g.db.homes),.8,true) ? 14 : wet(p) ? 2 : 0
-  const next = f.height + step * (f.launched ? dir : 1)
-  if (next <= 0 && landingSite(p,g.db.homes)) {
+  const next = (dir > 0 ? f.height : f.cruise ?? f.height) + step * (f.launched ? dir : 1)
+  if (f.height <= step && next <= 0 && dir < 0 && landingSite(p,g.db.homes)) {
     delete p.flight
     s.next = g.now + 350
     s.lift = 0
     return true
   }
-  f.height = Math.min(maxFlight, Math.max(floor, .01, next))
-  if (!f.launched && f.height >= 4) {
+  f.cruise = Math.min(maxFlight, Math.max(.01, next))
+  if (!f.launched && f.cruise >= 4) {
     f.launched = true
-    if (!dir) f.height = 4
+    if (!dir) f.cruise = 4
   }
-  f.blocked = dir < 0 && next < floor ? 'land' : undefined
-  if (f.height >= 1 && g.now-s.movingAt < 1600 && (s.dx || s.dz)) {
+  if (f.launched && !dir) f.cruise = Math.max(1, f.cruise)
+  const moving = g.now-s.movingAt < 1600 && (s.dx || s.dz)
+  let advancing = false
+  f.blocked = undefined
+  if (moving) {
     const dist = dt*flightSpeed
-    if (flightStep(p,s.dx*dist,s.dz*dist,f.height,g.db.homes)) s.movedAt = g.now
-    else f.blocked = 'climb'
+    advancing = flightStep(p,s.dx*dist,s.dz*dist)
+    if (advancing) s.movedAt = g.now
+    else f.blocked = 'edge'
   }
+  const {floor,obstacle} = flightClearance(p,g.db.homes,advancing ? s.dx : 0,advancing ? s.dz : 0)
+  f.obstacle = floor > f.cruise ? obstacle : undefined
+  if (!f.blocked && dir < 0 && next < floor) f.blocked = 'land'
+  f.height = Math.max(floor, f.cruise, f.height - step)
   if (landingSite(p,g.db.homes)) { f.x = p.x; f.z = p.z }
   return true
 }

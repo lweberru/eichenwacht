@@ -58,12 +58,12 @@ export const skywing = { name:'Himmelsdrache', pace:1.26, need:0, ride:0 }
 export const rideables = { ...mounts, skywing }
 export const wildCompanions = {
   mistfox: {
-    name: 'Nebelschweif', habitat: 'frost', track: 15, tame: true, need: 30,
+    name: 'Nebelschweif', habitat: 'frost', track: 50, tame: true, need: 60,
     hp: 32, dmg: 0, companion: 6, food: 'fish', spots: 2, seconds: 540,
     voice: [810, 1660, 2, 'sine'],
   },
   starstag: {
-    name: 'Sternhirsch', habitat: 'wood', track: 35, tame: true, need: 50,
+    name: 'Sternhirsch', habitat: 'wood', track: 60, tame: true, need: 70,
     hp: 110, dmg: 0, companion: 8, food: 'herb', spots: 2, seconds: 780, height: 3.2,
     voice: [230, 650, 1, 'triangle'],
   },

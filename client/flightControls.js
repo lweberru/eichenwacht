@@ -1,6 +1,17 @@
 import { t } from './i18n.js'
 import { launchMs } from './flight.js'
 
+const obstacles = {
+  roof:'Dach', tree:'Baum', rock:'Fels', wall:'Mauer oder Zaun', water:'Wasser', object:'Bodenhindernis',
+}
+export function flightStatus(f) {
+  const height = Math.round(f.height)+' m'
+  if (f.blocked === 'edge') return height+' · '+t('Kartenrand')
+  if (!f.obstacle) return height
+  const reason = t(obstacles[f.obstacle])
+  return height+' · '+(f.blocked === 'land' ? t('Landung gesperrt')+' · ' : '↑ ')+reason
+}
+
 export function flightControls(send) {
   const hud = document.getElementById('hud')
   const launch = document.getElementById('takeoff')
@@ -55,7 +66,7 @@ export function flightControls(send) {
     launch.hidden = !available || active
     if (!available) { last = undefined; return }
     const label = charging ? t('Start')+' · '+Math.ceil(Math.min(launchMs,f.ready-state.now)/1000)+' s'
-      : active ? Math.round(f.height)+' m'+(f.blocked ? ' · '+t(f.blocked==='land'?'Landeplatz suchen':'Höher steigen') : '')
+      : active ? flightStatus(f)
       : t('Abheben')
     if (label === last) return
     last = label
