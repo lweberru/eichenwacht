@@ -787,7 +787,7 @@ Die Startseite bietet unter `/#filme` einen lokalen Player. `client/filmGallery.
 
 `turmwache/provider.mjs` liest bei `STACKIT_MODEL_STATUS=1` alle zwei Minuten die öffentliche Statusseite. Nur bei bestätigtem STACKIT-Endpunkt für die Spiel-KI aktivieren. Bei Anbieterwechsel deaktivieren. Die Betriebsabfragen enthalten den Status und den letzten Modellfall im Tagesbericht. Ein alter Sensor liefert nur den gemeinsamen Zähler und erlaubt keine Anbieterzuordnung. Die Übergangsreihenfolge und Grenzen stehen in `turmwache/README.md`. Keine Änderung am Spiel, am MCP-Protokoll oder an den Freigaberechten.
 
-Prüfung mit `node turmwache/test.mjs`. Die Inbetriebnahme separat über frische Werte für `host.speechErrors` und `tagesbericht.stackitModelServing` in `betrieb_updates` prüfen.
+Commit `c7df027` auf main und am 2. Januar 2027 auf Turmwache und Sensor in Betrieb genommen. Alle 46 Tests mit `node turmwache/test.mjs` sowie die Journalprüfung vor und nach dem Update waren erfolgreich. Über `betrieb_updates` wurden getrennte Zähler und über `server_status` die laufende STACKIT-Wartung im Tagesbericht bestätigt. Spiel und MCP liefen durch. Die Anzeige im persönlichen DOT-Chat wurde nicht getestet.
 
 ## Turmwache · Browserprüfung vom 27. Dezember 2026
 
