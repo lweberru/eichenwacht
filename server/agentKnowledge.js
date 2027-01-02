@@ -20,7 +20,8 @@ function publicRows() {
     } catch { /* Optional on independent servers. */ }
   }
   const manual = new URL('HANDBUCH.md',root)
-  const html = fs.readFileSync(new URL('client/handbuch.html',root),'utf8')
+  const guide = new URL('client/handbuch.html', root)
+  const html = fs.existsSync(guide) ? fs.readFileSync(guide, 'utf8') : ''
   return guideRows(fs.existsSync(manual) ? fs.readFileSync(manual,'utf8') : '',html)
 }
 

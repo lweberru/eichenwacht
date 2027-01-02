@@ -15,7 +15,7 @@ import { createVoices } from './voices.js'
 import { createSTT } from './stt.js'
 import { releaseInfo, transfers } from './updates.js'
 import { createDirectory, startHeartbeat } from './directory.js'
-import { createPages, resolveOrigin } from './pages.js'
+import { compactPages, publishedPages, resolveOrigin } from './pageRouter.js'
 import { adventureStats } from './adventureStats.js'
 import { traffic, shortcuts } from './traffic.js'
 import { learningStore } from './learning.js'
@@ -50,9 +50,13 @@ function trimFeedback() {
 trimFeedback()
 setInterval(trimFeedback, 3600000).unref()
 const handoff = transfers(file, release.build)
+const siteRoot = process.env.SITE_ROOT
+const compact = !siteRoot && (!fs.existsSync(path.join(root, 'home.html')) || !fs.existsSync(new URL('./pages.js', import.meta.url)))
+const gameOnly = compact || process.argv.includes('--game-only') || process.env.GAME_ONLY === '1'
 const dashboard = fs.readFileSync(path.join(root, 'statistik.html'), 'utf8')
 const index = Buffer.from(
-  fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build),
+  fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build)
+    .replace('<head>', gameOnly ? '<head><meta name="game-only" content="' + (compact ? 'compact' : 'yes') + '">' : '<head>'),
 )
 const englishIndex = Buffer.from(index.toString()
   .replace('<html lang="de">','<html lang="en">')
@@ -145,7 +149,9 @@ const mime = {
   '.bin': 'application/octet-stream',
 }
 const directory = createDirectory({ game, release, env: process.env })
-const pages = createPages({ root, release, env: process.env, martial: game.martial })
+const pages = compact ? compactPages(release)
+  : siteRoot ? publishedPages(siteRoot, release)
+  : (await import('./pages.js')).createPages({ root, release, martial: game.martial, gameOnly })
 const heartbeat = startHeartbeat({ game, release, env: process.env })
 const clientIp = (req) => {
   const address = req.socket.remoteAddress
@@ -219,6 +225,13 @@ app.on('request', async (req, res) => {
     return sendBuffer(req, res, 200, 'application/json; charset=utf-8', Buffer.from(JSON.stringify(release)), {
       'Cache-Control': 'no-store',
     })
+  }
+  if (gameOnly && name === '/robots.txt') {
+    return sendBuffer(req, res, 200, 'text/plain; charset=utf-8', Buffer.from('User-agent: *\nDisallow: /\n'))
+  }
+  if (gameOnly && name === '/sitemap.xml') {
+    res.writeHead(404)
+    return res.end()
   }
   if (name === '/robots.txt') {
     return sendBuffer(req, res, 200, 'text/plain; charset=utf-8', pages.robots(req), {
@@ -311,14 +324,30 @@ app.on('request', async (req, res) => {
     res.writeHead(308, { Location: name.slice(0, -1) + query })
     return res.end()
   }
+  if (gameOnly && name === '/') {
+    const query = req.url.slice(1)
+    res.writeHead(302, { Location: '/spielen' + query, 'Cache-Control': 'no-store' })
+    return res.end()
+  }
   const gamePage = name === '/spielen' || name === '/index.html'
   const page = name === '/' ? 'home'
     : ['/feedback', '/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
     : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
+  if (gameOnly && page && !['impressum', 'datenschutz'].includes(page) &&
+      (compact || !['feedback', 'handbuch'].includes(page))) {
+    res.writeHead(404)
+    return res.end()
+  }
   if (gamePage || page) {
     const directoryKey = stats.visit(req, gamePage ? 'spielen' : page)
     const lang = requestLanguage(req)
-    let body = gamePage ? gameIndexes[lang] : pages.render(page, req, lang)
+    let body
+    try {
+      body = gamePage ? gameIndexes[lang] : await pages.render(page, req, lang)
+    } catch {
+      res.writeHead(503, { 'Cache-Control': 'no-store', 'Retry-After': '5' })
+      return res.end()
+    }
     if (directoryKey) {
       body = Buffer.from(body.toString().replace('<head>', '<head><meta name="game-directory" content="' + directoryKey + '">'))
     }
@@ -332,6 +361,11 @@ app.on('request', async (req, res) => {
     ext = path.extname(target),
     type = mime[ext]
   let stat = null
+  if (gameOnly && (ext === '.html' || /^(home|presse|filme|vergleich)\//.test(path.relative(root, target).split(path.sep).join('/')) ||
+      /^art\/vorschau\./.test(name.slice(1)))) {
+    res.writeHead(404)
+    return res.end()
+  }
   if (target.startsWith(root) && type) {
     try {
       stat = fs.statSync(target, { throwIfNoEntry: false })

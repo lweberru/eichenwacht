@@ -102,12 +102,13 @@ export const gift = (n) => `${n === 3 ? 25 : 50} ${word('gold')} · ${n} ${word(
 export function communityPanel(a, btn, esc) {
   const c = a.community
   if (!c) return ''
+  const feedback = !globalThis.document?.querySelector?.('meta[name="game-only"][content="compact"]')
   const gold = c.pending + (c.rated && !c.feedbackPaid ? 50 : 0)
   const action = (key, id) => btn(word(key), 'reward-' + key, id)
   const link = location.origin + '/einladung/' + c.code
   return `<details id="community" class="recovery-panel" translate="no"><summary>${word('panel')}${gold ? ' · +' + gold + ' ' + word('gold') : ''}</summary>
- <p>${word('bonus')}<br>${gift(5)} · ${word('voice')} ${c.feedbackPaid ? '✓' : ''}</p>
- ${c.rated ? word('rated') : '<a href="/feedback" target="_blank" rel="noopener">' + word('feedback') + ' ↗</a>'}
+ ${feedback ? `<p>${word('bonus')}<br>${gift(5)} · ${word('voice')} ${c.feedbackPaid ? '✓' : ''}</p>
+ ${c.rated ? word('rated') : '<a href="/feedback" target="_blank" rel="noopener">' + word('feedback') + ' ↗</a>'}` : ''}
  ${action('refresh')}
  <h3>${word('friends')}</h3>
  <p>${word('new')} ${word('start')} · ${gift(3)} ${c.started ? '✓' : ''}</p>

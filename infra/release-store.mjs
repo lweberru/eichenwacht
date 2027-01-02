@@ -23,13 +23,14 @@ function release(path) {
 }
 
 // Match the OpenTofu release ID, including jsonencode's escaping of HTML characters.
-export function buildId(path) {
+export function buildId(path, include = () => true) {
   const sums = {}
   for (const name of fs.readdirSync(path, { recursive: true }).sort()) {
     const file = join(path, name)
     const info = fs.lstatSync(file)
     if (info.isDirectory()) continue
     if (!info.isFile()) throw Error('Unexpected release entry')
+    if (!include(name)) continue
     sums[name] = createHash('sha256').update(fs.readFileSync(file)).digest('hex')
   }
   const json = JSON.stringify(sums).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))

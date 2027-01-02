@@ -6,7 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.169 · Homepage und Handflächen · 2. Januar 2027 · vorbereitet
+## 1.3.170 · Zwei Veröffentlichungen · 2. Januar 2027 · vorbereitet
+
+- [Betriebsarten](SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler) und [Web-Veröffentlichung](../infra/README.md#homepage-separat-veröffentlichen). Die private Planung nutzt für die Trennung dieselbe Liste wie der Archivbau. `infra/knowledge.sh` prüft den Spielanteil des Commits und erzeugt das Spielwissen weiterhin mit dem Handbuch.
+- Bei reinen Homepage-Änderungen den Plan auf ausschließlich `terraform_data.site` prüfen. Bei einem neuen Spielrelease wechselt die Website mit. Die folgenden älteren Angaben zur gemeinsamen Veröffentlichung gelten nur bis 1.3.169.
+
+## 1.3.169 · Homepage und Handflächen · 2. Januar 2027 · live
 
 - Basis ist 1.3.168 auf `91f8b66`. Die Grafik für Feuer und Sturm ist freigegeben. Keine Änderung an den Marketingvideos oder Spielregeln. Der bestätigte Live-Stand steht weiter unten.
 - `client/home.html` zeigt unter `#klassen` drei Kampfbücher und neun Wege. `client/home.js` nutzt für das Beispiel mit 100 Punkten die Funktion `potency` aus `client/masteries.js`. Die statische Verteilung 60/40 bleibt ohne JavaScript sichtbar. Übersetzungen liegen in `server/siteWords.js` und `server/siteRomance.js`.
@@ -1204,6 +1209,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.169** mit [Spielcommit 3ecfb7e](https://github.com/lweberru/eichenwacht/commit/3ecfb7e2446482fb4c7c853f5cac0f12c55f4b69) und Build `ee1ab2718717` live. HTTPS, WebSocket, vier Sprachfassungen und die neuen Arenaaufnahmen mit zuvor gefülltem Browsercache wurden geprüft. Der abschließende Plan war leer.
+
+## Frühere Veröffentlichung 1.3.168
 
 Am **2. Januar 2027** ging **1.3.168** mit [Spielcommit da04b9a](https://github.com/lweberru/eichenwacht/commit/da04b9af221e5413ef743861738654d6b2603fbe) und Build d6b63469b0a5 in Produktion. Von 2.112 Spieltests bestanden 2.111 direkt. Der Neustarttest überschritt parallel das Zeitlimit und bestand einzeln mit unverändertem Limit in 44 Sekunden. Fünf MCP-Tests bestanden. Chromium prüfte die beiden Profile, Willenskraft, beide Leisten und den Werkstattzugang mit Testdaten. Die Touch-Prüfungen liefen in vier Sprachen bei Breiten von 390 bis 1.270 Pixeln.
 

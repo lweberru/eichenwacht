@@ -1,5 +1,8 @@
+import { catalog } from './skillCatalog.js'
+
 // Both the game and MCP use this public subset. Keep operator material out.
 export function guideRows(markdown, html) {
+  html = html.replaceAll('{{skills}}', String(Object.keys(catalog).length))
   const rows = []
   function add(section, text, item = false) {
     if (

@@ -461,3 +461,78 @@ test('Startseite zeigt alle aktuellen Klassen, Spezialisierungen und Arenen scho
     assert.match(home, /<ol class="court-steps">[^]*?20 [^]*?15 [^]*?1 vs 1[^]*?2 vs 2[^]*?4 vs 4/)
   }
 })
+
+test('Homepage, Handbuch und Vorschauen verwenden die gemeinsamen Kataloge in vier Sprachen', async () => {
+  const { siteFacts } = await import('../server/pages.js')
+  const { rideables } = await import('../client/mounts.js')
+  const { petMoves } = await import('../client/companions.js')
+  const { skills } = await import('../client/world.js')
+  const { species } = await import('../client/depths.js')
+  const { farmAnimals } = await import('../client/fieldguide.js')
+  const pages = createPages({ root: 'client', release: { version: 'test' }, env: {} })
+  assert.equal(siteFacts.mounts, Object.keys(rideables).length)
+  assert.equal(siteFacts.pets, Object.keys(petMoves).length)
+  assert.equal(siteFacts.species, Object.keys({ ...species, ...farmAnimals }).length)
+  for (const lang of ['de', 'en', 'fr', 'es']) {
+    const home = pages.render('home', {}, lang).toString()
+    assert.doesNotMatch(home, /\{\{|Drei Klassen|ohne Klassen/)
+    assert.ok(home.includes(siteFacts.species + ' '))
+    assert.ok(pages.render('handbuch', {}, lang).toString().includes(Object.keys(skills).length + ' '))
+    assert.ok(home.includes('href="/angriffe.html"'))
+  }
+})
+
+test('Eine neue Veröffentlichung wechselt Text und Bilder atomar ohne Neustart und behält Betreiberdaten', async t => {
+  const { mkdirSync, symlinkSync, renameSync, writeFileSync } = await import('node:fs')
+  const { publishedPages } = await import('../server/pageRouter.js')
+  const { versioned } = await import('../infra/build-site.mjs')
+  const { siteFile } = await import('../infra/site-files.mjs')
+  const tmp = mkdtempSync(join(tmpdir(), 'site-swap-'))
+  t.after(() => rmSync(tmp, { recursive: true, force: true }))
+  const pages = publishedPages(join(tmp, 'current'), { version: '1.0' }, { SERVER_NAME: 'A & B', PUBLIC_URL: 'https://world.example' })
+  await assert.rejects(pages.render('home'), { code: 'ENOENT' })
+  for (const id of ['one', 'two', 'one']) {
+    mkdirSync(join(tmp, id, 'fr'), { recursive: true })
+    const html = '<img src="/home/map.jpg"><script src="/home.js"></script> __SERVER_NAME__ __VERSION__ __ORIGIN__'
+    writeFileSync(join(tmp, id, 'fr/home.html'), versioned(html, id))
+    symlinkSync(id, join(tmp, 'next'))
+    renameSync(join(tmp, 'next'), join(tmp, 'current'))
+    const body = (await pages.render('home', { url: '/?lang=fr' })).toString()
+    assert.equal(body, '<img src="/site/' + id + '/home/map.jpg"><script src="/site/' + id + '/home.js"></script> A &amp; B 1.0 https://world.example')
+  }
+  assert.equal(versioned('"__ORIGIN__/home/map.jpg"', 'v'), '"__ORIGIN__/site/v/home/map.jpg"')
+  assert.equal(versioned("import('./listening.js')", 'v'), "import('/site/v/listening.js')")
+  assert.equal(versioned("import './i18n.js'", 'v'), "import '/i18n.js'")
+  for (const file of ['client/home.html','client/home/arena-1.webp','client/presse/trailer.mp4','server/siteWords.js']) assert.ok(siteFile(file))
+  for (const file of ['server/main.js','client/index.html','client/masteries.js','client/homes3d.js']) assert.ok(!siteFile(file))
+})
+
+test('Spielserver ohne Homepage startet direkt im Spiel und behält Sprache und Hilfe', { timeout: 45000 }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'eichenwacht-only-'))
+  const child = spawn(process.execPath, ['server/main.js', '--game-only'], {
+    env: { PORT: '0', HOST: '127.0.0.1', SAVE_FILE: join(dir, 'world.json') },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  t.after(async () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill('SIGTERM')
+      await once(child, 'exit')
+    }
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const base = await new Promise((resolve, reject) => {
+    child.stdout.on('data', data => {
+      const match = data.toString().match(/http:\/\/127\.0\.0\.1:\d+/)
+      if (match) resolve(match[0])
+    })
+    child.on('exit', () => reject(new Error('Game failed to start')))
+  })
+  const page = await fetch(base + '/?lang=fr&lite')
+  assert.equal(page.url, base + '/spielen?lang=fr&lite')
+  assert.equal(page.headers.get('content-language'), 'fr')
+  assert.match(await page.text(), /name="game-only"/)
+  for (const route of ['/medien', '/home.html', '/home/warrior.webp', '/filme/krug.mp4', '/sitemap.xml'])
+    assert.equal((await fetch(base + route)).status, 404, route)
+  for (const route of ['/spielen', '/handbuch', '/impressum', '/datenschutz', '/feedback', '/version.json', '/api/servers'])
+    assert.equal((await fetch(base + route)).status, 200, route)
+})

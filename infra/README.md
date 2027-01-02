@@ -8,6 +8,16 @@ Für einen lokalen Test genügt Node.js 22 mit `npm start` im Projektstamm. Die 
 
 Die Dateien in diesem Ordner zeigen allgemeine Dienst- und Webserverkonfiguration. Sie setzen eine eingerichtete Umgebung voraus. Die Konfiguration des produktiven Servers, Zugangsdaten, Bereitstellungsskripte, Pläne und Infrastrukturzustand bleiben beim Betreiber. Ein öffentlicher Klon reicht zum Entwickeln und Testen des Spiels aus.
 
+## Homepage separat veröffentlichen
+
+Ein reiner Spielserver funktioniert mit `node server/main.js --game-only`. Die folgenden Schritte betreffen die getrennte Veröffentlichung auf der offiziellen Installation.
+
+- [site-files.json](site-files.json) trennt exakte Pfade und Verzeichnisse mit abschließendem Schrägstrich vom Spiel. Neue reine Webdateien hier eintragen. Im privaten OpenTofu-Modul ist der Spielbestand die Differenz aus den Laufzeitdateien und dieser Liste. [site-files.mjs](site-files.mjs) erzeugt dieselbe Dateiliste für das Spielarchiv. Gemeinsame Spielmodule bleiben im Spielpaket.
+- [build-site.mjs](build-site.mjs) erzeugt aus den Spielkatalogen und Übersetzungen die HTML-Vorlagen für vier Sprachen. Die Webkennung enthält Spielbuild, Webquellen und Buildwerkzeuge. Eine Spieländerung aktualisiert somit auch das Webpaket. In der Gegenrichtung bleibt der Spielbuild gleich.
+- [site.sh](site.sh) überträgt mit rsync und SSH unter der OpenTofu-Sperre. Der Skriptaufruf benötigt die IDs aus dem geprüften Plan. Das Ziel muss zum Spielbuild passen. Unveränderte Medien teilen sich dank Hardlinks Speicherplatz. Nach Prüfung der SHA-256-Summen wechselt der Link `/var/www/eichenwacht/current` atomar zum neuen Verzeichnis unter `releases/`. Frühere Ausgaben bleiben für offene Seiten und Rücknahmen erhalten. Freien Platz bei großen Medienänderungen prüfen.
+- Der Spieldienst liest über `SITE_ROOT=/var/www/eichenwacht/current/pages` pro Seitenaufruf genau eine Vorlage. Sprache, Betreiberangaben und Herkunftszählung bleiben am bestehenden Router. [site.conf](site.conf) liefert über Nginx ausschließlich öffentliche Assets unter `/site/<Webkennung>/` und die aktuelle Kennung unter `/site-version.json`. Während eines Spielneustarts gibt es für die Startseite eine statische Fassung. Live-Daten benötigen den Spielserver. Geänderte Nginx-Regeln lösen einen sanften Reload aus.
+- Vor der Freigabe `node --test tests/homepage.test.js tests/site_english.test.js tests/fourLanguages.test.js tests/martialLanguage.test.js` und den Plan wie unten prüfen. Bei einer reinen Webänderung darf nur `terraform_data.site` wechseln. Anschließend die Kennung im Meta-Tag `eichenwacht-site` mit `/site-version.json` vergleichen. `/version.json` und eine offene Verbindung zu `/welt` müssen unverändert bleiben. Für eine Rückkehr eine frühere Webrevision mit demselben Spielbuild erneut planen und anwenden. Keine Spielaktivierung anfordern.
+
 ## Bestehende Installation
 
 Der Betreiber verwaltet die laufende Welt im eingerichteten Checkout mit OpenTofu. Die lokalen Dateien in diesem Verzeichnis müssen dort erhalten bleiben. Vor einem Update den Veröffentlichungsstand, die privaten Konfigurationen und die Wiederherstellbarkeit des Spielstands prüfen. Ein Spielupdate umfasst nur die neue Anwendung und deren Aktivierung. Änderungen an Netz, Rechner oder Datenträger getrennt beurteilen.

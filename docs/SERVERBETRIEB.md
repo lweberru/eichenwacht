@@ -1,8 +1,8 @@
 # Einen eigenen Eichenwacht-Server betreiben
 
-Stand 1.3.124 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
+Stand 1.3.170 · [Architektur und Modellquellen](KAMPFMODELLE.md) · [Konfiguration](../README.md#eigener-server) · [Automatisierter Betrieb](../infra/README.md)
 
-Du brauchst für das Spiel eine vollständige Projektkopie, Node.js ab 22 und einen Browser mit WebGL 2. Die CPU des Servers führt die drei mitgelieferten Kampfmodelle aus. Du kannst alle folgenden Optionen unabhängig wählen. Ein Entwicklungsrechner, ein GPU-Dienst und eine Verbindung zum Projekt sind für laufende Kämpfe entbehrlich. Beachte die [Lizenz](../LICENSE.md) und die [Hinweise zu Drittanbietern](../THIRD_PARTY.md).
+Für eine eigene Welt genügen das Spiel, Node.js ab 22 und ein Browser mit WebGL 2. Eine eigene Homepage, ein Eintrag im Serververzeichnis und ein GPU-Rechner sind optional. Die CPU des Servers führt die drei mitgelieferten Kampfmodelle aus. Du kannst alle folgenden Optionen unabhängig wählen. Ein Entwicklungsrechner, ein GPU-Dienst und eine Verbindung zum Projekt sind für laufende Kämpfe entbehrlich. Beachte die [Lizenz](../LICENSE.md) und die [Hinweise zu Drittanbietern](../THIRD_PARTY.md).
 
 | Ziel | Schritte |
 | --- | --- |
@@ -17,10 +17,28 @@ Lade das [Projekt als ZIP](https://github.com/lweberru/eichenwacht/archive/refs/
 
 ```sh
 node --version
-node server/main.js
+node server/main.js --game-only
 ```
 
 Öffne [deine Welt](http://127.0.0.1:8080/), registriere ein Konto und erstelle eine Figur. Öffne [die Versionsanzeige](http://127.0.0.1:8080/version.json). Beende mit Strg+C, starte erneut und prüfe, ob die Figur wieder da ist. Der Standardspielstand liegt unter `data/world.json`. Der gesamte Datenordner gehört in den privaten Bereich.
+
+### Welche Startseite brauchen meine Spieler?
+
+| Gewünschter Betrieb | Start | Was passiert bei einem Besuch von `/`? |
+| --- | --- | --- |
+| Eigene Spielwelt ohne Homepage | `node server/main.js --game-only` oder dauerhaft `GAME_ONLY=1` | Weiterleitung zur Anmeldung unter `/spielen`. Sprache und Startoptionen bleiben erhalten. |
+| Spiel mit eingebauter Homepage | `node server/main.js` im vollständigen Download | Die mitgelieferte Startseite öffnet sich. |
+| Getrennt veröffentlichte Website | [Betriebsanleitung](../infra/README.md#homepage-separat-veröffentlichen) | Eine eigene Veröffentlichung liefert die öffentlichen Seiten und Medien. |
+
+Für den ersten Weg genügt der vollständige Download mit der Startoption. Du musst weder eine Website einrichten noch Dateien löschen. Handbuch, Impressum, Datenschutz und Feedback bleiben direkt erreichbar. Die Spielwelt, die Anmeldung, `/welt`, die öffentliche Serverliste und die Verwaltung funktionieren unabhängig von den Vorschauseiten. Verwende für jede Variante dieselbe Einstellung für `SAVE_FILE`, wenn du deine Welt behalten willst. Für eine private Runde lasse `DIRECTORY_URL` leer.
+
+**Kompaktes Paket für erfahrene Betreiber.** In einem sauberen Git-Checkout unter Linux kannst du aus den versionierten Spieldateien auch ein Archiv ganz ohne Website erzeugen. Das folgende Beispiel benötigt GNU tar und Node.js. Es nimmt keine Spielstände oder Konfigurationen mit.
+
+```sh
+node infra/site-files.mjs | tar -czf spiel.tar.gz --null -T - LICENSE.md THIRD_PARTY.md HANDBUCH.md
+```
+
+Entpacke es in ein neues Verzeichnis und starte dort `node server/main.js`. Fehlen die Homepage-Vorlagen, schaltet der Server automatisch auf Direktstart. Das Paket enthält die Hilfetexte in `HANDBUCH.md`. Online-Handbuch und Feedbackformular entfallen. Die kurzen Betreiber- und Lernhinweise ersetzen keine individuell gepflegten Betreiberinformationen. Verwende für die vollständigen mitgelieferten Hinweisseiten den vollständigen Download mit `--game-only`. Prüfe vor öffentlichem Betrieb die Angaben und Verweise deiner eigenen Instanz.
 
 ## 2. Verwaltung und getrennte Welten
 

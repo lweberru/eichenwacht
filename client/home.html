@@ -6,7 +6,7 @@
     <title>Eichenwacht – Kostenloses 3D-Browser-Rollenspiel auf Deutsch, Englisch, Französisch und Spanisch</title>
     <meta
       name="description"
-      content="Spiele Eichenwacht kostenlos direkt im Browser auf PC, Mac und iPad: offene 3D-Fantasywelt auf Deutsch, Englisch, Französisch und Spanisch mit freier Spracheingabe für Zauber und echte Gespräche mit KI-Charakteren &amp; Bewohnern mit eigener Stimme, 47 Fertigkeiten, Dungeons, Häusern und Booten."
+      content="Spiele Eichenwacht kostenlos direkt im Browser auf PC, Mac und iPad: offene 3D-Fantasywelt auf Deutsch, Englisch, Französisch und Spanisch mit freier Spracheingabe für Zauber und echte Gespräche mit KI-Charakteren &amp; Bewohnern mit eigener Stimme, {{skills}} Fertigkeiten, Dungeons, Häusern und Booten."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#101b20" />
@@ -21,7 +21,7 @@
     <meta property="og:title" content="Eichenwacht – Kostenloses 3D-Browser-Rollenspiel auf Deutsch, Englisch, Französisch und Spanisch" />
     <meta
       property="og:description"
-      content="Offene 3D-Fantasywelt ohne Download: 47 Fertigkeiten, elementare Magie, Team-Dungeons, Gilden, eigene Häuser und Boote – direkt im Browser auf PC &amp; iPad."
+      content="Offene 3D-Fantasywelt ohne Download: {{skills}} Fertigkeiten, elementare Magie, Team-Dungeons, Gilden, eigene Häuser und Boote – direkt im Browser auf PC &amp; iPad."
     />
     <meta property="og:url" content="__ORIGIN__/" />
     <meta property="og:image" content="__ORIGIN__/home/lichtfurt.jpg" />
@@ -51,7 +51,7 @@
           {
             "@type": "VideoGame",
             "name": "Eichenwacht",
-            "description": "Eigenständiges, kostenloses 3D-Sandbox-Rollenspiel auf Deutsch, Englisch, Französisch und Spanisch direkt im Browser für PC, Mac und iPad – mit bidirektionaler Sprachsteuerung für Zauber, echten Gesprächen mit KI-Abenteurern und Bewohnern mit eigener Stimme, 47 Fertigkeiten, elementarer Magie, Dungeons, Handwerk, Eigenheim, Booten und Teams.",
+            "description": "Eigenständiges, kostenloses 3D-Sandbox-Rollenspiel auf Deutsch, Englisch, Französisch und Spanisch direkt im Browser für PC, Mac und iPad – mit bidirektionaler Sprachsteuerung für Zauber, echten Gesprächen mit KI-Abenteurern und Bewohnern mit eigener Stimme, {{skills}} Fertigkeiten, elementarer Magie, Dungeons, Handwerk, Eigenheim, Booten und Teams.",
             "url": "__ORIGIN__/",
             "image": "__ORIGIN__/home/lichtfurt.jpg",
             "inLanguage": ["de", "en"],
@@ -93,7 +93,7 @@
           <span>Eichenwacht</span>
         </a>
         <nav class="nav" aria-label="Hauptnavigation">
-          <a href="#klassen">Klassen</a>
+          <a href="#klassen">Kampfschulen</a>
           <a href="#vorschau">3D-Vorschau</a>
           <a href="#filme">Videos</a>
           <a href="#hoerraum">Hörraum</a>
@@ -118,7 +118,7 @@
             <p class="hero-lead">
               Erkunde eine offene 3D-Fantasywelt direkt im Browser – ohne Download, allein oder gemeinsam mit
               Freunden. Wirke Zauber per Stimme, unterhalte dich frei mit lebendigen Bewohnern und KI-Abenteurern,
-              meistere 47 Fertigkeiten und baue dein eigenes Heim. Zwei Hauptgeschichten führen dich durch
+              meistere {{skills}} Fertigkeiten und baue dein eigenes Heim. Zwei Hauptgeschichten führen dich durch
               das Land. Wem du unterwegs vertraust, entscheidest du selbst.
             </p>
             <div class="hero-actions">
@@ -149,7 +149,7 @@
             </p>
             <a class="btn btn-primary" href="/spielen">Zur Anmeldung &amp; Spielwelt →</a>
             <div class="hero-card-links">
-              <a href="#klassen">Klassen und Spezialisierungen</a>
+              <a href="#klassen">Kampfschulen und Spezialisierungen</a>
               <a href="#pvp">Duell, Arena und freies PvP</a>
               <a href="#server">Alle Spielserver anzeigen</a>
               <a href="#runen">Runen in 3D ausprobieren</a>
@@ -164,8 +164,8 @@
       <section id="klassen" class="section section-alt">
         <div class="wrap">
           <div class="section-head">
-            <h2>Drei Klassen, neun Spezialisierungen</h2>
-            <p>Deine Waffe bestimmt, welches Kampfbuch du nutzt. Du kannst mit derselben Figur alle drei Klassen lernen und bis zu drei Wege kombinieren.</p>
+            <h2>Ein Charakter. {{schools}} Kampfschulen. {{paths}} Spezialisierungen.</h2>
+            <p>Bei der Charaktererstellung legst du dich auf keine Klasse fest. Wechsle vom Schwert zum Stab, um dein Zauberbuch zu öffnen. Was du als Krieger gelernt hast, bleibt dir erhalten. Für deine Spezialisierung kannst du bis zu drei Wege kombinieren.</p>
           </div>
           <div class="combat-schools">
             <article>
@@ -174,7 +174,7 @@
                 <h3>Magier</h3>
               </div>
               <div class="school-copy">
-                <strong>Zauberstab · 33 Zauber</strong>
+                <strong>Zauberstab · {{magic}} Zauber</strong>
                 <p>Halte Gegner auf Abstand, sperre Wege mit Magie oder heile dein Team.</p>
                 <ul>
                   <li data-path="flame"><b>Feuer ·</b> Viel Schaden in kurzer Zeit.</li>
@@ -191,7 +191,7 @@
                 <h3>Krieger</h3>
               </div>
               <div class="school-copy">
-                <strong>Nahkampf · 25 Künste</strong>
+                <strong>Nahkampf · {{melee}} Künste</strong>
                 <p>Stürme in den Kampf und unterbrich eine Heilung im richtigen Moment.</p>
                 <ul>
                   <li data-path="assault"><b>Angriff ·</b> Eröffne mit einer Finte, setze mit einem Doppelschlag nach und erledige geschwächte Gegner.</li>
@@ -205,7 +205,7 @@
                 <h3>Jäger</h3>
               </div>
               <div class="school-copy">
-                <strong>Bogen und Armbrust · 25 Künste</strong>
+                <strong>Bogen und Armbrust · {{ranged}} Künste</strong>
                 <p>Wähle deine Schusslinie und zwinge Verfolger auf den Weg, den du vorbereitet hast.</p>
                 <ul>
                   <li data-path="sniper"><b>Scharfschütze ·</b> Markiere dein Ziel und nutze die Tarnung. Für den Meisterschuss brauchst du einen ruhigen Stand.</li>
@@ -245,8 +245,8 @@
             <a href="/angriffe.html" class="showroom">
               <img src="/home/uebungen.jpg" width="1200" height="750" alt="Schwertkämpfer beim Klingensturm" loading="lazy" />
               <div>
-                <h3>Waffen, Zauber &amp; Kampfkünste</h3>
-                <p>Sieh dir Angriffe und Flächenzauber in Zeitlupe an. Höre alle 24 Spezialangriffe oder wechsle zur Bewegungsansicht.</p>
+                <h3>Kampfaktionen in 3D</h3>
+                <p>Probiere auf dem Übungsplatz Zauber, Kampfkünste und {{specials}} Spezialangriffe der Waffen aus. In Zeitlupe siehst du jede Bewegung.</p>
                 <span>Zum Übungsplatz →</span>
               </div>
             </a>
@@ -269,17 +269,17 @@
             <a href="/voelker.html" class="showroom">
               <img src="/home/voelker.jpg" width="1440" height="900" alt="Flussork, Mensch, Waldelfin und Bergzwerg in Lichtfurt" />
               <div>
-                <h3>Die vier Völker</h3>
-                <p>Vergleiche die vier Völker, färbe Haare und Kleidung und probiere Waffen und Werkzeuge in Bewegung aus.</p>
+                <h3>{{races}} spielbare Völker</h3>
+                <p>Vergleiche die Völker, färbe Haare und Kleidung und probiere Waffen und Werkzeuge in Bewegung aus.</p>
                 <span>Figuren ausprobieren →</span>
               </div>
             </a>
             <a href="/tiere.html" class="showroom">
               <img src="/home/tiere.jpg" width="1440" height="900" alt="Waldelfin und Auenschecke am Brunnen von Lichtfurt" />
               <div>
-                <h3>Pferde und Wildtiere</h3>
+                <h3>Reittiere und Begleiter</h3>
                 <p>Lass einen Frostschimmel galoppieren, beobachte den Waldwolf beim Anschleichen oder sieh einem Fuchs beim Schwimmen zu.</p>
-                <span>Elf Tiere ansehen →</span>
+                <span>Tiere in 3D ansehen →</span>
               </div>
             </a>
             <a href="/gegner.html" class="showroom">
@@ -303,7 +303,7 @@
               <div>
                 <h3>Kreaturen des Reichs</h3>
                 <p>Beobachte den Steppenmantikor beim Sprung und die drei Köpfe der Moorhydra beim Angriff. Entdecke auch die acht Weltbosse.</p>
-                <span>48 Arten ansehen →</span>
+                <span>{{species}} Arten ansehen →</span>
               </div>
             </a>
             <a href="/ortschaften.html#observatory" class="showroom">
@@ -355,9 +355,9 @@
           <div class="video-tags" aria-label="Highlights im Spiel">
             <span class="tag">Zaubern &amp; Gespräche per Stimme</span>
             <span class="tag">Lebendige KI-Charaktere mit Geschichte</span>
-            <span class="tag">47 freie Fertigkeiten</span>
+            <span class="tag">{{skills}} Fertigkeiten für alle Kampfschulen</span>
             <span class="tag">Zwei Hauptgeschichten mit eigenen Entscheidungen</span>
-            <span class="tag">Magier, Krieger und Jäger</span>
+            <span class="tag">{{paths}} Spezialisierungen zum Kombinieren</span>
             <span class="tag">Instanziierte Team-Dungeons</span>
           </div>
         </div>
@@ -542,10 +542,9 @@
                 />
               </div>
               <div class="feature-body">
-                <h3>47 Fertigkeiten bis Rang 100</h3>
+                <h3>{{skills}} Fertigkeiten bis Rang 100</h3>
                 <p>
-                  Wachse durch das, was du wirklich tust: Schwert, Bogen, Magie, Holzfällen, Bergbau, Schmieden,
-                  Bäckerei, Alchemie, Angeln und Reiten bis Rang 100.
+                  Deine Fertigkeiten steigen durch Übung. Beim Zaubern trainierst du Magie, beim Schmieden dein Handwerk. Auch als Magier kannst du Reiten, Angeln und Bogenschießen meistern.
                 </p>
               </div>
             </article>
@@ -622,10 +621,9 @@
                 />
               </div>
               <div class="feature-body">
-                <h3>Gefährten, Stimme &amp; iPad</h3>
+                <h3>{{pets}} Begleiter und {{mounts}} Reittiere</h3>
                 <p>
-                  Zähme Wildtiere als treue Begleiter, sprich natürlich mit Bewohnern und KI-Abenteurern und spiele
-                  flüssig per Tastatur, Touch oder Freihand-Spracheingabe.
+                  Folge Fährten und zähme Wildtiere. Ein Nebelschweif bremst Angreifer, ein Sternhirsch heilt dich. Der Himmelsdrache ist ein besonderes Leihreittier für Spitzenplätze in der Rangliste und in der Arena.
                 </p>
               </div>
             </article>
@@ -642,7 +640,7 @@
               <a class="btn btn-sm" href="/vergleich.html">Grafikvergleich</a>
               <a class="btn btn-sm" href="/angriffe.html?bewegung">Bewegung</a>
               <a class="btn btn-sm" href="/handbuch#nachschlagen">Nachschlagen und suchen</a>
-              <a class="btn btn-sm" href="/angriffe.html">Waffen, Zauber &amp; Kampfkünste</a>
+              <a class="btn btn-sm" href="/angriffe.html">Kampfaktionen in 3D</a>
             </div>
           </div>
         </div>
@@ -677,7 +675,7 @@
             <li><strong>15 Sekunden bis zum Start</strong> <p>Wähle deine Waffe vor dem Öffnen der Gitter. Deine Vorräte bleiben erhalten. Du hast zwei Heiltränke pro Runde. Mana und Ausdauer zählen.</p></li>
             <li><strong>So gewinnt ihr</strong> <p>Ihr habt 3 Minuten im 1 vs 1, 4 im 2 vs 2 und 5 im 4 vs 4. Besiegt das andere Team vor Ablauf der Zeit. Sonst zählen zuerst die Überlebenden und dann das verbleibende Leben in Prozent.</p></li>
           </ol>
-          <h3>Die vier Arenen</h3>
+          <h3>{{rooms}} Arenen</h3>
           <div class="pvp-courts">
             <figure>
               <a href="/home/arena-0.webp?v=__VERSION__"><img src="/home/arena-0.webp?v=__VERSION__" width="960" height="704" alt="Königshof · Brunnen" loading="lazy" /></a>
@@ -847,20 +845,20 @@
             <ul>
               <li><a href="/spielen">Spiel starten &amp; anmelden</a></li>
               <li><a href="#mcp">KI verbinden · MCP</a></li>
-              <li><a href="#klassen">Klassen und Spezialisierungen</a></li>
+              <li><a href="#klassen">Kampfschulen und Spezialisierungen</a></li>
               <li><a href="#pvp">Duell, Arena und freies PvP</a></li>
               <li><a href="#server">Spielserver-Verzeichnis</a></li>
-              <li><a href="/voelker.html">Die vier Völker</a></li>
+              <li><a href="/voelker.html">{{races}} spielbare Völker</a></li>
               <li><a href="/hirsch.html">Sieben Gaststätten</a></li>
               <li><a href="/vergleich.html">Grafikvergleich</a></li>
-              <li><a href="/tiere.html">Pferde und Wildtiere</a></li>
+              <li><a href="/tiere.html">Reittiere und Begleiter</a></li>
               <li><a href="/gegner.html">Gegner im Kampf</a></li>
               <li><a href="/kreaturen.html">Kreaturen des Reichs</a></li>
               <li><a href="/ortschaften.html#shop-inn">Gaststube in der Ortsgalerie</a></li>
               <li><a href="/ortschaften.html#gardens">Schlosspark von Goldhain</a></li>
               <li><a href="/ortschaften.html#observatory">Wahrzeichen</a></li>
               <li><a href="/angriffe.html?bewegung">Bewegung</a></li>
-              <li><a href="/angriffe.html">Waffen, Zauber &amp; Kampfkünste</a></li>
+              <li><a href="/angriffe.html">Kampfaktionen in 3D</a></li>
             </ul>
           </div>
 

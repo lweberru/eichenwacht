@@ -1,0 +1,14 @@
+[
+  "server/pages.js", "server/siteWords.js", "server/siteRomance.js", "server/siteEnglish.js",
+  "server/reference.js", "server/martialGuide.js",
+  "client/home.html", "client/handbuch.html", "client/medien.html", "client/feedback.html",
+  "client/impressum.html", "client/datenschutz.html", "client/vergleich.html", "client/angriffe.html",
+  "client/voelker.html", "client/gegner.html", "client/kreaturen.html", "client/tiere.html", "client/ortschaften.html",
+  "client/home.css", "client/home.js", "client/siteLanguage.css", "client/siteLanguage.js",
+  "client/arena.css", "client/arena.js", "client/arenaTrend.js", "client/monsterReport.js",
+  "client/adventurers.js", "client/adventurers.css", "client/guide.js", "client/feedback.js",
+  "client/feedback.css", "client/medien.js", "client/medien.css", "client/filmCatalog.js", "client/filmGallery.js",
+  "client/listening.js", "client/runeLab.js", "client/vergleich.js",
+  "client/home/", "client/presse/", "client/filme/", "client/vergleich/",
+  "client/art/vorschau.mp4", "client/art/vorschau.webm"
+]

@@ -1414,6 +1414,9 @@ Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten v
 
 ## Eigener Server
 
+**Eine eigene Homepage ist optional.** Für eine reine Spielwelt starte im entpackten Projekt `node server/main.js --game-only`. Die Startadresse führt direkt zur Anmeldung. Die mitgelieferten Hilfeseiten bleiben erreichbar. Für einen Dienst kannst du stattdessen `GAME_ONLY=1` setzen. [Betriebsarten und kompaktes Spielpaket](docs/SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler).
+
+
 Die [Betreiberanleitung](docs/SERVERBETRIEB.md) führt durch Einrichtung, Sicherung, optionale Sprachdienste, Modellwechsel und eigenes Training. Die [Modellübersicht](docs/KAMPFMODELLE.md) erklärt, wie Spiel und Labor zusammenhängen.
 
 Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist keine Paketinstallation nötig. Unter Windows startet `Start.cmd` den Server und öffnet den Browser. Unter macOS oder Linux geht das mit `sh Start.command`. Alternativ im Projektordner ausführen und [die lokale Welt](http://127.0.0.1:8080/) öffnen.
@@ -1426,6 +1429,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 
 | Umgebungsvariable | Standard | Wirkung |
 | --- | --- | --- |
+| GAME_ONLY | aus | Mit 1 direkt zu /spielen. Ohne Website-Vorlagen automatisch aktiv. |
 | HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
 | PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
 | SAVE_FILE | data/world.json | Eine private Datei pro Welt |

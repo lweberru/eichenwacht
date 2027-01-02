@@ -1,10 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.168 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.169 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-Das [Update 1.3.168](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **0 → Tastenbelegung** kannst du beide Profile und Leisten anpassen.
+## 1.3.170 · Getrennte Homepage und reine Spielserver · 2. Januar 2027 · vorbereitet
 
-## 1.3.169 · Klassen, Arena und Feuerhände · 2. Januar 2027 · vorbereitet
+- Eine eigene Spielwelt braucht keine Homepage. [Direktstart und Serverpaket](docs/SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler).
+- Auf der Homepage erklären drei Kampfschulen die Wahl der Waffe und neun Spezialisierungen die eigenen Schwerpunkte. Fertigkeiten stehen allen Figuren offen. Vorschau, Handbuch und Hauptseite lesen Zahlen aus dem Spielkatalog.
+- Die offizielle Homepage bekommt eine separate Veröffentlichung mit versionierten Medien, vier Sprachen und Zugriff auf die bisherigen Live-Daten. Spielstände, Kampfwerte und Kontoanmeldung bleiben unverändert.
+
+## 1.3.169 · Klassen, Arena und Feuerhände · 2. Januar 2027 · live
 
 - Unter **Klassen** erklärt die Homepage die drei Kampfbücher und alle neun Wege. Mit dem Regler lässt sich eine Mischung aus Frost und Licht ausprobieren. Das Beispiel zeigt die Grundboni für 100 Punkte bei voller Magie und ändert keinen Spielstand.
 - **PvP und Arena** zeigt die vier aktuellen Räume mit großen Ansichten, Wegen und Deckung. Die Homepage erklärt die Partnersuche, KI-Teilnahme, Zusage, Rundenzeiten, Wertung, Kronenmarken und den Leihdrachen in vier Sprachen.

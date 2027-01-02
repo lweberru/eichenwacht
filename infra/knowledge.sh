@@ -12,7 +12,8 @@ git -C "$repo" archive "$revision" -- client server package.json | tar -xf - -C 
 cd "$here"
 node --input-type=module -e '
   import { buildId } from "./release-store.mjs"
-  if (buildId(process.argv[1]) !== process.env.RELEASE_ID) throw Error("Abweichender Spielbuild")
+  import { siteFile } from "./site-files.mjs"
+  if (buildId(process.argv[1], name => !siteFile(name)) !== process.env.RELEASE_ID) throw Error("Abweichender Spielbuild")
 ' "$stage"
 git -C "$repo" archive "$revision" -- tools/handbook.mjs | tar -xf - -C "$stage"
 mkdir "$stage/mcp"

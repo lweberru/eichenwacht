@@ -234,7 +234,7 @@ player.addEventListener('loadedmetadata', () => {
   pendingTime = 0
 })
 function playSong(time, paused = false) {
-  const url = new URL(innTrack(song.id, lang), import.meta.url).href
+  const url = new URL(innTrack(song.id, lang), document.baseURI).href
   if (player.src !== url) {
     pendingTime = time
     player.src = url
@@ -266,7 +266,7 @@ function choose(next, start, paused) {
   for (const b of [...jumps, toggle]) b.disabled = true
   if (start !== undefined) playSong(start, paused)
   const path = innTrack(song.id, lang).replace('.mp3', '.json')
-  fetch(new URL(path, import.meta.url)).then(r => {
+  fetch(new URL(path, document.baseURI)).then(r => {
     if (!r.ok) throw Error('Timing')
     return r.json()
   }).then(data => {
