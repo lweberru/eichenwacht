@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.170 · Zwei Veröffentlichungen · 2. Januar 2027 · vorbereitet
+## 1.3.170 · Zwei Veröffentlichungen · 2. Januar 2027 · live
 
 - [Betriebsarten](SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler) und [Web-Veröffentlichung](../infra/README.md#homepage-separat-veröffentlichen). Die private Planung nutzt für die Trennung dieselbe Liste wie der Archivbau. `infra/knowledge.sh` prüft den Spielanteil des Commits und erzeugt das Spielwissen weiterhin mit dem Handbuch.
 - Bei reinen Homepage-Änderungen den Plan auf ausschließlich `terraform_data.site` prüfen. Bei einem neuen Spielrelease wechselt die Website mit. Die folgenden älteren Angaben zur gemeinsamen Veröffentlichung gelten nur bis 1.3.169.
@@ -1210,6 +1210,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **2. Januar 2027** ging **1.3.170** mit [Spielcommit 5b18295](https://github.com/lweberru/eichenwacht/commit/5b182955a1f704c7a5974ed187c3f2773a2d5d7b) und Build `8e557d4495ab` live. 2.118 Spieltests und fünf MCP-Tests bestanden. Die privaten Sicherungen vor und nach der Umstellung ließen sich laden. Alle Konten und Figuren blieben vorhanden. Die geprüften Werte menschlicher Figuren waren gleich. Bei den KI-Figuren änderten sich unter anderem Inventar und Fertigkeiten. Der Kartenvergleich verzeichnete 72 hinzugekommene und keine verlorenen Einträge. HTTPS, WebSocket und MCP bestätigten den Spielstand.
+
+Am selben Tag folgte [Homepage 1572757](https://github.com/lweberru/eichenwacht/commit/1572757a377ff33409355d861bfcf9f19f08d82d) mit Webkennung `f7f92d1e5f92`. Die 24 Seiten- und Sprachtests bestanden. Der Plan änderte ausschließlich `terraform_data.site`. Chromium blieb während des Wechsels auf der Anmeldeseite mit einem einzigen Seitenaufruf und einer durchgehend offenen Verbindung zu `/welt`. Es war keine Figur angemeldet. Die vorherige Medienadresse, die vier neuen Arenaansichten, Abrufe von Videoausschnitten, die vier Sprachfassungen und der Einstieg ins Spiel wurden geprüft. Der abschließende Plan war leer.
+
+## Frühere Veröffentlichung 1.3.169
+
 Am **2. Januar 2027** ging **1.3.169** mit [Spielcommit 3ecfb7e](https://github.com/lweberru/eichenwacht/commit/3ecfb7e2446482fb4c7c853f5cac0f12c55f4b69) und Build `ee1ab2718717` live. HTTPS, WebSocket, vier Sprachfassungen und die neuen Arenaaufnahmen mit zuvor gefülltem Browsercache wurden geprüft. Der abschließende Plan war leer.
 
 ## Frühere Veröffentlichung 1.3.168
@@ -2134,8 +2140,8 @@ Für Gelände und Grafikerzeugung siehe [CONTRIBUTING.md](../CONTRIBUTING.md). `
 
 Bei einem beauftragten Spielrelease hat sich diese Reihenfolge bewährt.
 
-1. Tests, Dokumentation und Commit prüfen, auf GitHub veröffentlichen und die Revision auf `origin/main` vergleichen. `infra/deploy.sh` überträgt die von Git erfassten Dateien aus `client/`, `server/` und `package.json`. Halte den Stand von der Planung bis zur Anwendung unverändert.
-2. Im eingerichteten `infra/` mit `./run fmt -check`, `./run validate` und `./run plan -out=.private/release.tfplan` prüfen. Bei 0.37.2 ersetzte der Plan nur `terraform_data.release` und `terraform_data.live[0]`. Änderungen an VM, Datenplatte oder Netzwerk separat bewerten.
+1. Tests, Dokumentation und Commit prüfen, auf GitHub veröffentlichen und die Revision auf `origin/main` vergleichen. `infra/deploy.sh` überträgt den Spielanteil der von Git erfassten Dateien aus `client/`, `server/` und `package.json`. Die öffentliche Website erhält ein separates Paket. Halte den Stand von der Planung bis zur Anwendung unverändert.
+2. Im eingerichteten `infra/` mit `./run fmt -check`, `./run validate` und `./run plan -out=.private/release.tfplan` prüfen. Bei einer neuen Spielversion sind `terraform_data.release`, `terraform_data.site` und `terraform_data.live[0]` zu erwarten. Bei reinen Websiteänderungen gilt der [eigene Ablauf](../infra/README.md#homepage-separat-veröffentlichen). Änderungen an VM, Datenplatte oder Netzwerk separat bewerten.
 3. Mount von `/var/lib/eichenwacht` prüfen. Die aktuelle `world.json` vor dem Neustart privat sichern, Prüfsumme und Lesbarkeit kontrollieren. Die Sicherung testweise mit dem neuen Code im Speicher laden. `.private/import.json` ist für eine erstmalige Übernahme vorgesehen. Sie gehört bei normalen Updates nicht in den Ablauf.
 4. Den geprüften Plan im eingerichteten Checkout mit `./run apply .private/release.tfplan` anwenden. `infra/activate.sh` startet den Dienst neu. Prüfe Mount, `eichenwacht` und `nginx`, [HTTPS ohne IP-Umleitung](https://eichenwacht.klue.de/), [Version und Build](https://eichenwacht.klue.de/version.json) sowie die erste Nachricht über `wss://eichenwacht.klue.de/welt`. Der Build ist ein Inhaltswert und unterscheidet sich von der Git-Revision.
 5. Prüfe die bestehenden Figuren, Rollen, Gegenstände, Fähigkeiten und erkundeten Karten sowie einen anschließenden OpenTofu-Plan. Bei Abweichungen beide Spielstände erhalten und die Ursache prüfen. Reine Änderungen an den hier verlinkten Dokumenten und am lokalen Kontextwerkzeug ändern das Spielrelease nicht.

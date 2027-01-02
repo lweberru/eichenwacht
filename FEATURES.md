@@ -1,12 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.169 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.170 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.170 · Getrennte Homepage und reine Spielserver · 2. Januar 2027 · vorbereitet
+## 1.3.170 · Getrennte Homepage und reine Spielserver · 2. Januar 2027 · live
 
 - Eine eigene Spielwelt braucht keine Homepage. [Direktstart und Serverpaket](docs/SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler).
 - Auf der Homepage erklären drei Kampfschulen die Wahl der Waffe und neun Spezialisierungen die eigenen Schwerpunkte. Fertigkeiten stehen allen Figuren offen. Vorschau, Handbuch und Hauptseite lesen Zahlen aus dem Spielkatalog.
 - Die offizielle Homepage bekommt eine separate Veröffentlichung mit versionierten Medien, vier Sprachen und Zugriff auf die bisherigen Live-Daten. Spielstände, Kampfwerte und Kontoanmeldung bleiben unverändert.
+- Geprüft mit 2.118 erfolgreichen Spieltests und fünf MCP-Tests. Für den anschließenden Webseitenwechsel bestanden alle 24 Seiten- und Sprachtests. Ein offener Chromium-Spieltab blieb bei der Umstellung verbunden. Die Spielkennung änderte sich dabei nicht.
 
 ## 1.3.169 · Klassen, Arena und Feuerhände · 2. Januar 2027 · live
 
