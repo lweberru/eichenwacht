@@ -877,7 +877,10 @@ export function createView(canvas) {
     const arena=state.duel?.court!=null
     if(court) {
       court.visible=arena
-      if(arena) court.update(clock-state.duel.start)
+      if (arena) {
+        court.update(clock - state.duel.start)
+        court.follow(p, axes)
+      }
     }
     const underground = depthAt(p),
       raid=state.worldEvent,

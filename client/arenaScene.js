@@ -14,13 +14,56 @@ import {
   endWall,
 } from './arenaRooms.js'
 
+// All walls, foliage and floor tiles share one draw. Cut only the raised
+// foreground between the camera and its subject, in court-local metres.
+// The window widens towards the lens (which can be inside a canopy).
+function courtMaterial(root) {
+  const material = detailMaterial()
+  const detail = material.onBeforeCompile
+  const sight = new T.Vector4(0, 0, 0, 0)
+  root.follow = (p, axes) => {
+    if (axes.eyes) sight.set(0, 0, 0, 0)
+    else sight.set(p.x - root.position.x, p.z - root.position.z, axes.s, axes.c)
+  }
+  material.onBeforeCompile = (shader) => {
+    detail(shader)
+    shader.uniforms.courtSight = { value: sight }
+    shader.vertexShader =
+      'uniform vec4 courtSight; varying vec4 vCourt;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec2 delta = position.xz - courtSight.xy;
+        float depthToLens = dot(delta, courtSight.zw);
+        float lateral = dot(delta, vec2(courtSight.w, -courtSight.z));
+        float projectedY = (modelViewMatrix * vec4(delta.x, position.y, delta.y, 0.)).y;
+        vCourt = vec4(depthToLens, lateral, position.y, projectedY);`,
+      )
+    shader.fragmentShader =
+      'varying vec4 vCourt;\n' +
+      shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        if (vCourt.x > 0.08 && vCourt.z > 0.1 && vCourt.w > -1.45) {
+          float width = 2.3 + 1.55 * vCourt.x;
+          float fade = min((width - abs(vCourt.y)) / (0.24 * width),
+                           min((vCourt.z - 0.1) * 5., (vCourt.w + 1.45) * 1.5));
+          // Soften the cut edge with a fixed screen pattern, no blending pass.
+          float screen = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.005838))));
+          if (fade > screen) discard;
+        }`,
+      )
+  }
+  return material
+}
+
 // Vertex colours, one static batch and one animated portcullis batch.
 // Reuse the world grain map. No extra light sources or per-frame geometry.
 export function buildCourt(id) {
   const room = rooms[id],
     root = new T.Group()
   root.position.set(room.x, 0, room.z)
-  const material = detailMaterial()
+  const material = courtMaterial(root)
   material.flatShading = true
   const cube = new T.BoxGeometry(),
     circle = new T.CylinderGeometry(1, 1, 1, 12)
@@ -218,6 +261,12 @@ export function buildCourt(id) {
             (pitFloor ? 0.82 + 0.16*Math.sin(u*0.25 + v*0.31) + 0.12*Math.cos(v*0.6) : 1), 0, 2,
         )
       }
+  }
+  // Back the cutaway parapets with ground beyond the edge of the floor.
+  for (const sign of [-1, 1]) {
+    const tint = id === 1 ? 0x586633 : wall
+    part(0, -0.28, sign * (edge + 12), 2 * edge + 48, 0.3, 24, tint)
+    part(sign * (edge + 12), -0.28, 0, 24, 0.3, 2 * edge, tint)
   }
   floor(0, edge * 2, stone)
   if (id === 1) {

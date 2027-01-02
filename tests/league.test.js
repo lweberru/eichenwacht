@@ -10,6 +10,7 @@ import { Game } from '../server/game.js'
 import { maxima } from '../client/progression.js'
 import { spells, move, nearby, clear } from '../client/world.js'
 import { clearShot } from '../client/cover.js'
+import { orientation } from '../client/camera.js'
 import { buildCourt } from '../client/arenaScene.js'
 import { rooms, division, leagueLock, fits } from '../client/arenaRooms.js'
 import { usesLeft, availableSupply } from '../client/martial.js'
@@ -82,6 +83,30 @@ test('Liga · Waffenwahl nur vor Öffnung des Gitters, selbst nach längerer Kam
     assert.equal(a.p.weapon, 'magic')
   }
   assert.equal(s.p.leagueStart, undefined)
+})
+
+test('Arena sight tracks the current spectator subject and resets in first person', () => {
+  for (const id of [0, 1, 2, 3, 4]) {
+    const court = buildCourt(id)
+    const { x, z } = court.position
+    const shader = {
+      uniforms: {},
+      vertexShader: '#include <begin_vertex>',
+      fragmentShader: '#include <clipping_planes_fragment>\n#include <color_fragment>',
+    }
+    court.follow({ x, z: z + 15 }, orientation(0, 20))
+    court.children[0].material.onBeforeCompile(shader)
+    const sight = shader.uniforms.courtSight.value
+    assert.deepEqual(sight.toArray(), [0, 15, 0, 1])
+    assert.ok(shader.uniforms.grain)
+    assert.match(shader.fragmentShader, /discard/)
+    court.follow({ x: x - 12, z: z + 1 }, orientation(90, 45))
+    assert.deepEqual(sight.toArray().slice(0, 3), [-12, 1, 1])
+    assert.ok(Math.abs(sight.w) < 1e-8)
+    court.follow({ x, z }, orientation(0, 5, true))
+    assert.deepEqual(sight.toArray(), [0, 0, 0, 0])
+    court.release()
+  }
 })
 
 test('Four low-cost mirrored courts have solid cover and two retractable gates', () => {

@@ -69,3 +69,11 @@ Die Runde endet mit der Entscheidung, dem Zeitlimit oder wenn keine menschliche 
 - Wähle den Platz schon während der Wartezeit. Nach der Freigabe erscheinen die Aktionen von selbst. Der Unterricht lässt sich während der Sperre vorführen. Erst das praktische Ausprobieren braucht die Freigabe.
 - Für die Liga gelten eigene Bedingungen, unter anderem eine passende Teamgröße und der Aufenthalt im Freien innerhalb einer Ortschaft. Allein im 2 gegen 2 bleibt die Partnersuche möglich. Die üblichen Sammelarbeiten sperren sie weiterhin nicht.
 - [Duellprüfung](server/duels.js), [Liga](server/league.js) und [Übungen](server/drills.js) prüfen beim Eintritt erneut. Die [Anzeige](client/arenaAccess.js) aktualisiert die Sekunden ohne Neubau der Auswahl. Private Gründe anderer Figuren wie Testprofil oder blockierter Kontakt bleiben verborgen.
+
+### Kamera am Rand der Kampfplätze
+
+Bei flachem Blickwinkel kann die Kamera in den Bäumen hinter der Außenmauer stehen. Beim Zuschauen folgt sie außerdem der überlebenden Figur. [Die Ansicht](client/view.js) übergibt deshalb in jedem Bild dieselbe Fokusposition und Blickrichtung an das [Arenamaterial](client/arenaScene.js), die sie für die Kamera verwendet. Erhöhte Teile der Kulisse zwischen Kamera und Figur werden in einem zur Kamera breiter werdenden Bereich ausgeblendet. Ein festes Punktmuster glättet den Übergang. Der Boden reicht unter die äußere Kulisse, damit dort keine Lücken sichtbar werden.
+
+Der Effekt nutzt den vorhandenen Zeichenaufruf. Die Ich-Perspektive, Hindernisse vor der Figur, die serverseitige Trefferprüfung und die Bewegung bleiben unverändert.
+
+Für die Sichtprüfung in der Sonnengrube 0,7 m vor dem Rand und 9 m seitlich der Mitte aufstellen, bei 10° Neigung und einfachem Zoom in die Arena blicken. In Chromium mit WebGL und Software-Rendering diente ein Punkt auf Brusthöhe als Sichtprobe auf fünf Plätzen. In 200 gezielt gewählten Randansichten sank die Zahl der Verdeckungen von 168 auf null. Auch 240 weitere Prüfungen mit Startkammern und Neigungen von −22° bis 80° bestanden. In 20 Ansichten aus der Ich-Perspektive ergab der Vergleich mit identischer Geometrie und abgeschalteter Aussparung identische Bilder. Der [automatische Test](tests/league.test.js) prüft den Fokuswechsel, die Drehung und den Wechsel in die Ich-Perspektive.
