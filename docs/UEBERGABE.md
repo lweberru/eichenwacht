@@ -6,7 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Kampfakademie · 1.3.172 · 2. Januar 2027
+## Kampfakademie · 1.3.172 · 2. Januar 2027 · live
+
+[Release e4b3ff2](https://github.com/lweberru/eichenwacht/commit/e4b3ff2) mit Build `4343efdc5c92…` und Homepage `35c9b7290e3f…` bestätigt. 2.136 Tests bestanden. Vorher- und Nachhersicherung mit Prüfsumme und Ladeprobe, alle Konten und Figuren erhalten. Menschliche Spielstände unverändert. OpenTofu meldet keine offenen Änderungen. HTTPS, WSS, drei Ligen, vier Sprachfassungen, gemeinsame Module, Unterricht, Spielstart und Neuladen im Browser geprüft.
 
 - [T01–T09](../KAMPFAKADEMIE.md) mit Serverlogik in `server/drills.js` und `server/duels.js`, Einstieg über Arena → Training. Die öffentlichen Holzpuppen behalten den bisherigen Fertigkeitsfortschritt. Private Versuche speichern nur die ersten Aufgabenerfolge. Kein Export an die Lernarena.
 - `practiceCatalog.js`, `practiceScene.js` und `practiceYard.js` werden nun vom Spiel ausgeliefert. Die Homepage bezieht diese gemeinsamen Module über die Spielpfade. Beim separaten Veröffentlichen der Homepage die Pfade aus `infra/site-files.json` beachten.

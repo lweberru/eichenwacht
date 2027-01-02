@@ -1,12 +1,13 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.172 · Stand vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.172 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## [Kampfakademie](KAMPFAKADEMIE.md) · 1.3.172 · 2. Januar 2027
 
 - T01–T09 verbinden die Übungsbahnen bei Lichtfurt, den 3D-Unterricht im Spiel, private Kampfversuche, KI-Sparring, Herausforderungen und Übungsduelle. Einstieg über Krone → Training, Lehrer, Charakter, Zauberbuch und Runenwerkstatt.
 - Eigene Werte oder Leihfigur, A/B-Vergleich samt Waffe, Spezialisierung, Schaden, Heilung, Mana und Unterbrechungen. Die letzten beiden Ergebnisse bleiben im Spieltab. Sieben Abzeichen werden pro Figur gespeichert.
 - Zwei bis acht Figuren, fünf Plätze, Zuschauer nach dem Ausscheiden und erneute Einladung. Freie KI-Figuren üben gelegentlich auf den öffentlichen Bahnen.
+- 2.136 Tests bestanden, davon 14 für die Akademie. Spielstart und Neuladen, 3D-Unterricht auf der Homepage, WebSocket, alle vier Sprachen und drei Ligaformate live geprüft.
 - Lokal mit isolierter Welt und Desktop- sowie schmaler Browseransicht geprüft. Offener Praxistest auf einem physischen iPad. Einige ergänzende Erklärungstexte sind noch deutsch.
 
 ## Homepage · Kampfaktionen in 3D · 2. Januar 2027 · live
