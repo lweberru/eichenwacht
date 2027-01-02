@@ -4,6 +4,12 @@
 
 Das [Update 1.3.165](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Weltbosse erscheinen auf zehn vermessenen Lichtungen mit Platz zum Kämpfen und Ausweichen.
 
+## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · vorbereitet
+
+- Bei Tod durch einen Weltboss oder einen Gegner eines laufenden Weltereignisses kannst du zwischen dem bisherigen Schutzpunkt und einer Rückkehr nach acht Sekunden am Kampfrand wählen. Beide Gepäckoptionen bleiben gleich. Die Zeit läuft ab dem Tod, auch nach erneutem Anmelden.
+- Die KI kann in einen aussichtsreichen Weltbosskampf zurückkehren. Bereits beteiligte Kämpfer und Heiler anderer Teams zählen mit. Fällt die ganze Gruppe und niemand kämpft weiter, bleibt die bisherige Vorsicht bestehen.
+- 209 gezielte Spieltests und fünf MCP-Tests bestanden. In einer isolierten Welt fand die Platzsuche für 360 Bosspositionen auf allen zehn Lichtungen und 240 Todesorte bei Orküberfällen einen Rückweg. Der Dialog wurde mit Touch in Chromium in vier Sprachen bis hinunter zu 342 Pixeln Breite geprüft. Die Einschätzung der Siegchancen ist ein erster Richtwert für die Praxis.
+
 ## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · live
 
 - Für alle acht Weltbosse wählt der Server beim automatischen und manuellen Start eine passende der zehn Lichtungen. Er berücksichtigt bestehende Häuser, anwesende Spieler, aktive Jagden und Ereigniswege.

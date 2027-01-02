@@ -7,7 +7,7 @@ import { availableSupply } from '../client/martial.js'
 import { herbs } from '../client/arcana.js'
 import { teamQuarry } from './agentTeamPlans.js'
 import { seekTeam } from './agentTeams.js'
-import { bossConcern, sameDefeat } from './agentHunts.js'
+import { bossConcern, huntHasChance, sameDefeat } from './agentHunts.js'
 import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
@@ -150,8 +150,10 @@ export function decide(controller, r, a) {
   directPet(g,r,a)
   if (r.crossingUntil > now) return
   const boss = g.hunts.boss
+  if (r.returnHunt && (boss?.id !== r.returnHunt || r.bossWarning === boss.id || !huntHasChance(g,p,boss) ||
+      g.teams.members(p).some(q => g.agents.active.get(q.id)?.bossWarning === boss.id))) r.returnHunt = null
   const refused = !underground && boss?.hp > 0 && boss.until > now &&
-    (r.bossWarning === boss.id || (!order && sameDefeat(g,p,boss)))
+    (r.bossWarning === boss.id || (!order && !r.returnHunt && sameDefeat(g,p,boss)))
   const portal = g.teams.portalFor(p)
   if (!(refused && portal && dist(portal,boss) < 45) &&
       !r.mission?.place && r.mission?.kind !== 'wait' && portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
@@ -424,6 +426,10 @@ export function decide(controller, r, a) {
     return expedition(g,r,underground,party,foes,fight)
   }
   r.reason = order ? 'Teamabsprache' : call ? 'Öffentlicher Ruf' : ''
+  if (!order && r.returnHunt) {
+    r.reason = 'Verstärkt den laufenden Bosskampf'
+    return fight(boss)
+  }
   if (!order && followToInn(g,r,leader)) return
   if (!order && !a.retrieval && joinExpedition(g,r,party,!call)) return
   if (a.retrieval) {

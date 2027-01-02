@@ -13,6 +13,7 @@ export function lostHunt(g, p, m) {
   if (!r) return
   const losses = r.profile.bossLosses ??= {}
   losses[m.type] = m.id
+  r.returnHunt = null
   r.mission = null
   r.companion = null
 }
@@ -24,6 +25,22 @@ export function sameDefeat(g, p, boss) {
   // Older saves have no appearance ID. Only honour a still active warning.
   return a.lessons?.some(h => h.elite === 'boss' && !h.bossId &&
     h.type === boss.type && h.until > g.now) || false
+}
+
+// Count recent combatants, including healers and independent teams. Merely
+// passing the clearing or a now-dead group must never invite another pull.
+export function huntHasChance(g,p,m) {
+  if (!m || m.hp <= 0 || m.hp > m.max * .9 || m.until <= g.now + 15000 ||
+      !(m.hurtAt > g.now - 18000) || dist(p,m.base) > 64) return false
+  // Two survivors can hold the fight while a third is waiting to return.
+  let needed = !p.death || m.hp <= m.max * .35 ? 1 : 2
+  for (const [id,row] of g.teams.contributions.fights.get(m) || []) {
+    if (id === p.id || row.last < g.now - 20000) continue
+    const s = g.online.get(id), q = s?.p
+    if (q && !s.away && !s.match && !q.death && q.hp > 0 && !q.jail && !q.trip &&
+        !q.room && !q.boat && !q.instance && dist(q,m.base) <= 46 && --needed === 0) return true
+  }
+  return false
 }
 
 export function huntReady(q) {
@@ -39,9 +56,13 @@ export function bossConcern(g, p, party, humanCall = false) {
   if (!m || m.hp <= 0 || m.until <= g.now) return
   if (g.agents.active.get(p.id)?.bossWarning === m.id) return 'Warnung vor diesem Weltboss'
   party ??= g.teams.members(p)
-  if (sameDefeat(g,p,m)) return 'Schon gegen diesen Weltboss gefallen'
-  if (!humanCall && party.some(q => !q.automated)) return 'Spieler entscheiden über den Angriff'
+  const returning = g.agents.active.get(p.id)?.returnHunt === m.id
+  if (sameDefeat(g,p,m) && !returning) return 'Schon gegen diesen Weltboss gefallen'
   if (party.some(q => g.agents.active.get(q.id)?.bossWarning === m.id)) return 'Team wurde vor diesem Boss gewarnt'
+  if ((returning || g.teams.contributions.fights.get(m)?.get(p.id)?.last > g.now - 20000) &&
+      huntHasChance(g,p,m)) return
+  if (returning) return 'Keine Aussicht auf Verstärkung'
+  if (!humanCall && party.some(q => !q.automated)) return 'Spieler entscheiden über den Angriff'
   if (party.length < 4) return 'Gruppe kleiner als vier'
   if (party.some(q => sameDefeat(g,q,m))) return 'Teammitglied bereits an diesem Boss gescheitert'
   const leader = party[0]

@@ -1,3 +1,4 @@
+import { battleAtDeath, battleReturn } from './battleReturn.js'
 import { recoveryOffer } from '../client/recovery.js'
 import { recordAdventure } from './agentChronicle.js'
 import { lostHunt } from './agentHunts.js'
@@ -59,6 +60,7 @@ export function fall(game, p, killer) {
     x: p.x,
     z: p.z,
     place: zone(p),
+    battle: battleAtDeath(game,p,killer),
     by,
     bag: p.bag,
     instance: p.instance || null,
@@ -108,10 +110,12 @@ export function fall(game, p, killer) {
   game.broadcast({ log: p.name + ' fiel im Kampf gegen ' + by + '.', tone: 'bad' })
 }
 
-export function revive(game, s, { id, choice }) {
+export function revive(game, s, { id, choice, near }) {
   const { p } = s,
     d = p.death
   if (!d || d.id !== id || !['drop', 'keep'].includes(choice)) return
+  const point = near === true ? battleReturn(game,d) : revivalPoint(d)
+  if (!point) return
   let dropId
   if (choice === 'drop') {
     if (!p.automated || Object.values(d.bag).some((n) => n > 0)) {
@@ -139,7 +143,7 @@ export function revive(game, s, { id, choice }) {
     for (const [key,n] of Object.entries(d.bag)) transferDetails(d,p,key,n)
     reconcile(p)
   }
-  const { x, z, name } = revivalPoint(d)
+  const { x, z, name } = point
   delete p.death
   p.aiGrace = game.now + 120000
   Object.assign(p, { ...maxima(p), x, z })

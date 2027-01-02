@@ -3486,3 +3486,45 @@ test('Weltchat · Bossrufe erkennen die Namen aus den vier Sprachfassungen', () 
     assert.ok(caller.messages.some(m => m.channel === 'world' && m.chat && m.id === party[0].id), lang)
   }
 })
+
+test('KI verstärkt einen aussichtsreichen Bosskampf, bricht nach einem Gruppenverlust ab',()=>{
+  const {g,p,r,party,boss,step}=raiders()
+  const base={x:-338,z:296}
+  Object.assign(boss,base,{base,hp:12000,hurtAt:g.now})
+  for (const q of party) {
+    Object.assign(q,base)
+    g.teams.contributions.hit(boss,q,200)
+  }
+  g.die(p,boss)
+  assert.equal(bossConcern(g,party[1]),undefined)
+  step(1000)
+  step(5000)
+  assert.ok(p.death)
+  step(2000)
+  assert.ok(!p.death && dist(p,boss)>35 && dist(p,boss)<41)
+  assert.equal(r.returnHunt,boss.id)
+  step()
+  assert.equal(r.avoidBoss,null)
+  assert.ok(r.dest && dist(r.dest,boss)<dist(p,boss),r.task)
+  for(const q of party.slice(1)) g.die(q,boss)
+  step()
+  assert.equal(r.returnHunt,null)
+  assert.ok(sameDefeat(g,p,boss))
+})
+
+test('KI vermeidet eine Todesschleife auch bei weiteren Kämpfern am Boss',()=>{
+  const {g,p,r,party,boss,step}=raiders()
+  const base={x:-338,z:296}
+  Object.assign(boss,base,{base,hp:5000})
+  for (let i=0;i<3;i++) {
+    for (const q of party) Object.assign(q,base)
+    g.teams.contributions.hit(boss,party[1],200)
+    boss.hurtAt=g.now
+    g.die(p,boss)
+    step(1500)
+    step(6500)
+    assert.ok(!p.death)
+    assert.equal(r.returnHunt,i<2 ? boss.id : null)
+  }
+  assert.ok(dist(p,boss)>42)
+})

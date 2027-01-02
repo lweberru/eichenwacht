@@ -1,3 +1,5 @@
+import { activeBattle } from './battleReturn.js'
+import { huntHasChance } from './agentHunts.js'
 import { clearShot } from '../client/cover.js'
 import { recoveryOffer } from '../client/recovery.js'
 import { dist, price, revivalPoint } from '../client/world.js'
@@ -54,11 +56,21 @@ export function reviveAgent(g, r, a) {
   }
   r.task = 'Erholt sich nach einer Niederlage'
   if (g.now < r.reviveAt) return false
+  const boss = d.battle?.kind === 'boss' && activeBattle(g,d)
+  const retry = boss && r.bossWarning !== boss.id && huntHasChance(g,p,boss) &&
+    !g.teams.members(p).some(q => g.agents.active.get(q.id)?.bossWarning === boss.id) &&
+    (a.lessons || []).filter(h => h.bossId === boss.id && h.returned).length < 2
+  if (retry && g.now < d.battle.readyAt) {
+    r.task = 'Wartet auf Rückkehr zum Weltboss'
+    return false
+  }
   const empty = !Object.values(d.bag).some((n) => n > 0)
   const offer = recoveryOffer(p)
   const reason = empty ? undefined : keepReason(p, a, d, g.now, offer)
-  const choice = reason ? 'keep' : 'drop'
-  const id = g.handle(s, { op: 'revive', choice, id: d.id })
+  const choice = retry || reason ? 'keep' : 'drop'
+  if (retry) g.handle(s, { op:'revive', choice, id:d.id, near:true })
+  const returned = !p.death
+  const id = returned ? undefined : g.handle(s, { op:'revive', choice, id:d.id })
   if (p.death) return false
   const { x, z, place } = d
   const { type, eventId, elite } = d.cause || {}
@@ -71,10 +83,11 @@ export function reviveAgent(g, r, a) {
     eventId,
     elite,
     bossId: d.cause?.bossId,
+    returned,
     cause,
     place,
     choice,
-    reason: empty ? 'Leerer Rucksack' : reason || 'Kurzer Weg und günstiges Gepäck',
+    reason: returned ? 'Verstärkung im laufenden Bosskampf' : empty ? 'Leerer Rucksack' : reason || 'Kurzer Weg und günstiges Gepäck',
     until: g.now + (repeat ? 15 : 5) * minute,
     loss: choice === 'keep' && offer.duration
       ? 'Erholung · ' + offer.duration / minute + ' Min. · ' + offer.fee + ' Gold'
@@ -104,7 +117,8 @@ export function reviveAgent(g, r, a) {
     supplyAt: g.now + 5000,
     restAt: g.now + 45000,
   })
-  r.task = pack
+  r.returnHunt = returned ? boss.id : null
+  r.task = returned ? 'Kehrt zum Weltboss zurück' : pack
     ? 'Holt sein Gepäck zurück'
     : empty
       ? 'Erholt sich nach einer Niederlage'

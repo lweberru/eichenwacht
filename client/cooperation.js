@@ -1,3 +1,4 @@
+import { language } from './i18n.js'
 import { profileLink } from './heroLinks.js'
 import { singleReach } from './arcana.js'
 import { clearShot } from './cover.js'
@@ -315,16 +316,43 @@ export function cooperation(send, select, action) {
   modal.onclick = (e) => {
     const action = e.target.closest('button')?.dataset.choice
     if (!action) return
-    if (action === 'keep' || action === 'drop') send({ op: 'revive', choice: action, id: deathId })
+    if (action === 'keep' || action === 'drop') send({
+      op: 'revive', choice: action, id: deathId,
+      ...(modal.querySelector('.return-options [value=near]:checked') ? {near:true} : {})
+    })
   }
-  function death(p) {
+  function returnOptions(state) {
+    const d = state.me.death
+    if (!d.battle) return
+    const box = modal.querySelector('.return-options')
+    const near = box.querySelector('[value=near]')
+    const [boss,event,ended,blocked,ready] = {
+      de:['Beim Weltboss','Beim Weltereignis','Kampf beendet','Platz belegt · erneut in','Bereit'],
+      en:['Near the world boss','Near the event','Fight over','Blocked · retry in','Ready'],
+      fr:['Près du boss mondial','Près de l’événement','Combat terminé','Occupé · réessayer dans','Prêt'],
+      es:['Cerca del jefe mundial','Cerca del evento','Fin del combate','Ocupado · reintentar en','Listo'],
+    }[language()]
+    const seconds = Math.max(0,Math.ceil((state.nearRevival-state.now)/1000))
+    const status = !state.nearRevival ? ended : !seconds ? ready :
+      (d.battle.blocked ? blocked+' ' : '') + seconds + ' s'
+    const text = (d.battle.kind === 'boss' ? boss : event) + ' · ' + status
+    const label = box.querySelector('span')
+    if (label.textContent !== text) label.textContent = text
+    near.disabled = !state.nearRevival
+    // Never silently switch a selected destination as the encounter ends.
+    for (const b of modal.querySelectorAll('.fates button'))
+      b.disabled = near.checked && (near.disabled || seconds > 0)
+  }
+  function death(state) {
+    const p = state?.me
     const d = p?.death
     if (!d) {
       deathId = ''
+      if (modal.onchange) modal.onchange = null
       if (modal.open) modal.close()
       return
     }
-    if (deathId === d.id) return
+    if (deathId === d.id) return returnOptions(state)
     deathId = d.id
     const { fee, duration, remaining } = recoveryOffer(p)
     modal.innerHTML =
@@ -344,14 +372,24 @@ export function cooperation(send, select, action) {
         : 'In den ersten 5 aktiven Stunden behältst du alles ohne Gebühr und ohne Lernabzug.') +
       '</p><div class="losses"><span>Bergungsgebühr <b>' + fee + ' Gold</b></span><span>' +
       (remaining ? 'Erholung erneut' : 'Erholung') + ' <b>' + duration / 60000 + ' Min.</b></span>' +
-      '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Wiederbelebung · <b>' +
-      revivalPoint(d).name +
-      '</b><br>Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten.</small>' + lastSeconds(p.defeatReview)
+      '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>' +
+      (d.battle ? '' : 'Wiederbelebung · <b>' + revivalPoint(d).name + '</b><br>') +
+      'Alle Ränge, Grundwerte, Zauber und die Karte bleiben erhalten.</small>' + lastSeconds(p.defeatReview)
+    if (d.battle) {
+      const field = document.createElement('fieldset')
+      field.className = 'return-options'
+      field.innerHTML = '<legend>Wiederbelebung</legend>' +
+        '<label><input type="radio" name="revival" value="town" checked>' + revivalPoint(d).name + '</label>' +
+        '<label><input type="radio" name="revival" value="near"><span translate="no"></span></label>'
+      modal.querySelector('.fates').before(field)
+      returnOptions(state)
+    }
     modal.showModal()
     modal.focus()
   }
   function update(state, focus) {
-    death(state.me)
+    death(state)
+    if (state.me?.death?.battle) modal.onchange = () => returnOptions(state)
     contact(state, focus)
     const invite = state.party?.invite
     const duel = state.duel,

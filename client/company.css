@@ -863,3 +863,28 @@ body:has(#panel:not([hidden])) .player-actions {
   .rank-view footer:has(details[open]) { grid-column: span 2; grid-row: 4; }
   .rank-view:has(details[open]) { height: auto; min-height: 350px; }
 }
+
+.return-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+.return-options legend { margin: 0 auto 6px; color: #ffdb9a }
+.return-options label {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid #967349;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.return-options label:has(:checked) { border-color: #9de5d1; background: #204844 }
+.return-options input { width: 18px; height: 18px; accent-color: #9de5d1 }
+.return-options label:has(:disabled), .fates button:disabled { opacity: .63; cursor: default }

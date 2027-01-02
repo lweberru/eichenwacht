@@ -105,6 +105,7 @@ import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js
 import { assign, resetBar, unifyBar, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
 import { Instances, samePlane } from './instances.js'
 import { startingRadius } from '../client/frontier.js'
+import { activeBattle } from './battleReturn.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
@@ -3409,6 +3410,7 @@ export class Game {
         (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0) + (o.counter ? 10 : 0)),
       ),
       boss: this.hunts.snapshot(p),
+      nearRevival: activeBattle(this,p.death) ? p.death.battle.readyAt : undefined,
       bossTruce: this.hunts.truce(p) || undefined,
       truceUntil: this.hunts.data.truce?.until,
       trail: this.trail(s),

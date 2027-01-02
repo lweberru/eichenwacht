@@ -24,7 +24,7 @@ export function recoverBoss(g, m, dt) {
 const warning = 2200
 const firstImpact = 10000
 const minInterval = 12000
-const radius = 32
+export const quakeRadius = 32
 
 // Count actual health loss after shields, including redirected guard damage.
 // Only attacks from the same world boss share the rolling reaction window.
@@ -102,7 +102,7 @@ export class WorldQuakes {
       if (now < this.earliest || (now < this.next - warning && boss.hp > boss.max * this.threshold)) return
       this.threshold = boss.hp / boss.max - 0.16
       const { x, z } = boss
-      this.wave = { x, z, r: radius, delay: warning, until: now + warning }
+      this.wave = { x, z, r: quakeRadius, delay: warning, until: now + warning }
       this.warned = new Set(participants(g, boss).map(p => p.id))
       return
     }

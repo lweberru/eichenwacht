@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · vorbereitet
+
+- `server/defeat.js` speichert mit dem Tod nur Art, Auftrittskennung und Zeitpunkt für die nahe Rückkehr. `server/game.js` meldet die Frist der eigenen Figur. `server/battleReturn.js` prüft beim Bestätigen vor der Gepäckentscheidung erneut den aktiven Kampf und sucht freien Boden außerhalb von Beben, Gefahrenflächen und lebenden Gegnern. Nach erfolgloser Platzsuche kann nach drei Sekunden erneut geprüft werden. Der normale Weg bleibt sofort verfügbar. Alte Todesfälle bleiben gültig.
+- `client/cooperation.js` trennt Ort und Gepäck. Die Wahl wird bei Kampfende nicht automatisch umgeschaltet. `server/agentDefeat.js`, `server/agentHunts.js` und `server/decisions.js` erlauben eine begrenzte Rückkehr in einen laufenden Bosskampf. [KI-Regeln](KI-SPIELER.md#weltbossjagd-und-warnrufe--1350). Die Tests in `tests/worldboss.test.js` und `tests/agents.test.js` decken Wartezeit, Kosten, erneute Anmeldung, Wellenwechsel, blockierte Flächen, abgesagte Begegnungen, Beteiligung und Rückzug ab.
+
 ## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · live
 
 - `client/huntingGrounds.js` enthält zehn vermessene Lichtungen im Irrlichtermoor, Nachtforst, in der Kupfersteppe, auf der Silberwiese, im Glasland, an der Firnküste und in der Schneewüste. `client/world.js` versetzt bei der Erzeugung einmalig 92 Bäume und 75 Felsen im gleichen Biom. Objekte und Abbauzustände behalten ihre IDs. Die räumlichen Indizes für Bewegung, Sammeln und Deckung entstehen danach. Es gibt keine zusätzlichen Objekte oder Prüfungen pro Bild.

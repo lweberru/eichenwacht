@@ -383,3 +383,103 @@ test('Weltbosswahl umgeht Häuser und laufende Kämpfe und weicht nie auf ungepr
     assert.ok(!g.hunts.blocksPlot({...last,r:3.75}))
   }
 })
+
+function clearing() {
+  const {g,hero,boss} = encounter()
+  const base = huntingGrounds[0]
+  Object.assign(boss,base,{base})
+  Object.assign(hero,base,{activeMs:6*3600000})
+  hero.bag.gold = 1250
+  g.die(hero,boss)
+  return {g,hero,boss,s:g.online.get(hero.id),id:hero.death.id}
+}
+
+test('Rückkehr prüft acht Sekunden, Bosskennung und Bergungsgebühr auf dem Server',()=>{
+  const {g,hero,boss,s,id} = clearing()
+  const msg = {op:'revive',choice:'keep',near:true,id,x:0,z:0,readyAt:0}
+  assert.equal(g.snapshot(s).nearRevival,g.now+8000)
+  g.now+=7999
+  g.handle(s,msg)
+  assert.equal(hero.death.bag.gold,1250)
+  g.now++
+  g.handle(s,msg)
+  assert.ok(!hero.death && dist(hero,boss) >= 36-1e-6 && dist(hero,boss) <= 41)
+  assert.equal(hero.recoveryEnd,hero.activeMs+1200000)
+  assert.equal(hero.bag.gold,1230)
+  g.handle(s,msg)
+  assert.equal(hero.bag.gold,1230)
+})
+
+test('Kein Wechsel zu einem späteren Boss, kein Gepäckverlust bei abgelaufenem Angebot',()=>{
+  const {g,hero,boss,s,id} = clearing()
+  g.now+=8000
+  boss.id='other'
+  assert.equal(g.snapshot(s).nearRevival,undefined)
+  g.handle(s,{op:'revive',choice:'drop',near:true,id})
+  assert.equal(hero.death.bag.gold,1250)
+  assert.equal(g.db.loot.filter(b=>b.ownerId===hero.id).length,0)
+  g.handle(s,{op:'revive',choice:'keep',id})
+  assert.ok(!hero.death && dist(hero,boss)>42)
+  g.die(hero,{...boss})
+  assert.equal(hero.death.battle,undefined)
+})
+
+test('Alle Lichtungen bieten trockene Rückwege außerhalb der laufenden Welle, Beutel bleibt liegen',()=>{
+  for (const base of huntingGrounds) {
+    const {g,hero,boss,join} = encounter()
+    Object.assign(boss,base,{base,x:base.x+8})
+    Object.assign(hero,base)
+    const other=join('Bela')
+    g.die(hero,boss)
+    g.now+=8000
+    const wave=g.hunts.quakes.wave={x:base.x-18,z:base.z,r:32,until:g.now+900}
+    const msg={op:'revive',choice:'drop',near:true,id:hero.death.id}
+    g.hazards.zones.push({...base,r:60,until:g.now+500})
+    g.handle(g.online.get(hero.id),msg)
+    assert.ok(hero.death.battle.blocked)
+    g.hazards.zones.length=0
+    g.now+=3000
+    g.handle(g.online.get(hero.id),msg)
+    assert.ok(!hero.death && dist(hero,boss)>35 && dist(hero,wave)>33 && dist(hero,base)<41)
+    assert.ok(clear(hero,nearby(hero),1) && bank(hero.x,hero.z)>1)
+    assert.equal(dist(g.db.loot.find(b=>b.ownerId===hero.id),base),0)
+    Object.assign(other,base)
+    g.die(other,boss)
+    g.now+=8000
+    g.handle(g.online.get(other.id),{...msg,id:other.death.id})
+    assert.ok(!other.death && dist(other,hero)>=2)
+  }
+})
+
+test('Weltereignis bleibt bei Wellenwechsel gültig, auch nach Wiederanmeldung',()=>{
+  const {g,hero}=encounter()
+  g.events.start('orcs')
+  const e=g.events.data.active, m=e.members[0]
+  Object.assign(hero,{x:m.x,z:m.z})
+  g.die(hero,m)
+  assert.equal(hero.death.battle.kind,'event')
+  const id=hero.death.id
+  e.members=[]
+  const restored=new Game(JSON.parse(JSON.stringify(g.db)),{martial:true})
+  const s=restored.login('Alva',()=>{})
+  restored.now=g.now+8000
+  restored.handle(s,{op:'revive',choice:'keep',near:true,id})
+  assert.ok(!s.p.death && dist(s.p,m)>27 && dist(s.p,m)<41)
+})
+
+test('Nach Ende des Ereignisses und bei gewöhnlichem Tod bleibt der Ortsweg offen',()=>{
+  const {g,hero}=encounter(), s=g.online.get(hero.id)
+  g.events.start('orcs')
+  const m=g.events.data.active.members[0]
+  g.die(hero,m)
+  g.events.finish('stopped')
+  g.now+=8000
+  for (const killer of [null,{type:'wolf'}]) {
+    if(killer) g.die(hero,killer)
+    const msg={op:'revive',choice:'keep',id:hero.death.id}
+    g.handle(s,{...msg,near:true})
+    assert.ok(hero.death)
+    g.handle(s,msg)
+    assert.ok(!hero.death)
+  }
+})
