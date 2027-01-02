@@ -6,7 +6,9 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · geprüft
+## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · live
+
+[Release 8e3f34d](https://github.com/lweberru/eichenwacht/commit/8e3f34d) mit Build `1b094b5ae15b…` live. Sicherungen vor und nach dem Update mit Prüfsumme und Ladeprobe bestätigt. Alle Konten und Figuren erhalten. Nur die Ausrüstung einer KI-Figur änderte sich in den verglichenen Feldern. HTTPS, WebSocket, Spielstart, Neuladen, Datenschutz in vier Sprachen, Reddit-Weiterleitung, MCP mit aktuellen und historischen Tageswerten und Regelwissen geprüft. OpenTofu-Abschlussplan leer.
 
 Unter Statistik → Besucher → Spieleverzeichnisse und Reddit stehen Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte. Erkannt werden Reddit-Verweise und utm_source=reddit, auch über /reddit. Nur der direkte Wechsel ins Spiel übergibt die Quelle. Abmeldung verwirft sie. Keine neuen Cookies, keine Zuordnung im Konto und keine Einzelpersonen oder getrennten Beiträge. Der erste Messtag ist unvollständig. Die früheren Startseitenwerte bleiben erhalten.
 
