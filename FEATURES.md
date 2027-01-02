@@ -2,6 +2,12 @@
 
 **Version 1.3.171 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Homepage · Kampfaktionen in 3D · 2. Januar 2027
+
+- Vier Reiter erschließen die 33 Zauber, 50 Kampfkünste und 32 Waffenaktionen. Die Punkte eines Weges ändern die angezeigten Boni und die Vorschau. Die Bewegungsauswahl und Direktlinks aus dem Handbuch bleiben erhalten.
+- Der Übungsplatz zeigt Angriffe gegen einen Ork, Unterstützung für Verbündete, Zeitlupe, Nahansicht und einmalige Wiedergabe mit Kampfgeräuschen. Die Kamera lässt den Schutzkreis beim Lichtgebet frei.
+- Referenzfigur mit Waffenrang 100 und Grundwerten aus Spielversion 1.3.171. Die Vorschau berechnet keinen echten Kampf. Lange Hilfswirkungen werden auszugsweise gezeigt.
+
 ## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · live
 
 Unter Statistik → Besucher → Spieleverzeichnisse und Reddit stehen Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte. Erkannt werden Reddit-Verweise und utm_source=reddit, auch über /reddit. Nur der direkte Wechsel ins Spiel übergibt die Quelle. Abmeldung verwirft sie. Keine neuen Cookies, keine Zuordnung im Konto und keine Einzelpersonen oder getrennten Beiträge. Der erste Messtag ist unvollständig. Die früheren Startseitenwerte bleiben erhalten.
