@@ -455,7 +455,7 @@ test('Startseite zeigt alle aktuellen Klassen, Spezialisierungen und Arenen scho
       assert.ok(chapter.includes('· ' + count + ' '))
     }
     for (const room of rooms) {
-      const src = '/home/arena-' + room.id + '.webp'
+      const src = '/home/arena-' + room.id + '.webp?v=1.0'
       assert.ok(home.includes('<a href="' + src + '"><img src="' + src + '"'))
     }
     assert.match(home, /<ol class="court-steps">[^]*?20 [^]*?15 [^]*?1 vs 1[^]*?2 vs 2[^]*?4 vs 4/)
