@@ -1,4 +1,4 @@
-import { summarize } from './log-summary.mjs'
+import { summarize, serviceSignals } from './log-summary.mjs'
 import { analyse } from './agent.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -1120,4 +1120,158 @@ test('Startprobe unterscheidet den WebGL-Hinweis von der auslösenden JavaScript
   assert.equal(await run(new Error('Error creating WebGL context.')), 'webgl')
   assert.equal(await run(null), 'grafikhinweis')
   assert.equal(p.listenerCount('pageerror'), 0)
+})
+
+import { projectStatus, modelFinding, pollStatus, recentStatus } from './provider.mjs'
+const errorAt = Date.parse('2027-01-02T06:11:19Z')
+const signal = { modelLast: errorAt, logTime: errorAt + 10000, modelErrors: 1, speechErrors: 0 }
+function statusFixture() {
+  const component = { id: 'mwwy22cnv0ml', name: 'AI Model Serving', status: 'under_maintenance' }
+  return {
+    page: { id: '1s5n5g5wh9fr' },
+    components: [component],
+    incidents: [],
+    scheduled_maintenances: [
+      {
+        id: 'abcdefghijkl',
+        name: 'GPU Machines, Fremdtext',
+        shortlink: 'https://example.org',
+        body: 'Fremdtext',
+        components: [component],
+        status: 'in_progress',
+        scheduled_for: '2027-01-01T16:30:00+01:00',
+        scheduled_until: '2027-01-04T16:30:00+01:00',
+      },
+    ],
+  }
+}
+test('Sensor trennt Modell- und Sprachmeldungen und behält nur Zähler und letzten Zeitpunkt', () => {
+  assert.deepEqual(
+    serviceSignals([
+      '1761234567.654321 privat Modelldienst nicht erreichbar.',
+      '1761234566.123456 privat Sprachdienst nicht verfügbar',
+      '1761234565.444444 privat Modelldienst nicht erreichbar.',
+      '1761234564.444444 privat Kampfmodell abgewiesen.',
+    ]),
+    { modelErrors: 2, speechErrors: 1, modelLast: 1761234567000 },
+  )
+})
+test('DOT erhält Modellbefund und Quelle auch nach Erholung, ohne KI-Plan', async (t) => {
+  let time = signal.logTime
+  const j = journal(':memory:', () => time, true, true, null, true)
+  t.after(() => j.close())
+  await pollStatus(j, async (url, options) => {
+    assert.equal(url, 'https://status.stackit.cloud/api/v2/summary.json')
+    assert.equal(options.redirect, 'error')
+    return Response.json(statusFixture())
+  })
+  j.checkServices({ ...signal, modelErrors: 0 })
+  assert.equal(j.access('updates').offen.length, 0)
+  j.checkServices(signal)
+  time += 30000
+  j.checkServices(signal)
+  const data = j.access('updates')
+  const [incident] = data.offen
+  assert.equal(incident.dienst, 'KI-Modell')
+  assert.match(
+    incident.befund,
+    /07:11:19.*GPU-Wartung.*04.01.2027.*status\.stackit\.cloud\/incidents\/abcdefghijkl.*unbestätigt/,
+  )
+  assert.equal(data.ereignisse[0].detail, incident.befund)
+  assert.equal(data.tagesbericht.stackitModelServing.status, 'under_maintenance')
+  assert.doesNotMatch(JSON.stringify(data), /Fremdtext|example.org/)
+  assert.equal(incident.anfrage, undefined)
+  assert.equal(j.claimDiagnosis(), undefined)
+  time += 300000
+  j.checkServices({ ...signal, modelErrors: 0 })
+  time += 600000
+  j.checkServices({ ...signal, modelErrors: 0 })
+  assert.equal(j.access('updates').offen.length, 0)
+  assert.match(j.access('vorfall', { fall: incident.fall }).verlauf[1].detail, /nicht belegt/)
+  assert.equal(j.access('updates').tagesbericht.letzterModellfehler.befund, incident.befund)
+  assert.equal(j.access('updates').tagesbericht.letzterModellfehler.status, 'geschlossen')
+  time += 86400000
+  assert.equal(j.access('updates').tagesbericht.letzterModellfehler, null)
+})
+test('Zeitgrenzen, falsche Komponente, künftige und beendete Wartungen', () => {
+  for (const patch of [
+    { components: [{ id: 'vm' }] },
+    { status: 'scheduled' },
+    { status: 'completed' },
+    { id: '../bad' },
+    { scheduled_for: new Date(errorAt + 1).toISOString() },
+    { scheduled_until: new Date(errorAt).toISOString() },
+  ]) {
+    const f = statusFixture()
+    Object.assign(f.scheduled_maintenances[0], patch)
+    assert.doesNotMatch(modelFinding(signal, projectStatus(f)), /GPU-Wartung|plausibel/)
+  }
+  const f = statusFixture()
+  f.scheduled_maintenances[0].scheduled_for = new Date(errorAt).toISOString()
+  assert.match(modelFinding(signal, projectStatus(f)), /GPU-Wartung/)
+  assert.doesNotMatch(modelFinding({ ...signal, modelLast: null }, projectStatus(f)), /GPU-Wartung/)
+  assert.doesNotMatch(modelFinding(signal, null), /STACKIT/)
+  f.page.id = 'wrong'
+  assert.throws(() => projectStatus(f))
+})
+test('API-Fehler, ungültige Daten oder veralteter Abruf bleiben unbekannt, keine Störung allein durch Wartung', async (t) => {
+  const j = journal(':memory:', () => errorAt, false, false, null, true)
+  t.after(() => j.close())
+  assert.equal(
+    recentStatus({ ...projectStatus(statusFixture()), at: new Date(errorAt).toISOString() }, errorAt + 300001)
+      .status,
+    'unbekannt',
+  )
+  for (const get of [
+    () => Promise.reject(Error()),
+    () => new Response('bad'),
+    () => Response.json(statusFixture(), { headers: { Age: '420' } }),
+    () => new Response('x'.repeat(1048577)),
+    () => new Response(null, { status: 503 }),
+  ]) {
+    await pollStatus(j, get)
+    assert.equal(j.last('stackit').status, 'unbekannt')
+    assert.match(modelFinding(signal, j.last('stackit')), /unbekannt/)
+    assert.equal(j.access('updates').offen.length, 0)
+  }
+})
+test('Altsensor und reine Sprachfehler erhalten keine Modellzuordnung', () => {
+  for (const data of [{ modelErrors: 1 }, { ...signal, modelErrors: 0, speechErrors: 1 }]) {
+    let time = signal.logTime
+    const j = journal(':memory:', () => time, true, true, null, true)
+    j.sample('stackit', projectStatus(statusFixture()))
+    j.checkServices(data)
+    time += 30000
+    j.checkServices(data)
+    const [item] = j.access('updates').offen
+    assert.equal(item.dienst, 'Sprachdienste')
+    assert.doesNotMatch(item.befund, /STACKIT|GPU/)
+    assert.equal(j.claimDiagnosis(), undefined)
+    j.close()
+  }
+})
+test('Später gemeldete Anbieter-Störung ergänzt den laufenden Fall genau einmal', () => {
+  let time = signal.logTime
+  const j = journal(':memory:', () => time, false, true, null, true)
+  j.checkServices(signal)
+  time += 30000
+  j.checkServices(signal)
+  const data = statusFixture()
+  data.incidents = [
+    {
+      id: 'aaaaaaaaaaaa',
+      status: 'identified',
+      started_at: new Date(errorAt).toISOString(),
+      components: data.components,
+    },
+  ]
+  j.sample('stackit', projectStatus(data))
+  j.checkServices(signal)
+  j.checkServices(signal)
+  const result = j.access('vorfall', { fall: 1 })
+  assert.equal(result.verlauf.length, 2)
+  assert.match(result.verlauf[0].detail, /unbekannt/)
+  assert.match(result.befund, /Störung.*aaaaaaaaaaaa.*GPU-Wartung/)
+  assert.equal(j.claimDiagnosis(), undefined)
+  j.close()
 })

@@ -783,6 +783,12 @@ Die Startseite bietet unter `/#filme` einen lokalen Player. `client/filmGallery.
 
 `client/abilityKeys.js` verwaltet die lokalen Tasten pro Figur und Schule. Buch, Favoritenleiste und Tastatur nutzen dieselbe Belegung. Die acht serverseitigen Schnellplätze bleiben unabhängig. Regressionstests in `tests/agents.test.js` und `tests/martialRack.test.js`.
 
+## Turmwache · Anbieterstatus vom 2. Januar 2027
+
+`turmwache/provider.mjs` liest bei `STACKIT_MODEL_STATUS=1` alle zwei Minuten die öffentliche Statusseite. Nur bei bestätigtem STACKIT-Endpunkt für die Spiel-KI aktivieren. Bei Anbieterwechsel deaktivieren. Die Betriebsabfragen enthalten den Status und den letzten Modellfall im Tagesbericht. Ein alter Sensor liefert nur den gemeinsamen Zähler und erlaubt keine Anbieterzuordnung. Die Übergangsreihenfolge und Grenzen stehen in `turmwache/README.md`. Keine Änderung am Spiel, am MCP-Protokoll oder an den Freigaberechten.
+
+Prüfung mit `node turmwache/test.mjs`. Die Inbetriebnahme separat über frische Werte für `host.speechErrors` und `tagesbericht.stackitModelServing` in `betrieb_updates` prüfen.
+
 ## Turmwache · Browserprüfung vom 27. Dezember 2026
 
 [Browserprobe](../turmwache/README.md) mit Commit `f5269b6` veröffentlicht und auf der Turmwache aktiviert. `probe.mjs` läuft in einer eigenen Unit ohne Betriebszugang. `startup.mjs` übernimmt nur feste Fehlerklassen und Messzeiten. Die Fälle „Spielstart im Browser“ und „Browsermessung“ bleiben außerhalb der Diagnose- und Freigabeschleife. In DOT über `betrieb_updates.browser` prüfen. Störungs-Push benötigt ein eigenes Abo für `betrieb.stoerung`.

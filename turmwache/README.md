@@ -2,6 +2,16 @@
 
 Die Turmwache überwacht Eichenwacht auf einer eigenen Maschine. Standardmäßig beobachtet sie nur. Mit dem separat eingerichteten Backup-Helfer ist nach persönlicher Freigabe ein einzelner verschlüsselter Upload möglich. Probeentscheidungen bleiben dauerhaft wirkungslos. Modell, MCP-Werkzeuge und GitHub können keine Maßnahmen starten.
 
+## Modellfehler und STACKIT-Status
+
+Der Sensor unterscheidet im Fünf-Minuten-Fenster `Modelldienst nicht erreichbar` von Sprachfehlermeldungen. Er übermittelt nur Zähler und den Zeitpunkt der letzten Modellwarnung. Ein Fall entsteht nach 30 Sekunden anhaltendem Signal. Schon eine Warnung kann dafür genügen. Erholung bedeutet fünf Minuten ohne weitere Warnung. Ob ein neuer Aufruf gelang, bleibt offen.
+
+Bei `STACKIT_MODEL_STATUS=1` ruft die Turmwache alle zwei Minuten die [öffentliche Statusübersicht](https://status.stackit.cloud/api/v2/summary.json) ab. Die Anfrage enthält keine Spiel- oder Vorfalldaten. Nur explizit mit **AI Model Serving** verknüpfte laufende Meldungen zählen. Der Zeitpunkt der letzten Modellwarnung muss in der Wartung liegen oder seit Beginn einer laufenden Störung eingetreten sein. Die Bezeichnung GPU stammt aus dem Wartungstitel. Freitexte werden verworfen. Ein fehlgeschlagener oder über fünf Minuten alter Abruf gilt als unbekannt. Das Spiel liefert keine eindeutige technische Fehlerursache.
+
+DOT findet die Einordnung im Befund, im Ereignis und in `betrieb_vorfall`. Bei einem geänderten Befund bleibt der erste Eintrag im Verlauf erhalten. `server_status` unter `turmwache.tagesbericht` und `betrieb_updates` unter `tagesbericht` liefern zusätzlich den letzten innerhalb von 24 Stunden eröffneten oder noch offenen Modellfall (`letzterModellfehler`) und bei aktivem Abgleich den aktuellen `stackitModelServing`-Abruf. Eine Wartung allein löst keinen Fall aus. Für Modell- und Sprachwarnungen gibt es keine KI-Selbstdiagnose, keine Befehle und keine Freigabe.
+
+Vor dem Update das Journal sichern. Auf der Turmwache `watch.mjs`, `monitor.mjs`, `provider.mjs`, `journal.mjs`, `evidence.mjs` und `investigations.mjs` zusammen aktualisieren. Nur bei bestätigtem STACKIT-Modellendpunkt des Spiels die Variable für den Dienst setzen. Nach dem Neustart der Turmwache auf dem Spielserver `collector.mjs`, `monitor.mjs` und `log-summary.mjs` aktualisieren und nur `turmwache-sensor` neu starten. Vor einem Anbieterwechsel die Variable entfernen und die Turmwache neu starten.
+
 ## Regelmäßige Prüfung des Spielstarts
 
 Ein isolierter Chromium-Browser öffnet die öffentliche Seite `/spielen?lang=de` und lädt sie erneut. Die Probe prüft das Anmeldeformular mit Kontoname, sichtbarem und bearbeitbarem Passwortfeld und aktiver Schaltfläche. Das erfasst auch Startfehler, bei denen HTTPS, Spielschleife und WebSocket für sich genommen funktionieren. Die Probe meldet sich nicht an. Sie läuft als Bot mit leerem Profil und speichert weder Seiteninhalte noch Kontodaten oder Fehlermeldungen im Klartext.

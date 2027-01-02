@@ -1,4 +1,4 @@
-import { summarize } from './log-summary.mjs'
+import { summarize, serviceSignals } from './log-summary.mjs'
 import { backupState } from './backup-state.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -89,12 +89,14 @@ function slow() {
         ? state.job
         : null,
     starts: logs('10 min ago', 'Started eichenwacht.service', '-u', 'eichenwacht.service').length,
-    modelErrors: logs(
-      '5 min ago',
-      'Modelldienst nicht erreichbar|Sprach.*(Fehler|nicht verfügbar)',
-      '-u',
-      'eichenwacht.service',
-    ).length,
+    ...serviceSignals(
+      logs(
+        '5 min ago',
+        'Modelldienst nicht erreichbar|Sprach.*(Fehler|nicht verfügbar)',
+        '-u',
+        'eichenwacht.service',
+      ),
+    ),
     kernel: logs('5 min ago', 'Out of memory|oom-kill|I/O error|EXT4-fs error|segfault|Killed process', '-k')
       .length,
     failed: failed.filter((l) => !resolved || !/^eichenwacht-backup\.service\s/.test(l)).length,

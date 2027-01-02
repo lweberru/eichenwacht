@@ -27,3 +27,18 @@ export function summarize(lines) {
   }
   return result
 }
+
+// journalctl -o short-unix. Retain neither the raw line nor the host name.
+export function serviceSignals(lines) {
+  let modelErrors = 0,
+    speechErrors = 0,
+    modelLast = null
+  for (const line of lines) {
+    if (line.includes('Modelldienst nicht erreichbar')) {
+      modelErrors++
+      const stamp = /^(\d+)\.\d+\s/.exec(line)
+      if (stamp) modelLast = Math.max(modelLast, Number(stamp[1]) * 1000)
+    } else if (/Sprach.*(Fehler|nicht verfügbar)/.test(line)) speechErrors++
+  }
+  return { modelErrors, modelLast, speechErrors }
+}

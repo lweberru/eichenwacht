@@ -845,6 +845,12 @@ Der Footer verlinkt die Abstimmung in DE, EN, FR und ES. Reiner HTML-Link ohne T
 - [x] 1.433 Tests bestanden. Live über HTTPS und WebSocket bestätigt. Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
 - [ ] Gesprächslänge und Spieltempo mit echten Gruppen beobachten. Physische Mac- und iPad-Tastaturen im Spiel prüfen.
 
+## Turmwache · Modellaufrufe und Anbieterstatus vom 2. Januar 2027
+
+Die Turmwache unterscheidet Fehler bei KI-Modellaufrufen von Sprachmeldungen. DOT erhält bei zeitlicher Übereinstimmung die betroffene STACKIT-Komponente, die Wartung oder Störung und den Quellenlink. Die Zuordnung bleibt eine Vermutung. Eine Wartung allein erzeugt keinen Fall. Die Turmwache fordert für diese Meldungen keine lokale Reparatur an.
+
+Geprüft mit `node turmwache/test.mjs` und einer isolierten Auswertung der öffentlichen STACKIT-Meldung. Offen bleibt die genaue Ursache eines einzelnen Fehlers, da das Spiel Verbindungsfehler, Zeitüberschreitungen und fehlerhafte Modellantworten zusammenfasst.
+
 ## Turmwache · Browserprüfung vom 27. Dezember 2026
 
 - [x] [Spielstart bis zur Anmeldung](turmwache/README.md) mit Erstaufruf und Neuladen regelmäßig sowie nach Versionswechsel prüfen. Wiederholte Fehler als möglichen Client-Bug melden. Keine Reparatur oder Freigabe.

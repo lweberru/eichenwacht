@@ -2,6 +2,7 @@ import { checkStartup } from './startup.mjs'
 import { subscriptions } from './push.mjs'
 import { createServer } from 'node:https'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { pollStatus } from './provider.mjs'
 import { journal } from './journal.mjs'
 import { external, host, self } from './monitor.mjs'
 import { analyse } from './agent.mjs'
@@ -10,12 +11,14 @@ const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
 const enabled = process.env.BACKUP_RETRY === '1'
 const planning = process.env.AI_PLANS === '1' && process.env.AI_DIAGNOSIS !== '0'
 const verificationKey = process.env.AI_COMMANDS === '1' ? read('plan-public') : null
+const stackit = process.env.STACKIT_MODEL_STATUS === '1'
 const j = journal(
   process.env.STATE_DIRECTORY + '/betrieb.sqlite',
   Date.now,
   enabled,
   planning,
   verificationKey,
+  stackit,
 )
 let push
 try {
@@ -113,6 +116,7 @@ if (process.env.BROWSER_CHECK === '1')
   loop('Browserprobe', 15, () => {
     if (checkStartup(j)) writeFileSync(process.env.STATE_DIRECTORY + '/browser-trigger', '')
   })
+if (stackit) loop('STACKIT', 120, () => pollStatus(j))
 loop('Extern', 30, () => external(j))
 loop('GitHub', 120, () => github(j))
 if (process.env.AI_DIAGNOSIS !== '0') loop('Analyse', 15, () => analyse(j.claimDiagnosis, ai))

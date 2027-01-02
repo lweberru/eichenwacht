@@ -83,7 +83,7 @@ export function host(j, h) {
     j.check('MCP-Export', h.exportAge == null || h.exportAge > 30, 'Export fehlt oder ist veraltet', 15000)
   j.check('Spiel', !h.game, 'Spielprozess inaktiv', 30000)
   j.check('Neustarts', h.starts >= 3, 'Mindestens drei Dienststarts in zehn Minuten')
-  j.check('Sprachdienste', h.modelErrors > 0, 'Modell- oder Sprachdienst meldet Fehler', 30000)
+  j.checkServices(h)
   j.check(
     'Spielmessung',
     !h.pulse || h.pulseAge > 15,

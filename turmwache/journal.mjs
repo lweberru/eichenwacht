@@ -1,3 +1,4 @@
+import { modelFinding, recentStatus } from './provider.mjs'
 import { plans } from './plans.mjs'
 import { investigations } from './investigations.mjs'
 import { repairs, action, proposal } from './repair.mjs'
@@ -14,7 +15,14 @@ export const playbooks = {
 }
 const iso = (n) => new Date(n).toISOString()
 const day = 86400000
-export function journal(path, clock = Date.now, enabled = false, planning = false, verificationKey) {
+export function journal(
+  path,
+  clock = Date.now,
+  enabled = false,
+  planning = false,
+  verificationKey,
+  stackit = false,
+) {
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA journal_mode=WAL;
@@ -70,6 +78,21 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
     repair.expire()
     planner.expire()
   }
+  const provider = () => (stackit ? recentStatus(last('stackit'), clock()) : null)
+  function checkServices(h) {
+    // Older sensors supplied a combined counter. Do not assign those errors to STACKIT.
+    if (!Number.isSafeInteger(h.speechErrors)) {
+      check(
+        'Sprachdienste',
+        h.modelErrors > 0,
+        'Modell- oder Sprachdienst meldet Fehler (älterer Sensor)',
+        30000,
+      )
+      return
+    }
+    check('Sprachdienste', h.speechErrors > 0, 'Fehlermeldung des Sprachdienstes im Spieljournal', 30000)
+    check('KI-Modell', h.modelErrors > 0, h.modelErrors > 0 ? modelFinding(h, provider()) : '', 30000)
+  }
   function check(topic, failure, reason, delay = 0, context = '') {
     const t = clock(),
       key = 'since:' + topic
@@ -84,7 +107,13 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
           i.id,
         )
         planner.expire('Erholung', i.id)
-        event(i.id, 'Erholung', 'Signal wieder normal. Maßnahmen siehe Verlauf.')
+        event(
+          i.id,
+          'Erholung',
+          topic === 'KI-Modell'
+            ? 'Seit fünf Minuten keine neue Modellfehlermeldung. Ein erfolgreicher Modellaufruf ist damit nicht belegt.'
+            : 'Signal wieder normal. Maßnahmen siehe Verlauf.',
+        )
       } else if (t - i.stable >= 600000) {
         run('UPDATE incidents SET closed=? WHERE id=?', t, i.id)
         event(i.id, 'Abgeschlossen', 'Zehn Minuten stabil')
@@ -94,6 +123,10 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
     const since = Number(memory(key)) || t
     if (!Number(memory(key))) remember(key, t)
     if (i) {
+      if (topic === 'KI-Modell' && reason !== i.reason) {
+        run('UPDATE incidents SET reason=? WHERE id=?', reason, i.id)
+        if (!i.stable) event(i.id, 'Modellbefund aktualisiert', reason)
+      }
       if (i.stable) {
         run('UPDATE incidents SET stable=NULL WHERE id=?', i.id)
         event(i.id, 'Rückfall', reason)
@@ -261,7 +294,15 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
         luecke: args.seit != null && (args.seit > head || events[0]?.nummer > args.seit + 1),
         offen: rows('SELECT * FROM incidents WHERE closed IS NULL ORDER BY id DESC').map(describe),
         ereignisse: events,
-        tagesbericht: last('bericht'),
+        tagesbericht: {
+          ...last('bericht'),
+          ...(stackit ? { stackitModelServing: provider() } : {}),
+          letzterModellfehler:
+            get(
+              "SELECT id AS fall,reason AS befund,CASE WHEN closed IS NOT NULL THEN 'geschlossen' WHEN stable IS NOT NULL THEN 'stabilisiert' ELSE 'offen' END AS status FROM incidents WHERE topic='KI-Modell' AND (closed IS NULL OR opened>=?) ORDER BY id DESC LIMIT 1",
+              clock() - day,
+            ) ?? null,
+        },
         host: last('host'),
         extern: last('extern'),
         browser: last('browser'),
@@ -318,6 +359,7 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
     sample,
     last,
     check,
+    checkServices,
     active,
     access,
     clean,

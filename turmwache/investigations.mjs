@@ -12,7 +12,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
     FROM incidents i JOIN events e ON e.seq=(SELECT max(seq) FROM events
       WHERE incident=i.id AND kind IN ('Erkannt','Rückfall','Reparatur · unklar','Reparatur · gestoppt','Reparatur · geprüft','Befehlsplan · ausgeführt','Befehlsplan · unklar','Befehlsplan · gestoppt'))
     LEFT JOIN repairs r ON r.incident=i.id LEFT JOIN investigations a ON a.seq=e.seq
-    WHERE i.closed IS NULL AND i.topic NOT IN ('Spielstart im Browser','Browsermessung')
+    WHERE i.closed IS NULL AND i.topic NOT IN ('Spielstart im Browser','Browsermessung','KI-Modell','Sprachdienste')
     AND (i.stable IS NULL OR e.kind IN ('Reparatur · unklar','Reparatur · gestoppt'))`
   const current = (item) => {
     const row = get(pending + ' AND i.id=?', item.id)

@@ -17,6 +17,7 @@ const topics = new Set([
   'Spiel',
   'Neustarts',
   'Sprachdienste',
+  'KI-Modell',
   'Spielmessung',
   'Speicherung',
   'Speicherung kritisch',
@@ -192,7 +193,7 @@ export function evidence({ get, rows, clock }, id, name) {
       }
     case 'read_service_logs':
       return {
-        ...pick(host, 'alterSek kernel modelErrors starts'),
+        ...pick(host, 'alterSek kernel modelErrors speechErrors starts'),
         fenster300s: pick(host.os, 'gesamt speicher io netz dienst sonstige begrenzt'),
         abfrageVorSek: ago(now, host.logTime),
       }
