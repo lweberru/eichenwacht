@@ -1,14 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.164 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.165 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-Das [Update 1.3.164](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Du kannst im Stand die Vorderseite deiner Figur ansehen. Die stärkste Spezialisierung wird sichtbar. Bei Weltsiegen siehst du die Beiträge und deine Beute.
+Das [Update 1.3.165](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Weltbosse erscheinen auf zehn vermessenen Lichtungen mit Platz zum Kämpfen und Ausweichen.
 
-## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · vorbereitet
+## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · live
 
 - Für alle acht Weltbosse wählt der Server beim automatischen und manuellen Start eine passende der zehn Lichtungen. Er berücksichtigt bestehende Häuser, anwesende Spieler, aktive Jagden und Ereigniswege.
 - Auf jeder Lichtung sind 48 m Durchmesser frei von Baumstämmen und Erzfelsen. Sechs 5 m breite Durchgänge führen bis 38 m nach außen. Im aktiven Revier bleibt der Hausbau vorübergehend gesperrt. Bestehende Jagden behalten ihren Standort.
-- **Prüfstand** · 148 gezielte Spieltests und fünf MCP-Tests bestanden. Bei 800 simulierten Starts kamen alle zehn Plätze zum Einsatz. Pro Platz wurden 72 Schussrichtungen, sechs Fluchtwege und das Gelände im Meterraster geprüft. Eine Gruppenprobe im laufenden Spiel steht noch aus.
+- **Prüfstand** · 2.099 Spieltests und fünf MCP-Tests bestanden. Bei 800 simulierten Starts kamen alle zehn Plätze zum Einsatz. Pro Platz wurden 72 Schussrichtungen, sechs Fluchtwege und das Gelände im Meterraster geprüft. Eine Gruppenprobe im laufenden Spiel steht noch aus.
 
 ## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · live
 

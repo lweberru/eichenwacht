@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · vorbereitet
+## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · live
 
 - `client/huntingGrounds.js` enthält zehn vermessene Lichtungen im Irrlichtermoor, Nachtforst, in der Kupfersteppe, auf der Silberwiese, im Glasland, an der Firnküste und in der Schneewüste. `client/world.js` versetzt bei der Erzeugung einmalig 92 Bäume und 75 Felsen im gleichen Biom. Objekte und Abbauzustände behalten ihre IDs. Die räumlichen Indizes für Bewegung, Sammeln und Deckung entstehen danach. Es gibt keine zusätzlichen Objekte oder Prüfungen pro Bild.
 - `server/hunts.js` zieht zuerst wie bisher ein passendes Ursprungsgebiet. Der Server prüft die Lichtungen der Entfernung nach und berücksichtigt auch Häuser und laufende Ereignisse. Ist kein Platz frei, versucht es die Automatik nach einer Minute erneut. Der Admin erhält die bestehende Meldung. `server/game.js` sperrt neue Bauflächen nur während der Jagd im 42-m-Revier. Der PvP-Schutz, die Ausnahme Grimmfaust, die Stärkeberechnung anhand des tatsächlichen Ortes und die Bewegungsregeln bleiben bestehen.
@@ -1179,6 +1179,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.165** mit [Spielcommit 58e11b2](https://github.com/lweberru/eichenwacht/commit/58e11b26e8352a95cd11f53fca3fc65ada584d57) und Build 38bd63dbd0a0 in Produktion. Der Gesamtlauf bestätigte 2.099 Spieltests und fünf MCP-Tests. In 800 isolierten Starts kamen alle acht Weltbosse und alle zehn Lichtungen vor.
+
+HTTPS, WebSocket und MCP bestätigten 1.3.165, alle vier geänderten Clientdateien entsprachen dem geprüften Stand. Chromium bestätigte alle zehn Kampfflächen, 720 Schusslinien und 60 Ausweichwege beim Start und nach dem Neuladen. Private Vor- und Nachsicherung bestanden Prüfsummen- und Ladeprüfung. Konten, Figuren, Gilden, Häuser, Spawnpunkte und Karten blieben erhalten. Die geprüften Daten menschlicher Figuren waren unverändert. Bei der KI änderten sich Inventar, Ausrüstung und Runenstaub. Dienste und Sicherungstimer waren aktiv, der abschließende OpenTofu-Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.164
 
 Am **2. Januar 2027** ging **1.3.164** mit [Spielcommit 8517dbd](https://github.com/lweberru/eichenwacht/commit/8517dbdaadc6864a1c0388fe0ed08c6ef617e97f) und Build 5ec19267e058 in Produktion. Der Gesamtlauf bestätigte 2.097 Spieltests und fünf MCP-Tests. Der erste Lauf hatte eine zwischenzeitliche Buildänderung im Neustarttest und eine fehlende Beitragsliste bei der simulierten Bossbeute aufgedeckt. Beide Fälle bestanden im zweiten Lauf.
 
