@@ -1,10 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.166 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.167 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-Das [Update 1.3.166](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Bei Weltbossen und Weltereignissen kannst du nach acht Sekunden am Kampfrand zurückkehren.
+Das [Update 1.3.167](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **Rucksack → Neu** siehst du deine ungesehenen Funde.
 
-## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · vorbereitet
+## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · live
 
 - Das Rucksacksymbol zählt ungesehene Gegenstandsarten. Unter **Rucksack → Neu** steht die jüngste Beute zuerst. **Neu +3** bedeutet drei hinzugekommene Exemplare, die bisherige Mengenanzeige zeigt den Bestand. Die Markierung erscheint auch im Ausrüstungsvorrat.
 - Beute aus Kämpfen, Truhen, Teamverteilung und Weltereignissen sowie Gegenstandsbelohnungen aus Aufträgen zählen pro Figur. Gold, bisheriger Besitz, gewöhnliches Sammeln, Handel und das Bergen des eigenen Beutels erzeugen keine neuen Hinweise.

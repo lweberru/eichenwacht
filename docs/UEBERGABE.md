@@ -6,11 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · vorbereitet
+## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · live
 
 - `server/newLoot.js` verwaltet je menschlicher Figur und Stapel eine ungesehene Menge und eine laufende Kennung. `grant` in `server/rewards.js` und aufgenommene Bodenbeute in `server/game.js` markieren die Zugänge. Es gibt keinen nachträglichen Abgleich mit Altbeständen und keine zweite Ausschüttung. Ein verspätetes `lootSeen` gilt nur für die mitgesendete Kennung der eigenen Figur.
 - Verbrauch und Anlegen räumen die Markierung auf. Vor dem Senden des eigenen Zustands prüft der Server nur markierte Stapel auf weitere Bestandsänderungen. `server/defeat.js` hält die Markierungen mit dem Gepäck zurück und führt beim Behalten zwischenzeitliche Belohnungen zusammen.
-- `client/loadout.js`, `client/ui.js` und `client/character.js` unterscheiden die aktive Auswahl von der automatischen Vorschau. `tests/loot.test.js` deckt echte Beute, erneute Zugänge, veraltete Klicks, fremde Figuren, Neustart, Verbrauch, Niederlagen und den Lesefluss ab. Alle 2.110 Spieltests und fünf MCP-Tests bestanden. Produktion bleibt bis zur Freigabe auf 1.3.166.
+- `client/loadout.js`, `client/ui.js` und `client/character.js` unterscheiden die aktive Auswahl von der automatischen Vorschau. `tests/loot.test.js` deckt echte Beute, erneute Zugänge, veraltete Klicks, fremde Figuren, Neustart, Verbrauch, Niederlagen und den Lesefluss ab. Alle 2.110 Spieltests und fünf MCP-Tests bestanden.
 
 ## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · live
 
@@ -1190,6 +1190,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.167** mit [Spielcommit c691158](https://github.com/lweberru/eichenwacht/commit/c69115886be992666fefc42a42814b4eb60f6541) und Build b8a2840b1400 in Produktion. 2.110 Spieltests und fünf MCP-Tests bestanden. Die isolierte Testwelt bestätigte die Markierungen für alle 317 Gegenstandsarten außer Gold. Die Rucksackansicht wurde in Chromium in vier Sprachen geprüft.
+
+HTTPS, WebSocket und MCP bestätigten 1.3.167. Die sechs geänderten Clientdateien entsprachen dem geprüften Stand. Chromium bestätigte das Zählerelement am Rucksack und die Sortierung der neuen Beute mit Testdaten beim Start und nach dem Neuladen ohne Anmeldung. Die privaten Sicherungen vor und nach dem Update ließen sich laden. Konten, Figuren, Gilden, Häuser, Spawnpunkte und Karten blieben erhalten. Die geprüften Daten menschlicher Figuren waren unverändert. Bei KI-Figuren änderten sich Begleiterfortschritt, Inventar, Fertigkeiten, Aufträge und Runenstaub. Dienste und Sicherungstimer waren aktiv, der abschließende OpenTofu-Plan ohne Änderungen.
+
+## Frühere Veröffentlichung 1.3.166
 
 Am **2. Januar 2027** ging **1.3.166** mit [Spielcommit 7f13ffa](https://github.com/lweberru/eichenwacht/commit/7f13ffaf1e923dfe6d1d1eaa67bbf78de8502a55) und Build 11edad4f4dc7 in Produktion. 2.106 Spieltests und fünf MCP-Tests bestanden. Bei allen acht Bossarten kehrten in der isolierten Welt je fünf gleichzeitig gefallene Figuren getrennt außerhalb der Bebenreichweite zurück. Bei den Testfiguren mit 1.250 Gold wurden jeweils 20 Gold fällig.
 
