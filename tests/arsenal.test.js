@@ -91,8 +91,9 @@ test('All eight basic attacks work without arrows or herbs. Only the matching ba
     assert.equal(target.hp, 1000 - damage)
     assert.deepEqual(p.bag, bag)
     assert.ok(!p.wear)
-    assert.equal(p.sp, mode === 'magic' ? 100 : 95)
-    assert.equal(p.mp, mode === 'magic' ? 95 : 100)
+    const stamina = { magic: 0, blade: 4.5, fencing: 3, wrestle: 3 }
+    assert.equal(p.sp, 100 - (stamina[mode] ?? 5))
+    assert.equal(p.mp, mode === 'magic' ? 120 : 125)
   }
 })
 test('Adlerauge reaches 33 metres. Outside its range or with an empty quiver no cost or timer is applied.', () => {
@@ -170,7 +171,7 @@ test('Spherical attacks exclude players and protected bosses, respect the 6.5 m 
     [1000 - d, 1000 - Math.floor(d * 0.75), 1000, 1000, 100],
   )
   assert.equal(p.bag.herb, 1)
-  assert.equal(p.mp, 80)
+  assert.equal(p.mp, 105)
 })
 test('Both shortcuts and the book require a staff. Standard bolts are still possible after using the last herb.', () => {
   const { p, command, spawn, equip, hit } = encounter()
@@ -178,7 +179,7 @@ test('Both shortcuts and the book require a staff. Standard bolts are still poss
   command('act', { key: 2, id: target.id })
   p.bag.emberSalt = 2
   command('cast', { spell: 'fire', id: target.id })
-  assert.equal(p.mp, 100)
+  assert.equal(p.mp, 125)
   assert.equal(p.bag.emberSalt, 2)
   assert.equal(target.hp, 1000)
   assert.equal(shortcut(p, 'magic').switchTo, 'magic')
@@ -323,7 +324,7 @@ test('Staff, bow and crossbow use their full reach, including specials and their
       victim.z = p.z + d
       hit(victim, special)
       assert.ok(victim.hp < victim.max, mode + ' ' + d + ' m')
-      assert.equal(mode === 'magic' ? p.mp : p.sp, 100 - (move?.sp || 5))
+      assert.equal(mode === 'magic' ? p.mp : p.sp, (mode === 'magic' ? 125 : 100) - (move?.sp || 5))
       assert.equal(p.bag.arrow, mode !== 'magic' && move ? 2 : 3)
       assert.equal(p.bag.herb, mode === 'magic' && move ? 2 : 3)
     }
@@ -370,13 +371,13 @@ test('Alle Offensivzauber respektieren die exakte Reichweite. Nur Flächen mit u
         assert.equal(g.fields.active.length, 0)
         assert.equal(m.hp, m.max)
         if (['burst', 'blizzard', 'meteor'].includes(key)) {
-          assert.equal(p.mp, 100 - spell.mana, key)
+          assert.equal(p.mp, 125 - spell.mana, key)
           assert.equal(messages.find(o => o.areaAim)?.log, 'Außer Reichweite · Fläche vor dir')
           assert.equal(messages.find(o => o.fx === key)?.z, p.z + 3.8)
         } else assert.deepEqual([p.mp, p.bag, p.cooldowns], before, key)
         continue
       }
-      assert.equal(p.mp, 100 - spell.mana, key)
+      assert.equal(p.mp, 125 - spell.mana, key)
       if (spell.power) assert.ok(m.hp < m.max, key)
       else if (key === 'bloodmark') assert.equal(p.bloodMark.target, m.id)
       else assert.equal(dist(p, g.fields.active[0].area), d, key)

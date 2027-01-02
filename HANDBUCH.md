@@ -21,14 +21,16 @@ Alle drei Balken starten mit 100 Punkten. Jeder Rang darüber gibt einen Punkt u
 
 ## Wirkung der Grundwerte
 
-| Rang | Leben | Ausdauer | Mana | Tempobonus | Waffenbonus | Zauberbonus | Leben/s in Ruhe |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 25 | 100 | 100 | 100 | 0 % | 0 | 0 | 1,6 |
-| 38 | 123 | 115 | 115 | 2,8 % | 2 | 2 | 1,876 |
-| 50 | 154 | 131 | 133 | 5,6 % | 6 | 5 | 2,248 |
-| 75 | 248 | 172 | 183 | 12,2 % | 14 | 11 | 3,376 |
-| 90 | 322 | 203 | 221 | 16,8 % | 19 | 16 | 4,264 |
-| 100 | 380 | 225 | 250 | 20 % | 24 | 20 | 4,96 |
+| Rang | Leben | Ausdauer | Mana | Tempobonus | Waffenbonus | Zauberbonus | Leben/s in Ruhe | Mana/s bei Meditation 0 | Mana/s bei Meditation 100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 25 | 100 | 100 | 125 | 0 % | 0 | 0 | 1,6 | 5,85 | 7,65 |
+| 38 | 123 | 115 | 144 | 2,8 % | 2 | 2 | 1,876 | 6,002 | 7,802 |
+| 50 | 154 | 131 | 166 | 5,6 % | 6 | 5 | 2,248 | 6,178 | 7,978 |
+| 75 | 248 | 172 | 229 | 12,2 % | 14 | 11 | 3,376 | 6,682 | 8,482 |
+| 90 | 322 | 203 | 276 | 16,8 % | 19 | 16 | 4,264 | 7,058 | 8,858 |
+| 100 | 380 | 225 | 313 | 20 % | 24 | 20 | 4,96 | 7,354 | 9,154 |
+
+Mana erholt sich auch im Kampf. Meditation stellt je nach Rang sofort 30–40 % des maximalen Manas wieder her. Sie belegt 2,4 Sekunden die nächste Aktion und ist nach 40 Sekunden wieder bereit. Musik kann die Ausdauer jeder Figur einmal in 15 Sekunden auffüllen, auch wenn mehrere Musiker spielen.
 
 Die natürliche Heilung beginnt nach acht Sekunden ohne Treffer. Konzentration und Meditation verstärken die Erholung von Ausdauer und Mana. Unter **K** siehst du die Werte deiner Figur. **B** zeigt die Wirkung deiner Zauber, **I** die Wirkung der Tränke.
 
@@ -147,7 +149,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Heilkunde | Begleitend | Intelligenz | 6 | Wunden heilen oder verbinden. Mehr Heilung. Einmal je wirksamer Heilung, auch bei Lebensstrom. | Begleitend |
 | Magieresistenz | Begleitend | Stärke | 8 | Magische Treffer erleiden. −1 Schaden je 10 Ränge. Kämpfe gegen Zauberwirker. Je Angreifer höchstens einmal pro Sekunde. | Begleitend |
 | Magiekunde | Begleitend | Intelligenz | 1,5 | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. Einmal pro Trefferzauber oder wirksamer Fläche. | Begleitend |
-| Meditation | Aktiv | Intelligenz | 6 | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. Ab 10 Mana alle 10 s, sonst 1. | Meditieren |
+| Meditation | Aktiv | Intelligenz | 6 | Stellt sofort 30–40 % deines maximalen Manas wieder her. 40 s Pause. Höhere Ränge verbessern auch die automatische Manaregeneration. Ab 10 Mana alle 40 s, sonst 1. | Meditieren |
 | Geistkunde | Begleitend | Intelligenz | 12 | Mondschutz oder Lichtgebet wirken. Längerer Schutz und stärkere Gruppenheilung. Schutz oder Segen muss etwas bewirken. | Begleitend |
 | Inschriftenkunde | Aktiv | Intelligenz | 7 | Unter C ab Rang 0 Pergament (1 Holz, 1 Sternkraut) und Eschenstäbe fertigen. Ab Rang 25 Reiserunen (3 Mondsplitter, 2 Sternkraut, 2 Glutharz) für entdeckte Städte (25 Min. Pause). Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
 
@@ -190,7 +192,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Schlösser öffnen | Aktiv | Geschick | 6 | Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute. Übung am Markt. Truhen und Zellentore geben 36. | Am Ziel oder im Handwerk |
 | Verbergen | Aktiv | Geschick | 8 | Verbirg dich 10 bis 35 Sekunden vor Monstern. Mit negativem Karma kannst du vor der Entdeckung im Ort zu Fuß schleichen. Halte mehr als 2 m Abstand zur Wache. 8 s verborgen oder 4 m geschlichen, sonst 1. | Verstecken |
 | Schleichen | Begleitend | Geschick + Tempo | 2 | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
-| Musizieren | Aktiv | Geschick | 3 | Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf. Mit Ausdauergewinn alle 6 s, sonst 1. | Musik spielen |
+| Musizieren | Aktiv | Geschick | 3 | Singe oder spiele Flöte oder Laute. Musik gibt dir und anderen in der Nähe höchstens alle 15 s Ausdauer zurück. Mit Ausdauergewinn alle 6 s, sonst 1. Je Zuhörer 15 s Pause. | Musik spielen |
 | Besänftigen | Aktiv | Intelligenz | 10 | Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger. Mindestens ein neues Ziel, sonst 1. | Besänftigen |
 | Dissonanz | Aktiv | Intelligenz | 10 | Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute. Erst nach Ende der Schwächung, sonst 1. | Missklang |
 
@@ -275,7 +277,7 @@ Rufe im Weltchat zum Kampf auf, etwa mit „Wer kommt mit zum Wurzelkönig?“. 
 
 Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Monster bleiben zunächst bei ihrem Ziel. Bei normalen Gegnern sind es drei Sekunden, bei Champions und Dungeonbossen fünf, bei Weltbossen sechs. Danach können Nahkämpfer eine Verfolgung abfangen oder wiederholt starke Treffer die Aufmerksamkeit umlenken. Brennen und Blutungen lenken ein Monster mit gültigem Ziel nicht ab. Hat sein Opfer höchstens 30 % Leben und ist in Schlagweite, bleibt es besonders hartnäckig. Mit Verspotten kannst du sofort eingreifen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.
 
-Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
+Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Ein Grundangriff kostet mit Rapier oder Fäusten 3 Ausdauer, mit der Klinge 4,5, mit den übrigen Nahkampf- und Schusswaffen 5. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
 
 ## Kampfkünste in Lichtfurt
 

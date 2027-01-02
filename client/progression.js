@@ -4,15 +4,20 @@ import { learningFactor } from './recovery.js'
 import { runePower } from './gear.js'
 export * from './skillCatalog.js'
 
-// Only completed ranks count. Keep the starter values and add a quadratic
-// bonus. Five strength ranks now add two extra HP. These rules also drive the admin UI.
+// Only completed ranks count. Add a quadratic
+// bonus. Mana starts at 125 and follows the same progression curve.
 export const growth = (level) => ((level - 25) / 75) ** 2
+export const manaScale = 1.25
+export function manaPool(p, scale = manaScale) {
+  const int = p.stats.int
+  return Math.round((75 + int + Math.round(75 * growth(int))) * scale * (1 + runePower(p, 'mind')))
+}
 export function maxima(p) {
-  const { str, dex, int } = p.stats
+  const { str, dex } = p.stats
   return {
     hp: Math.round((75 + str + Math.round(Math.max(0, str - 25) * 0.4) + Math.round(175 * growth(str))) * (1 + runePower(p, 'life'))),
     sp: Math.round((75 + dex + Math.round(50 * growth(dex))) * (1 + runePower(p, 'stamina'))),
-    mp: Math.round((75 + int + Math.round(75 * growth(int))) * (1 + runePower(p, 'mind'))),
+    mp: manaPool(p),
   }
 }
 export const speedBonus = (level = 25) => (level - 25) * 0.002 + 0.05 * growth(level)

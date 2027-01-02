@@ -48,7 +48,7 @@ export const groups = {
     meditation: [
       'Meditation',
       'int',
-      'Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration.',
+      'Stellt sofort 30–40 % deines maximalen Manas wieder her. 40 s Pause. Höhere Ränge verbessern auch die automatische Manaregeneration.',
       'Meditieren',
     ],
     spirit: [
@@ -193,7 +193,7 @@ export const groups = {
     music: [
       'Musizieren',
       'dex',
-      'Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf.',
+      'Singe oder spiele Flöte oder Laute. Musik gibt dir und anderen in der Nähe höchstens alle 15 s Ausdauer zurück.',
       'Musik spielen',
     ],
     peace: [

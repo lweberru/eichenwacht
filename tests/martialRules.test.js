@@ -16,7 +16,7 @@ test('T01 · Zwei echte 1.1.9-Figuren aus der synthetischen Testwelt migrieren o
     assert.equal(ordinary.db.players[key].arts, undefined)
     const s = trial.login(key, () => {})
     const { p } = s
-    for (const k of Object.keys(record)) assert.deepEqual(p[k], k === 'vitalsVersion' ? 2 : record[k], key + ' · ' + k)
+    for (const k of Object.keys(record)) assert.deepEqual(p[k], k === 'vitalsVersion' ? 3 : k === 'mp' ? 125 : record[k], key + ' · ' + k)
     assert.deepEqual(p.artSupplies, starterSupplies)
     assert.deepEqual(p.arts, ['N01', 'N02', 'F01', 'F02'])
     p.artSupplies.arrow--

@@ -2,7 +2,7 @@ import { newMagic, mastery } from './masteries.js'
 import { pvpFrostMs, offensiveBonus } from './pvpMagic.js'
 import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
-import { healingPower } from './vitals.js'
+import { healingPower, meditation } from './vitals.js'
 import { equipped, runePower } from './equipment.js'
 // Milliseconds before release. Quick spells (including Ward and Ice Lance)
 // are instant. Recovery and the per-spell cooldown are separate clocks.
@@ -74,7 +74,7 @@ export const taunt = {
   seconds: 6, eliteSeconds: 4, immunity: 12,
 }
 export function cooldownDial(button, p, key, now, seconds, left = remaining(p, key, now)) {
-  const duration = seconds || (key === taunt.key && taunt.cooldown) || (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10
+  const duration = seconds || (key === taunt.key && taunt.cooldown) || (key === meditation.key && meditation.cooldown) || (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10
   button.classList.toggle('on-cooldown', left > 0)
   if (left > 0) button.style?.setProperty('--ready', Math.max(0, 1 - left / duration) + 'turn')
 }
@@ -196,7 +196,8 @@ export function weaponKey(p) {
   return equipped(p, p.weapon)?.id || 'starter'
 }
 export function attackCost(p, mode, t) {
-  const base = t?.sp || 5
+  // A fast weapon makes more basic attacks per second. Techniques keep their full cost.
+  const base = t?.sp ?? (mode === 'fencing' || mode === 'wrestle' ? 3 : mode === 'blade' ? 4.5 : 5)
   return mode === 'magic' ? Math.round(base * (1 - runePower(p, 'focus')) * 100) / 100 : base
 }
 export function maneuverSeconds(p, t) {

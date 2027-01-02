@@ -57,16 +57,16 @@ test('A group protects members from friendly fire and theft, validates healing a
   g.hurt(b.p, 500, a.p)
   assert.equal(b.p.hp, 100)
   assert.equal(b.p.bag.gold, 10)
-  assert.equal(a.p.mp, 100)
+  assert.equal(a.p.mp, 125)
   c.p.hp = b.p.hp = 20
   op(a, 'cast', { spell: 'heal', id: c.p.id })
   b.p.x = a.p.x + 33
   op(a, 'cast', { spell: 'heal', id })
-  assert.equal(a.p.mp, 100)
+  assert.equal(a.p.mp, 125)
   b.p.x = 1
   op(a, 'cast', { spell: 'heal', id })
   assert.equal(b.p.hp, 48)
-  assert.equal(a.p.mp, 88)
+  assert.equal(a.p.mp, 113)
   assert.equal(a.p.bag.herb, 1)
   const m = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(m, { x: 1, z: -25 })

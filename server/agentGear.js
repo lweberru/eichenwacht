@@ -47,7 +47,7 @@ export function chooseWeapon(g, s, a, intent, distance, practice = false) {
     if (mode !== p.weapon && combatTime(p, g.now)) continue
     const v = worn(p, w.group)
     if (v ? v.slot !== mode : w.item) continue
-    if (mode === 'magic' ? p.mp < attackCost(p,mode) : p.sp < 5) continue
+    if ((mode === 'magic' ? p.mp : p.sp) < attackCost(p,mode)) continue
     const charge = g.martial && w.group === 'melee' && distance >= arts.N03.min && distance <= arts.N03.range &&
       p.arts?.includes('N03') && rank(p, mode) >= arts.N03.rank && !(p.cooldowns?.N03 > g.now) &&
       p.sp >= arts.N03.sp && availableSupply(p, 'powerBalm') > 0

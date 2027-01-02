@@ -7,7 +7,10 @@ import { versusPlayer } from '../server/combat.js'
 import { bounds } from '../client/gmData.js'
 import { maxima, catalog } from '../client/progression.js'
 import { travelSpeed, spells } from '../client/world.js'
-import { accuracy, techniqueInfo } from '../client/combat.js'
+import { ability } from '../server/abilities.js'
+import { opportunities } from '../client/skillMenu.js'
+import { weapons } from '../client/skillCatalog.js'
+import { attackCost, accuracy, techniqueInfo } from '../client/combat.js'
 import { armament } from '../client/equipment.js'
 import { healingPower, regeneration, potionPower, spellDamage, fieldDamage } from '../client/vitals.js'
 import { zonesOfMagic } from '../client/elements.js'
@@ -43,12 +46,12 @@ function mage(p) {
 test('All agreed scale points, admin ranges and dry movement use the same completed ranks', () => {
   const { p } = realm()
   for (const [level, hp, sp, mp, pace] of [
-    [25, 100, 100, 100, 5.6],
-    [38, 123, 115, 115, 5.75],
-    [50, 154, 131, 133, 5.91],
-    [75, 248, 172, 183, 6.28],
-    [90, 322, 203, 221, 6.54],
-    [100, 380, 225, 250, 6.72],
+    [25, 100, 100, 125, 5.6],
+    [38, 123, 115, 144, 5.75],
+    [50, 154, 131, 166, 5.91],
+    [75, 248, 172, 229, 6.28],
+    [90, 322, 203, 276, 6.54],
+    [100, 380, 225, 313, 6.72],
   ]) {
     p.stats = stats(level)
     assert.deepEqual(maxima(p), { hp, sp, mp })
@@ -58,7 +61,7 @@ test('All agreed scale points, admin ranges and dry movement use the same comple
   assert.equal(+travelSpeed(p, false, true, 0).toFixed(2), 10.48)
   assert.equal(travelSpeed(p, true, true, 0), 2.35)
   p.stats = { str: 38, dex: 75, int: 90, agi: 25 }
-  assert.deepEqual(maxima(p), { hp: 123, sp: 172, mp: 221 })
+  assert.deepEqual(maxima(p), { hp: 123, sp: 172, mp: 276 })
   assert.equal(travelSpeed(p, false, false, 0), 5.6)
 })
 
@@ -117,16 +120,16 @@ test('Regeneration scales per second, retains the eight second injury timer and 
   p.skills.focus = p.skills.meditation = 100
   g.tick(1, g.now + 1000)
   assert.equal(p.hp, 50)
-  close(p.mp, 25.7)
+  close(p.mp, 29.154)
   close(p.sp, 18.5 + 100 / 18)
   p.renewal = g.now + 60000
   g.tick(1, g.now + 1000)
   close(p.hp, 54.8)
   g.tick(1, g.now + 7000)
   close(p.hp, 64.56)
-  Object.assign(p, { hp: 379, mp: 249, sp: 224 })
+  Object.assign(p, { hp: 379, mp: 312, sp: 224 })
   g.tick(1, g.now + 1000)
-  assert.deepEqual([p.hp, p.mp, p.sp], [380, 250, 225])
+  assert.deepEqual([p.hp, p.mp, p.sp], [380, 313, 225])
 })
 
 test('Healing uses the actual patient for individual and team casts, without overhealing', () => {
@@ -178,7 +181,7 @@ test('Scaled consumables respect stock, limits, duration and the healing cooldow
     assert.equal(p[key === 'mana' ? 'mp' : 'sp'], 143)
     act({ op: 'drink', item: key })
   }
-  assert.equal(p.mp, 250)
+  assert.equal(p.mp, 276)
   assert.equal(p.sp, 225)
   for (const key of ['might', 'ironhide', 'swiftness', 'renewal', 'insight']) {
     p.bag[key] = 1
@@ -248,7 +251,7 @@ test('Active recovery follows individual mana and stamina reserves, including te
   p.skills.meditation = p.skills.music = 100
   p.mp = p.sp = q.sp = 0
   act({ op: 'skill', skill: 'meditation' })
-  assert.equal(p.mp, 74)
+  assert.equal(p.mp, 125)
   act({ op: 'skill', skill: 'music' })
   assert.equal(p.sp, 56)
   assert.equal(q.sp, 43)
@@ -367,7 +370,7 @@ test('A second mage restarts Lebensstrom for twenty seconds without adding a sec
   const start = g.now
   q.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [240, 8, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [303, 8, 7])
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 20000)
   assert.ok(!p.lifeflow)
   g.tick(0.05, start + 1500)
@@ -458,7 +461,7 @@ test('Lebensstrom rejects strangers, guild-only players, hidden or distant allie
   delete q.invisibleUntil
   q.hp = maxima(q).hp
   assert.equal(q.lifeflow, undefined)
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [250, 8, 8])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.lifeEssence], [313, 8, 8])
   cast()
   assert.ok(q.lifeflow)
   g.tick(0.05, g.now + 2000)
@@ -745,12 +748,12 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   assert.equal(p.mp, 202)
 })
 
-test('Spielstand vor 1.3.129 · Leben anteilig einmal umstellen, Mana und Ausdauer unverändert', () => {
+test('Spielstand vor 1.3.129 · Leben und Mana anteilig einmal umstellen, Ausdauer unverändert', () => {
   const { g, p } = realm(75)
   Object.assign(p, { vitalsVersion: 1, hp: 114, mp: 33.25, sp: 46 })
   const next = new Game(structuredClone(g.db))
   const one = next.db.players.one
-  assert.deepEqual([one.vitalsVersion, one.hp, one.mp, one.sp], [2, 124, 33.25, 46])
+  assert.deepEqual([one.vitalsVersion, one.hp, one.mp, one.sp], [3, 124, (33.25 / 183) * 229, 46])
   assert.equal(new Game(structuredClone(next.db)).db.players.one.hp, 124)
 })
 
@@ -913,4 +916,75 @@ test('Frost · nur ein echter Bewegungsstopp im Frost zeigt die ganze Eishülle'
   assert.ok(!view().iceLockUntil && view().frostUntil)
   g.now += 900
   assert.ok(!view().frostUntil && p.slow > g.now)
+})
+
+test('Version 2 saves retain their mana fraction, health and stamina across repeated loads', () => {
+  const { g, p } = realm(75)
+  Object.assign(p, { vitalsVersion: 2, hp: 77.5, mp: 91.5, sp: 82 })
+  const next = new Game(structuredClone(g.db))
+  const one = next.db.players.one
+  assert.deepEqual([one.vitalsVersion, one.hp, one.mp, one.sp], [3, 77.5, maxima(one).mp / 2, 82])
+  assert.equal(new Game(structuredClone(next.db)).db.players.one.mp, one.mp)
+})
+
+test('Meditation and its alias share a visible cooldown, even across a reload', () => {
+  const { g, p, s } = realm(75)
+  p.skills.meditation = 75
+  const meditate = () => opportunities(g.snapshot(s)).find(v => v.item === 'meditation')
+  ability(g, s, 'meditation')
+  assert.ok(!p.cooldowns?.['skill.meditation'])
+  p.mp = 0
+  ability(g, s, 'meditate')
+  const gain = Math.round(maxima(p).mp * 0.375)
+  assert.equal(p.mp, gain)
+  assert.equal(meditate().disabled, true)
+  assert.equal(meditate().hint, '40 s')
+  const saved = new Game(structuredClone(g.db)).db.players.one
+  assert.equal(saved.cooldowns['skill.meditation'], g.now + 40000)
+  g.now += 39999
+  p.hidden = g.now + 5000
+  ability(g, s, 'meditation')
+  assert.equal(p.mp, gain)
+  assert.ok(p.hidden)
+  assert.equal(meditate().hint, '1 s')
+  g.now++
+  assert.ok(!meditate().disabled)
+  ability(g, s, 'meditation')
+  assert.equal(p.mp, gain * 2)
+})
+
+test('A second musician cannot immediately restore the same listener again', () => {
+  const { g, p, s } = realm()
+  const q = g.create('two', 'Kira')
+  const other = g.login('two', () => {})
+  Object.assign(q, { x: p.x, z: p.z })
+  p.sp = 1
+  ability(g, s, 'music')
+  const after = p.sp
+  assert.ok(after > 1)
+  g.now += 3000
+  ability(g, other, 'music')
+  assert.equal(p.sp, after)
+  g.now += 12000
+  ability(g, other, 'music')
+  assert.ok(p.sp > after)
+})
+
+test('Sustained basic attacks are affordable for all weapons, chained burst spells still drain mana', () => {
+  const { p } = realm()
+  for (const n of [25, 50, 75, 100]) {
+    p.stats = stats(n)
+    for (const key in catalog) p.skills[key] = n
+    for (const mode in weapons) {
+      p.weapon = mode
+      const pool = mode === 'magic' ? 'mp' : 'sp'
+      const rate = attackCost(p, mode) * 1000 / armament(p).delay
+      assert.ok(rate <= regeneration(p)[pool], mode + ' at ' + n)
+    }
+  }
+  p.stats = stats(75)
+  p.skills.meditation = 75
+  const burst = ['meteors', 'meteor', 'hail', 'blizzard', 'chain', 'firewall', 'burst', 'bolt', 'ice', 'vortex', 'frostfield']
+  const spent = burst.reduce((sum, key) => sum + spells[key].mana, 0)
+  assert.ok(spent > maxima(p).mp + 10 * regeneration(p).mp)
 })

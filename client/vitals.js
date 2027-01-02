@@ -1,14 +1,21 @@
 import { runePower, bonuses, worn, relicOf } from './gear.js'
-import { growth, maxima, rank } from './progression.js'
+import { growth, maxima, manaScale, rank } from './progression.js'
 
-// Recovery has a flat part plus a share of the capacity above the initial 100.
+// Shared by the skill menu, server and AI. The action lock is independent.
+export const meditation = { key: 'skill.meditation', cooldown: 40 }
+export const musicRecovery = 15
+export function meditationGain(p, max = maxima(p)) {
+  return Math.round(max.mp * (0.30 + rank(p, 'meditation') * 0.001))
+}
+
+// Recovery has a flat part plus a share of capacity above the starting pool.
 // Rates stay fractional. Only one-off effects are rounded to whole points.
 export function regeneration(p, max = maxima(p)) {
   const ring = relicOf(p)
   const rates = {
     hp: 1.6 + (ring === 'bear' ? 0.25 : 0) + (max.hp - 100) * 0.012,
     mp:
-      (2.7 + rank(p, 'meditation') * 0.018 + (max.mp - 100) * 0.008) *
+      (5.85 + rank(p, 'meditation') * 0.018 + (max.mp - 100 * manaScale) * 0.008) *
         (1 + (worn(p, 'cloak')?.value || 0) / 100) +
       (ring === 'wyrm' ? 0.25 : 0),
     sp: 6 + (ring === 'golem' ? 0.4 : 0) + rank(p, 'focus') / 18 + (max.sp - 100) * 0.02,
@@ -33,7 +40,7 @@ export function potionPower(p, key, max) {
         (relicOf(p) === 'dragon' ? 4 : 0) +
         38 +
         Math.floor(rank(p, 'alchemy') / 2) +
-        Math.round(((max ?? maxima(p)).mp - 100) * 0.3)
+        Math.round(((max ?? maxima(p)).mp / manaScale - 100) * 0.3)
       )
     case 'energy':
       return (

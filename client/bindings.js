@@ -142,7 +142,7 @@ const skillArt = {
 for (const [skill, [name, , , action]] of Object.entries(catalog)) {
   if (action)
     add('skill.' + skill, skill === 'tactics' ? 'Kampf' : 'Aktionen', skill === 'tactics' ? action : name, skillArt[skill], {
-      hint: skill === 'tactics' ? catalog.tactics[2] : action,
+      hint: skill === 'tactics' || skill === 'meditation' ? catalog[skill][2] : action,
       ...(skill === 'firemaking' ? { page: 'settings' } : { skill }),
     })
 }

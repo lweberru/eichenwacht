@@ -350,10 +350,12 @@ test('Lernarena · Meditation gibt echtes Mana, kostet 2,4 Sekunden und bleibt v
   control(row)
   assert.equal(row.mask[meditate], true)
   g.handle(s, row.commands[meditate])
-  assert.equal(p.mp, 1 + 18 + 25 + Math.round((maxima(p).mp - 100) * 0.15))
+  assert.equal(p.mp, 1 + Math.round(maxima(p).mp * 0.375))
   assert.equal(s.next, g.now + 2400)
   assert.equal(state().mask[meditate], false)
   g.now = s.next
+  assert.equal(state().mask[meditate], false)
+  g.now += 37600
   assert.equal(state().mask[meditate], true)
   const rows = []
   const result = encounter(960055, true, null, (r) => rows.push(r), {

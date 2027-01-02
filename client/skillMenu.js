@@ -1,5 +1,6 @@
 import { dist, safe, town, localObjects, names, markets } from './world.js'
 import { species, sight, depthAt } from './depths.js'
+import { meditation, meditationGain } from './vitals.js'
 import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire, combatTime, canHide } from './survival.js'
@@ -87,7 +88,14 @@ export function opportunities(s) {
     if (p.pets.length && !p.stabled && p.bag.fish && !(p.petProgress?.[0]?.until > now))
       add('Begleiter füttern', 'fish', 'skill', 'vet')
   }
-  if (!p.room && p.mp < maxima(p).mp) add('Meditieren', 'mana', 'skill', 'meditation')
+  if (!p.room) {
+    const max = maxima(p)
+    const wait = Math.ceil(remaining(p, meditation.key, now))
+    if (wait || p.mp < max.mp) items.push({
+      name: 'Meditieren', image: 'mana', op: 'skill', item: 'meditation', disabled: wait > 0,
+      hint: wait ? wait + ' s' : '+' + meditationGain(p, max) + ' MP · ' + meditation.cooldown + ' s',
+    })
+  }
   if (!p.leagueFighter && !p.room && !(p.songUntil > now))
     add('Musizieren', p.bag[p.instrument] ? p.instrument : 'chorus', 'skill', 'music')
   if (!p.room && !s.duel && !combatTime(p, now) && !remaining(p, 'trick', now))
@@ -189,6 +197,7 @@ export function skillMenu(send, act, open, art, icon) {
           (v, i) =>
             '<button data-local="' + i + '"' +
             (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
+            (v.item === 'meditation' ? ' data-meditation' : '') +
             (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + (adventure && hints.has(fieldAction(v)) ? '<kbd>' + hints.get(fieldAction(v)) + '</kbd> ' : '') + v.name +
             (v.op === 'camp' ? '<small class="camp-hint"><span>Holz</span> ' + v.wood + '/2' +
               (v.issue ? ' · <span>' + v.issue + '</span>' : '') + '</small>' : '') +
@@ -266,6 +275,8 @@ export function skillMenu(send, act, open, art, icon) {
       paint()
       const dial = list.querySelector('[data-taunt] .art')
       if (dial) cooldownDial(dial, p, taunt.key, state.now)
+      const focus = list.querySelector('[data-meditation] .art')
+      if (focus) cooldownDial(focus, p, meditation.key, state.now)
     }
   }
   update.execute = execute

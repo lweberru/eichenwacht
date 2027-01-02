@@ -74,7 +74,7 @@ test('A wall is perpendicular to aim. Its ten pulses track entry and exit, use o
   assert.equal(friend.hp, 500)
   assert.equal(g.snapshot(a).fields.length, 0)
   assert.equal(logs.filter((m) => m.pulse === 'firewall').length, 10)
-  assert.equal(p.mp, 100 - spells.firewall.mana)
+  assert.equal(p.mp, 125 - spells.firewall.mana)
   assert.deepEqual(p.bag, bag)
   assert.deepEqual(p.practice, practice)
 })
@@ -91,7 +91,7 @@ test('Six field spells use individual cooldowns, reject invalid coordinates, wor
     ]) {
       g.now += 1200
       cast(key, point)
-      assert.equal(p.mp, 100)
+      assert.equal(p.mp, 125)
       assert.deepEqual(p.bag, stock)
     }
     g.now += 1200

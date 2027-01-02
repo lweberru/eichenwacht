@@ -101,13 +101,17 @@ test('Incoming magic trains once per enemy per second. Same source, own and non-
 
 test('Timed bonuses require real restoration and movement. Hiding finishes one original exercise.', () => {
   const {p,g,s} = setup()
-  p.mp = 99
+  p.mp = 124
   ability(g,s,'meditation')
   assert.equal(p.practice.meditation,1)
   p.mp = 40
+  g.now += 39999
   ability(g,s,'meditation')
+  assert.equal(p.mp,40)
+  assert.equal(p.practice.meditation,1)
+  g.now++
   ability(g,s,'meditation')
-  assert.equal(p.practice.meditation,8)
+  assert.equal(p.practice.meditation,7)
   ability(g,s,'music')
   assert.equal(p.practice.music,1)
   p.sp = 10

@@ -6,6 +6,19 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
+
+- Der Manavorrat steigt vor Rundung um 25 %. Ohne Ausrüstung reichen die Grundwerte von 125 bis 313 Mana. Die automatische Erholung läuft auch im Kampf. Bei Intelligenz und Meditation 75 steigt sie von 4,91 auf 8,03 Mana pro Sekunde.
+- Meditation stellt sofort 30–40 % des Vorrats wieder her. Nach 2,4 Sekunden ist die nächste Aktion möglich, nach 40 Sekunden eine weitere Meditation. Die Restzeit erscheint im Skills-Menü und auf der Schnellleiste. Die KI berücksichtigt dieselbe Sperre.
+- Normale Angriffe kosten mit Rapier und Fäusten 3 Ausdauer, mit der Klinge 4,5. Bogen und Armbrust bleiben bei 5. Die Kosten für Spezialangriffe bleiben erhalten. Musik gibt jeder Figur höchstens alle 15 Sekunden Ausdauer, auch wenn mehrere Musiker spielen.
+- Im dreiminütigen Test mit Beta-Ausrüstung auf Rang 75 gelangen 258 statt 212 Stabangriffe ohne Meditation. Auch mit einer Feuerkugel bei jeder sechsten Aktion reichte das Mana durchgehend. Eine schnelle Folge teurer Zauber brauchte die Reserve nach rund neun Sekunden.
+- **Prüfstand** · 2.083 Spieltests und fünf MCP-Tests bestanden. Dazu 288 KI-Duelle vor und 288 nach der Änderung.
+- **Offen bleibt das Duell gegen Jäger.** In jeweils 96 simulierten Duellen je Klassenpaar über alle vier Arenen stiegen die Magiersiege gegen Jäger von 45 auf 78. Gegen Krieger sank die Zahl von 60 auf 56. Jäger gewannen gegen Krieger 49 statt 41 Duelle. Die Ergebnisse gelten für die getesteten KI-Taktiken auf Rang 75.
+
+- `server/training.js` überträgt bei `vitalsVersion: 2` nur den Manaanteil auf Version 3. Ältere Stände erhalten zusätzlich die jeweils nötige Umrechnung. Ein erneutes Laden verändert die Balken nicht. `client/vitals.js` enthält die gemeinsamen Werte. `skill.meditation` und `musicRecovery` nutzen die vorhandenen Abklingzeiten.
+- Vergleich mit `afcd20c` über `tools/leagueBalance.mjs`, Funktion `match`, je zwölf Startwerte (20270102 + i × 17839 für i von 3 bis 14), vier Räume und beide Startseiten. Magier meditierten gegen Krieger insgesamt 151 statt 806 Mal, gegen Jäger 15 statt 332 Mal. Mehr Ausdauer für alle oder geringere Erstattung bei PvP-Treffern hat das Ungleichgewicht gegen Jäger in separaten Proben kaum verringert.
+- Der letzte bestätigte Live-Stand ist 1.3.162.
+
 ## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · live
 
 - Im Zauberbuch erklären 33 Einträge zuerst Ziel und Wirkung. Danach folgen die Werte der eigenen Figur. Das gilt für Deutsch, Englisch, Französisch und Spanisch.

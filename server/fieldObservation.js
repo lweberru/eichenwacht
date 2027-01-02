@@ -1,4 +1,5 @@
 // Only observations and transient commands. Training stays in the isolated arena.
+import { meditation } from '../client/vitals.js'
 import { inputs, outputs } from './battleObservation.js'
 import { maxima, rank } from '../client/progression.js'
 import { clear, nearby } from '../client/world.js'
@@ -12,6 +13,7 @@ export function canMeditate(g, s) {
   const mage = p.weapon === 'magic'
   return (
     mage &&
+    !(p.cooldowns?.[meditation.key] > g.now) &&
     p.mp < maxima(p).mp &&
     p.hp > 0 &&
     !p.death &&

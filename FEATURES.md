@@ -2,6 +2,15 @@
 
 **Version 1.3.162 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
+
+- Der Manavorrat steigt vor Rundung um 25 %. Ohne Ausrüstung reichen die Grundwerte von 125 bis 313 Mana. Die automatische Erholung läuft auch im Kampf. Bei Intelligenz und Meditation 75 steigt sie von 4,91 auf 8,03 Mana pro Sekunde.
+- Meditation stellt sofort 30–40 % des Vorrats wieder her. Nach 2,4 Sekunden ist die nächste Aktion möglich, nach 40 Sekunden eine weitere Meditation. Die Restzeit erscheint im Skills-Menü und auf der Schnellleiste. Die KI berücksichtigt dieselbe Sperre.
+- Normale Angriffe kosten mit Rapier und Fäusten 3 Ausdauer, mit der Klinge 4,5. Bogen und Armbrust bleiben bei 5. Die Kosten für Spezialangriffe bleiben erhalten. Musik gibt jeder Figur höchstens alle 15 Sekunden Ausdauer, auch wenn mehrere Musiker spielen.
+- Im dreiminütigen Test mit Beta-Ausrüstung auf Rang 75 gelangen 258 statt 212 Stabangriffe ohne Meditation. Auch mit einer Feuerkugel bei jeder sechsten Aktion reichte das Mana durchgehend. Eine schnelle Folge teurer Zauber brauchte die Reserve nach rund neun Sekunden.
+- **Prüfstand** · 2.083 Spieltests und fünf MCP-Tests bestanden. Dazu 288 KI-Duelle vor und 288 nach der Änderung.
+- **Offen bleibt das Duell gegen Jäger.** In jeweils 96 simulierten Duellen je Klassenpaar über alle vier Arenen stiegen die Magiersiege gegen Jäger von 45 auf 78. Gegen Krieger sank die Zahl von 60 auf 56. Jäger gewannen gegen Krieger 49 statt 41 Duelle. Die Ergebnisse gelten für die getesteten KI-Taktiken auf Rang 75.
+
 ## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · live
 
 - Im Zauberbuch erklären 33 Einträge zuerst Ziel und Wirkung. Danach folgen die Werte der eigenen Figur. Das gilt für Deutsch, Englisch, Französisch und Spanisch.

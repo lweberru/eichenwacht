@@ -283,7 +283,7 @@ test('A single obsolete-house reset, skill and cost gates, expansion, secure sto
   a.op('act', { key: 1, id: enemy.id })
   a.op('cast', { spell: 'fire', id: enemy.id })
   assert.equal(enemy.hp, 20)
-  assert.equal(p.mp, 100)
+  assert.equal(p.mp, 125)
   provision(p)
   const cost = extension(2, 0),
     money = p.bag.gold
@@ -364,7 +364,7 @@ test('Every weapon school has three server-validated attacks with costs, shared 
       const launch = g.now
       finishFlights(g)
       assert.equal(wolf.hp, 500 - Math.round(base * t.factor), t.name)
-      assert.equal(weapon === 'magic' ? p.mp : p.sp, 100 - t.sp + (t.effect === 'riposte' ? 9 : 0))
+      assert.equal(weapon === 'magic' ? p.mp : p.sp, (weapon === 'magic' ? 125 : 100) - t.sp + (t.effect === 'riposte' ? 9 : 0))
       assert.equal(p.bag.arrow, ['archery', 'crossbow'].includes(weapon) ? 4 : 5)
       assert.equal(p.cooldowns['maneuver' + special], launch + t.seconds * 1000)
       if (t.effect === 'guard') assert.equal(g.damage(p, 10), 7)
@@ -465,7 +465,7 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   assert.equal(g.damage(b.p, 20), 13)
   assert.equal(g.damage(c.p, 20), 20)
   assert.equal(p.aegis, b.p.aegis)
-  assert.equal(p.mp, 38)
+  assert.equal(p.mp, 63)
   p.mp = 100
   cast('chorus')
   assert.equal(p.mp, 100)
@@ -600,7 +600,7 @@ test('Every weapon and maneuver swings into empty space at full cost without pra
       assert.equal(m.motion.weapon, mode)
       assert.equal(m.motion.slot, special ?? -1)
       assert.ok(m.to === undefined && m.x > 0 && Number.isFinite(m.z))
-      assert.equal(mode === 'magic' ? p.mp : p.sp, 100 - (t?.sp || 5))
+      assert.equal(mode === 'magic' ? p.mp : p.sp, (mode === 'magic' ? 125 : 100) - (t?.sp ?? ({ blade: 4.5, fencing: 3, wrestle: 3 }[mode] ?? 5)))
       assert.equal(p.bag.arrow, ranged && t ? 4 : 5)
       assert.equal(p.bag.herb, mode === 'magic' && t ? 4 : 5)
       if (t) assert.ok(a.s.next >= g.now + t.ms * 0.76 - 1 && a.s.next <= g.now + t.ms)
@@ -626,7 +626,7 @@ test('Each offensive spell flies without a target, pays once, recharges and awar
     assert.equal(fx.x, p.x)
     const area = ['burst', 'blizzard', 'meteor'].includes(key)
     assert.equal(fx.z, p.z + (area ? 3.8 : spell.range), key)
-    assert.equal(p.mp, 100 - spell.mana)
+    assert.equal(p.mp, 125 - spell.mana)
     for (const k in spell.cost) assert.ok(!p.bag[k])
     assert.equal(p.cooldowns[key], g.now + recoverySeconds[key] * 1000)
     assert.deepEqual([p.skills, p.practice, p.training], before)
@@ -663,7 +663,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     assert.ok(!wolf.slow)
     assert.ok(a.messages.some((m) => m.fx && m.value === 0))
     assert.deepEqual([p.skills, p.practice, p.training], before)
-    assert.ok(key === 'mace' ? p.sp < 100 : p.mp < 100)
+    assert.ok(key === 'mace' ? p.sp < 100 : p.mp < 125)
     p.stats.dex = 100
     assert.ok(accuracy(p, key === 'mace' ? 'mace' : 'magic') > chance)
     perform()

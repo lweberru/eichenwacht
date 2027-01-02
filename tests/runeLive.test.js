@@ -396,7 +396,7 @@ test('Staff spell, mana, cost of a paid combat art and actual regeneration on a 
   const cost = spellMana(spells.fire, activeEnchants(p))
   p.a = Math.PI
   send({ op: 'cast', spell: 'fire', id: m.id })
-  assert.equal(p.mp, 100 - cost)
+  assert.equal(p.mp, 125 - cost)
   assert.ok(m.hp < 2000 && p.hp > 55)
   const q = g.create('B', 'Tilo')
   g.login('B', () => {})

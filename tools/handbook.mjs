@@ -124,7 +124,7 @@ const examples = [25, 38, 50, 75, 90, 100].map((level) => ({
 }))
 table(
   'Wirkung der Grundwerte',
-  ['Rang', 'Leben', 'Ausdauer', 'Mana', 'Tempobonus', 'Waffenbonus', 'Zauberbonus', 'Leben/s in Ruhe'],
+  ['Rang', 'Leben', 'Ausdauer', 'Mana', 'Tempobonus', 'Waffenbonus', 'Zauberbonus', 'Leben/s in Ruhe', 'Mana/s bei Meditation 0', 'Mana/s bei Meditation 100'],
   examples.map((p) => {
     const level = p.stats.str,
       max = maxima(p)
@@ -137,10 +137,14 @@ table(
       weaponBonus(level),
       spellBonus(p),
       number(regeneration(p).hp),
+      number(regeneration(p).mp),
+      number(regeneration({ ...p, skills: { meditation: 100 } }).mp),
     ]
   }),
 )
 out.push(
+  'Mana erholt sich auch im Kampf. Meditation stellt je nach Rang sofort 30–40 % des maximalen Manas wieder her. Sie belegt 2,4 Sekunden die nächste Aktion und ist nach 40 Sekunden wieder bereit. Musik kann die Ausdauer jeder Figur einmal in 15 Sekunden auffüllen, auch wenn mehrere Musiker spielen.',
+  '',
   'Die natürliche Heilung beginnt nach acht Sekunden ohne Treffer. Konzentration und Meditation verstärken die Erholung von Ausdauer und Mana. Unter **K** siehst du die Werte deiner Figur. **B** zeigt die Wirkung deiner Zauber, **I** die Wirkung der Tränke.',
   '',
   'Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grundwerte. Magie, Geistkunde, Heilkunde und Alchemie stehen jeweils auf 100. Bei Gruppenheilung wird das maximale Leben jedes einzelnen Ziels berücksichtigt. Die tatsächliche Heilung ist durch die fehlenden Punkte begrenzt.',
@@ -340,7 +344,7 @@ out.push(
   '',
   'Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Monster bleiben zunächst bei ihrem Ziel. Bei normalen Gegnern sind es drei Sekunden, bei Champions und Dungeonbossen fünf, bei Weltbossen sechs. Danach können Nahkämpfer eine Verfolgung abfangen oder wiederholt starke Treffer die Aufmerksamkeit umlenken. Brennen und Blutungen lenken ein Monster mit gültigem Ziel nicht ab. Hat sein Opfer höchstens 30 % Leben und ist in Schlagweite, bleibt es besonders hartnäckig. Mit Verspotten kannst du sofort eingreifen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
   '',
-  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
+  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Ein Grundangriff kostet mit Rapier oder Fäusten 3 Ausdauer, mit der Klinge 4,5, mit den übrigen Nahkampf- und Schusswaffen 5. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
 const trial = martialGuide('de')

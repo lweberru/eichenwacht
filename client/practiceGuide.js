@@ -7,7 +7,7 @@ const tips = {
   heal: ['Einmal je wirksamer Heilung, auch bei Lebensstrom.', 'Once per effective heal, including healing over time.'],
   resist: ['Kämpfe gegen Zauberwirker. Je Angreifer höchstens einmal pro Sekunde.', 'Fight spellcasters. At most once per attacker per second.'],
   evaluate: ['Einmal pro Trefferzauber oder wirksamer Fläche.', 'Once per successful spell or effective area.'],
-  meditation: ['Ab 10 Mana alle 10 s, sonst 1.', 'Restore 10+ mana every 10 s. Otherwise 1.'],
+  meditation: ['Ab 10 Mana alle 40 s, sonst 1.', 'Restore 10+ mana every 40 s. Otherwise 1.'],
   spirit: ['Schutz oder Segen muss etwas bewirken.', 'Protection or a blessing must have an effect.'],
   firemaking: ['Auch bei Fehlschlag. Alle 3 min, sonst 1.', 'Failures count. Every 3 min, otherwise 1.'],
   climb: ['Gleicher Absatz innerhalb einer Minute gibt 1.', 'Repeating a ledge within a minute grants 1.'],
@@ -19,7 +19,7 @@ const tips = {
   steal: ['Trick alle 4 s. Diebstahl gibt 6 je Opfer alle 10 min.', 'Trick every 4 s. Theft grants 6 per victim every 10 min.'],
   locks: ['Übung am Markt. Truhen und Zellentore geben 36.', 'Practice at the market. Chests and cell gates grant 36.'],
   hide: ['8 s verborgen oder 4 m geschlichen, sonst 1.', 'Hide for 8 s or sneak 4 m, otherwise 1.'],
-  music: ['Mit Ausdauergewinn alle 6 s, sonst 1.', 'Restore stamina every 6 s, otherwise 1.'],
+  music: ['Mit Ausdauergewinn alle 6 s, sonst 1. Je Zuhörer 15 s Pause.', 'Restore stamina every 6 s, otherwise 1. Each listener needs 15 s.'],
   peace: ['Mindestens ein neues Ziel, sonst 1.', 'At least one new target, otherwise 1.'],
   discord: ['Erst nach Ende der Schwächung, sonst 1.', 'Wait for the effect to expire, otherwise 1.'],
 }

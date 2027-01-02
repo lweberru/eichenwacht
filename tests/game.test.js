@@ -389,10 +389,10 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     p.a = -Math.PI / 2
     const cast = () => op(a, { op: 'cast', spell: key, id: s.power ? m.id : undefined })
     cast()
-    assert.equal(p.mp, 100)
+    assert.equal(p.mp, 125)
     p.bag = { ...s.cost }
     cast()
-    assert.equal(p.mp, 100 - s.mana, key)
+    assert.equal(p.mp, 125 - s.mana, key)
     assert.deepEqual(p.bag, {})
     if (s.power) assert.equal(m.hp, m.max - spellDamage(p, s, g.now))
     if (key === 'ice') assert.ok(m.slow > g.now)

@@ -6,7 +6,7 @@ import { maxima, weapons } from '../client/progression.js'
 import { slots, gear, prepare } from '../client/equipment.js'
 import { dist, safe, spells } from '../client/world.js'
 import { sight } from '../client/depths.js'
-import { remaining, techniques, techniqueRange, thresholds } from '../client/combat.js'
+import { attackCost, remaining, techniques, techniqueRange, thresholds } from '../client/combat.js'
 import { potionPower } from '../client/vitals.js'
 
 const tick = 50
@@ -198,7 +198,7 @@ export function action(g, bot, enemy, team, options) {
         return { op: 'act', key: 1, special: i, id: enemy.id }
     }
   }
-  if (distance <= weapons[p.weapon].range && energy >= 5) return { op: 'act', key: 1, id: enemy.id }
+  if (distance <= weapons[p.weapon].range && energy >= attackCost(p, p.weapon)) return { op: 'act', key: 1, id: enemy.id }
 }
 
 export function fight(options, seed, mirror = false) {

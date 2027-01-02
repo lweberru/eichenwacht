@@ -9,6 +9,7 @@ import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train, decimal, skillValue, weapons } from '../client/progression.js'
 import { canHide, combatTime } from '../client/survival.js'
+import { meditation, meditationGain, musicRecovery } from '../client/vitals.js'
 import { remaining, taunt } from '../client/combat.js'
 import { recharge } from './combat.js'
 import { samePlane } from './instances.js'
@@ -73,6 +74,11 @@ export function ability(game, s, k, pay, wanted) {
     max = maxima(p),
     now = game.now
   const err = (msg) => game.note(p, msg, 'bad')
+  if (k === 'meditation') {
+    const wait = remaining(p, meditation.key, now)
+    if (wait) return err('Meditation · ' + Math.ceil(wait) + ' s')
+    if (p.mp >= max.mp) return err('Mana ist bereits voll.')
+  }
   const playing = ['music', 'peace', 'discord'].includes(k)
   const instrument =
     p.bag[p.instrument] && ['flute', 'lute'].includes(p.instrument) ? p.instrument : 'voice'
@@ -91,10 +97,10 @@ export function ability(game, s, k, pay, wanted) {
   let lesson = k
   p.hidden = 0
   if (k === 'meditation') {
-    if (p.mp >= max.mp) return err('Mana ist bereits voll.')
-    if (max.mp - p.mp < 10 || !available(p,k,now,10000)) lesson = { key:k, points:1 }
+    if (max.mp - p.mp < 10) lesson = { key:k, points:1 }
     const record = s.demonstrate?.(s,'meditation')
-    p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3) + Math.round((max.mp - 100) * 0.15))
+    p.mp = Math.min(max.mp, p.mp + meditationGain(p, max))
+    recharge(p, meditation.key, now, meditation.cooldown)
     record?.()
   } else if (k === 'vet') {
     if (!p.pets.length || p.stabled) return err('Rufe zuerst ein Tier unter Heim & Tiere.')
@@ -203,7 +209,10 @@ export function ability(game, s, k, pay, wanted) {
       )
         continue
       const limit = maxima(q).sp
-      if (q.sp < limit) restored = true
+      // A second musician may keep playing but cannot bypass a listener's recovery.
+      if (q.sp >= limit || remaining(q, 'musicRecovery', now)) continue
+      recharge(q, 'musicRecovery', now, musicRecovery)
+      restored = true
       q.sp = Math.min(
         limit,
         q.sp +
