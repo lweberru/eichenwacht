@@ -4,6 +4,7 @@
   "client/home.html", "client/handbuch.html", "client/medien.html", "client/feedback.html",
   "client/impressum.html", "client/datenschutz.html", "client/vergleich.html", "client/angriffe.html",
   "client/voelker.html", "client/gegner.html", "client/kreaturen.html", "client/tiere.html", "client/ortschaften.html",
+  "client/practice.js", "client/practiceCatalog.js", "client/practiceScene.js", "client/practiceYard.js", "client/practice.css",
   "client/home.css", "client/home.js", "client/siteLanguage.css", "client/siteLanguage.js",
   "client/arena.css", "client/arena.js", "client/arenaTrend.js", "client/monsterReport.js",
   "client/adventurers.js", "client/adventurers.css", "client/guide.js", "client/feedback.js",

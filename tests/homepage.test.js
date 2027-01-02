@@ -539,3 +539,62 @@ test('Spielserver ohne Homepage startet direkt im Spiel und behält Sprache und 
   for (const route of ['/spielen', '/handbuch', '/impressum', '/datenschutz', '/feedback', '/version.json', '/api/servers'])
     assert.equal((await fetch(base + route)).status, 200, route)
 })
+
+test('Der Übungsplatz verlinkt alle Schulen, neun Wege, Waffen und Bewegungen ohne Anmeldung', async () => {
+  const { catalog, fromLink, preview } = await import('../client/practiceCatalog.js')
+  const { schoolIds } = await import('../client/martialRack.js')
+  const { paths } = await import('../client/masteries.js')
+  const { weapons } = await import('../client/progression.js')
+  const { martialIcon } = await import('../client/itemArt.js')
+  const { pathGlow } = await import('../server/masteries.js')
+  for (const tab of ['magic', 'melee', 'ranged']) {
+    assert.deepEqual(catalog.filter(c => c.tab === tab).map(c => c.id), schoolIds[tab])
+  }
+  for (const path in paths) assert.equal(catalog.filter(c => c.path === path).length, 5)
+  for (const weapon in weapons) assert.deepEqual(catalog.filter(c => c.weapon === weapon && c.tab === 'weapons' && !c.gait).map(c => c.slot), [-1,0,1,2])
+  assert.equal(catalog.filter(c => c.gait).length, 4)
+  for (const item of catalog) {
+    assert.equal(fromLink(new URLSearchParams(item.query)), item)
+    if (item.id) assert.ok(martialIcon(item.id), item.id)
+    for (const points of [0, 20, 25, 50, 75, 100]) {
+      const d = preview(item, points)
+      assert.deepEqual(d.p.pathGlow, pathGlow(d.p))
+      assert.ok(d.ms >= d.last && d.ms >= d.impact && Number.isFinite(d.ms), item.query)
+    }
+  }
+  assert.equal(fromLink(new URLSearchParams('bewegung')).gait.title, 'Gehen')
+  assert.equal(fromLink(new URLSearchParams('zauber=__proto__')).id,'fire')
+})
+
+test('Im Übungsplatz folgen Zauberzeit, Treffer, Schutz und Flächen den Spielwerten', async () => {
+  const { fromLink, preview } = await import('../client/practiceCatalog.js')
+  const { spells } = await import('../client/world.js')
+  const { castTime, impactTime } = await import('../client/combat.js')
+  const play = (query, points = 100) => preview(fromLink(new URLSearchParams(query)), points)
+  const prayer = play('zauber=spring')
+  assert.ok(prayer.ally && !prayer.enemy)
+  assert.equal(prayer.release, castTime(prayer.p,'spring'))
+  assert.equal(prayer.ms-prayer.release, spells.spring.duration*1000)
+  assert.equal(play('zauber=frostfield').field.r, play('zauber=frostfield',0).field.r + 0.3)
+  assert.equal(play('zauber=hail').duration, 8000)
+  assert.equal(play('kunst=F12',0).release-play('kunst=F12',50).release,150)
+  assert.ok(play('kunst=N10').stun && play('kunst=N10').enemy)
+  assert.ok(play('kunst=N08').ally)
+  assert.ok(play('kunst=F04').stun && !play('kunst=F04',0).stun)
+  const bow = play('waffe=archery&angriff=1')
+  assert.equal(bow.impact,impactTime('arrow',bow.motion))
+  assert.ok(play('waffe=magic&angriff=2').frost)
+})
+
+test('Der Übungsplatz wechselt unabhängig vom Spiel und nutzt weiterhin die Originalmodule', async () => {
+  const { versioned } = await import('../infra/build-site.mjs')
+  const { siteFile } = await import('../infra/site-files.mjs')
+  const { readFileSync } = await import('node:fs')
+  for (const file of ['angriffe.html','practice.js','practiceCatalog.js','practiceScene.js','practiceYard.js','practice.css']) {
+    assert.ok(siteFile('client/'+file))
+    const text=versioned(readFileSync('client/'+file,'utf8'),'web')
+    if(file==='angriffe.html') assert.match(text,/src="\/site\/web\/practice.js"/)
+    if(file==='practice.js') assert.match(text,/from '\/sound.js'/)
+    if(file==='practiceScene.js') assert.match(text,/from '\/sorcery.js'/)
+  }
+})
