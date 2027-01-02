@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · vorbereitet
+## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · live
 
 - Clientseitig trennt `travelYaw` in `client/facing.js` bei ruhender Figur die Außenkamera von der Körperausrichtung. `client/client.js` sendet bei Bedarf vor dem ersten Angriff aus dem Stand eine Bewegung mit Blickrichtung. Die Zielauswahl und der Zielring in `client/view.js` verwenden dieselbe Achse. Die serverseitige Prüfung des vorderen Halbkreises bleibt aktiv.
 - `server/masteries.js` und `server/game.js` übertragen das Zeichen der stärksten Wege. `client/pathEffects.js` verwendet Knochen und die Konturen aus `client/runeEffects.js` mit dem gemeinsamen Effektpuffer. [Stufen, Varianten und Messwerte](SPEZIALISIERUNGEN.md#sichtbare-spezialisierungen-ab-13164).
@@ -1173,6 +1173,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.164** mit [Spielcommit 8517dbd](https://github.com/lweberru/eichenwacht/commit/8517dbdaadc6864a1c0388fe0ed08c6ef617e97f) und Build 5ec19267e058 in Produktion. Der Gesamtlauf bestätigte 2.097 Spieltests und fünf MCP-Tests. Der erste Lauf hatte eine zwischenzeitliche Buildänderung im Neustarttest und eine fehlende Beitragsliste bei der simulierten Bossbeute aufgedeckt. Beide Fälle bestanden im zweiten Lauf.
+
+HTTPS, WebSocket und MCP bestätigten die neue Version. Alle neun geänderten Clientdateien entsprachen dem geprüften Stand. Vier Sprachen, die drei Ligaabfragen, der Browserstart und das Neuladen mit Kamera- und Siegesmodul waren erfolgreich. Beide privaten Sicherungen bestanden die Prüfsummen- und Ladeprüfung. Alle Konten, Figuren, Gilden, Häuser und Karten blieben erhalten. Bei den geprüften Daten menschlicher Figuren gab es keine Abweichungen. Bei der KI änderten sich Inventar, Aufträge und Runenstaub. Spiel, Webserver und Sicherungstimer waren aktiv. Der abschließende OpenTofu-Plan enthielt keine Änderungen.
+
+## Frühere Veröffentlichung 1.3.163
 
 Am **2. Januar 2027** ging **1.3.163** mit [Spielcommit 57cfe10](https://github.com/lweberru/eichenwacht/commit/57cfe101d66f1e56f941b68422f11b979668bd9f) und Build `1f39c403c1f1` in Produktion. 2.090 Spieltests und fünf MCP-Tests bestanden. HTTPS und WSS meldeten denselben Build. Alle 19 geänderten Clientdateien entsprachen dem geprüften Stand. Vier Sprachen, drei Ligaabfragen und das aktuelle MCP-Regelwissen wurden bestätigt. Chromium prüfte beim Start und nach dem Neuladen den Manavorrat, die Abklingzeit der Meditation, die Spezialisierungsboni und die Jägerwerte.
 
