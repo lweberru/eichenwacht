@@ -160,6 +160,8 @@ test('Single payout includes assists and disconnected contributors across restar
 test('Star pickup requires proximity, cannot be replayed and credits all collectors', () => {
   const { g, sessions } = setup()
   g.events.start('stars')
+  const recaps = []
+  sessions[0].send = m => { if (m.victory) recaps.push(m.victory) }
   const stars = [...g.db.loot]
   const take = (s, o) => g.handle(s, { op: 'act', key: 0, id: o.id })
   take(sessions[0], stars[0])
@@ -174,6 +176,9 @@ test('Star pickup requires proximity, cannot be replayed and credits all collect
   }
   assert.equal(g.events.snapshot(), null)
   assert.equal(g.db.loot.length, 0)
+  assert.equal(recaps.length, 1)
+  assert.deepEqual(recaps[0].party.map(row => row.goals), [3,3])
+  assert.equal(recaps[0].items.shard, 6)
   for (const { p } of sessions) {
     assert.equal(p.bag.gold, 45)
     assert.equal(p.bag.shard, 6)
@@ -212,4 +217,30 @@ test('Ereigniswellen · mehr Leben pro Grad, unveränderte Schlagkraft und keine
   e.members[1].hp -= 17
   const vitals = ({ members }) => members.map(m => [m.hp, m.max, m.strike])
   assert.deepEqual(vitals(reload(g).events.data.active), vitals(e))
+})
+
+test('Solo-Ergebnis fasst die echte Beute aller Wellen zusammen, auch nach erneutem Laden', () => {
+  const {g,sessions:[s]} = setup()
+  const results = []
+  const receive = m => { if (m.victory) results.push(m.victory) }
+  s.send = receive
+  g.events.start('ghosts')
+  const gold = s.p.bag.gold || 0
+  for (const m of [...g.mobs]) g.hit(s.p,m,5000)
+  assert.equal(results.length,0)
+  const old = g.events.data.active.recap[s.p.id].dealt
+  const saved = reload(g)
+  const p = saved.login('c0',receive).p
+  step(saved,90000)
+  for (const m of [...saved.mobs]) saved.hit(p,m,5000)
+  assert.equal(results.length,1)
+  assert.equal(results[0].kind,'event')
+  assert.equal(results[0].party.length,1)
+  assert.ok(results[0].party[0].dealt > old)
+  assert.equal(results[0].items.gold,p.bag.gold-gold)
+  assert.ok(results[0].items.rune)
+  saved.events.start('orcs')
+  saved.events.credit(p)
+  saved.events.finish('defeat')
+  assert.equal(results.length,1)
 })

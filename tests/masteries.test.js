@@ -489,3 +489,26 @@ test('Schützen belohnen Position und Kontrolle je einmal, allgemeine Schläge b
   g.now += 500
   assert.equal(power(), 1)
 })
+
+test('Spezialisierungszeichen zeigt nur führende Wege und Stufe, auch für KI und niemals in Tarnung', () => {
+  const { g, s, p } = world()
+  const other = g.create('guest', 'Zora')
+  g.login('guest', () => {})
+  Object.assign(other, { x: p.x, z: p.z, automated: true })
+  const mark = q => g.snapshot(s).entities.find(v => v.id === q.id)?.pathGlow
+  for (const q of [p, other]) {
+    for (const n of [0,20,25,45,50,70,75,95,100]) {
+      q.mastery = { plan: { frost: n } }
+      assert.deepEqual(mark(q), n < 25 ? undefined : { stage: Math.floor(n / 25), paths: ['frost'] })
+    }
+    q.mastery.plan = { frost: 60, light: 40 }
+    assert.deepEqual(mark(q), { stage: 2, paths: ['frost'] })
+    q.mastery.plan = { frost: 50, light: 50 }
+    assert.deepEqual(mark(q), { stage: 2, paths: ['frost','light'] })
+    q.hidden = g.now + 1000
+    assert.equal(mark(q), undefined)
+    delete q.hidden
+  }
+  other.x += 25
+  assert.equal(mark(other), undefined)
+})

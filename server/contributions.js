@@ -1,3 +1,4 @@
+import { recordEvent } from './victory.js'
 import { experience } from './agentBonds.js'
 import { samePlane } from './instances.js'
 import { bossPractice, bossTraining } from './bossProgress.js'
@@ -53,6 +54,7 @@ export class Contributions {
     if (!(amount > 0)) return
     const row = this.row(m, p)
     row.dealt += amount
+    recordEvent(this.game, m, p.id, 'dealt', amount)
     if (direct) {
       const now = this.game.now
       row.pressure = pressure(row, now) + amount
@@ -91,6 +93,7 @@ export class Contributions {
       if (this.game.martial && source.elite === 'boss' && defense)
         for (const skill of defense) bossPractice(r, skill, amount)
       r.taken += amount
+      recordEvent(this.game, source, p.id, 'taken', amount)
       r.wound += amount
     }
   }
@@ -123,6 +126,7 @@ export class Contributions {
       const healer = this.row(m, caster)
       const points = restored * fraction
       healer.healed += points
+      recordEvent(this.game, m, caster.id, 'healed', points)
       healer.attention = Math.min(fullAttention, recentHealing(healer, this.game.now) + points)
       healer.healedAt = this.game.now
     }

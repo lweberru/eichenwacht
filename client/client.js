@@ -45,7 +45,7 @@ import { restProblem, atFire } from './survival.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
 import { gameGestures } from './gestures.js'
-import { combatStride, inFront } from './facing.js'
+import { combatStride, inFront, travelYaw, turnsToAim } from './facing.js'
 import { autoAttack } from './autoAttack.js'
 import { cameraControls, keyboardLook } from './camera.js'
 import { updateAffinity } from './affinityLabel.js'
@@ -173,9 +173,13 @@ function aimArt(art) {
   $('#aim').hidden = false
   canvas.classList.add('aiming')
 }
+// Use the very same heading for the target hint, selection and the opening hit.
+function aimYaw() {
+  return state.combat || (!dir.dx && !dir.dz) ? camera.forward : player.a
+}
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
-  if (target && !inFront(player, target)) return { heading: camera.heading }
+  if (target && !inFront(player, target, aimYaw())) return { heading: camera.heading }
   if (target?.type === 'player' || target?.type === 'dummy' || ['pig', 'cow'].includes(target?.type)) return { id }
   if (target?.type === 'guard' && target.hostile) return { id }
   if (target && (species[target.type]?.dmg || target.hostile)) {
@@ -221,8 +225,9 @@ function cast(spell) {
 const updateFlight = flightControls(send)
 function send(data) {
   if (!ready) return
-  if (state?.combat && (data.op === 'art' || data.op === 'cast' || data.op === 'act') &&
-      dir.facing !== camera.forward) steer(dir.dx, dir.dz, dir.run, true)
+  if (state && player && !state.me.boat && !flying(state.me) &&
+      turnsToAim(data, state.combat, dir) && dir.facing !== camera.forward)
+    steer(dir.dx, dir.dz, dir.run, true)
   transmit(data)
 }
 function practiceHint(o) {
@@ -624,6 +629,8 @@ function connect() {
     } else if (m.voice && player) {
       if (m.voice === 'death' && state) view.falls.mark(m, state.me, received * .001)
       audio.voice(m.type, m.voice, dist(player, m), m.source, m)
+    } else if (m.victory) {
+      finds.victory(m.victory)
     } else if (m.pickup) {
       finds.pickup(m.pickup, m.log)
     } else if (m.discovery) {
@@ -1163,7 +1170,7 @@ function targetText(o) {
   const { weapon } = state.me
   const name = o.name || o.title || label[o.type] || 'Ziel'
   const text = name + ' · ' + Math.ceil(d) + ' m'
-  if (!inFront(player, o)) return text + ' · ' + t('Dreh dich zum Ziel.')
+  if (!inFront(player, o, aimYaw())) return text + ' · ' + t('Dreh dich zum Ziel.')
   if (d <= weapons[weapon].range) return text
   const shot = techniques[weapon].find(
     (t, i) => rank(state.me, weapon) >= thresholds[i] && d <= techniqueRange(weapon, t),
@@ -1340,7 +1347,6 @@ canvas.onwheel = (e) => {
   view.zoom(Math.exp(-e.deltaY * 0.0011))
 }
 $('#use').onclick = () => act(0)
-let lastView
 function walk(dt, now, arr) {
   const p = player
   if (state.me.trip) {
@@ -1409,11 +1415,7 @@ function walk(dt, now, arr) {
   dx /= len
   dz /= len
   const fighting = state.combat && !vessel && !swimming(p, state.ice)
-  // A camera turn also turns a stationary fighter. Free travel still follows the stick.
-  if (fighting || camera.eyes || (!(dx || dz) && lastView !== undefined && lastView !== camera.forward))
-    p.a = camera.forward
-  else if (dx || dz) p.a = Math.atan2(dx, dz)
-  lastView = camera.forward
+  p.a = travelYaw(p.a, dx, dz, camera.forward, fighting || camera.eyes || (!(dx || dz) && flying(state.me)))
   const stride = fighting ? combatStride(p.a, dx, dz) : 1
   const run = stride === 1 && !!(dx || dz) && (shift.sprint(now) || touch.axis.run)
   camera.track(dx, dz)
@@ -2060,7 +2062,7 @@ function drawFrame(now) {
     const visual = sailingFrame(motion.sample(now),player)
     if (player.room?.kind === 'inn') state.innBeat = audio.innBeat() ?? silentBeat(player.room.station, state.now, state.innShow)
     const strike = view.draw(
-      { ...state, entities: visual.entities, boats:visual.boats, focus },
+      { ...state, entities: visual.entities, boats:visual.boats, focus, aimYaw: aimYaw() },
       player,
       now * 0.001,
       dt,

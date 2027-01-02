@@ -4,7 +4,7 @@ import { advanceArt } from '../server/martial.js'
 import { finishFlights } from './flights.js'
 import { bosses } from '../client/finds.js'
 import { Game } from '../server/game.js'
-import { inFront, combatStride } from '../client/facing.js'
+import { inFront, combatStride, travelYaw, turnsToAim } from '../client/facing.js'
 import { rigLeg } from '../client/locomotion.js'
 import { spells, dist } from '../client/world.js'
 import { combatStep } from '../server/agentEvasion.js'
@@ -598,4 +598,25 @@ test('Die Bossbreite verlängert keine Reichweite und zieht keine Fläche seitli
     assert.equal(openBoss('treant', spell, 5, 8).locked, false)
     assert.equal(openBoss('treant', spell, 5, 8, true).locked, true)
   }
+})
+
+test('Freier Rundblick im Stand, erster Schlag sofort in Kamerarichtung', () => {
+  const { g, p, s, mob, move } = scene()
+  const back = mob(60, 59)
+  const dir = { dx:0, dz:0 }
+  const view = Math.PI
+  assert.equal(travelYaw(p.a,0,0,view,false),0)
+  assert.equal(travelYaw(p.a,1,0,view,false),Math.PI / 2)
+  assert.equal(travelYaw(p.a,1,0,view,true),view)
+  assert.equal(travelYaw(p.a,0,0,view,true),view)
+  assert.equal(inFront(p,back,view),true)
+  assert.equal(inFront(p,back),false)
+  assert.ok(!turnsToAim({op:'act',key:0},false,dir))
+  for (const op of ['cast','art','act']) {
+    assert.ok(turnsToAim({op,key:1},false,dir))
+    assert.ok(turnsToAim({op,key:1},true,{dx:1,dz:0}))
+  }
+  move({facing:view,auto:false})
+  g.handle(s,{op:'act',key:1,id:back.id})
+  assert.ok(back.hp < back.max)
 })

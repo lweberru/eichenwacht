@@ -4,6 +4,13 @@
 
 Das [Update 1.3.163](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Der Browser hat den neuen Manavorrat, die 40 Sekunden Abklingzeit der Meditation, die Spezialisierungsboni und die Jägerwerte beim Start und nach dem Neuladen bestätigt. Das MCP-Regelwissen entspricht der Serverversion.
 
+## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · vorbereitet
+
+- Bleib außerhalb des Kampfes stehen und drehe die Kamera mit Maus, Pfeiltasten oder Finger bis vor deine Figur. Beim ersten Angriff aus dem Stand übernimmt die Figur die Blickrichtung. Im Kampf bleibt die bisherige Steuerung erhalten.
+- [Alle neun Spezialisierungen](docs/SPEZIALISIERUNGEN.md#sichtbare-spezialisierungen-ab-13164) zeigen ab 25 Punkten ein eigenes 3D-Zeichen bei Menschen und KI. Bei Gleichstand mischen sich die Zeichen. Die Darstellung berücksichtigt Entfernung, Tarnung und Grafikstufe.
+- Nach einem Sieg über einen Weltboss oder bei einem Weltereignis zeigt ein kleines Fenster für fünf Sekunden die eigenen Funde, Schaden, erlittenen Schaden, Heilung von Mitstreitern und bei Bedarf erledigte Ziele. Bis zu fünf Namen, zuerst die eigene Figur und ihr Team. Weitere Mitwirkende werden gezählt.
+- **Prüfstand** · 135 gezielte Spieltests und fünf MCP-Tests bestanden. Lokale Browserproben mit zehn 3D-Figuren, vier Sprachen, schmaler Anzeige, Zeitablauf und Angriff nach einer halben Kameradrehung. Die Bildrate auf einem echten iPad bleibt offen.
+
 ## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · live
 
 - Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.

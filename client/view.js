@@ -1088,7 +1088,7 @@ export function createView(canvas) {
     focus.visible = !!hover
     if (hover) {
       const foe = hover.hostile || species[hover.type]?.dmg || hover.type === 'dummy' || hover.type === 'player' && !hover.teamTruce && !friendly(state, hover.id)
-      focus.material.color.setHex(foe && (!inFront(p, hover) || !clearShot(state, p, hover)) ? 0x92969f : 0xffe699)
+      focus.material.color.setHex(foe && (!inFront(p, hover, state.aimYaw) || !clearShot(state, p, hover)) ? 0x92969f : 0xffe699)
       focus.conform(hover, (hover.r || 0.37) + 0.59)
     }
     const snow = biome(p.x, p.z) === 'frost'

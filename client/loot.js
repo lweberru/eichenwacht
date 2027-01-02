@@ -1,3 +1,4 @@
+import { runeNames } from './runeLore.js'
 import { qualities } from './gear.js'
 import { catalog } from './martialEconomy.js'
 import { isDiscovery, findItem } from './discovery.js'
@@ -34,6 +35,20 @@ export function lootFeed(log) {
   }
   new MutationObserver(position).observe(panel, { attributes: true, attributeFilter: ['hidden'] })
   position()
+  const victories = []
+  let current, dismiss
+  function showNext() {
+    current?.remove()
+    const result = victories.shift()
+    current = result && victoryCard(result)
+    if (!current) return
+    overlay.append(current)
+    dismiss = setTimeout(showNext, 5000)
+  }
+  function victory(result) {
+    victories.push(result)
+    if (!current) showNext()
+  }
   const queue = []
   let next,
     fade,
@@ -99,6 +114,10 @@ export function lootFeed(log) {
     }, 2900)
   }
   function clear() {
+    clearTimeout(dismiss)
+    victories.length = 0
+    current?.remove()
+    current = undefined
     clearTimeout(next)
     clearTimeout(fade)
     queue.length = 0
@@ -108,5 +127,58 @@ export function lootFeed(log) {
     tray.replaceChildren()
     tray.removeAttribute('aria-label')
   }
-  return { pickup, discovery, clear }
+  return { pickup, discovery, victory, clear }
+}
+
+const labels = {
+  de: ['Weltboss besiegt', 'Weltereignis gewonnen', 'Beitrag', 'Schaden', 'Erlitten', 'Geheilt', 'Ziele', 'Deine Beute', 'Kein Fund', 'KI', 'weitere', 'Letzter Treffer', 'Bossmarken', 'Runenstaub', 'Fragment'],
+  en: ['World boss defeated', 'World event won', 'Contribution', 'Damage', 'Taken', 'Healing', 'Goals', 'Your loot', 'No drops', 'AI', 'more', 'Final blow', 'Boss tokens', 'Rune dust', 'Fragment'],
+  fr: ['Boss mondial vaincu', 'Événement réussi', 'Participation', 'Dégâts', 'Subis', 'Soins', 'Objectifs', 'Votre butin', 'Aucun butin', 'IA', 'autres', 'Coup fatal', 'Jetons de boss', 'Poussière runique', 'Fragment'],
+  es: ['Jefe mundial vencido', 'Evento completado', 'Participación', 'Daño', 'Recibido', 'Curación', 'Objetivos', 'Tu botín', 'Sin botín', 'IA', 'más', 'Golpe final', 'Fichas de jefe', 'Polvo rúnico', 'Fragmento'],
+}
+const counters = { bossMarks: ['♛', 12], runeDust: ['✧', 13], fragment: ['◈', 14] }
+export function victoryCard({ kind, title, party, items, more, lastHit }) {
+  const words = labels[language()] || labels.de
+  const card = tag('section', '', 'victory-card')
+  card.translate = false
+  card.setAttribute('role', 'status')
+  const head = tag('header')
+  head.append(tag('b', words[kind === 'boss' ? 0 : 1]), tag('strong', t(title)))
+  card.append(head)
+  const table = tag('div', '', 'victory-party')
+  const goals = party.some(row => row.goals)
+  if (goals) table.classList.add('goals')
+  for (const label of words.slice(2, goals ? 7 : 6)) table.append(tag('small', label))
+  for (const row of party) {
+    const name = tag('strong', row.name)
+    if (row.ai) name.append(tag('small', ' · ' + words[9]))
+    table.append(name)
+    for (const key of goals ? ['dealt','taken','healed','goals'] : ['dealt','taken','healed'])
+      table.append(tag('span', row[key] ? row[key].toLocaleString(language()) : '–', key))
+  }
+  card.append(table)
+  if (more) card.append(tag('small', '+ ' + more + ' ' + words[10]))
+  const loot = tag('div', '', 'victory-drops')
+  const chips = tag('div', '', 'find-items')
+  const priority = id => findItem(id)?.tier ?? (id === 'fragment' ? 3 : id === 'bossMarks' ? 2 : id === 'gold' ? -1 : -2)
+  const sorted = Object.keys(items).sort((a,b) => priority(b) - priority(a))
+  const itemName = id => counters[id] ? words[counters[id][1]] : t(runeNames[id] || findItem(id)?.name || names[id] || id)
+  const caption = tag('div', '', 'victory-caption')
+  caption.append(tag('small', words[7] + (lastHit ? ' · ' + words[11] : '')))
+  const best = sorted[0]
+  const highlight = tag('strong', best ? itemName(best) : words[8])
+  if (findItem(best)) highlight.style.color = qualities[findItem(best).tier].color
+  caption.append(highlight)
+  loot.append(caption)
+  for (const id of sorted.slice(0, 9)) {
+    const special = counters[id]
+    const chip = special ? tag('span', special[0], 'find-icon medal') : icon(id)
+    chip.setAttribute('aria-label', items[id] + ' × ' + itemName(id))
+    chip.append(tag('b', '+' + items[id]))
+    chips.append(chip)
+  }
+  if (sorted.length > 9) chips.append(tag('small', '+' + (sorted.length - 9)))
+  loot.append(chips)
+  card.append(loot)
+  return card
 }

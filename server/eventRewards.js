@@ -50,4 +50,5 @@ export function awardEvent(g,e,p,phase) {
   }
   changeKarma(g,p,12,'Weltereignis gewonnen')
   grant(g,p,bag,title)
+  return bag
 }

@@ -1,5 +1,6 @@
 import { profileLevel } from './heroProfiles.js'
 import { rankedPaths } from '../client/specializations.js'
+import { eventLoot, victory } from './victory.js'
 import { summarize } from './battleNotes.js'
 import { blocked } from './contacts.js'
 import { found, advanceDeed } from './deeds.js'
@@ -512,6 +513,8 @@ export class Teams {
     }
     share(bag, recipients, g.shareRoll)
     if (source === 'champion' && g.martial) championSupplies(g, recipients)
+    const reports = []
+    const event = monster.eventId && g.events.data.active
     for (const { p, weight, items, training, lastHit } of recipients) {
       if (weight === 1 && source === 'champion') advanceDeed(g,p,'champions')
       if (weight === 1 && source === 'boss') found(g,p,'bosses',monster.type)
@@ -534,14 +537,23 @@ export class Teams {
         log += ' · Letzter Treffer · +100 Gold'
       }
       if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills, lastHit)
-      if (g.runecraft && !g.arena && source==='boss' && fragmentDrop(p,monster.type,weight,g.runeRoll))
-        log+=' · +1 Fragment'
+      const fragment = g.runecraft && !g.arena && source === 'boss' && fragmentDrop(p, monster.type, weight, g.runeRoll)
+      if (fragment) log += ' · +1 Fragment'
       if (dust) log += ' · +' + dust + ' Runenstaub'
       if (Object.keys(items).length) grant(g, p, items, from, log)
       else if (dust) g.note(p, log, 'gold')
       else g.online.get(p.id)?.send({ log: log + ' · Kein Fund', tone: 'sys' })
       if(dust && rows?.get(p.id)) rows.get(p.id).dust=dust
+      if (source === 'boss' || event) {
+        const drops = { ...items }
+        if (dust) drops.runeDust = dust
+        if (fragment) drops.fragment = 1
+        if (training && weight === 1) drops.bossMarks = lastHit ? 2 : 1
+        if (event && event.id === monster.eventId) eventLoot(event, p.id, drops)
+        else if (source === 'boss') reports.push({ p, stats: rows?.get(p.id), items: drops, lastHit })
+      }
     }
+    if (reports.length) victory(g, 'boss', from, reports)
     summarize(g,monster,from,recipients,rows)
   }
   dungeonChest(p, chest, items, from) {

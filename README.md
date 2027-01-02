@@ -456,6 +456,8 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
+**Die eigene Figur von vorne ansehen.** Bleib außerhalb des Kampfes stehen und drehe die Kamera mit der rechten Maustaste, den Pfeiltasten oder einem Wisch auf der freien Spielfläche. Deine Figur behält ihre Richtung. Beim Loslaufen folgt sie der Bewegung. Greifst du aus dem Stand an, dreht sie sich sofort in Blickrichtung. Du musst die Kamera vorher nicht zurückdrehen.
+
 Im Kampf blickst du in Kamerarichtung. Drehe dich mit den Pfeiltasten oder wische rechts über die Spielfläche. Vorwärts läufst du mit vollem Tempo, seitwärts mit 85 % und rückwärts mit 70 %. Sprinten geht nur vorwärts. Du kannst direkt vor dir und bis genau zur Seite angreifen. Ein grauer Zielring warnt dich, wenn ein Gegner hinter dir oder die Sicht versperrt ist. Erst wenn kein gültiges Ziel gefunden wird, entsteht die Feuerwand vor dir. Wirbel, Supernova und bestehende Felder wirken weiterhin rundum.
 
 Nutze Deckung gegen Fernangriffe. Hinter Kuppen, Häusern, Mauern, hohen Erzfelsen und Baumstämmen wird der Zielring grau. Du kannst noch während des Pfeilflugs in Deckung gehen. Tritt seitlich heraus, um selbst anzugreifen. Offene Tore, Baumkronen, abgebaute Vorkommen und andere Figuren lassen Schüsse durch. Bei Flächenzaubern zählt die Linie vom Mittelpunkt des Felds. Die große Schockwelle eines Weltbosses durchdringt Deckung.
@@ -838,6 +840,8 @@ Gold, Materialien, Schriftrollen und feste Gegenstände werden einmal erzeugt un
 
 ### Spezialisierung und Zauberwerte
 
+Ab 25 Punkten erkennst du den stärksten Weg direkt an deiner Figur und an anderen Spielern, einschließlich KI. Bei 50, 75 und 100 Punkten wird das Zeichen deutlicher. Bei Gleichstand mischen sich die Zeichen. [Alle neun Erscheinungsbilder](docs/SPEZIALISIERUNGEN.md#sichtbare-spezialisierungen-ab-13164)
+
 **Jeder vergebene Fünferschritt zählt.** Mit 60 aktiven Punkten in Frost und 40 in Licht bekommen Frostangriffe 18 % mehr Schaden, Lichtlanze 12 % mehr Schaden und deine Lichtzauber 12 % mehr Heilung. Feuer bleibt auf dem Grundwert. Die fünf Stufenboni kommen dazu. Vergleiche **Aktiv** und **Entwurf**, bevor du die Verteilung bestätigst. [Wirkung aller neun Wege](docs/SPEZIALISIERUNGEN.md#laufende-boni-ab-13163)
 
 Im Zauberbuch und bei den Kampfkünsten siehst du die Spezialisierung unter dem Namen. **Universell** kennzeichnet Aktionen ohne festen Weg. Tippe in der Detailansicht auf den Weg, um die gewählte Aktion in der Spezialisierung zu prüfen. Deine Verteilung bleibt dabei unverändert.
@@ -1197,6 +1201,8 @@ Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp So
 * **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er hat 1.000 Leben und verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
 
 ## Weltereignisse
+
+**Dein Anteil am Sieg.** Nach einem gewonnenen Weltereignis oder Weltbosskampf siehst du fünf Sekunden lang deinen Beitrag und deine Beute. Die Übersicht nennt verursachten und erlittenen Schaden, Heilung von Mitstreitern und gegebenenfalls erledigte Ziele. Deine Zeile steht oben, dann folgen vorrangig Teammitglieder. Bei mehr als fünf Beteiligten zeigt eine Zahl die übrigen an. Das Fenster lässt alle Eingaben durch und schließt von selbst.
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
 

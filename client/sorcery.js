@@ -1,6 +1,7 @@
 import { weaponFX } from './weaponFX.js'
 import { ground } from './relief.js'
 import { fieldEffects } from './fieldFX.js'
+import { pathEffects } from './pathEffects.js'
 import { sustainedMagic } from './auras.js'
 import { techniqueFX } from './arts.js'
 import { elements } from './elementFX.js'
@@ -187,6 +188,7 @@ export function sorcery(scene, glowTex, position = () => undefined, actors) {
   const spell = spellFX(fx)
   const paintFields = fieldEffects(scene, fx)
   const paintAuras = sustainedMagic(fx, position, actors)
+  const paintPaths = pathEffects(fx, actors)
   function follow(to, id) {
     const p = id && position(id)
     if (p && Math.hypot(to.x - p.x, to.z - p.z) < 16) to.set(p.x, p.y + 1.03, p.z)
@@ -247,6 +249,7 @@ export function sorcery(scene, glowTex, position = () => undefined, actors) {
     basic.flush()
     paintFields(fields, clock, low, p)
     paintAuras(entities, clock, t, low, eyes)
+    paintPaths(entities, p, eyes, t, low)
     fx.flush()
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0

@@ -948,6 +948,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
+  root.pathBones = { chest: bSpine3, left: bHandL, right: bHandR }
 
   // The gloves can be offset from the rig, even on bodies sharing a skeleton.
   const palm = left => fit.palm[left ? 1 : 0].clone().sub(joint(left ? 'hand_l' : 'hand_r'))
@@ -1008,6 +1009,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (template) {
       const mount = mounts[key]
       handWeapon = gradedWeapon(template, key, kit.weaponTier)
+      if (!kit.workTool) root.pathBones.weapon = handWeapon
       handWeapon.name = key
       handWeapon.rotation.y = mount.yaw || 0
       if (mount.width) handWeapon.scale.set(mount.width, 1, mount.width)
@@ -1040,6 +1042,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         nockedArrow.position.y -= 0.465 * nockedArrow.scale.z
       }
       grip.add(nockedArrow)
+      root.pathBones.arrow = nockedArrow
     }
     root.weaponGrip = () => grip.getWorldPosition(new T.Vector3())
     root.weaponTip = () => tip.getWorldPosition(new T.Vector3())

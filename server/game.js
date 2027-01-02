@@ -1,7 +1,7 @@
 import { Bridges } from './bridges.js'
 import { groupReach, prayerProtection } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
-import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
+import { pathGlow, awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
 import { mastery as attuned, sacrifice, actionPower } from '../client/masteries.js'
 import { tuned } from '../client/spellBalance.js'
 import { releaseMagic, spellFactor, afterMagic, absorbBlood, walking, lightHeal, spend, prime } from './masteryEffects.js'
@@ -3323,6 +3323,7 @@ export class Game {
         bounty: q.bounty,
         karma: q === p ? p.karma : shownKarma(q, this.now),
         veiled: hidden || undefined,
+        pathGlow: !hidden && q.hp > 0 && (q === p || dist(p,q) <= 23) ? pathGlow(q) : undefined,
         detected: (hidden && q !== p) || undefined,
         mount: q.mount,
         flight: q.flight && { height:q.flight.height, ready:q.flight.ready },

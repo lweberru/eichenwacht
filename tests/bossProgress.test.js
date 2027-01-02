@@ -165,3 +165,46 @@ test('Weltboss · bloßes Abstauben und Teamwechsel am Ende bringen keinen Bonus
     assert.equal(a.bossMarks,1)
   }
 })
+
+test('Persönlicher Weltboss-Sieg zeigt aktive Rollen und eigene Beute samt Marken genau einmal', () => {
+  const {g,boss,join} = encounter()
+  const a = join('Alva','blade'), h = join('Hanna','magic'), bot = join('Bero','archery'), outside = join('Nino','blade')
+  bot.automated = true
+  const sent = []
+  for (const p of [a,h,bot,outside]) g.online.get(p.id).send = m => {
+    if (m.victory) sent.push([p,m.victory])
+  }
+  g.hurt(a, 50, boss)
+  g.support(h,a,40,true)
+  a.hp += 40
+  g.hit(bot,boss,200)
+  g.hit(a,boss,900)
+  g.hit(a,boss,900)
+  assert.equal(sent.length,2)
+  const mine = sent.find(([p])=>p===a)[1]
+  assert.equal(mine.kind,'boss')
+  assert.equal(mine.items.bossMarks,2)
+  assert.equal(mine.party[0].dealt,800)
+  assert.equal(mine.party[0].taken,50)
+  assert.equal(mine.party.find(r=>r.ai).dealt,200)
+  assert.equal(mine.party.find(r=>r.name===h.name).healed,40)
+  assert.equal(mine.party.length,3)
+  assert.ok(mine.party.every(r=>!('items' in r || 'id' in r)))
+  assert.equal(sent.find(([p])=>p===h)[1].items.bossMarks,1)
+})
+
+test('Großer Sieg zeigt zuerst die eigene Gruppe und trennt die persönlichen Funde', async () => {
+  const {victory} = await import('../server/victory.js')
+  const online = new Map(), messages = []
+  const players = Array.from({length:9},(_,i)=>{
+    online.set(i,{send:m=>messages.push(m.victory)})
+    return {p:{id:i,name:'Figur '+i,team:i < 2 ? 'a':'b'},stats:{dealt:i},items:{gold:i}}
+  })
+  victory({online},'boss','König',players)
+  assert.equal(messages.length,9)
+  assert.deepEqual(messages[0].party.map(r=>r.dealt),[0,1,8,7,6])
+  for (const [i,m] of messages.entries()) {
+    assert.equal(m.more,4)
+    assert.deepEqual(m.items,{gold:i})
+  }
+})

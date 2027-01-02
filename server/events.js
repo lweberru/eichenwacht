@@ -1,3 +1,4 @@
+import { eventLoot, eventRow, victory } from './victory.js'
 import { beginRecovery, tickRecovery, settleRecovery } from './regionalRecovery.js'
 import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
@@ -276,7 +277,7 @@ export class WorldEvents {
     if (!pay(p, { wood: 2 })) return g.note(p, 'Zwei Holz zum Reparieren benötigt.', 'bad')
     s.next = g.now + 1800
     e.integrity = Math.min(100, e.integrity + 10)
-    this.credit(p)
+    this.credit(p, true)
     g.event(p, 'craft')
     g.note(p, 'Scheune verstärkt · ' + e.integrity + ' %')
   }
@@ -296,15 +297,17 @@ export class WorldEvents {
     if (e && e.participants.includes(q.id) && this.targets(e).some((m) => dist(m, q) < 22))
       this.credit(p)
   }
-  credit(p) {
+  credit(p, goal = false) {
     const e = this.data.active
+    if (goal) eventRow(e, p.id).goals++
     if (!e.participants.includes(p.id)) e.participants.push(p.id)
     practiceWatch(this.game,e,p)
   }
   contribute(p, o) {
     const e = this.data.active
     if (!e || o.eventId !== e.id) return
-    this.credit(p)
+    if (o.type === 'loot' && o.bag) eventLoot(e, p.id, o.bag)
+    this.credit(p, o.hp == null)
     if (o.hp<=0 && e.paths) onFall(this,e,o)
     this.check(e)
   }
@@ -352,11 +355,18 @@ export class WorldEvents {
     this.announce(phase)
     settleRecovery(game,data,e,phase)
     if (phase !== 'stopped') {
+      const reports = []
       for (const id of e.participants) {
         const p = game.teams.characters.get(id)
         if (!p) continue
-        awardEvent(game,e,p,phase)
+        const reward = awardEvent(game,e,p,phase)
+        if (reward) {
+          eventLoot(e, id, reward)
+          const stats = eventRow(e, id)
+          reports.push({ p, stats, items: stats.items })
+        }
       }
+      if (reports.length) victory(game, 'event', events[e.kind].title, reports)
     }
     if (phase === 'stopped')
       for (const [id, b] of Object.entries(game.elements.blazes)) {

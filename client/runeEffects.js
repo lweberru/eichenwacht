@@ -7,7 +7,7 @@ const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 
 // Metres in the artist's prop space, before mounting in either hand. A bow
 // lights from the grip outwards. Lightning takes a shortcut between nocks.
-const paths = {
+export const weaponContours = {
   blade: [
     [0, 0.14],
     [0, 0.95],
@@ -393,7 +393,7 @@ material.forceSinglePass = true
 
 export function weaponEffect(host, mode, id, profile = 'prop') {
   const rune = runeItems[id]
-  if (!host || !Object.hasOwn(paths, mode) || rune?.slot !== 0 || !rune.tier) return
+  if (!host || !Object.hasOwn(weaponContours, mode) || rune?.slot !== 0 || !rune.tier) return
   const effect = makeEffect(host, mode, rune, profile)
   const { mesh } = effect
   if (profile === 'hands') {
@@ -436,7 +436,7 @@ function makeEffect(host, mode, rune, profile) {
         [0, -0.18],
         [0, 0.18],
       ]
-    : profiles[profile]?.[mode] || paths[mode]
+    : profiles[profile]?.[mode] || weaponContours[mode]
   function meshData(level) {
     const boss = level === 'glow' ? undefined : rune.boss
     const key = mode + '/' + profile + '/' + level + '/' + (boss || '')

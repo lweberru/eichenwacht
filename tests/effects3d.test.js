@@ -167,3 +167,45 @@ test('Das Teamportal bleibt am Zauberort bis zum Ablauf, auch ohne sichtbaren Za
   paint(90000, true, anchor)
   assert.equal(lens.count, 0)
 })
+
+test('Alle neun Meisterschaftszeichen teilen die Effektgeometrie und verschwinden ohne Nachlauf', () => {
+  const scene = new T.Scene(), actor = new T.Group()
+  const viewer = { id: 'hero', x:0, z:0, hp:50, type:'player' }
+  const fx = sorcery(scene,null,() => actor.position,new Map([[viewer.id,actor]]))
+  const size = scene.children.length
+  const paint = (eyes,low=false) => fx.paint(1.7 - (actor.id * .317) % 1.7, low, [], 5000, viewer, [viewer], eyes)
+  const visible = () => scene.children.some(o => o.visible && o.isInstancedMesh && o.count)
+  for(const path of ['frost','storm','light','blood','flame','sniper','trapper','guard','assault']){
+    viewer.pathGlow = {stage:4,paths:[path]}
+    paint()
+    assert.ok(visible(),path)
+    check(scene)
+    assert.equal(scene.children.length,size)
+    paint('hero')
+    assert.ok(!visible())
+  }
+  viewer.pathGlow = {stage:2,paths:['frost','light']}
+  paint(null,true)
+  check(scene)
+  viewer.veiled = true
+  paint()
+  assert.ok(!visible())
+})
+
+test('Große Gruppe begrenzt Zeichen auf die nächste Umgebung inklusive der eigenen Figur', async () => {
+  const {pathEffects} = await import('../client/pathEffects.js')
+  const actors = new Map(), seen = new Set()
+  const crowd = Array.from({length:20},(_,i) => {
+    const actor = new T.Group()
+    actor.position.x = i
+    actors.set(i,actor)
+    return {id:i,type:'player',hp:100,x:i/2,z:0,pathGlow:{stage:1,paths:['guard']}}
+  }).reverse()
+  const render = pathEffects({plate: p => seen.add(Math.round(p.x))},actors)
+  const me = {...crowd[0],x:0}
+  for (const [low,limit] of [[true,5],[false,12]]) {
+    seen.clear()
+    render(crowd,me,null,2,low)
+    assert.deepEqual([...seen],[19,...Array.from({length:limit-1},(_,i)=>i)])
+  }
+})

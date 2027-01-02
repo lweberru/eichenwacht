@@ -1,5 +1,33 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
+## Sichtbare Spezialisierungen ab 1.3.164
+
+Auch bei einer fremden Figur soll ein Blick genügen, um ihren Schwerpunkt zu erahnen. Menschen und KI-Spieler tragen dieselben Zeichen. Die Darstellung folgt den **bereits vergebenen Punkten**. Ein Entwurf, ein Wechsel auf eine Ersatzwaffe oder ein kurzfristiger Kampfeffekt ändert das Zeichen nicht. Für die tatsächlichen Boni gelten weiterhin die Bedingungen der jeweiligen Aktion.
+
+Unter 25 Punkten im stärksten Weg bleibt die Figur unverändert. Ab 25, 50, 75 und 100 Punkten nimmt die Intensität in vier Stufen zu. Bei 100 Punkten kommt in der Nähe ein zusätzlicher Akzent dazu. Bei Gleichstand teilen sich die stärksten Wege die Darstellung mit geringerer Intensität. So trägt eine Figur mit 60 Frost und 40 Licht nur Frostzeichen der zweiten Stufe. Bei 50 und 50 mischen sich Kristalle und goldene Funken.
+
+| Weg | Zeichen am 3D-Modell |
+| --- | --- |
+| Feuer | Kleine Flammen und aufsteigende Glut an beiden Händen |
+| Frost | Kühle Nebelfäden mit schwebenden Eiskristallen |
+| Sturm | Kurze, unregelmäßig gezackte Lichtbögen zwischen den Händen |
+| Blut | Pulsierende rote Bänder und Funken am Körper |
+| Licht | Goldene Lichtpunkte um Schultern und Kopf |
+| Angriff | Rot glühende Waffenkante mit wanderndem Reflex |
+| Verteidigung | Stahlblaue Lichtfacetten über Schultern und Brust |
+| Scharfschütze | Silberner Schimmer an der Waffe und am aufgelegten Pfeil |
+| Fallensteller | Grüne Dunstschleier mit einzelnen Giftfunken |
+
+In der Außenansicht kannst du außerhalb des Kampfes stehen bleiben und die Kamera um die Figur drehen. Beim ersten Angriff werden Zielhinweis, Zielring und Ausrichtung gemeinsam aus der Blickrichtung bestimmt. Im Kampf bleibt die Figur zur Kameraachse ausgerichtet. In der Ich-Perspektive ist das eigene Zeichen ausgeblendet.
+
+### Sichtbarkeit und Aufwand
+
+[Der Server](../server/masteries.js) überträgt für lebende, sichtbare Figuren bis 23 m nur die führenden Wege und die Stufe als `pathGlow`. Aus diesem Merkmal lassen sich weder der gesamte Plan noch der Rucksack ablesen. Getarnte Figuren erhalten kein Zeichen, auch bei Entdeckung. Die Zeichen beeinflussen weder Treffer noch Sichtweite und verwenden keine Bodenmarkierung.
+
+[Der Client](../client/pathEffects.js) nutzt die animierten Knochen und die Waffenkonturen der Runen. Die Effekte teilen Geometrie und Zeichenaufrufe der Kampfmagie und kommen nach den Kampfhinweisen an die Reihe. Es entstehen keine eigenen Partikelsysteme je Figur. Maximal zwölf Figuren innerhalb von 21 m, bei reduzierter Grafik fünf innerhalb von 11 m, einschließlich der eigenen Figur. Ab 9 m sinkt die Detailtiefe. Am Rand blenden die Zeichen aus, beim Schwimmen verschwinden sie.
+
+In einer isolierten WebGL-Szene mit neun spezialisierten Figuren und einer Frost-Licht-Mischung stieg die Zahl der Zeichenaufrufe von 30 auf 35. Hinzu kamen 3.892 Dreiecke bei voller und 1.660 bei reduzierter Darstellung. Das sind Szenenwerte für einen einzelnen Zeitpunkt. Die Bildrate auf dem iPad muss separat beobachtet werden.
+
 ## Laufende Boni ab 1.3.163
 
 Die fünf Schwellen bleiben erhalten. Dazwischen bringt jeder weitere Fünferschritt 1,5 % mehr Wirkung für die Kernaktionen des gewählten Wegs. Eine fremde Schule behält ihren Grundwert. Zu den universellen Aktionen gehört weiterhin der Chor des Lebens. Die Spielwerte rechts in der Vorschau vergleichen die aktiven Punkte der gezogenen Waffe mit dem geplanten Ausbau bei ausreichendem Waffenrang.

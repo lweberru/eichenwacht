@@ -6,6 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · vorbereitet
+
+- Clientseitig trennt `travelYaw` in `client/facing.js` bei ruhender Figur die Außenkamera von der Körperausrichtung. `client/client.js` sendet bei Bedarf vor dem ersten Angriff aus dem Stand eine Bewegung mit Blickrichtung. Die Zielauswahl und der Zielring in `client/view.js` verwenden dieselbe Achse. Die serverseitige Prüfung des vorderen Halbkreises bleibt aktiv.
+- `server/masteries.js` und `server/game.js` übertragen das Zeichen der stärksten Wege. `client/pathEffects.js` verwendet Knochen und die Konturen aus `client/runeEffects.js` mit dem gemeinsamen Effektpuffer. [Stufen, Varianten und Messwerte](SPEZIALISIERUNGEN.md#sichtbare-spezialisierungen-ab-13164).
+- `server/victory.js` bündelt die bereits zugeteilten Funde je Empfänger. Weltereignisse behalten Summen über Wellen und Neustarts in `recap` am aktiven Ereignis. Ein alter Spielstand ohne Summen startet mit der nächsten Aktion. Bei Weltbossen zählt die bestehende Beteiligungsregel. Nur die verbundenen berechtigten Spieler erhalten die Anzeige. Die freiwillige ausführliche Teamauswertung bleibt unverändert.
+- `client/loot.js` und `client/loot.css` zeigen Siege nacheinander für je fünf Sekunden an. Bei Figurenwechsel wird die Warteschlange geleert. Tests in facing, masteries, effects3d, events, bossProgress und runeMythic. Browserprobe in vier Sprachen erfolgreich. Offene Geräteprüfung auf iPadOS.
+
 ## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · live
 
 - Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.

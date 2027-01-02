@@ -7,6 +7,17 @@ import { arts } from '../client/martial.js'
 import { maxima, weapons, guardTransition } from '../client/progression.js'
 import { randomUUID } from 'node:crypto'
 
+// Show the chosen identity independently of temporary weapon changes.
+// Other clients receive only a visual tier and the leading paths.
+export function pathGlow(p) {
+  const plan = p.mastery?.plan
+  if (!plan) return
+  let top = 0
+  for (const id in plan) if (Object.hasOwn(paths, id) && plan[id] > top) top = plan[id]
+  if (top < 25) return
+  return { stage: Math.min(4, Math.floor(top / 25)), paths: Object.keys(plan).filter(id => Object.hasOwn(paths, id) && plan[id] === top) }
+}
+
 export function awaken(p) {
   const high = limits(p)
   if (Math.max(...Object.values(high)) === 0) return

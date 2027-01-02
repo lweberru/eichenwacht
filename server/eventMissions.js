@@ -180,7 +180,7 @@ function resolve(c,e,n,p) {
   }
   if(n.kind==='cannon' && e.progress===2) spawn(c,e,'drowBlade',6,'boss','Piratenkapitän',2.25)
   g.event(p,'craft')
-  c.credit(p)
+  c.credit(p, true)
   c.check(e)
 }
 export function interact(c,s,id) {
