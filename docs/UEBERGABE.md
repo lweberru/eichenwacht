@@ -6,11 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Homepage · Übungsplatz · 2. Januar 2027
+## Homepage · Übungsplatz · 2. Januar 2027 · live
 
 - `client/angriffe.html` bindet `practice.js`, `practiceCatalog.js`, `practiceScene.js`, `practiceYard.js` und `practice.css` über das Website-Paket ein. Spielmodule für Kampfregeln, Modelle, Effekte und Ton bleiben unter ihren bisherigen Adressen erreichbar. Kein Login und keine Verbindung zur Spielwelt erforderlich.
 - Die alte `client/uebung.js` wird von der neuen Seite nicht geladen. Sie gehört noch zum Spielpaket 1.3.171. Beim nächsten Spielrelease nach Prüfung alter Verweise entfernen. Die Einordnung bestehender Spieldateien unverändert lassen, solange nur die Website wechselt.
 - Die Homepage zeigt Referenzwerte ohne laufende Admin-Anpassungen, Skriptgegner und Verbündete. Bei Änderungen an serverseitigen Statusdauern auch `practiceCatalog.js` und die Vorschautests in `tests/homepage.test.js` prüfen.
+- Stand `a38e7cf` als Homepage `376b481596e6…` veröffentlicht. 2.122 Tests bestanden. Die vier Sprachfassungen und der Wechsel bei offener WebSocket-Verbindung wurden geprüft. Spiel 1.3.171 (`1b094b5ae15b…`) lief unverändert weiter. Der OpenTofu-Abschlussplan war leer.
 
 ## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · live
 

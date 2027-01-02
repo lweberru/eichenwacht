@@ -2,11 +2,12 @@
 
 **Version 1.3.171 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## Homepage · Kampfaktionen in 3D · 2. Januar 2027
+## Homepage · Kampfaktionen in 3D · 2. Januar 2027 · live
 
 - Vier Reiter erschließen die 33 Zauber, 50 Kampfkünste und 32 Waffenaktionen. Die Punkte eines Weges ändern die angezeigten Boni und die Vorschau. Die Bewegungsauswahl und Direktlinks aus dem Handbuch bleiben erhalten.
 - Der Übungsplatz zeigt Angriffe gegen einen Ork, Unterstützung für Verbündete, Zeitlupe, Nahansicht und einmalige Wiedergabe mit Kampfgeräuschen. Die Kamera lässt den Schutzkreis beim Lichtgebet frei.
 - Referenzfigur mit Waffenrang 100 und Grundwerten aus Spielversion 1.3.171. Die Vorschau berechnet keinen echten Kampf. Lange Hilfswirkungen werden auszugsweise gezeigt.
+- 2.122 Tests bestanden. In Chromium auf der öffentlichen Seite die Tonwiedergabe der Feuerkugel und die mobile Ansicht mit Meisterschuss und Lichtgebet geprüft. Der geöffnete Spieltab blieb ohne Neuladen verbunden.
 
 ## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · live
 
