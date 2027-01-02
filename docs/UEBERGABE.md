@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · vorbereitet
+
+- `client/huntingGrounds.js` enthält zehn vermessene Lichtungen im Irrlichtermoor, Nachtforst, in der Kupfersteppe, auf der Silberwiese, im Glasland, an der Firnküste und in der Schneewüste. `client/world.js` versetzt bei der Erzeugung einmalig 92 Bäume und 75 Felsen im gleichen Biom. Objekte und Abbauzustände behalten ihre IDs. Die räumlichen Indizes für Bewegung, Sammeln und Deckung entstehen danach. Es gibt keine zusätzlichen Objekte oder Prüfungen pro Bild.
+- `server/hunts.js` zieht zuerst wie bisher ein passendes Ursprungsgebiet. Der Server prüft die Lichtungen der Entfernung nach und berücksichtigt auch Häuser und laufende Ereignisse. Ist kein Platz frei, versucht es die Automatik nach einer Minute erneut. Der Admin erhält die bestehende Meldung. `server/game.js` sperrt neue Bauflächen nur während der Jagd im 42-m-Revier. Der PvP-Schutz, die Ausnahme Grimmfaust, die Stärkeberechnung anhand des tatsächlichen Ortes und die Bewegungsregeln bleiben bestehen.
+- `tests/worldboss.test.js` prüft Gelände, Wasser, Schutzgebiete, Schusslinien, Durchgänge bis über die Bebenreichweite hinaus, Sperren und Ausweichwahl. Der Vergleich mit dem letzten Spielstand ergab keine Häuser im Umfeld und keine Kollision verschobener Ressourcen mit den gespeicherten Spawnpunkten. Keine Migration laufender Bosse.
+
 ## 1.3.164 · Freie Kamera, Spezialisierungen und Siege · 2. Januar 2027 · live
 
 - Clientseitig trennt `travelYaw` in `client/facing.js` bei ruhender Figur die Außenkamera von der Körperausrichtung. `client/client.js` sendet bei Bedarf vor dem ersten Angriff aus dem Stand eine Bewegung mit Blickrichtung. Die Zielauswahl und der Zielring in `client/view.js` verwenden dieselbe Achse. Die serverseitige Prüfung des vorderen Halbkreises bleibt aktiv.

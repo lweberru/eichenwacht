@@ -1,5 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { huntingGrounds } from '../client/huntingGrounds.js'
+import { bank, outside } from '../client/land.js'
+import { ground } from '../client/relief.js'
+import { nearby, dist, clear, safe } from '../client/world.js'
+import { clearShot } from '../client/cover.js'
+import { bosses } from '../client/finds.js'
 import { Game } from '../server/game.js'
 import { holdsBoss } from '../server/worldboss.js'
 
@@ -315,4 +321,65 @@ test('Weltenbeben · kein zusätzliches kleines Beben rund um die Warnung und de
   assert.equal(quake(), false)
   tick(3000)
   assert.equal(quake(), true)
+})
+
+test('Alle Weltbosslichtungen haben einen freien Kampfkern und sechs breite Wege aus dem Beben', () => {
+  for (const p of huntingGrounds) {
+    const obs = nearby(p, [], 48)
+    const here = JSON.stringify(p)
+    assert.ok(clear(p, obs, 24), here)
+    const h = ground(p.x, p.z)
+    for (let dx = -38; dx <= 38; dx++) for (let dz = -38; dz <= 38; dz++) {
+      const r = Math.hypot(dx,dz)
+      if (r > 38) continue
+      const x = p.x + dx, z = p.z + dz, y = ground(x,z)
+      assert.ok(!outside({x,z}) && !safe({x,z}) && bank(x,z) > 0, here)
+      const grade = Math.hypot(ground(x+1,z)-y, ground(x,z+1)-y)
+      assert.ok(grade < (r <= 24 ? .17 : .36), here)
+      if (r <= 24) assert.ok(Math.abs(y-h) < 2.6, here)
+    }
+    for (let i = 0; i < 72; i++) {
+      const a = i * Math.PI / 36
+      assert.ok(clearShot({}, p, {x:p.x + 24 * Math.cos(a), z:p.z + 24 * Math.sin(a)}), here)
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = p.angle + i * Math.PI / 3
+      for (let r = 22; r <= 38; r += .5) {
+        const q = {x:p.x + r * Math.cos(a), z:p.z + r * Math.sin(a)}
+        assert.ok(clear(q, obs, 2.45), here)
+      }
+    }
+  }
+})
+
+test('Weltbosswahl umgeht Häuser und laufende Kämpfe und weicht nie auf ungeprüftes Gelände aus', () => {
+  const g = new Game({spawns:[]})
+  const point = huntingGrounds[0]
+  g.db.spawns = [{type:'treant', x:point.x, z:point.z}]
+  const spawn = type => g.hunts.spawn('boss', () => 0, type)
+  const blocked = () => huntingGrounds.map(p => ({x:p.x+40, z:p.z, r:3.75}))
+  g.db.homes = blocked()
+  assert.equal(spawn('bear'),undefined)
+  g.db.homes.pop()
+  const last = huntingGrounds.at(-1)
+  const p = g.create('guest','Greta')
+  g.login('guest',()=>{})
+  Object.assign(p,{x:last.x+10,z:last.z})
+  assert.equal(spawn('bear'),undefined)
+  Object.assign(p,{x:0,z:0})
+  g.hunts.data.truce = {...last, until:g.now+15000}
+  assert.equal(spawn('bear'),undefined)
+  g.now += 16000
+  g.events.data.active = {members:[],route:[last]}
+  assert.equal(spawn('bear'),undefined)
+  g.events.data.active = null
+  for (const type of Object.keys(bosses)) {
+    const boss = spawn(type)
+    assert.equal(boss.type,type)
+    assert.equal(dist(last,boss.base),0)
+    assert.ok(g.hunts.blocksPlot({x:last.x+44,z:last.z,r:3.75}))
+    assert.ok(!g.hunts.blocksPlot({x:last.x+50,z:last.z,r:3.75}))
+    g.hunts.remove(boss,'expired')
+    assert.ok(!g.hunts.blocksPlot({...last,r:3.75}))
+  }
 })

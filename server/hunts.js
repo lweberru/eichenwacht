@@ -1,3 +1,4 @@
+import { huntingGrounds, fightingRadius } from '../client/huntingGrounds.js'
 import { bosses } from '../client/finds.js'
 import { offRoad } from './habitats.js'
 import { randomUUID } from 'node:crypto'
@@ -8,7 +9,8 @@ import { strength } from './frontier.js'
 
 // The truce covers the fixed hunting ground and an eight-metre retreat strip.
 // Never use world.safe here: monsters must still be able to fight.
-const truceRadius = 50
+const huntRadius = 42
+const truceRadius = huntRadius + 8
 const contested = m => m.type === 'orcChief'
 const minutes = (min, max) => Math.round((min + Math.random() * (max - min)) * 60000)
 const coords = (m) => zone(m) + ' · X ' + Math.round(m.x) + ' / Z ' + Math.round(m.z)
@@ -84,11 +86,15 @@ export class Hunts {
   canHit(p, m, notify = false) {
     if (!m.elite) return true
     if (safe(p) || p.room || this.g.online.get(p.id)?.away) return false
-    if (dist(p, m.base) > 42) {
+    if (dist(p, m.base) > huntRadius) {
       if (notify) this.g.note(p, 'Zu weit vom Revier des Gegners entfernt.', 'bad')
       return false
     }
     return true
+  }
+  blocksPlot(h) {
+    const m = this.boss
+    return !!(m && m.hp > 0 && m.until > this.g.now && dist(h, m.base) < huntRadius + h.r)
   }
   startBoss(type) {
     if (typeof type !== 'string' || !Object.hasOwn(bosses, type)) return 'Unbekannter Weltboss.'
@@ -113,17 +119,27 @@ export class Hunts {
     const kinds = Object.keys(bosses)
     const chosen = boss ? requested ?? kinds[Math.floor(random() * kinds.length)] : null
     const host = { dragon: 'wyrm', golem: 'orcChief', drake: 'troll' }[chosen]
-    const home = boss ? pool.filter((o) => o.type === chosen || o.type === host) : []
-    for (let i = 0; i < 80 && pool.length; i++) {
-      const area = i < 40 && home.length ? home : pool
-      const source = area[Math.floor(random() * area.length)]
+    if (!pool.length) return
+    // Draw the habitat as before, then try the closest surveyed clearings once
+    // each. A busy or built-up map must never fall back to an arbitrary slope.
+    let sites
+    if (boss) {
+      const home = pool.filter(o => o.type === chosen || o.type === host)
+      const area = home.length ? home : pool
+      const anchor = area[Math.floor(random() * area.length)]
+      sites = [...huntingGrounds].sort((a,b) => dist(a,anchor) - dist(b,anchor))
+    }
+    for (let i = 0; i < (boss ? sites.length : 80); i++) {
+      const source = boss ? sites[i] : pool[Math.floor(random() * pool.length)]
       const a = random() * Math.PI * 2
-      const base = { x: source.x + 7 * Math.cos(a), z: source.z + 7 * Math.sin(a) }
+      const base = boss ? { x: source.x, z: source.z } : { x: source.x + 7 * Math.cos(a), z: source.z + 7 * Math.sin(a) }
       if (
         safe(base) ||
         (boss && data.truce?.until > g.now && dist(base, data.truce) <= 2 * truceRadius) ||
         !offRoad(base, 10) ||
-        !clear(base, nearby(base, g.db.homes), 1.25) ||
+        (boss && (g.db.homes.some(h => dist(h, base) < huntRadius + h.r) ||
+          g.events.blocks({ ...base, r: huntRadius }))) ||
+        !clear(base, nearby(base, g.db.homes, boss ? fightingRadius : 6), boss ? fightingRadius : 1.25) ||
         portals.some((o) => dist(o, base) < 12) ||
         g.players.some((p) => dist(p, base) < 35) ||
         data.roster.some((o) => dist(o, base) < 60) ||

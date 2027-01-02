@@ -2361,6 +2361,7 @@ export const english = {
   "Hier steht schon ein Möbelstück": "A piece of furniture is already here",
   "Hier verteidigen Orks ihr Lager": "Orcs defend their camp here",
   "Hier wird diese Ware nicht gehandelt": "This shop does not trade in that item",
+  "Halte das aktive Weltbossrevier frei": "Leave the active world boss territory clear",
   "Hier zieht gerade eine Patrouille entlang": "A patrol is passing through",
   "Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert": "Help our guards hunt, too. I have marked the area on your map",
   "Hilf mir mit einem Einzelauftrag und bring eine frische Reiserune als Anker": "Complete a side quest for me and bring a fresh travel rune to serve as an anchor",

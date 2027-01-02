@@ -1,3 +1,4 @@
+import { openGrounds } from './huntingGrounds.js'
 import { rideables } from './mounts.js'
 import { roomAt, fits } from './arenaRooms.js'
 import {arcadeParts} from './regionalPlans.js'
@@ -639,6 +640,7 @@ for (const d of floors) buildCells(d, add)
 for (const { x, z, r } of gatePiers) add('abutment', x, z, r)
 installTownPlans(objects,add)
 fitSites(objects)
+openGrounds(objects, creatures, random)
 const arcade=objects.find(o=>o.parcel?.city===3&&o.kind==='jewels')
 const arcadeBlocks=arcadeParts(arcade)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak' && o!==arcade).concat(arcadeBlocks)

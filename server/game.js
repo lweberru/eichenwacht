@@ -762,6 +762,7 @@ export class Game {
       (this.db.spawns.some((o) => dist(o, h) < h.r + 0.4)
         ? 'Zu nah an einem Spawnpunkt. Gehe einige Meter weiter.'
         : '') ||
+      (this.hunts.blocksPlot(h) ? 'Halte das aktive Weltbossrevier frei.' : '') ||
       (this.events.blocks(h) ? 'Hier zieht gerade eine Patrouille entlang.' : '')
     )
   }
