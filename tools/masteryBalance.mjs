@@ -22,6 +22,8 @@ const stride = Number(process.argv[4] || 1)
 assert(Number.isInteger(stride) && stride > 0)
 const selfHeal = Number(process.argv[5] || 100)
 assert(selfHeal >= 50 && selfHeal <= 120)
+const seed = Number(process.argv[6] ?? 82931)
+assert(Number.isSafeInteger(seed) && seed >= 0)
 const candidates = teams(size).filter((_, i) => i % stride === 0)
 const references =
   size === 2
@@ -41,7 +43,7 @@ for (const [i, left] of candidates.entries()) {
       for (const swap of [false, true]) {
         const lineup = swap ? [right, left] : [left, right]
         const team = (ids) => ids.map(letter).join('')
-        const result = match(team(left), team(right), room, 82931 + j, swap, (m) => {
+        const result = match(team(left), team(right), room, seed + j, swap, (m) => {
           if (selfHeal !== 100)
             m.arena.rules.spellBalance = Object.fromEntries(
               ['lifeflow', 'heal', 'spring'].map((k) => [k, { selfHeal }]),

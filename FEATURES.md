@@ -2,12 +2,19 @@
 
 **Version 1.3.162 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · vorbereitet
+
+- Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.
+- Fallensteller erhalten den Bonus für direkte Folgeschüsse auch dann, wenn ihr eigener Giftpfeil wirkt. Das gilt ebenfalls gegen Monster. Gift und Fallen lösen den Bonus zusammen nur einmal pro Treffer aus. Die KI setzt gegen Magier häufiger Giftpfeil und Krähenfüße ein und bevorzugt bei einer Heilung weiterhin den Konter.
+- In je 240 KI-Duellen gegen Magier stiegen die Jägersiege auf Rang 75 von 39 auf 99, auf Rang 100 von 84 auf 138. Auf Rang 100 liegt der Jäger vorn. Die Stärke im menschlichen Spiel und im Team bleibt zu beobachten.
+- **Prüfstand** · 2.090 Spieltests und fünf MCP-Tests bestanden. [Auswertung und Startwerte](docs/SPEZIALISIERUNGEN.md#wie-stark-ändert-sich-der-jäger).
+
 ## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · vorbereitet
 
 - Unter **Stern → Spezialisierung** lassen sich aktive Boni und Entwurf vergleichen. Im Buch stehen die laufenden Vorteile bei den jeweiligen Aktionen. Die Zuordnung gilt für Spieler und KI.
 - 60 Punkte Frost und 40 Punkte Licht geben 18 % mehr Frostschaden und 12 % mehr Lichtheilung und Lichtlanzenschaden. Alle neun Wege skalieren mit jedem Fünferschritt. Bei Verteidigung sind bis zu 25 % mehr Leben und 16 % Schutz möglich. Scharfschützen profitieren zusätzlich von Distanz, Tarnung und Markierung, Fallensteller von kontrollierten Zielen. [Werte und Grenzen](docs/SPEZIALISIERUNGEN.md#laufende-boni-ab-13163).
 - **Prüfstand** · 2.087 Spieltests und fünf MCP-Tests bestanden. Die Vorschau der neun Wege wurde in vier Sprachen geprüft.
-- Im Abschlusstest mit festen Spezialisierungen wurden je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
+- Vor der Jägeranpassung wurden mit festen Spezialisierungen je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
 
 ## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
 

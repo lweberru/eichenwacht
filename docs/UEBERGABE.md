@@ -6,12 +6,21 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · vorbereitet
+
+- Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.
+- Fallensteller erhalten den Bonus für direkte Folgeschüsse auch dann, wenn ihr eigener Giftpfeil wirkt. Das gilt ebenfalls gegen Monster. Gift und Fallen lösen den Bonus zusammen nur einmal pro Treffer aus. Die KI setzt gegen Magier häufiger Giftpfeil und Krähenfüße ein und bevorzugt bei einer Heilung weiterhin den Konter.
+- In je 240 KI-Duellen gegen Magier stiegen die Jägersiege auf Rang 75 von 39 auf 99, auf Rang 100 von 84 auf 138. Auf Rang 100 liegt der Jäger vorn. Die Stärke im menschlichen Spiel und im Team bleibt zu beobachten.
+- **Prüfstand** · 2.090 Spieltests und fünf MCP-Tests bestanden. [Auswertung und Startwerte](SPEZIALISIERUNGEN.md#wie-stark-ändert-sich-der-jäger).
+
+Der vorherige Stand zu den Spezialisierungen liegt als `dc59d50` auf GitHub. Der letzte bestätigte Live-Stand ist 1.3.162. Vor der Bereitstellung von 1.3.163 die Freigabe prüfen. Die [Testreihen](SPEZIALISIERUNGEN.md#vergleich-der-neun-wege) lassen sich mit einem optionalen Startwert als fünftem Argument wiederholen. In der Lernarena lässt sich `damage.rangedVsMagic` unabhängig von `damage.ranged` einstellen.
+
 ## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · vorbereitet
 
 - Unter **Stern → Spezialisierung** lassen sich aktive Boni und Entwurf vergleichen. Im Buch stehen die laufenden Vorteile bei den jeweiligen Aktionen. Die Zuordnung gilt für Spieler und KI.
 - 60 Punkte Frost und 40 Punkte Licht geben 18 % mehr Frostschaden und 12 % mehr Lichtheilung und Lichtlanzenschaden. Alle neun Wege skalieren mit jedem Fünferschritt. Bei Verteidigung sind bis zu 25 % mehr Leben und 16 % Schutz möglich. Scharfschützen profitieren zusätzlich von Distanz, Tarnung und Markierung, Fallensteller von kontrollierten Zielen. [Werte und Grenzen](SPEZIALISIERUNGEN.md#laufende-boni-ab-13163).
 - **Prüfstand** · 2.087 Spieltests und fünf MCP-Tests bestanden. Die Vorschau der neun Wege wurde in vier Sprachen geprüft.
-- Im Abschlusstest mit festen Spezialisierungen wurden je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
+- Vor der Jägeranpassung wurden mit festen Spezialisierungen je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
 
 Die beiden Vergleichsreihen haben unterschiedliche Voraussetzungen. Der erste Stand mit Mana und Ausdauer ist als `60c22b3` auf GitHub. Die separate Auswertung der neun Wege verwendet fest vorgegebene Pläne mit der jeweiligen Punktzahl. Im nächsten Durchgang insbesondere Fallensteller und Licht, Kämpfe auf Zeit und gemischte Teams prüfen. Produktion ist weiterhin zuletzt mit 1.3.162 bestätigt.
 

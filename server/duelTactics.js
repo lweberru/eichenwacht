@@ -109,6 +109,8 @@ function rangedScores(c) {
   const { guard, control } = weights
   const closing = melee && d < 10
   const trapper = mastery(p, 'trapper')
+  // Put pressure on a caster between interrupts, even when they leave the cloud.
+  const huntCaster = trapper >= 10 && enemy.weapon === 'magic'
   // Only spend the cloak when an actual shot, its ammunition and both
   // stamina costs are available. Avoid long stationary aim under pressure.
   const hidden = p.cloakUntil > now
@@ -127,7 +129,7 @@ function rangedScores(c) {
     F04: closing && !pinned ? (trapper >= 25 && c.canStun ? 113 : 76) + control : 0,
     F05: ambush && p.sp >= cost('F05') + cost('F12') + cost('F19') ? 125 : d > 12 ? 78 : 57,
     F06: 74,
-    F07: 71,
+    F07: huntCaster ? 114 : 71,
     F08: melee && !pinned ? 91 + control : 58,
     F09: closing && d < 4 ? 103 + guard : 0,
     F10: pinned ? 83 : 61,
@@ -143,7 +145,7 @@ function rangedScores(c) {
     F19: ambush ? 121 : hp < 0.38 && !invisible(p, now) ? 97 + guard : 0,
     F20: 92,
     F21: enemy.weapon === 'magic' ? 119 : clustered || enemy.lifeflow?.until > now ? 103 : 62,
-    F22: melee && !pinned ? (trapper >= 50 && d >= 7 && d <= 17 ? 112 : 82) + control : 0,
+    F22: pinned ? 0 : huntCaster ? 113 : melee ? (trapper >= 50 && d >= 7 && d <= 17 ? 112 : 82) + control : 0,
     F23: closing ? 69 : 90,
     F24: clustered || pinned ? 99 + control : 51,
     F25: d < 23 ? 91 : 0,

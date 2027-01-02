@@ -451,6 +451,26 @@ test('Verteidigung trägt verwundete Figuren anteilig durch Waffenwechsel, ohne 
   }
 })
 
+test('Nur der eigene aktive Giftpfeil öffnet das Schussfenster, ohne Doppelbonus durch Kontrolle', () => {
+  const { g, p } = world()
+  p.weapon = 'archery'
+  p.skills.archery = 100
+  p.mastery.plan = { trapper: 75 }
+  const foe = { x: p.x, z: p.z + 10 }
+  g.war.add('F07', {}, foe, 4000, { total: 10 })
+  assert.equal(g.war.power(p, true, foe), 1)
+  g.war.add('F07', p, foe, 1000, { total: 10 })
+  assert.equal(g.war.power(p, true, foe), 1.225)
+  assert.equal(g.war.power(p, false, foe), 1.225)
+  assert.equal(g.war.power(p, true), 1)
+  foe.cloudUntil = g.now + 1000
+  assert.equal(g.war.power(p, true, foe), 1.225)
+  g.now += 900
+  g.war.flash('F07', p, foe, true)
+  g.now += 100
+  assert.equal(g.war.power(p, true, foe), 1)
+})
+
 test('Schützen belohnen Position und Kontrolle je einmal, allgemeine Schläge bleiben neutral', () => {
   const { g, p } = world()
   p.weapon = 'archery'

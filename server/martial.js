@@ -7,7 +7,7 @@ import { inClass, teacherFor, manualSource } from '../client/academy.js'
 import { groundArea } from '../client/elements.js'
 import { inFront, shotHeading } from '../client/facing.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
-import { artPvp, duelDamageFactors, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
+import { artPvpFactor, duelDamageFactors, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
 import { clear, nearby, safe, dist, names, localObjects } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { leap } from '../client/relief.js'
@@ -345,10 +345,8 @@ function strike(g, s, a, target) {
     if (id === 'N10' || id === 'N22') normal *= 1.07
     if (id === 'F01' || id === 'F20') normal *= 1.04
     normal *= 0.82 + 0.36 * g.attackRoll()
-    const factors = g.arena ? (g.duelTuning?.damage ?? duelDamageFactors) : artPvp
-    normal *= ranged ? factors.ranged
-      : weapons[target.weapon]?.group === 'ranged' ? factors.meleeVsRanged
-      : target.weapon === 'magic' ? factors.meleeVsMagic ?? factors.melee : factors.melee
+    const factors = g.arena ? (g.duelTuning?.damage ?? duelDamageFactors) : undefined
+    normal *= artPvpFactor(ranged, target.weapon, factors)
     if (ranged) {
       const steady = s.movedAt === undefined || g.now - s.movedAt >= 250
       normal *= steady ? (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)

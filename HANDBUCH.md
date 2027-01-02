@@ -335,7 +335,7 @@ Schockschlag und Bodenbrecher betäuben im PvP bis zu 1,6 und 1,2 s. Beide verur
 
 Lege Fangschlinge und Rauchfalle im Voraus. Späherblick erkennt verborgene Fallen bis 18 m. Ab 10 Punkten als Fallensteller warten auch Krähenfüße auf freiem Boden bis zu 45 s verborgen. Ab 50 trifft der erste Schritt zusätzlich mit 180 % Waffenschaden, im PvP höchstens 12 % des maximalen Lebens. Direkt unter einem Gegner entfällt der Zusatztreffer. Ab 25 betäubt die Schlinge für 4 s, im PvP 2 s und ab 75 Punkten 2,3 s. Im achtsekündigen Schutzfenster nach einer Betäubung kann sie nur fesseln.
 
-In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 152 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
+In Übungsduellen und in der Liga zählen Nahkampftreffer aus dem Buch mit 94 % gegen Nahkampfwaffen, 69 % gegen Bogen oder Armbrust und 152 % gegen den Zauberstab. Jägerschüsse aus dem Buch zählen gegen Zauberstäbe mit 75 %, sonst mit 71 %. Schadensgrenzen gelten weiterhin. Auf dich selbst wirkt Lebensstrom mit 75 % der Heilstärke, auf Verbündete mit voller Stärke.
 
 Im offenen PvP gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 

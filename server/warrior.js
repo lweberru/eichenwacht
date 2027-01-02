@@ -153,9 +153,11 @@ export class WarriorEffects {
       // Only direct shots pass a target. Multiple triggers never count twice.
       if (opening || marked || dist(p, target) >= 12) training += mastery(p, 'sniper')
       const now = this.g.now
-      if (target.cloudUntil > now || target.smokeUntil > now || target.caltropsUntil > now ||
-          target.slow > now || target.rootUntil > now || target.stunnedUntil > now)
-        training += mastery(p, 'trapper')
+      const trapper = mastery(p, 'trapper')
+      if (trapper && (target.cloudUntil > now || target.smokeUntil > now || target.caltropsUntil > now ||
+          target.slow > now || target.rootUntil > now || target.stunnedUntil > now ||
+          this.list.some(e => e.id === 'F07' && e.total > 0 && e.source === p && e.target === target && e.until > now)))
+        training += trapper
     }
     return 1 + shotBonus(training) + Math.min(pvp ? 0.30 : 0.60, boost + bonus +
       (marked ? 0.15 : 0) + (opening ? (pvp ? 0.12 : 0.25) : 0))

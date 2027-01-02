@@ -13,7 +13,7 @@ Die fünf Schwellen bleiben erhalten. Dazwischen bringt jeder weitere Fünfersch
 | Angriff | +30 % auf die fünf Angriffsmanöver, einschließlich der Blutung des Blutigen Schnitts |
 | Verteidigung | +25 % maximale Lebenspunkte und 16 % weniger erlittener Schaden bei gezogener Nahkampfwaffe |
 | Scharfschütze | +30 % auf die drei Kernschüsse sowie die Grunddauer von Mal und Tarnung. Direkte Schüsse ab 12 m, aus Tarnung oder auf markierte Ziele erhalten einmalig pro Treffer einen zusätzlichen Zuschlag von 30 Prozentpunkten auf den Schussfaktor. |
-| Fallensteller | +30 % auf Schaden und +20 % auf Fallen- und Wolkenradien. Direkte Schüsse gegen verlangsamte, gefesselte oder betäubte Ziele und Ziele in Rauch, Seuchenwolke oder Krähenfüßen erhalten einmalig pro Treffer 30 Prozentpunkte auf den Schussfaktor. |
+| Fallensteller | +30 % auf Schaden und +20 % auf Fallen- und Wolkenradien. Direkte Schüsse auf Ziele unter dem eigenen Giftpfeil, auf verlangsamte, gefesselte oder betäubte Ziele und auf Ziele in Rauch, Seuchenwolke oder Krähenfüßen erhalten einmalig pro Treffer 30 Prozentpunkte auf den Schussfaktor. |
 
 ### Beispiel und Grenzen
 
@@ -24,16 +24,46 @@ Der Verteidiger erhält bei 50 Punkten wie zuvor 8 % Schutz. Der Wert gehört zu
 Die gemeinsamen Regeln stehen in [masteries.js](../client/masteries.js). [spellBalance.js](../client/spellBalance.js) übernimmt die Stärke bei der Anwendung auch für angepasste Zauber. Felder behalten sie bis zum Ablauf. Das Zauberbuch und das Meisterschaftsmenü verwenden dieselbe Zuordnung. Laufende Prüfungen, vorhandene Pläne und die Kosten einer Umschulung bleiben erhalten.
 
 
+### Giftpfeil und Krähenfüße
+
+Der erste Giftpfeil aktiviert den Bonus für anschließende direkte Schüsse, solange sein Gift auf dem Ziel wirkt. Er gilt in der Welt und in der Arena für Bogen und Armbrust. Bei 75 Punkten sind das 22,5 Prozentpunkte auf den Schussfaktor. Die Giftimpulse selbst bleiben unverändert. Mehrere Auslöser des Fallenstellerbonus zählen zusammen nur einmal. Bewegt sich das Ziel aus der Seuchenwolke, endet die verminderte Heilung wie bisher.
+
+Im Übungsduell und in der Liga bevorzugt die KI ab zehn aktiven Fallenstellerpunkten gegen Zauberstäbe zusätzlich Giftpfeil und Krähenfüße. Sie spart die Krähenfüße, solange das Ziel festgehalten, verlangsamt oder betäubt ist. Das Unterbrechen einer laufenden Heilung hat Vorrang.
+
+Für beide Jägerwege steigt der Faktor für direkte Buchschüsse gegen Zauberstäbe im Übungsduell und in der Liga von 0,71 auf 0,75. Das entspricht rund 5,6 % mehr vor Rundung und Schadensgrenzen. Gegen andere Waffen bleibt er bei 0,71. Der Faktor für offenes PvP bleibt bei 1,12. In der Lernarena lässt sich der neue Wert über `damage.rangedVsMagic` testen.
+
 ### Vergleich der neun Wege
 
 Je 360 Duelle mit `node tools/masteryBalance.mjs 75 1` und `node tools/masteryBalance.mjs 100 1`. Das Werkzeug behält die Beta-75-Ausrüstung, setzt die Waffenfertigkeit sowie den gewählten Weg auf den jeweiligen Testwert und füllt die Lebenspunkte nach der Auswahl. Je Paarung gibt es vier Arenen und beide Startseiten. Die 72 Duelle identischer Wege sind in der folgenden Tabelle ausgeklammert. Pro Weg bleiben 64 Begegnungen. Auch Zeitentscheidungen zählen als Siege.
 
 | Siege | Feuer | Frost | Sturm | Blut | Licht | Angriff | Verteidigung | Scharfschütze | Fallensteller |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 75 | 36 | 37 | 44 | 32 | 41 | 24 | 35 | 23 | 16 |
-| 100 | 31 | 28 | 37 | 21 | 51 | 21 | 41 | 40 | 18 |
+| 75 | 37 | 32 | 40 | 25 | 38 | 24 | 35 | 29 | 28 |
+| 100 | 28 | 24 | 33 | 19 | 49 | 20 | 40 | 37 | 38 |
 
-Bei Rang 75 erreichten 80 von 288 Begegnungen das Zeitlimit, bei 100 waren es 78. In der Stichprobe liegen Magier gegen Jäger vorn, besonders auf Rang 75. Die Auswertung erfasst die heutigen KI-Taktiken und wenige Startwerte. Sie ist keine Rangfolge für menschliche Spieler oder Zweierteams.
+Bei Rang 75 erreichten 80 von 288 Begegnungen das Zeitlimit, bei 100 waren es 78. Die Tabelle zeigt den Stand nach der Jägeranpassung.
+
+### Wie stark ändert sich der Jäger?
+
+Für den Vergleich mit `dc59d50` kamen zwei weitere Startwerte hinzu. Pro Rang tritt jeder Jägerweg gegen fünf Magierwege auf vier Karten von beiden Seiten mit je drei Startwerten an. Die Pfeile zeigen die Siege vor und nach der Anpassung. Die letzte Spalte dient als Kontrolle gegen die zwei Kriegerwege.
+
+| Rang | Scharfschütze (120) | Fallensteller (120) | Beide gegen Magier (240) | Beide gegen Krieger danach (96) |
+| --- | ---: | ---: | ---: | ---: |
+| 75 | 29 → 54 | 10 → 45 | 39 → 99 | 40 |
+| 100 | 71 → 79 | 13 → 59 | 84 → 138 | 46 |
+
+Jägersiege nach der Anpassung, jeweils aus 48 Duellen pro gegnerischem Weg. Alle 480 Duelle zwischen Jäger und Magier endeten vor dem Zeitlimit.
+
+| Rang | Feuer | Frost | Sturm | Blut | Licht |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 75 | 25 | 23 | 15 | 27 | 9 |
+| 100 | 34 | 30 | 29 | 28 | 17 |
+
+Licht bleibt für den Jäger auf beiden Rängen der schwierigste Gegner. Auf Rang 100 setzt sich der Jäger am häufigsten gegen Feuer durch.
+
+Zum Nachspielen im neuen Stand etwa `node tools/masteryBalance.mjs 75 1 1 100 174109`. Die Argumente bestimmen Rang, Teamgröße, Schrittweite, Selbstheilung in Prozent und den optionalen Startwert. Die drei Startwerte sind 82931 (Standard), 174109 und 298715. Beim alten Stand war der Startwert im Werkzeug fest eingetragen.
+
+Das Ergebnis hängt von Ausrüstung, KI und Gegner ab. Auf Rang 75 liegt der Magier im direkten Vergleich noch vorn, auf Rang 100 der Jäger. Daraus lässt sich keine Rangfolge für menschliche Spieler oder Zweierteams ableiten.
 
 ## Punkte und Zauberbuch ab 1.3.148
 

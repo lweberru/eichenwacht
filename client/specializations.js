@@ -83,7 +83,7 @@ export function applies(id, i, key) {
 }
 const gains = {
   sniper: ['Direkte Schüsse ab 12 m, aus Tarnung oder auf markierte Ziele', 'Direct shots from 12 m, from stealth or on marked targets', 'Tirs directs dès 12 m, en furtivité ou sur cible marquée', 'Disparos directos desde 12 m, con sigilo o contra objetivos marcados'],
-  trapper: ['Direkte Schüsse auf verlangsamte, gefesselte oder betäubte Ziele und in Rauch, Seuchenwolke oder Krähenfüße', 'Direct shots on slowed, rooted or stunned targets or into smoke, plague or caltrops', 'Tirs directs sur cible ralentie, immobilisée, étourdie ou dans la fumée, la peste ou les chausse-trapes', 'Disparos directos a objetivos ralentizados, inmovilizados, aturdidos o entre humo, peste o abrojos'],
+  trapper: ['Direkte Schüsse bei aktivem eigenem Giftpfeil, Verlangsamung, Fesselung oder Betäubung sowie in Rauch, Seuchenwolke oder Krähenfüßen', 'Direct shots on targets affected by your Poison Arrow, slowed, rooted, stunned or caught in smoke, plague or caltrops', 'Tirs directs sur cible empoisonnée par votre flèche, ralentie, immobilisée, étourdie ou dans la fumée, la peste ou les chausse-trapes', 'Disparos directos a objetivos envenenados por tu flecha, ralentizados, inmovilizados, aturdidos o entre humo, peste o abrojos'],
   damage: ['Schaden', 'damage', 'dégâts', 'daño'],
   healing: ['Heilung', 'healing', 'soins', 'curación'],
   duration: ['Dauer', 'duration', 'durée', 'duración'],

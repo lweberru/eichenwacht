@@ -607,6 +607,10 @@ In der Leistungsanzeige zeigt **Effekte 3/9 · 6,8 MiB** beispielsweise drei ger
 
 **Betäubungen und Hinterhalte.** Im PvP hält Schockschlag bis zu 1,6 Sekunden und Bodenbrecher 1,2 Sekunden. Mit 75 Punkten in Verteidigung werden daraus bis zu 2,2 und 1,8 Sekunden. Ab 50 Punkten verringert eine aktive Nahkampfwaffe den erlittenen Schaden um 8 % bis zur Schutzgrenze. Nach einer Betäubung bist du acht Sekunden gegen weitere Betäubungen geschützt.
 
+**Jäger gegen Zauberstäbe ab 1.3.163.** In Übungsduellen und in der Liga gehen direkte Jägerschüsse aus dem Buch mit 75 % ihres Grundwerts in die Schadensrechnung ein, gegen andere Waffen mit 71 %. Im offenen PvP bleibt es bei 112 %.
+
+**Giftpfeil und Fallen.** Als Fallensteller kannst du auch bewegliche Ziele unter Druck halten. Vergifte sie mit deinem Giftpfeil und setze mit direkten Schüssen nach. Pro fünf aktiven Punkten erhältst du 1,5 Prozentpunkte auf den Schussfaktor, höchstens 30. Dieser Bonus zählt auch dann nur einmal, wenn das Ziel zusätzlich in einer Falle steht. Das Gift anderer Jäger löst ihn für dich nicht aus.
+
 Als Fallensteller legst du Krähenfüße ab 10 Punkten am besten auf einen freien Weg und lockst Gegner hinein. Dort bleiben sie bis zu 45 Sekunden verborgen. Ab 50 Punkten trifft der erste Schritt zusätzlich für 180 % Waffenschaden, im PvP bis zu 12 % des maximalen Lebens. Legst du sie direkt unter einen Gegner, entfällt dieser Treffer. Die Fangschlinge betäubt ab 25 Punkten im PvP zwei Sekunden, ab 75 Punkten 2,3 Sekunden. Späherblick zeigt verborgene Fallen bis 18 m. [Alle Spezialisierungen](docs/SPEZIALISIERUNGEN.md)
 
 **Vorbereitungen im Kampf.** Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die [Konterregeln](ARENA.md#vorbereitung-und-unterbrechung) gelten auch außerhalb der Arena.

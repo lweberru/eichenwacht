@@ -4,6 +4,7 @@ import { healingPower } from '../client/vitals.js'
 import { finishFlights } from './flights.js'
 import { advanceArt } from '../server/martial.js'
 import { preparing, castEnd, castTime } from '../client/combat.js'
+import { artPvpFactor, duelDamageFactors } from '../client/martial.js'
 import { Game } from '../server/game.js'
 import { betaStart } from '../server/beta.js'
 import { battleOptions, books } from '../server/battleObservation.js'
@@ -376,6 +377,29 @@ test('Heilung prüft ein Teamziel bei der Freigabe erneut und fällt nicht auf S
   assert.equal(ally.hp, 25)
   assert.equal(p.hp, hp)
   assert.equal(p.mp, mana)
+})
+
+test('Jägerschüsse erhalten nur im Duell und in der Liga den eigenen Faktor gegen Zauberstäbe', () => {
+  assert.equal(artPvpFactor(true, 'magic', duelDamageFactors), 0.75)
+  for (const weapon of ['archery', 'crossbow', 'blade']) {
+    assert.equal(artPvpFactor(true, weapon, duelDamageFactors), 0.71)
+  }
+  assert.equal(artPvpFactor(true, 'magic'), 1.12)
+  assert.equal(artPvpFactor(true, 'magic', { ranged: 0.8 }), 0.8)
+  assert.equal(artPvpFactor(false, 'magic', duelDamageFactors), 1.52)
+})
+
+test('Fallensteller setzt Magier mit Gift und Krähenfüßen unter Druck, unterbricht aber zuerst die Heilung', () => {
+  const { g, p, q, choose } = court('archery', 1, 'magic')
+  p.mastery = { plan: { trapper: 75 } }
+  p.arts = ['F07', 'F22', 'F14', 'F03']
+  assert.equal(choose().art, 'F22')
+  q.rootUntil = g.now + 500
+  assert.equal(choose().art, 'F07')
+  delete q.rootUntil
+  q.hp -= 40
+  g.handle(g.online.get(q.id), { op: 'cast', spell: 'heal', id: q.id })
+  assert.equal(choose().art, 'F14')
 })
 
 test('Jäger plant Mal, Schattenmantel und Meisterschuss nur bei verfügbarer Folge', () => {
