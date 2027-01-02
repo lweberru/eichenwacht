@@ -6,14 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.174 · Arena, Frost und Portalstatistik · 2. Januar 2027 · vorbereitet
+## 1.3.174 · Arena, Frost und Portalstatistik · 2. Januar 2027 · live
 
 - [Kampfakademie](../KAMPFAKADEMIE.md) · Automatische Freigabe mit Grund und Countdown. Die Wahl des Platzes bleibt erhalten. Liga und Teamansicht nutzen die passenden Hinweise.
 - [Kamerasicht am Arenarand](../KAMPFAKADEMIE.md) · In den vier Arenen und auf dem Übungsplatz gibt die Kulisse den Blick zur eigenen oder beobachteten Figur frei. Deckung und Laufwege bleiben unverändert.
 - [PvP](../ARENA.md) · 4 % mehr Rohschaden, für Waffenschüsse mit Bogen und Armbrust 6 %, für vier starke Magierangriffe 8 %. Heilung unverändert. [Frostlanze](../docs/SPEZIALISIERUNGEN.md) friert ab 25 Frostpunkten ein Ziel ein.
-- [Portalstatistik](../docs/PORTALSTATISTIK.md) · GameBallot und BrowserGamesTop.com werden getrennt von browsergames.top erfasst. MCP 1.12.0 separat nach dem Spiel aktualisieren. Der Besuchertausch bleibt deaktiviert. Freischaltungen und persönlicher Link stehen aus.
-- Die Kameraänderung folgt auf `55eee63`. Vor dem Einspielen den OpenTofu-Plan aus dem aktuellen Commit neu erzeugen, die Sicherung erneuern und die Ladeprobe wiederholen. Die bisherige Sicherung aufbewahren.
-- 2.144 Spieltests mit Kamerakorrektur bestanden. In 200 WebGL-Vergleichen am Rand blieb die Sicht auf den Prüfpunkt frei. Fünf MCP-Tests für die unveränderte Portalintegration bis `7f36590` bestanden. Browserprobe mit Absteigen, Countdown, festgehaltenem Königshof, Gast-KI und 2 gegen 2. Eishülle und Verlangsamung in der WebGL-Vorführung geprüft. Vor der Aktivierung die Welt sichern und mit der neuen Version laden.
+- [Portalstatistik](../docs/PORTALSTATISTIK.md) · GameBallot und BrowserGamesTop.com werden getrennt von browsergames.top erfasst. MCP 1.12.0 liefert die neuen Tageswerte. Der Besuchertausch bleibt deaktiviert. Freischaltungen und persönlicher Link stehen aus.
+- [Release 5b37805](https://github.com/lweberru/eichenwacht/commit/5b37805) mit Spielbuild `192aeadba03d…` und Homepage `028a7261e80c…` bestätigt. HTTPS, WSS, alle drei Ligaformate, vier Sprachfassungen und die Kameramodule geprüft. Browserprobe der Akademie vor und nach dem Neuladen bestanden. OpenTofu meldet keine offenen Änderungen.
+- MCP 1.12.0 nach der Spielaktivierung separat eingespielt. Wissensstand und Server melden 1.3.174. Die angemeldete Statistikabfrage enthält beide neuen Verzeichnisse. Der Tauschblock ist `null`, anonyme MCP-Anfragen erhalten HTTP 401.
+- 2.144 Spieltests mit Kamerakorrektur bestanden. In 200 WebGL-Vergleichen am Rand blieb die Sicht auf den Prüfpunkt frei. Alle fünf MCP-Tests bestanden. Browserprobe mit Absteigen, Countdown, festgehaltenem Königshof, Gast-KI und 2 gegen 2. Eishülle und Verlangsamung in der WebGL-Vorführung geprüft. Weltsicherungen vor und nach dem Update mit Prüfsumme und Ladeprobe bestätigt. Alle Konten und Figuren erhalten, Spielstände der Menschen unverändert.
 
 ## Gast-KI in Übungsduellen · 1.3.173 · 2. Januar 2027 · live
 
