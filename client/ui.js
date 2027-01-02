@@ -624,6 +624,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const freshPack = () => ({ group: 'Alle', sort: 'Gruppe', search: '' })
   const forge = workshop((result, inputs) => fusion(result, inputs, sound))
   let pack = freshPack()
+  function inspectDrop(item) {
+    const rev = item && state?.me.newLoot?.[item]?.rev
+    if (rev) send({ op:'lootSeen', item, rev })
+  }
   function refreshPack(reset) {
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
   }
@@ -707,6 +711,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           v +
           '</kbd></button>',
       )
+  const lootCounter = document.createElement('b')
+  lootCounter.className = 'free-points loot-count'
+  lootCounter.hidden = true
+  menu.querySelector('[data-go="bag"]').append(lootCounter)
   menu.insertAdjacentHTML('beforeend','<button id="admin-menu" data-world-admin title="Welt verwalten" hidden>Admin</button>')
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   const taming = $('#taming')
@@ -986,6 +994,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (page === 'bag' && !b.dataset.look && b.closest('#pack-preview')) inspectDrop(pack.selected)
+    else if (page === 'armory') inspectDrop(b.dataset.kit || b.dataset.put ||
+      (b.dataset.place && state.me.equipment?.[b.dataset.place]))
     if(b.hasAttribute('data-dismiss-spec'))return seen(state.me)
     if(b.dataset.mentor)return open('mastery',undefined,null,{section:b.dataset.start==='ask'?'ask.'+b.dataset.mentor:b.dataset.start})
     if(op==='league') return leagueAction(b.dataset.action,item)
@@ -1010,7 +1021,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (b.dataset.look && state?.me.bag[b.dataset.look] > 0) {
       const id = b.dataset.look
       import('./itemViewer.js').then(({ inspectItem }) => {
-        if (b.isConnected && state && !state.me.death && !state.me.jail) inspectItem(id, state.me, b.dataset.stone)
+        if (b.isConnected && state && !state.me.death && !state.me.jail) {
+          inspectItem(id, state.me, b.dataset.stone)
+          inspectDrop(id)
+        }
       }).catch(() => notice('3D · Fehler'))
       return
     }
@@ -1230,9 +1244,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (b.dataset.use) return open('material', b.dataset.use)
       if (b.dataset.pack) {
         pack.selected = b.dataset.pack
+        inspectDrop(pack.selected)
         return refreshPack()
       }
       if (b.dataset.group) {
+        pack.selected = undefined
         pack.group = b.dataset.group
         return refreshPack(true)
       }
@@ -1632,6 +1648,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   main.oninput = (e) => {
     if(e.target.dataset.draft==='gold') return orderDraft.gold=Number(e.target.value)
     if (e.target.id === 'pack-search') {
+      if (pack.group === 'Neu') pack.selected = undefined
       pack.search = e.target.value
       return refreshPack(true)
     }
@@ -1757,6 +1774,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ]
                   : [
                       p.bag,
+                      (page === 'bag' || page === 'armory') && p.newLoot,
                       page === 'bag' && [p.artSupplies, p.arts, p.bossMarks, p.runeDust],
                       p.skills,
                       p.practice,
@@ -2861,6 +2879,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       category = 'Gepäck'
       slot = 1
     }
+    const unread = data.me.newLoot ? Object.keys(data.me.newLoot).length : 0
+    if (lootCounter.hidden !== (unread === 0)) lootCounter.hidden = unread === 0
+    if (unread) setText(lootCounter, String(unread))
     messaging.sync(data.me, data.party)
     const attempt = data.taming
     taming.hidden = !attempt

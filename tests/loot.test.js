@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { contents, fillPack, inventory } from '../client/loadout.js'
 import { Game } from '../server/game.js'
 import { isDiscovery, findItem } from '../client/discovery.js'
 import { stoneId } from '../client/runeLore.js'
@@ -328,6 +329,8 @@ test('Rare equipment stays private and equipping a legendary item or reconnectin
   g.lootRoll = () => 0
   g.hit(a.p, { x: 2, z: 5, type: 'wolf', level: 1, hp: 1, id: 'wolf', seconds: 10 }, 5)
   assert.equal(a.p.bag.boots2, 1)
+  assert.equal(g.snapshot(a.s).me.newLoot.boots2.added, 1)
+  assert.equal(g.snapshot(b.s).me.newLoot, undefined)
   assert.deepEqual(b.personal(), [])
   a.p.bag.helm4 = 1
   a.p.skills.blade = a.p.skills.armoring = 85
@@ -471,4 +474,80 @@ test('Royal gift is available after either ending and historical endings, select
     assert.equal(again.p.crown.gift, id)
     assert.equal(again.news().length, 0)
   }
+})
+
+
+test('Neue Beute zählt nur persönliche Funde und schützt spätere Stapelzugänge vor alten Klicks',()=>{
+  const g = new Game({spawns:[]})
+  const a = character(g,'Maja'), b = character(g,'Britta')
+  assert.equal(g.snapshot(a.s).me.newLoot,undefined)
+  grant(g,a.p,{gold:60,herb:3,ore:1},'Schatztruhe')
+  const rev = a.p.newLoot.herb.rev
+  assert.deepEqual(contents(a.p,g.now,{group:'Neu'}),['ore','herb'])
+  grant(g,a.p,{herb:2},'Belohnung')
+  assert.deepEqual(contents(a.p,g.now,{group:'Neu'}),['herb','ore'])
+  assert.equal(a.p.newLoot.herb.added,5)
+  b.send('lootSeen',{item:'herb',rev:a.p.newLoot.herb.rev,player:a.p.id})
+  assert.equal(b.p.newLoot,undefined)
+  a.send('lootSeen',{item:'herb',rev})
+  assert.equal(a.p.newLoot.herb.added,5)
+  const copy = new Game(JSON.parse(JSON.stringify(g.db)))
+  const again = character(copy,'Maja')
+  again.send('lootSeen',{item:'herb',rev:again.p.newLoot.herb.rev})
+  assert.deepEqual(contents(again.p,copy.now,{group:'Neu'}),['ore'])
+  assert.equal(again.p.bag.herb,7)
+  grant(copy,again.p,{herb:1},'Nächster Kampf')
+  assert.equal(again.p.newLoot.herb.added,1)
+})
+
+test('Anlegen und Verbrauch über die Schnellleiste löschen die Markierung auch bei Restbestand',()=>{
+  const g = new Game({spawns:[]})
+  const a = character(g,'Bea')
+  grant(g,a.p,{helm4:1,bread:2,ore:1},'Boss')
+  a.send('equip',{item:'helm4'})
+  assert.ok(a.p.newLoot.helm4)
+  a.p.skills.blade = a.p.skills.armoring = 100
+  a.send('equip',{item:'helm4'})
+  assert.equal(a.p.newLoot.helm4,undefined)
+  grant(g,a.p,{helm4:1},'Boss')
+  assert.ok(g.snapshot(a.s).me.newLoot.helm4)
+  a.send('eat',{item:'bread'})
+  assert.ok(a.p.bag.bread>0)
+  assert.equal(g.snapshot(a.s).me.newLoot.bread,undefined)
+  delete a.p.bag.ore
+  assert.deepEqual(Object.keys(g.snapshot(a.s).me.newLoot),['helm4'])
+})
+
+test('Gepäck behalten erhält ungesehene Beute, ein Beutel erzeugt keine neuen Markierungen',()=>{
+  const g = new Game({spawns:[]})
+  const a = character(g,'Lene')
+  grant(g,a.p,{ore:3,boots2:1},'Schatz')
+  g.die(a.p)
+  g.snapshot(a.s)
+  grant(g,a.p,{ore:1},'Ereignis')
+  a.send('revive',{id:a.p.death.id,choice:'keep'})
+  assert.equal(g.snapshot(a.s).me.newLoot.ore.added,4)
+  assert.ok(a.p.newLoot.boots2)
+  g.die(a.p)
+  a.send('revive',{id:a.p.death.id,choice:'drop'})
+  assert.equal(g.snapshot(a.s).me.newLoot,undefined)
+})
+
+test('Die Neu-Ansicht behält nach dem Lesen den richtigen Gegenstand im Detailfenster',()=>{
+  const g = new Game({spawns:[]})
+  const a = character(g,'Aron')
+  grant(g,a.p,{boots2:1,herb:3},'Kampf')
+  const filters = {group:'Neu'}
+  const nodes = {}, root = {querySelector:k=>nodes[k]??={},querySelectorAll:()=>[]}
+  const refresh = ()=>fillPack(root,a.p,g.now,filters,{tags:{},button:()=>''})
+  assert.match(inventory(a.p,g.now,filters),/data-group="Neu"/)
+  refresh()
+  assert.match(nodes['.pack-grid'].innerHTML,/Neu<\/span> \+3/)
+  assert.equal(filters.selected,undefined)
+  filters.selected='boots2'
+  a.send('lootSeen',{item:'boots2',rev:a.p.newLoot.boots2.rev})
+  refresh()
+  assert.doesNotMatch(nodes['.pack-grid'].innerHTML,/data-pack="boots2"/)
+  assert.match(nodes['#pack-preview'].innerHTML,/data-look="boots2"/)
+  assert.deepEqual(contents(a.p,g.now,{group:'Neu',search:'stiefel'}),[])
 })

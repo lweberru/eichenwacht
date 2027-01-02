@@ -1,3 +1,4 @@
+import { markDrop } from './newLoot.js'
 import { found } from './deeds.js'
 import { isDiscovery } from '../client/discovery.js'
 import { earned } from './practice.js'
@@ -84,6 +85,7 @@ export function grant(game, p, items, from, log = from) {
     p.bag[id] = (p.bag[id] || 0) + n
     if (n > 0 && gear[id]?.tier >= 4) found(game,p,'legendary',id)
     earned(p,id,n)
+    if (!game.arena) markDrop(p,id,n)
   }
   game.online.get(p.id)?.send({ pickup: { from, items }, log })
   for (const [id] of entries) {

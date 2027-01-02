@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · vorbereitet
+
+- `server/newLoot.js` verwaltet je menschlicher Figur und Stapel eine ungesehene Menge und eine laufende Kennung. `grant` in `server/rewards.js` und aufgenommene Bodenbeute in `server/game.js` markieren die Zugänge. Es gibt keinen nachträglichen Abgleich mit Altbeständen und keine zweite Ausschüttung. Ein verspätetes `lootSeen` gilt nur für die mitgesendete Kennung der eigenen Figur.
+- Verbrauch und Anlegen räumen die Markierung auf. Vor dem Senden des eigenen Zustands prüft der Server nur markierte Stapel auf weitere Bestandsänderungen. `server/defeat.js` hält die Markierungen mit dem Gepäck zurück und führt beim Behalten zwischenzeitliche Belohnungen zusammen.
+- `client/loadout.js`, `client/ui.js` und `client/character.js` unterscheiden die aktive Auswahl von der automatischen Vorschau. `tests/loot.test.js` deckt echte Beute, erneute Zugänge, veraltete Klicks, fremde Figuren, Neustart, Verbrauch, Niederlagen und den Lesefluss ab. Alle 2.110 Spieltests und fünf MCP-Tests bestanden. Produktion bleibt bis zur Freigabe auf 1.3.166.
+
 ## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · live
 
 - `server/defeat.js` speichert mit dem Tod nur Art, Auftrittskennung und Zeitpunkt für die nahe Rückkehr. `server/game.js` meldet die Frist der eigenen Figur. `server/battleReturn.js` prüft beim Bestätigen vor der Gepäckentscheidung erneut den aktiven Kampf und sucht freien Boden außerhalb von Beben, Gefahrenflächen und lebenden Gegnern. Nach erfolgloser Platzsuche kann nach drei Sekunden erneut geprüft werden. Der normale Weg bleibt sofort verfügbar. Alte Todesfälle bleiben gültig.

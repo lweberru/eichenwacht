@@ -105,6 +105,7 @@ import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js
 import { assign, resetBar, unifyBar, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
 import { Instances, samePlane } from './instances.js'
 import { startingRadius } from '../client/frontier.js'
+import { markDrop, forgetDrop, checkDrops, inspectDrop } from './newLoot.js'
 import { activeBattle } from './battleReturn.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
@@ -1122,6 +1123,12 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s || s.match?.returnAt) return
+    if (m.op === 'lootSeen') {
+      inspectDrop(p,m.item,m.rev)
+      const fighter = s.match?.players.get(s)?.fighter.p
+      if (fighter) inspectDrop(fighter,m.item,m.rev)
+      return
+    }
     if (m.op === 'flight') return steerFlight(this,s,m.direction)
     if (m.op === 'leap' && p.mount === 'skywing' && !p.flight) return steerFlight(this,s,1)
     if (p.flight && !['move','chat','guildChat','whisper','ranking','personalNotes'].includes(m.op)) {
@@ -1471,6 +1478,7 @@ export class Game {
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       const adjust = v.damage && guardTransition(p)
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      forgetDrop(p,id)
       if (adjust) adjust()
       clampGearEffects(p)
       if (this.martial) changedWeapon(this, s)
@@ -2144,6 +2152,7 @@ export class Game {
           for (const [k, n] of Object.entries(o.bag)) {
             add(p, k, n)
             if (!o.ownerId) earned(p,k,n)
+            if (o.ownerId !== p.id) markDrop(p,k,n)
             transferDetails(o, p, k, n)
           }
           if (o.eventId) {
@@ -3247,6 +3256,7 @@ export class Game {
   snapshot(s) {
     if (s.match) return this.duels.snapshot(s)
     const { p } = s
+    if (!this.arena) checkDrops(p)
     const range = this.viewRange(p)
     const near = (o) => samePlane(p, o) && dist(p, o) < range && inWeather(this,p,o) && (!depthAt(p) || sight(p, o))
     const bench = benchPose(s)

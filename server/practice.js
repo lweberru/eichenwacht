@@ -1,3 +1,4 @@
+import { forgetDrop } from './newLoot.js'
 import { finishPractice, practicePoints, train } from '../client/progression.js'
 
 // One-off bonuses are shared by all sessions of the character. Only the
@@ -52,6 +53,7 @@ export function earned(p, key, amount) {
   stock[key] = Math.min(p.bag[key] || 0, (stock[key] || 0) + amount)
 }
 export function spentStock(p, key, amount) {
+  if (amount > 0) forgetDrop(p,key)
   const stock = p.earnedStock
   if (!stock?.[key]) return
   const left = Math.min(p.bag[key] || 0, stock[key] - amount)

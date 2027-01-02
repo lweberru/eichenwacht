@@ -109,6 +109,7 @@ function stockButton(p, k, selected) {
     quality(k).color +
     '">' +
     image(k, p.enchants?.[k]) +
+    (p.newLoot?.[k] ? '<em class="loot-new">Neu</em>' : '') +
     '<span>' +
     stockName(k) +
     '</span>' +

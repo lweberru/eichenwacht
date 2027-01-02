@@ -47,7 +47,7 @@ export function duration(p, now) {
   const left = Math.ceil((burning(p, now) ? p.litUntil - now : p.torchLeft || 0) / 1000)
   return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
 }
-const sections = ['Alle', 'Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges']
+const sections = ['Alle', 'Neu', 'Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges']
 const trialSections = [...sections.slice(0, -1), 'Kampfmittel', 'Lehrbücher', 'Runen', 'Sonstiges']
 function section(k) {
   if (runeItems[k]) return 'Runen'
@@ -75,7 +75,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
   const keys = Object.keys(p.bag).filter((k) => names[k] && p.bag[k] > 0)
   if ((p.torchLeft || burning(p, now)) && !keys.includes('torch')) keys.push('torch')
   const result = keys.filter((k) => {
-    if (group !== 'Alle' && section(k) !== group && !(group === 'Runen' && gear[k]?.stone)) return false
+    if (group === 'Neu' ? !p.newLoot?.[k] : group !== 'Alle' && section(k) !== group && !(group === 'Runen' && gear[k]?.stone)) return false
     const text = fold(
       [
         names[k],
@@ -92,6 +92,8 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
   const tier = (k) => gear[k]?.tier ?? runeItems[k]?.tier ?? -1
   const byTier = (a, b) => tier(b) - tier(a)
   return result.sort((a, b) => {
+    if (group === 'Neu' && sort === 'Gruppe')
+      return p.newLoot[b].rev - p.newLoot[a].rev
     const delta =
       sort === 'Menge'
         ? (p.bag[b] || 0) - (p.bag[a] || 0)
@@ -221,7 +223,13 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
   const { names } = catalog(p.arts)
   const grid = main.querySelector('.pack-grid')
   const items = contents(p, now, filters, ui.tags)
-  if (!items.includes(filters.selected)) filters.selected = items[0]
+  const fresh = filters.group === 'Neu'
+  const firstSort = main.querySelector('#pack-sort option')
+  if (firstSort) firstSort.textContent = fresh ? 'Neueste zuerst' : 'Gruppe'
+  // Reading removes a card from this filter. Keep its details and actions
+  // open until the user chooses another item, changes filter or uses it up.
+  if (!items.includes(filters.selected) && !(fresh && p.bag[filters.selected] > 0))
+    filters.selected = fresh ? undefined : items[0]
   main.querySelector('#pack-number').textContent = items.length + ' Treffer'
   const top = reset ? 0 : grid.scrollTop
   grid.innerHTML =
@@ -244,6 +252,7 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
           color +
           '">' +
           art(k, p.enchants?.[k]) +
+          (p.newLoot?.[k] ? '<em class="loot-new"><span>Neu</span> +' + p.newLoot[k].added + '</em>' : '') +
           (active(p, k) ? '<b>✓</b>' : '') +
           (count > 1 ? '<i>' + count + '</i>' : '') +
           '<span>' +
@@ -251,9 +260,14 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
           '</span></button>'
         )
       })
-      .join('') || '<span>Keine passenden Gegenstände</span>'
+      .join('') || (fresh && !p.newLoot
+        ? '<span>Keine ungesehene Beute</span>' : '<span>Keine passenden Gegenstände</span>')
   grid.scrollTop = top
-  main.querySelector('#pack-preview').innerHTML = description(p, now, filters.selected, ui)
+  const preview = main.querySelector('#pack-preview')
+  preview.hidden = fresh && !filters.selected && !items.length
+  preview.innerHTML = fresh && !filters.selected
+    ? '<div class="pack-empty">Tippe einen Fund an, um ihn anzusehen und als gesehen zu markieren.</div>'
+    : description(p, now, filters.selected, ui)
   for (const btn of main.querySelectorAll('[data-group]'))
     btn.setAttribute('aria-pressed', btn.dataset.group === filters.group)
 }
@@ -305,11 +319,13 @@ export function inventory(p, now, filters) {
       : '') +
     '<div class="pack-filter"><input type="search" id="pack-search" placeholder="Gegenstand oder Wirkung suchen" aria-label="Rucksack durchsuchen" autocomplete="off"><select id="pack-sort" aria-label="Sortierung">' +
     ['Gruppe', 'Name', 'Menge', 'Seltenheit']
-      .map((k) => '<option ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')
+      .map((k) => '<option value="' + k + '" ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')
       .join('') +
     '</select><span id="pack-number"></span></div>' +
     '<div class="pack-tabs">' +
-    (p.arts ? trialSections : sections).map((k) => '<button data-group="' + k + '">' + k + '</button>').join('') +
+    (p.arts ? trialSections : sections).map((k) => '<button data-group="' + k + '">' +
+      (k === 'Neu' ? '<span>Neu</span> <b>' + Object.keys(p.newLoot || {}).length + '</b>' : k) +
+      '</button>').join('') +
     '</div>' +
     '<div class="pack-grid" data-scroll></div><div id="pack-preview"></div>' +
     '<div class="pack-foot"><span>Symbole auf die Leiste ziehen</span><button data-go="shortcuts">Belegung</button><button data-go="craft">Handwerk</button><button data-go="wardrobe">Kleidung</button></div>' +

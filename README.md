@@ -759,6 +759,8 @@ Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bek
 
 **Waffen und Vorräte.** Die ersten drei Plätze der Standardbelegung folgen der vorbereiteten Nahkampfwaffe, Fernwaffe und dem Zauberstab. Tauschst du im Charakterfenster den Bogen gegen die Armbrust, ziehst du über denselben Platz die Armbrust. Danach folgen Heiltrank, Mondtrank, Verband, Brot und Fackel. Alle acht Plätze bleiben frei belegbar. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
 
+**Neue Beute** · Die Zahl am Rucksacksymbol zeigt, wie viele verschiedene Funde du noch nicht angesehen hast. Öffne **Rucksack → Neu**. Die jüngste Beute steht zuerst. Zeigt ein Stapel **Neu +3** und insgesamt **12**, hast du drei neue Exemplare und besitzt insgesamt zwölf. Tippe auf den Fund, um die Markierung zu entfernen. Die Details bleiben geöffnet, damit du das Stück gleich anlegen oder benutzen kannst. Auch Verbrauch und Abgabe entfernen den Hinweis. Ungesehene Beute bleibt nach dem Abmelden markiert.
+
 **Rucksack (I).** Oben gelangst du zu **Charakter & Ausrüstung**. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
 
 ![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)

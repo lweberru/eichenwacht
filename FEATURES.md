@@ -4,6 +4,13 @@
 
 Das [Update 1.3.166](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Bei Weltbossen und Weltereignissen kannst du nach acht Sekunden am Kampfrand zurückkehren.
 
+## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · vorbereitet
+
+- Das Rucksacksymbol zählt ungesehene Gegenstandsarten. Unter **Rucksack → Neu** steht die jüngste Beute zuerst. **Neu +3** bedeutet drei hinzugekommene Exemplare, die bisherige Mengenanzeige zeigt den Bestand. Die Markierung erscheint auch im Ausrüstungsvorrat.
+- Beute aus Kämpfen, Truhen, Teamverteilung und Weltereignissen sowie Gegenstandsbelohnungen aus Aufträgen zählen pro Figur. Gold, bisheriger Besitz, gewöhnliches Sammeln, Handel und das Bergen des eigenen Beutels erzeugen keine neuen Hinweise.
+- Erst bewusstes Ansehen, Anlegen, Verbrauch oder Abgabe entfernt den Hinweis. Die gewählten Details bleiben im Reiter offen. Erneute Funde werden wieder markiert, auch nach Abmeldung oder Neustart.
+- 2.110 Spieltests und fünf MCP-Tests bestanden. Alle 317 Gegenstandsarten außer Gold ließen sich in der Testwelt einzeln markieren und bestätigen. Chromium prüfte Touch, Maus, Tastatur und die Zähler in vier Sprachen. Kein Test auf einem physischen iPad.
+
 ## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · live
 
 - Bei Tod durch einen Weltboss oder einen Gegner eines laufenden Weltereignisses kannst du zwischen dem bisherigen Schutzpunkt und einer Rückkehr nach acht Sekunden am Kampfrand wählen. Beide Gepäckoptionen bleiben gleich. Die Zeit läuft ab dem Tod, auch nach erneutem Anmelden.

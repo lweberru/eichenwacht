@@ -63,9 +63,11 @@ export function fall(game, p, killer) {
     battle: battleAtDeath(game,p,killer),
     by,
     bag: p.bag,
+    newLoot: p.newLoot,
     instance: p.instance || null,
   }
   for (const [id,n] of Object.entries(p.bag)) transferDetails(p, p.death, id, n)
+  delete p.newLoot
   // Only AI needs the category for future decisions, never a player's identity.
   if (p.automated)
     p.death.cause = {
@@ -141,6 +143,14 @@ export function revive(game, s, { id, choice, near }) {
     if (duration) p.recoveryEnd = p.activeMs + duration
     for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
     for (const [key,n] of Object.entries(d.bag)) transferDetails(d,p,key,n)
+    // Rewards may have arrived after death. Keep their newer revision.
+    if (d.newLoot || p.newLoot) {
+      p.newLoot = { ...d.newLoot, ...p.newLoot }
+      for (const [item,mark] of Object.entries(p.newLoot)) {
+        if (d.newLoot?.[item] && d.newLoot[item] !== mark) mark.added += d.newLoot[item].added
+        mark.count = p.bag[item]
+      }
+    }
     reconcile(p)
   }
   const { x, z, name } = point
