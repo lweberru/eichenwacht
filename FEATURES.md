@@ -1,22 +1,24 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.162 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.163 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · vorbereitet
+Das [Update 1.3.163](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Der Browser hat den neuen Manavorrat, die 40 Sekunden Abklingzeit der Meditation, die Spezialisierungsboni und die Jägerwerte beim Start und nach dem Neuladen bestätigt. Das MCP-Regelwissen entspricht der Serverversion.
+
+## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · live
 
 - Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.
 - Fallensteller erhalten den Bonus für direkte Folgeschüsse auch dann, wenn ihr eigener Giftpfeil wirkt. Das gilt ebenfalls gegen Monster. Gift und Fallen lösen den Bonus zusammen nur einmal pro Treffer aus. Die KI setzt gegen Magier häufiger Giftpfeil und Krähenfüße ein und bevorzugt bei einer Heilung weiterhin den Konter.
 - In je 240 KI-Duellen gegen Magier stiegen die Jägersiege auf Rang 75 von 39 auf 99, auf Rang 100 von 84 auf 138. Auf Rang 100 liegt der Jäger vorn. Die Stärke im menschlichen Spiel und im Team bleibt zu beobachten.
 - **Prüfstand** · 2.090 Spieltests und fünf MCP-Tests bestanden. [Auswertung und Startwerte](docs/SPEZIALISIERUNGEN.md#wie-stark-ändert-sich-der-jäger).
 
-## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · vorbereitet
+## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · live
 
 - Unter **Stern → Spezialisierung** lassen sich aktive Boni und Entwurf vergleichen. Im Buch stehen die laufenden Vorteile bei den jeweiligen Aktionen. Die Zuordnung gilt für Spieler und KI.
 - 60 Punkte Frost und 40 Punkte Licht geben 18 % mehr Frostschaden und 12 % mehr Lichtheilung und Lichtlanzenschaden. Alle neun Wege skalieren mit jedem Fünferschritt. Bei Verteidigung sind bis zu 25 % mehr Leben und 16 % Schutz möglich. Scharfschützen profitieren zusätzlich von Distanz, Tarnung und Markierung, Fallensteller von kontrollierten Zielen. [Werte und Grenzen](docs/SPEZIALISIERUNGEN.md#laufende-boni-ab-13163).
 - **Prüfstand** · 2.087 Spieltests und fünf MCP-Tests bestanden. Die Vorschau der neun Wege wurde in vier Sprachen geprüft.
 - Vor der Jägeranpassung wurden mit festen Spezialisierungen je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
 
-## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
+## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · live
 
 - Der Manavorrat steigt vor Rundung um 25 %. Ohne Ausrüstung reichen die Grundwerte von 125 bis 313 Mana. Die automatische Erholung läuft auch im Kampf. Bei Intelligenz und Meditation 75 steigt sie von 4,91 auf 8,03 Mana pro Sekunde.
 - Meditation stellt sofort 30–40 % des Vorrats wieder her. Nach 2,4 Sekunden ist die nächste Aktion möglich, nach 40 Sekunden eine weitere Meditation. Die Restzeit erscheint im Skills-Menü und auf der Schnellleiste. Die KI berücksichtigt dieselbe Sperre.

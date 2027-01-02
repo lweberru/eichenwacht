@@ -6,25 +6,25 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · vorbereitet
+## 1.3.163 · Jäger gegen Magier · 2. Januar 2027 · live
 
 - Jägerschüsse aus dem Buch gehen in Duell und Liga gegen Zauberstäbe mit 75 % statt 71 % in die Schadensrechnung ein. Der Faktor gegen andere Waffen und im offenen PvP bleibt gleich.
 - Fallensteller erhalten den Bonus für direkte Folgeschüsse auch dann, wenn ihr eigener Giftpfeil wirkt. Das gilt ebenfalls gegen Monster. Gift und Fallen lösen den Bonus zusammen nur einmal pro Treffer aus. Die KI setzt gegen Magier häufiger Giftpfeil und Krähenfüße ein und bevorzugt bei einer Heilung weiterhin den Konter.
 - In je 240 KI-Duellen gegen Magier stiegen die Jägersiege auf Rang 75 von 39 auf 99, auf Rang 100 von 84 auf 138. Auf Rang 100 liegt der Jäger vorn. Die Stärke im menschlichen Spiel und im Team bleibt zu beobachten.
 - **Prüfstand** · 2.090 Spieltests und fünf MCP-Tests bestanden. [Auswertung und Startwerte](SPEZIALISIERUNGEN.md#wie-stark-ändert-sich-der-jäger).
 
-Der vorherige Stand zu den Spezialisierungen liegt als `dc59d50` auf GitHub. Der letzte bestätigte Live-Stand ist 1.3.162. Vor der Bereitstellung von 1.3.163 die Freigabe prüfen. Die [Testreihen](SPEZIALISIERUNGEN.md#vergleich-der-neun-wege) lassen sich mit einem optionalen Startwert als fünftem Argument wiederholen. In der Lernarena lässt sich `damage.rangedVsMagic` unabhängig von `damage.ranged` einstellen.
+Der vorherige Stand zu den Spezialisierungen liegt als `dc59d50` auf GitHub. Die [Testreihen](SPEZIALISIERUNGEN.md#vergleich-der-neun-wege) lassen sich mit einem optionalen Startwert als fünftem Argument wiederholen. In der Lernarena lässt sich `damage.rangedVsMagic` unabhängig von `damage.ranged` einstellen.
 
-## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · vorbereitet
+## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · live
 
 - Unter **Stern → Spezialisierung** lassen sich aktive Boni und Entwurf vergleichen. Im Buch stehen die laufenden Vorteile bei den jeweiligen Aktionen. Die Zuordnung gilt für Spieler und KI.
 - 60 Punkte Frost und 40 Punkte Licht geben 18 % mehr Frostschaden und 12 % mehr Lichtheilung und Lichtlanzenschaden. Alle neun Wege skalieren mit jedem Fünferschritt. Bei Verteidigung sind bis zu 25 % mehr Leben und 16 % Schutz möglich. Scharfschützen profitieren zusätzlich von Distanz, Tarnung und Markierung, Fallensteller von kontrollierten Zielen. [Werte und Grenzen](SPEZIALISIERUNGEN.md#laufende-boni-ab-13163).
 - **Prüfstand** · 2.087 Spieltests und fünf MCP-Tests bestanden. Die Vorschau der neun Wege wurde in vier Sprachen geprüft.
 - Vor der Jägeranpassung wurden mit festen Spezialisierungen je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
 
-Die beiden Vergleichsreihen haben unterschiedliche Voraussetzungen. Der erste Stand mit Mana und Ausdauer ist als `60c22b3` auf GitHub. Die separate Auswertung der neun Wege verwendet fest vorgegebene Pläne mit der jeweiligen Punktzahl. Im nächsten Durchgang insbesondere Fallensteller und Licht, Kämpfe auf Zeit und gemischte Teams prüfen. Produktion ist weiterhin zuletzt mit 1.3.162 bestätigt.
+Die beiden Vergleichsreihen haben unterschiedliche Voraussetzungen. Der erste Stand mit Mana und Ausdauer ist als `60c22b3` auf GitHub. Die separate Auswertung der neun Wege verwendet fest vorgegebene Pläne mit der jeweiligen Punktzahl. Im nächsten Durchgang insbesondere Fallensteller und Licht, Kämpfe auf Zeit und gemischte Teams prüfen.
 
-## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
+## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · live
 
 - Der Manavorrat steigt vor Rundung um 25 %. Ohne Ausrüstung reichen die Grundwerte von 125 bis 313 Mana. Die automatische Erholung läuft auch im Kampf. Bei Intelligenz und Meditation 75 steigt sie von 4,91 auf 8,03 Mana pro Sekunde.
 - Meditation stellt sofort 30–40 % des Vorrats wieder her. Nach 2,4 Sekunden ist die nächste Aktion möglich, nach 40 Sekunden eine weitere Meditation. Die Restzeit erscheint im Skills-Menü und auf der Schnellleiste. Die KI berücksichtigt dieselbe Sperre.
@@ -35,7 +35,6 @@ Die beiden Vergleichsreihen haben unterschiedliche Voraussetzungen. Der erste St
 
 - `server/training.js` überträgt bei `vitalsVersion: 2` nur den Manaanteil auf Version 3. Ältere Stände erhalten zusätzlich die jeweils nötige Umrechnung. Ein erneutes Laden verändert die Balken nicht. `client/vitals.js` enthält die gemeinsamen Werte. `skill.meditation` und `musicRecovery` nutzen die vorhandenen Abklingzeiten.
 - Vergleich mit `afcd20c` über `tools/leagueBalance.mjs`, Funktion `match`, je zwölf Startwerte (20270102 + i × 17839 für i von 3 bis 14), vier Räume und beide Startseiten. Magier meditierten gegen Krieger insgesamt 151 statt 806 Mal, gegen Jäger 15 statt 332 Mal. Mehr Ausdauer für alle oder geringere Erstattung bei PvP-Treffern hat das Ungleichgewicht gegen Jäger in separaten Proben kaum verringert.
-- Der letzte bestätigte Live-Stand ist 1.3.162.
 
 ## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · live
 
@@ -1167,6 +1166,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.163** mit [Spielcommit 57cfe10](https://github.com/lweberru/eichenwacht/commit/57cfe101d66f1e56f941b68422f11b979668bd9f) und Build `1f39c403c1f1` in Produktion. 2.090 Spieltests und fünf MCP-Tests bestanden. HTTPS und WSS meldeten denselben Build. Alle 19 geänderten Clientdateien entsprachen dem geprüften Stand. Vier Sprachen, drei Ligaabfragen und das aktuelle MCP-Regelwissen wurden bestätigt. Chromium prüfte beim Start und nach dem Neuladen den Manavorrat, die Abklingzeit der Meditation, die Spezialisierungsboni und die Jägerwerte.
+
+Die privaten Sicherungen vor und nach dem Wechsel bestanden Prüfsummenvergleich und zweimaliges Laden. Konten, Figuren, Gilden, Häuser und Karten blieben erhalten. Die geprüften Daten menschlicher Figuren einschließlich Spezialisierung, Fertigkeiten, Inventar und Aufträgen waren unverändert. Bei KI-Figuren änderten sich Begleiterfortschritt, Inventar und Ortsruf. Mount, Dienste und Sicherungstimer waren aktiv. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+## Frühere Veröffentlichung 1.3.162
 
 Am **2. Januar 2027** ging **1.3.162** mit [Spielcommit fa8f2b8](https://github.com/lweberru/eichenwacht/commit/fa8f2b87bff91a72bbe09225e3f6ed3f5069a1a2) und Build `fa07e0f66438` in Produktion. 2.079 Spieltests und fünf MCP-Tests bestanden. HTTPS und WSS meldeten denselben Build. Alle 24 geänderten Clientdateien entsprachen dem geprüften Stand. Alle vier Sprachfassungen und die drei Ligaabfragen waren erreichbar. Chromium bestätigte beim Start und nach dem Neuladen die vier Raummodelle sowie Radius, Schutz, Dauer und Abklingzeit des Lichtgebets.
 
