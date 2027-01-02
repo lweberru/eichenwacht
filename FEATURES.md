@@ -2,6 +2,12 @@
 
 **Version 1.3.173 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## GameBallot und BrowserGamesTop.com · 2. Januar 2027 · lokal vorbereitet
+
+Die Statistik trennt gameballot.com, browsergamestop.com und die bisherige Quelle browsergames.top. Ausgewertet werden Aufrufe der Startseite und der Spielseite, neue Konten und Welteintritte. Der optionale Besuchertausch ist aus. Keine erneute Einreichung, sichtbaren Links oder Änderungen an der laufenden Version. [Übergabe, Auswertung und Voraussetzungen](docs/PORTALSTATISTIK.md).
+
+Geprüft mit Basis 1a4a941. Von 2.140 Spieltests bestanden 2.139 im Gesamtlauf. Der Netzwerktest überschritt unter paralleler Last 60 Sekunden und bestand im separaten Lauf. Alle fünf MCP-Tests bestanden. Chromium prüfte die Anzeige in vier Sprachen bei 390, 1024 und 1440 Pixeln sowie die Herkunft und Klickzählung an einem lokalen Testziel. Beim Zusammenführen die gemeinsame Spielversion festlegen und die Tests erneut ausführen.
+
 ## Gast-KI für Übungsduelle · 1.3.173 · 2. Januar 2027
 
 - [Kampfakademie T10](KAMPFAKADEMIE.md) · Plätze mit temporären Figuren einzeln oder automatisch besetzen. Drei Stärken, neun Wege, beide Seiten, jeder gegen jeden und gemeinsame Runden mit eingeladenen Personen oder Welt-KI. Die Revanche erzeugt frische Gäste.

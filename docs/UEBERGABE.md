@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## GameBallot und BrowserGamesTop.com · 2. Januar 2027 · lokal vorbereitet
+
+Die Statistik trennt gameballot.com, browsergamestop.com und die bisherige Quelle browsergames.top. Ausgewertet werden Aufrufe der Startseite und der Spielseite, neue Konten und Welteintritte. Der optionale Besuchertausch ist aus. Keine erneute Einreichung, sichtbaren Links oder Änderungen an der laufenden Version. [Übergabe, Auswertung und Voraussetzungen](PORTALSTATISTIK.md).
+
+Geprüft mit Basis 1a4a941. Von 2.140 Spieltests bestanden 2.139 im Gesamtlauf. Der Netzwerktest überschritt unter paralleler Last 60 Sekunden und bestand im separaten Lauf. Alle fünf MCP-Tests bestanden. Chromium prüfte die Anzeige in vier Sprachen bei 390, 1024 und 1440 Pixeln sowie die Herkunft und Klickzählung an einem lokalen Testziel. Beim Zusammenführen die gemeinsame Spielversion festlegen und die Tests erneut ausführen.
+
 ## Gast-KI in Übungsduellen · 1.3.173 · 2. Januar 2027 · live
 
 [Release b9d6c90](https://github.com/lweberru/eichenwacht/commit/b9d6c90) mit Build `ba109f5d692a…` und Homepage `fbb3b18d3054…` bestätigt. 2.139 Tests bestanden. Vorher- und Nachhersicherungen mit Prüfsumme und Ladeprobe. Alle Konten und Figuren erhalten, keine Gastfiguren im Spielstand und keine Inventarverluste bei Menschen. HTTPS, WSS, drei Ligen, vier Sprachfassungen sowie die Gast-KI-Bedienung im ausgelieferten Client vor und nach dem Neuladen geprüft. OpenTofu meldet keine offenen Änderungen.
