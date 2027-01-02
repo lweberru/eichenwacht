@@ -54,7 +54,7 @@ export const groups = {
     spirit: [
       'Geistkunde',
       'int',
-      'Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung.',
+      'Mondschutz oder Lichtgebet wirken. Längerer Schutz und stärkere Gruppenheilung.',
     ],
     inscription: [
       'Inschriftenkunde',

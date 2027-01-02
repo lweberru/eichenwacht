@@ -853,13 +853,14 @@ export const spells = {
     desc: '45 Schaden.',
   },
   spring: {
-    name: 'Quellsegen',
+    name: 'Lichtgebet',
+    duration: 10,
     shortcut: 'G',
     symbol: '✽',
     mana: 20,
     cost: { lifeEssence: 1 },
     delay: 1500,
-    desc: 'Heilt dich, dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf.',
+    desc: 'Eine Lichtglocke folgt dir 10 s lang. Du, dein Team und deine Gilde erleiden darin 25 % weniger Schaden. Eine Welle heilt sofort und dann jede Sekunde alle im Umkreis von 14 m. Mehrere Glocken verstärken sich nicht.',
   },
   recall: {
     name: 'Heimkehr',

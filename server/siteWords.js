@@ -521,7 +521,7 @@ export const english = {
   "R": "R",
   "G": "G",
   "Z": "Z",
-  "Standardtasten für Frostlanze, Mondschutz, Donnerkeil, Quellsegen und Heimkehr": "Default keys for Frost Lance, Moon Ward, Thunderbolt, Spring Blessing and Recall",
+  "Standardtasten für Frostlanze, Mondschutz, Donnerkeil, Lichtgebet und Heimkehr": "Default keys for Frost Lance, Moon Ward, Thunderbolt, Prayer of Light and Recall",
   "L": "L",
   "V": "V",
   "Fackel entzünden/löschen und aufs Reittier auf- oder absteigen": "Light or extinguish your torch and mount or dismount",

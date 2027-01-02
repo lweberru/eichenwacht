@@ -2,6 +2,8 @@ import { newMagic } from './masteries.js'
 
 export const singleReach = 32
 export const groupReach = 36
+export const prayerRadius = 14
+export const prayerProtection = 25
 
 export const herbs = {
   herb: ['Sternkraut', 0xe279ff, 'Alle Regionen'],
@@ -218,7 +220,7 @@ export const extraSpells = {
     mana: 24,
     cost: { lifeEssence: 2 },
     delay: 1100,
-    desc: 'Heilt dein Team und nahe Gildenmitglieder auch hinter Deckung bis 36 m um bis zu 87 Leben pro Person.',
+    desc: 'Heilt dich sowie Mitglieder deines Teams und deiner Gilde einmalig bis 36 m, auch hinter Deckung. Benötigt ein Team oder eine Gilde.',
   },
   aegis: {
     name: 'Sternenwall',

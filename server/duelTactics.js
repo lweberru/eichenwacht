@@ -1,4 +1,5 @@
-import { inGroupReach } from './combat.js'
+import { prayerRadius } from '../client/arcana.js'
+import { prayerUntil, inGroupReach } from './combat.js'
 import {mastery,paths} from '../client/masteries.js'
 import { dist } from '../client/world.js'
 import { maxima, weapons } from '../client/progression.js'
@@ -38,8 +39,8 @@ function magicScores(c) {
     aegis: shields.length >= 2 && d <= 24 ? 109 + guard : 0,
     chorus: hurt.length >= 2 ? 103 + hurt.length * 6 + guard : 0,
     spring:
-      hurt.length >= 2 || hp < 0.57 || group.some((q) => q !== p && q.sp < 20)
-        ? 92 + guard + hurt.length * 5
+      c.prayerReady && (hurt.filter(q => dist(p,q) <= prayerRadius).length >= 2 || hp < 0.48)
+        ? 122 + guard + hurt.length * 5
         : 0,
     invisible:
       !unseen && c.pressure && hp < 0.78
@@ -181,6 +182,7 @@ export function duelAction(g, r, enemy, foes, party) {
     enemy,
     now,
     group,
+    prayerReady: type === 'magic' && !prayerUntil(g, p),
     hp,
     d,
     low,

@@ -1,11 +1,11 @@
-import { singleReach, groupReach } from './arcana.js'
-import { language } from './i18n.js'
+import { phrase, spellPurpose } from './spellPurpose.js'
+import { mastery } from './masteries.js'
+import { language, t } from './i18n.js'
 import { fieldPvp, pvpFrostMs } from './pvpMagic.js'
 import { leagueLock } from './arenaRooms.js'
-import { duelHealSeconds } from './combat.js'
+import { duelHealSeconds, duelSelfStream } from './combat.js'
 import { equipped } from './equipment.js'
-import { speedBonus, maxima } from './progression.js'
-import { zonesOfMagic } from './elements.js'
+import { speedBonus, maxima, rank } from './progression.js'
 import {
   drainLimit,
   duelRefund,
@@ -36,42 +36,31 @@ export function potionText(p, key) {
 
 import {zone} from './spellBalance.js'
 export function spellText(p, key, spell, now) {
-  if(leagueLock(p,key)) return leagueLock(p,key)
-  if(p.leagueFighter && key==='aegis') return spell.desc.replace(' und nahe Gildenmitglieder','')
-  const single = 'Einzelheilung · Selbst oder Team bis ' + singleReach + ' m · freie Sicht'
-  if (key === 'lifeflow')
-    return (
-      single + ' · ' +
-      spell.duration +
-      ' s lang bei dir +' +
-      healingPower(p, key) +
-      ' Leben/s. Auch bei vollem Leben einsetzbar. Bei anderen zählt deren maximales Leben. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln.'
-    )
-  if (['heal', 'spring', 'chorus'].includes(key)) {
-    const text = {
-      heal: single,
-      spring: 'Gruppenheilung (Team & Gilde) bis ' + groupReach + ' m · auch hinter Deckung · volle Ausdauer',
-      chorus: 'Gruppenheilung (Team & Gilde) bis ' + groupReach + ' m · auch hinter Deckung',
-    }[key]
-    return (
-      (p.leagueFighter ? text.replace('Team & Gilde','Team') : text) +
-      ' · Bei dir bis zu ' +
-      healingPower(p, key) +
-      ' Leben. Bei anderen zählt deren maximales Leben.' +
-      (key === 'heal'
-        ? ' Nach einem PvP-Treffer gilt 8 s lang bei Selbstheilung ein Limit von ' +
-          Math.min(healingPower(p, key), duelHealLimit(p)) +
-          ' Leben und eine Pause von ' +
-          Math.max(duelHealSeconds,spell.cooldown||0) +
-          ' s.'
-        : '')
-    )
+  return [spellPurpose(p, key, spell), spellValues(p, key, spell, now)].filter(Boolean).join('\n')
+}
+
+export function spellValues(p, key, spell, now, duel = p.leagueFighter) {
+  const lock = leagueLock(p, key)
+  if (lock) return t(lock)
+  const n = value => value.toLocaleString(language(), { maximumFractionDigits: 2 })
+  if (key === 'ward')
+    return phrase('Abwehr', 'Defense', 'Défense', 'Defensa') + ' +8 · ' + n((spell.duration ?? 20) + rank(p, 'spirit') * 0.18) + ' s'
+  if (['lifeflow', 'heal', 'spring', 'chorus'].includes(key)) {
+    const self = duel ? (spell.selfHeal ?? 100) / 100 : 1
+    const stream = key === 'lifeflow' ? (mastery(p,'light') >= 25 ? 1.04 : 1) * (duel ? duelSelfStream : 1) : 1
+    const power = healingPower(p, key) * self * stream
+    const hp = phrase('Leben', 'HP', 'PV', 'PS')
+    const unit = key === 'lifeflow' ? '/s' : key === 'spring' ? phrase(' je Welle', ' per wave', ' par vague', ' por onda') : ''
+    const values = [phrase('Bei dir bis zu ', 'On you, up to ', 'Sur toi, jusqu’à ', 'En ti, hasta ') + n(power) + ' ' + hp + unit]
+    if (key === 'spring') values.push((spell.duration + 1) + ' × ' + n(power) + ' = ' + n(power * (spell.duration + 1)) + ' ' + hp)
+    values.push(phrase('Abhängig vom maximalen Leben des Ziels.', 'Scales with target max HP.', 'Dépend des PV max de la cible.', 'Depende de la salud máxima del objetivo.'))
+    if (key === 'heal') values.push(phrase('Selbstheilung 8 s nach PvP-Treffer', 'Self-heal for 8 s after PvP hit', 'Soin personnel pendant 8 s après un coup JcJ', 'Autocura durante 8 s tras un golpe JcJ') +
+      ' ≤ ' + n(Math.min(power, duelHealLimit(p))) + ' ' + hp + ' · ' + Math.max(duelHealSeconds, spell.cooldown || 0) + ' s ' + phrase('Pause', 'cooldown', 'de recharge', 'de recarga'))
+    return values.join(' · ')
   }
   const field = zone(p,key)
-  if(p.leagueFighter && key==='invisible') return (spell.duration??12)+' s vor Gegnern verborgen. Angriffe beenden die Tarnung. Flächen können dich treffen.'
   if (p.leagueFighter && (field || spell.power)) {
     const lang = language()
-    const n = (value) => value.toLocaleString(lang)
     const [damage, hit, push, trap, drain, extra] = {
       de: ['Schaden vor Abwehr', 'Treffer', 'Rückstoß', 'scharf nach', 'Lebensentzug', 'weitere Ziele'],
       en: ['damage before defense', 'hit', 'knockback', 'arms after', 'life steal', 'additional targets'],
@@ -94,23 +83,24 @@ export function spellText(p, key, spell, now) {
     const life = key === 'drain' ? ' · ' + drain + ' 50 % (≤' + drainLimit(p) + ')' : ''
     return 'PvP · ≈' + value + ' ' + damage + ' · ' + hit + ' +' + duelRefund(spell) + ' Mana' + area + life + slow
   }
-  if (!spell.power && !field) return spell.desc
+  if (!spell.power && !field) return ''
   const tier = equipped(p, 'magic')?.tier || 0
   const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now, tier)
-  const duel = field
-    ? ''
-    : ' PvP · bis zu ' +
-      spellDamage(p, spell, now, tier, true) +
-      ' vor Abwehr, bei Treffer +' +
-      duelRefund(spell) +
-      ' Mana.'
-  const suffix = field && !field.trigger ? ' Schaden/s' : ' Schaden'
-  const description =
-    key === 'drain'
-      ? 'Entzieht die Hälfte des Schadens, bis zu ' + drainLimit(p) + ' Leben.'
-      : field && !field.trigger ? (field.width ? number(2*field.r)+' × '+number(2*field.width) : 'r = '+number(field.r))+' m · '+field.duration+' s · ↗ '+field.grow+' ms'+(field.slow?' · −55 % / '+field.slow+' ms':'')
-      : 'Grundwirkung · ' + spell.desc
-  return 'Gegen Monster · ' + amount + suffix + '.' + duel + ' ' + description
+  const damage = phrase('Schaden', 'damage', 'dégâts', 'daño')
+  const values = ['PvE · ' + n(amount) + ' ' + damage + (field && !field.trigger ? '/s' : '')]
+  if (field) {
+    values.push((field.width ? n(2*field.r)+' × '+n(2*field.width) : 'r = '+n(field.r))+' m', field.duration+' s')
+    if (field.trigger) values.push(phrase('Scharf nach ', 'Arms after ', 'Armée après ', 'Se activa en ')+n(0.55)+' s · '+n(field.trigger)+' m')
+    if (field.grow) values.push('↗ '+field.grow+' ms')
+    if (field.slow) values.push('−55 % / '+n(field.slow/1000)+' s')
+  } else {
+    if (spell.radius) values.push('75 % / ' + n(spell.radius) + ' m')
+    if (key === 'drain') values.push('≤ +' + drainLimit(p) + ' ' + phrase('Leben','HP','PV','PS'))
+    if (key === 'ice' || key === 'blizzard') values.push('−55 % / ' + n(key === 'ice' ? 4.5 : 6) + ' s')
+    values.push('PvP ≤ ' + spellDamage(p, spell, now, tier, true) + ' ' +
+      phrase('vor Abwehr, bei Treffer', 'before defense, on hit', 'avant défense, si touché', 'antes de defensa, al impactar') + ' +' + duelRefund(spell) + ' Mana')
+  }
+  return values.join(' · ')
 }
 
 export function attributeText(p) {

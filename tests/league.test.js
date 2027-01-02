@@ -88,6 +88,12 @@ test('Four low-cost mirrored courts have solid cover and two retractable gates',
   for (const room of rooms) {
     const mesh = buildCourt(room.id)
     assert.equal(mesh.children.length, 2)
+    for (const { geometry } of mesh.children) {
+      const { surface, position, color } = geometry.attributes
+      assert.equal(surface.count, position.count)
+      assert.equal(color.count, position.count)
+      assert.ok(surface.array.every(Number.isFinite))
+    }
     assert.ok(mesh.children.reduce((sum, c) => sum + c.geometry.attributes.position.count / 3, 0) < 60000)
     mesh.update(-1)
     assert.ok(mesh.children[1].visible)
@@ -1120,7 +1126,7 @@ test('Arena · direkt nach dem Start sind Einzelzauber auf das volle Teamziel bi
   assert.ok(b.p.hp > 42)
 })
 
-test('Arena · bei Deckung scheitern Einzelzauber ohne Kosten, Gruppenmagie erreicht das Team bis 36 m', () => {
+test('Arena · bei Deckung scheitern Einzelzauber ohne Kosten, Chor und Wall reichen 36 m, Lichtgebet folgt der Glocke', () => {
   for (const spell of ['spring', 'chorus', 'aegis']) {
     const { g, all, begin } = setup(2)
     const { match, arena, fighters: [a, b, enemy] } = begin()
@@ -1147,8 +1153,15 @@ test('Arena · bei Deckung scheitern Einzelzauber ohne Kosten, Gruppenmagie erre
     g.handle(all[0], { op: 'cast', spell })
     if (a.art) arena.tick(0, (g.now = a.art.release))
     if (spell === 'aegis') assert.ok(b.p.aegis > g.now)
-    else assert.ok(b.p.hp > 32)
-    if (spell === 'spring') assert.equal(b.p.sp, maxima(b.p).sp)
+    else if (spell === 'spring') {
+      assert.equal(b.p.hp, 32)
+      b.p.x = enemy.p.x = a.p.x + 12
+      arena.tick(0, g.now += 1000)
+      assert.ok(b.p.hp > 32)
+      assert.ok(arena.snapshot(b).prayerUntil > g.now)
+      assert.ok(!arena.snapshot(enemy).prayerUntil)
+    } else assert.ok(b.p.hp > 32)
+    if (spell === 'spring') assert.equal(b.p.sp, 4)
     assert.equal(enemy.p.hp, 32)
     assert.ok(!enemy.p.aegis)
   }

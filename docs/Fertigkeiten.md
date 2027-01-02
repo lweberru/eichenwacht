@@ -45,7 +45,7 @@ Eine Übung ist ein Fortschrittsschritt. Ein einziger Treffer kann mehrere Ferti
 | Magieresistenz | Begleitend | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Nützlich gegen Zaubernde und für hochwertige Accessoires. Stark vom Gegnerangebot abhängig. |
 | Magiekunde | Begleitend | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Besonders wertvoll für offensive Magie und Felder. Reine Unterstützung trainiert diesen Bonus selten. |
 | Meditation | Aktiv | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Direkt nach einem Manaverbrauch sinnvoll. Bei voller Leiste ist keine Erholung erforderlich. |
-| Geistkunde | Begleitend | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Wertvoll für Schutz und Gruppen. Die wenigen passenden Sprüche und ihre Abklingzeiten begrenzen das Training. |
+| Geistkunde | Begleitend | Mondschutz oder Lichtgebet wirken. Längerer Schutz und stärkere Gruppenheilung. | Wertvoll für Schutz und Gruppen. Die wenigen passenden Sprüche und ihre Abklingzeiten begrenzen das Training. |
 | Inschriftenkunde | Aktiv | Unter C aus 1 Mondsplitter und 1 Sternkraut Reiserunen schreiben. Zwischen Schutzzonen mit M reisen. Mehr Runen und stärkere Stäbe. Bessere Stäbe ab 10, 30 und 60. | Lohnt sich für Reisende und Stabträger. Mondsplitter begrenzen den Durchsatz. Der direkte Einstieg im Fertigkeitenfenster erspart die Rezeptsuche. |
 
 ## Wildnis & Tiere

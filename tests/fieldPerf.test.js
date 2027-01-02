@@ -84,3 +84,21 @@ test('Bodenpunkte bleiben bei Qualitätswechsel, Zeitsprung und ausgelöster Fal
     })
   }
 })
+
+test('Frost · Eisregen, Eisfläche und die beiden Stufen der Eishülle bleiben unterscheidbar', () => {
+  const { paint } = setup()
+  const [floor, rain] = paint([fields[1], fields[3]], 900, true)
+  assert.notEqual(floor.material.uniforms.shade.value, rain.material.uniforms.shade.value)
+  const scene = new T.Scene()
+  const fx = sorcery(scene, null, () => new T.Vector3())
+  const q = { type: 'player', id:'mage', frostUntil: 3100, iceLockUntil: 2000, prayerUntil: 3000 }
+  const ice = scene.getObjectByName('frost-crystals')
+  for (const low of [false, true]) {
+    fx.paint(1, low, [], 1000, q, [q])
+    assert.ok(ice.count > 0 && ice.instanceMatrix.array[5] > 1)
+    fx.paint(2, low, [], 2000, q, [q])
+    assert.ok(ice.count > 0 && ice.instanceMatrix.array[5] < 0.5)
+    fx.paint(4, low, [], 4000, q, [q])
+    assert.equal(ice.count, 0)
+  }
+})

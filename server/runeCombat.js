@@ -33,7 +33,9 @@ export function hinder(m, ms, pvp = true) {
 export function frostSlow(m, key, now, monsterMs, duelMs = pvpFrostMs[key]) {
   if (m.willUntil > now) return
   const ms = m.name ? duelMs * (m.brace > now ? 0.5 : 1) : monsterMs
-  m.slow = Math.max(m.slow || 0, now + hinder(m, ms))
+  const until = now + hinder(m, ms)
+  m.frostUntil = Math.max(m.frostUntil || 0, until)
+  m.slow = Math.max(m.slow || 0, until)
 }
 
 function trigger(g, p, key, ms) {
@@ -89,7 +91,9 @@ export function onStrike(g, p, m, dealt, weaponId, contact) {
   } else if (stone.kind === 'frost') {
     if (m.elite === 'boss' || species[m.type]?.dungeonBoss || m.willUntil > g.now) return
     trigger(g, p, 'runeReady', 3000)
-    m.slow = Math.max(m.slow || 0, g.now + hinder(m, pvp || m.elite ? 750 : 1500))
+    const until = g.now + hinder(m, pvp || m.elite ? 750 : 1500)
+    m.frostUntil = Math.max(m.frostUntil || 0, until)
+    m.slow = Math.max(m.slow || 0, until)
     g.event(p, 'ice', m)
   } else if (stone.kind === 'ember') {
     trigger(g, p, 'runeReady', 4000)

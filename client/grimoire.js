@@ -2,7 +2,8 @@ import { tuned } from './spellBalance.js'
 import { addPhrases, t } from './i18n.js'
 import { accuracy, castTime, needsFocus, disruptsFocus, stopsAnyCast, recoverySeconds, critChance } from './combat.js'
 import { availableSupply, usesLeft } from './martial.js'
-import { spellText } from './vitalText.js'
+import { spellPurpose } from './spellPurpose.js'
+import { spellValues } from './vitalText.js'
 import { art } from './itemArt.js'
 import { spellKeys } from './shortcuts.js'
 import { spellStatus } from './spellRack.js'
@@ -61,7 +62,8 @@ export function spellEntry(state, id, touch = false) {
     lock = 'Schriftrolle oder Unterrichtsgeld fehlt.'
   return {
     title: spell.name + ' · Rang ' + spell.level,
-    description: spellText(p, id, spell, now),
+    description: spellPurpose(p, id, spell),
+    details: spellValues(p, id, spell, now, !!state.duel || p.leagueFighter),
     timing: mana + ' MP' + (spell.range ? ' · ' + spell.range + ' m' : '') +
       (duration ? ' · ' + duration + ' ms Zauberzeit' : state.artActions ? ' · Sofort' : '') +
       (state.artActions && (duration || disruptsFocus(id)) ? ' · ' + counterHint(id, duration) : '') +

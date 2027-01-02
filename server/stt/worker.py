@@ -27,7 +27,7 @@ HOP = 160  # 10 ms
 PROMPT = (
     "Eichenwacht, Lichtfurt, Frostwacht, Dornhafen, Goldhain, Falkenfels. "
     "Bewohner: Mira, Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, Hanne, Oda, Tamo, Pera, Vale, Aldren, Siva, Ruen. "
-    "Zauber: Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr, Feuerring, Blutpakt, Kettenblitz, "
+    "Zauber: Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Lichtgebet, Heimkehr, Feuerring, Blutpakt, Kettenblitz, "
     "Eissturm, Sternenfall, Lebensstrom, Chor des Lebens, Sternenwall, Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, "
     "Eisregen, Sprengfalle, Unsichtbarkeit, Verkleidung, Laternenlicht, Teamportal. "
     "Handwerk & Gegenstände: Heiltrank brauen, Mondtrank, Ausdauertrank, Windtrank, Steinhaut, Bärenkraft, Lebensquell, Sternenelixier, "

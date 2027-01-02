@@ -47,7 +47,7 @@ const spellAliases = {
   ice: ['frost lanze', 'eislanze'],
   ward: ['mond schutz', 'schutzschild'],
   bolt: ['donner keil', 'blitz'],
-  spring: ['quell segen'],
+  spring: ['licht gebet', 'quellsegen', 'quell segen'],
   recall: ['heim kehr', 'nach hause'],
   burst: ['feuer ring'],
   ring: ['feuer ring'],
@@ -366,7 +366,7 @@ function buildCommands(lang) {
   }
   const spellsEn = {
     fire: ['fireball'], heal: ['heal', 'heal me', 'healing'], ice: ['frost lance', 'ice lance'],
-    ward: ['moon ward', 'moon shield'], bolt: ['thunderbolt'], spring: ['spring blessing'],
+    ward: ['moon ward', 'moon shield'], bolt: ['thunderbolt'], spring: ['prayer of light', 'spring blessing'],
     recall: ['recall', 'return home', 'homecoming'], lifeflow: ['life stream', 'life flow'],
     light: ['lantern light'], portal: ['team portal', 'open portal'],
     firewall: ['fire wall', 'wall of fire'], frostfield: ['ice field', 'frost field', 'ice patch'],

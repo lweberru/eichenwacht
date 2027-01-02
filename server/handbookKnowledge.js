@@ -203,7 +203,7 @@ const topics = [
   {
     id: 'magic',
     keys: ['magic', 'spell', 'scroll', 'cast', 'heal', 'magie', 'zauber', 'spruch', 'spruche', 'mana', 'alrik', 'schriftrolle', 'zauberbuch', 'zauberleiste', 'heil', 'heilung', 'lebensstrom', 'teamportal', 'laternenlicht', 'sternenfall', 'feuer', 'frost', 'eis', 'blitz', 'reagenz'],
-    text: 'Magie & Zauber: Zum Zaubern im Zauberbuch (B) oder Rucksack (I) einen Zauberstab anlegen (Grundstab kostenlos). Die Zauberleiste rechts fasst bis zu 16 Sprüche in drei Bereichen (Kampf, Heilung & Schutz, Rest) und lässt sich außerhalb des Kampfes per Ziehen ordnen. Neue Sprüche lehrt Alrik am Brunnen in Lichtfurt gegen Gold oder gefundene Schriftrollen. Echte Zauber sind im PvE deutlich stärker als der Stab-Grundangriff. Einzelheilung/Schutz (Heilung, Lebensstrom, Mondschutz) wirken auf dich oder ein gewähltes Teammitglied; Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) auf Team und nahe Gildenmitglieder.',
+    text: 'Magie & Zauber: Zum Zaubern im Zauberbuch (B) oder Rucksack (I) einen Zauberstab anlegen (Grundstab kostenlos). Die Zauberleiste rechts fasst bis zu 16 Sprüche in drei Bereichen (Kampf, Heilung & Schutz, Rest) und lässt sich außerhalb des Kampfes per Ziehen ordnen. Neue Sprüche lehrt Alrik am Brunnen in Lichtfurt gegen Gold oder gefundene Schriftrollen. Echte Zauber sind im PvE deutlich stärker als der Stab-Grundangriff. Einzelheilung/Schutz (Heilung, Lebensstrom, Mondschutz) wirken auf dich oder ein gewähltes Teammitglied; Chor des Lebens heilt einmalig bis 36 m, Sternenwall schützt bis 36 m. Lichtgebet (früher Quellsegen) folgt dem Heiler. Es schützt und heilt Team und Gilde innerhalb von 14 m sofort und jede Sekunde für 10 s. 120 s Abklingzeit.',
   },
   {
     id: 'crafting',

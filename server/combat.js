@@ -1,4 +1,5 @@
-import { singleReach, groupReach } from '../client/arcana.js'
+import { flying } from '../client/flight.js'
+import { singleReach, groupReach, prayerRadius } from '../client/arcana.js'
 import { offensiveBonus, pvpTick } from '../client/pvpMagic.js'
 import { rememberEnemy, startAutoRecovery } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
@@ -382,8 +383,65 @@ export function inGroupReach(g, p, q) {
     availableAlly(g, p, q) && dist(p, q) <= groupReach)
 }
 
+// The dome lives in one running world, never in the saved character or a duel copy.
+function praying(g, p, effect) {
+  return availableAlly(g, p, p) && !flying(p) && sameArea(p, effect.origin)
+}
+function underDome(g, p, q) {
+  return dist(p, q) <= prayerRadius && !flying(q) && inGroupReach(g, p, q)
+}
+export function prayerUntil(g, q) {
+  let until = 0
+  for (const [p, effect] of g.prayers) {
+    if (effect.until > g.now && praying(g, p, effect) && underDome(g, p, q))
+      until = Math.max(until, effect.until)
+  }
+  return until || undefined
+}
+export function beginPrayer(g, p, duration, selfHeal) {
+  const { x, z, room, instance } = p
+  const effect = { origin: { x, z, room, instance }, start: g.now, next: g.now, until: g.now + duration * 1000, selfHeal }
+  g.prayers.set(p, effect)
+  prayerWave(g, p, effect)
+}
+export function tickPrayers(g) {
+  for (const [p, effect] of g.prayers) {
+    if (!praying(g, p, effect)) {
+      g.prayers.delete(p)
+      continue
+    }
+    // Never replay missed waves on somebody who just entered.
+    if (g.now >= effect.next && g.now < effect.until + 1000) prayerWave(g, p, effect)
+    if (g.now >= effect.until) g.prayers.delete(p)
+  }
+}
+function prayerWave(g, p, effect) {
+  const at = effect.next + 1000 * Math.floor((g.now - effect.next) / 1000)
+  effect.next = at + 1000
+  const group = g.players.filter(q => underDome(g, p, q) && (g.lastPrayerWave.get(q) ?? -Infinity) <= at - 1000)
+  if (p.lightSparkUntil > g.now) group.sort((a,b) => a.hp/maxima(a).hp - b.hp/maxima(b).hp)
+  let healed = false, helped = false
+  for (const q of group) {
+    g.lastPrayerWave.set(q, at)
+    const power = healingPower(p, 'spring', q) * (p === q ? effect.selfHeal : 1)
+    const n = Math.min(maxima(q).hp - q.hp, lightHeal(g, p, q, g.healing(q, power)))
+    if (n > 0) {
+      healed = true
+      if (p !== q) helped = true
+      g.support(p, q, n, true)
+      q.hp += n
+    }
+    if (at === effect.start) g.event(p, 'spring', q, Math.ceil(n) || undefined)
+    else if (n > 0) g.event(q, 'lifetick', q, Math.ceil(n))
+  }
+  if (!effect.practiced && healed) {
+    groupPractice(p, true, helped, false)
+    effect.practiced = true
+  }
+}
+
 export function groupTargets(g, p, key) {
-  if (key !== 'spring' && !p.team && !p.guild) return []
+  if (!p.team && !p.guild) return []
   return g.players.filter((q) => inGroupReach(g, p, q) && (key !== 'aegis' || !(q.aegis > g.now)))
 }
 export function groupSpell(g, p, key, group, duration=12) {

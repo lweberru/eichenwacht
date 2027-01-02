@@ -75,6 +75,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <button class="book-path" data-go="mastery" hidden></button>
         <div class="book-neutral" hidden>Keiner Spezialisierung zugeordnet</div>
         <p></p>
+        <div class="spell-values" translate="no" hidden></div>
         <div class="timing"></div>
         <div class="supplies"></div>
         <div class="source"></div>
@@ -424,9 +425,12 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     }
   }
 
-  function describe(p, description, learned) {
+  const values = find('.spell-values')
+  function describe(p, description, learned, details = '') {
     const bonus = learned ? activeBonuses(p, selected) : []
-    text(info, [description, ...bonus.map(v => '✦ ' + t(v))].join(' · '))
+    text(info, description)
+    text(values, [details, ...bonus.map(v => '✦ ' + t(v))].filter(Boolean).join(' · '))
+    values.hidden = !values.textContent
   }
 
   function showSpell(state) {
@@ -449,7 +453,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     }
     const entry = spellEntry(state, selected, document.body.classList.contains('touch'))
     text(title, entry.title)
-    describe(p, entry.description, p.book.includes(selected))
+    describe(p, entry.description, p.book.includes(selected), entry.details)
     text(timing, entry.timing)
     text(supplies, entry.supplies)
     text(source, entry.source)

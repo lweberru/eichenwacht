@@ -213,6 +213,7 @@ export class WarriorEffects {
   }
   release(p, will) {
     delete p.slow
+    delete p.frostUntil
     delete p.rootUntil
     delete p.caltropsUntil
     this.remove(e => ['N19', 'F04', 'F08'].includes(e.id) && !e.stun && e.target === p)
@@ -267,6 +268,7 @@ export class WarriorEffects {
     switch (id) {
       case 'F09':
         delete p.slow
+        delete p.frostUntil
         delete p.caltropsUntil
         this.flash(id, p, p)
         break
@@ -306,6 +308,7 @@ export class WarriorEffects {
         if (applied && id === 'N02') this.combos.open(p, id)
         if (applied && id === 'F02' && combo.F17) {
           delete p.slow
+          delete p.frostUntil
           delete p.caltropsUntil
           this.remove(e => e.id === 'N19' && e.target === p)
         }

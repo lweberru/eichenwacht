@@ -302,7 +302,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget, restock
       const stock = b.querySelector('.stock-count')
       stock.textContent = selecting ? '' : count
       stock.classList.toggle('empty', count === 0)
-      const title = [s.name, key, t('Vorrat') + ' × ' + count, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
+      const title = [s.name, key, t('Vorrat') + ' × ' + count, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : s.cooldown ?? recoverySeconds[k]) + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title

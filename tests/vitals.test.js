@@ -148,9 +148,12 @@ test('Healing uses the actual patient for individual and team casts, without ove
   assert.equal(p.hp, 67)
   q.sp = 1
   act({ op: 'cast', spell: 'spring' })
-  assert.equal(q.hp, 289)
+  assert.equal(q.hp, 197 + healingPower(p, 'spring', q))
+  assert.equal(p.hp, 67 + healingPower(p, 'spring'))
+  assert.equal(q.sp, 1)
+  g.tick(0, g.now + 1000)
   assert.equal(p.hp, 100)
-  assert.equal(q.sp, 100)
+  q.hp = 300
   act({ op: 'cast', spell: 'heal', id: q.id })
   assert.equal(q.hp, 380)
   assert.match(spellText(p, 'heal', spells.heal, g.now), /58 Leben/)
@@ -491,7 +494,7 @@ test('A healthy mage can prepare Lebensstrom for 20 s, with no overheal or saved
   assert.deepEqual([p.bag.herb, p.bag.lifeEssence], [8, 6])
 })
 
-test('Instant healing spells can be cast at full health for normal costs without reporting a miss', () => {
+test('Healing spells can be cast at full health for normal costs without reporting a miss', () => {
   const { g, p, s, act } = realm()
   mage(p)
   const q = g.create('two', 'Kira')
@@ -823,6 +826,91 @@ test('Dungeon · Gruppenzauber bleiben in der eigenen Instanz', () => {
   act({ op: 'cast', spell: 'spring' })
   assert.equal(q.hp, 20)
   q.instance = 'A'
-  act({ op: 'cast', spell: 'spring' })
+  g.tick(0, g.now + 1000)
   assert.ok(q.hp > 20)
+})
+
+test('Lichtgebet · Eintritt, Austritt, Doppelgebet und Ende folgen dem Heiler', () => {
+  const { g, p, s } = realm()
+  const q = g.create('guest', 'Kira')
+  const mate = g.login('guest', () => {})
+  mage(p)
+  mage(q)
+  Object.assign(p, { x: 0, z: 0, team: 'pair', hp: 5 })
+  Object.assign(q, { x: 14.01, z: 0, team: 'pair', hp: 8 })
+  const raw = g.damage(q, 100), duel = g.duelDamage(q, 100)
+  const start = g.now
+  const wave = healingPower(p, 'spring')
+  g.handle(s, { op: 'cast', spell: 'spring' })
+  assert.equal(p.cooldowns.spring, start + 120000)
+  assert.equal(g.snapshot(s).entities.find(e => e.id === p.id).prayerUntil, start + 10000)
+  assert.equal(p.hp, 5 + wave)
+  assert.equal(q.hp, 8)
+  assert.equal(g.damage(q,100), raw)
+  q.x = 14
+  assert.equal(g.snapshot(mate).prayerUntil, start + 10000)
+  assert.equal(g.damage(q,100), raw - 25)
+  assert.ok(g.duelDamage(q,100) < duel)
+  assert.equal(q.hp, 8)
+  g.tick(0, start + 1000)
+  assert.equal(q.hp, 8 + healingPower(p,'spring',q))
+  p.x = -1
+  assert.equal(g.damage(q,100), raw)
+  assert.ok(!g.snapshot(mate).prayerUntil)
+  g.tick(0, start + 2000)
+  assert.equal(q.hp, 8 + healingPower(p,'spring',q))
+  p.x = 0
+  g.handle(mate, { op: 'cast', spell: 'spring' })
+  assert.ok(g.prayers.has(q))
+  assert.equal(p.hp, 5 + 3*wave)
+  assert.equal(g.damage(q,100), raw - 25)
+  g.leave(mate)
+  assert.ok(!g.prayers.has(q))
+  for (let i=3;i<=10;i++) g.tick(0,start+i*1000)
+  assert.equal(p.hp, 5 + 11*wave)
+  assert.equal(g.prayers.size, 0)
+  assert.ok(11*wave > healingPower(p,'chorus'))
+  assert.ok(11*wave > 20*healingPower(p,'lifeflow'))
+})
+
+test('Zauberbuch · alle Sprachen erklären die Wirkung vor den persönlichen Werten', async () => {
+  const { setLanguage, t } = await import('../client/i18n.js')
+  const { spellEntry } = await import('../client/grimoire.js')
+  const { p, g, s } = realm()
+  mage(p)
+  const state = g.snapshot(s)
+  try {
+    for (const [lang, word] of Object.entries({ de:'Lichtgebet', en:'Prayer of Light', fr:'Prière de lumière', es:'Plegaria de luz' })) {
+      setLanguage(lang)
+      assert.equal(t(spells.spring.name), word)
+      for (const key of Object.keys(spells)) {
+        const { description, details } = spellEntry(state,key)
+        assert.ok(description.length > 10, key)
+        assert.doesNotMatch(description + details, /undefined|NaN|\{\w+\}/, key)
+        assert.ok(spellText(p,key,spells[key],g.now).startsWith(description))
+      }
+    }
+  } finally { setLanguage('de') }
+  state.me.spellBalance = { spring: { duration: 7, cooldown: 95 } }
+  const prayer = spellEntry(state,'spring')
+  assert.match(prayer.description, /Lichtglocke.*7 s.*14 m.*25 %/)
+  assert.match(prayer.details, /8 ×/)
+  assert.match(prayer.timing, /95 s Pause/)
+  assert.match(spellEntry(state,'chorus').description, /einmalig.*36 m/)
+})
+
+test('Frost · nur ein echter Bewegungsstopp im Frost zeigt die ganze Eishülle', async () => {
+  const { frostSlow } = await import('../server/runeCombat.js')
+  const { g, p, s } = realm()
+  const view = () => g.snapshot(s).entities.find(q => q.id === p.id)
+  p.slow = g.now + 5000
+  p.stunnedUntil = g.now + 1000
+  assert.ok(!view().frostUntil)
+  frostSlow(p, 'ice', g.now, 4500, 1900)
+  assert.equal(view().iceLockUntil, p.stunnedUntil)
+  assert.equal(view().frostUntil, g.now + 1900)
+  g.now += 1050
+  assert.ok(!view().iceLockUntil && view().frostUntil)
+  g.now += 900
+  assert.ok(!view().frostUntil && p.slow > g.now)
 })

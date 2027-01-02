@@ -29,7 +29,7 @@ export const preparing = (a, now) => !a.active && castEnd(a) > now && castEnd(a)
 export function castTime(p, key, times = spellWindup) {
   if (key !== 'spring' && key !== 'chorus') return Math.max(0,(times[key] ?? spellWindup[key] ?? 0) -
     (key==='heal' && mastery(p,'light')>=75 ? 80 : key==='meteor' && mastery(p,'flame')>=75 ? 100 : 0))
-  const strength = healingPower(p, key)
+  const strength = healingPower(p, key) * (key === 'spring' ? 4 : 1)
   return times[key] + 50 * Math.min(15, Math.max(0, Math.round((strength - 20) / 5)))
 }
 
@@ -52,7 +52,7 @@ export const recoverySeconds = {
   invisible: 75,
   disguise: 180,
   bolt: 4.5,
-  spring: 20,
+  spring: 120,
   recall: 60,
   burst: 7,
   drain: 10,

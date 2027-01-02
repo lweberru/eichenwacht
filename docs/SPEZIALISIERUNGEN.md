@@ -137,7 +137,7 @@ Jede Kernaktion ist genau einem Weg zugeordnet. **Fett** gesetzte Magierzauber s
 | Frost | Frostlanze, Eisfläche, **Eissplitter**, Eisregen, Eissturm | Abstand gewinnen, Laufwege einengen und die Verlangsamung für einen gezielten Treffer nutzen. | Willenskraft, Befreiung, Blocken und seitliches Ausweichen für den richtigen Moment aufheben. |
 | Sturm | **Funkenstoß**, Donnerkeil, Windwirbel, Kettenblitz, **Sturmschritt** | Kurze Angriffe, Richtungswechsel und Störung vorbereiteter Aktionen durch Verdrängung. | Mit Abstand zueinander stehen, Bewegung erzwingen und die Störmöglichkeit herauslocken. |
 | Blut | **Aderstich**, **Blutmal**, **Blutschleier**, Blutpakt, **Bluternte** | Einen Gegner markieren, Leben riskieren und die Investition mit tatsächlichen Treffern zurückgewinnen. | Kontakt unterbrechen, das Mal auslaufen lassen, Heilung verringern oder nach dem Lebensopfer Druck aufbauen. |
-| Licht | Heilung, **Lichtlanze**, Mondschutz, Lebensstrom, Quellsegen | Schutz rechtzeitig einsetzen, aktiv angreifen und einen sicheren Platz zum Heilen finden. | Schild abwarten, echte Heilvorbereitungen unterbrechen, Heiler und Partner trennen. |
+| Licht | Heilung, **Lichtlanze**, Mondschutz, Lebensstrom, Lichtgebet | Schutz rechtzeitig einsetzen, aktiv angreifen und einen sicheren Platz zum Heilen finden. | Schild abwarten, echte Heilvorbereitungen unterbrechen, Heiler und Partner trennen. |
 
 **Gemeinsam** bleiben Heimkehr, Laternenlicht, Teamportal, Verkleidung, Unsichtbarkeit, Sprengfalle, Chor des Lebens und Sternenwall. Die Sprengfalle behält Feuerschaden. Chor und Sternenwall bleiben wertvolle Teamwerkzeuge. Keine dieser drei Aktionen ist Voraussetzung für die fünf Kernaktionen einer Schule.
 

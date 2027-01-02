@@ -1653,6 +1653,7 @@ main .home-tabs .on {
   line-height: 1.4;
   background: #0d141b91;
 }
+#martial-book .spell-values { font-size: 13px; color: #b6d5cc; margin-bottom: 5px; }
 #martial-book .entry p { margin: 4px 0 6px; color: #f0eadc; }
 #martial-book .timing, #martial-book .supplies { font-size: 12px; color: #d3b882; }
 #martial-book .supplies { margin-top: 4px; color: #abdbc7; }

@@ -1,4 +1,5 @@
-import { inGroupReach, supportProblem } from './combat.js'
+import { prayerRadius } from '../client/arcana.js'
+import { prayerUntil, inGroupReach, supportProblem } from './combat.js'
 import { newMagic } from '../client/masteries.js'
 import { specialist, mayTank, teamRole } from './teamRoles.js'
 import { artCost } from '../client/gear.js'
@@ -181,6 +182,8 @@ function bossHealing(g, r, boss, party) {
     return true
   }
   if (g.hunts.quakes?.warningFor(boss, p) && group.some(q => !(q.aegis > now)) && cast('aegis')) return true
+  if (group.filter(q => health(q) < 0.72 && dist(p,q) <= prayerRadius && !prayerUntil(g,q)).length >= 2 &&
+      cast('spring')) return true
   if (group.filter(q => health(q) < 0.8).length >= 2 && cast('chorus')) return true
   if (patient && health(patient) < 0.75 && cast('heal', patient)) return true
   if (front && !(front.lifeflow?.until > now) && cast('lifeflow', front)) return true

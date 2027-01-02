@@ -1,3 +1,5 @@
+import { prayerRadius } from './arcana.js'
+import { ground } from './relief.js'
 import * as T from './vendor/three.module.min.js'
 
 const { sin, cos, PI } = Math
@@ -98,10 +100,100 @@ export function sustainedMagic({ batch, loop, star, plate, leaf, ribbon }, posit
         )
       }
   }
+  // The inside must stay readable, including in first person. One instanced
+  // translucent dome, two terrain-following ribbons and the existing star pool.
+  const domeMaterial = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true,
+    uniforms: { phase },
+    vertexShader: `
+      varying vec3 local;
+      void main() {
+        local = position;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      uniform float phase;
+      varying vec3 local;
+      void main() {
+        float h = local.y;
+        float angle = atan(local.x, local.z + 0.00001);
+        float lace = pow(abs(cos(8. * angle)), 24.) * (1. - h);
+        float seam = .16 + .07 * cos(16. * angle);
+        float filigree = 1. - smoothstep(.001, .012, abs(h - seam));
+        float shimmer = .5 + .5 * sin(h * 16. - phase * 3.);
+        vec3 gold = mix(vec3(1.,.63,.18), vec3(1.,.98,.70), shimmer);
+        gl_FragColor = vec4(gold, .025 + .04 * shimmer + .12 * lace + .25 * filigree
+                            + .22 * pow(h, 12.) + .3 * (1. - smoothstep(0., .05, h)));
+        #include <colorspace_fragment>
+      }`,
+  })
+  const dome = batch(new T.SphereGeometry(1, 48, 14, 0, tau, 0, PI / 2), 32, true, domeMaterial)
+  function prayer(at, seconds, low) {
+    const beat = 1 - seconds % 1
+    const radius = prayerRadius
+    center.set(at.x, ground(at.x, at.z), at.z)
+    dome(center, 0xffdb80, 1, radius, radius * 0.56, radius)
+    function circle(r, color, width, intensity) {
+      ribbon(color, width, intensity, u => {
+        const x = at.x + r * cos(tau * u), z = at.z + r * sin(tau * u)
+        return new T.Vector3(x, ground(x, z) + 0.14, z)
+      }, low ? 32 : 56)
+    }
+    circle(radius, 0xffcf5a, 0.24, 0.92)
+    circle(radius * beat, 0xb5f4ff, 0.88, 0.75 - beat * 0.4)
+    circle(radius * beat, 0xfffbd6, 0.17, 0.98 - beat * 0.4)
+    circle(1.1 + 0.18 * beat, 0xffb33e, 0.14, 0.95 - beat * 0.5)
+    const count = low ? 8 : 16
+    for (let i = 0; i < count; ++i) {
+      const a = i * tau / count
+      const x = at.x + radius * cos(a), z = at.z + radius * sin(a)
+      point.set(x, ground(x,z) + 0.38 + 0.4 * beat, z)
+      star(point, 0xffe890, 0.95, 0.09, 0.32, 0.09, a)
+    }
+  }
+  // A slow leaves the upper body clear. Only an actual stop closes the crystal.
+  const crystal = new T.CylinderGeometry(1, 0.8, 2, 7, 4)
+  const vertices = crystal.attributes.position
+  for (let i = 0; i < vertices.count; i++) {
+    const y = vertices.getY(i)
+    const r = y > 0.9 ? 0.035 : y > 0 ? 0.86 : 1
+    vertices.setXYZ(i, r * vertices.getX(i), y, r * vertices.getZ(i))
+  }
+  crystal.computeVertexNormals()
+  const ice = batch(crystal, 192, true, new T.MeshPhongMaterial({
+    transparent: true, opacity: 0.53, flatShading: true, depthWrite: false,
+    emissive: 0x134e76, specular: 0xd4faff, shininess: 12,
+  }))
+  ice.mesh.name = 'frost-crystals'
+  function chill(q, at, clock, low) {
+    const locked = q.iceLockUntil > clock
+    const scale = q.mount ? 1.48 : q.elite === 'boss' ? 1.9 : 1
+    const h = (locked ? 1.29 : 0.34) * scale * Math.min(1, (q.frostUntil - clock) / 190)
+    const r = (locked ? 0.87 : 0.52) * scale
+    center.copy(at)
+    center.y += h - 0.04
+    ice(center, 0x79dafa, 1, r, h, r)
+    const count = low ? 3 : 6
+    for (let i = 0; i < count; i++) {
+      const a = i * tau / count
+      point.set(at.x + r*cos(a), at.y + h*0.51, at.z + r*sin(a))
+      ice(point, 0xabeaff, 1, r*0.28, h*(0.62+0.12*cos(i*4)), r*0.28, -a, -0.25)
+      if (!low) {
+        point.y += h * (0.65 + 0.45 * sin(i*4))
+        star(point, 0xdcffff, 0.65 + 0.35*cos(clock*0.009+i), 0.044, 0.14, 0.044, a)
+      }
+    }
+  }
   return (entities, clock, t, low, eyes) => {
     phase.value = t * 1.9
     for (const q of entities) {
-      if (q.type !== 'player' || q.id === eyes) continue
+      if (q.frostUntil > clock && q.id !== eyes) {
+        const pos = position(q.id)
+        if (pos) chill(q, pos, clock, low)
+      }
+      if (q.type !== 'player') continue
+      if (q.prayerUntil > clock) prayer(position(q.id) || q, (q.prayerUntil - clock) / 1000, low)
+      if (q.id === eyes) continue
       const ward = q.ward > clock,
         aegis = q.aegis > clock,
         flow = q.lifeflowUntil > clock

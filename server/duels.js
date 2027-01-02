@@ -212,7 +212,7 @@ export class Duels {
         'ward',
         ...(arena.martial ? ['aegis', 'brace', 'aimUntil', ...Object.keys(elixirs)] : []),
         'invisibleUntil',
-        'slow',
+        'slow', 'frostUntil',
         'disguiseUntil',
         'lastHit',
         'lastAttack',

@@ -2,6 +2,14 @@
 
 **Version 1.3.161 · Live vom 1. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · vorbereitet
+
+- Im Zauberbuch erklären 33 Einträge zuerst Ziel und Wirkung. Danach folgen die Werte der eigenen Figur. Das gilt für Deutsch, Englisch, Französisch und Spanisch.
+- **Chor des Lebens** heilt einmalig bis 36 m. **Lichtgebet** ersetzt Quellsegen auf derselben Taste und wirkt auch allein. Nach der Vorbereitung folgt die goldene Glocke zehn Sekunden lang. Bis 14 m erhalten Verbündete 25 % Schutz und bis zu elf Heilwellen. Der erste Impuls kommt sofort. Der Zauber kostet 20 Mana, hat 120 Sekunden Abklingzeit und füllt keine Ausdauer auf. In der Liga zählt nur die eigene Seite.
+- **Eisregen** zeigt wandernde Wellen und Einschläge, **Eisfläche** eine aufgerissene Eisdecke. Die Eishülle macht eine zusätzliche Bewegungsblockade sichtbar. Die Frostzauber erhalten keine weitere Betäubung.
+- Die vier [Arenen](ARENA.md#gestaltung-ab-13162) haben eigene Bodenmuster, Materialien und Kulissen. Laufwege, Hindernisse und Deckung bleiben unverändert.
+- Geprüft mit 2.079 Spieltests und fünf MCP-Tests. Chromium zeigte alle vier Räume und die Zaubereffekte ohne WebGL-Fehler. Bei 340 und 450 Pixeln Breite passten alle 33 Zaubereinträge in vier Sprachen. Die Leistung auf dem iPad und das Balancing im Livebetrieb sind noch offen. Zuletzt bestätigte Spielwelt ist 1.3.161.
+
 ## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · live
 
 - Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.

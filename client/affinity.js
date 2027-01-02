@@ -118,6 +118,7 @@ export function applyElementStatus(g, attacker, target, element, dealt, roll) {
   }
   if (element === 'ice') {
     const dur = target.elite ? 1500 : 2500
+    target.frostUntil = Math.max(target.frostUntil || 0, now + dur)
     target.slow = Math.max(target.slow || 0, now + dur)
     return 'ice'
   }

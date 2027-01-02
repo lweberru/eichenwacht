@@ -35,6 +35,7 @@ export function defaults(id) {
     duration &&
     [
       'lifeflow',
+      'spring',
       'veil',
       'gust',
       'bloodmark',
@@ -70,6 +71,7 @@ export function editBalance(rules, { id, revision, values, reset }) {
     if (
       values.low > values.high ||
       (values.duration > 30 && zonesOfMagic[id]?.grow) ||
+      (id === 'spring' && values.duration >= values.cooldown) ||
       (id === 'heal' && (values.windup < 580 || values.windup > 2000)) ||
       (['spring', 'chorus'].includes(id) && values.windup < 1050) ||
       (id === 'meteor' && values.windup < 150) ||

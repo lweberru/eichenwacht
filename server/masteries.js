@@ -41,7 +41,7 @@ export function blocked(g, s) {
     ['ward', 'gustUntil', 'offeredUntil', 'lightSparkUntil'].some((k) => p[k] > now) ||
     p.bloodShield?.until > now ||
     p.finish?.until > now ||
-    p.lifeflow?.until > now
+    g.prayers?.has(p) || p.lifeflow?.until > now
   )
     return 'Warte, bis deine Kampfeffekte abgelaufen sind.'
 }

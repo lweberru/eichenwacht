@@ -19,7 +19,7 @@ WASD bewegt die Figur. Shift halten sprintet, kurzes Antippen springt. Die Empfe
 | F | Feuerkugel | Blutiger Schnitt | Schnellschuss |
 | C | Frostlanze | Schildstoß | Festpinnen |
 | G | Feuerwand | Klingensturm | Explosivpfeil |
-| H | Quellsegen | Leibwache | Deckungsfeuer |
+| H | Lichtgebet | Leibwache | Deckungsfeuer |
 | T | Donnerkeil | Ansturm | Brandpfeil |
 | Y | Sternenfall | Hinrichtung | Meisterschuss |
 | Z | Eissturm | Avatar des Krieges | Feuerregen |

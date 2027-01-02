@@ -55,21 +55,21 @@ export function abovePit(room, a, b) {
 export const rooms = [
   [
     'Königshof',
-    0xd3b685,
-    0x806454,
-    0x24446a,
+    0xe9d6ac,
+    0xa57e60,
+    0x234f74,
     [
       [-14, -10, 1.15, 1.15],
       [-14, 10, 1.15, 1.15],
     ],
   ],
-  ['Frostfeste', 0x9eb7c7, 0x536879, 0x35485d, []],
-  ['Sonnengrube', 0xefca8a, 0xb5774a, 0x197c82, []],
+  ['Frostfeste', 0xb9a17c, 0x655946, 0x236756, []],
+  ['Sonnengrube', 0xb59c6a, 0x886547, 0x28786b, []],
   [
     'Gebrochenes Siegel',
-    0x766e82,
-    0x494559,
-    0x8660ac,
+    0x665f71,
+    0x383344,
+    0xac643b,
     [-1, 1].flatMap((d) => [
       [-16, 14 * d, 5.2, 1.3],
       [-20, 9.4 * d, 1.2, 3.3],

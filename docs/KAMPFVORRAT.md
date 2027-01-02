@@ -230,7 +230,7 @@ Je Tabellenzeile steht der Materialeinsatz einer vollständigen Anwendung. Pfeil
 | Frostlanze | 1 × Flusstau + 1 × Mondsplitter | 1 × Frostsalz |
 | Mondschutz | 1 × Mondsplitter | 1 × Mondsplitter |
 | Donnerkeil | 1 × Glutharz + 1 × Mondsplitter | 1 × Sturmsalz |
-| Quellsegen | 1 × Flusstau + 1 × Sternkraut | 1 × Lebensessenz |
+| Lichtgebet | 1 × Flusstau + 1 × Sternkraut | 1 × Lebensessenz |
 | Heimkehr | 1 × Glutharz + 1 × Sternkraut + 1 × Flusstau | 1 × Sturmsalz |
 | Lebensstrom | 1 × Sternkraut + 1 × Silbernessel | 1 × Lebensessenz |
 | Laternenlicht | 1 × Glutharz | 1 × Glutharz |

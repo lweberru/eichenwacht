@@ -10,7 +10,7 @@ Eigene Fertigkeiten, freigeschaltete Bücher, Ausrüstung, Runen und Runenwörte
 
 ### Fähigkeiten in der Liga
 
-Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, Musizieren und Alltagsaktionen entfallen. Meditation und Unsichtbarkeit bleiben einsetzbar. Heilung, Mondschutz und Lebensstrom erreichen ab dem Öffnen des Gitters die eigene Figur oder ein gewähltes lebendes Teammitglied bis 32 m bei freier Sicht. Wähle dafür den Lebensbalken oder die Figur. Wie in der offenen Welt wirken Quellsegen, Chor des Lebens und Sternenwall bis 36 m auch hinter Deckung. Quellsegen heilt die eigene Seite und erneuert Ausdauer, auch allein. Chor des Lebens, Sternenwall, Leibwache und Rettungssprung stehen im 2 gegen 2 und 4 gegen 4 bereit. Gildenzugehörigkeit hat in der Arena keine Wirkung. Ausgeschiedene bleiben draußen. Die sechs Flächenzauber nutzen die Wände und Hindernisse der jeweiligen Arena als Grenzen für ihre Zielwahl. In der Außenwelt gelten weiterhin die normalen Regeln.
+Heimkehr, Teamportal, Verkleidung und Laternenlicht sind gesperrt. Verspotten, Musizieren und Alltagsaktionen entfallen. Meditation und Unsichtbarkeit bleiben einsetzbar. Heilung, Mondschutz und Lebensstrom erreichen ab dem Öffnen des Gitters die eigene Figur oder ein gewähltes lebendes Teammitglied bis 32 m bei freier Sicht. Wähle dafür den Lebensbalken oder die Figur. Chor des Lebens und Sternenwall wirken bis 36 m auch hinter Deckung. Das Lichtgebet funktioniert auch allein. Seine Glocke folgt der zaubernden Figur zehn Sekunden lang. Die eigene Seite erhält innerhalb von 14 m auch hinter Deckung 25 % Schutz und bis zu elf Heilwellen. Die Wellen heilen sofort und danach jede Sekunde. Wer die Glocke verlässt, verliert den Schutz. Mehrere Glocken stapeln sich nicht. Die Abklingzeit beträgt 120 Sekunden. Chor des Lebens, Sternenwall, Leibwache und Rettungssprung stehen im 2 gegen 2 und 4 gegen 4 bereit. Gildenzugehörigkeit hat in der Arena keine Wirkung. Ausgeschiedene bleiben draußen. Die sechs Flächenzauber nutzen die Wände und Hindernisse der jeweiligen Arena als Grenzen für ihre Zielwahl. In der Außenwelt gelten weiterhin die normalen Regeln.
 
 **Zielwahl für Flächenzauber** · In Arena, Duell und Spielwelt hat deine Auswahl Vorrang. Ohne gültige Auswahl zählt zuerst der letzte erreichbare Angreifer, der dich in den vergangenen zwölf Sekunden verletzt hat. Danach folgen das Ziel des automatischen Angriffs und der nächste Gegner in der schmalen Blickrichtung. Eine ungültige Auswahl löst einen kurzen Hinweis aus. Verlierst du das Ziel während der Vorbereitung, bricht der Zauber ohne Verbrauch ab. Ein ausdrücklich gewählter Bodenpunkt bleibt erhalten.
 
@@ -133,7 +133,20 @@ Als Admin mit einer aktiven, kampffreien Figur zu Fuß im Freien starten. Unter 
 
 Die Besichtigung nutzt eine eigene, leere Instanz mit offenen Gittern. Laufen und Springen sind erlaubt. Die Originalfigur bleibt außerhalb. Die Besichtigung endet auch über Team, beim Trennen der Verbindung oder nach 15 Minuten. Es entstehen keine Einträge in Spielverlauf, Wertung oder Belohnungen. Eine bestehende Anmeldung oder Partie sperrt den Wechsel.
 
-Die Laufwege der KI berücksichtigen Brücken, Rampen und die Rundungen von Bäumen und Brunnen. Die Kamera und die Figuren verwenden dasselbe Höhenprofil. Eine kleine Toleranz beim Erreichen der Angriffsposition vermeidet wiederholte Gehbefehle an der Reichweitengrenze. Das fertige Raummodell benötigt mit Gittern zwei Zeichenaufrufe und je nach Raum 12.372 bis 32.720 Dreiecke.
+Die Laufwege der KI berücksichtigen Brücken, Rampen und die Rundungen von Bäumen und Brunnen. Die Kamera und die Figuren verwenden dasselbe Höhenprofil. Eine kleine Toleranz beim Erreichen der Angriffsposition vermeidet wiederholte Gehbefehle an der Reichweitengrenze. Das fertige Raummodell benötigt mit Gittern zwei Zeichenaufrufe und je nach Raum 30.180 bis 45.868 Dreiecke.
+
+### Gestaltung ab 1.3.162
+
+[Die Kulissen](client/courtDetails.js) verwenden die Textur der Spielwelt und dieselben Hindernisse wie zuvor. Außerhalb der Kampffläche stehen die hohen Silhouetten. Im Feld bleiben die Wege frei.
+
+| Arena | Orientierung im Kampf | Dreiecke bei offenem Tor |
+| --- | --- | ---: |
+| Königshof | Blau-goldene Windrose um den Brunnen, Arkaden, Wappen und Türme | 29.772 |
+| Frostfeste | Erdpfade zu beiden Brücken, helles Ufer, Wurzeln und dichter Waldrand | 45.460 |
+| Sonnengrube | Sonnenmosaik im abgesenkten Tempelhof, helle Rampen, grün-goldene Säulen und Farn | 34.288 |
+| Gebrochenes Siegel | Geborstene Kupferringe auf Basalt, Glutadern im Stein und Bernsteinkristalle | 30.186 |
+
+Die Gitter fügen bis zur Öffnung zusammen 408 Dreiecke hinzu. Spielfiguren und Zaubereffekte sind separat gemessen. Die Eisfläche hat Risse und Randkristalle. Beim Eisregen laufen helle Wellen über den Boden. Eis an den Beinen bedeutet Verlangsamung. Erst wenn Frost und eine tatsächliche Betäubung oder Bewegungsblockade gleichzeitig wirken, umschließt der Kristall die Figur vollständig.
 
 ## Grundriss und technische Umsetzung
 
@@ -173,17 +186,17 @@ Seit 1.3.142 vergleicht die KI in Übungsduellen und in der Liga nur Aktionen, d
 
 ### Vorbereitung und Unterbrechung
 
-Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Unter der Lebensleiste einer sichtbaren Figur erkennst du am Namen, am goldenen Balken und an der Restzeit, wie lange sie noch vorbereitet. Ein getarnter Schütze bleibt verborgen, bis du ihn entdeckst. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die beiden Betäubungen wirken sofort. Beim Schockschlag liegen 16 Sekunden zwischen zwei Einsätzen, beim Bodenbrecher 32 Sekunden, beim Störschuss 9 Sekunden. Beim Störschuss startet der Pfeil sofort, muss aber rechtzeitig treffen. ◆ gilt für Heilung, Quellsegen, Chor des Lebens, Durchatmen, Blutrausch, Banner der Standhaftigkeit, Dauerbeschuss, Meisterschuss und Deckungsfeuer. Die übrigen Vorbereitungen tragen ✦.
+Die Zeiten gelten auch in der Welt mit aktivem Kampfbuch. Unter der Lebensleiste einer sichtbaren Figur erkennst du am Namen, am goldenen Balken und an der Restzeit, wie lange sie noch vorbereitet. Ein getarnter Schütze bleibt verborgen, bis du ihn entdeckst. Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss. Die beiden Betäubungen wirken sofort. Beim Schockschlag liegen 16 Sekunden zwischen zwei Einsätzen, beim Bodenbrecher 32 Sekunden, beim Störschuss 9 Sekunden. Beim Störschuss startet der Pfeil sofort, muss aber rechtzeitig treffen. ◆ gilt für Heilung, Lichtgebet, Chor des Lebens, Durchatmen, Blutrausch, Banner der Standhaftigkeit, Dauerbeschuss, Meisterschuss und Deckungsfeuer. Die übrigen Vorbereitungen tragen ✦.
 
 Für eine Störung der Konzentration muss der Treffer vor der Auslösung Leben kosten. Auch angekündigte Schockangriffe und Beben von Monstern können die Konzentration brechen. Willenskraft schützt zwei Sekunden vor diesen Störungen und Betäubung. Störschuss sperrt weiterhin zwei Sekunden lang Spezialfähigkeiten. Bewegung beendet den Meisterschuss. Ein normaler Treffer kann den Schattenmantel aufheben, ohne das Zielen abzubrechen. Beim Abbruch vor der Auslösung werden weder Material noch Mana bezahlt. Das Ziel muss bei Auslösung noch gültig sein. Die Erholung nach der Aktion und die Abklingzeit bleiben eigene Regeln.
 
-Die Grundkosten betragen 10 Mana für Lebensstrom, 12 für Heilung, 20 für Quellsegen und 24 für Chor des Lebens. Sternenfall kostet 48 Mana und erstattet bei einem direkten PvP-Treffer 22. Das dauerhafte Feld Meteoritenschauer kostet 52 Mana. Die Heilstärke sinkt im Verlauf des Kampfes nicht.
+Die Grundkosten betragen 10 Mana für Lebensstrom, 12 für Heilung, 20 für Lichtgebet und 24 für Chor des Lebens. Sternenfall kostet 48 Mana und erstattet bei einem direkten PvP-Treffer 22. Das dauerhafte Feld Meteoritenschauer kostet 52 Mana. Die Heilstärke sinkt im Verlauf des Kampfes nicht.
 
 | Fähigkeit | Vorbereitung |
 | --- | --- |
 | Lebensstrom, Mondschutz, Sternenwall | sofort. Lebensstrom heilt ab der ersten Sekunde in Schritten |
 | Heilung | 1,50 s, mit Licht ab 75 Punkten 1,42 s |
-| Quellsegen, Chor des Lebens | 1,85 bis 2,60 s bzw. 1,75 bis 2,50 s. Je fünf Punkte Heilkraft über 20 kommen gerundet 50 ms hinzu. Referenz ist der Zaubernde |
+| Lichtgebet, Chor des Lebens | 1,85 bis 2,60 s bzw. 1,75 bis 2,50 s. Je fünf Punkte Heilkraft über 20 kommen gerundet 50 ms hinzu, höchstens 750 ms. Referenz ist die eigene Heilung des Zaubernden, beim Lichtgebet der vierfache Wert einer Welle |
 | Blutpakt, Kettenblitz, Eisregen, Eissturm | 0,45 / 0,50 / 0,55 / 0,65 s |
 | Meteoritenschauer, Sternenfall | 0,75 / 0,95 s |
 | Meisterschuss | 2,80 s im Stand, mit Jägermal 2,50 s gegen Figuren und 2,30 s gegen Monster. Ein aktiver Schattenmantel kann das Zielen verdecken |

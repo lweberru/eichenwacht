@@ -54,7 +54,7 @@ const timers = {
 export function effectName(id) {
   return labels[id] || spells[id]?.name || arts[id]?.name || names[id] || id
 }
-export function combatEffects({ me: p, now, artActions = [] }) {
+export function combatEffects({ me: p, now, artActions = [], prayerUntil }) {
   const effects = new Map()
   function add(id, until, warning = harmful.has(id)) {
     if (until > now && !(effects.get(id)?.until >= until)) effects.set(id, { id, until, name: effectName(id), warning })
@@ -67,6 +67,7 @@ export function combatEffects({ me: p, now, artActions = [] }) {
     if (a.to === p.id && a.id === 'F12' && !a.active) add('aim', a.until)
   }
   add('lifeflow', p.lifeflow?.until)
+  add('spring', prayerUntil)
   for (const id in timers) {
     if (id === 'stunImmune' && p.stunnedUntil > now) continue
     add(id, p[timers[id]])

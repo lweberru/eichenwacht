@@ -79,13 +79,8 @@ function baseHealing(caster, key, patient) {
     case 'lifeflow':
       return 3 + Math.floor((magic + rank(caster, 'heal')) / 50) + Math.round(bonus / 10 + extra / 125)
     case 'spring':
-      return (
-        20 +
-        Math.floor(magic / 5) +
-        Math.floor(rank(caster, 'spirit') / 5) +
-        bonus +
-        Math.round(extra * 0.08)
-      )
+      // One wave on release, then once a second. Spirit improves every wave.
+      return 2 * baseHealing(caster, 'lifeflow', patient) + 1 + Math.floor(rank(caster, 'spirit') / 50)
     case 'chorus':
       return (
         (relicOf(caster) === 'drake' ? 2 : 0) +

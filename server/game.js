@@ -1,5 +1,5 @@
 import { Bridges } from './bridges.js'
-import { groupReach } from '../client/arcana.js'
+import { groupReach, prayerProtection } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
 import { mastery as attuned, sacrifice } from '../client/masteries.js'
@@ -88,7 +88,7 @@ import {
   weaponAttack,
   ready,
   recharge,
-  groupTargets,
+  groupTargets, beginPrayer, tickPrayers, prayerUntil,
   supportProblem,
   groupSpell,
 } from './combat.js'
@@ -177,7 +177,7 @@ import {
   byproduct, yieldAmount,
 } from '../client/progression.js'
 import { ability } from './abilities.js'
-import { available, climbPractice, checkHiding, groupPractice, earned, spentStock, salePractice } from './practice.js'
+import { available, climbPractice, checkHiding, earned, spentStock, salePractice } from './practice.js'
 import { markets, town, localObjects } from '../client/world.js'
 import { randomUUID } from 'node:crypto'
 import {
@@ -216,6 +216,20 @@ const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 import { tickCompanion, resetCompanion, markPrey } from './companionCombat.js'
 import { roster, petModes } from '../client/companions.js'
 import { Duels } from './duels.js'
+function protectionFactor(g, p, brace) {
+  if (p.aegis > g.now) return 0.65
+  const cover = p.brace > g.now ? brace : 1
+  // The rune dummy borrows damage() without a running world.
+  return g.prayers?.size && prayerUntil(g, p) ? Math.min(cover, 1 - prayerProtection / 100) : cover
+}
+
+function visibleFrost(q, now) {
+  const chill = Math.min(q.frostUntil, q.slow)
+  if (!(chill > now) || q.willUntil > now) return
+  const stopped = Math.min(chill, Math.max(q.stunnedUntil || 0, q.rootUntil || 0))
+  return { frostUntil: chill, iceLockUntil: stopped > now ? stopped : undefined }
+}
+
 export class Game {
   duels = new Duels(this)
   presence = 0
@@ -317,6 +331,8 @@ export class Game {
       this.db.housingVersion = 1
     }
     this.online = new Map()
+    this.prayers = new Map()
+    this.lastPrayerWave = new WeakMap()
     this.teams = new Teams(this)
     this.guilds = new Guilds(this)
     this.trading = new Trading(this)
@@ -666,6 +682,7 @@ export class Game {
     delete s.supplyJob
     const { p } = s
     if (this.online.get(p.id) !== s) return
+    this.prayers.delete(p)
     recallFlight(p)
     this.rankedAt = 0
     this.presence++
@@ -772,6 +789,7 @@ export class Game {
     this.online.get(p.id)?.send({ log, tone })
   }
   die(p, killer) {
+    this.prayers.delete(p)
     this.war?.clear(p)
     this.hunterFields?.clear(p)
     if (this.martial) reveal(this, p)
@@ -851,7 +869,7 @@ export class Game {
     return base + (m.weak > this.now && !periodic ? m.extra : 0)
   }
   damage(p, d, magic = false, pierce = 0, ranged = false) {
-    const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
+    const protection = protectionFactor(this, p, 0.7)
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.85 : 1
     const darkDef = this.darkState(p).defenseMult
     const kit = armament(p, this.now)
@@ -868,7 +886,7 @@ export class Game {
     const ench = activeEnchants(p)
     const guard =
       kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
-    const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
+    const protection = protectionFactor(this, p, 0.82)
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.96 : 1
     const factor = this.war ? this.war.mitigation(p, protection, true) : protection
     return Math.max(1, Math.round((damage * factor * shieldRanged * (1 - ench.mitigation) * (1 - runePower(p, magic ? 'mirror' : 'iron') / 2) * 42) /
@@ -2338,7 +2356,7 @@ export class Game {
     const freeArea = area && !foe
     if(key==='bloodmark' && !foe)return err('Wähle ein feindliches Ziel.')
     if (foe && !this.hunts.canHit(p, foe, true)) return
-    const group = ['spring', 'chorus', 'aegis'].includes(key) ? groupTargets(this, p, key) : null
+    const group = ['chorus', 'aegis'].includes(key) ? groupTargets(this, p, key) : null
     if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von ' + groupReach + ' m.')
     if (!area && (spell.power || lasting) && !foe && !field && id)
       return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
@@ -2481,7 +2499,7 @@ export class Game {
         }
       })
     }
-    if (group && key !== 'spring') return groupSpell(this, p, key, group,spell.duration)
+    if (group) return groupSpell(this, p, key, group,spell.duration)
     if (key === 'ward') train(p, 'magic', 'spirit')
     else if (!healing && key !== 'spring') train(p, 'magic')
     const selfHeal = this.arena ? (spell.selfHeal ?? 100) / 100 : 1
@@ -2549,22 +2567,7 @@ export class Game {
       s.send({ reset: true, log: 'Zurück in Lichtfurt.', tone: 'sys' })
       this.event(p, key)
     } else if (key === 'spring') {
-      const friendsList = group
-      let healed = false, helped = false, refreshed = false
-      if(p.lightSparkUntil>now)friendsList.sort((a,b)=>a.hp/maxima(a).hp-b.hp/maxima(b).hp)
-      for (const q of friendsList) {
-        const n = Math.min(maxima(q).hp - q.hp, lightHeal(this,p,q,this.healing(q, healingPower(p, key, q))) * (q===p?selfHeal:1))
-        this.support(p, q, n, true)
-        q.hp += n
-        if (n > 0) {
-          healed = true
-          if (q !== p) helped = true
-        }
-        if (q.sp < maxima(q).sp) refreshed = true
-        q.sp = maxima(q).sp
-        this.event(p, key, q, Math.ceil(n) || undefined)
-      }
-      groupPractice(p, healed, helped, refreshed)
+      beginPrayer(this, p, spell.duration, selfHeal)
     }
   }
   spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false, spell = spells[key]) {
@@ -2673,6 +2676,7 @@ export class Game {
     }
     this.war?.tick()
     this.hazards.tick()
+    if (this.prayers.size) tickPrayers(this)
     this.fields.tick()
     this.quests.tick(dt)
     for (const {p,match} of this.online.values()) if (!match && !p.flight && p.quests?.length) advanceEncounter(this,p,dt)
@@ -3304,6 +3308,8 @@ export class Game {
         outfit: q.outfit,
         ward: q.ward > this.now ? q.ward : undefined,
         aegis: q.aegis > this.now ? q.aegis : undefined,
+        ...visibleFrost(q, this.now),
+        prayerUntil: this.prayers.get(q)?.until,
         lifeflowUntil: q.lifeflow?.until > this.now ? q.lifeflow.until : undefined,
         hp: q.hp,
         max: maxima(q).hp,
@@ -3343,6 +3349,7 @@ export class Game {
           hp,
           id,
           max,
+          ...visibleFrost(m, this.now),
           hostile: angry(m, p, this.now) || undefined,
           level: m.level,
           eventId: m.eventId, ram:m.role==='ram'||undefined, aspect:m.aspect, airUntil:m.airUntil>this.now?m.airUntil:undefined,
@@ -3425,6 +3432,7 @@ export class Game {
       windHint: this.climate && p.hidden>this.now ? Math.round(alongWind(this,p)) || undefined : undefined,
       climate: this.climate?.at(p) || undefined,
       now: this.now,
+      prayerUntil: this.prayers.size ? prayerUntil(this, p) : undefined,
       me: bench || p.sharing || p.botany || p.lastTripLog || (p.death && s.defeatReview) || p.contacts || p.savedKits || p.deeds || p.voyage || p.cupResult || freeCombat(this, p)
         ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), sharing:undefined, lastTripLog:undefined, defeatReview:p.death?s.defeatReview:undefined, contacts: undefined, savedKits: undefined, botany: undefined, deeds: undefined, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,

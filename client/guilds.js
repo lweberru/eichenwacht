@@ -338,7 +338,7 @@ export function guildPanel(state, book, pane) {
   return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + (state.guided ? '' : tab('orders', 'Aufträge')) + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen')}</nav>
  ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : selected === 'vault' ? vaultView(book.mine, state) : own(book.mine, state, home)) : founding(p, home)}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>
- <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Quellsegen, Chor des Lebens und Sternenwall erreichen Gildenmitglieder bis 36 m auch hinter Deckung. Für Einzelzauber braucht ihr ein gemeinsames Team.</p>
+ <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Das Lichtgebet reicht 14 m. Chor des Lebens und Sternenwall erreichen Gildenmitglieder bis 36 m auch hinter Deckung. Für Einzelzauber braucht ihr ein gemeinsames Team.</p>
  <p>1 · Mitglieder haben Zugang zum Gildenhaus und dürfen in Kasse &amp; Truhe einlagern.<br>2 · Herolde können den Aushang ändern, das Gildenhaus reparieren und aus Kasse &amp; Truhe entnehmen.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
 }
 export function guildRequest(b, main, book, p) {

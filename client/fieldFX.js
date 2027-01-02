@@ -11,7 +11,7 @@ const colors = {
   firewall: 0xff4915,
   meteors: 0xff6611,
   frostfield: 0x58ddff,
-  hail: 0x649aff,
+  hail: 0x8ac8ff,
   vortex: 0x8df8cb,
   trap: 0xff9348,
 }
@@ -97,6 +97,14 @@ function sigil(scene) {
       }else if(shade<3.5){
         shine=band(r,.77)+band(r,.53+.23*cos(5.*a-clock))+.48*band(r,.27);
         body=.12+.08*sin(clock*5.);
+      }else if(shade>4.5){
+        // Hail sweeps out in cold fronts. Only the solid ice field has cracks.
+        float drift = texture2D(noiseMap, q*.67 + vec2(-clock*.15,clock*.04)).a;
+        float mist = smoothstep(.27,.79,drift*.68+n*.43);
+        float frontWave = .5+.5*cos(r*16. - clock*6.28 + drift*3. + .55*sin(5.*a));
+        body = .13 + .34*mist;
+        shine = .42*pow(frontWave,3.)*(mist+.35)+.12*mist;
+        edge = .32*band(r,.965);
       }else{
         shine=band(r,fract(clock))*.52;
       }
@@ -149,7 +157,7 @@ export function fieldEffects(scene, fx) {
       place(m, o, r, o.width || def.width || r)
       m.material.uniforms.tint.value.set(colors[o.key])
       m.material.uniforms.shade.value =
-        def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
+        o.key === 'hail' ? 5 : def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
     } else {
       const other = pool[j]
       const pos = m.geometry.attributes.position
@@ -224,7 +232,7 @@ export function fieldEffects(scene, fx) {
   }
   function storm(o, t, r, fade, low, points) {
     const hail = o.key === 'hail'
-    const count = hail ? (low ? 29 : 62) : low ? 5 : 9
+    const count = hail ? (low ? 23 : 48) : low ? 5 : 9
     for (let i = 0; i < count; i++) {
       const time = t * (hail ? 1.86 : 1) + i * 0.618
       const f = time % 1, cycle = Math.floor(time)
@@ -239,13 +247,16 @@ export function fieldEffects(scene, fx) {
         b.add(end.set(-0.35 * h, h, -0.2 * h))
         end.set(b.x - 0.84, b.y + 2.4, b.z - 0.48)
         if (hail) {
-          shard(b, 0x9fe5ff, fade, 0.076, 0.39, 0.084, 1, -0.38)
+          shard(b, 0xb9edff, fade, 0.13, 0.36, 0.13, 1, -0.38)
           ribbon(0xb7eaff, 0.068, 0.88 * fade, (u) => path[Math.round(u * 3)].copy(end).lerp(b, u), 3, true)
         } else fx.comet(b, end, 0.34, fade, t + i, true)
       } else {
         const k = (f - 0.77) / 0.23
-        if (hail) star(b, 0xd2ffff, fade * (1 - k), 0.21, 0.69, 0.21, points[i].a, k)
-        else fx.erupt(b, 1.23, k, fade)
+        if (hail) {
+          star(b, 0xd2ffff, fade * (1 - k), 0.21, 0.69, 0.21, points[i].a, k)
+          const width = 0.18 + k * 0.67
+          fx.loop(b, 0x9ce5ff, fade * (1 - k), width, width, 1, 0, PI/2)
+        } else fx.erupt(b, 1.23, k, fade)
       }
     }
   }
