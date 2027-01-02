@@ -54,7 +54,12 @@ function directoryCounts(row) {
     ['browsergamestop', 'browsergames.top'],
     ['browsergameindex', 'browsergame-index.de'],
     ['browsermmorpg', 'browsermmorpg.com'],
-  ].map(([id, host]) => [host, sourceCounts(row, id)]))
+    ['gameballot', 'gameballot.com'],
+    ['browsergamestopcom', 'browsergamestop.com'],
+  ].map(([id, host]) => {
+    const recent = id === 'gameballot' || id === 'browsergamestopcom'
+    return [host, recent && !Number.isSafeInteger(row['play_' + id]) ? null : sourceCounts(row, id)]
+  }))
 }
 function series(data, days, fn) {
   return Array.from({ length: days }, (_, i) => {
@@ -179,13 +184,19 @@ export function tools(read, role, ops, readFeedback, store) {
   )
   register(
     'homepage_statistik',
-    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. directories enthält je Spieleverzeichnis Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte ab 27.12.2026 (erster Tag unvollständig). reddit enthält dieselben vier Werte für Reddit ab Messbeginn, davor null. Nur erkennbare Quellen. Vorgänge, keine einzelnen Personen oder Kontodaten.',
+    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. directories enthält je Spieleverzeichnis Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte ab jeweiligem Messbeginn, davor null. browsergamestop_exchange ist nur im Versuch belegt. outboundClicks sind Klicks, keine Credits. incoming ist ohne separate Kennung null. reddit enthält dieselben vier Werte für Reddit ab Messbeginn, davor null. Nur erkennbare Quellen. Vorgänge, keine einzelnen Personen oder Kontodaten.',
     range,
     (data, { days }) => ({
       daily: series(data, days, (row, date) => ({
         views: row.page_home || 0,
         playClicks: row.clicks || 0,
         reddit: Number.isSafeInteger(row.play_reddit) && row.play_reddit >= 0 ? sourceCounts(row, 'reddit') : null,
+        browsergamestop_exchange: Number.isInteger(row.exchangeDay) && row.exchangeDay >= 1 && row.exchangeDay <= 30 ? {
+          day: row.exchangeDay,
+          outboundClicks: Number.isSafeInteger(row.exchangeClicks) && row.exchangeClicks >= 0 ? row.exchangeClicks : 0,
+          incoming: Number.isSafeInteger(row.play_browsergamestop_exchange)
+            ? sourceCounts(row, 'browsergamestop_exchange') : null,
+        } : null,
         directories: date >= '2026-12-27' ? directoryCounts(row) : null,
         ...Object.fromEntries(
           Object.entries(row).filter(

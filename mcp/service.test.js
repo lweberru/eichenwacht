@@ -29,6 +29,9 @@ for (const role of ['mcp_player', 'mcp_reader'])
       days: {
         '2026-12-26': { page_home: 1 },
         '2026-12-27': {
+          src_gameballot: 6, play_gameballot: 4, registrations_gameballot: 3, entries_gameballot: 2,
+          src_browsergamestopcom: 7, play_browsergamestopcom: 5, registrations_browsergamestopcom: 1, entries_browsergamestopcom: 4,
+          exchangeDay: 7, exchangeClicks: 9, src_browsergamestop_exchange: 3, play_browsergamestop_exchange: 1,
           src_reddit: 8, play_reddit: 4, registrations_reddit: 2, entries_reddit: 1,
           src_browsermmorpg: 3, play_browsermmorpg: 2, registrations_browsermmorpg: 1, entries_browsermmorpg: 4,
           play_browsergamestop: 2, registrations_browsergameindex: 1, entries_private: 'hiddenName',
@@ -305,7 +308,13 @@ for (const role of ['mcp_player', 'mcp_reader'])
         })
         assert.equal(portals['browsergames.top'].playPageViews, 2)
         assert.equal(portals['browsergame-index.de'].registrations, 1)
-        assert.equal(Object.keys(portals).length, 3)
+        assert.equal(Object.keys(portals).length, 5)
+        assert.deepEqual(portals['gameballot.com'], { homepageViews:6, playPageViews:4, registrations:3, worldEntries:2 })
+        assert.deepEqual(portals['browsergamestop.com'], { homepageViews:7, playPageViews:5, registrations:1, worldEntries:4 })
+        assert.equal(previous.values.browsergamestop_exchange, null)
+        assert.deepEqual(today.values.browsergamestop_exchange, {
+          day:7, outboundClicks:9, incoming:{ homepageViews:3, playPageViews:1, registrations:0, worldEntries:0 },
+        })
       }
       if (tool.name === 'feedback_uebersicht') assert.equal(result.structuredContent.scores.sound.mean,4)
       if (tool.name === 'feedback_kommentare') assert.equal(result.structuredContent.entries[0].liked,'Gute Musik')
