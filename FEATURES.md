@@ -1,15 +1,17 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.167 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.168 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-Das [Update 1.3.167](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **Rucksack → Neu** siehst du deine ungesehenen Funde.
+Das [Update 1.3.168](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **0 → Tastenbelegung** kannst du beide Profile und Leisten anpassen.
 
-## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · vorbereitet
+## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · live
 
 - **0 → Tastenbelegung** zeigt Fenster, Fähigkeiten, Kampfaktionen, Ausrüstung, Gepäck, Materialien und Rezepte mit Symbolen und eigenen Farben. Beide Profile lassen sich pro Buch unabhängig belegen. Antippen, Ziehen, Tauschen und Leeren funktionieren in derselben Ansicht.
 - Gelernte Fähigkeiten lassen sich auf die Favoriten des Buchs ziehen, Aktionen und Gegenstände auf die acht unteren Plätze. Die Favoriten und die gemeinsame untere Leiste bleiben beim Wechsel mit Tab erhalten.
 - **X** aktiviert standardmäßig Willenskraft. Eigene Belegungen und Push-to-Talk haben Vorrang. In der Kategorie **Kampf** findest du Willenskraft zum Umlegen.
 - Charakteransicht und Rucksack öffnen die Runenwerkstatt für das ausgewählte Ausrüstungsteil mit passender Rune oder Entnahme. Die Änderungen brauchen weiterhin einen Runenschmied und deine Bestätigung.
+
+- Alle 2.112 Spieltests und fünf MCP-Tests bestanden. Der Neustarttest lief nach einem Zeitlimit separat erfolgreich durch. Chromium prüfte Tasten, Leisten, Touch und Werkstatt. Eine Prüfung am echten iPad steht aus.
 
 ## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · live
 

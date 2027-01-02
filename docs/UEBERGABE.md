@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · vorbereitet
+## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · live
 
 - `client/abilityKeys.js` liest frühere Belegungen. Die erste Änderung in der Tastaturansicht trennt beide Profile pro Figur und Schule. Die Browserdaten enthalten neben den Fähigkeitstasten die Felder `$extra` und `$road`. Empfehlungen, Wiederherstellung und lokale Ausrüstungsvorlagen enthalten beide Profile.
 - Die Tastaturansicht in `client/keyDesk.js` verwendet `client/bindings.js`. Die unteren Plätze und Favoriten verwenden die bestehenden Serveraktionen `bind` und `favorites`. Willenskraft nutzt den normalen Serverbefehl und bleibt auch bei Betäubung erreichbar. X bleibt bei aktiver Sprachsteuerung mit Sprechtaste reserviert.
@@ -1196,6 +1196,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.168** mit [Spielcommit da04b9a](https://github.com/lweberru/eichenwacht/commit/da04b9af221e5413ef743861738654d6b2603fbe) und Build d6b63469b0a5 in Produktion. Von 2.112 Spieltests bestanden 2.111 direkt. Der Neustarttest überschritt parallel das Zeitlimit und bestand einzeln mit unverändertem Limit in 44 Sekunden. Fünf MCP-Tests bestanden. Chromium prüfte die beiden Profile, Willenskraft, beide Leisten und den Werkstattzugang mit Testdaten. Die Touch-Prüfungen liefen in vier Sprachen bei Breiten von 390 bis 1.270 Pixeln.
+
+HTTPS, WebSocket und MCP bestätigten 1.3.168. Die 15 geänderten Clientdateien entsprachen dem lokalen Stand. Spielstart und Neuladen in Chromium gelangen. Die privaten Sicherungen vor und nach dem Update ließen sich laden. Konten und Figuren blieben erhalten. Bei den geprüften menschlichen Spielständen gab es keine Abweichungen. Bei einer KI unterschied sich der Rucksack. Der abschließende OpenTofu-Plan war leer.
+
+## Frühere Veröffentlichung 1.3.167
 
 Am **2. Januar 2027** ging **1.3.167** mit [Spielcommit c691158](https://github.com/lweberru/eichenwacht/commit/c69115886be992666fefc42a42814b4eb60f6541) und Build b8a2840b1400 in Produktion. 2.110 Spieltests und fünf MCP-Tests bestanden. Die isolierte Testwelt bestätigte die Markierungen für alle 317 Gegenstandsarten außer Gold. Die Rucksackansicht wurde in Chromium in vier Sprachen geprüft.
 
