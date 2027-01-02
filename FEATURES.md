@@ -1,14 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.165 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.166 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
-Das [Update 1.3.165](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Weltbosse erscheinen auf zehn vermessenen Lichtungen mit Platz zum Kämpfen und Ausweichen.
+Das [Update 1.3.166](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Bei Weltbossen und Weltereignissen kannst du nach acht Sekunden am Kampfrand zurückkehren.
 
-## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · vorbereitet
+## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · live
 
 - Bei Tod durch einen Weltboss oder einen Gegner eines laufenden Weltereignisses kannst du zwischen dem bisherigen Schutzpunkt und einer Rückkehr nach acht Sekunden am Kampfrand wählen. Beide Gepäckoptionen bleiben gleich. Die Zeit läuft ab dem Tod, auch nach erneutem Anmelden.
 - Die KI kann in einen aussichtsreichen Weltbosskampf zurückkehren. Bereits beteiligte Kämpfer und Heiler anderer Teams zählen mit. Fällt die ganze Gruppe und niemand kämpft weiter, bleibt die bisherige Vorsicht bestehen.
-- 209 gezielte Spieltests und fünf MCP-Tests bestanden. In einer isolierten Welt fand die Platzsuche für 360 Bosspositionen auf allen zehn Lichtungen und 240 Todesorte bei Orküberfällen einen Rückweg. Der Dialog wurde mit Touch in Chromium in vier Sprachen bis hinunter zu 342 Pixeln Breite geprüft. Die Einschätzung der Siegchancen ist ein erster Richtwert für die Praxis.
+- 2.106 Spieltests und fünf MCP-Tests bestanden. In einer isolierten Welt fand die Platzsuche für 360 Bosspositionen auf allen zehn Lichtungen und 240 Todesorte bei Orküberfällen einen Rückweg. Der Dialog wurde mit Touch in Chromium in vier Sprachen bis hinunter zu 342 Pixeln Breite geprüft. Die Einschätzung der Siegchancen ist ein erster Richtwert für die Praxis.
 
 ## 1.3.165 · Freie Kampfplätze für Weltbosse · 2. Januar 2027 · live
 

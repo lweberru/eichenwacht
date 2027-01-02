@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · vorbereitet
+## 1.3.166 · Rückkehr zum Kampf · 2. Januar 2027 · live
 
 - `server/defeat.js` speichert mit dem Tod nur Art, Auftrittskennung und Zeitpunkt für die nahe Rückkehr. `server/game.js` meldet die Frist der eigenen Figur. `server/battleReturn.js` prüft beim Bestätigen vor der Gepäckentscheidung erneut den aktiven Kampf und sucht freien Boden außerhalb von Beben, Gefahrenflächen und lebenden Gegnern. Nach erfolgloser Platzsuche kann nach drei Sekunden erneut geprüft werden. Der normale Weg bleibt sofort verfügbar. Alte Todesfälle bleiben gültig.
 - `client/cooperation.js` trennt Ort und Gepäck. Die Wahl wird bei Kampfende nicht automatisch umgeschaltet. `server/agentDefeat.js`, `server/agentHunts.js` und `server/decisions.js` erlauben eine begrenzte Rückkehr in einen laufenden Bosskampf. [KI-Regeln](KI-SPIELER.md#weltbossjagd-und-warnrufe--1350). Die Tests in `tests/worldboss.test.js` und `tests/agents.test.js` decken Wartezeit, Kosten, erneute Anmeldung, Wellenwechsel, blockierte Flächen, abgesagte Begegnungen, Beteiligung und Rückzug ab.
@@ -1184,6 +1184,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.166** mit [Spielcommit 7f13ffa](https://github.com/lweberru/eichenwacht/commit/7f13ffaf1e923dfe6d1d1eaa67bbf78de8502a55) und Build 11edad4f4dc7 in Produktion. 2.106 Spieltests und fünf MCP-Tests bestanden. Bei allen acht Bossarten kehrten in der isolierten Welt je fünf gleichzeitig gefallene Figuren getrennt außerhalb der Bebenreichweite zurück. Bei den Testfiguren mit 1.250 Gold wurden jeweils 20 Gold fällig.
+
+HTTPS, WebSocket und MCP bestätigten 1.3.166. Chromium prüfte beim Start und nach dem Neuladen mit den ausgelieferten Dateien die Ortswahl und die Wartezeit an einem simulierten Todesfall ohne Anmeldung. Die private Vor- und Nachsicherung bestand die Lade- und Prüfsummentests. Keine verlorenen Konten, Figuren, Gilden, Häuser, Spawnpunkte oder Karten. Die geprüften Daten menschlicher Figuren waren unverändert. Bei den KI-Figuren änderten sich Begleiterfortschritt, Inventar und Fertigkeiten. Dienste und Sicherungstimer waren aktiv, der abschließende OpenTofu-Plan ohne Änderungen. Ein echter Gruppenversuch in Produktion steht aus.
+
+## Frühere Veröffentlichung 1.3.165
 
 Am **2. Januar 2027** ging **1.3.165** mit [Spielcommit 58e11b2](https://github.com/lweberru/eichenwacht/commit/58e11b26e8352a95cd11f53fca3fc65ada584d57) und Build 38bd63dbd0a0 in Produktion. Der Gesamtlauf bestätigte 2.099 Spieltests und fünf MCP-Tests. In 800 isolierten Starts kamen alle acht Weltbosse und alle zehn Lichtungen vor.
 
