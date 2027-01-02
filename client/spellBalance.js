@@ -2,7 +2,7 @@ import { spells } from './world.js'
 import { spellWindup, recoverySeconds } from './combat.js'
 import { zonesOfMagic } from './elements.js'
 import { pvpFrostMs } from './pvpMagic.js'
-import { mastery } from './masteries.js'
+import { mastery, actionPower } from './masteries.js'
 
 // Store only overrides. Each world and each running arena owns its revision.
 export const knobs = {
@@ -98,8 +98,11 @@ export function tuned(p, id, settings = p?.spellBalance) {
     (id === 'splinter' && mastery(p, 'frost') >= 50) ||
     (id === 'vortex' && mastery(p, 'storm') >= 25) ||
     (id === 'ward' && mastery(p, 'light') >= 50)
-  if (!mod && !save) return base
+  const power = actionPower(p, id)
+  if (!mod && !save && power === 1) return base
   const result = { ...base, ...mod, mana: Math.max(1, (mod?.mana ?? base.mana) - (save ? 2 : 0)) }
+  // Snapshot the bonus on cast. Keep the original damage for admin edits and PvP curves.
+  if (base.power && power !== 1) result.schoolPower = power
   if (base.duel) result.duel = [mod?.low ?? base.duel[0], mod?.high ?? base.duel[1]]
   if (base.radius) result.radius = mod?.r ?? base.radius
   return result
@@ -117,6 +120,7 @@ export function zone(p, id, settings = p?.spellBalance) {
     r: (mod?.r ?? base.r) + extra,
     slow: (mod?.slow ?? base.slow ?? 0) + slow,
     pvpSlow: (mod?.pvpSlow ?? pvpFrostMs[id] ?? 0) + slow,
+    schoolPower: actionPower(p, id),
     openingBonus: id === 'firewall' && mastery(p, 'flame') >= 25 ? 1.05 : 1,
   }
 }

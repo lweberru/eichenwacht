@@ -2,7 +2,7 @@ import { Bridges } from './bridges.js'
 import { groupReach, prayerProtection } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
-import { mastery as attuned, sacrifice } from '../client/masteries.js'
+import { mastery as attuned, sacrifice, actionPower } from '../client/masteries.js'
 import { tuned } from '../client/spellBalance.js'
 import { releaseMagic, spellFactor, afterMagic, absorbBlood, walking, lightHeal, spend, prime } from './masteryEffects.js'
 import { RegionalWeather, alongWind, inWeather, weatherAt, awareness } from './regionalWeather.js'
@@ -168,6 +168,7 @@ import {
   decimal,
   skillValue,
   maxima,
+  guardTransition,
   train,
   rank,
   weapons,
@@ -1466,7 +1467,9 @@ export class Game {
       if (v.damage && m.activate === true && p.weapon === v.slot && p.equipment?.[v.place] === id) return
       if (v.damage && combatTime(p, now)) return weaponLocked()
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
+      const adjust = v.damage && guardTransition(p)
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      if (adjust) adjust()
       clampGearEffects(p)
       if (this.martial) changedWeapon(this, s)
       perform(this, p, m.activate ? 'draw' : 'dress')
@@ -1479,8 +1482,10 @@ export class Game {
         return
       if (gear[m.item]?.damage && combatTime(p, now)) return weaponLocked()
       perform(this, p, 'dress')
+      const adjust = gear[m.item]?.damage && guardTransition(p)
       delete p.equipment[place]
       updateLoadout(p)
+      if (adjust) adjust()
       if (this.martial) changedWeapon(this, s)
       this.rankedAt = 0
       return
@@ -1489,6 +1494,7 @@ export class Game {
       const k = m.item
       if (typeof k !== 'string' || !Object.hasOwn(weapons, k)) return
       if (combatTime(p, now)) return k === p.weapon ? undefined : weaponLocked()
+      const adjust = guardTransition(p)
       if (m.group !== undefined) {
         if (m.group !== weapons[k].group) return
         const current = worn(p, m.group)?.slot || { melee: 'blade', magic: 'magic' }[m.group]
@@ -1504,6 +1510,7 @@ export class Game {
       }
       if (p.weapon !== k) perform(this, p, 'draw')
       p.weapon = k
+      adjust()
       syncWords(p)
       if (this.martial) changedWeapon(this, s)
       return
@@ -2545,7 +2552,7 @@ export class Game {
       this.note(p, spell.name + ' · '+(spell.duration??(key==='disguise'?90:12))+' Sekunden')
     } else if (key === 'ward') {
       delete patient.bloodShield
-      patient.ward = now + boostDuration(p,patient,(spell.duration??20)*1000 + rank(p, 'spirit') * 180)
+      patient.ward = now + boostDuration(p,patient,Math.round(((spell.duration??20)*1000 + rank(p, 'spirit') * 180) * actionPower(p, key)))
       this.support(p, patient, 1)
       this.event(p, key, patient)
       if (patient !== p) this.note(patient, p.name + ' wirkt Mondschutz auf dich.')

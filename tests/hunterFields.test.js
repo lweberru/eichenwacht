@@ -255,16 +255,16 @@ test('Vorbereitete Krähenfüße bleiben bis zum ersten Gegner verborgen und tre
   assert.deepEqual(view(q), [])
   const first = add(63), second = add(65)
   tick(50)
-  assert.equal(hits.get(first), 180)
+  assert.equal(hits.get(first), 207)
   assert.equal(hits.has(second), false)
   assert.equal(first.caltropsUntil, g.now + 10000)
   assert.equal(view(q)[0].until, first.caltropsUntil)
   tick(50)
-  assert.equal(hits.get(first), 180)
+  assert.equal(hits.get(first), 207)
   tick(10000)
   assert.deepEqual(view(p), [])
   fields.place(p, 'F22', point(64), 100)
-  assert.equal(hits.get(first), 180)
+  assert.equal(hits.get(first), 207)
   assert.ok(!view(p)[0].armed)
 })
 
@@ -279,7 +279,7 @@ test('Krähenfüße lösen im freien PvP nur für das gewählte Ziel aus. Schutz
   q.z = 64
   fields.moved(q, point(70))
   const hp = maxima(q).hp
-  assert.equal(hits.get(q), Math.floor(hp * 0.12) + Math.floor(hp * 0.015 * 3.5))
+  assert.equal(hits.get(q), Math.floor(hp * 0.12) + Math.floor(hp * 0.015 * 1.225 * 3.5 * 1.15))
   for (const z of [70, 64]) {
     const old = point(q.z)
     q.z = z

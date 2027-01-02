@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { paths, validPlan } from '../../client/masteries.js'
 import { spells, random } from '../../client/world.js'
-import { weapons } from '../../client/progression.js'
+import { weapons, maxima } from '../../client/progression.js'
 import { observeMastery, extraBook } from '../../server/battleObservation.js'
 import { baseline } from '../../server/combatModels.js'
 import { encounter } from './party.mjs'
@@ -156,6 +156,7 @@ for (let i = +worker; i < +rounds; i += +workers)
             }
             assert(validPlan(p, plan))
             p.mastery = { plan }
+            p.hp = maxima(p).hp
             const k = Object.keys(plan).sort().join('+')
             plans[k] = (plans[k] || 0) + 1
           }

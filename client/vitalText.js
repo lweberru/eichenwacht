@@ -1,5 +1,5 @@
 import { phrase, spellPurpose } from './spellPurpose.js'
-import { mastery } from './masteries.js'
+import { mastery, actionPower } from './masteries.js'
 import { language, t } from './i18n.js'
 import { fieldPvp, pvpFrostMs } from './pvpMagic.js'
 import { leagueLock } from './arenaRooms.js'
@@ -44,7 +44,7 @@ export function spellValues(p, key, spell, now, duel = p.leagueFighter) {
   if (lock) return t(lock)
   const n = value => value.toLocaleString(language(), { maximumFractionDigits: 2 })
   if (key === 'ward')
-    return phrase('Abwehr', 'Defense', 'Défense', 'Defensa') + ' +8 · ' + n((spell.duration ?? 20) + rank(p, 'spirit') * 0.18) + ' s'
+    return phrase('Abwehr', 'Defense', 'Défense', 'Defensa') + ' +8 · ' + n(((spell.duration ?? 20) + rank(p, 'spirit') * 0.18) * actionPower(p, key)) + ' s'
   if (['lifeflow', 'heal', 'spring', 'chorus'].includes(key)) {
     const self = duel ? (spell.selfHeal ?? 100) / 100 : 1
     const stream = key === 'lifeflow' ? (mastery(p,'light') >= 25 ? 1.04 : 1) * (duel ? duelSelfStream : 1) : 1

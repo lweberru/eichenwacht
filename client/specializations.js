@@ -1,10 +1,6 @@
-import { paths, limits, validPlan, steps, bonuses, mastery, finishers } from './masteries.js'
+import { pathForAction, potency, shotBonus, guardLife, guardProtection, trapRadius, paths, limits, validPlan, steps, bonuses, mastery, finishers } from './masteries.js'
 
-// A combo can benefit an action from another path. The book shows its own training path.
-const trainingPaths = new Map(
-  Object.entries(paths).flatMap(([path, [, , keys]]) => keys.split(' ').map(key => [key, path])),
-)
-export const pathForAction = key => trainingPaths.get(key)
+export { pathForAction }
 
 export const themes = {
   flame: ['#ff9b61', 'Schnelle Schadensspitzen', 'fire'],
@@ -85,10 +81,44 @@ export function applies(id, i, key) {
     ? (finishers[id] || { blood: ['bloodreap'], sniper: ['F12', 'F20'] }[id]).includes(key)
     : effects[id][i] === key
 }
-export function activeBonuses(p, key) {
-  return rankedPaths(p.mastery?.plan).flatMap((id) =>
+const gains = {
+  sniper: ['Direkte Schüsse ab 12 m, aus Tarnung oder auf markierte Ziele', 'Direct shots from 12 m, from stealth or on marked targets', 'Tirs directs dès 12 m, en furtivité ou sur cible marquée', 'Disparos directos desde 12 m, con sigilo o contra objetivos marcados'],
+  trapper: ['Direkte Schüsse auf verlangsamte, gefesselte oder betäubte Ziele und in Rauch, Seuchenwolke oder Krähenfüße', 'Direct shots on slowed, rooted or stunned targets or into smoke, plague or caltrops', 'Tirs directs sur cible ralentie, immobilisée, étourdie ou dans la fumée, la peste ou les chausse-trapes', 'Disparos directos a objetivos ralentizados, inmovilizados, aturdidos o entre humo, peste o abrojos'],
+  damage: ['Schaden', 'damage', 'dégâts', 'daño'],
+  healing: ['Heilung', 'healing', 'soins', 'curación'],
+  duration: ['Dauer', 'duration', 'durée', 'duración'],
+  shield: ['Schildstärke', 'shield strength', 'absorption', 'absorción'],
+  radius: ['Radius', 'radius', 'rayon', 'radio'],
+  hp: ['Leben', 'health', 'vie', 'vida'],
+  taken: ['erlittener Schaden', 'damage taken', 'dégâts subis', 'daño recibido'],
+}
+export function scalingText(id, n, lang = 'de', action) {
+  if (!n) return ''
+  const index = { de: 0, en: 1, fr: 2, es: 3 }[lang] ?? 0
+  const label = (name, factor = potency(n)) =>
+    gains[name][index] + (factor < 1 ? ' −' : ' +') +
+    (Math.abs(factor - 1) * 100).toLocaleString(lang, { maximumFractionDigits: 2 }) + ' %'
+  if (!action && (id === 'sniper' || id === 'trapper')) {
+    const radius = id === 'trapper' ? ' · ' + label('radius', trapRadius(n)) : ''
+    return label('damage') + radius + ' · ' + label(id, 1 + shotBonus(n))
+  }
+  if (id === 'guard') return label('hp', guardLife(n)) + ' · ' + label('taken', 1 - guardProtection(n))
+  if (['ward', 'gust', 'bloodmark', 'F05', 'F19'].includes(action)) return label('duration')
+  if (action === 'veil') return label('shield')
+  if (['heal', 'spring', 'lifeflow'].includes(action)) return label('healing')
+  if (id === 'trapper' && action !== 'F13') {
+    const radius = label('radius', trapRadius(n))
+    return action === 'F04' || action === 'F17' ? radius : label('damage') + ' · ' + radius
+  }
+  return !action && id === 'light' ? label('damage') + ' · ' + label('healing') : label('damage')
+}
+export function activeBonuses(p, key, lang) {
+  const path = pathForAction(key)
+  const gain = path && scalingText(path, mastery(p, path), lang, key)
+  const unlocked = rankedPaths(p.mastery?.plan).flatMap((id) =>
     bonuses[id].filter((_, i) => mastery(p, id) >= steps[i] && applies(id, i, key)),
   )
+  return gain ? [gain, ...unlocked] : unlocked
 }
 export const sigils = {
   flame: '♨',

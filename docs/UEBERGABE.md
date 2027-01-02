@@ -6,6 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.163 · Wirkung der neun Spezialisierungen · 2. Januar 2027 · vorbereitet
+
+- Unter **Stern → Spezialisierung** lassen sich aktive Boni und Entwurf vergleichen. Im Buch stehen die laufenden Vorteile bei den jeweiligen Aktionen. Die Zuordnung gilt für Spieler und KI.
+- 60 Punkte Frost und 40 Punkte Licht geben 18 % mehr Frostschaden und 12 % mehr Lichtheilung und Lichtlanzenschaden. Alle neun Wege skalieren mit jedem Fünferschritt. Bei Verteidigung sind bis zu 25 % mehr Leben und 16 % Schutz möglich. Scharfschützen profitieren zusätzlich von Distanz, Tarnung und Markierung, Fallensteller von kontrollierten Zielen. [Werte und Grenzen](SPEZIALISIERUNGEN.md#laufende-boni-ab-13163).
+- **Prüfstand** · 2.087 Spieltests und fünf MCP-Tests bestanden. Die Vorschau der neun Wege wurde in vier Sprachen geprüft.
+- Im Abschlusstest mit festen Spezialisierungen wurden je 360 KI-Duelle auf Rang 75 und 100 simuliert. Auf Rang 75 gewannen Magier 64 von 80 Duellen gegen Jäger, auf Rang 100 noch 47 von 80. Die Werte hängen von Ausrüstung, KI und Aufstellung ab. In diesen Durchläufen ist der Fallensteller der schwächste Weg.
+
+Die beiden Vergleichsreihen haben unterschiedliche Voraussetzungen. Der erste Stand mit Mana und Ausdauer ist als `60c22b3` auf GitHub. Die separate Auswertung der neun Wege verwendet fest vorgegebene Pläne mit der jeweiligen Punktzahl. Im nächsten Durchgang insbesondere Fallensteller und Licht, Kämpfe auf Zeit und gemischte Teams prüfen. Produktion ist weiterhin zuletzt mit 1.3.162 bestätigt.
+
 ## 1.3.163 · Mana und Ausdauer im Dauerkampf · 2. Januar 2027 · vorbereitet
 
 - Der Manavorrat steigt vor Rundung um 25 %. Ohne Ausrüstung reichen die Grundwerte von 125 bis 313 Mana. Die automatische Erholung läuft auch im Kampf. Bei Intelligenz und Meditation 75 steigt sie von 4,91 auf 8,03 Mana pro Sekunde.

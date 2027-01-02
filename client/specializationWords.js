@@ -1,7 +1,7 @@
 export const specializationWords = [
   ["Fangschlinge −2 AU, Krähenfüße bis zu 45 s verborgen","Snare −2 SP, caltrops hidden for up to 45 s","Collet −2 PE, chausse-trapes cachées jusqu’à 45 s","Lazo −2 PE, abrojos ocultos hasta 45 s"],
   ["Schildstoß −2 AU, Betäubung +0,4 s", "Shield bash −2 SP, stun +0.4 s", "Coup de bouclier −2 PE, étourdissement +0,4 s", "Golpe de escudo −2 PE, aturdimiento +0,4 s"],
-  ["Schildfestung +4 AU bei Schutz, 8 % weniger Schaden mit Nahkampfwaffe", "Shield fortress +4 SP on block, take 8% less damage with a melee weapon", "Forteresse +4 PE en bloquant, dégâts subis −8 % avec une arme de mêlée", "Fortaleza +4 PE al bloquear, recibes un 8 % menos de daño con arma cuerpo a cuerpo"],
+  ["Schildfestung +4 AU bei Schutz", "Shield fortress +4 SP on block", "Forteresse +4 PE en bloquant", "Fortaleza +4 PE al bloquear"],
   ["Banner +0,5 m, Betäubung insgesamt +0,6 s", "Banner +0.5 m, total stun bonus +0.6 s", "Bannière +0,5 m, bonus total d’étourdissement +0,6 s", "Estandarte +0,5 m, bonificación total de aturdimiento +0,6 s"],
   ["Erschütterungsschuss +3 AU, Schlinge betäubt statt zu fesseln (PvP 2 s)", "Concussive shot +3 SP, snare stuns instead of rooting (PvP 2 s)", "Tir de choc +3 PE, le collet étourdit au lieu d’immobiliser (JcJ 2 s)", "Disparo de choque +3 PE, el lazo aturde en vez de inmovilizar (JcJ 2 s)"],
   ["Rauchfalle +0,3 m, verdeckte Krähenfüße treffen den ersten Gegner mit 180 % Schaden (PvP bis 12 % Leben)", "Smoke trap +0.3 m, hidden caltrops deal 180% damage to the first enemy (PvP up to 12% HP)", "Fumée +0,3 m, chausse-trapes cachées infligeant 180 % au premier ennemi (JcJ max. 12 % des PV)", "Humo +0,3 m, abrojos ocultos infligen un 180 % al primer enemigo (JcJ hasta un 12 % de vida)"],

@@ -53,8 +53,8 @@ export function match(a, b, room, seed, swap, setup) {
     )
     const m = sides[0][0].match
     const fighters = [...m.players.values()].map((v) => v.fighter.p)
-    const hp = fighters.map((p) => maxima(p).hp)
     setup?.(m, swap)
+    const hp = fighters.map((p) => maxima(p).hp)
     const uses = {}
     const support = {}
     const event = m.arena.event.bind(m.arena)

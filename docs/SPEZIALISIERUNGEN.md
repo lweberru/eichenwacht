@@ -1,6 +1,39 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
-**Spielversion 1.3.148 · live am 30. Dezember 2026 · Build `f6492ceed0a5`**
+## Laufende Boni ab 1.3.163
+
+Die fünf Schwellen bleiben erhalten. Dazwischen bringt jeder weitere Fünferschritt 1,5 % mehr Wirkung für die Kernaktionen des gewählten Wegs. Eine fremde Schule behält ihren Grundwert. Zu den universellen Aktionen gehört weiterhin der Chor des Lebens. Die Spielwerte rechts in der Vorschau vergleichen die aktiven Punkte der gezogenen Waffe mit dem geplanten Ausbau bei ausreichendem Waffenrang.
+
+| Weg | Wirkung bei 100 aktiven Punkten |
+| --- | --- |
+| Feuer und Frost | +30 % auf direkte Treffer und Flächenschaden der eigenen Schule |
+| Sturm | +30 % auf Blitz- und Windschaden sowie auf die Grunddauer des Sturmschritts |
+| Blut | +30 % auf den Schaden der Blutangriffe, Grunddauer des Blutmals und Schildstärke des Blutschleiers |
+| Licht | +30 % auf Lichtlanze, Heilung, Lebensstrom, jede Welle des Lichtgebets und die Dauer des Mondschutzes |
+| Angriff | +30 % auf die fünf Angriffsmanöver, einschließlich der Blutung des Blutigen Schnitts |
+| Verteidigung | +25 % maximale Lebenspunkte und 16 % weniger erlittener Schaden bei gezogener Nahkampfwaffe |
+| Scharfschütze | +30 % auf die drei Kernschüsse sowie die Grunddauer von Mal und Tarnung. Direkte Schüsse ab 12 m, aus Tarnung oder auf markierte Ziele erhalten einmalig pro Treffer einen zusätzlichen Zuschlag von 30 Prozentpunkten auf den Schussfaktor. |
+| Fallensteller | +30 % auf Schaden und +20 % auf Fallen- und Wolkenradien. Direkte Schüsse gegen verlangsamte, gefesselte oder betäubte Ziele und Ziele in Rauch, Seuchenwolke oder Krähenfüßen erhalten einmalig pro Treffer 30 Prozentpunkte auf den Schussfaktor. |
+
+### Beispiel und Grenzen
+
+Bei 60 Frost und 40 Licht steigen Frostschaden um 18 %, Lichtschaden und Lichtheilung um 12 %. Auf einer Testfigur mit Intelligenz 75, Magie 100 und ohne Ausrüstung wechselte die Frostlanze von 98 auf 116, die Lichtlanze von 86 auf 96 und Heilung von 70 auf 78,4. Rundungen, Rüstung und PvP-Grenzen beeinflussen den tatsächlichen Wert.
+
+Der Verteidiger erhält bei 50 Punkten wie zuvor 8 % Schutz. Der Wert gehört zur ansteigenden Kurve und wird nur einmal gezählt. Der Anteil der verbleibenden Lebenspunkte bleibt bei Plan- und Waffenwechsel erhalten. Aus 60 von 100 werden 75 von 125 und beim Zurückwechseln wieder 60 von 100. Die bisherige Schutzgrenze im PvP bleibt bestehen. Selbstheilung im Duell skaliert einschließlich ihrer Obergrenze mit Licht. Ein erneuter Einsatz erneuert weiterhin nur einen Lebensstrom.
+
+Die gemeinsamen Regeln stehen in [masteries.js](../client/masteries.js). [spellBalance.js](../client/spellBalance.js) übernimmt die Stärke bei der Anwendung auch für angepasste Zauber. Felder behalten sie bis zum Ablauf. Das Zauberbuch und das Meisterschaftsmenü verwenden dieselbe Zuordnung. Laufende Prüfungen, vorhandene Pläne und die Kosten einer Umschulung bleiben erhalten.
+
+
+### Vergleich der neun Wege
+
+Je 360 Duelle mit `node tools/masteryBalance.mjs 75 1` und `node tools/masteryBalance.mjs 100 1`. Das Werkzeug behält die Beta-75-Ausrüstung, setzt die Waffenfertigkeit sowie den gewählten Weg auf den jeweiligen Testwert und füllt die Lebenspunkte nach der Auswahl. Je Paarung gibt es vier Arenen und beide Startseiten. Die 72 Duelle identischer Wege sind in der folgenden Tabelle ausgeklammert. Pro Weg bleiben 64 Begegnungen. Auch Zeitentscheidungen zählen als Siege.
+
+| Siege | Feuer | Frost | Sturm | Blut | Licht | Angriff | Verteidigung | Scharfschütze | Fallensteller |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 75 | 36 | 37 | 44 | 32 | 41 | 24 | 35 | 23 | 16 |
+| 100 | 31 | 28 | 37 | 21 | 51 | 21 | 41 | 40 | 18 |
+
+Bei Rang 75 erreichten 80 von 288 Begegnungen das Zeitlimit, bei 100 waren es 78. In der Stichprobe liegen Magier gegen Jäger vorn, besonders auf Rang 75. Die Auswertung erfasst die heutigen KI-Taktiken und wenige Startwerte. Sie ist keine Rangfolge für menschliche Spieler oder Zweierteams.
 
 ## Punkte und Zauberbuch ab 1.3.148
 
@@ -222,14 +255,14 @@ Jede Zeile baut von links nach rechts aufeinander auf. Alle Angaben sind Vorschl
 | Blut | Aderstich +3 % Schaden | Blutmal hält 1 s länger | Blutschleier kostet 1 Prozentpunkt weniger Leben | Blutpakt gibt bei wirksamem Entzug 2 Mana zurück | **Blutbund** · Nach Lebensopfer und erfolgreicher Bluternte am markierten Ziel entsteht einmal ein Schild über 4 % des eigenen Maximallebens für 3 s. |
 | Licht | Lichtlanze +3 % Schaden | Lebensstrom +4 % wirksame Heilung | Mondschutz kostet 2 Mana weniger | Heilung bereitet sich 0,08 s schneller vor | **Morgenlicht** · Wer mit einem Lichtfunken wirksam heilt, verstärkt die nächste Lichtlanze um 10 % und erhält bei Treffer 3 Mana zurück. |
 | Angriff | Blutiger Schnitt +3 % beim ersten Hieb | Finte kostet 2 Ausdauer weniger | Zweiter Doppelschlag +5 % bei getroffenem ersten Hieb | Verwunden gibt bei Treffer 3 Ausdauer zurück | **Durchbruch** · Nach Finte und zwei Treffern mit Doppelschlag gegen dasselbe Ziel trifft der nächste Blutige Schnitt oder die nächste Hinrichtung dort um 10 % stärker. |
-| Verteidigung | Eiserne Haut hält 0,3 s länger | Schildstoß kostet 2 Ausdauer weniger, Schockschlag und Bodenbrecher betäuben 0,4 s länger | Schildfestung gibt nach abgefangenem Schaden einmal 4 Ausdauer zurück, mit Nahkampfwaffe 8 % weniger erlittener Schaden bis zur Schutzgrenze | Banner +0,5 m Radius, Betäubungsbonus insgesamt 0,6 s | **Gegenstoß** · Nach abgefangenem Schaden durch Eiserne Haut oder Schildfestung verursacht der nächste Schildstoß zusätzlich 60 % eines normalen Waffentreffers ohne zusätzlichen Rückstoß. |
+| Verteidigung | Eiserne Haut hält 0,3 s länger | Schildstoß kostet 2 Ausdauer weniger, Schockschlag und Bodenbrecher betäuben 0,4 s länger | Schildfestung gibt nach abgefangenem Schaden einmal 4 Ausdauer zurück, mit Nahkampfwaffe bei 50 Punkten insgesamt 8 % Schutz | Banner +0,5 m Radius, Betäubungsbonus insgesamt 0,6 s | **Gegenstoß** · Nach abgefangenem Schaden durch Eiserne Haut oder Schildfestung verursacht der nächste Schildstoß zusätzlich 60 % eines normalen Waffentreffers ohne zusätzlichen Rückstoß. |
 | Scharfschütze | Schnellschuss +3 % Schaden | Jägermal hält 1 s länger | Meisterschuss benötigt 0,15 s weniger Zielen | Herzsucher gegen markierte Ziele kostet 3 Ausdauer weniger | **Ruhige Hand** · Nach 2 s Stillstand mit Sicht auf das eigene markierte Ziel treffen Meisterschuss oder Herzsucher dort einmal um 8 % stärker. Bewegung und Sichtverlust lösen die Vorbereitung. |
 | Fallensteller | Fangschlinge kostet 2 Ausdauer weniger, verdeckte Krähenfüße | Erschütterungsschuss gibt bei Treffer 3 Ausdauer zurück, Fangschlinge betäubt im PvP 2 s | Rauchfalle +0,3 m Radius, vorbereitete Krähenfüße treffen einmal zusätzlich für 180 % Waffenschaden | Erster Impuls des Seuchenschusses +5 %, Fangschlinge betäubt im PvP 2,3 s | **Hinterhalt** · Löst ein Feind Schlinge, Rauchfalle oder Krähenfüße aus, trifft der nächste direkte Schuss auf ihn um 10 % stärker. |
 
 ### Grenzen und Gegenmittel
 
 - Die letzte Stufe hat je Figur 45 Sekunden Erholung ab Verbrauch. Eine vorbereitete Verstärkung verfällt nach sechs Sekunden, ist einmalig und kann sich nicht selbst auslösen. Eine Fläche zählt einmal je Einsatz. Ein Mehrfachangriff verstärkt nur den ersten passenden Treffer. Gegenstoß zählt als Teil des Schildstoßes. Es gibt keinen zweiten Runenwurf.
-- Zusätzlicher direkter Schaden aus der Meisterschaft wird pro Treffer auf 12 % des Ausgangsschadens begrenzt. Für den Schildstoß gilt stattdessen der genannte feste Konterzuschlag. Alle bestehenden PvP-Grenzen werden danach angewandt. Insbesondere bleiben 35 % des maximalen Ziellebens bei direkten Buchzaubern vor Abwehr und die bestehende Grenze für Feldimpulse erhalten.
+- Die einzelnen Stufen- und Abschlussboni auf direkten Schaden sind zusammen auf 12 % begrenzt. Der laufende Bonus des Weges wird unabhängig davon berechnet. Für den Schildstoß gilt stattdessen der genannte feste Konterzuschlag. Alle bestehenden PvP-Grenzen werden danach angewandt. Insbesondere bleiben 35 % des maximalen Ziellebens bei direkten Buchzaubern vor Abwehr und die bestehende Grenze für Feldimpulse erhalten.
 - Feuer gewinnt vor allem in den ersten Sekunden. Frost gewinnt Zeit zum Ausweichen oder Neuplatzieren. Eine Bremse verlängert sich höchstens um 0,2 s je Anwendung. Überlagerungen verwenden das späteste Ende, Willenskraft und Blocken greifen weiter. Gegen kontrollimmune Bosse darf Eissplitter für den Schadensbonus einen eigenen Frosttreffer der letzten zwei Sekunden anrechnen. Die Immunität bleibt erhalten.
 - Sturm folgt den bestehenden Regeln für Unterbrechungen. Rückstoß allein bricht keine geschützte Zaubervorbereitung ab. Schild und Lebensstrom bleiben sofortig. Die Einzelheilung bleibt mindestens 0,5 s lang und die Gruppenheilung länger. Meisterschuss bleibt im Stand und durch Treffer unterbrechbar. Zeitboni gelten nur für tatsächlich vorhandene Vorbereitung.
 - Manarückgabe und Ausdauererstattung zusammen bleiben unter den realen Kosten. Schilde aus Blutbund und Blutschleier können sich nicht addieren. Es gilt der größere Restschutz ohne Verlängerung des stärkeren Schildes. Schutz durch Überheilung und zusätzliche Kettenreaktionen entfallen.

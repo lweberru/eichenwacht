@@ -10,6 +10,20 @@ export const paths = {
   sniper: ['Scharfschütze', 'ranged', 'F01 F05 F12 F19 F20'],
   trapper: ['Fallensteller', 'ranged', 'F04 F13 F17 F21 F22'],
 }
+// The book, previews and server resolve actions from the same five entries per path.
+const trainingPaths = new Map(
+  Object.entries(paths).flatMap(([path, [, , keys]]) => keys.split(' ').map(key => [key, path])),
+)
+export const pathForAction = key => trainingPaths.get(key)
+export const potency = points => 1 + points * 0.003
+export const guardLife = points => 1 + points * 0.0025
+export const guardProtection = points => points * 0.0016
+export const shotBonus = points => points * 0.003
+export const trapRadius = points => 1 + points * 0.002
+export function actionPower(p, key) {
+  const id = pathForAction(key)
+  return id && id !== 'guard' ? potency(mastery(p, id)) : 1
+}
 export const steps = [10, 25, 50, 75, 100]
 export const pathsBySkill = {
   magic: ['magic'],
@@ -100,7 +114,7 @@ export const bonuses = {
   guard: [
     'Eiserne Haut +300 ms',
     'Schildstoß −2 AU, Betäubung +0,4 s',
-    'Schildfestung +4 AU bei Schutz, 8 % weniger Schaden mit Nahkampfwaffe',
+    'Schildfestung +4 AU bei Schutz',
     'Banner +0,5 m, Betäubung insgesamt +0,6 s',
     'Gegenstoß · nach Abwehr Schildstoß +60 % Waffenschaden',
   ],

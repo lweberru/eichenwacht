@@ -1,3 +1,4 @@
+import { guardLife, mastery as attuned } from './masteries.js'
 import { mounts } from './mounts.js'
 import { catalog, rank } from './skillCatalog.js'
 import { learningFactor } from './recovery.js'
@@ -15,9 +16,20 @@ export function manaPool(p, scale = manaScale) {
 export function maxima(p) {
   const { str, dex } = p.stats
   return {
-    hp: Math.round((75 + str + Math.round(Math.max(0, str - 25) * 0.4) + Math.round(175 * growth(str))) * (1 + runePower(p, 'life'))),
+    hp: Math.round((75 + str + Math.round(Math.max(0, str - 25) * 0.4) + Math.round(175 * growth(str))) * (1 + runePower(p, 'life')) * guardLife(attuned(p, 'guard'))),
     sp: Math.round((75 + dex + Math.round(50 * growth(dex))) * (1 + runePower(p, 'stamina'))),
     mp: manaPool(p),
+  }
+}
+// A larger defender bar must not heal wounds when changing weapons or plans.
+// Record the old max before a change and apply the ratio once, without rounding.
+export function guardTransition(p) {
+  const prior = attuned(p, 'guard')
+  const hp = p.stats && maxima(p).hp
+  const fraction = hp && Math.min(1, Math.max(0, p.hp / hp))
+  return () => {
+    if (hp && prior !== attuned(p, 'guard') && Number.isFinite(fraction))
+      p.hp = fraction * maxima(p).hp
   }
 }
 export const speedBonus = (level = 25) => (level - 25) * 0.002 + 0.05 * growth(level)

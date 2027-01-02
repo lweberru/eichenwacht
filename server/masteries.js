@@ -4,7 +4,7 @@ import { instructors } from '../client/martialGrounds.js'
 import { combatTime } from '../client/survival.js'
 import { budget, limits, paths, validPlan, needsReset, points, resetCost } from '../client/masteries.js'
 import { arts } from '../client/martial.js'
-import { maxima, weapons } from '../client/progression.js'
+import { maxima, weapons, guardTransition } from '../client/progression.js'
 import { randomUUID } from 'node:crypto'
 
 export function awaken(p) {
@@ -45,6 +45,12 @@ export function blocked(g, s) {
   )
     return 'Warte, bis deine Kampfeffekte abgelaufen sind.'
 }
+function applyPlan(p, plan) {
+  const adjust = guardTransition(p)
+  p.mastery.plan = plan
+  adjust()
+}
+
 export function handleMastery(g, s, m) {
   const { p } = s,
     now = g.now
@@ -85,7 +91,7 @@ export function handleMastery(g, s, m) {
     if (price !== m.price || !(p.bag.gold >= price) || !validPlan(p, order.plan))
       return fail('Prüfe Gold und Verteilung.')
     p.bag.gold -= price
-    data.plan = order.plan
+    applyPlan(p, order.plan)
     data.changed = now
     delete data.order
     data.revision++
@@ -109,7 +115,7 @@ export function handleMastery(g, s, m) {
     data.order = { plan, path, stage: 0, ready: now + 21600000, price: 20 * budget(p) }
     g.note(p, 'Meisterprüfung begonnen. Deine bisherige Wahl bleibt aktiv.')
   } else {
-    data.plan = plan
+    applyPlan(p, plan)
     g.note(p, 'Meisterschaft übernommen.', 'gold')
   }
   data.revision++
@@ -149,6 +155,7 @@ function practice(g, s, plan, order, mode) {
     if (p === actor && keys.has(key) && match.arena.now >= match.start) match.training.used.add(key)
   }
   actor.mastery = { plan }
+  actor.hp = maxima(actor).hp
   const loan = order || mode === 'loan'
   for (const p of [actor, other.fighter.p]) {
     p.leagueFighter = true
@@ -164,7 +171,7 @@ function practice(g, s, plan, order, mode) {
     if (p !== actor) {
       delete p.mastery
       p.weapon = 'blade'
-      p.hp = Math.max(50, Math.round(p.hp * (stage === 2 ? 0.8 : 0.55)))
+      p.hp = Math.max(50, Math.round(maxima(p).hp * (stage === 2 ? 0.8 : 0.55)))
       p.skills.blade = Math.min(p.skills.blade || 0, 35)
     }
   }
@@ -225,7 +232,7 @@ export function chooseAgent(p) {
     const id = current[0]
     const plan = { ...p.mastery.plan, [id]: p.mastery.plan[id] + free }
     if (validPlan(p, plan)) {
-      p.mastery.plan = plan
+      applyPlan(p, plan)
       p.mastery.revision++
     }
     return
@@ -237,6 +244,6 @@ export function chooseAgent(p) {
   const known = new Set([...(p.book || []), ...(p.arts || [])])
   const score = (id) => paths[id][2].split(' ').filter((k) => known.has(k)).length
   const best = options.filter((k) => score(k) >= Math.max(...options.map(score)) - 1)
-  p.mastery.plan = { [best[seed % best.length]]: budget(p) }
+  applyPlan(p, { [best[seed % best.length]]: budget(p) })
   p.mastery.revision++
 }

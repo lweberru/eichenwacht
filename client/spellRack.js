@@ -4,7 +4,7 @@ import {tuned} from './spellBalance.js'
 import { abilityKey } from './abilityKeys.js'
 import { comboBadge, currentArt, activeSchool, artCategories, artLayout, artStatus, artCooldown,
   chapterOf, learnedIn, schoolIds, schoolOf, favoriteLimit } from './martialRack.js'
-import { t, hasSource } from './i18n.js'
+import { t, hasSource, language } from './i18n.js'
 import { arts, availableSupply, usesLeft } from './martial.js'
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
@@ -287,7 +287,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget, restock
         (!next.target || !getTarget() || next.target===getTarget()) && finishers[next.id]?.includes(k)))
       const mode = selecting ? 'sort' : wait ? 'wait' : reason ? 'spent' : 'ready'
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
-      const desc = [school ? s.description : spellText(p, k, s, state.now),...activeBonuses(p,k).map(v=>'✦ '+t(v))].join(' · ')
+      const desc = [school ? s.description : spellText(p, k, s, state.now),...activeBonuses(p,k,language()).map(v=>'✦ '+t(v))].join(' · ')
       const key = abilityKey(p,k)
       const count = usesLeft(p, s.cost, !school && p.freeCombat)
       const sig = [mode, key, count, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')

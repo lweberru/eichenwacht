@@ -10,7 +10,7 @@ import { angry } from './taming.js'
 import { boss } from './warrior.js'
 import { versusPlayer } from './combat.js'
 
-import {mastery} from '../client/masteries.js'
+import { mastery, actionPower, trapRadius } from '../client/masteries.js'
 import {prime} from './masteryEffects.js'
 const trap = id => id === 'F04' || id === 'F17' || id === 'F22'
 const status = { F17: 'smokeUntil', F18: 'suppressedUntil', F21: 'cloudUntil', F22: 'caltropsUntil' }
@@ -53,11 +53,13 @@ export class HunterFields {
   place(p, id, point, normal, focus, step, credit, mode = p.weapon) {
     const g = this.g, art = arts[id], at = g.now
     const { x, z } = id === 'F04' ? p : point
-    const training = trap(id) ? mastery(p, 'trapper') : 0
+    const training = trap(id) || id === 'F21' ? mastery(p, 'trapper') : 0
     const armed = id === 'F04' || id === 'F17' || (id === 'F22' && training >= 10)
     const duration = armed ? arts.F04.duration : id === 'F18' ? art.interval : art.duration
-    const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius: art.radius+(id==='F17' && mastery(p,'trapper')>=50?0.3:0),
-      at, until: at + duration, normal, armed, training, step, focus: g.online.get(focus)?.p,
+    const radius = art.radius * trapRadius(training) + (id === 'F17' && training >= 50 ? 0.3 : 0)
+    const power = actionPower(p, id)
+    const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius, power,
+      at, until: at + duration, normal: normal * power, armed, training, step, focus: g.online.get(focus)?.p,
       occupants: [], credit, distances: id === 'F22' ? new WeakMap() : null }
     if (!this.live(f)) return
     // Each landed arrow supplies one quarter of covering fire. Interruption
@@ -146,7 +148,7 @@ export class HunterFields {
           }
           continue
         }
-        const [m] = this.targets(f, arts.F04.radius)
+        const [m] = this.targets(f, arts.F04.radius * trapRadius(f.training))
         if (!m) continue
         prime(f.owner,'trapper',this.g.now,m)
         if (f.id === 'F04') {
@@ -184,7 +186,7 @@ export class HunterFields {
         total = Math.min(total, Math.floor(maxima(m).hp * cap), versusPlayer(f.normal, 950, false, lock))
       } else if (id !== 'F18' && boss(m)) total *= 0.8
       let damage = Math.round(pulse * total / count) - Math.round((pulse - 1) * total / count)
-      if (pulse===1 && id==='F21' && mastery(f.owner,'trapper')>=75)damage=Math.round(damage*1.05)
+      if (pulse===1 && id==='F21' && f.training>=75)damage=Math.round(damage*1.05)
       if (m.name && id !== 'F18') damage = g.war.dotDamage(f.owner, m, id, damage)
       if (damage > 0) {
         this.train(f)
@@ -205,7 +207,7 @@ export class HunterFields {
       const before = f.distances.get(m) || 0
       if(!before)prime(f.owner,'trapper',this.g.now,m)
       const hp = m.name && maxima(m).hp
-      const cost = d => hp ? Math.floor(hp * Math.min(0.10, 0.015 * d)) : Math.round(f.normal * Math.min(1.8, 0.18 * d))
+      const cost = d => hp ? Math.floor(hp * Math.min(0.10, 0.015 * d * f.power)) : Math.round(f.normal * Math.min(1.8, 0.18 * d))
       const damage = cost(before + meters) - cost(before)
       f.distances.set(m, before + meters)
       if (damage > 0) {

@@ -15,7 +15,7 @@ import { interruptWindUp, isPhasedBoss } from './techniques.js'
 import { concealed, detects } from './karma.js'
 import { pursue } from './pursuit.js'
 
-import {mastery} from '../client/masteries.js'
+import { mastery, actionPower, guardProtection, shotBonus } from '../client/masteries.js'
 export function trialEquipment(p) {
   Object.assign(p.bag, { gold: 1286, bow: 1, crossbow: 1, shield: 1, arrow: 40 })
   for (const key of Object.keys(martialItems)) p.bag[key] = /manual/i.test(key) ? 1 : 10
@@ -147,8 +147,18 @@ export class WarriorEffects {
   power(p, pvp, target, opening = false, bonus = 0) {
     const shout = this.get('N13', p)
     const boost = (shout && joined(this.g, p, shout.source) ? 0.12 : 0) + (this.get('N25', p) ? 0.30 : 0)
-    return 1 + Math.min(pvp ? 0.30 : 0.60, boost + bonus +
-      (target && this.marked(p, target) ? 0.15 : 0) + (opening ? (pvp ? 0.12 : 0.25) : 0))
+    const marked = target && this.marked(p, target)
+    let training = 0
+    if (target) {
+      // Only direct shots pass a target. Multiple triggers never count twice.
+      if (opening || marked || dist(p, target) >= 12) training += mastery(p, 'sniper')
+      const now = this.g.now
+      if (target.cloudUntil > now || target.smokeUntil > now || target.caltropsUntil > now ||
+          target.slow > now || target.rootUntil > now || target.stunnedUntil > now)
+        training += mastery(p, 'trapper')
+    }
+    return 1 + shotBonus(training) + Math.min(pvp ? 0.30 : 0.60, boost + bonus +
+      (marked ? 0.15 : 0) + (opening ? (pvp ? 0.12 : 0.25) : 0))
   }
   defense(p) {
     return 1 - Math.max(this.get('N05', p)?.strength || 0, this.get('F11', p)?.strength || 0)
@@ -159,7 +169,7 @@ export class WarriorEffects {
   }
   mitigation(p, protection, pvp) {
     // A defensive training plan only protects while wielding a melee weapon.
-    let factor = protection * (mastery(p, 'guard') >= 50 ? 0.92 : 1)
+    let factor = protection * (1 - guardProtection(mastery(p, 'guard')))
     for (const id of ['N02', 'N15', 'N18', 'N25']) {
       const e = this.get(id, p)
       if (e && (id !== 'N15' || allied(e.source, p))) factor *= 1 - this.protection(e)
@@ -274,7 +284,7 @@ export class WarriorEffects {
         break
       case 'F19': {
         const stealth = rank(p, 'stealth')
-        p.cloakUntil = g.now + (g.arena || p.duelUntil > g.now ? 8000 + 40 * stealth : 15000 + 100 * stealth)
+        p.cloakUntil = g.now + Math.round((g.arena || p.duelUntil > g.now ? 8000 + 40 * stealth : 15000 + 100 * stealth) * actionPower(p, id))
         this.combos.open(p, id)
         const owner = g.online.get(p.id)
         this.flash(id, p, p)

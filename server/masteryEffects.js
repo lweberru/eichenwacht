@@ -1,4 +1,4 @@
-import { mastery, sharedTimers, sacrifice } from '../client/masteries.js'
+import { mastery, actionPower, sharedTimers, sacrifice } from '../client/masteries.js'
 import { maxima } from '../client/progression.js'
 import { dist } from '../client/world.js'
 
@@ -50,13 +50,13 @@ export function releaseMagic(g, p, key, spell, foe) {
   if (key === 'bloodmark')
     p.bloodMark = {
       target: foe.id,
-      until: now + (spell.duration ?? 6) * 1000 + (mastery(p, 'blood') >= 25 ? 1000 : 0),
+      until: now + Math.round((spell.duration ?? 6) * 1000 * actionPower(p, key)) + (mastery(p, 'blood') >= 25 ? 1000 : 0),
     }
   else if (key === 'veil') {
     delete p.ward
-    p.bloodShield = { amount: life * 0.1, until: now + (spell.duration ?? 4) * 1000 }
+    p.bloodShield = { amount: life * 0.1 * actionPower(p, key), until: now + (spell.duration ?? 4) * 1000 }
   } else if (key === 'gust') {
-    p.gustUntil = now + (spell.duration ?? 2) * 1000 + (mastery(p, 'storm') >= 50 ? 250 : 0)
+    p.gustUntil = now + Math.round((spell.duration ?? 2) * 1000 * actionPower(p, key)) + (mastery(p, 'storm') >= 50 ? 250 : 0)
     p.gustOrigin = { x: p.x, z: p.z }
   } else return false
   g.event(p, key, foe || p)

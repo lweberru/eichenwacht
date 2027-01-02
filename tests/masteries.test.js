@@ -285,7 +285,7 @@ test('Templates respect every rank and preview never changes active effects', ()
     specialty({ ...p, look: { gender: 1 }, mastery: { plan: template(p, 'healer') } }),
     'Eisheilerin',
   )
-  assert.deepEqual(activeBonuses({ ...p, mastery: { plan: { light: 75 } } }, 'heal'), ['Heilung −80 ms'])
+  assert.deepEqual(activeBonuses({ ...p, mastery: { plan: { light: 75 } } }, 'heal'), ['Heilung +22,5 %', 'Heilung −80 ms'])
   const panel = masteryPanel(),
     state = g.snapshot(s),
     sent = []
@@ -385,4 +385,87 @@ test('Opening a book action selects its path and preview without spending or rep
   assert.match(view, /<h3>Frost · 25/)
   assert.match(view, /<b>Eissplitter · Rang 20 · Alrik<\/b>/)
   assert.equal(state.me.mastery, undefined)
+})
+
+import { maxima } from '../client/progression.js'
+import { spellDamage, fieldDamage, healingPower } from '../client/vitals.js'
+import { actionPower } from '../client/masteries.js'
+
+test('Jeder Punkt verstärkt nur den eigenen Weg, einschließlich Feldern, Lichtlanze und Heilwellen', () => {
+  const { p, g } = world()
+  const patient = g.create('two', 'Mira')
+  const damage = (key, pvp) => spellDamage(p, tuned(p, key), g.now, 0, pvp)
+  const pulse = (key, pvp) => fieldDamage(p, zone(p, key), g.now, pvp)
+  const base = Object.fromEntries(['heal', 'lifeflow', 'spring', 'chorus'].map(key =>
+    [key, healingPower(p, key, patient)]))
+  const before = [true, false].map(pvp => [damage('ice', pvp), pulse('hail', pvp), damage('ray', pvp), damage('fire', pvp)])
+  p.mastery.plan = { frost: 60, light: 40 }
+  for (const [i, pvp] of [true, false].entries()) {
+    const [ice, hail, ray, fire] = before[i]
+    assert.ok(Math.abs(damage('ice', pvp) - ice * 1.18) <= 1)
+    assert.equal(pulse('hail', pvp), Math.round(hail * 1.18))
+    assert.ok(Math.abs(damage('ray', pvp) - ray * 1.12) <= 1)
+    assert.equal(damage('fire', pvp), fire)
+  }
+  for (const key of ['heal', 'lifeflow', 'spring'])
+    assert.equal(healingPower(p, key, patient), base[key] * 1.12)
+  assert.equal(healingPower(p, 'chorus', patient), base.chorus)
+  const old = zone(p, 'hail')
+  p.mastery.plan = { flame: 100 }
+  assert.equal(old.schoolPower, 1.18)
+  assert.equal(zone(p, 'hail').schoolPower, 1)
+  assert.equal(tuned(p, 'fire', { fire: { power: 42 } }).power, 42)
+  assert.equal(tuned(p, 'fire', { fire: { power: 42 } }).schoolPower, 1.3)
+})
+
+test('Alle neun Wege folgen dem aktiven Waffenrang. Fremde und allgemeine Aktionen bleiben neutral', () => {
+  for (const [path, [, group, keys]] of Object.entries(paths)) {
+    const weapon = { melee: 'blade', ranged: 'archery', magic: 'magic' }[group]
+    const p = { weapon, skills: { [weapon]: 55 }, mastery: { plan: { [path]: 100 } } }
+    for (const key of keys.split(' ')) {
+      assert.equal(actionPower(p, key), path === 'guard' ? 1 : 1.165)
+      assert.ok(activeBonuses(p, key).length > 0)
+      assert.equal(actionPower({ ...p, weapon: group === 'magic' ? 'axe' : 'magic' }, key), 1)
+    }
+    assert.equal(actionPower(p, 'portal'), 1)
+    assert.equal(actionPower(p, 'chorus'), 1)
+  }
+})
+
+test('Verteidigung trägt verwundete Figuren anteilig durch Waffenwechsel, ohne Heilung oder Stapeln', () => {
+  const { g, p, s } = world()
+  p.skills.blade = 100
+  p.mastery.plan = { guard: 100 }
+  const base = maxima(p).hp
+  p.hp = base * 0.6
+  for (let i = 0; i < 5; i++) {
+    for (const weapon of ['blade', 'magic']) {
+      g.now += 3000
+      g.handle(s, { op: 'weapon', item: weapon })
+      assert.equal(p.weapon, weapon)
+      const active = weapon === 'blade'
+      assert.equal(maxima(p).hp, active ? Math.round(base * 1.25) : base)
+      assert.equal(g.war.mitigation(p, 1, true), active ? 0.84 : 1)
+      assert.ok(Math.abs(p.hp / maxima(p).hp - 0.6) < 1e-8)
+    }
+  }
+})
+
+test('Schützen belohnen Position und Kontrolle je einmal, allgemeine Schläge bleiben neutral', () => {
+  const { g, p } = world()
+  p.weapon = 'archery'
+  p.skills.archery = 100
+  p.mastery.plan = { sniper: 60, trapper: 40 }
+  const foe = { x: p.x, z: p.z + 11 }
+  const power = () => g.war.power(p, true, foe)
+  assert.equal(power(), 1)
+  foe.z++
+  assert.equal(power(), 1.18)
+  foe.stunnedUntil = foe.rootUntil = g.now + 500
+  assert.equal(power(), 1.3)
+  assert.equal(g.war.power(p, false), 1)
+  foe.z--
+  assert.equal(power(), 1.12)
+  g.now += 500
+  assert.equal(power(), 1)
 })

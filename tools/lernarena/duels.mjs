@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { rooms } from '../../client/arenaRooms.js'
 import { duelWeights } from '../../server/duelWeights.js'
 import { paths, validPlan } from '../../client/masteries.js'
-import { weapons } from '../../client/progression.js'
+import { weapons, maxima } from '../../client/progression.js'
 import { spells } from '../../client/world.js'
 import { arts } from '../../client/martial.js'
 import { match } from '../leagueBalance.mjs'
@@ -42,6 +42,7 @@ function specialize(p, n) {
         : { [keys[i]]: rank - share, [keys[(i + 1) % keys.length]]: share }
   assert(validPlan(p, plan))
   p.mastery = { plan }
+  p.hp = maxima(p).hp
 }
 const classroom = ['', 'K', 'J', 'M', 'KJM']
 if (mode === 'train' || mode === 'check') {

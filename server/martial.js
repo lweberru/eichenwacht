@@ -20,7 +20,7 @@ import { samePlane } from './instances.js'
 import { concealed, detects, reveal } from './karma.js'
 import { freePoint, lands, recharge, versusPlayer } from './combat.js'
 
-import {trainedArt,mastery} from '../client/masteries.js'
+import { trainedArt, mastery, actionPower } from '../client/masteries.js'
 import {artBoost,artContact} from './masteryEffects.js'
 
 function missing(p, cost) {
@@ -312,7 +312,7 @@ function strike(g, s, a, target) {
   if (ranged) Object.assign(motion, { art: id, step: a.count, bonus: a.streak })
   else if (id === 'N06') Object.assign(motion, { art: id, step: a.count })
   if (id === 'F05') {
-    if (g.war.add(id, p, target,art.duration+(mastery(p,'sniper')>=25?1000:0))) {
+    if (g.war.add(id, p, target,Math.round(art.duration * actionPower(p, id)) + (mastery(p,'sniper')>=25?1000:0))) {
       p.aimStarted=g.now
       g.war.combos.open(p, id, target, a.book)
     }
@@ -356,6 +356,7 @@ function strike(g, s, a, target) {
     }
   } else normal *= g.darkState(p).attackMult
   const bonus = a.combo.N05 ? (pvp ? 0.07 : 0.15) : a.combo.F04 ? (pvp ? 0.10 : 0.20) : 0
+  normal *= actionPower(p, id)
   const direct = normal * g.war.power(p, pvp, ranged ? target : null, a.opening && ranged && a.count === 1, bonus)
   normal *= g.war.power(p, pvp)
   const shield = id === 'N07' && hasShield(p) ? 1.25 : 1

@@ -14,13 +14,13 @@ import {
   mastery,
   trainedArt,
 } from './masteries.js'
-import { builds, buildName, schoolOfBuild, template, rankedPaths, applies, pathForAction, themes } from './specializations.js'
+import { scalingText, builds, buildName, schoolOfBuild, template, rankedPaths, applies, pathForAction, themes } from './specializations.js'
 import { catalog } from './skillCatalog.js'
 import { arts } from './martial.js'
 import { spells, dist, safe } from './world.js'
 import { art } from './itemArt.js'
 import { tuned } from './spellBalance.js'
-import { t } from './i18n.js'
+import { t, language } from './i18n.js'
 
 const mentors = { alrik: 'Alrik', garrik: 'Garrik', elara: 'Elara' }
 const groups = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
@@ -239,10 +239,9 @@ export function masteryPanel() {
     const cost = (q) =>
       spells[action] ? tuned(q, action).mana + ' MP' : trainedArt(q, action, data).sp + ' ' + t('AU')
     const impact = (value) =>
-      bonuses[selected]
+      [scalingText(selected, value, language(), action), ...bonuses[selected]
         .filter((_, i) => steps[i] <= value && applies(selected, i, action))
-        .map((v) => t(v))
-        .join(' · ') || '–'
+        .map((v) => t(v))].filter(Boolean).join(' · ') || '–'
     return (
       '<aside style="--path:' +
       themes[selected][0] +
@@ -251,6 +250,8 @@ export function masteryPanel() {
       ' · ' +
       n +
       '</h3>' +
+      '<p>' + t('Aktiv') + ' · ' + (scalingText(selected, active, language()) || '–') +
+      '<br>' + t('Entwurf') + ' · ' + (scalingText(selected, n, language()) || '–') + '</p>' +
       '<small>' +
       t('Für Boni zählt der aufgerundete Rang der ausgerüsteten Waffe. Die letzte Stufe wirkt ab Rang 96.') +
       '</small>' +

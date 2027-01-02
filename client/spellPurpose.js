@@ -1,3 +1,4 @@
+import { actionPower, mastery, sacrifice } from './masteries.js'
 import { language } from './i18n.js'
 import { singleReach, groupReach, prayerRadius, prayerProtection } from './arcana.js'
 
@@ -36,7 +37,7 @@ const purposes = {
   ray: ['Verletzt ein Ziel. Ein Treffer verstärkt deine nächste wirksame Heilung innerhalb von 6 s um 5 %.', 'Damages a target. A hit boosts your next effective heal within 6 s by 5%.', 'Blesse une cible. Toucher renforce de 5 % ton prochain soin effectif dans les 6 s.', 'Daña a un objetivo. Un impacto mejora un 5 % tu próxima cura efectiva en los siguientes 6 s.'],
   bloodmark: ['Markiert einen Gegner für {d} s. Bereitet Aderstich oder Bluternte vor.', 'Marks an enemy for {d} s to set up Vein Sting or Blood Harvest.', 'Marque un ennemi pendant {d} s pour préparer la piqûre ou la moisson de sang.', 'Marca a un enemigo durante {d} s para preparar la punción o la cosecha de sangre.'],
   splinter: ['Trifft einen Gegner. Gegen verlangsamte Ziele steigt der Schaden um 15 %.', 'Hits one enemy. Slowed targets take 15% more damage.', 'Frappe un ennemi. Les cibles ralenties subissent 15 % de dégâts supplémentaires.', 'Golpea a un enemigo. Los objetivos ralentizados reciben un 15 % más de daño.'],
-  veil: ['Opfert 4 % Leben für einen Schild über 10 % deines maximalen Lebens. Hält bis zu {d} s und ersetzt Mondschutz.', 'Sacrifices 4% health for a shield worth 10% of maximum health. Lasts up to {d} s and replaces Moon Ward.', 'Sacrifie 4 % de vie pour un bouclier de 10 % de vie maximale. Dure jusqu’à {d} s et remplace la protection lunaire.', 'Sacrifica un 4 % de salud por un escudo del 10 % de la salud máxima. Dura hasta {d} s y sustituye la protección lunar.'],
+  veil: ['Opfert {cost} % Leben für einen Schild über {shield} % deines maximalen Lebens. Hält bis zu {d} s und ersetzt Mondschutz.', 'Sacrifices {cost}% health for a shield worth {shield}% of maximum health. Lasts up to {d} s and replaces Moon Ward.', 'Sacrifie {cost} % de vie pour un bouclier de {shield} % de vie maximale. Dure jusqu’à {d} s et remplace la protection lunaire.', 'Sacrifica un {cost} % de salud por un escudo del {shield} % de la salud máxima. Dura hasta {d} s y sustituye la protección lunar.'],
   gust: ['Erhöht dein Lauftempo für {d} s um 20 %.', 'Increases running speed by 20% for {d} s.', 'Augmente ta vitesse de course de 20 % pendant {d} s.', 'Aumenta tu velocidad de carrera un 20 % durante {d} s.'],
   bloodreap: ['Verbraucht dein Blutmal am getroffenen Gegner. Heilt dich um 30 % des Schadens, höchstens 6 % deines Lebens.', 'Consumes your Blood Mark on hit and heals you for 30% of damage, up to 6% of your health.', 'Consomme ta marque de sang sur la cible touchée et te rend 30 % des dégâts, dans la limite de 6 % de ta vie.', 'Consume tu marca de sangre al golpear y te cura un 30 % del daño, hasta el 6 % de tu salud.'],
 }
@@ -55,6 +56,14 @@ export function spellPurpose(p, key, spell) {
       : phrase('dein Team sowie deine Gildenmitglieder', 'your team and guild members', 'ton équipe et ta guilde', 'tu equipo y tu gremio'),
     group: p.leagueFighter ? phrase('ein Team', 'a team', 'une équipe', 'un equipo')
       : phrase('ein Team oder eine Gilde', 'a team or guild', 'une équipe ou une guilde', 'un equipo o gremio'),
+  }
+  if (key === 'veil') {
+    values.cost = Math.round(sacrifice(p, key) * 100)
+    values.shield = (10 * actionPower(p, key)).toLocaleString(language())
+  }
+  if (key === 'bloodmark' || key === 'gust') {
+    const extra = key === 'bloodmark' ? (mastery(p, 'blood') >= 25 ? 1 : 0) : (mastery(p, 'storm') >= 50 ? 0.25 : 0)
+    values.d = (values.d * actionPower(p, key) + extra).toLocaleString(language())
   }
   return text.replace(/\{(\w+)\}/g, (_, key) => values[key])
 }

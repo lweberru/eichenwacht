@@ -1,3 +1,4 @@
+import { actionPower } from './masteries.js'
 import { runePower, bonuses, worn, relicOf } from './gear.js'
 import { growth, maxima, manaScale, rank } from './progression.js'
 
@@ -66,7 +67,7 @@ export const potionSeconds = (p) => 45 + rank(p, 'alchemy') * 0.45
 // Life capacity always belongs to the patient. A group can contain targets
 // of very different levels even when they receive the very same spell.
 export function healingPower(caster, key, patient = caster) {
-  const base = baseHealing(caster, key, patient)
+  const base = baseHealing(caster, key, patient) * actionPower(caster, key)
   const power = runePower(caster, 'healing')
   return power ? Math.round(base * (1 + power) * 100) / 100 : base
 }
@@ -104,13 +105,13 @@ const magicPower = (p, now) => spellBonus(p) + (p.insight > now ? potionPower(p,
 // A landed direct spell returns half its mana premium over a basic staff hit.
 // Charge the full cast first so misses and lost targets never grant a refund.
 export const duelRefund = (spell) => Math.max(0, Math.round((spell.mana - 5) / 2))
-export const duelHealLimit = (p) => Math.round(21 + 0.12 * maxima(p).hp)
+export const duelHealLimit = (p) => Math.round((21 + 0.12 * maxima(p).hp) * actionPower(p, 'heal'))
 
 export function spellDamage(p, spell, now, tier = 0, duel = false) {
   const magic = rank(p, 'magic')
   const knowledge = rank(p, 'evaluate')
   const bonus = magicPower(p, now) + Math.floor(magic / 5) + Math.floor(knowledge / 10)
-  const multiplier = 1 + bonuses(p).spell / (duel ? 200 : 100)
+  const multiplier = (1 + bonuses(p).spell / (duel ? 200 : 100)) * (spell.schoolPower ?? 1)
   if (duel) {
     // At full aptitude the unbuffed bonus reaches 50 and a legendary staff adds 12.
     const [low, high] = spell.duel
@@ -125,6 +126,10 @@ export function spellDamage(p, spell, now, tier = 0, duel = false) {
 }
 
 export function fieldDamage(p, field, now, duel = false) {
+  return Math.round(baseFieldDamage(p, field, now, duel) * (field.schoolPower ?? 1))
+}
+
+function baseFieldDamage(p, field, now, duel) {
   // Spread the extra damage over the field's lifetime. A trap fires once.
   const pulses = field.trigger ? 1 : field.duration
   const skill = rank(p, 'magic') + rank(p, 'evaluate') * 0.5

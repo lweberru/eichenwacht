@@ -415,7 +415,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       b.classList.toggle('favorite', favorites.includes(id))
       if (known && equipped) b.dataset.drag = id
       else delete b.dataset.drag
-      const bonus = known ? activeBonuses(p, id) : []
+      const bonus = known ? activeBonuses(p, id, language()) : []
       b.classList.toggle('path-boost', !!bonus.length)
       const hint = martial ? [t(pathLabel(id)), ...bonus.map(v => t(v))].join(' · ') : ''
       if (b.title !== hint) b.title = hint
@@ -427,7 +427,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
 
   const values = find('.spell-values')
   function describe(p, description, learned, details = '') {
-    const bonus = learned ? activeBonuses(p, selected) : []
+    const bonus = learned ? activeBonuses(p, selected, language()) : []
     text(info, description)
     text(values, [details, ...bonus.map(v => '✦ ' + t(v))].filter(Boolean).join(' · '))
     values.hidden = !values.textContent

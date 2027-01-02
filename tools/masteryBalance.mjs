@@ -1,4 +1,5 @@
 import { match } from './leagueBalance.mjs'
+import { maxima } from '../client/progression.js'
 import { paths } from '../client/masteries.js'
 import { rooms } from '../client/arenaRooms.js'
 import { spells } from '../client/world.js'
@@ -59,6 +60,7 @@ for (const [i, left] of candidates.entries()) {
             const [subject] = queue.splice(at, 1)
             p.skills[p.weapon] = tier
             p.mastery = { plan: { [subject]: tier } }
+            p.hp = maxima(p).hp
             p.book = Object.keys(spells).filter((k) => !(spells[k].level > tier))
             p.arts = Object.keys(arts).filter((k) => !(arts[k].rank > tier))
           }

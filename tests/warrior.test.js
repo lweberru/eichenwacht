@@ -479,9 +479,9 @@ test('Verteidiger verlängern beide Betäubungen, schützen nur in Nahkampfhaltu
       const { g, p, m, cast } = setup({ player: true, shield: true })
       p.skills.blade = 75
       p.mastery = { plan: { guard } }
-      assert.equal(g.war.mitigation(p, 1, true), guard >= 50 ? 0.92 : 1)
+      assert.equal(g.war.mitigation(p, 1, true), 1 - guard * 0.0016)
       assert.equal(g.war.mitigation(p, 0.55, true), 0.55)
-      assert.equal(g.war.mitigation(p, 1, false), guard >= 50 ? 0.92 : 1)
+      assert.equal(g.war.mitigation(p, 1, false), 1 - guard * 0.0016)
       cast(id)
       assert.equal(m.stunnedUntil, g.now + base + extra)
       assert.equal(m.stunImmune, m.stunnedUntil + 8000)
