@@ -363,7 +363,7 @@
 #key-mode[data-road=true] { color:#b5edcd; border-color:#579e8f }
 .touch #key-mode { display:none }
 #key-desk {
-  width: min(1120px,96vw);
+  width: min(1260px,97vw);
   max-height: 92dvh;
   box-sizing:border-box;
   padding:clamp(10px,2vw,24px);
@@ -375,31 +375,57 @@
   overflow:auto;
 }
 #key-desk::backdrop { background:#02090ebf }
+
 #key-desk :is(header,nav,footer) { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
-#key-desk header { justify-content:space-between; color:#ffdc99; font: bold 24px Georgia,serif; margin-bottom:12px }
-#key-desk header button { font-size:22px; padding:2px 12px }
-#key-desk footer { justify-content:flex-end }
-#key-desk nav i { flex:1 }
-#key-desk button { background:#14212c; border:1px solid #78694f; border-radius:7px; color:inherit; font-size:14px; padding:9px 13px; cursor:pointer }
-#key-desk button:is([aria-pressed=true],:enabled:hover,:focus-visible) { background:#23584e; border-color:#ffdc99; box-shadow:inset 0 0 0 1px #ffdc99 }
-#key-desk section { overflow:auto; padding:6px; background:#0a141b88; border-radius:9px }
-#key-desk section div { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; min-width:840px }
-#key-desk section div+div { margin-top:5px; transform:translateX(2%) }
-#key-desk section button { display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; padding:5px 2px; min-height:92px; border-color:#688ba0; cursor:grab; overflow:hidden }
-#key-desk section button > * { pointer-events:none }
-#key-desk section .common { border-color:#d0a669 }
-#key-desk section kbd { position:absolute; top:3px; left:5px; font:bold 15px monospace; color:#bce4fc }
-#key-desk .common kbd, #key-desk .key-guide b { color:#ffda8b }
-#key-desk .future .art { opacity:.5; filter:grayscale(.55) }
-#key-desk .future:after { content:'◇'; position:absolute; top:2px; right:4px; color:#c7d2d3 }
-#key-desk section button:disabled { cursor:default; opacity:1 }
-#key-desk section .fixed { background:#25323a; border-color:#34434a; color:#bdcccc }
-#key-desk section .art { width:32px; height:32px; flex:none; margin-bottom:5px }
-#key-desk section span:not(.art) { font-size:12px; line-height:1.16; max-width:100%; white-space:normal; overflow-wrap:anywhere; hyphens:auto }
-#key-desk p { color:#c3d3d5; margin:11px 0 }
-#key-desk [role=status] { color:#f5ebd6 }
-@media(max-width:740px) {
-  #key-desk nav i { flex-basis:100% }
-  #key-desk section div { min-width:0; grid-template-columns:repeat(4,minmax(0,1fr)) }
-  #key-desk section div+div { transform:none }
+#key-desk :is(header,strong) { color:#ffdc99; font:bold 16px Georgia,serif }
+#key-desk header { justify-content:space-between; margin-bottom:8px }
+#key-desk header strong { font-size:23px }
+#key-desk footer { justify-content:flex-end; margin-top:12px }
+#key-desk nav i { flex:1; color:#98b9bc; font:13px monospace }
+#key-desk :is(button,input) { --ink:#ffe4ad; background:#14212c; border:1px solid #73664e; border-radius:7px; color:var(--ink); font-size:14px; padding:8px 11px; cursor:pointer; min-width:0 }
+#key-desk .kd-grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(278px,26vw,330px); gap:16px; margin-top:14px }
+#key-desk section { min-width:0 }
+#key-desk aside { display:flex; flex-direction:column; gap:8px; min-height:0 }
+#key-desk input { width:100%; background:#08131b; color:white; cursor:text }
+#key-desk :is(.kd-groups,.kd-list,.kd-fav,.kd-bar),#key-desk .kd-board>div { display:grid; gap:4px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#key-desk .kd-list { flex:1 1 0; min-height:0; overflow:auto; grid-template-columns:1fr; align-content:start; scrollbar-width:thin }
+#key-desk .kd-groups button,#key-desk [data-place] { border-color:color-mix(in srgb,var(--ink) 44%,#0a1119); background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 14%,#101b25),#0b141f); padding:5px; display:flex; align-items:center; gap:5px; position:relative; font-size:13px }
+#key-desk [data-place] { user-select:none; -webkit-touch-callout:none; touch-action:none }
+#key-desk [data-place=list] { touch-action:pan-y; text-align:left; color:#f2ecdf; min-height:45px }
+#key-desk [data-place=list] b { display:none }
+#key-desk [data-place=list] kbd { position:static; order:1; margin-left:auto }
+#key-desk [data-place] :is(i,b,kbd) { color:var(--ink); pointer-events:none; font-style:normal }
+#key-desk [data-place] i { display:grid; place-items:center; font-size:20px }
+#key-desk [data-place] :is(i>svg,.art) { width:32px; height:32px; flex:none }
+#key-desk :is(b,.kd-groups button) svg { width:16px; height:16px; vertical-align:middle }
+#key-desk .kd-board>div { grid-template-columns:repeat(12,minmax(0,1fr)); margin-bottom:5px }
+#key-desk .kd-board>div:nth-child(2) { padding-left:3%; grid-template-columns:repeat(11,minmax(0,1fr)); margin-right:5% }
+#key-desk .kd-board>div:nth-child(3) { padding-left:6%; grid-template-columns:repeat(9,minmax(0,1fr)); margin-right:18% }
+#key-desk .kd-board { margin-bottom:10px }
+#key-desk [data-place=key] { flex-direction:column; padding:18px 2px 3px; gap:3px }
+#key-desk [data-place=key]>span { font-size:11px; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#ede8df }
+#key-desk [data-place=key] b { position:absolute; right:3px; top:1px }
+#key-desk [data-place]:disabled { opacity:.52; cursor:default }
+#key-desk kbd { font:bold 13px monospace }
+#key-desk :is([data-place=key],[data-place=slot]) kbd { position:absolute; left:4px; top:2px }
+#key-desk [role=status] { color:#a5e2d4; margin:9px 0; min-height:22px; font-size:14px }
+#key-desk :is(.kd-fav,.kd-bar) { margin:6px 0 12px; grid-template-columns:repeat(8,minmax(0,1fr)) }
+#key-desk .kd-fav { grid-template-columns:repeat(16,minmax(0,1fr)) }
+#key-desk :is([data-place=slot],[data-place=fav]) { justify-content:center; min-height:44px }
+#key-desk [data-place=slot] { padding-top:18px }
+#key-desk :is([data-place=slot],[data-place=fav]) b { display:none }
+#key-desk button:is([aria-pressed=true],:enabled:hover,:focus-visible,.kd-over) { background:#23584e; border-color:#ffdc99; box-shadow:inset 0 0 0 1px #ffdc99 }
+#key-desk button.kd-over { background:#447e6c }
+@media(max-width:1000px) {
+  #key-desk .kd-fav { grid-template-columns:repeat(8,minmax(0,1fr)) }
+  #key-desk .kd-board>div { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  #key-desk .kd-board>div:nth-child(n) { padding-left:0; margin-right:0; grid-template-columns:repeat(6,minmax(0,1fr)) }
+}
+@media(max-width:830px) {
+  #key-desk .kd-grid { grid-template-columns:1fr }
+  #key-desk .kd-list { flex-basis:240px }
+}
+@media(max-width:495px) {
+  #key-desk :is(.kd-fav,.kd-bar) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #key-desk .kd-board>div:nth-child(n) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }

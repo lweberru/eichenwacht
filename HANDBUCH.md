@@ -438,7 +438,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Wächter erlischt, regenerierst du über 5 s insgesamt 3 / 5 / 7 % deines maximalen Lebens. |
 | Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Nach einem kritischen Treffer gegen ein gepanzertes Monster trifft der nächste direkte Angriff auf dasselbe Ziel innerhalb von 6 s um 10 / 15 / 20 % stärker. |
 
-**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)
+**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. In der Empfehlung sind Q, R, F, C, G, H, T, Y und Z in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du je Profil Aktionen zuweisen, Tasten tauschen oder leeren und beide Leisten bestücken. [Alle Tasten und Profile](docs/TASTATUR.md)
 
 ## Kriegerbuch · Garrik · Übungsplatz am Nordtor · Übungspuppe
 

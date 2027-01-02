@@ -4,6 +4,13 @@
 
 Das [Update 1.3.167](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **Rucksack → Neu** siehst du deine ungesehenen Funde.
 
+## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · vorbereitet
+
+- **0 → Tastenbelegung** zeigt Fenster, Fähigkeiten, Kampfaktionen, Ausrüstung, Gepäck, Materialien und Rezepte mit Symbolen und eigenen Farben. Beide Profile lassen sich pro Buch unabhängig belegen. Antippen, Ziehen, Tauschen und Leeren funktionieren in derselben Ansicht.
+- Gelernte Fähigkeiten lassen sich auf die Favoriten des Buchs ziehen, Aktionen und Gegenstände auf die acht unteren Plätze. Die Favoriten und die gemeinsame untere Leiste bleiben beim Wechsel mit Tab erhalten.
+- **X** aktiviert standardmäßig Willenskraft. Eigene Belegungen und Push-to-Talk haben Vorrang. In der Kategorie **Kampf** findest du Willenskraft zum Umlegen.
+- Charakteransicht und Rucksack öffnen die Runenwerkstatt für das ausgewählte Ausrüstungsteil mit passender Rune oder Entnahme. Die Änderungen brauchen weiterhin einen Runenschmied und deine Bestätigung.
+
 ## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · live
 
 - Das Rucksacksymbol zählt ungesehene Gegenstandsarten. Unter **Rucksack → Neu** steht die jüngste Beute zuerst. **Neu +3** bedeutet drei hinzugekommene Exemplare, die bisherige Mengenanzeige zeigt den Bestand. Die Markierung erscheint auch im Ausrüstungsvorrat.

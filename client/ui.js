@@ -43,7 +43,7 @@ import { setupChat, chatHistory } from './hudChat.js'
 import { openKeyDesk } from './keyDesk.js'
 import { adventuring, setAdventure, fieldKeys } from './keyProfiles.js'
 import { fieldChoice } from './skillMenu.js'
-import { assignedAbility, reservedCombatKey } from './abilityKeys.js'
+import { commandKey, defaultHint } from './abilityKeys.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
@@ -770,9 +770,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       send({op:'mastery',action:'seen'})
     }
   }
-  let lastKeys
+  let lastKeys, desk
   function syncKeyHints(p) {
-    const hidden = [...'BIKCHOMJV'].filter(k => reservedCombatKey(p,k)).join('')
+    const codes = menuKeys.map(b => {
+      const id = b.parentElement.dataset.go
+      return commandKey(p,'page.'+id) || (id==='team' ? '9' : '')
+    })
+    const journalKey = defaultHint(p,'J'), rideKey = defaultHint(p,'V'), map = defaultHint(p,'M')
     const book = p.arts?t('Fähigkeiten & Spezialisierung'):schools[activeSchool(p) || 'magic']
     const free=p.arts&&p.mastery&&!state.duel&&!state.testing?budget(p)-points(p.mastery.plan):0
     pointBadge.hidden=!(free>0)
@@ -780,24 +784,28 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const visible=free>0&&!p.mastery.seen&&greeted!==p.id&&!page&&!state.combat&&!p.death&&!state.guided&&!state.lobby
     if(visible && intro.hidden)intro.innerHTML='<button data-go="mastery">✦ '+t('Spezialisierung')+' · '+free+' '+t('Punkte frei')+' ›</button><button data-dismiss-spec aria-label="'+t('Schließen')+'">×</button>'
     intro.hidden=!visible
-    const sig = [hidden,book,language(),state.guided,adventuring(p),bar.hidden].join('|')
+    const sig = [...codes,journalKey,rideKey,map,book,language(),state.guided,adventuring(p),bar.hidden].join('|')
     if (lastKeys === sig) return
     lastKeys = sig
     modeButton.hidden = bar.hidden
     modeButton.dataset.road = String(adventuring(p))
     modeButton.textContent = 'Tab · ' + t(adventuring(p) ? 'Abenteuer' : 'Kampf')
     modeButton.title = t('Tastenprofil wechseln')
-    for (const badge of menuKeys) badge.hidden = hidden.includes(badge.textContent)
+    menuKeys.forEach((badge,i) => {
+      badge.hidden = !codes[i]
+      badge.textContent = codes[i]
+    })
     const trigger = menu.querySelector('[data-go=magic]')
     trigger.setAttribute('aria-label', book)
-    trigger.title = book + (hidden.includes('B') ? '' : ' · B')
-    $('#journal b').hidden = hidden.includes('J')
-    $('#journal').title = (state.guided ? 'Startpfad' : 'Auftragsbuch') + (hidden.includes('J') ? '' : ' · J')
-    const mapKey = hidden.includes('M') ? '' : ' · M'
+    trigger.title = book + (defaultHint(p,'B') ? ' · '+defaultHint(p,'B') : '')
+    $('#journal b').hidden = !journalKey
+    $('#journal b').textContent = journalKey
+    $('#journal').title = (state.guided ? 'Startpfad' : 'Auftragsbuch') + (journalKey ? ' · '+journalKey : '')
+    const mapKey = map ? ' · '+map : ''
     $('#radar').title = 'Weltkarte' + mapKey
     $('#world-event').title = 'Weltereignis auf der Karte anzeigen' + mapKey
-    if (hidden.includes('V')) saddle.removeAttribute('aria-keyshortcuts')
-    else saddle.setAttribute('aria-keyshortcuts', 'V')
+    if (!rideKey) saddle.removeAttribute('aria-keyshortcuts')
+    else saddle.setAttribute('aria-keyshortcuts', rideKey)
   }
   const tip = $('#tip')
   for (const el of document.querySelectorAll('[data-act],.shortcut')) {
@@ -1352,11 +1360,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       windows.reset()
       return rack.resetPosition()
     }
-    if (op === 'keyDesk') return openKeyDesk(state.me, () => {
+    if (op === 'keyDesk') return desk = openKeyDesk(state.me, () => {
+      desk = null
       signature = ''
       syncKeyHints(state.me)
       render()
-    })
+    }, send, icon)
     if (b.dataset.padShape) {
       pad.dataset.shape = b.dataset.padShape
       try { localStorage.setItem('ew-strikepad', pad.dataset.shape) } catch {}
@@ -2726,7 +2735,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 ['Enter / Esc', 'Chat · Schließen'],
               ]
                 .map(([key, text]) => row('', text, '<strong>' +
-                  key.split(' / ').map(k => reservedCombatKey(p,k) ? '–' : k).join(' / ') + '</strong>'))
+                  key.split(' / ').map(k => defaultHint(p,k) || '–').join(' / ') + '</strong>'))
                 .join('')) +
           '<small class="muted-hint">Alle Details zu Steuerung und Regeln findest du im Handbuch.</small></details>' +
           '<h3>Kontoschutz (Wiederherstellungscode)</h3><div id="account-recovery"></div>'
@@ -3000,7 +3009,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ? 'Absteigen'
           : 'Aufsteigen'
       setText(saddle.lastChild, caption)
-      saddle.title = caption + ' · ' + label[p.mount || p.favorite || firstSteed(p)] + (assignedAbility(p,'V') ? '' : ' · V')
+      saddle.title = caption + ' · ' + label[p.mount || p.favorite || firstSteed(p)] + (defaultHint(p,'V') ? ' · '+defaultHint(p,'V') : '')
       saddle.classList.toggle('mounted', down)
       saddle.disabled = !!state.saddle || data.cool > 0
       if (state.saddle)
@@ -3046,6 +3055,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (trial) for (let i = 0; i < bar.children.length; i++)
       comboBadge(bar.children[i], binding(p, i + 1), state, trial.target())
     rack.update(state)
+    desk?.update(state)
     syncKeyHints(p)
     portrait($('#portrait .art'), p)
     strikepad(pad, state, icon)
@@ -3243,7 +3253,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     chooseSlot,
     changeMode,
     fieldKey(key) {
-      const row = fieldChoice(state,key)
+      const row = fieldChoice(state,key,true)
       if (!row || row.disabled)
         return notice(t(fieldKeys[key][1]) + ' · ' + (row?.wood < 2 ? t('Holz') + ' ' + row.wood + '/2' : t(row?.issue || 'Hier nicht verfügbar.')))
       localSkills.execute(row)

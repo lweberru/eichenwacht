@@ -5,6 +5,7 @@ import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire, combatTime, canHide } from './survival.js'
 import { remaining, cooldownDial, taunt } from './combat.js'
+import { commandKey } from './abilityKeys.js'
 import { adventuring, fieldKeys } from './keyProfiles.js'
 import { fishing } from './land.js'
 
@@ -109,8 +110,8 @@ function fieldAction(item) {
   return item.op === 'skill' ? item.item : item.op === 'act' && item.item === 6 ? 'fish' : item.op
 }
 const hints = new Map(Object.entries(fieldKeys).map(([k,[op]])=>[op,k]))
-export function fieldChoice(s,key) {
-  if (!fieldKeys[key] || !adventuring(s.me)) return
+export function fieldChoice(s,key,explicit = false) {
+  if (!fieldKeys[key] || (!explicit && !adventuring(s.me))) return
   return opportunities(s).find(item => fieldAction(item) === fieldKeys[key][0])
 }
 
@@ -185,7 +186,8 @@ export function skillMenu(send, act, open, art, icon) {
         }))
       : choices
     if (page * 5 >= rows.length) page = 0
-    const adventure = adventuring(state.me)
+    const hint = v => commandKey(state.me,'outdoor.'+hints.get(fieldAction(v)))
+    const adventure = rows.map(hint)
     const key = JSON.stringify([rows, page, adventure])
     if (signature === key) return
     signature = key
@@ -198,7 +200,7 @@ export function skillMenu(send, act, open, art, icon) {
             '<button data-local="' + i + '"' +
             (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
             (v.item === 'meditation' ? ' data-meditation' : '') +
-            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + (adventure && hints.has(fieldAction(v)) ? '<kbd>' + hints.get(fieldAction(v)) + '</kbd> ' : '') + v.name +
+            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + (hint(v) ? '<kbd>' + hint(v) + '</kbd> ' : '') + v.name +
             (v.op === 'camp' ? '<small class="camp-hint"><span>Holz</span> ' + v.wood + '/2' +
               (v.issue ? ' · <span>' + v.issue + '</span>' : '') + '</small>' : '') +
             (v.hint ? '<small class="camp-hint">' + v.hint + '</small>' : '') + '</span></button>',

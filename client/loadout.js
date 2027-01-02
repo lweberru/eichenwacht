@@ -1,3 +1,4 @@
+import { socketLink } from './runeDesk.js'
 import { comparison } from './comparison.js'
 import { wordClue, runeItems, runeNames, sockets } from './runeLore.js'
 import { language, t } from './i18n.js'
@@ -186,8 +187,8 @@ function description(p, now, k, { button, tags }) {
   if (p.runeVersion && k.startsWith('scroll_')) detail += '<br>' + t(wordClue(k).de)
   if (v?.stone) {
     detail += ' · ' + runeItems[v.stone].effect + (p.runeMakers?.[k] ? ' · ✦ ' + p.runeMakers[k] : '')
-    use += '<button data-go="runeForge">Runenwerkstatt</button>'
   }
+  use += socketLink(p,k)
   const id = manuals[k]
   const lesson = arts[id]
   if (runeItems[k]) {

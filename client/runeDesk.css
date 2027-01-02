@@ -587,3 +587,7 @@
     box-shadow:0 -4px 10px #131c22aa;
   }
 }
+
+#panel .rd-target {display:flex;align-items:center;gap:10px;padding:8px 0;color:#ffda90}
+#panel .rd-target button {margin-left:auto}
+#panel .socket-link {display:block;margin:6px 0;color:#99e5d0;border-color:#487e72}

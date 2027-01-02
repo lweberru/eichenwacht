@@ -1,4 +1,4 @@
-import { assignedAbility } from './abilityKeys.js'
+import { defaultHint, commandKey } from './abilityKeys.js'
 import { attackCost, maneuverSeconds } from './combat.js'
 import { availableSupply } from './martial.js'
 import { language as uiLanguage, t as translate } from './i18n.js'
@@ -119,11 +119,18 @@ export function strikepad(root, state, icon) {
       '</kbd><span>' + (dragon ? 'Abheben' : 'Sprung') + '</span></button>' +
       (state.artActions
         ? '<button data-op="will" aria-label="Willenskraft" title="Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.">' +
-          '<svg viewBox="0 0 24 24"><path d="M12 2 3 6V12Q4 19 12 22Q20 19 21 12V6Z M14 5L8 13H12L10 19L16 10H12Z"/></svg><span>Willenskraft</span></button>'
+          '<svg viewBox="0 0 24 24"><path d="M12 2 3 6V12Q4 19 12 22Q20 19 21 12V6Z M14 5L8 13H12L10 19L16 10H12Z"/></svg><kbd hidden></kbd><span>Willenskraft</span></button>'
         : '')
   }
   if (state.artActions) {
     const will = root.children[5]
+    const key = commandKey(p,'will')
+    if (will.dataset.binding !== key) {
+      will.dataset.binding = key
+      const hint = will.querySelector('kbd')
+      hint.textContent = key
+      hint.hidden = !key
+    }
     const lock = remaining(p, 'will', state.now)
     will.disabled = lock > 0
     const timer = lock > 0 ? Math.ceil(lock) + 's' : ''
@@ -240,7 +247,7 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
     if (b.dataset.line !== phase) b.dataset.line = phase
   } else if (b.dataset.line) delete b.dataset.line
   const lang = uiLanguage()
-  const hint = symbol ? (assignedAbility(state.me,'E') ? '' : 'E') : 'Leertaste'
+  const hint = symbol ? defaultHint(state.me,'E') : 'Leertaste'
   if (b.dataset.hintKey === hint && b.dataset.symbol === (symbol || '') && b.dataset.label === text &&
       b.dataset.captionSource === caption && b.dataset.captionLang === lang) return
   b.dataset.captionSource = caption

@@ -1,7 +1,7 @@
 import { activeBonuses, pathForAction, themes } from './specializations.js'
 import { paths } from './masteries.js'
 import { abilityKey, bindAbility, defaultAction, keyChoices } from './abilityKeys.js'
-import { pages } from './bindings.js'
+import { pages, commandInfo } from './bindings.js'
 import { runeNames } from './runeLore.js'
 import {
   chapterOf, schoolOf, schools, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
@@ -106,7 +106,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
   const direct = find('[data-ability-key]'), change = find('[data-key-change]')
   const commands = { ...pages, interact: 'Interagieren', torch: 'Fackel', ride: 'Reittier', steal: 'Diebstahl' }
-  const ownerName = owner => t(entries[owner]?.name || (owner === 'magic' ? schools[schoolOf(selected)] : commands[owner]))
+  const ownerName = owner => t(entries[owner]?.name || (owner === 'magic' ? schools[schoolOf(selected)] : commands[owner] || commandInfo(owner)?.title))
   let shown, shownLanguage, pending
   function cancelChange() {
     pending = null

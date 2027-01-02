@@ -765,7 +765,9 @@ Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bek
 
 ![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
 
-**[Tastenprofile auf PC und Mac](docs/TASTATUR.md).** Mit **0 → Tastenbelegung** oder über das Zahnrad siehst du die Tasten aller drei Bücher. Alle 75 Fähigkeiten haben einen vorgesehenen Platz. Zwei Symbole anklicken oder aufeinander ziehen tauscht die Tasten. **Tab** wechselt im freien Spiel zwischen Kampf und Abenteuer. Die goldenen Tasten bleiben gleich. So ist ein starker Eröffnungszauber vor dem ersten Treffer sofort verfügbar. **Shift** bleibt in der Empfehlung für die Bewegung frei.
+**[Tastenprofile auf PC und Mac](docs/TASTATUR.md).** Unter **0 → Tastenbelegung** oder über das Zahnrad lassen sich Tasten je Profil und Buch ändern, tauschen und leeren. Wähle zum Beispiel **Abenteuer → C → Fenster → Handwerk**. **Tab** wechselt im freien Spiel das Profil. **X** löst standardmäßig Willenskraft aus, wenn die Taste für Sprache frei ist. Ziehe erlernte Fähigkeiten auf die Favoritenleiste oder lege Aktionen auf die acht unteren Plätze. Antippen von Aktion und Ziel funktioniert ebenfalls.
+
+**Runen an der Ausrüstung.** In Charakteransicht oder Rucksack das gewünschte Stück auswählen und **Rune einsetzen** oder **Rune entnehmen** drücken. Die Werkstatt öffnet sich für genau dieses Stück. Kosten und Bestätigung erscheinen vor dem Umbau beim Runenschmied.
 
 **Eigene Belegung.** Im Buch über den Stern kannst du einzelne Tasten weiterhin auswählen und bewusst übernehmen. Die Empfehlung lässt sich je Buch mit Sicherung der vorherigen Belegung aktivieren. Vorhandene Belegungen bleiben pro Figur, Schule und Browser erhalten. Das Profil beeinflusst weder die acht Schnellplätze noch die Fertigkeitsprüfung. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
 

@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · vorbereitet
+
+- `client/abilityKeys.js` liest frühere Belegungen. Die erste Änderung in der Tastaturansicht trennt beide Profile pro Figur und Schule. Die Browserdaten enthalten neben den Fähigkeitstasten die Felder `$extra` und `$road`. Empfehlungen, Wiederherstellung und lokale Ausrüstungsvorlagen enthalten beide Profile.
+- Die Tastaturansicht in `client/keyDesk.js` verwendet `client/bindings.js`. Die unteren Plätze und Favoriten verwenden die bestehenden Serveraktionen `bind` und `favorites`. Willenskraft nutzt den normalen Serverbefehl und bleibt auch bei Betäubung erreichbar. X bleibt bei aktiver Sprachsteuerung mit Sprechtaste reserviert.
+- `client/runeDesk.js` verlinkt den exakten Gegenstand. `client/runeWorkshop.js` prüft Besitz, passende Fassungen und die vorhandene Preisbestätigung. Keine Änderung an Spielständen nötig.
+
 ## 1.3.167 · Neue Beute im Rucksack · 2. Januar 2027 · live
 
 - `server/newLoot.js` verwaltet je menschlicher Figur und Stapel eine ungesehene Menge und eine laufende Kennung. `grant` in `server/rewards.js` und aufgenommene Bodenbeute in `server/game.js` markieren die Zugänge. Es gibt keinen nachträglichen Abgleich mit Altbeständen und keine zweite Ausschüttung. Ein verspätetes `lootSeen` gilt nur für die mitgesendete Kennung der eigenen Figur.

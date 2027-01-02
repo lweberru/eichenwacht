@@ -1,5 +1,6 @@
 import {specialty} from './specializations.js'
 
+import { socketLink } from './runeDesk.js'
 import { comparison } from './comparison.js'
 import { wordLink } from './runeBook.js'
 import { runeItems } from './runeLore.js'
@@ -218,6 +219,7 @@ function detail(p, k, now) {
     }
   }
   if (v.stone) html += '<div>✦ ' + runeItems[v.stone].effect + '</div>'
+  html += socketLink(p,k)
   if (v.guard && v.guard < 1) html += '<div>Der gesamte Schutz wird auf ganze Punkte gerundet.</div>'
   if (place === 'shield')
     html += '<div>Zusätzlich +' + Math.floor(rank(p, 'parry') / 15) + ' Schutz durch Parieren</div>'

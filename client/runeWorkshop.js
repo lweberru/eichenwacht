@@ -1,4 +1,4 @@
-import { deskHead, displayStone, inventory, bindInventory, changes, wordHint } from './runeDesk.js'
+import { gearSlot, deskHead, displayStone, inventory, bindInventory, changes, wordHint } from './runeDesk.js'
 import { practicePanel, practiceNear } from './runePractice.js'
 import { myths, byBase, ritual as recipe } from './mythic.js'
 import { wordPlan } from './wordPlan.js'
@@ -26,9 +26,9 @@ export function smithNear(p) {
   return !p.room && !p.instance && !p.boat && smiths.find((o) => dist(o, p) <= 2.45)
 }
 
-function socketOptions(p, shop, selected, button, lock, slot, insert = true) {
+function socketOptions(p, shop, selected, button, lock, slot, insert = true, target) {
   const en = language() === 'en'
-  const owned = Object.keys(p.bag).filter((k) => p.bag[k] > 0)
+  const owned = target ? [target] : Object.keys(p.bag).filter((k) => p.bag[k] > 0)
   const equipped = (id) => (p.equipment?.[gear[id].place] === id ? (en ? ' · Equipped' : ' · Angelegt') : '')
   const row = (id, stone, action, label) => {
     const piece = gear[id],
@@ -298,11 +298,11 @@ export function workshop(celebrate) {
     finished,
     order,
     confirm
-  let slot, ritual, remoteDummy
+  let slot, ritual, remoteDummy, target
   const filter = { query: '', filter: 0, quality: '', scroll: 0 }
   function reset(keepFilter = false) {
     if (!keepFilter) Object.assign(filter, { query: '', filter: 0, quality: '', scroll: 0 })
-    slot = ritual = remoteDummy = undefined
+    target = slot = ritual = remoteDummy = undefined
     practice.reset()
     chapter = book = focus = wordOrder = undefined
     wordChoices = {}
@@ -315,6 +315,13 @@ export function workshop(celebrate) {
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (op === 'pick' && p.bag[item] > 0 && gearSlot(item) >= 0) {
+      reset()
+      target = item
+      slot = gearSlot(item)
+      action = 'socket'
+      return
+    }
     if (book && ['wordSource', 'wordReview', 'wordCancel', 'wordCommit'].includes(op)) {
       if (op === 'wordSource') {
         const stone = runeItems[gear[item]?.stone || item]
@@ -333,6 +340,7 @@ export function workshop(celebrate) {
       return
     }
     if (['inventory', 'slot', 'book', 'myths', 'dummy', 'forgeHome'].includes(op)) {
+      target = undefined
       wordOrder = undefined
       wordChoices = {}
       practice.reset()
@@ -460,7 +468,9 @@ export function workshop(celebrate) {
     }
     const plan = shop && forgePlan(p, shop, action, inputs, output)
     if (['select', 'pick', 'component'].includes(op) && runeItems[item]) {
+      const keep = op === 'pick' && socketKey(target,item) ? target : undefined
       reset(op === 'pick')
+      target = keep
       selected = item
       slot = runeItems[item].slot
       if (
@@ -521,6 +531,10 @@ export function workshop(celebrate) {
       .filter((k) => runeItems[k] && p.bag[k] > 0)
       .sort((a, b) => runeItems[b].tier - runeItems[a].tier)
     const shop = smithNear(p)
+    if (target && !p.bag[target]) reset()
+    if (target && !gear[target].stone && !keys.includes(selected))
+      selected = keys.find(k => socketKey(target,k) && !p.lockedRunes?.includes(k) && (!shop || runeItems[k].tier<=shop.limit))
+        || keys.find(k => socketKey(target,k))
     if (teacher !== shop?.id) loan = undefined
     if (!shop || fighting || confirm?.shop !== shop.id) confirm = undefined
     if (order && (order.revision !== (p.forgeRevision || 0) || order.shop !== shop?.id || fighting))
@@ -535,6 +549,7 @@ export function workshop(celebrate) {
     if (
       !practice.active &&
       !trialOpen &&
+      !target &&
       chapter == null &&
       !book &&
       !remoteDummy &&
@@ -722,6 +737,24 @@ export function workshop(celebrate) {
         '<details><summary>Wähle einen Weg zur Werkstatt. Dort kannst du auch ohne eigene Runen üben.</summary>' +
         guides +
         '</details>'
+    if (target) {
+      const bound = gear[target].stone
+      const stone = bound || selected
+      const fitting = bound ? [] : keys.filter(k => socketKey(target,k))
+      html += '<div class="rd-target">'+art(target)+'<strong>'+gear[target].name+'</strong>'+
+        button('slot',slot,english?'All items':'Alle Gegenstände')+'</div><div class="rd-grid">'
+      html += bound ? '<section class="rd-left">'+displayStone(runeItems[bound])+'</section>' :
+        inventory(p,fitting,selected,button,slot)
+      html += '<section class="rd-right">'
+      if (!shop) html += '<p>'+(english?'Visit a runesmith to make changes.':'Zum Ändern brauchst du einen Runenschmied.')+'</p>'
+      if (!stone) html += '<p>'+(english?'No matching loose rune.':'Keine passende lose Rune im Rucksack. Die Rune darf höchstens eine Stufe höher sein.')+'</p>'
+      else {
+        if (!bound) html += displayStone(current,p.bag[selected])
+        html += socketOptions(p,fighting ? null : shop,selected,button,lock,slot,!bound,target)
+        if (!bound && lock(selected)) html += button('lock',selected,english?'Unlock':'Schutz aufheben')
+      }
+      return html + footer
+    }
     if (grants)
       html +=
         '<details class="rd-gifts" ' +

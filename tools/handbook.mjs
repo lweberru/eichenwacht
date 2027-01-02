@@ -373,7 +373,7 @@ out.push(
 out.push('Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Runen im Rucksack oder auf einem anderen Stück. **Ausgerüstet** zählt die angelegten Runen ab Selten und die Rune der gezogenen Waffe. Mit **Runenwechsel und Aktivierung prüfen** vergleichst du Boni und Gebühren. Erst **Wechseln und aktivieren** führt alle Entnahmen und Einsätze zusammen aus. Ersetzte Runen bleiben dir im Rucksack erhalten.', '')
 table('Runenwörter ab seltener Güte', ['Wort','Kombination','Wirkung für Selten / Episch / Legendär'],
   words.map(o=>[o.name,o.kinds.map(k=>runeKinds[k].name).join(' · '),wordDetail(o)]))
-out.push('**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. Q, R, F, C, G, H, T, Y und Z bleiben in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du zwei Fähigkeiten tauschen. [Alle Tasten und Profile](docs/TASTATUR.md)', '')
+out.push('**Tastenprofile** · Tab wechselt im freien Spiel zwischen Kampf und Abenteuer. In der Empfehlung sind Q, R, F, C, G, H, T, Y und Z in beiden Profilen gleich. Die Tabellen zeigen die empfohlene Kampfbelegung. Unter **0 → Tastenbelegung** kannst du je Profil Aktionen zuweisen, Tasten tauschen oder leeren und beide Leisten bestücken. [Alle Tasten und Profile](docs/TASTATUR.md)', '')
 for (const { group, intro, lesson, rows } of trial.books) {
   table(intro, ['Taste', ...trial.headers], rows.map((row,i)=>[recommendations[group][schoolIds[group][i]],...row]))
   out.push('**Übungsfolge** · ' + lesson, '')

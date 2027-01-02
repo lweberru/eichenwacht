@@ -7,6 +7,16 @@ import { socketKey } from './runeSockets.js'
 import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 
+export function gearSlot(id) {
+  const piece = gear[id]
+  return piece?.damage ? 0 : socketSlots.indexOf(piece?.place)
+}
+export function socketLink(p,id) {
+  if (!p.runeVersion || !p.bag[id] || gearSlot(id)<0) return ''
+  return '<button class="socket-link" data-go="runeForge" data-stone="'+id+'">✦ '+
+    t(gear[id].stone ? 'Rune entnehmen' : 'Rune einsetzen')+' ›</button>'
+}
+
 const ranks = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const slotName = (i) => (language() === 'en' ? socketEN[i] : sockets[i])
 const label = (r) => (language() === 'en' ? r.en : r.name)

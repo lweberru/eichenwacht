@@ -9,8 +9,8 @@ import { prizes } from './arenaRooms.js'
 import { boardHit } from './wayfinding.js'
 import { memoryBook } from './personalMemory.js'
 import { clearShot } from './cover.js'
-import { adventuring, fieldKeys, profileToggle } from './keyProfiles.js'
-import { assignedAbility, pressedAbility, reserveSpeechKey, eventLetter, reservedCombatKey } from './abilityKeys.js'
+import { profileToggle } from './keyProfiles.js'
+import { activeKeys, allowed, deskBinding, commandKey, reserveSpeechKey, eventLetter, defaultHint } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
@@ -277,12 +277,19 @@ function act(key, id, special) {
         : { id }
   send({ op: 'act', key, special, ...shot })
 }
-function quick(i) {
+function quick(i, command) {
   if (!state) return
   const p = state.me,
-    v = shortcut(p, binding(p, i), state.now)
+    v = shortcut(p, command || binding(p, i), state.now)
+  if (!v) return
   if (v.active && (v.switchTo || (v.item && p.equipment?.[weapons[p.weapon].group] === v.item))) return
   if (v.locked && !v.art) return notice(v.title + ' · ' + v.reason, 'bad')
+  if (v.field) return ui.fieldKey(v.field)
+  if (v.key === 'page.magic' && trial) return ui.book()
+  if (v.key === 'steal') {
+    if (!friendly(state, focus) && !teamProtected(state, focus)) send({ op:'steal', id:focus })
+    return
+  }
   if (v.art) trial?.activate(v.art)
   else if (v.spell) cast(v.spell)
   else if (v.special !== undefined) act(1, undefined, v.special)
@@ -294,6 +301,7 @@ function quick(i) {
   else if (v.switchTo) send({ op: 'weapon', item: v.switchTo, group: v.family })
   else if (v.item) send({ op: 'equip', item: v.item, activate: true })
   else act(v.action)
+  if (!i) return
   const el = $('#bar').children[i - 1]
   el.classList.add('flash')
   setTimeout(() => el.classList.remove('flash'), 230)
@@ -520,7 +528,10 @@ function connect() {
             ? 'Tippe auf eine Figur zum Einladen. Chat und Skills findest du rechts unten.'
             : ['WASD · Laufen', 'Pfeiltasten · Kamera', 'E · Interagieren', 'B · Zauberbuch',
                 'J · Auftragsbuch', 'K · Fertigkeiten', 'M · Weltkarte']
-                .filter(row => !reservedCombatKey(m.me,row.split(' ')[0])).join('   '),
+                .map(row => {
+                  const key = defaultHint(m.me,row.split(' ')[0])
+                  return key && key + row.slice(row.indexOf(' '))
+                }).filter(Boolean).join('   '),
         )
       }
       if (
@@ -958,29 +969,23 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.isComposing) return
   const letter = eventLetter(e)
-  if (adventuring(state?.me) && fieldKeys[letter]) {
+  if (state?.me && allowed(letter)) {
+    const p = state.me, school = activeKeys(p)
+    const cmd = (e.shiftKey && deskBinding(p,school,'⇧'+letter)) || deskBinding(p,school,letter)
+    if (!cmd) return
     e.preventDefault()
-    if (!ui.page) ui.fieldKey(letter)
+    if (Object.hasOwn(spells,cmd) || Object.hasOwn(arts,cmd)) {
+      if (!(Object.hasOwn(spells,cmd) ? p.book : p.arts)?.includes(cmd)) return notice(t('Noch zu lernen'))
+      return cast(cmd)
+    }
+    if (!ui.page || !cmd.startsWith('outdoor.')) quick(null,cmd)
     return
   }
-  const ability = pressedAbility(state?.me,e)
-  if (ability) {
-    e.preventDefault()
-    return cast(ability)
-  }
-  if (reservedCombatKey(state?.me,letter)) {
-    e.preventDefault()
-    return notice(t('Noch zu lernen'))
-  }
-  if (k === 'l') send({ op: 'torch' })
-  else if (k === 'v') send({ op: 'ride' })
-  else if (k === 'e') act(0)
-  else if (number) {
+  if (number) {
     e.preventDefault()
     if (number.special !== undefined) act(1, undefined, number.special)
     else ui.chooseSlot(number.slot)
-  } else if (k === 't' && !friendly(state, focus) && !teamProtected(state, focus)) send({ op: 'steal', id: focus })
-  else if (k === ' ') {
+  } else if (k === ' ') {
     e.preventDefault()
     act(1)
   } else {
@@ -1277,7 +1282,7 @@ function choose(e) {
           ' Leben · ' +
           (!actionsForPlayer(state, o).canFight
             ? 'Geschützt'
-            : 'Leertaste · Angriff' + (reservedCombatKey(state.me,'T') ? '' : ' · T Diebstahl')),
+            : 'Leertaste · Angriff' + (defaultHint(state.me,'T') ? ' · '+defaultHint(state.me,'T')+' Diebstahl' : '')),
       )
     return
   }
@@ -1474,7 +1479,7 @@ function overlays(arr, now) {
   const raiders = []
   const clock = state.now + Math.max(0, now - anchor)
 
-  const useHint = document.body.classList.contains('touch') || assignedAbility(state.me,'E') ? '' : ' · E'
+  const useHint = document.body.classList.contains('touch') || !defaultHint(state.me,'E') ? '' : ' · '+defaultHint(state.me,'E')
   function tag(id, x, z, h, text, style = '', symbol = '', bar = null, crown) {
     const pos = view.actors.get(id)?.position
     const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
@@ -1999,7 +2004,7 @@ function updateAction(arr) {
     const button = pad.firstElementChild
     if (button.dataset.nearby !== (o?.id || '')) button.dataset.nearby = o?.id || ''
   }
-  const use = $('#use'), useKey = assignedAbility(state.me,'E') ? '' : 'E'
+  const use = $('#use'), useKey = defaultHint(state.me,'E')
   if (use.dataset.msg !== msg || use.dataset.key !== useKey) {
     if (!msg) use.replaceChildren()
     else if (use.firstElementChild && use.dataset.key === useKey)

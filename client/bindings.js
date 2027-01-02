@@ -1,3 +1,4 @@
+import { fieldKeys } from './keyProfiles.js'
 import { leagueLock } from './arenaRooms.js'
 import { language as uiLanguage } from './i18n.js'
 import { actions, hints, spells, skills, names, recipes } from './world.js'
@@ -124,6 +125,8 @@ for (const key of Object.keys(recipes))
     craft: key,
     hint: 'Herstellen · ' + skills[recipes[key].skill] + ' ' + (recipes[key].level || 0),
   })
+add('steal', 'Aktionen', 'Diebstahl', 'gold', { hint:'Ziel bestehlen' })
+add('will', 'Kampf', 'Willenskraft', 'will', { op:'will', hint:'Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.' })
 add('ride', 'Aktionen', 'Auf- und absteigen', 'ride', { op: 'ride', hint: 'Reittier wechseln' })
 add('leap', 'Aktionen', 'Springen', 'leap', { op: 'leap', hint: 'In Laufrichtung springen' })
 const skillArt = {
@@ -141,11 +144,14 @@ const skillArt = {
 }
 for (const [skill, [name, , , action]] of Object.entries(catalog)) {
   if (action)
-    add('skill.' + skill, skill === 'tactics' ? 'Kampf' : 'Aktionen', skill === 'tactics' ? action : name, skillArt[skill], {
+    add('skill.' + skill, skill === 'tactics' ? 'Kampf' : 'Aktionen', skill === 'tactics' || skill === 'steal' ? action : name, skillArt[skill], {
       hint: skill === 'tactics' || skill === 'meditation' ? catalog[skill][2] : action,
-      ...(skill === 'firemaking' ? { page: 'settings' } : { skill }),
+      ...(skill === 'firemaking' ? { field: 'N' } : { skill }),
     })
 }
+const fieldArt = { herbal:'herb',camp:'torch',hide:'invisible',map:'rune',music:'chorus',fish:'fish',meditation:'mana',bandage:'bandage',track:'tame' }
+for (const [field,[op,title]] of Object.entries(fieldKeys))
+  add('outdoor.'+field,'Aktionen',title,fieldArt[op],{field,hint:'Fertigkeiten'})
 export const pages = {
   armory: 'Charakter',
   bag: 'Rucksack',
@@ -177,6 +183,11 @@ export const categories = [
   'Handwerk',
   'Fenster',
 ]
+export function commandInfo(k) {
+  if (choices.has(k)) return choices.get(k)
+  if (Object.hasOwn(arts,k)) return {key:k,title:arts[k].name,group:'Kampf',image:k}
+  if (socketed(k)) return {key:k,title:gear[k].name,group:'Ausrüstung',image:k}
+}
 export const entries = (group) => [...choices.values()].filter((v) => v.group === group)
 // When loading a pre-1.3.108 character or preset, keep the last visible
 // layout, including an explicit reset (an empty object). Never merge slots.
@@ -227,8 +238,9 @@ export function shortcut(p, k, now = 0, technique) {
     active = false,
     count
   if(leagueLock(p,k)) reason=leagueLock(p,k)
+  else if (p.leagueFighter && (k==='steal' || (v.field && v.field!=='+'))) reason='In der Arena nicht verfügbar'
   else if(p.leagueFighter && ((v.item && !gear[v.item]?.damage) || (v.skill&&v.skill!=='meditation') || (v.action!=null && ![1,8].includes(v.action)) ||
-    (v.op && v.op!=='weapon' && k!=='skill.meditation' && !v.spell && v.special===undefined)))
+    (v.op && v.op!=='will' && v.op!=='weapon' && k!=='skill.meditation' && !v.spell && v.special===undefined)))
     reason='In der Arena nicht verfügbar'
   else if (k === taunt.key) {
     if (weapons[p.weapon]?.group !== 'melee') reason = 'Nahkampf erforderlich'
