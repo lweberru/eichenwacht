@@ -17,6 +17,7 @@ import { releaseInfo, transfers } from './updates.js'
 import { createDirectory, startHeartbeat } from './directory.js'
 import { compactPages, publishedPages, resolveOrigin } from './pageRouter.js'
 import { adventureStats } from './adventureStats.js'
+import { exchangeFooter } from './trafficExchange.js'
 import { traffic, shortcuts } from './traffic.js'
 import { learningStore } from './learning.js'
 import { accounts } from './accounts.js'
@@ -41,7 +42,7 @@ const root = fileURLToPath(new URL('../client/', import.meta.url))
 const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json', import.meta.url))
 fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
 const release = releaseInfo(path.dirname(path.resolve(root)))
-const stats = traffic(file + '.traffic.json')
+const stats = traffic(file + '.traffic.json', Date.now, process.env)
 const feedback = feedbackStore({ file: file + '.feedback.json', version: release.version,
   output: process.env.MCP_EXPORT && process.env.MCP_EXPORT + '.feedback' })
 function trimFeedback() {
@@ -210,6 +211,11 @@ app.on('request', async (req, res) => {
     res.writeHead(302, { Location: '/?utm_medium=social&utm_source=' + shortcuts.get(name), 'Cache-Control': 'no-store' })
     return res.end()
   }
+  if (name === '/api/home-exchange' && req.method === 'POST') {
+    stats.exchangeClick(req)
+    res.writeHead(204)
+    return res.end()
+  }
   if (name === '/api/home-play' && req.method === 'POST') {
     if (req.headers['sec-fetch-site'] === 'same-origin') stats.count('clicks')
     res.writeHead(204)
@@ -348,6 +354,7 @@ app.on('request', async (req, res) => {
       res.writeHead(503, { 'Cache-Control': 'no-store', 'Retry-After': '5' })
       return res.end()
     }
+    if (page === 'home') body = exchangeFooter(body, stats.trial())
     if (directoryKey) {
       body = Buffer.from(body.toString().replace('<head>', '<head><meta name="game-directory" content="' + directoryKey + '">'))
     }

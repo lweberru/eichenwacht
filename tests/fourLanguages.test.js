@@ -30,6 +30,9 @@ test('The four homepage languages keep a single passive voting link', () => {
   }
   for (const [lang, label] of Object.entries(labels)) {
     const html = pageTemplate(source, lang)
+    const exchange = { de:'Weitere Browserspiele', en:'More browser games', fr:'Autres jeux par navigateur', es:'Otros juegos de navegador' }
+    assert.ok(html.includes('referrerpolicy="origin">' + exchange[lang] + '</a>'), lang)
+    if (lang !== 'de') assert.ok(!html.includes('Beim Klick wird unsere Herkunftsdomain'), lang)
     assert.equal(html.match(/browsermmorpg\.com/gi)?.length, 1, lang)
     assert.ok(html.includes(`<a href="https://browsermmorpg.com/vote.php?id=2141" target="_blank" rel="noopener noreferrer">${label}</a>`), lang)
     assert.doesNotMatch(html, /rating_card\.js|browsermmorpg\.com\/img\//i)

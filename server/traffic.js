@@ -1,3 +1,4 @@
+import { exchangeKey, trialForDay } from './trafficExchange.js'
 import fs from 'node:fs'
 import { gameDirectories, gameSource } from '../client/gameDirectories.js'
 
@@ -13,9 +14,10 @@ export const shortcuts = new Map([
   ['/insta', 'instagram'], ['/youtube', 'youtube'], ['/reddit', 'reddit'],
   ['/insta/welt', 'instagram&utm_campaign=spielwelt'],
 ])
-function source(req) {
+function source(req, tagged) {
   const params = new URLSearchParams(req.url.split('?')[1])
   const tag = params.get('utm_source')?.toLowerCase()
+  if (tagged && tag === exchangeKey) return exchangeKey
   if (Object.hasOwn(channels, tag)) return tag
   for (const [id, host] of Object.entries(gameDirectories)) if (tag === host) return id
   try {
@@ -29,7 +31,7 @@ function source(req) {
 
 const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' })
 const day = 86400000
-export function traffic(file, clock = Date.now) {
+export function traffic(file, clock = Date.now, config = {}) {
   let days = {}, dirty = false, returns
   function includeReturns(read) { returns = read }
   try {
@@ -50,18 +52,39 @@ export function traffic(file, clock = Date.now) {
     row[key] = (row[key] || 0) + amount
     dirty = true
   }
+  const trial = () => trialForDay(config, date.format(clock()))
+  function resolveSource(key) {
+    return key === exchangeKey && trial()?.tagged ? exchangeKey : gameSource(key)
+  }
+  function markCoverage(row) {
+    row.play_reddit ??= 0
+    row.play_gameballot ??= 0
+    row.play_browsergamestopcom ??= 0
+    const active = trial()
+    if (active) {
+      row.exchangeDay = active.day
+      row.exchangeClicks ??= 0
+      if (active.tagged) row.play_browsergamestop_exchange ??= 0
+    }
+  }
+  function exchangeClick(req) {
+    if (!trial() || req.method !== 'POST' || req.headers['sec-fetch-site'] !== 'same-origin' ||
+        /bot|crawler|spider|preview/i.test(req.headers['user-agent'])) return
+    const row = today()
+    markCoverage(row)
+    count('exchangeClicks')
+  }
   function visit(req, page) {
     if (req.method !== 'GET' || /bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers['user-agent']) ||
         /prefetch/i.test(req.headers['sec-purpose'] || req.headers.purpose)) return
     count('page_' + page)
-    // Mark measured days, including those without a Reddit referral.
-    today().play_reddit ??= 0
+    markCoverage(today())
     if (page !== 'home' && page !== 'spielen') return
-    const channel = source(req)
-    const directory = gameSource(channel)
+    const channel = source(req, trial()?.tagged)
+    const directory = resolveSource(channel)
     if (page === 'spielen') {
       // A local play link carries only the source key, never a visitor identifier.
-      const via = gameSource(new URLSearchParams(req.url.split('?')[1]).get('via'))
+      const via = resolveSource(new URLSearchParams(req.url.split('?')[1]).get('via'))
       const local = req.headers['sec-fetch-site'] === 'same-origin' || channel === 'internal'
       const origin = directory || (local ? via : undefined)
       if (origin) count('play_' + origin)
@@ -98,7 +121,7 @@ export function traffic(file, clock = Date.now) {
   }
   function sample({ signedIn, inWorld, active5m }) {
     const row = today()
-    row.play_reddit ??= 0
+    markCoverage(row)
     row.samples = (row.samples || 0) + 1
     row.sumPlaying = (row.sumPlaying || 0) + inWorld
     row.peakSignedIn = Math.max(row.peakSignedIn || 0, signedIn)
@@ -109,5 +132,5 @@ export function traffic(file, clock = Date.now) {
     row.peakActive = Math.max(row.peakActive || 0, active5m)
     dirty = true
   }
-  return { visit, count, flush, report, sample, includeReturns }
+  return { visit, count, flush, report, sample, includeReturns, trial, exchangeClick, resolveSource }
 }

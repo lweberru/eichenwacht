@@ -24,7 +24,7 @@ test('Traffic keeps only fixed daily counts, including across restart and Berlin
   const next = traffic(file, () => now)
   next.count('clicks')
   const report = next.report()
-  assert.deepEqual(report.days['2026-03-28'], {play_reddit:0,page_home:2,src_youtube:1,src_other:1})
+  assert.deepEqual(report.days['2026-03-28'], {play_reddit:0,play_gameballot:0,play_browsergamestopcom:0,page_home:2,src_youtube:1,src_other:1})
   assert.equal(report.days['2026-03-29'].clicks,1)
   assert.match(trafficPanel(report,7,false), /YouTube/)
   assert.doesNotMatch(trafficPanel(report,1,true), /YouTube/)
@@ -33,13 +33,14 @@ test('Traffic keeps only fixed daily counts, including across restart and Berlin
   assert.equal(next.report().days['2026-03-28'], undefined)
 })
 
-test('Three game directories use fixed counters for homepage and play page without storing visitor data', () => {
+test('Five game directories use fixed counters for homepage and play page without storing visitor data', () => {
   const stats = traffic('')
   const visit = (ref, page, url = '/', headers = {}) => stats.visit({
     method:'GET', url, headers:{ host:'game.example', referer:ref, ...headers },
   }, page)
   for (const [id, domain] of Object.entries({
     browsergamestop:'browsergames.top', browsergameindex:'browsergame-index.de', browsermmorpg:'browsermmorpg.com',
+    gameballot:'gameballot.com', browsergamestopcom:'browsergamestop.com',
   })) {
     const ref = 'https://www.' + domain + '/private'
     assert.equal(visit(ref, 'home'), id)
@@ -82,4 +83,52 @@ test('Reddit source survives a local play link without accepting arbitrary visit
   assert.match(trafficPanel(report,1,false), /<strong>Reddit<\/strong><dl><dt>Startseite<\/dt><dd>2<\/dd><dt>Spielseite<\/dt><dd>3/)
   delete row.play_reddit
   assert.match(trafficPanel(report,1,true), /Play page<\/dt><dd>–/)
+})
+
+test('Exchange is opt-in. A portal referrer alone never implies an exchange visit', () => {
+  const config = { BGT_EXCHANGE_URL:'https://browsergamestop.com/test/fixture', BGT_EXCHANGE_START:'2027-03-27' }
+  let now = Date.parse('2027-03-26T23:00:00Z')
+  const stats = traffic('', () => now, config)
+  const click = {method:'POST', headers:{'sec-fetch-site':'same-origin'}}
+  const tag = 'browsergamestop_exchange'
+  const req = {method:'GET', url:'/?utm_source='+tag, headers:{referer:'https://browsergamestop.com/some/path'}}
+  const disabled = traffic('')
+  disabled.exchangeClick(click)
+  assert.equal(disabled.resolveSource(tag), undefined)
+  assert.equal(disabled.trial(), null)
+  assert.doesNotMatch(JSON.stringify(disabled.report()), /exchange/i)
+  assert.equal(stats.visit(req, 'home'), 'browsergamestopcom')
+  stats.exchangeClick({...click,method:'GET'})
+  stats.exchangeClick({method:'POST',headers:{'sec-fetch-site':'cross-site'}})
+  stats.exchangeClick(click)
+  assert.equal(stats.report().days['2027-03-27'].exchangeClicks,1)
+  assert.match(trafficPanel(stats.report(),7,false),/nicht separat erkennbar/)
+  config.BGT_EXCHANGE_TAGGED = '1'
+  assert.equal(stats.visit({...req,url:'/'}, 'home'), 'browsergamestopcom')
+  assert.equal(stats.visit(req, 'home'), tag)
+  assert.equal(stats.visit({...req,url:'/spielen?via='+tag,headers:{'sec-fetch-site':'same-origin'}},'spielen'),tag)
+  assert.equal(stats.resolveSource(tag),tag)
+  assert.equal(stats.resolveSource('browsergamestop'), 'browsergamestop')
+  assert.equal(stats.report().days['2027-03-27'].src_browsergamestopcom,2)
+  assert.equal(stats.report().days['2027-03-27'].src_browsergamestop_exchange,1)
+  assert.doesNotMatch(JSON.stringify(stats.report()), /fixture|https|some.path/)
+  now = Date.parse('2027-04-02T10:00Z')
+  assert.equal(stats.trial().day,7)
+  stats.exchangeClick(click)
+  now = Date.parse('2027-04-25T21:59Z')
+  assert.equal(stats.trial().day,30)
+  stats.exchangeClick(click)
+  const panel = trafficPanel(stats.report(),1,true)
+  assert.match(panel,/Days measured 2\/7.*?Outbound clicks<\/dt><dd>2/)
+  assert.match(panel,/Days measured 3\/30.*?Outbound clicks<\/dt><dd>3/)
+  now += 60000
+  assert.equal(stats.trial(),null)
+  stats.exchangeClick(click)
+  assert.equal(stats.report().days['2027-04-26'].exchangeClicks, undefined)
+  assert.equal(stats.resolveSource(tag),undefined)
+  now = Date.parse('2027-03-28T12:00Z')
+  for (const url of ['http://browsergamestop.com/go','https://browsergamestop.com.fake/go','https://browsergamestop.com/go?userid=1','https://example.com','https://browsergamestop.com/go#session']) {
+    config.BGT_EXCHANGE_URL = url
+    assert.equal(stats.trial(),null)
+  }
 })

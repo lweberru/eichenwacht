@@ -198,6 +198,14 @@ test(
       const page = await fetch(url + path, {headers:{referer:url + '/'}})
       assert.match(await page.text(), /<meta name="game-directory" content="reddit">/)
     }
+    for (const [domain, key] of [['gameballot.com','gameballot'],['browsergamestop.com','browsergamestopcom'],['browsergames.top','browsergamestop']]) {
+      const landing = await fetch(url + '/', {headers:{referer:'https://' + domain + '/'}})
+      assert.equal(landing.headers.get('referrer-policy'), 'no-referrer')
+      assert.ok((await landing.text()).includes('<meta name="game-directory" content="' + key + '">'))
+      const game = await fetch(url + '/spielen?via=' + key, {headers:{referer:url + '/'}})
+      assert.ok((await game.text()).includes('<meta name="game-directory" content="' + key + '">'))
+    }
+    await fetch(url + '/api/home-exchange', {method:'POST', headers:{'sec-fetch-site':'same-origin'}})
     const redirect = await fetch(url + '/insta/welt')
     assert.equal(redirect.status, 200)
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
@@ -249,6 +257,11 @@ test(
     assert.deepEqual((await founderReader.request({ ...issue, action:'revoke' }, m => m.readers)).readers, [])
     const today = report.days[report.today]
     founderReader.close()
+    for (const source of ['gameballot','browsergamestopcom','browsergamestop']) {
+      assert.equal(today['src_' + source],1)
+      assert.equal(today['play_' + source],1)
+    }
+    assert.equal(today.exchangeClicks,undefined)
     assert.equal(today.registrations, 2)
     assert.equal(today.registrations_browsergameindex,1)
     assert.equal(today.registrations_reddit,1)

@@ -3,7 +3,6 @@ import { heroProfile } from './heroProfiles.js'
 import { editBalance } from '../client/spellBalance.js'
 import { precipitationRates, weatherMinutes } from '../client/climate.js'
 import { population } from './infoFeed.js'
-import { gameSource } from '../client/gameDirectories.js'
 import { deleteOwned, deletionRoster } from './deletion.js'
 import { gameMaster } from './gm.js'
 import { preferences, validLanguage, localPacket, prepareQuests } from './language.js'
@@ -429,7 +428,7 @@ export function accounts({ learning, rewards, feedback, pulse, feed, stats, game
         issue()
       }
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
-      if (!c.acc) c.directory = gameSource(input.directory)
+      if (!c.acc) c.directory = stats?.resolveSource?.(input.directory)
       if (!c.acc && input.op === 'login') { attempt.login = true; pulse?.add('logins') }
       if (!c.acc && validLanguage(input.lang)) {
         c.browserLang = input.lang

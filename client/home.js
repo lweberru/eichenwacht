@@ -168,6 +168,17 @@ if (runes) {
   observer.observe(runes)
 }
 
+// The server supplies a destination only during an approved trial.
+const exchange = document.querySelector('a[data-exchange][href]')
+if (exchange) {
+  function countExchange(event) {
+    if (event.isTrusted && !event.defaultPrevented && (event.type === 'click' || event.button === 1))
+      navigator.sendBeacon?.('/api/home-exchange')
+  }
+  exchange.addEventListener('click', countExchange)
+  exchange.addEventListener('auxclick', countExchange)
+}
+
 // A click is distinct from a login or a successful entry into the world.
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]')

@@ -123,6 +123,8 @@ export const english = {
   "Spielerfeedback · Eichenwacht": "Player feedback · Eichenwacht",
   "Deine Meinung zählt": "Your opinion matters",
   "Auf BrowserMMORPG abstimmen": "Vote on BrowserMMORPG",
+  "Weitere Browserspiele": "More browser games",
+  "Beim Klick wird unsere Herkunftsdomain übermittelt. Wir zählen Klicks nur als Tagessumme.": "Clicking shares our site origin. We count clicks only as daily totals.",
   "Eine Bewertung genügt. Alle weiteren Angaben sind freiwillig.": "One rating is enough. Everything else is optional.",
   "Datenschutz zum Feedback": "Feedback privacy",
   "Feedback": "Feedback",

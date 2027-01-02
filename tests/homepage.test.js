@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createDirectory, normalizeServerUrl, startHeartbeat } from '../server/directory.js'
+import { exchangeFooter } from '../server/trafficExchange.js'
 import { createPages } from '../server/pages.js'
 
 test('Server directory validates URLs, protects tokens, expires stale entries and lists online servers', () => {
@@ -223,6 +224,18 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   const homeRes = await fetch(base + '/')
   assert.equal(homeRes.status, 200)
   const homeHtml = await homeRes.text()
+  const slot = homeHtml.match(/<template id="exchange-slot">(.+?)<\/template>/)
+  assert.ok(slot)
+  const buffer = Buffer.from(homeHtml)
+  assert.equal(exchangeFooter(buffer, null), buffer)
+  const target = 'https://browsergamestop.com/test/fixture'
+  const active = exchangeFooter(buffer, {url:target}).toString()
+  assert.equal(active.split(target).length, 2)
+  assert.ok(active.includes('href="' + target + '" data-exchange target="_blank" rel="noopener" referrerpolicy="origin"'))
+  assert.doesNotMatch(active, /id="exchange-slot"/)
+  assert.doesNotMatch(slot[1], /href=|src=|https?:/)
+  assert.match(slot[1], /rel="noopener" referrerpolicy="origin"/)
+  assert.doesNotMatch(homeHtml.replace(slot[0], ''), /data-exchange|referrerpolicy="origin"/)
   const footer = homeHtml.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0]
   assert.ok(footer?.includes('<a href="https://browsermmorpg.com/vote.php?id=2141" target="_blank" rel="noopener noreferrer">Auf BrowserMMORPG abstimmen</a>'))
   assert.equal(homeHtml.match(/browsermmorpg\.com/gi)?.length, 1)
