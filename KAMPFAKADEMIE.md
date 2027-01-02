@@ -34,3 +34,31 @@ Einstieg kampffrei, zu Fuß, im Freien. Der Server erzeugt eine isolierte Simula
 `client/drills.js` definiert Ziele und Aufgaben. `client/drillPanel.js` verwaltet die Auswahl und A/B-Ergebnisse. Der 3D-Unterricht lädt die gemeinsame `practiceScene.js` bei Bedarf. Der Server erzeugt in `server/duels.js` einen eigenen Kampf pro Gruppe. `server/drills.js` stattet die Kopien aus, steuert die Ziele und wertet Treffer, Heilungen und Konter aus. Nur die bestätigten Aufgaben-IDs in `academyMedals` bleiben im Spielstand. Die reguläre Liga und Meisterprüfung behalten ihre eigenen Regeln.
 
 `tests/drills.test.js` prüft unter anderem die Isolation, die Aufgaben mit regulären Aktionen, das Zuschauen und die Revanche. Ein Test durchläuft alle 35 Kombinationen aus fünf Plätzen und zwei bis acht Teilnehmenden für freie Duelle. Die Leihfigur und der öffentliche Unterricht benötigen keine eigene Homepage und keinen GPU-Trainingsdienst.
+
+## T10 · Gast-KI im Übungsduell · 1.3.173
+
+**Ziel.** Eine Person kann jederzeit eine Arena-Aufstellung ausprobieren. Freunde und bereits existierende KI-Figuren aus der Umgebung können einzelne Plätze übernehmen. Die Duellleitung entscheidet über die übrigen Plätze.
+
+### Vom Übungsduell zur Runde
+
+1. Krone → Training → Übungsduell, Kampfplatz wählen und „Zwei Seiten“ öffnen. Du spielst auf Blau.
+2. Falls gewünscht zuerst echte Figuren einladen. Unter „Gast-KI“ die Stärke wählen und über „Teams auffüllen“ 1 vs 1, 2 vs 2 oder 4 vs 4 wählen. Bereits belegte Plätze bleiben erhalten. Bei einem 4 vs 4 allein kommen sieben Gäste hinzu.
+3. Alternativ einen der neun Wege wählen und über „+ Blau“ oder „+ Rot“ einzeln hinzufügen. So kann beispielsweise ein Lichtmagier mit einem Scharfschützen gegen einen Verteidiger und einen Frostmagier antreten. „Entfernen“ gibt einen Gastplatz wieder frei. Auch „Jeder gegen jeden“ erlaubt einzelne Gäste.
+4. Die Aufstellung prüfen und „Duell starten“ wählen. Gäste sind sofort bereit. Änderungen setzen die Zustimmung der eingeladenen Menschen zurück.
+5. Die Revanche übernimmt Platz, Seiten, Wege und Stärke. Jeder Gast wird neu erstellt, jede echte Figur neu eingeladen.
+
+### Stärke und Auswahl
+
+| Stärke | Fertigkeiten und Punkte im Weg | Ausrüstungsstufe | Abstand der KI-Entscheidungen |
+|---|---:|---:|---:|
+| Anfänger | 40 | 1 | 650 ms |
+| Fortgeschritten | 75 | 3 | 340 ms |
+| Meister | 100 | 4 | 240 ms |
+
+Die Stärke gilt für die jeweils neu hinzugefügten Gäste. Beim automatischen Auffüllen bevorzugt der Server für größere Teams zunächst Heilung und ergänzt möglichst unterschiedliche Waffenrollen. Die Auswahl der Angreifer wechselt. Im Einzelduell wird der automatische Gegner zufällig gewählt. Gezielte Konter oder ungewöhnliche Kombinationen lassen sich von Hand besetzen.
+
+### Technik
+
+`server/duelGuests.js` verwaltet ausschließlich Platzbeschreibungen, prüft Wege und Stärken und begrenzt die Aufstellung auf acht Figuren bzw. vier pro Seite. Die Leitung kann ausschließlich künstliche Gäste entfernen. Echte KI-Spieler aus der Welt behalten ihre bisherigen Einladungs- und Verfügbarkeitsregeln. In `server/drills.js` entsteht die Gastfigur beim Start direkt im isolierten Spiel des Duells. Sie bekommt eine eigene Ausrüstung, ein Aussehen und die reguläre Duell-KI. Sie hat kein Konto, kein öffentliches Profil, keine Weltaufgaben und keinen Rang. Sie übernimmt kein Inventar eines Mitspielers.
+
+Die Runde endet mit der Entscheidung, dem Zeitlimit oder wenn keine menschliche Figur mehr anwesend ist. Eine abgelaufene Einladung hinterlässt keine Figuren. Die Revanche speichert für 90 Sekunden lediglich die Aufstellung. Die gewertete Arena verwendet keine Gast-KI aus der Akademie.

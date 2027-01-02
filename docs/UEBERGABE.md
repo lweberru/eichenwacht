@@ -6,6 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Gast-KI in Übungsduellen · 1.3.173 · 2. Januar 2027
+
+- [Kampfakademie T10](../KAMPFAKADEMIE.md) · `server/duelGuests.js` plant Gastplätze. Nur die Duellleitung darf sie bearbeiten. `createDuelGuest` in `server/drills.js` verwendet erst beim Start die private Arena. Die Welt registriert keine Gäste. Die Revanche speichert Konfigurationen statt Kämpferzuständen.
+- `client/duels.js` und `client/ui.js` halten die Lobby nach der Platzwahl offen. `tests/drills.test.js` prüft alle Wege, Platzgrenzen, Zustimmung, erneute Einladungen und die Trennung von der Welt.
+
 ## Kampfakademie · 1.3.172 · 2. Januar 2027 · live
 
 [Release e4b3ff2](https://github.com/lweberru/eichenwacht/commit/e4b3ff2) mit Build `4343efdc5c92…` und Homepage `35c9b7290e3f…` bestätigt. 2.136 Tests bestanden. Vorher- und Nachhersicherung mit Prüfsumme und Ladeprobe, alle Konten und Figuren erhalten. Menschliche Spielstände unverändert. OpenTofu meldet keine offenen Änderungen. HTTPS, WSS, drei Ligen, vier Sprachfassungen, gemeinsame Module, Unterricht, Spielstart und Neuladen im Browser geprüft.

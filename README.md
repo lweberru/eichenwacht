@@ -8,6 +8,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 Starte zu Fuß und außerhalb eines Kampfes im Freien. Im Unterricht kannst du dir eine Aktion zeigen lassen und sie selbst mit einer Leihfigur ausprobieren. Vergleiche unter „Frei üben“ zwei Ausrüstungen, trainiere gegen eine KI oder lade andere zu einem Übungsduell ein. Sieben Herausforderungen vergeben bleibende Abzeichen. Das private Training verbraucht keine Vorräte. An den Holzpuppen bei Lichtfurt übst du weiterhin direkt mit deiner Figur.
 
+**Arena allein ausprobieren** · Wähle unter Training → Übungsduell einen Kampfplatz und „Zwei Seiten“. Unter „Gast-KI“ kannst du 1 vs 1, 2 vs 2 oder 4 vs 4 auffüllen. Alternativ fügst du gezielt einzelne Verbündete und Gegner mit passender Spezialisierung hinzu. Nach der Runde verschwinden diese Figuren.
+
 **Himmelsdrache · tägliche Leihgabe**
 
 Um **0 Uhr deutscher Zeit** bekommen die beste berechtigte Figur der Weltrangliste und die Figur mit der höchsten persönlichen Arena-Saisonwertung aus 1v1, 2v2 und 4v4 den Drachen für einen Tag. Offline-Figuren zählen mit. KI, Admins und gesperrte Konten sind von der Vergabe ausgenommen. Bei einem Doppelsieg trägt ein Drache beide Auszeichnungen. Wer vorne bleibt, behält die Leihgabe. Wenn die Leihe im Flug endet, kehrst du an den letzten sicheren Bodenpunkt zurück.

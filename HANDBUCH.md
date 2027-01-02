@@ -214,7 +214,11 @@ Sobald die Arena deine Zusage braucht, hörst du einmal einen Doppelton. Die Tea
 
 Für einen Vergleich wählst du unter Frei üben zuerst Variante A, eine Waffe und ein Ziel. Beende die Übung, kopiere A nach B und ändere etwa die Spezialisierung. Bleibe für beide Versuche gleich lange am selben Ziel. Die Auswertung zeigt unter anderem die ersten fünf Sekunden, wirksame Heilung und Manaverbrauch. Beide Ergebnisse bleiben bis zum Neuladen im Spieltab.
 
-Sparring bietet einen einstellbaren KI-Gegner. Im Übungsduell treten zwei bis acht Figuren mit Einladung an. Für eine Herausforderung kannst du eine passende Leihfigur wählen. Die sieben Abzeichen bleiben erhalten. Training kostet keine Vorräte und hat keinen Einfluss auf Rang, Beute oder Erfahrung. Für das reguläre Waffentraining bleiben die öffentlichen Übungsbahnen bei Lichtfurt geöffnet.
+Sparring bietet einen einstellbaren KI-Gegner. Im Übungsduell können zwei bis acht Figuren antreten. Für eine Herausforderung kannst du eine passende Leihfigur wählen. Die sieben Abzeichen bleiben erhalten. Training kostet keine Vorräte und hat keinen Einfluss auf Rang, Beute oder Erfahrung. Für das reguläre Waffentraining bleiben die öffentlichen Übungsbahnen bei Lichtfurt geöffnet.
+
+Für eine Proberunde allein oder mit Freunden öffnest du Training → Übungsduell. Wähle den Kampfplatz, dann Zwei Seiten. Lade zuerst die gewünschten Mitspieler ein. Unter Gast-KI wählst du die Stärke und füllst für 1 vs 1, 2 vs 2 oder 4 vs 4 auf. Alternativ wählst du eine Spezialisierung und fügst sie gezielt bei Blau oder Rot hinzu. Die Stärke gilt jeweils für neu hinzugefügte Figuren. Entfernen gibt einen Platz wieder frei. Wähle Duell starten, sobald alle bereit sind.
+
+Gast-KI gibt es auch bei Jeder gegen jeden. Sie existiert nur für die Runde. Die Revanche verwendet dieselben Rollen und Stärken. Die Gäste brauchen keinen Platz in der offenen Welt.
 
 ## Spezialisierung, Meisterschaft und Übungsplatz
 

@@ -1,4 +1,5 @@
-import {beginDrill,tickDrill,endDrill,drillReport} from './drills.js'
+import { editGuests } from './duelGuests.js'
+import {createDuelGuest,beginDrill,tickDrill,endDrill,drillReport} from './drills.js'
 import {combatRooms,yardRoom} from '../client/arenaRooms.js'
 import {checkTrial} from './masteries.js'
 import { gear } from '../client/gear.js'
@@ -73,7 +74,11 @@ export class Duels {
       delete s.rematch
       this.handle(s,{action:'create',mode:rematch.mode,court:rematch.court})
       if(!s.lobby)return
-      for(const q of rematch.roster)if(q.id!==s.p.id)this.handle(s,{action:'invite',target:q.id,id:s.lobby.id,side:q.side})
+      for (const q of rematch.roster) {
+        if (q.id === s.p.id) continue
+        this.handle(s, { action: q.guest ? 'addGuest' : 'invite', target: q.id, id: s.lobby.id,
+          side: q.side, path: q.guest?.path, level: q.guest?.level })
+      }
       return
     }
     if (m.action === 'create' && !l) {
@@ -101,6 +106,12 @@ export class Duels {
       return
     }
     if (l.host !== s) return
+    if (['addGuest', 'fillGuests', 'removeGuest'].includes(m.action)) {
+      if (!l.practiceRoom || !g.martial) return
+      if (!editGuests(l, m)) return fail('Prüfe die freien Plätze und die Teamgröße.')
+      reconfirm(l)
+      return
+    }
     if (m.action === 'invite') {
       const q = g.online.get(m.target)
       if (!available(g, q) || blocked(s.p,q.p) || q.ticket || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
@@ -121,7 +132,7 @@ export class Duels {
     const entries = [...l.entries]
     if (
       entries.length < 2 ||
-      entries.some(([q, e]) => !e.ok || q.lobby !== l || !available(g, q) || !near(s, q)) ||
+      entries.some(([q, e]) => !e.ok || (!e.guest && (q.lobby !== l || !available(g, q) || !near(s, q)))) ||
       (l.mode === 'sides' && !entries.some(([, e]) => e.side === 1))
     )
       return fail(
@@ -226,11 +237,11 @@ export class Duels {
     }
     if(l.practiceRoom&&!l.drill){
       match.host=l.host
-      match.roster=entries.map(([member,e])=>({id:member.p.id,side:e.side}))
+      match.roster=entries.map(([member,e])=>({id:member.p.id,side:e.side,guest:e.guest}))
     }
     this.active.add(match)
     for (const [i, [outer, e]] of entries.entries()) {
-      const p = structuredClone(outer.p)
+      const p = e.guest ? createDuelGuest(arena, outer.p, e.guest) : structuredClone(outer.p)
       for (const key of [
         'guild',
         'guildRank',
@@ -311,6 +322,7 @@ export class Duels {
       delete outer.trail
       Object.assign(outer, { match, dx: 0, dz: 0, goal: null, work: null, pet: null })
       const agent = p.automated ? { s: fighter, next: match.start, blocked: new Map(), onMission: true } : null
+      if (e.guest) agent.interval = [650, 340, 240][e.guest.level]
       match.players.set(outer, { fighter, side, agent })
       outer.send({
         reset: true,
@@ -434,8 +446,8 @@ export class Duels {
         this.close(l)
         continue
       }
-      for (const guest of l.entries.keys()) {
-        if (guest === l.host || !guest.p.automated) continue
+      for (const [guest,entry] of l.entries) {
+        if (entry.guest || guest === l.host || !guest.p.automated) continue
         if (!available(g, guest) || !near(l.host, guest)) {
           this.disconnect(guest)
           g.note(l.host.p, guest.p.name + ' · Duellanfrage beendet', 'bad')
@@ -471,7 +483,7 @@ export class Duels {
       m.arena.tick(dt, g.now)
       for (const { agent } of m.players.values()) {
         if (agent && g.now>=m.start && agent.next <= g.now && agent.s.p.hp > 0) {
-          agent.next = g.now + 300
+          agent.next = g.now + (agent.interval ?? 300)
           duelTurn(m.arena, agent)
         }
       }

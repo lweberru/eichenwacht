@@ -516,7 +516,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   practiceHud.id='practice-hud'
   practiceHud.hidden=true
   $('#hud').append(practiceHud)
+  let guestDraft={}
   document.addEventListener('change',e=>{
+    if(e.target.dataset.guest==='level')guestDraft.level=Number(e.target.value)
+    if(e.target.dataset.guest==='path')guestDraft.path=e.target.value
     const f=e.target.dataset.config
     if(!f)return
     training.configure(f,e.target.type==='checkbox'?e.target.checked:e.target.value)
@@ -1494,6 +1497,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         action: b.dataset.action,
         id: b.dataset.match,
         mode: item,
+        ...(b.dataset.action==='addGuest'?{path:guestDraft.path??'assault',level:guestDraft.level??1}:
+          b.dataset.action==='fillGuests'?{size:Number(item),level:guestDraft.level??1}:{}),
         court:b.dataset.action==='create'?Number(main.querySelector('[data-duel-court]')?.value??4):undefined,
         target: item,
         side: Number(b.dataset.side),
@@ -1935,9 +1940,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'arena')
-      html = state.lobby || state.duel ? duels(state) : leagueView(state,league)+(league.tab==='training'?training.panel(state,duels(state)):'')
+      html = state.lobby || state.duel ? duels(state,guestDraft) : leagueView(state,league)+(league.tab==='training'?training.panel(state,duels(state,guestDraft)):'')
     if (page === 'team')
-      html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
+      html = state.lobby || state.duel ? duels(state,guestDraft) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state,guestDraft)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
@@ -3001,8 +3006,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         main.scrollTop = 0
       }
     }
+    if (data.lobby?.id !== state?.lobby?.id) {
+      guestDraft={}
+      if(page==='arena' && data.lobby)main.scrollTop=0
+    }
     if (data.duel?.id !== state?.duel?.id || data.me.id !== state?.me.id ||
-        (page === 'arena' && data.lobby?.id !== state?.lobby?.id)) {
+        (page === 'arena' && !data.lobby && state?.lobby)) {
       if (page === 'arena') open('')
       league = null
     }

@@ -15,7 +15,7 @@ import { rooms, yardRoom } from '../client/arenaRooms.js'
 const owns = (table, k) => typeof k === 'string' && Object.hasOwn(table, k)
 const choice = (i, fallback = 1) => ([0, 1, 2].includes(i) ? i : fallback)
 const pathWeapon = (id) => ({ magic: 'magic', melee: 'blade', ranged: 'archery' })[paths[id][1]]
-function kit(p, mode, kind, loan, plan) {
+function kit(p, mode, kind, loan, plan, suffix = kind === 2 ? '4' : '') {
   if (loan) {
     for (const key of Object.keys(catalog)) p.skills[key] = 100
     p.arts = Object.keys(arts)
@@ -30,14 +30,13 @@ function kit(p, mode, kind, loan, plan) {
   if (kind !== 1) {
     p.equipment = {}
     delete p.runeTrial
-    for (const piece of ['armor', 'helm', 'bracers', 'boots', 'amulet', 'shield'])
-      give(piece + (kind === 2 ? '4' : ''))
+    for (const piece of ['armor', 'helm', 'bracers', 'boots', 'amulet', 'shield']) give(piece + suffix)
   }
   if (
     weaponIds[p.weapon] &&
     (kind !== 1 || (gear[p.equipment?.[weapons[p.weapon].group]]?.slot !== p.weapon && mode))
   )
-    give(weaponIds[p.weapon] + (kind === 2 ? '4' : ''))
+    give(weaponIds[p.weapon] + suffix)
   if (mode === 'wrestle' && p.equipment) {
     delete p.equipment.melee
     p.weapon = mode
@@ -45,6 +44,24 @@ function kit(p, mode, kind, loan, plan) {
   if (plan) p.mastery = { plan }
   syncMyth(p)
   Object.assign(p, maxima(p))
+}
+// Construct only in the isolated match. Keep the opaque lobby id for target selection.
+export function createDuelGuest(arena, slot, { path, level, index }) {
+  const p = arena.create(slot.id, slot.name, index % 5, {
+    gender: (index + 1) % 2,
+    race: index % 4,
+    cut: (index + 1) % 4,
+    hair: index % 6,
+    skin: index % 4,
+  })
+  arena.teams.characters.delete(p.id)
+  p.id = slot.id
+  p.automated = true
+  const power = [40, 75, 100][level]
+  kit(p, pathWeapon(path), 0, true, { [path]: power }, ['1', '3', '4'][level])
+  for (const key of Object.keys(p.skills)) p.skills[key] = power
+  p.stats = { str: power, dex: power, int: power }
+  return p
 }
 function visitor(s, name) {
   return { p: { ...s.p, id: 'drill-' + randomUUID(), name, automated: true }, send() {} }

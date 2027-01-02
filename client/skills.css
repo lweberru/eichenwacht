@@ -373,3 +373,12 @@
 #panel .drill .drill-check { justify-content:flex-start }
 #panel .drill .drill-check input { flex:none; margin:0 .4rem 0 0; width:1.2rem }
 @media (max-width: 550px) { #panel .drill-nav button { flex-basis:44%; white-space:normal } }
+.guest-controls { display:grid; gap:.45rem; margin:.8rem 0; padding:.75rem; background:#0a1e22a8; border:1px solid #aa956460; border-radius:.6rem }
+.guest-controls label { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap:.45rem; align-items:center }
+#panel .guest-controls select { margin:0 }
+#panel [data-action="removeGuest"] { padding:.35rem .5rem; font-size:.88em }
+#panel .guest-row small { display:block; font-weight:normal }
+.duel-side { display:inline-block; padding:.15rem .36rem; border-radius:.3rem; font-size:.88em }
+.duel-side.red { color:#ffc0ac; background:#672621aa }
+.duel-side.blue { color:#b5e5ff; background:#214766aa }
+#panel .guest-row { justify-content:space-between; flex-wrap:wrap }

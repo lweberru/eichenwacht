@@ -1,3 +1,5 @@
+import { paths } from '../client/masteries.js'
+import { duels } from '../client/duels.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -275,4 +277,121 @@ test('Academy · free-for-all spawns are dry, clear and unique on every court', 
       assert.equal(spots.size, n)
       g.duels.finish(m, false)
     }
+})
+
+test('Guest AI · 4v4 fills both sides, fights and leaves no people or loadouts in the world', () => {
+  const { g, s, p, send } = setup()
+  const saved = structuredClone(p)
+  send('create', { mode: 'sides', court: 4 })
+  send('addGuest', { side: 0, path: 'frost', level: 0 })
+  send('fillGuests', { size: 4, level: 2 })
+  const members = g.duels.describe(s).entries
+  assert.equal(members.length, 8)
+  assert.equal(members[1].guest.path, 'frost')
+  assert.equal(members[1].guest.level, 0)
+  assert.equal(members.filter((q) => q.guest?.path === 'light').length, 2)
+  g.now += 50
+  g.duels.tick(0.05)
+  send('start')
+  const m = s.match
+  assert.ok(m.practice && !m.league)
+  assert.equal(m.players.size, 8)
+  assert.equal(m.arena.online.size, 8)
+  assert.deepEqual(
+    Object.values(m.arena.db.teams).map((t) => t.length),
+    [4, 4],
+  )
+  const guests = members.slice(1).map((q) => m.arena.online.get(q.id).p)
+  assert.deepEqual(guests[0].mastery.plan, { frost: 40 })
+  assert.equal(guests[0].equipment.magic, 'wand1')
+  assert.ok(guests.some((q) => q.equipment.ranged === 'bow4'))
+  assert.ok(
+    guests.every((q) => q.automated && q.id !== p.id && !g.online.has(q.id) && !g.teams.characters.has(q.id)),
+  )
+  m.arena.attackRoll = () => 0.3
+  for (let i = 0; i < 320 && s.match && !guests.some((q) => q.lastHit); i++) {
+    g.now += 50
+    g.duels.tick(0.05)
+  }
+  assert.ok(guests.some((q) => q.lastHit))
+  send('leave')
+  assert.equal(g.duels.active.size, 0)
+  assert.equal(g.online.size, 1)
+  assert.deepEqual(Object.keys(g.db.players), ['one'])
+  assert.deepEqual(p, saved)
+})
+test('Guest AI · only the host controls temporary slots, changes reset consent and a rematch creates fresh guests', () => {
+  const { g, s, send, p } = setup()
+  const q = g.create('friend', 'Arda')
+  const friend = g.login('friend', () => {})
+  send('create', { mode: 'sides', court: 1 })
+  const id = s.lobby.id
+  const other = (action, more = {}) => g.handle(friend, { op: 'duel', action, id, ...more })
+  send('invite', { target: q.id, side: 1 })
+  other('accept')
+  other('fillGuests', { size: 4, level: 1 })
+  send('removeGuest', { target: q.id })
+  for (const path of ['unknown', '__proto__', null, []]) send('addGuest', { side: 1, path, level: 0 })
+  send('addGuest', { path: 'light', level: 3, side: 1 })
+  send('fillGuests', { size: 5, level: 1 })
+  assert.equal(s.lobby.entries.size, 2)
+  assert.equal(s.lobby.entries.get(friend).ok, true)
+  send('addGuest', { path: 'sniper', level: 2, side: 0 })
+  const guest = g.duels.describe(s).entries[2]
+  assert.equal(s.lobby.entries.get(friend).ok, false)
+  other('accept')
+  other('removeGuest', { target: guest.id })
+  assert.equal(s.lobby.entries.size, 3)
+  send('removeGuest', { target: guest.id })
+  assert.equal(s.lobby.entries.get(friend).ok, false)
+  send('fillGuests', { size: 2, level: 1 })
+  send('start')
+  assert.ok(!s.match)
+  other('accept')
+  const before = g.duels.describe(s)
+  assert.match(duels(g.snapshot(s)), /removeGuest/)
+  assert.doesNotMatch(duels(g.snapshot(friend)), /removeGuest|fillGuests|addGuest/)
+  assert.doesNotMatch(duels(g.snapshot(s)), /data-hero-profile="guest-/)
+  send('start')
+  const m = s.match
+  for (const v of m.players.values()) if (v.side === 'Rot') v.fighter.p.hp = 0
+  g.now = m.start
+  g.duels.tick(0.05)
+  send('rematch', { id: m.id })
+  const after = g.duels.describe(s)
+  assert.deepEqual(
+    after.entries.map((q) => q.guest),
+    before.entries.map((q) => q.guest),
+  )
+  assert.notEqual(after.entries[2].id, before.entries[2].id)
+  assert.equal(s.lobby.entries.get(friend).ok, false)
+  assert.equal(g.online.size, 2)
+  assert.equal(s.lobby.host.p, p)
+})
+test('Guest AI · every path works, expired lobbies and free-for-all slots stay private', () => {
+  const { g, s, send } = setup()
+  for (const [id, path] of Object.entries(paths)) {
+    send('create', { mode: 'solo', court: 0 })
+    send('addGuest', { path: id, level: 1 })
+    send('fillGuests', { size: 4, level: 1 })
+    assert.equal(s.lobby.entries.size, 2)
+    send('start')
+    const m = s.match
+    const other = [...m.players.values()][1].fighter.p
+    assert.deepEqual(other.mastery.plan, { [id]: 75 })
+    assert.ok(other.equipment[path[1]])
+    assert.equal(other.team, undefined)
+    send('leave')
+  }
+  send('create', { mode: 'sides', court: 2 })
+  for (let i = 0; i < 9; i++) send('addGuest', { path: 'guard', level: 2, side: 0 })
+  assert.equal(s.lobby.entries.size, 4)
+  send('fillGuests', { size: 2, level: 1 })
+  assert.equal(s.lobby.entries.size, 4)
+  g.now = s.lobby.until
+  g.duels.tick(0.05)
+  assert.ok(!s.lobby)
+  assert.equal(g.duels.active.size, 0)
+  assert.equal(g.duels.lobbies.size, 0)
+  assert.equal(g.online.size, 1)
 })
