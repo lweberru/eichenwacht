@@ -350,3 +350,26 @@
   #arena-result .match-rewards {padding:5px 0}
   #arena-result .match-clock {margin-top:5px}
 }
+
+/* Kampfakademie */
+#panel .drill { display:grid; gap:.68rem; min-width:0 }
+.drill-nav { display:flex; flex-wrap:wrap; gap:.32rem }
+#panel .drill-nav button { flex:1 0 28%; padding:.55rem .32rem }
+#panel .drill button[aria-pressed=true], #panel .drill-start button { background:#235650; color:#ffe29e; border-color:#ecbe6d }
+.drill-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.55rem }
+#panel .drill label { display:grid; gap:.28rem; min-width:0; color:#e4c28a; font-size:.91em }
+#panel .drill select { width:100%; min-width:0; padding:.53rem; font-size:1em }
+#panel .drill .drill-check { display:flex; align-items:center; gap:.5rem; min-height:2rem }
+.drill-check input { width:1.2rem; height:1.2rem; accent-color:#65c5ad }
+.drill details { border:1px solid #aa956460; border-radius:.6rem; padding:.65rem; background:#0a191e6b }
+.drill summary { cursor:pointer; color:#ffe0a2; padding:.36rem 0 }
+.drill small { display:block; line-height:1.55; margin:.4rem 0 }
+.drill-start button { width:100% }
+.drill table { border-collapse:collapse; width:100%; text-align:right; font-size:.92em }
+.drill th { text-align:left; font-weight:normal; color:#edcd98 }
+.drill td,.drill th { border-bottom:1px solid #cbad6d36; padding:.48rem .2rem; overflow-wrap:anywhere }
+.drill canvas { display:block; width:100%; height:clamp(170px,36vh,340px); touch-action:none; border-radius:.55rem }
+#practice-hud { pointer-events:auto; position:absolute; left:50%; top:26%; transform:translateX(-50%); background:#10272ee8; color:#ffe1a0; border:1px solid #d6aa59; border-radius:.55rem; padding:.5rem .85rem; font-size:.92rem }
+#panel .drill .drill-check { justify-content:flex-start }
+#panel .drill .drill-check input { flex:none; margin:0 .4rem 0 0; width:1.2rem }
+@media (max-width: 550px) { #panel .drill-nav button { flex-basis:44%; white-space:normal } }

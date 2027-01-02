@@ -1,8 +1,9 @@
+import { courtYard } from './drillGround.js'
 import { detailMaterial } from './surfaces.js'
 import { dressCourt } from './courtDetails.js'
 import * as T from './vendor/three.module.min.js'
 import {
-  rooms,
+  combatRooms as rooms,
   pit,
   pitHeight,
   brook,
@@ -57,6 +58,15 @@ export function buildCourt(id) {
     const result = new T.Mesh(g, material)
     root.add(result)
     return result
+  }
+  if(id===4){
+    const floor=new T.CylinderGeometry(1,1,1,48)
+    courtYard(part,floor)
+    batch()
+    for(const shape of [floor,cube,circle,ring])shape.dispose()
+    root.update=()=>{}
+    root.release=()=>{root.children[0].geometry.dispose();material.dispose()}
+    return root
   }
   const { stone, wall, trim } = room,
     gilt = id === 3 ? 0xffae4a : 0xefbd6b

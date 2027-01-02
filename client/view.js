@@ -958,8 +958,8 @@ export function createView(canvas) {
     const flash = strike?.flash || 0
     horizon(frame, state.weather, night, arena || underground || p.room, t, state.climate, flash)
     if(arena){
-      scene.background.set(0x171b29)
-      if(scene.fog){scene.fog.color.set(0x171b29);scene.fog.near=90;scene.fog.far=112}
+      scene.background.set(roomId===4?0xecd2ac:0x171b29)
+      if(scene.fog){scene.fog.color.set(roomId===4?0xecd2ac:0x171b29);scene.fog.near=90;scene.fog.far=112}
     }
     hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
     hemisphere.intensity += flash * 1.8
@@ -1139,14 +1139,15 @@ export function createView(canvas) {
         actor.update(entity, t, dt, altitude(entity))
         continue
       }
-      if (entity.type === 'dummy' || entity.runeDummy) {
+      if (entity.type === 'dummy' || entity.wooden || entity.runeDummy) {
         let model = actors.get(entity.id)
         if (!model) {
-          model = practiceModel(entity)
+          model = practiceModel(entity.wooden ? {...entity,id:'dummy',type:'dummy',group:'melee'} : entity)
           model.position.set(entity.x, altitude(entity), entity.z)
           actors.set(entity.id, model)
           scene.add(model)
         }
+        if(entity.wooden)model.position.set(entity.x, altitude(entity), entity.z)
         model.kick((clock - entity.lastHit) / 1000, clock)
         continue
       }
@@ -1154,7 +1155,7 @@ export function createView(canvas) {
       const moving = current && t - current.began < current.ms / 1000
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
       if (moving) tool = current.work ? current.weapon : null
-      const remote = entity.innSeat
+      const remote = entity.drillModel ? {...entity,type:entity.drillModel} : entity.innSeat
         ? { ...entity, parkSeat: !state.me.room, weapon: 'wrestle', shieldTier: undefined, weaponTier: 0, weaponRune: undefined }
         : entity.saddle
         ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, time) }

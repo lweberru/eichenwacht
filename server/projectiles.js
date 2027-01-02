@@ -45,6 +45,7 @@ export class Projectiles {
   }
   launch(source, fx, target, motion, resolve, others = [], from = source) {
     const { g, sidestep } = this
+    const drillSource=g.drillHit && g.drillAction?.(source)
     const launched = this.clock ? Math.max(this.clock(), g.now) : g.now
     const ms = impactTime(fx, motion)
     const origin = { x: from.x, z: from.z, instance: from.instance || null }
@@ -119,6 +120,7 @@ export class Projectiles {
               }
             }
           }
+          if(drillSource)return g.drillImpact(source,drillSource,()=>resolve(m))
           resolve(m)
         },
       })

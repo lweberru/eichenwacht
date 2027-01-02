@@ -4,6 +4,10 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
+**[Kampfakademie](KAMPFAKADEMIE.md) · Krone → Training**
+
+Starte zu Fuß und außerhalb eines Kampfes im Freien. Im Unterricht kannst du dir eine Aktion zeigen lassen und sie selbst mit einer Leihfigur ausprobieren. Vergleiche unter „Frei üben“ zwei Ausrüstungen, trainiere gegen eine KI oder lade andere zu einem Übungsduell ein. Sieben Herausforderungen vergeben bleibende Abzeichen. Das private Training verbraucht keine Vorräte. An den Holzpuppen bei Lichtfurt übst du weiterhin direkt mit deiner Figur.
+
 **Himmelsdrache · tägliche Leihgabe**
 
 Um **0 Uhr deutscher Zeit** bekommen die beste berechtigte Figur der Weltrangliste und die Figur mit der höchsten persönlichen Arena-Saisonwertung aus 1v1, 2v2 und 4v4 den Drachen für einen Tag. Offline-Figuren zählen mit. KI, Admins und gesperrte Konten sind von der Vergabe ausgenommen. Bei einem Doppelsieg trägt ein Drache beide Auszeichnungen. Wer vorne bleibt, behält die Leihgabe. Wenn die Leihe im Flug endet, kehrst du an den letzten sicheren Bodenpunkt zurück.

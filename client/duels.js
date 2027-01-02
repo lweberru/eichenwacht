@@ -1,3 +1,5 @@
+import { combatRooms } from './arenaRooms.js'
+import { liveDrill } from './drillPanel.js'
 import { profileLink } from './heroLinks.js'
 import { dist } from './world.js'
 import { sight, depthAt } from './depths.js'
@@ -21,6 +23,8 @@ export function duels(s) {
     '">' +
     title +
     '</button>'
+  if(d?.drill)return liveDrill(d.drill)
+  if(d?.practice)return '<h3>Übungsduell · '+combatRooms[d.court].name+'</h3><p>'+(d.watching?'Du beobachtest · '+d.watching:d.side)+'</p>'+button('Verlassen','leave')
   if(d?.preview) return '<h3>Arena der Krone</h3><p>/tp arena 1–4 · /tp arena aus</p>'+button('Besichtigung beenden','leave')
   if(d?.court!=null) return '<h3>♛ Arena der Krone · '+d.side+'</h3><p>Nur das eigene Team erhält Heilung und Schutz.</p>'+
     '<p>'+Math.round((d.end-d.start)/60000)+' min · '+d.living.join(' : ')+'</p>'+(d.watching?'':button('Aufgeben','leave'))
@@ -42,6 +46,8 @@ export function duels(s) {
     return (
       heading +
       help + agents +
+      (s.rematch?'<button data-op="duel" data-action="rematch" data-match="'+s.rematch+'">Revanche · Erneut einladen</button>':'')+
+      '<label>Kampfplatz <select data-duel-court>'+[4,0,1,2,3].map(i=>'<option value="'+i+'">'+combatRooms[i].name+'</option>').join('')+'</select></label> '+
       (s.combat || s.me.mount || s.me.room || s.me.boat || s.me.instance || s.testing || depthAt(s.me)
         ? '<small>Zurzeit nicht möglich</small>'
         : button('Jeder gegen jeden', 'create', 'solo') + button('Zwei Seiten', 'create', 'sides'))
@@ -80,7 +86,7 @@ export function duels(s) {
     '<strong>' +
     (sides ? 'Blau gegen Rot' : 'Jeder gegen jeden') +
     '</strong>' +
-    help +
+    (combatRooms[l.court]?'<p>'+combatRooms[l.court].name+'</p>':'')+help +
     list +
     (host
       ? (ready ? button('Duell starten', 'start')

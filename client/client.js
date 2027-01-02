@@ -660,6 +660,7 @@ function connect() {
       if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
       if (m.areaAim || m.support || (m.tone === 'bad' && teammate(state, focus)) || (m.tone !== 'sys' && !$('#panel').hidden)) notice(m.log, m.tone)
+      if(m.drillResult)ui.drillResult(m.drillResult)
       if (m.reset) {
         release()
         ui.open('')

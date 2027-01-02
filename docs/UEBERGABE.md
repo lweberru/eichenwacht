@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kampfakademie · 1.3.172 · 2. Januar 2027
+
+- [T01–T09](../KAMPFAKADEMIE.md) mit Serverlogik in `server/drills.js` und `server/duels.js`, Einstieg über Arena → Training. Die öffentlichen Holzpuppen behalten den bisherigen Fertigkeitsfortschritt. Private Versuche speichern nur die ersten Aufgabenerfolge. Kein Export an die Lernarena.
+- `practiceCatalog.js`, `practiceScene.js` und `practiceYard.js` werden nun vom Spiel ausgeliefert. Die Homepage bezieht diese gemeinsamen Module über die Spielpfade. Beim separaten Veröffentlichen der Homepage die Pfade aus `infra/site-files.json` beachten.
+- Lokale Prüfung mit `tests/drills.test.js` und einer isolierten Browserwelt. Der Übungshof nutzt dasselbe Kampfsystem wie die Duelle. Für echte Weltbossphasen bleibt die Spielwelt zuständig.
+
 ## Homepage · Übungsplatz · 2. Januar 2027 · live
 
 - `client/angriffe.html` bindet `practice.js`, `practiceCatalog.js`, `practiceScene.js`, `practiceYard.js` und `practice.css` über das Website-Paket ein. Spielmodule für Kampfregeln, Modelle, Effekte und Ton bleiben unter ihren bisherigen Adressen erreichbar. Kein Login und keine Verbindung zur Spielwelt erforderlich.

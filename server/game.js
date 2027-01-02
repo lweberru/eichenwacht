@@ -903,6 +903,7 @@ export class Game {
     if (n > 0 && p !== q && (this.arena ? allied(p,q) : friends(p,q))) assistWord(this,p,q,healing)
     if (healing && n > 0 && p !== q && friends(p,q)) advanceDeed(this,p,'healing',n)
     if (healing && n > 0) {
+      this.drillHeal?.(p,q,n)
       if(q.infectedUntil>this.now) { q.infectedUntil=0; q.immunityUntil=this.now+8000 }
       battleNote(this,q,'healed',n)
       this.teams.contributions.heal(q,p,n)
@@ -1002,6 +1003,7 @@ export class Game {
       damage = limited
     }
     const dealt = Math.max(0, Math.min(p.hp, damage))
+    if(dealt>0)this.drillHit?.(p,killer,dealt)
     if (dealt > 0) rememberHit(this, this.online.get(p.id), killer)
     if (dealt > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
@@ -1201,6 +1203,7 @@ export class Game {
       if (m.op === 'will') {
         if (!ready(this, p, 'will') || p.hp <= 0) return
         s.demonstrate?.(s,'will')?.()
+        this.drillWill?.(p)
         this.war.release(p, true)
         recharge(p, 'will', now, 90)
         return this.note(p, 'Willenskraft · 2 s Schutz vor Kontrolle.')
@@ -3437,6 +3440,8 @@ export class Game {
         }
         return undefined
       })(),
+      academyMedals: p.academyMedals,
+      rematch: !this.arena&&s.rematch?.until>this.now?s.rematch.id:undefined,
       lobby: this.duels.describe(s),
       league: this.arena ? undefined : this.duels.league.describe(s),
       survey: this.arena ? undefined : explore(this, s),

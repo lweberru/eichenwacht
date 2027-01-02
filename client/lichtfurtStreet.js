@@ -4,6 +4,7 @@ import { masonry } from './lichtfurtMauer.js'
 import * as T from './vendor/three.module.min.js'
 import { grain } from './surfaces.js'
 import { random } from './world.js'
+import { pavilion } from './drillGround.js'
 import { ranges } from './martialGrounds.js'
 import { quays, river, riverWidth } from './land.js'
 import { districts } from './townPlans.js'
@@ -244,10 +245,20 @@ export function streets(scene, plan, city = 0, focus = null) {
     // Retaining platform over the lake outlet, below the raised paving.
     for (const quay of quays) piece(0x95836f, quay.x, -0.169, quay.z, quay.hx * 2, 0.4, quay.hz * 2)
     // The instructor stands beside each lane. Flush brass lines mark five-metre intervals.
+    pavilion((x,y,z,w,h,d,color)=>piece(color,-12+x,y,-30.8+z,w,h,d))
     for (const { x, z, length: len, half, alongZ } of ranges) {
       function mark(color, u, y, v, w, h, d) {
         if (alongZ) piece(color, x + v - z, y, z + u - x, d, h, w)
         else piece(color, u, y, v, w, h, d)
+      }
+      for(const side of [-1,1]){
+        const v=z+side*(half+.3)
+        mark(dark,x,1.68,v,.16,3.36,.16)
+        mark(gold,x,3.39,v,.22,.11,.22)
+        mark(0x14505a,x+.46,2.57,v,.89,1.38,.06)
+        mark(gold,x+.46,2.02,v,.91,.08,.08)
+        mark(gold,x+.46,2.76,v,.1,.59,.08)
+        mark(gold,x+.46,2.85,v,.43,.09,.08)
       }
       for (const side of [-1, 1]) {
         mark(0x97633b, x + len / 2, 0.045, z + side * half, len + 0.8, 0.055, 0.12)

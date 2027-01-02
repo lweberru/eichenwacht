@@ -1,0 +1,36 @@
+# Kampfakademie von Eichenwacht
+
+## Leitidee
+
+Wie hält Saline einen Krieger auf Abstand? Lohnt sich Licht neben Frost? In Lichtfurt führt ein gemeinsamer Ausbildungsbereich vom ersten Schlag über frei wiederholbare Experimente zum Duell. Die Akademie nutzt die Kampfregeln der jeweiligen Welt. Die öffentliche 3D-Vorschau bleibt auch ohne Spielkonto zugänglich. Die Lernarena trainiert weiterhin getrennt die Kampfmodelle.
+
+## T01 bis T09
+
+1. **T01 · Einstieg.** Krone → Training bündelt die Übungen. Querverweise bei Lehrern, Zielen, im Buch, bei Charakter, Spezialisierung und Runen sparen die Suche. Der Teamzugang zu Duellen bleibt.
+2. **T02 · Platz.** Die bestehenden Bahnen bei Garrik und Elara behalten Lage und Reichweite. Sand, Ausrüstung, Banner, Runen und Zuschauerplätze verbinden sie gestalterisch mit dem begehbaren privaten Übungshof. Alrik bleibt für die Magie zuständig. Die Kulisse wird gebündelt gerendert.
+3. **T03 · Unterricht und freies Training.** Eine Vorführung erklärt Aktionen, auch vor dem Erlernen. Eine Leihfigur darf Kampffähigkeiten selbst ausprobieren. Zur Wahl stehen Holzpuppe, bewegtes und anlaufendes Ziel, Rüstung, Gruppen mit drei oder fünf Zielen, verwundete Verbündete, Angreifer und Bossattrappe. Außerhalb der Akademie bleibt der direkte Standardangriff auf die Holzpuppe erhalten.
+4. **T04 · Auswertung.** Im Kampf kompakte Rückmeldung, danach Vergleich von Schaden, Heilung, Spitzenwert, ersten fünf Sekunden, Mana und Unterbrechungen sowie Aufschlüsselung nach Aktionen. Wiederholen und Zurücksetzen ohne Reise. Hilfen werden gekennzeichnet.
+5. **T05 · Varianten.** A und B mit eigenen Waffen, Runen, Runenwort und Verteilung einschließlich Mischungen vergleichen. Die echte Meisterprüfung und ihre Fristen bleiben unabhängig. Die Runenpuppe erklärt weiterhin die isolierte Wirkung einzelner Steine.
+6. **T06 · Sparring.** Die Duell-KI erhält eine einstellbare Waffe, Spezialisierung, Schwierigkeit, Ausrüstung und Haltung. Die vier Ligakarten stehen zusätzlich zum Hof bereit. Beide Seiten nutzen die regulären Kampfaktionen.
+7. **T07 · Gemeinsam.** Übungsduelle mit Zustimmung für zwei bis acht Figuren, in Teams bis vier oder alle gegeneinander. Menschen und freie KI können zusammen antreten. Kartenwahl, Zuschauen nach dem Ausscheiden und Revanche ohne Ranglistenfolgen.
+8. **T08 · Aufgaben.** Unterbrechen, Abstand, Verbündete schützen, Präzisionsschuss, Flächenschaden, Willenskraft und Kombinationen. Die Welt bestätigt die Leistung und vermerkt den ersten Erfolg. Keine wiederholbaren Wirtschaftsbelohnungen.
+9. **T09 · Öffentlicher Unterricht.** Gelegentliche Übungen freier KI-Figuren an den bestehenden Bahnen. Laufende Aufgaben, Gruppen, Sicherheit und Vorräte haben Vorrang.
+
+## Grenzen
+
+Einstieg kampffrei, zu Fuß, im Freien. Der Server erzeugt eine isolierte Simulation mit Kopien und den aktuellen Regeln der Welt. Freies Üben kann Mana und Abklingzeiten erleichtern. Aufgaben und Mehrspielerduelle bleiben ohne diese Hilfen. Zeitlimit und Verbindungsabbruch räumen die Kopien auf. Echte Position, Inventar, Punkte, Fertigkeiten, Karma und Ligawertung bleiben erhalten. Training erzeugt weder Beute noch Lernbeispiele für die Kampfmodelle. Bei der Auswertung zählen wir tatsächlichen Schaden und effektive Heilung. Vergleiche sind am aussagekräftigsten bei gleicher Dauer, gleicher Zielwahl und denselben Hilfen.
+
+## Bedienung und Regeln in 1.3.172
+
+- Die Krone öffnet die Arena. Unter **Training** führen Unterricht, freies Üben, Sparring, Übungsduelle und Herausforderungen zur gemeinsamen Auswertung der Einzelübungen. Lehrer und Buch führen direkt zur Akademie. Am öffentlichen Ziel kannst du wie bisher die eigene Waffe trainieren.
+- Eine Vorführung läuft auf Wunsch für kurze Zeit im Fenster. Zum Nachspielen wählst du die Aktion im Buch oder in deiner Leiste. Teleport, Portal, Licht und Tarnung bleiben Anschauungsbeispiele. Der private Kampf nutzt die normalen Spielgeräusche.
+- **A/B** behält je Variante die letzte Einzelübung im offenen Tab für die aktuelle Figur. Waffe, Punkte und Hilfen stehen bei den Messwerten. Legendäre Testausrüstung aktiviert die Leihfigur mit Rang 100. Ohne Leihfigur gelten deine eigenen Lern- und Punktegrenzen. Bei Runen wählst du ein komplettes Wort oder eine einzelne Waffenrune.
+- Nach drei Sekunden beginnt der Kampf. Er dauert maximal fünf Minuten. Der kleine Zähler öffnet den laufenden Versuch zum Neustart oder Beenden. Nach einer Entscheidung im Übungsduell kann die Leitung 90 Sekunden lang dieselbe Besetzung erneut einladen. Die Zustimmung wird neu eingeholt.
+- Sparring bietet die neun Wege, einen zweiten passenden Weg, drei Schwierigkeitsgrade, drei Haltungen und drei Ausrüstungsstufen. Rudel und Weltboss sind Übungsgegner mit der Trefferberechnung des Duellraums. Besondere Weltbossphasen und Beuteregeln gehören zum echten Ereignis.
+- Die Aufgaben sind ohne Freischaltung über einen Leihmagier oder Leihbogen spielbar. Die Wachen müssen beide Heilung erhalten und überleben. Für den Meisterschuss gilt die Entfernung beim Treffer. Beim Abstand beginnt die Messung mit dem ersten Treffer und startet unter vier Metern neu.
+
+## Technik und Prüfung
+
+`client/drills.js` definiert Ziele und Aufgaben. `client/drillPanel.js` verwaltet die Auswahl und A/B-Ergebnisse. Der 3D-Unterricht lädt die gemeinsame `practiceScene.js` bei Bedarf. Der Server erzeugt in `server/duels.js` einen eigenen Kampf pro Gruppe. `server/drills.js` stattet die Kopien aus, steuert die Ziele und wertet Treffer, Heilungen und Konter aus. Nur die bestätigten Aufgaben-IDs in `academyMedals` bleiben im Spielstand. Die reguläre Liga und Meisterprüfung behalten ihre eigenen Regeln.
+
+`tests/drills.test.js` prüft unter anderem die Isolation, die Aufgaben mit regulären Aktionen, das Zuschauen und die Revanche. Ein Test durchläuft alle 35 Kombinationen aus fünf Plätzen und zwei bis acht Teilnehmenden für freie Duelle. Die Leihfigur und der öffentliche Unterricht benötigen keine eigene Homepage und keinen GPU-Trainingsdienst.

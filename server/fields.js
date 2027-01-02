@@ -238,7 +238,8 @@ export class Fields {
       if (def.slow) frostSlow(m, o.key, g.now, m.elite ? Math.round(def.slow * 0.6) : def.slow, def.pvpSlow)
       if (def.wind) this.push(o, m)
       const hp=m.hp
-      g.hit(p, m, damage, true, false, true, 'magic')
+      if(g.drillImpact)g.drillImpact(p,o.key,()=>g.hit(p,m,damage,true,false,true,'magic'))
+      else g.hit(p, m, damage, true, false, true, 'magic')
       if(m.hp<hp && m.type!=='dummy' && (o.key==='firewall'||o.key==='meteors'))fireContact(p,o.key,m,g.now)
       if (!m.name && m.hp > 0 && elem && !(elem === 'ice' && def.slow)) {
         const status = applyElementStatus(g, p, m, elem, damage, g.statusRoll ? g.statusRoll() : Math.random())

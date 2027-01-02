@@ -93,9 +93,11 @@ import { returnPanel } from './returnPanel.js'
 import { canSleep, skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList, modePanel } from './companions.js'
+import { challenges as drillGoals,drills as drillNames } from './drills.js'
+import { drillPanel,academyLink,watchDemo } from './drillPanel.js'
 import { duels } from './duels.js'
 import { leagueView,prompt as leaguePrompt } from './leaguePanel.js'
-import { rooms,outline,courtHalf,gateHalf } from './arenaRooms.js'
+import { combatRooms as rooms,outline,courtHalf,gateHalf } from './arenaRooms.js'
 import { partyKey, partyPanel, redPlayer } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
@@ -508,6 +510,24 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   windup.id = 'casting-progress'
   windup.hidden = true
   $('#hud').append(windup)
+  const training=drillPanel()
+  let resultsPending=false
+  const practiceHud=document.createElement('button')
+  practiceHud.id='practice-hud'
+  practiceHud.hidden=true
+  $('#hud').append(practiceHud)
+  document.addEventListener('change',e=>{
+    const f=e.target.dataset.config
+    if(!f)return
+    training.configure(f,e.target.type==='checkbox'?e.target.checked:e.target.value)
+    const expanded=main.querySelector('.drill details')?.open
+    const top=main.scrollTop
+    signature=''
+    render()
+    const detail=main.querySelector('.drill details')
+    if(detail&&expanded)detail.open=true
+    main.scrollTop=top
+  })
   const leagueHud=document.createElement('div')
   leagueHud.id='league-prompt'
   leagueHud.hidden=true
@@ -532,6 +552,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     })
     if(action==='tab') {
       league.tab=item
+      if(item==='training')training.change('free',state,send)
       main.scrollTop=0
       render()
       return
@@ -989,7 +1010,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'ranking') board = openRanking(main, state.me.name, send)
     if (page === 'magic' && trial) {
       $('h2').textContent = state.me.arts?t('Fähigkeiten & Spezialisierung'):schools[bookGroup]
-      main.innerHTML = bookTabs()+(instructor&&state.me.arts?teacherLinks(instructor):'')
+      main.innerHTML = bookTabs()+(instructor&&state.me.arts?teacherLinks(instructor)+academyLink:'')
       trial.show(main, bookGroup, instructor, lesson)
     }
     render()
@@ -1007,6 +1028,23 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       (b.dataset.place && state.me.equipment?.[b.dataset.place]))
     if(b.hasAttribute('data-dismiss-spec'))return seen(state.me)
     if(b.dataset.mentor)return open('mastery',undefined,null,{section:b.dataset.start==='ask'?'ask.'+b.dataset.mentor:b.dataset.start})
+    if(b.dataset.drill){
+      const action=b.dataset.drill
+      if(action==='watch')return watchDemo(main.querySelector('[data-demo]')).catch(()=>notice('Vorführung nicht verfügbar.'))
+      if(state.duel){
+        if(action==='leave'||action==='reset')training.change(action,state,send)
+        else if(page!=='arena')open('arena')
+        return
+      }
+      if(page!=='arena')open('arena')
+      if(!league)return
+      league.tab='training'
+      training.change(action,state,send)
+      signature=''
+      render()
+      if(!['A','B','copy','clear'].includes(action))main.scrollTop=0
+      return
+    }
     if(op==='league') return leagueAction(b.dataset.action,item)
     if(b.dataset.contract){
       const action=b.dataset.contract
@@ -1456,6 +1494,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         action: b.dataset.action,
         id: b.dataset.match,
         mode: item,
+        court:b.dataset.action==='create'?Number(main.querySelector('[data-duel-court]')?.value??4):undefined,
         target: item,
         side: Number(b.dataset.side),
       })
@@ -1734,7 +1773,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             p.guild ? state.homes.find((h) => h.stone) : p.bag,
           ]
         : page === 'team' || page === 'arena'
-          ? [partyKey(state),league,state.league]
+          ? page==='arena'&&league?.tab==='training'&&!state.duel&&!state.lobby
+            ? ['training',state.league,state.academyMedals]
+            : [partyKey(state),league,state.league]
           : page === 'quests'
               ? [
                   p.onboarding,
@@ -1894,7 +1935,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!inBand() && page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'arena')
-      html = state.lobby || state.duel ? duels(state) : leagueView(state,league)
+      html = state.lobby || state.duel ? duels(state) : leagueView(state,league)+(league.tab==='training'?training.panel(state,duels(state)):'')
     if (page === 'team')
       html = state.lobby || state.duel ? duels(state) : '<button data-go="contacts">Kontakte</button> <button data-go="battle">Kampfbericht</button> '+partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
@@ -1913,7 +1954,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           reputationPanel(state,undefined,undefined,reading.line) +
           (p.crown?.gift ? '' : crownLink(p, stories ? undefined : reading.line)) +
           municipalJournal(p) + innJournal(p, button, true) + '<h3>Nebenaufträge</h3>'
-      if (p.arts && dialog?.conversation==='alrik') html+=teacherLinks('alrik')
+      if (p.arts && dialog?.conversation==='alrik') html+=teacherLinks('alrik')+academyLink
       html += journal(state, dialog, art, stories, reading.line, advanced)
       if (!state.guided && !dialog) html += questHistory(state)
     }
@@ -2781,6 +2822,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const bookOpen = page === 'quests' || page === 'deeds'||page==='mastery'
     const journalScroll = bookOpen ? main.scrollTop : 0
     const openFame = bookOpen && new Set([...main.querySelectorAll('details[data-fame][open]')].map(e=>e.dataset.fame))
+    if(p.arts&&!state.duel&&['mastery','armory','runeForge'].includes(page))html=academyLink+html
     main.innerHTML = (page==='skills'?bookTabs():'')+html
     if(openFame?.size) for(const entry of main.querySelectorAll('details[data-fame]')) entry.open = openFame.has(entry.dataset.fame)
     if (journalScroll) main.scrollTop = journalScroll
@@ -2965,6 +3007,21 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       league = null
     }
     state = data
+    training.reset(data.me.id)
+    if(resultsPending&&!state.duel&&!state.lobby){
+      resultsPending=false
+      if(page!=='arena')open('arena')
+      if(league){league.tab='training';signature=''}
+    }
+    const drill=state.duel?.drill
+    const target=!state.duel&&state.entities.some(q=>q.type==='dummy'&&dist(q,state.me)<4)
+    practiceHud.hidden=page!==''||(!drill&&!target)
+    if(!practiceHud.hidden){
+      practiceHud.dataset.drill=drill?'running':'free'
+      const goal=drill?.quest
+      const summary=drill?(goal?drill.progress+'/'+drillGoals[goal][2]+' · ':'')+'⚔ '+drill.damage+'  ✚ '+drill.heal+' · '+drill.seconds+' s':'Kampfakademie'
+      if(practiceHud.textContent!==summary)practiceHud.textContent=summary
+    }
     if(state.me && state.rules?.spellBalance)state.me.spellBalance=state.rules.spellBalance
     const ask=leaguePrompt(state.league,state.now)
     if(ask!==lastPrompt){
@@ -3119,7 +3176,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (areaKey !== zoneName) {
       zoneName = areaKey
       $('#safe').className = truce || (safe(p) && !wanted) ? '' : 'danger'
-      $('#safe').innerHTML = trialState ? (trialState.stage==null ? t('Übungsduell') : t('Meisterprüfung')+' '+(trialState.stage+1)+'/3') : state.duel?.preview ? t('Besichtigung') : p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
+      $('#safe').innerHTML = trialState ? (trialState.stage==null ? t('Übungsduell') : t('Meisterprüfung')+' '+(trialState.stage+1)+'/3') : state.duel?.practice ? t(state.duel.drill?'Training':'Übungsduell') : state.duel?.preview ? t('Besichtigung') : p.leagueFighter ? t('Arena der Krone')+' · '+t(state.duel.side) : truce
         ? icon('safe') + t('Bossrevier ohne PvP') + (remaining ? ' · ' + remaining + ' s' : '')
         : safe(p)
         ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
@@ -3138,7 +3195,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     setText(
       $('#climate'),
       trialState ? (trialState.stage==null ? '' : t(['Übungspuppe','Bewegliches Ziel','Übungsduell'][trialState.stage])) :
-      state.duel?.preview ? '/tp arena aus' : p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
+      state.duel?.drill ? t(state.duel.drill.quest?drillGoals[state.duel.drill.quest][0]:drillNames[state.duel.drill.type]) : state.duel?.practice ? t('Übungsduell') : state.duel?.preview ? '/tp arena aus' : p.leagueFighter ? '♛ '+p.leagueSize+' vs '+p.leagueSize : (p.room
         ? 'Innenraum'
         : state.weather === 'cave'
           ? floorStatus(p, depthAt(p))
@@ -3237,6 +3294,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     },
     fused({result, inputs}) {
       if (page === 'runeForge') fusion(result, inputs, sound)
+    },
+    drillResult(d){
+      if(d.reason==='Zurückgesetzt')return
+      training.result(d)
+      resultsPending=true
     },
     open, book, setTrial(value) {
       if (!value && page === 'magic') open('')
@@ -3793,7 +3855,7 @@ function map(c, s, full, survey) {
     record?.(c,'arena','Duell',c.r*k)
     g.save()
     g.beginPath()
-    if(s.duel.court!=null){
+    if(s.duel.court!=null&&s.duel.court!==4){
       for(const [i,[u,v]] of outline.entries()){
         const x=c.x+u,z=c.z+v
         if(!i) g.moveTo(X(x,z),Z(z,x))

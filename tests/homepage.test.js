@@ -591,10 +591,10 @@ test('Der Übungsplatz wechselt unabhängig vom Spiel und nutzt weiterhin die Or
   const { siteFile } = await import('../infra/site-files.mjs')
   const { readFileSync } = await import('node:fs')
   for (const file of ['angriffe.html','practice.js','practiceCatalog.js','practiceScene.js','practiceYard.js','practice.css']) {
-    assert.ok(siteFile('client/'+file))
+    assert.equal(siteFile('client/'+file),['angriffe.html','practice.js','practice.css'].includes(file))
     const text=versioned(readFileSync('client/'+file,'utf8'),'web')
     if(file==='angriffe.html') assert.match(text,/src="\/site\/web\/practice.js"/)
-    if(file==='practice.js') assert.match(text,/from '\/sound.js'/)
+    if(file==='practice.js') {assert.match(text,/from '\/sound.js'/);assert.match(text,/from '\/practiceScene.js'/)}
     if(file==='practiceScene.js') assert.match(text,/from '\/sorcery.js'/)
   }
 })

@@ -151,6 +151,7 @@ export function leagueView(state, view) {
     '<div class="panel-tabs league-tabs">' +
     [
       ['play', 'Antreten'],
+      ['training','Training'],
       ['ranking', 'Rangliste'],
       ['prizes', 'Belohnungen'],
     ]
@@ -160,6 +161,7 @@ export function leagueView(state, view) {
   const row = (items) => '<div class="league-row">' + items.join('') + '</div>'
   const tabs = row(formats.map((k) => btn('size', format(k), k, k === n)))
   const controls = state.league ? '<div class="league-row">' + prompt(state.league, state.now) + '</div>' : ''
+  if(tab==='training')return header+controls
   if (!d) return header + controls
   const w = d.wallet
   const names = (members,name) => members?.map(rankedLink).join(' + ') || esc(name)

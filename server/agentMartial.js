@@ -1,3 +1,4 @@
+import { practiceTargets } from '../client/martialGrounds.js'
 import { prayerRadius } from '../client/arcana.js'
 import { prayerUntil, inGroupReach, supportProblem } from './combat.js'
 import { newMagic } from '../client/masteries.js'
@@ -301,5 +302,40 @@ export function martialAttack(g, r, enemy, party) {
   // A blocked charge or another rejected action must not strand the agent.
   if (!s.art && !(s.next > now)) return false
   r.task = 'Kampf · ' + arts[chosen].name
+  return true
+}
+
+// A free turn in Lichtfurt. Never reserve a target or train through a new assignment.
+export function rangeVisit(g,r,unblocked){
+  const {s}=r,{p}=s
+  if(!p.automated||s.lobby||s.ticket||s.match||s.away||p.team||p.mount||p.boat||p.room||p.instance||
+     p.trip||p.jail||p.death||s.work||s.art||s.pendingCast||p.quests?.length||r.mission||r.companion||
+     combatTime(p,g.now)||p.hp<maxima(p).hp*.8)return false
+  if(r.rangeAt>g.now)return false
+  const group=weapons[p.weapon]?.group
+  const target=practiceTargets.find(o=>o.group===group)
+  if(!target||dist(p,target)>45||!unblocked(target))return false
+  if(!r.rangeVisit||r.rangeVisit.target!==target){
+    r.rangeAt=g.now+300000
+    if(Math.random()>.25)return false
+    r.rangeVisit={target,end:g.now+22000,hits:0}
+    r.rangeAt=g.now
+  }
+  const trip=r.rangeVisit
+  if(trip.end<=g.now||trip.hits>=3){
+    delete r.rangeVisit
+    r.rangeAt=g.now+600000
+    return false
+  }
+  r.task='Übt bei '+(group==='melee'?'Garrik':'Elara')
+  const point=group==='melee'?{x:target.x+1.35,z:target.z}:{x:target.x,z:target.z+9}
+  if(!approach(g,r,point,.6))return true
+  halt(g,r)
+  if(s.next<=g.now&&!(trip.swing>g.now)){
+    trip.swing=g.now+1800
+    trip.hits++
+    g.handle(s,{op:'move',dx:0,dz:0,facing:Math.atan2(target.x-p.x,target.z-p.z)})
+    g.handle(s,{op:'act',key:1,id:target.id})
+  }
   return true
 }

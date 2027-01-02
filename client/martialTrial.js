@@ -90,6 +90,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
             <button type="button" data-key-accept>Taste übernehmen</button>
           </div>
         </div>
+        <button data-drill="lesson-">Vorführen & üben</button>
         <button data-staff hidden>Zauberstab anlegen</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select data-art-team aria-label="Teammitglied wählen" hidden></select>
@@ -275,6 +276,9 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   function select(id) {
     shown = null
     selected = id
+    const lessonButton=find('[data-drill]')
+    lessonButton.dataset.drill='lesson-'+id
+    lessonButton.hidden=!!current.duel
     const school = schoolOf(id)
     if (learnedIn(current.me, school).includes(id)) remembered[school] = id
     update(current)

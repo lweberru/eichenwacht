@@ -187,6 +187,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
     }
   }
   if (record) record()
+  if(g.drillHit)g.recordTrial(p,t?'special'+i:'basic')
   if (t) {
     recharge(p, key, now, maneuverSeconds(p, t))
     if (['guard', 'riposte'].includes(t.effect)) {

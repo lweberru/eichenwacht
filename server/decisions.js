@@ -44,7 +44,7 @@ import { tasks } from './eventMissions.js'
 import { mission, occasion, callForAid, missionLine } from './agentChat.js'
 import { nearbyPlayer, recruit, pause } from './agentSocial.js'
 import { combatTime } from '../client/survival.js'
-import { study, martialAttack, avoidWatch } from './agentMartial.js'
+import { rangeVisit, study, martialAttack, avoidWatch } from './agentMartial.js'
 import { taunted } from './pursuit.js'
 
 const scraps = { wood: 'tree', ore: 'rock', resin: 'tree', shard: 'rock', herb: 'herb' }
@@ -614,6 +614,7 @@ export function decide(controller, r, a) {
   }
   if (!call && !order && !r.guided && visitSmith(g, r, unblocked)) return
   if (g.martial && !call && !r.guided && study(g, r, unblocked)) return
+  if(g.martial && !call && !order && !r.guided && !a.retrieval && rangeVisit(g,r,unblocked))return
   const quest = p.quests?.[0]
   if (now >= r.supplyAt && !r.guided && r.intent !== 'prepare') {
     r.supplyAt = now + 45000

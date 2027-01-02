@@ -208,6 +208,14 @@ Sobald die Arena deine Zusage braucht, hörst du einmal einen Doppelton. Die Tea
 
 **Arena der Krone** · Über die Krone im Spielmenü öffnest du Antreten, Rangliste und Belohnungen. Wähle 1 vs 1, 2 vs 2 oder 4 vs 4. Im Doppel kannst du dich auch allein anmelden. Wähle „Nur Menschen“ oder „Mit KI“. Freie KI-Figuren können nach der angezeigten Wartezeit einspringen, standardmäßig nach zehn Sekunden. Mit „Wer kommt zum 2 gegen 2?“ kannst du im Welt- oder Regionschat Interessenten suchen. Melde dich anschließend selbst an. Das Duo gilt nur für die Runde. Übungsduelle und Gilden findest du über das Gruppensymbol.
 
+## Kampfakademie
+
+Öffne die Krone und wähle Training. Starte im Freien zu Fuß und außerhalb eines Kampfes. Im Unterricht kannst du dir eine Aktion vorführen lassen und sie anschließend mit einer Leihfigur über das Buch oder die Leiste selbst auslösen. Reise und Tarnung werden nur vorgeführt.
+
+Für einen Vergleich wählst du unter Frei üben zuerst Variante A, eine Waffe und ein Ziel. Beende die Übung, kopiere A nach B und ändere etwa die Spezialisierung. Bleibe für beide Versuche gleich lange am selben Ziel. Die Auswertung zeigt unter anderem die ersten fünf Sekunden, wirksame Heilung und Manaverbrauch. Beide Ergebnisse bleiben bis zum Neuladen im Spieltab.
+
+Sparring bietet einen einstellbaren KI-Gegner. Im Übungsduell treten zwei bis acht Figuren mit Einladung an. Für eine Herausforderung kannst du eine passende Leihfigur wählen. Die sieben Abzeichen bleiben erhalten. Training kostet keine Vorräte und hat keinen Einfluss auf Rang, Beute oder Erfahrung. Für das reguläre Waffentraining bleiben die öffentlichen Übungsbahnen bei Lichtfurt geöffnet.
+
 ## Spezialisierung, Meisterschaft und Übungsplatz
 
 Öffne **Stern → Spezialisierung** oder **Charakter → Spezialisierung**. Die goldene Zahl am Stern zeigt freie Punkte. Wähle eine Vorlage oder tippe auf eine Stufe. Die Symbole zeigen die Boni der einzelnen Aktionen. Erst nach Bestätigung gilt die neue Verteilung. Ab Rang 10 einer Kampffertigkeit kannst du bis zu drei Wege kombinieren. Ab Rang 10 zählt dein höchster erreichter Rang in Magie, Nahkampf oder Fernkampf. Wir runden ihn auf das nächste Vielfache von fünf auf. Magie 78 ergibt 80 Spezialisierungspunkte. Ab Rang 81 erhältst du 85, ab Rang 96 alle 100. Die Übersicht zeigt die nächste Schwelle. Jede Gruppe hat ein eigenes Limit. Die Punkte der Gruppen werden nicht addiert. Für jeden Weg brauchst du mindestens zehn Punkte. Die Boni bei 10, 25, 50, 75 und 100 setzen die passende Waffe voraus. Für die Boni wird der aktuelle Rang dieser Waffe genauso aufgerundet. Mit 100 Punkten auf einem Weg wirkt der letzte Bonus ab Rang 96. Die fünf Kernaktionen lernst du weiterhin einzeln. Alrik unterrichtet auch Funkenstoß, Aderstich, Lichtlanze, Blutmal, Eissplitter, Blutschleier, Sturmschritt und Bluternte.

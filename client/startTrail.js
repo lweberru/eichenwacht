@@ -257,7 +257,7 @@ export function startTrail(send, setText) {
     if (b) send({ op: 'onboarding', action: b.dataset.guide, id: b.dataset.lesson })
   })
   return (s, page) => {
-    const view = onboardingView(s.me, s.homes, s.boats)
+    const view = s.duel?.practice ? null : onboardingView(s.me, s.homes, s.boats)
     const step = view?.current
     const guide = step ? lessonGuide(s, step) : {}
     s.startPoint = guide.point

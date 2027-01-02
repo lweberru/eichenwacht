@@ -1,3 +1,5 @@
+import {beginDrill,tickDrill,endDrill,drillReport} from './drills.js'
+import {combatRooms,yardRoom} from '../client/arenaRooms.js'
 import {checkTrial} from './masteries.js'
 import { gear } from '../client/gear.js'
 import { League } from './league.js'
@@ -53,11 +55,27 @@ export class Duels {
       p = s.p,
       fail = (text) => g.note(p, text, 'bad')
     if (s.ticket) return
+    if (s.match?.drill && m.action==='reset' && m.id===s.match.id){
+      if(s.drillAfter>g.now)return
+      const config=s.match.drill.request
+      endDrill(this,s.match,'Zurückgesetzt')
+      return beginDrill(this,s,config,available)
+    }
     if (s.match) {
       if (m.action === 'leave' && s.match.id === m.id) this.disconnect(s)
       return
     }
+    if (m.action==='train')return beginDrill(this,s,m,available)
     const l = s.lobby
+    if(m.action==='rematch'&&!l){
+      const rematch=s.rematch
+      if(!rematch||rematch.until<=g.now||rematch.id!==m.id)return fail('Revanche abgelaufen.')
+      delete s.rematch
+      this.handle(s,{action:'create',mode:rematch.mode,court:rematch.court})
+      if(!s.lobby)return
+      for(const q of rematch.roster)if(q.id!==s.p.id)this.handle(s,{action:'invite',target:q.id,id:s.lobby.id,side:q.side})
+      return
+    }
     if (m.action === 'create' && !l) {
       if (!available(g, s)) return fail('Nur kampffrei, zu Fuß, im Freien und ohne geborgenes Gepäck.')
       if (!['solo', 'sides'].includes(m.mode) || s.inviteAfter > g.now) return
@@ -65,6 +83,7 @@ export class Duels {
         id: randomUUID(),
         host: s,
         mode: m.mode,
+        practiceRoom:Number.isInteger(m.court)?combatRooms[m.court]:undefined,
         until: g.now + 90000,
         entries: new Map([[s, { side: 0, ok: true }]]),
       }
@@ -125,6 +144,7 @@ export class Duels {
     this.start({mode:'sides', id:randomUUID(), preview:true, league:{court:room.id,teams:[[s],[]]}},[[s,{side:0}]])
   }
   disconnect(s, lost=false) {
+    if(s.match?.drill)return endDrill(this,s.match,'Beendet')
     if (s.match?.preview) {
       this.active.delete(s.match)
       delete s.match
@@ -163,6 +183,7 @@ export class Duels {
     return {
       id: l.id,
       mode: l.mode,
+      court:l.practiceRoom?.id,
       host: l.host.p.id,
       until: l.until,
       entries: [...l.entries].map(([q, e]) => ({ id: q.p.id, name: q.p.name, automated: q.p.automated || undefined, ...e })),
@@ -190,6 +211,11 @@ export class Duels {
       end: g.now + 303000,
       players: new Map(),
     }
+    if(l.practiceRoom){
+      match.practice=true
+      arena.rules.weather='sun'
+      arena.leagueRoom=l.practiceRoom
+    }
     if(l.league){
       if(!l.preview) match.league=l.league
       arena.rules.weather="sun"
@@ -197,6 +223,10 @@ export class Duels {
       match.start=g.now+15000
       match.end=match.start+({1:180,2:240,4:300})[l.league.teams[0].length]*1000
       if(l.preview) Object.assign(match,{preview:true,start:g.now-1000,end:g.now+900000})
+    }
+    if(l.practiceRoom&&!l.drill){
+      match.host=l.host
+      match.roster=entries.map(([member,e])=>({id:member.p.id,side:e.side}))
     }
     this.active.add(match)
     for (const [i, [outer, e]] of entries.entries()) {
@@ -258,6 +288,22 @@ export class Duels {
         }
         ids.push(p.id)
       }
+      if(l.practiceRoom){
+        const room=l.practiceRoom, yard=room===yardRoom
+        if(l.mode==='solo'){
+          p.x=room.x+Math.sin(a)*(yard?7:15)
+          p.z=room.z+Math.cos(a)*(yard?7:15)
+        }else{
+          const j=arena.db.teams[side].length-1
+          p.x=room.x+(e.side?1:-1)*(yard?5:courtHalf+gateHalf)
+          p.z=room.z+[0,1.8,-1.8,2.9][j]
+        }
+        p.leagueFighter=true
+        p.leagueSize=l.drill?2:l.mode==='solo'?1:entries.filter(([,v])=>v.side===e.side).length
+        p.leagueStart=match.start
+        p.leagueEnd=match.end
+        p.bag.potion=2
+      }
       arena.db.players[p.id] = p
       arena.teams.characters.set(p.id, p)
       const fighter = { p, send: outer.send, dx: 0, dz: 0, next: 0 }
@@ -268,7 +314,7 @@ export class Duels {
       match.players.set(outer, { fighter, side, agent })
       outer.send({
         reset: true,
-        log: l.preview ? arena.leagueRoom.name+' · /tp arena aus' : l.league ? arena.leagueRoom.name+' · '+side : 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
+        log: l.practiceRoom?l.practiceRoom.name+' · Start in 3 Sekunden':l.preview ? arena.leagueRoom.name+' · /tp arena aus' : l.league ? arena.leagueRoom.name+' · '+side : 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
       })
     }
   }
@@ -303,22 +349,35 @@ export class Duels {
     const m = s.match,
       { fighter, side } = m.players.get(s)
     const room=m.arena.leagueRoom
-    const watch=room && fighter.p.hp<=0 && [...m.players.values()].find(v=>v.side===side && v.fighter.p.hp>0)
+    const watch=room && fighter.p.hp<=0 && [...m.players.values()].find(v=>(v.side===side || m.practice) && v.fighter.p.hp>0)
     const frame = m.arena.snapshot(fighter)
     if(watch){
       const {x,z,a}=watch.fighter.p
       Object.assign(frame.me,{x,z,a,death:undefined})
       frame.entities=frame.entities.filter(q=>q.id!==fighter.p.id)
     }
+    if(m.drill) {
+      for(const q of frame.entities){
+        const foe=m.drill.foes.find(v=>v.fighter.p.id===q.id)
+        if(!foe)continue
+        const {type,quest}=m.drill.config
+        if(type==='dummy'&&!quest){q.wooden=true;q.lastHit=foe.fighter.p.lastHit}
+        if(type==='pack')q.drillModel='wolf'
+        if(type==='boss')q.drillModel='golem'
+        q.max=Math.max(q.max||0,foe.ceiling)
+      }
+    }
     frame.online = this.g.onlineCount
     frame.duel = {
       center:room?{x:room.x,z:room.z,r:room.r}:center,
       court:room?.id,
+      practice:m.practice,
+      drill:m.drill?drillReport(m,this.g.now):undefined,
       watching:watch?watch.fighter.p.name:undefined,
       outcome: m.players.get(s).outcome,
       preview:m.preview,
       training:m.training && {path:m.training.path,stage:m.training.stage,used:m.training.used.size},
-      living:m.league?.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
+      living:m.practice&&m.mode==='sides'?['Blau','Rot'].map(side=>[...m.players.values()].filter(v=>v.side===side&&v.fighter.p.hp>0).length):m.league?.teams.map(team=>team.filter(q=>m.players.get(q).fighter.p.hp>0).length),
       id: m.id,
       mode: m.mode,
       side,
@@ -346,6 +405,10 @@ export class Duels {
     delete s.match
     delete s.chart
     s.send({ reset: true, log: text, tone: 'gold' })
+    if(m.practice){
+      if(![...m.players.keys()].some(q=>!q.p.automated))this.finish(m,false)
+      return
+    }
     if (new Set([...m.players.values()].map((v) => v.side)).size < 2) this.finish(m, true)
     else if (![...m.players.keys()].some(q => !q.p.automated)) this.finish(m, false)
   }
@@ -381,6 +444,7 @@ export class Duels {
     }
     this.league.tick()
     for (const m of this.active) {
+      if(m.drill){tickDrill(this,m,dt);continue}
       if(m.training){
         m.arena.tick(dt,g.now)
         const {other,foe,stage}=m.training
@@ -406,10 +470,24 @@ export class Duels {
       }
       m.arena.tick(dt, g.now)
       for (const { agent } of m.players.values()) {
-        if (agent && agent.next <= g.now && agent.s.p.hp > 0) {
+        if (agent && g.now>=m.start && agent.next <= g.now && agent.s.p.hp > 0) {
           agent.next = g.now + 300
           duelTurn(m.arena, agent)
         }
+      }
+      if(m.practice){
+        const living=new Set([...m.players.values()].filter(v=>v.fighter.p.hp>0).map(v=>v.side))
+        if(living.size<=1){
+          if(m.players.has(m.host))m.host.rematch={id:m.id,mode:m.mode,court:m.arena.leagueRoom.id,roster:m.roster,until:g.now+90000}
+          for(const [s,v] of m.players){
+            delete s.match
+            delete s.chart
+            s.send({reset:true,log:living.has(v.side)?'Duell gewonnen':'Duell beendet'})
+          }
+          m.players.clear()
+          this.active.delete(m)
+        }
+        continue
       }
       for (const [
         s,

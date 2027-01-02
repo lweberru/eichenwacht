@@ -125,7 +125,11 @@ export const rooms = [
       })
   return { id, name, stone, wall, trim, x, z, r: endWall + 1, blocks, solids: blocks.filter(o => !o.water) }
 })
+// Training is never part of ranked map rotation.
+export const yardRoom={id:4,x:4400,z:300,r:16,blocks:[],solids:[],name:'Kampfakademie',stone:0xc19661,wall:0x71472e,trim:0x14505a}
+export const combatRooms=[...rooms,yardRoom]
 export function roomAt(p) {
+  if(Math.abs(p.x-yardRoom.x)<20 && Math.abs(p.z-yardRoom.z)<20)return yardRoom
   if (p.x < rooms[0].x - endWall || p.x > rooms.at(-1).x + endWall || Math.abs(p.z - 300) > courtHalf) return
   const room = rooms[Math.round((p.x - 4000) / 100)]
   if (room && Math.abs(room.x - p.x) <= endWall) return room
@@ -139,6 +143,7 @@ export function inBrook(p) {
   return brookDepth(p.x, p.z) > 0
 }
 export function fits(room, p, r = 0.32) {
+  if(room===yardRoom)return Math.hypot(p.x-room.x,p.z-room.z)<=room.r-r-.15
   return (
     Math.abs(p.x - room.x) <= endWall - r &&
     Math.abs(p.z - room.z) <= courtHalf - r &&

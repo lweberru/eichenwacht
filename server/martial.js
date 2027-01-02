@@ -249,6 +249,7 @@ export function prepareSpell(g, s, id, spell, duration, target, point, heading, 
 export function interruptArt(g, s, reason) {
   const a = s.art
   if (!a) return
+  if(!a.paid&&a.release>g.now&&reason!=='Bewegung.'&&reason!=='Position verändert.') g.drillBreak?.(s.p,a.id)
   delete s.art
   if (a.id === 'F10') delete s.p.volleyUntil
   if (!a.paid) lock(s, g.now + (a.art.interrupt || a.art.recovery))
