@@ -93,12 +93,13 @@
           <span>Eichenwacht</span>
         </a>
         <nav class="nav" aria-label="Hauptnavigation">
+          <a href="#klassen">Klassen</a>
           <a href="#vorschau">3D-Vorschau</a>
           <a href="#filme">Videos</a>
           <a href="#hoerraum">Hörraum</a>
           <a href="#stimme-ki">Stimme &amp; KI</a>
           <a href="#funktionen">Spielwelt</a>
-          <a href="#pvp">PvP</a>
+          <a href="#pvp">PvP und Arena</a>
           <a href="#server">Server</a>
           <a href="/handbuch">Handbuch</a>
           <a href="/feedback">Feedback</a>
@@ -148,6 +149,7 @@
             </p>
             <a class="btn btn-primary" href="/spielen">Zur Anmeldung &amp; Spielwelt →</a>
             <div class="hero-card-links">
+              <a href="#klassen">Klassen und Spezialisierungen</a>
               <a href="#pvp">Duell, Arena und freies PvP</a>
               <a href="#server">Alle Spielserver anzeigen</a>
               <a href="#runen">Runen in 3D ausprobieren</a>
@@ -156,6 +158,77 @@
               <a href="/feedback">Deine Meinung zählt</a>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section id="klassen" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Drei Klassen, neun Spezialisierungen</h2>
+            <p>Deine Waffe bestimmt, welches Kampfbuch du nutzt. Du kannst mit derselben Figur alle drei Klassen lernen und bis zu drei Wege kombinieren.</p>
+          </div>
+          <div class="combat-schools">
+            <article>
+              <div class="school-portrait">
+                <img src="/home/mage.webp" width="960" height="600" alt="" loading="lazy" decoding="async" />
+                <h3>Magier</h3>
+              </div>
+              <div class="school-copy">
+                <strong>Zauberstab · 33 Zauber</strong>
+                <p>Halte Gegner auf Abstand, sperre Wege mit Magie oder heile dein Team.</p>
+                <ul>
+                  <li data-path="flame"><b>Feuer ·</b> Viel Schaden in kurzer Zeit.</li>
+                  <li data-path="frost"><b>Frost ·</b> Gegner bremsen und festfrieren.</li>
+                  <li data-path="storm"><b>Sturm ·</b> Blitze verketten und flink ausweichen.</li>
+                  <li data-path="blood"><b>Blut ·</b> Leben opfern und Gegnern entziehen.</li>
+                  <li data-path="light"><b>Licht ·</b> Heilen, schützen und mit der Lichtlanze angreifen.</li>
+                </ul>
+              </div>
+            </article>
+            <article>
+              <div class="school-portrait">
+                <img src="/home/warrior.webp" width="960" height="600" alt="" loading="lazy" decoding="async" />
+                <h3>Krieger</h3>
+              </div>
+              <div class="school-copy">
+                <strong>Nahkampf · 25 Künste</strong>
+                <p>Stürme in den Kampf und unterbrich eine Heilung im richtigen Moment.</p>
+                <ul>
+                  <li data-path="assault"><b>Angriff ·</b> Eröffne mit einer Finte, setze mit einem Doppelschlag nach und erledige geschwächte Gegner.</li>
+                  <li data-path="guard"><b>Verteidigung ·</b> Halte die Front mit mehr Leben und Schutz. Betäube Gegner mit dem Schildstoß und decke deine Verbündeten.</li>
+                </ul>
+              </div>
+            </article>
+            <article>
+              <div class="school-portrait">
+                <img src="/home/hunter.webp" width="960" height="600" alt="" loading="lazy" decoding="async" />
+                <h3>Jäger</h3>
+              </div>
+              <div class="school-copy">
+                <strong>Bogen und Armbrust · 25 Künste</strong>
+                <p>Wähle deine Schusslinie und zwinge Verfolger auf den Weg, den du vorbereitet hast.</p>
+                <ul>
+                  <li data-path="sniper"><b>Scharfschütze ·</b> Markiere dein Ziel und nutze die Tarnung. Für den Meisterschuss brauchst du einen ruhigen Stand.</li>
+                  <li data-path="trapper"><b>Fallensteller ·</b> Lege unsichtbare Fallen. Deine Schüsse treffen härter, wenn dein Gegner gefesselt ist oder unter deinem Giftpfeil leidet.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <div class="school-plan">
+            <div>
+              <h3>So spezialisierst du dich</h3>
+              <p>Ab Rang 10 einer Kampffertigkeit öffnest du über den Stern oder dein Porträt die Spezialisierung. Die erste Verteilung ist kostenlos. Für eine Umschulung brauchst du Gold, Zeit und drei Prüfungen.</p>
+            </div>
+            <div>
+              <h3><label for="frost-share">Frost und Licht ausprobieren</label></h3>
+              <p id="split-help">Verteile 100 Punkte. Das Beispiel zeigt die Grundboni mit voll ausgebildeter Magie.</p>
+              <input id="frost-share" aria-describedby="split-help" type="range" min="10" max="90" value="60" step="5" hidden />
+              <output for="frost-share" id="split-result">
+                <span>Frostschaden <b>60 · +18 %</b></span>
+                <span>Lichtheilung <b>40 · +12 %</b></span>
+              </output>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -469,7 +542,7 @@
                 />
               </div>
               <div class="feature-body">
-                <h3>47 Fertigkeiten ohne Klassen</h3>
+                <h3>47 Fertigkeiten bis Rang 100</h3>
                 <p>
                   Wachse durch das, was du wirklich tust: Schwert, Bogen, Magie, Holzfällen, Bergbau, Schmieden,
                   Bäckerei, Alchemie, Angeln und Reiten bis Rang 100.
@@ -491,7 +564,7 @@
               <div class="feature-body">
                 <h3>Drei Bücher für den Kampf</h3>
                 <p>
-                  Lerne 25 Zauber, 25 Kriegerkünste und 25 Jägerkünste. Deine Waffe bestimmt, welche du einsetzen kannst. Lege für jedes Buch bis zu 16 Favoriten fest.
+                  Wähle mit deiner Waffe das passende Buch und lege bis zu 16 Favoriten je Buch fest.
                 </p>
                 <p>Wie oft reicht dein Vorrat noch? Das siehst du direkt am Symbol. Im Handwerk füllst du den Bedarf für 10, 20 oder 30 Minuten auf und siehst, wie deine Fertigkeiten wachsen.</p>
               </div>
@@ -590,7 +663,7 @@
             <article>
               <h3>Arena der Krone</h3>
               <strong>Krone → Antreten</strong>
-              <p>Wähle 1 vs 1, 2 vs 2 oder 4 vs 4. Für das Doppel kannst du allein einen Partner suchen. Nach 15 Sekunden öffnen sich die Tore. Du verbrauchst keine eigenen Vorräte. Siege bringen Kronenmarken und nach zehn Kämpfen siehst du deinen Ligarang.</p>
+              <p>Tritt allein im 1 vs 1 an, suche im 2 vs 2 einen Partner oder melde dein festes Duo an. Im 4 vs 4 braucht ihr ein vollständiges Team. Wähle „Nur Menschen“ oder „Mit KI“.</p>
             </article>
             <article>
               <h3>Freies PvP</h3>
@@ -598,26 +671,35 @@
               <p>Außerhalb der Schutzzonen können dich fremde Spieler angreifen oder bestehlen. Dein Team und deine Gilde sind Verbündete. Wer friedliche Spieler tötet, verliert Karma. Bei Weltbossen ruhen PvP und Diebstahl im Umkreis von 50 m. Grimmfaust ist die Ausnahme.</p>
             </article>
           </div>
+          <h3>Arena der Krone · Ablauf</h3>
+          <ol class="court-steps">
+            <li><strong>Suche und Zusage</strong> <p>Starte draußen zu Fuß und außerhalb eines Kampfes. Du kannst weiterlaufen und sammeln. Sobald eine Partie gefunden ist, bleiben dir 20 Sekunden zum Zusagen.</p></li>
+            <li><strong>15 Sekunden bis zum Start</strong> <p>Wähle deine Waffe vor dem Öffnen der Gitter. Deine Vorräte bleiben erhalten. Du hast zwei Heiltränke pro Runde. Mana und Ausdauer zählen.</p></li>
+            <li><strong>So gewinnt ihr</strong> <p>Ihr habt 3 Minuten im 1 vs 1, 4 im 2 vs 2 und 5 im 4 vs 4. Besiegt das andere Team vor Ablauf der Zeit. Sonst zählen zuerst die Überlebenden und dann das verbleibende Leben in Prozent.</p></li>
+          </ol>
           <h3>Die vier Arenen</h3>
           <div class="pvp-courts">
             <figure>
-              <img src="/home/arena-0.webp" width="600" height="440" alt="" loading="lazy" />
-              <figcaption>Königshof · Brunnen</figcaption>
+              <a href="/home/arena-0.webp"><img src="/home/arena-0.webp" width="960" height="704" alt="Königshof · Brunnen" loading="lazy" /></a>
+              <figcaption>Königshof · Brunnen<p>Umrunde den Brunnen oder brich die Sichtlinie hinter einer Säule.</p></figcaption>
             </figure>
             <figure>
-              <img src="/home/arena-1.webp" width="600" height="440" alt="" loading="lazy" />
-              <figcaption>Frostfeste · Zwei Brücken</figcaption>
+              <a href="/home/arena-1.webp"><img src="/home/arena-1.webp" width="960" height="704" alt="Frostfeste · Zwei Brücken" loading="lazy" /></a>
+              <figcaption>Frostfeste · Zwei Brücken<p>Nutze die beiden Brücken. Im Bach kannst du schwimmen, aber nicht kämpfen.</p></figcaption>
             </figure>
             <figure>
-              <img src="/home/arena-2.webp" width="600" height="440" alt="" loading="lazy" />
-              <figcaption>Sonnengrube · Vier Rampen</figcaption>
+              <a href="/home/arena-2.webp"><img src="/home/arena-2.webp" width="960" height="704" alt="Sonnengrube · Vier Rampen" loading="lazy" /></a>
+              <figcaption>Sonnengrube · Vier Rampen<p>Vier Rampen führen in die Senke. Oben bieten die Ecksäulen Deckung.</p></figcaption>
             </figure>
             <figure>
-              <img src="/home/arena-3.webp" width="600" height="440" alt="" loading="lazy" />
-              <figcaption>Gebrochenes Siegel · Ruinen</figcaption>
+              <a href="/home/arena-3.webp"><img src="/home/arena-3.webp" width="960" height="704" alt="Gebrochenes Siegel · Ruinen" loading="lazy" /></a>
+              <figcaption>Gebrochenes Siegel · Ruinen<p>Nutze die abgewinkelten Mauern für einen Hinterhalt oder weiche in die offene Mitte aus.</p></figcaption>
             </figure>
           </div>
           <p class="pvp-tip">Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.</p>
+          <h3>Saison und Belohnungen</h3>
+          <p>Eine Saison dauert acht Wochen. Nach zehn Kämpfen im jeweiligen Format siehst du deine Liga. Wer aktiv bis zum Ende mitkämpft, erhält 10 Kronenmarken für einen Sieg, 5 für ein Remis oder 3 für eine Niederlage. Der erste Tagessieg bringt 15 extra. Tausche deine Marken unter „Belohnungen“ gegen Titel ein.</p>
+          <p>Wer um Mitternacht deutscher Zeit die höchste persönliche Arenawertung hat, erhält den Himmelsdrachen als Leihgabe. Dafür zählt der beste Einzelwert aus allen drei Formaten. KI und Admins zählen dabei nicht mit.</p>
           <section id="league" hidden></section>
         </div>
       </section>
@@ -765,6 +847,7 @@
             <ul>
               <li><a href="/spielen">Spiel starten &amp; anmelden</a></li>
               <li><a href="#mcp">KI verbinden · MCP</a></li>
+              <li><a href="#klassen">Klassen und Spezialisierungen</a></li>
               <li><a href="#pvp">Duell, Arena und freies PvP</a></li>
               <li><a href="#server">Spielserver-Verzeichnis</a></li>
               <li><a href="/voelker.html">Die vier Völker</a></li>

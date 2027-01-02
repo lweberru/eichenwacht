@@ -1,3 +1,4 @@
+import { handFire } from './handFire.js'
 import { weaponContours } from './runeEffects.js'
 import { Vector3 } from './vendor/three.module.min.js'
 
@@ -13,23 +14,29 @@ export function pathEffects(fx, actors) {
   const chest = new Vector3(), left = new Vector3(), right = new Vector3(), point = new Vector3()
   const samples = Array.from({ length: 13 }, () => new Vector3())
   const nearest = [], distances = []
+  const fire = fx.batch && handFire(fx)
+  const origin = new Vector3()
   // Sample the same mounted model contours as the runes, including curved bow limbs.
   function trace(out, mesh, contour, u, offset) {
     const x = u * (contour.length - 1), i = Math.min(Math.floor(x), contour.length - 2)
     const a = contour[i], b = contour[i + 1]
     return out.set(a[0] + (b[0] - a[0]) * (x-i), a[1] + (b[1] - a[1]) * (x-i), offset).applyMatrix4(mesh.matrixWorld)
   }
-  function paint(actor, q, t, sparse, fade) {
+  function paint(actor, q, t, sparse, fade, detail) {
     const { stage, paths } = q.pathGlow
     const yaw = actor.rotation.y
     const clock = t + actor.id * 0.317
     const bones = actor.pathBones
     if (bones?.chest) bones.chest.getWorldPosition(chest)
     else chest.copy(actor.position).y += q.mount ? 2.12 : 1.32
-    if (bones?.left) bones.left.getWorldPosition(left)
-    else left.set(.36,-.28,.13).applyQuaternion(actor.quaternion).add(chest)
-    if (bones?.right) bones.right.getWorldPosition(right)
-    else right.set(-.36,-.28,.13).applyQuaternion(actor.quaternion).add(chest)
+    if (paths.includes('flame') || paths.includes('storm')) {
+      // localToWorld refreshes the animated ancestor chain, including the saddle
+      // and flight pivot, before the renderer updates the scene for this frame.
+      if (bones?.left) bones.left.localToWorld(left.copy(bones.leftPalm || origin))
+      else left.set(.36,-.28,.13).applyQuaternion(actor.quaternion).add(chest)
+      if (bones?.right) bones.right.localToWorld(right.copy(bones.rightPalm || origin))
+      else right.set(-.36,-.28,.13).applyQuaternion(actor.quaternion).add(chest)
+    }
     const power = fade * (.3 + stage * .16) / Math.sqrt(paths.length)
     const size = (.017 + stage * .006) / Math.sqrt(paths.length)
     const count = Math.max(2, Math.ceil((stage + 2) * (sparse ? .55 : 1) / paths.length))
@@ -37,7 +44,7 @@ export function pathEffects(fx, actors) {
       const id = paths[k], color = tint[id], phase = clock + k * PI
       const peak = stage === 4 && !sparse
       if (id === 'storm') {
-        // Short forked arcs follow the animated wrists, including on horseback.
+        // Short forked arcs follow the fitted palms, including on horseback.
         const pulse = phase % 1.7
         if (pulse > .22 + stage * .055) continue
         for (let branch = 0; branch < (peak ? 2 : 1); branch++) {
@@ -48,7 +55,7 @@ export function pathEffects(fx, actors) {
             p.y += sin(u * PI) * (sin(a) * .1 + .11 + branch * .09)
             const reach = sin(u * PI) * .37
             p.x += sin(yaw) * reach
-            p.z += cos(a) * .055 + cos(yaw) * reach
+            p.z += cos(a) * .055 * sin(u * PI) + cos(yaw) * reach
             return p
           }, 8)
         }
@@ -78,7 +85,8 @@ export function pathEffects(fx, actors) {
             fx.star(point, color, power * pulse, .04, .095, .04, phase, PI / 2)
           }
         } else {
-          const grip = actor.weaponGrip?.() || right
+          const grip = actor.weaponGrip?.() || bones?.right?.getWorldPosition(right)
+            || right.set(-.36,-.28,.13).applyQuaternion(actor.quaternion).add(chest)
           const tip = actor.weaponTip?.() || chest
           fx.ribbon(color, size, power * pulse, u => samples[Math.round(u * 6)].lerpVectors(grip, tip, u), 6)
           fx.star(tip, color, power, size, size * 2, size, phase)
@@ -86,11 +94,8 @@ export function pathEffects(fx, actors) {
         continue
       }
       if (id === 'flame') {
-        for (const hand of [left, right]) {
-          point.copy(hand)
-          point.y -= .065
-          fx.flame(point, color, power, size * 2.7, size * (3.4 + .48 * sin(phase * 8)), size * 2.7, phase)
-        }
+        fire(left, right, stage, power, phase, detail, t)
+        continue
       }
       if (id === 'frost' || id === 'trapper' || id === 'blood') {
         const red = id === 'blood', cold = id === 'frost'
@@ -105,16 +110,10 @@ export function pathEffects(fx, actors) {
         }
       }
       for (let i = 0; i < count; i++) {
-        const u = (phase * (id === 'flame' ? .86 : .43) + i / count) % 1
+        const u = (phase * .43 + i / count) % 1
         const a = yaw + phase * .73 + tau * i / count
         const h = sin(u * PI), s = size * (.64 + h * .61)
-        if (id === 'flame') {
-          point.copy(i % 2 ? left : right)
-          point.x += .09 * cos(a)
-          point.y += u * .5
-          point.z += .09 * sin(a)
-          fx.star(point, i % 2 ? color : 0xffbe41, power * h, s * .55, s, s * .55, a)
-        } else if (id === 'guard') {
+        if (id === 'guard') {
           const side = i % 2 ? 1 : -1
           const angle = yaw + side * (1.3 + .54 * cos(a))
           point.set(chest.x + .33 * sin(angle), chest.y + .28 - .46 * u, chest.z + .33 * cos(angle))
@@ -140,7 +139,7 @@ export function pathEffects(fx, actors) {
     const limit = low ? 5 : 12, range = low ? 11 : 21
     let n = 0
     for (const q of entities) {
-      if (!q.pathGlow || q.veiled || q.id === eyes || q.hp <= 0 || q.type !== 'player') continue
+      if (!q.pathGlow || q.pathGlow.stage < 1 || q.veiled || q.id === eyes || q.hp <= 0 || q.type !== 'player') continue
       const actor = actors.get(q.id)
       if (!actor?.visible || actor.swim > .35) continue
       const d = q.id === viewer.id ? -1 : Math.hypot(viewer.x - q.x, viewer.z - q.z)
@@ -160,7 +159,7 @@ export function pathEffects(fx, actors) {
     }
     for (let i = 0; i < n; i++) {
       const q = nearest[i], d = distances[i]
-      paint(actors.get(q.id), q, t, low || d > 9, Math.min(1, (range - d) / 5))
+      paint(actors.get(q.id), q, t, low || d > 9, Math.min(1, (range - d) / 5), low ? 0 : Math.min(1, Math.max(0, (9-d)/2)))
       nearest[i] = null
     }
   }

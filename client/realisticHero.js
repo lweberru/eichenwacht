@@ -948,7 +948,13 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
-  root.pathBones = { chest: bSpine3, left: bHandL, right: bHandR }
+  // Store the fitted grip in each hand's bind space, before posing. An
+  // animated wrist origin can be well outside the visible glove.
+  root.pathBones = {
+    chest: bSpine3, left: bHandL, right: bHandR,
+    leftPalm: fit.palm[1].clone().applyMatrix4(localBone(bHandL).invert()),
+    rightPalm: fit.palm[0].clone().applyMatrix4(localBone(bHandR).invert()),
+  }
 
   // The gloves can be offset from the rig, even on bodies sharing a skeleton.
   const palm = left => fit.palm[left ? 1 : 0].clone().sub(joint(left ? 'hand_l' : 'hand_r'))

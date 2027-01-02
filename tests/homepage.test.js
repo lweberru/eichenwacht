@@ -428,8 +428,36 @@ test('PvP chapter links all three modes, four arena previews and the season boar
     const chapter = home.split('<section id="pvp"')[1].split('<section id="mcp"')[0]
     assert.ok(chapter.includes(heading))
     assert.equal(chapter.match(/<article>/g).length,3)
-    assert.equal(chapter.match(/arena-\d\.webp/g).length,4)
+    assert.equal(chapter.match(/<img src="\/home\/arena-\d\.webp/g).length,4)
     assert.ok(chapter.includes('id="league"'))
     assert.equal(home.match(/id="league"/g).length,1)
+  }
+})
+
+test('Startseite zeigt alle aktuellen Klassen, Spezialisierungen und Arenen schon ohne JavaScript', async () => {
+  const { paths, potency } = await import('../client/masteries.js')
+  const { rooms } = await import('../client/arenaRooms.js')
+  const { spells } = await import('../client/world.js')
+  const { arts } = await import('../client/martial.js')
+  const pages = createPages({ root: 'client', release: { version: '1.0', build: 'test' }, env: {}, martial: true })
+  for (const lang of ['de', 'en', 'fr', 'es']) {
+    const home = pages.render('home', {}, lang).toString()
+    assert.match(home, /<nav class="nav"[^>]*>[^]*?href="#klassen"/)
+    const chapter = home.split('<section id="klassen"')[1].split('</section>')[0]
+    assert.equal(chapter.match(/<article>/g).length, 3)
+    assert.deepEqual([...chapter.matchAll(/data-path="(\w+)"/g)].map(m => m[1]).sort(), Object.keys(paths).sort())
+    for (const points of [60, 40]) {
+      assert.ok(chapter.includes(points + ' · +' + Math.round(100 * (potency(points) - 1))))
+    }
+    assert.ok(chapter.includes('· ' + Object.keys(spells).length + ' '))
+    for (const school of ['melee','ranged']) {
+      const count = Object.values(arts).filter(a => a.group === school).length
+      assert.ok(chapter.includes('· ' + count + ' '))
+    }
+    for (const room of rooms) {
+      const src = '/home/arena-' + room.id + '.webp'
+      assert.ok(home.includes('<a href="' + src + '"><img src="' + src + '"'))
+    }
+    assert.match(home, /<ol class="court-steps">[^]*?20 [^]*?15 [^]*?1 vs 1[^]*?2 vs 2[^]*?4 vs 4/)
   }
 })

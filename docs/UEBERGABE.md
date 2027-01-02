@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## 1.3.169 · Homepage und Handflächen · 2. Januar 2027 · vorbereitet
+
+- Basis ist 1.3.168 auf `91f8b66`. Die Grafik für Feuer und Sturm ist freigegeben. Keine Änderung an den Marketingvideos oder Spielregeln. Der bestätigte Live-Stand steht weiter unten.
+- `client/home.html` zeigt unter `#klassen` drei Kampfbücher und neun Wege. `client/home.js` nutzt für das Beispiel mit 100 Punkten die Funktion `potency` aus `client/masteries.js`. Die statische Verteilung 60/40 bleibt ohne JavaScript sichtbar. Übersetzungen liegen in `server/siteWords.js` und `server/siteRomance.js`.
+- Die sieben WebP-Bilder unter `client/home/` sind eigene NVIDIA-WebGL-Aufnahmen der Figuren und der vier aktuellen Räume aus `buildCourt`. Beim nächsten Umbau die Aufnahmen und die taktischen Hinweise unter `#pvp` prüfen. `tests/homepage.test.js` gleicht die Wege, Kampfbücher und Räume mit den Spieldaten ab.
+- `client/realisticHero.js` und `client/models.js` liefern Handflächen für beide Figurentypen. `client/pathEffects.js` setzt Feuer und die Enden der Sturmbögen an diese Punkte. Bei einer Übernahme die neue Datei `client/handFire.js` mitnehmen. `client/view.js` animiert vor `client/sorcery.js`. Die Reihenfolge musste nicht geändert werden.
+- `tests/held_gear.test.js` vergleicht Anker und Griff an den vermessenen Modellen. `tests/effects3d.test.js` prüft bewegte Handflächen vor dem Rendern, Abstufungen, reduzierte Grafik und beide Sturmzweige. [Darstellung und Messwerte](SPEZIALISIERUNGEN.md#feuer-und-sturm-ab-13169).
+
 ## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · live
 
 - `client/abilityKeys.js` liest frühere Belegungen. Die erste Änderung in der Tastaturansicht trennt beide Profile pro Figur und Schule. Die Browserdaten enthalten neben den Fähigkeitstasten die Felder `$extra` und `$road`. Empfehlungen, Wiederherstellung und lokale Ausrüstungsvorlagen enthalten beide Profile.

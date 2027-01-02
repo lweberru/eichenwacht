@@ -219,6 +219,8 @@ test('Shipped hand surfaces, cloak seams and fitted panels follow the moving ske
             actor.animate(t, move, 0, 0, 0, move, 0.8, 1, 0, false, move)
             actor.updateMatrixWorld(true)
             const palm = actor.weaponGrip()
+            const anchor = actor.pathBones[left ? 'leftPalm' : 'rightPalm']
+            assert.ok(hand.localToWorld(anchor.clone()).distanceTo(palm) < 1e-5, key + ' effect anchor')
             const box = new T.Box3()
             const v = new T.Vector3()
             for (const i of glove)

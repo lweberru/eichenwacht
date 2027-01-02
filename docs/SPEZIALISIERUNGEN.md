@@ -28,6 +28,22 @@ In der Außenansicht kannst du außerhalb des Kampfes stehen bleiben und die Kam
 
 In einer isolierten WebGL-Szene mit neun spezialisierten Figuren und einer Frost-Licht-Mischung stieg die Zahl der Zeichenaufrufe von 30 auf 35. Hinzu kamen 3.892 Dreiecke bei voller und 1.660 bei reduzierter Darstellung. Das sind Szenenwerte für einen einzelnen Zeitpunkt. Die Bildrate auf dem iPad muss separat beobachtet werden.
 
+### Feuer und Sturm ab 1.3.169
+
+Bei der menschlichen Magierin mit Stab liegen zwischen Handgelenk und Griff rund 17,3 cm. Bisher saß der Feuereffekt am Gelenk und zusätzlich 6,5 cm tiefer in der Welt. Die breite Bodenflamme ergab aus der Nähe flache Kuppeln. [Die Figur](../client/realisticHero.js) rechnet jetzt beide gemessenen Handflächen beim Aufbau in die lokalen Koordinaten der Handknochen um. Nach dem Animieren übernimmt [der Effekt](../client/pathEffects.js) die aktuellen Weltpositionen. Auch die vereinfachte Figur hat eigene Handpunkte. Bei Sturm läuft die seitliche Auslenkung an beiden Handflächen auf null aus.
+
+| Führender Feuerweg | Darstellung |
+| --- | --- |
+| Unter 25 | Kein Feuerzeichen |
+| 25 bis 49 | Glut an jeder Hand mit einzelnen Funken |
+| 50 bis 74 | Kurze Flammen mit hellem Kern |
+| 75 bis 99 | Höhere, unterschiedlich lange Flammen rund um die Hände |
+| 100 | Kräftige, pulsierende Glut und zusätzliche Funken |
+
+[Die Feuerhände](../client/handFire.js) züngeln unabhängig von der Drehung der Hand nach oben. Der Lichtschein liegt direkt an den Händen und benötigt keine dynamischen Lichtquellen. Glut und Funken teilen sich einen Zeichenaufruf. Die Flammen aller Figuren benötigen ab Stufe zwei zusammen einen weiteren. Zwischen 7 und 9 m blenden zusätzliche Flammen und Funken weich aus. Die Grenzen für Entfernung, Figurenzahl und Gleichstände bleiben erhalten.
+
+Im isolierten NVIDIA-WebGL-2-Test mit 14 nahen Figuren und je 100 Feuerpunkten kamen für zwölf sichtbare Feuerzeichen 29.184 Dreiecke hinzu, bei reduzierter Grafik für fünf Zeichen 6.040. Beide Einstellungen benötigten je zwei zusätzliche Zeichenaufrufe gegenüber derselben Szene ohne Zeichen. Das sind Messwerte der Testszene auf einer L40S. Die Bildrate auf mobilen Geräten wurde nicht gemessen.
+
 ## Laufende Boni ab 1.3.163
 
 Die fünf Schwellen bleiben erhalten. Dazwischen bringt jeder weitere Fünferschritt 1,5 % mehr Wirkung für die Kernaktionen des gewählten Wegs. Eine fremde Schule behält ihren Grundwert. Zu den universellen Aktionen gehört weiterhin der Chor des Lebens. Die Spielwerte rechts in der Vorschau vergleichen die aktiven Punkte der gezogenen Waffe mit dem geplanten Ausbau bei ausreichendem Waffenrang.

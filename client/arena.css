@@ -290,9 +290,28 @@
 .pvp-courts { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .pvp-courts figure { margin:0; border-radius:var(--radius); background:var(--bg-soft); overflow:hidden; border:1px solid var(--line) }
 .pvp-courts img { display:block; width:100%; height:auto }
-.pvp-courts figcaption { padding:.65rem; text-align:center; font-weight:bold }
+.pvp-courts figcaption { padding:.9rem; text-align:left; font-weight:bold }
 .pvp-tip { margin:1.4rem 0; border-left:3px solid var(--gold); padding-left:1rem; color:var(--ink-muted) }
 @media (max-width:900px) {
   .pvp-modes { grid-template-columns:1fr }
   .pvp-courts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem }
+}
+
+.court-steps {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  list-style: none;
+  padding: 0;
+  gap: 1.25rem;
+}
+.court-steps li { border-top: 2px solid var(--gold-deep); padding: 1rem 0 }
+.court-steps strong { color: var(--gold-bright) }
+.court-steps p, .pvp-courts p { margin: .4rem 0 0; font-weight: 400; color: var(--ink-muted) }
+.pvp-courts a { display: block; cursor: zoom-in }
+.pvp-courts a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px }
+@media (max-width: 800px) {
+  .court-steps { grid-template-columns: 1fr; gap: .4rem }
+}
+@media (max-width: 500px) {
+  .pvp-courts { grid-template-columns: 1fr }
 }

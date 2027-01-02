@@ -2792,6 +2792,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
     cuffs.push(forearm)
+    if (!npc) {
+      // The temporary low-detail body has rigid hands on the animated sleeves.
+      const side = j < 0 ? 'right' : 'left'
+      root.pathBones ??= {}
+      root.pathBones[side] = forearm
+      root.pathBones[side + 'Palm'] = new T.Vector3(0, -0.39, 0.071)
+    }
     fingers.push(
       part(forearm, -j * 0.027, -0.415, 0.065, key + 'fingers' + j, () => {
         for (let k = 0; k < 4; k++)

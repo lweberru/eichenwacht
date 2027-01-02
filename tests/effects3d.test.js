@@ -173,7 +173,8 @@ test('Alle neun Meisterschaftszeichen teilen die Effektgeometrie und verschwinde
   const viewer = { id: 'hero', x:0, z:0, hp:50, type:'player' }
   const fx = sorcery(scene,null,() => actor.position,new Map([[viewer.id,actor]]))
   const size = scene.children.length
-  const paint = (eyes,low=false) => fx.paint(1.7 - (actor.id * .317) % 1.7, low, [], 5000, viewer, [viewer], eyes)
+  // Sample 100 ms into the pulse. At its exact boundary, modulo can round to the preceding pause.
+  const paint = (eyes,low=false) => fx.paint(1.8 - (actor.id * .317) % 1.7, low, [], 5000, viewer, [viewer], eyes)
   const visible = () => scene.children.some(o => o.visible && o.isInstancedMesh && o.count)
   for(const path of ['frost','storm','light','blood','flame','sniper','trapper','guard','assault']){
     viewer.pathGlow = {stage:4,paths:[path]}
@@ -207,5 +208,72 @@ test('Große Gruppe begrenzt Zeichen auf die nächste Umgebung inklusive der eig
     seen.clear()
     render(crowd,me,null,2,low)
     assert.deepEqual([...seen],[19,...Array.from({length:limit-1},(_,i)=>i)])
+  }
+})
+
+test('Feuer folgt beiden Handflächen vor dem Rendern und staffelt Glut, Flammen und Funken', async () => {
+  const { pathGlow } = await import('../server/masteries.js')
+  const scene = new T.Scene(), actor = new T.Group(), mount = new T.Group()
+  mount.add(actor)
+  const left = new T.Bone(), right = new T.Bone()
+  actor.add(left, right)
+  actor.pathBones = {
+    left, right, leftPalm: new T.Vector3(.13, -.03, .04), rightPalm: new T.Vector3(-.14, -.04, .02),
+  }
+  const q = { id: 1, type: 'player', hp: 100, x: 0, z: 0 }
+  const fx = sorcery(scene, null, () => actor.position, new Map([[q.id, actor]]))
+  const glow = scene.getObjectByName('FX/handGlow'), flames = scene.getObjectByName('FX/handFire')
+  const draw = (points, low = false) => {
+    q.pathGlow = pathGlow({ mastery: { plan: { flame: points } } })
+    fx.paint(1.13, low, [], 1130, q, [q])
+  }
+  for (const [points, tongues, lights] of [[24,0,0], [25,0,4], [50,8,8], [75,10,12], [100,12,16]]) {
+    mount.position.set(1, points / 20, -3)
+    actor.rotation.y = points / 40
+    right.rotation.x = -points / 80
+    left.position.y = points / 100
+    draw(points)
+    assert.equal(flames.count, tongues)
+    assert.equal(glow.count, lights)
+    if (!lights) continue
+    mount.updateMatrixWorld(true)
+    for (const [i, side] of ['left', 'right'].entries()) {
+      const m = new T.Matrix4()
+      glow.getMatrixAt(i * lights / 2, m)
+      const actual = new T.Vector3().setFromMatrixPosition(m)
+      const palm = actor.pathBones[side + 'Palm'].clone().applyMatrix4(actor.pathBones[side].matrixWorld)
+      palm.y += .012 * q.pathGlow.stage
+      assert.ok(actual.distanceTo(palm) < 1e-5, side)
+    }
+  }
+  draw(100, true)
+  assert.equal(flames.count, 6)
+  assert.equal(glow.count, 4)
+  draw(24)
+  assert.equal(flames.count + glow.count, 0)
+})
+
+test('Beide Sturmzweige enden auch bei bewegten Handknochen exakt in der Handfläche', async () => {
+  const { pathEffects } = await import('../client/pathEffects.js')
+  const actor = new T.Group(), left = new T.Bone(), right = new T.Bone()
+  actor.add(left, right)
+  actor.pathBones = {
+    left, right, leftPalm: new T.Vector3(.16, 0, .04), rightPalm: new T.Vector3(-.14, 0, .05),
+  }
+  const q = { id: 7, type: 'player', hp: 100, x: 0, z: 0, pathGlow: { stage: 4, paths: ['storm'] } }
+  const arcs = []
+  const paint = pathEffects({
+    ribbon: (color, width, power, sample) => arcs.push([sample(0).clone(), sample(1).clone()]),
+    star() {},
+  }, new Map([[q.id, actor]]))
+  actor.rotation.y = 1.33
+  left.rotation.z = .7
+  right.position.y = .8
+  paint([q], q, null, 1.8 - (actor.id * .317) % 1.7, false)
+  assert.equal(arcs.length, 2)
+  actor.updateMatrixWorld(true)
+  for (const [a, b] of arcs) {
+    assert.ok(a.distanceTo(actor.pathBones.leftPalm.clone().applyMatrix4(left.matrixWorld)) < 1e-6)
+    assert.ok(b.distanceTo(actor.pathBones.rightPalm.clone().applyMatrix4(right.matrixWorld)) < 1e-6)
   }
 })

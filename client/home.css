@@ -1392,3 +1392,66 @@ kbd {
   .listen-cues button { padding: 7px; font-size: .81rem }
   .listen-options select { min-width: 0; max-width: 100% }
 }
+
+/* Class portraits are static game renders. Keep every path visible without JS. */
+#klassen { scroll-margin-top: 6rem }
+#klassen .section-head { max-width: 80ch }
+.combat-schools, .school-plan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.combat-schools article, .school-plan {
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.school-portrait { position: relative }
+.school-portrait img { display: block; width: 100%; height: auto }
+.school-portrait h3 {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, var(--surface));
+  font-size: 1.65rem;
+  padding: 3.2rem 1.2rem .25rem;
+  margin: 0;
+  text-shadow: 0 2px 6px #000;
+}
+.school-copy { padding: .5rem 1.2rem 1rem; font-size: .96rem }
+.school-copy strong { color: var(--gold); font-size: .87rem }
+.school-copy p { margin: .6rem 0 1rem }
+@media (min-width: 901px) {
+  .school-copy p { min-height: 4.8em }
+}
+.school-copy ul { list-style: none; padding: 0; margin: 0; color: var(--ink-muted) }
+.school-copy li { padding: .48rem 0; border-top: 1px solid var(--line) }
+.school-copy b { color: #b7e7c3 }
+[data-path="flame"] b, [data-path="assault"] b { color: #ffb789 }
+[data-path="frost"] b, [data-path="guard"] b, [data-path="sniper"] b { color: #9bddff }
+[data-path="light"] b { color: var(--gold-bright) }
+[data-path="blood"] b { color: #ffa8af }
+[data-path="storm"] b { color: #cfbcff }
+.school-plan {
+  margin-top: 1.2rem;
+  padding: 1.35rem;
+  gap: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: linear-gradient(105deg, var(--bg-soft), #1b323b);
+}
+.school-plan p { color: var(--ink-muted); margin: 0 }
+#frost-share { margin: .5rem 0; width: 100%; min-height: 34px; accent-color: #9bddff; cursor: pointer }
+#split-result { display: flex; justify-content: space-between; gap: .4rem; flex-wrap: wrap; color: #9bddff }
+#split-result span:last-child { color: var(--gold-bright) }
+#split-result b { white-space: nowrap; font-variant-numeric: tabular-nums }
+@media (max-width: 900px) {
+  .combat-schools, .school-plan { grid-template-columns: 1fr }
+  .school-plan { gap: 1.4rem }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .combat-schools article { display: grid; grid-template-columns: 40% 1fr; align-items: center }
+  .school-copy { padding-top: 1rem }
+}
+@media (min-width: 641px) and (max-width: 1140px) {
+  #klassen, #pvp { scroll-margin-top: 10rem }
+}

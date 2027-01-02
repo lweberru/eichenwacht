@@ -4,6 +4,16 @@
 
 Das [Update 1.3.168](docs/UEBERGABE.md#letzter-bestätigter-stand) ist live. Unter **0 → Tastenbelegung** kannst du beide Profile und Leisten anpassen.
 
+## 1.3.169 · Klassen, Arena und Feuerhände · 2. Januar 2027 · vorbereitet
+
+- Unter **Klassen** erklärt die Homepage die drei Kampfbücher und alle neun Wege. Mit dem Regler lässt sich eine Mischung aus Frost und Licht ausprobieren. Das Beispiel zeigt die Grundboni für 100 Punkte bei voller Magie und ändert keinen Spielstand.
+- **PvP und Arena** zeigt die vier aktuellen Räume mit großen Ansichten, Wegen und Deckung. Die Homepage erklärt die Partnersuche, KI-Teilnahme, Zusage, Rundenzeiten, Wertung, Kronenmarken und den Leihdrachen in vier Sprachen.
+
+- Feuer folgt beiden Handflächen beim Laufen, Zaubern, Reiten und Fliegen. Ab 25 Punkten glimmen die Hände, ab 50 steigen kleine Flammen auf. Bei 75 und 100 nehmen Höhe, Leuchten und Funken zu. Die Enden der Sturmlichtbögen sitzen ebenfalls an den Handflächen.
+- [Technik und Grafikstufen](docs/SPEZIALISIERUNGEN.md#feuer-und-sturm-ab-13169). Punkte, Gleichstände und Spielregeln bleiben unverändert.
+- Geprüft mit 2.114 bestandenen Tests in `npm test` und auf einer NVIDIA L40S in WebGL 2 mit allen vier Völkern, drei Körpervarianten, mehreren Ausrüstungen und beiden Grafikstufen. Die Feuerhände und Sturmkorrekturen sind visuell freigegeben.
+- Mit der Homepage bestanden alle 2.115 Tests und fünf MCP-Tests. Chromium prüfte Deutsch, Englisch, Französisch und Spanisch in fünf Fensterbreiten von 320 bis 1.360 Pixeln. Der Regler funktioniert mit Tastatur und Touch.
+
 ## 1.3.168 · Freie Tastenbelegung und Runenzugang · 2. Januar 2027 · live
 
 - **0 → Tastenbelegung** zeigt Fenster, Fähigkeiten, Kampfaktionen, Ausrüstung, Gepäck, Materialien und Rezepte mit Symbolen und eigenen Farben. Beide Profile lassen sich pro Buch unabhängig belegen. Antippen, Ziehen, Tauschen und Leeren funktionieren in derselben Ansicht.

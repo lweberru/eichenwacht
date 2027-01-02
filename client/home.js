@@ -1,4 +1,5 @@
 import { t } from './i18n.js'
+import { potency } from './masteries.js'
 const label = de => t(de,document.documentElement.lang)
 const directoryKey = document.querySelector('meta[name="game-directory"]')?.content
 const playPath = directoryKey ? '/spielen?via=' + encodeURIComponent(directoryKey) : '/spielen'
@@ -7,6 +8,24 @@ if (directoryKey) {
 }
 const locale = document.documentElement.lang
 const en = document.documentElement.lang === 'en'
+
+// A local example at full magic rank. Never touches a character's actual plan.
+const share = document.getElementById('frost-share')
+if (share) {
+  const result = document.getElementById('split-result')
+  const formatBonus = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'always' })
+  const values = result.querySelectorAll('b')
+  function showSplit() {
+    const frost = share.valueAsNumber
+    for (const [i, points] of [frost, 100 - frost].entries()) {
+      values[i].textContent = points + (locale === 'de' ? ' Pkt.' : ' pts') + ' · ' + formatBonus.format(potency(points) - 1)
+    }
+    share.setAttribute('aria-valuetext', Array.from(result.children, item => item.textContent).join(', '))
+  }
+  share.addEventListener('input', showSplit)
+  showSplit()
+  share.hidden = false
+}
 const officialDescription = document.querySelector('.server-card.official .server-desc')?.textContent.trim()
 const listEl = document.getElementById('server-list')
 const summaryEl = document.getElementById('directory-summary')
