@@ -382,3 +382,12 @@
 .duel-side.red { color:#ffc0ac; background:#672621aa }
 .duel-side.blue { color:#b5e5ff; background:#214766aa }
 #panel .guest-row { justify-content:space-between; flex-wrap:wrap }
+#panel .arena-hint {
+  flex-basis:100%;
+  margin:.6rem 0;
+  padding:.6rem .8rem;
+  border-left:3px solid #ecbe6d;
+  background:#47352080;
+  color:#ffe29e;
+  font-variant-numeric:tabular-nums;
+}

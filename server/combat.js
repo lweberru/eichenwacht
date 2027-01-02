@@ -1,6 +1,6 @@
 import { flying } from '../client/flight.js'
 import { singleReach, groupReach, prayerRadius } from '../client/arcana.js'
-import { offensiveBonus, pvpTick } from '../client/pvpMagic.js'
+import { offensiveBonus, pvpTick, pvpAttack, pvpShot } from '../client/pvpMagic.js'
 import { rememberEnemy, startAutoRecovery } from './autoAttack.js'
 import { clearShot } from '../client/cover.js'
 import { inFront, shotHeading } from '../client/facing.js'
@@ -276,7 +276,7 @@ export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
     const power = magic ? staffPower(p) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
-    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * boost * attackFactor(p,m), p, mode, {
+    const rolled = rollDamage((bow ? pvpShot : pvpAttack) * base * power * spread * (1 + focus / 100) * boost * attackFactor(p,m), p, mode, {
       spread: 0,
       pvp: true,
       varianceRoll: 0.5,

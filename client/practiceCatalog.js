@@ -1,6 +1,7 @@
 import { schoolIds } from './martialRack.js'
 import { arts } from './martial.js'
 import { weapons } from './progression.js'
+import { frostLance } from './pvpMagic.js'
 import { spells, SPEED } from './world.js'
 import { species } from './depths.js'
 import { paths, pathForAction, trainedArt, actionPower, trapRadius } from './masteries.js'
@@ -121,7 +122,7 @@ export function preview(item, points) {
   const flight = projectile ? impactTime(fx, motion) : 0
   const impact = release + (trap ? 1800 : flight)
   const last = release + ((art?.hits || 1) - 1) * (art?.interval || 0)
-  const stun = id === 'F04' && points >= 25 ? 4000 : id === 'N10' ? 3000 : id === 'N22' ? 2000 : 0
+  const stun = id === 'ice' && points >= frostLance.points ? frostLance.monsterMs : id === 'F04' && points >= 25 ? 4000 : id === 'N10' ? 3000 : id === 'N22' ? 2000 : 0
   const frost =
     field?.slow ||
     (id === 'ice'

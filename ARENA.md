@@ -2,6 +2,23 @@
 
 Die Krone lädt zur Saison über acht Wochen. Freies PvP bleibt ein Teil der Welt. Das Übungsduell bleibt die frei besetzbare Probe. Für die Liga wählt ausschließlich der Server die Gegenpartei. Die Lernarena für das Training der Kampfmodelle bleibt technisch unabhängig.
 
+## PvP und Heilung im 4 gegen 4 · 1.3.174
+
+Für direkte Waffenangriffe, Kampfkünste und Schadenszauber gilt vor Rundung und Schadensgrenzen ein Zuschlag von 4 %. Bei Waffenschüssen mit Bogen oder Armbrust beträgt er stattdessen 6 %, bei Feuerring, Kettenblitz, Sternenfall und Meteoritenschauer 8 %. Die Zuschläge werden nicht addiert. Das gilt auch im freien PvP. Heilwerte und PvE-Schaden bleiben gleich. Die [Frostlanze](docs/SPEZIALISIERUNGEN.md) kann ab 25 Frostpunkten eine Heilung unterbrechen.
+
+### Vergleich mit 1.3.173
+
+Je Stand 48 simulierte Kämpfe mit [leagueBalance](tools/leagueBalance.mjs), Rang 75, vier Plätzen, je zwei Startwerten und vertauschten Seiten. K steht für Krieger mit Angriff, J für Scharfschütze. Magier spielten je Seite in der Reihenfolge Licht, Frost und Feuer mit je 75 Punkten. Der Vergleich umfasst die neue Frostlanze und die Schadensanpassungen zusammen.
+
+| Paarung | Kämpfe pro Stand | Mittlere Dauer vorher | Mittlere Dauer danach |
+| --- | ---: | ---: | ---: |
+| KJMM gegen KJMM | 16 | 148 s | 120 s |
+| KKJM gegen KJMM | 16 | 99 s | 96 s |
+| KJMM gegen KMMM | 16 | 206 s | 200 s |
+| Insgesamt | 48 | 151 s | 138 s |
+
+27 der 48 Vergleichspaare endeten schneller. Der Median aller Kämpfe sank von 126,5 auf 121 Sekunden, die Zahl der Zeitlimits von zwei auf eines. Die über die Unterstützungsfunktion gemessene Heilung entsprach vorher 79,7 % des erfassten Schadens, danach 78,2 %. Das misst nur die dort erfassten Heilungen. Mit drei Magiern auf einer Seite stieg der Median sogar von 195 auf 205 Sekunden. Diese kleine KI-Stichprobe erlaubt keine allgemeine Aussage über von Menschen gespielte Teams.
+
 ## A01 · Getrennte Kämpfe
 
 Eine Partie gehört genau einem Spielserver. Pro Match gibt es eine abgeschlossene Simulation mit höchstens acht kurzlebigen Kopien. Gespeichert werden die Originale, die Saison und abgeschlossene Ergebnisse. Ein Neustart verwirft offene Suchen und laufende Kämpfe ohne Niederlage. Die Rückkehr erfolgt am bisherigen Standort. Keine Beute, Übung, Todesstrafe, Karmaänderung oder Abnutzung in der Außenwelt.

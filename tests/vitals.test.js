@@ -728,14 +728,14 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
     act({ op: 'cast', spell, id: target.id })
     return 350 - target.hp
   }
-  assert.equal(cast('fire', 4), 27)
-  assert.equal(cast('ice', 4), 19)
-  assert.equal(cast('burst', 4), 42)
-  assert.equal(cast('blizzard', 4), 26)
-  assert.equal(cast('bolt', 4), 44)
+  assert.equal(cast('fire', 4), 28)
+  assert.equal(cast('ice', 4), 20)
+  assert.equal(cast('burst', 4), 45)
+  assert.equal(cast('blizzard', 4), 27)
+  assert.equal(cast('bolt', 4), 46)
   assert.deepEqual(
     [5, 8, 11, 15].map((d) => cast('meteor', d)),
-    [50, 48, 46, 46],
+    [54, 52, 49, 49],
   )
   const m = { id: 'wolf', type: 'wolf', max: 600, z: p.z }
   g.mobs = [m]

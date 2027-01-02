@@ -6,11 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## GameBallot und BrowserGamesTop.com · 2. Januar 2027 · lokal vorbereitet
+## 1.3.174 · Arena, Frost und Portalstatistik · 2. Januar 2027 · vorbereitet
 
-Die Statistik trennt gameballot.com, browsergamestop.com und die bisherige Quelle browsergames.top. Ausgewertet werden Aufrufe der Startseite und der Spielseite, neue Konten und Welteintritte. Der optionale Besuchertausch ist aus. Keine erneute Einreichung, sichtbaren Links oder Änderungen an der laufenden Version. [Übergabe, Auswertung und Voraussetzungen](PORTALSTATISTIK.md).
-
-Geprüft mit Basis 1a4a941. Von 2.140 Spieltests bestanden 2.139 im Gesamtlauf. Der Netzwerktest überschritt unter paralleler Last 60 Sekunden und bestand im separaten Lauf. Alle fünf MCP-Tests bestanden. Chromium prüfte die Anzeige in vier Sprachen bei 390, 1024 und 1440 Pixeln sowie die Herkunft und Klickzählung an einem lokalen Testziel. Beim Zusammenführen die gemeinsame Spielversion festlegen und die Tests erneut ausführen.
+- [Kampfakademie](../KAMPFAKADEMIE.md) · Automatische Freigabe mit Grund und Countdown. Die Wahl des Platzes bleibt erhalten. Liga und Teamansicht nutzen die passenden Hinweise.
+- [PvP](../ARENA.md) · 4 % mehr Rohschaden, für Waffenschüsse mit Bogen und Armbrust 6 %, für vier starke Magierangriffe 8 %. Heilung unverändert. [Frostlanze](../docs/SPEZIALISIERUNGEN.md) friert ab 25 Frostpunkten ein Ziel ein.
+- [Portalstatistik](../docs/PORTALSTATISTIK.md) · GameBallot und BrowserGamesTop.com werden getrennt von browsergames.top erfasst. MCP 1.12.0 separat nach dem Spiel aktualisieren. Der Besuchertausch bleibt deaktiviert. Freischaltungen und persönlicher Link stehen aus.
+- Gemeinsam mit den drei Vermarktungscommits bis `7f36590` bestanden 2143 Spieltests und fünf MCP-Tests. Browserprobe mit Absteigen, Countdown, festgehaltenem Königshof, Gast-KI und 2 gegen 2. Eishülle und Verlangsamung in der WebGL-Vorführung geprüft. Vor der Aktivierung die Welt sichern und mit der neuen Version laden.
 
 ## Gast-KI in Übungsduellen · 1.3.173 · 2. Januar 2027 · live
 

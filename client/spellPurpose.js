@@ -6,7 +6,12 @@ import { singleReach, groupReach, prayerRadius, prayerProtection } from './arcan
 const purposes = {
   fire: ['Schleudert eine Feuerkugel auf einen einzelnen Gegner.', 'Hurls a fireball at one enemy.', 'Lance une boule de feu sur un ennemi.', 'Lanza una bola de fuego a un enemigo.'],
   heal: ['Heilt dich oder ein sichtbares Teammitglied bis {s} m einmalig nach der Zauberzeit.', 'After casting, heals you or one visible teammate within {s} m once.', 'Après incantation, te soigne une fois ou soigne un équipier visible à {s} m au plus.', 'Tras el lanzamiento, te cura una vez a ti o a un compañero visible a un máximo de {s} m.'],
-  ice: ['Verletzt und verlangsamt ein Ziel. So gewinnst du Abstand.', 'Damages and slows one target so you can pull away.', 'Blesse et ralentit une cible pour te permettre de prendre tes distances.', 'Daña y ralentiza a un objetivo para que puedas alejarte.'],
+  ice: [
+    'Verlangsamt ein Ziel. Ab 25 Frost friert ein Treffer mit Lebensverlust das Ziel ein und unterbricht es. Bis zu 1,6 s gegen Monster, 1 s im PvP. Bosse sind immun. Willenskraft befreit dich.',
+    'Slows one target. At 25 Frost, a hit that removes health freezes and interrupts it for up to 1.6 s against monsters or 1 s in PvP. Bosses are immune. Willpower breaks the ice.',
+    'Ralentit une cible. Dès 25 en Givre, un coup qui retire de la vie gèle et interrompt la cible jusqu’à 1,6 s contre les monstres ou 1 s en JcJ. Les boss sont immunisés. La volonté libère du gel.',
+    'Ralentiza a un objetivo. A partir de 25 en Escarcha, un golpe que quite vida congela e interrumpe al objetivo hasta 1,6 s contra monstruos o 1 s en JcJ. Los jefes son inmunes. La voluntad rompe el hielo.',
+  ],
   ward: ['Erhöht sofort die Abwehr von dir oder einem sichtbaren Teammitglied bis {s} m. Ersetzt Blutschleier.', 'Instantly raises defense for you or one visible teammate within {s} m. Replaces Blood Veil.', 'Augmente aussitôt ta défense ou celle d’un équipier visible à {s} m au plus. Remplace le voile de sang.', 'Aumenta al instante tu defensa o la de un compañero visible a un máximo de {s} m. Sustituye el velo de sangre.'],
   bolt: ['Ein Blitz trifft einen Gegner und unterbricht bei Schaden dessen unterbrechbaren Zauber oder Angriff.', 'A bolt strikes one enemy. Dealing damage interrupts a vulnerable cast or attack.', 'La foudre frappe un ennemi. Les dégâts interrompent un sort ou une attaque vulnérable.', 'Un rayo golpea a un enemigo. El daño interrumpe los hechizos o ataques vulnerables.'],
   spring: ['Eine Lichtglocke folgt dir {d} s lang. Im Radius von {r} m schützt sie dich und {allies} vor {p} % des Schadens. Sie heilt sofort und dann jede Sekunde. Du kannst weiterzaubern. Glocken stapeln sich nicht.',

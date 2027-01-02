@@ -395,3 +395,92 @@ test('Guest AI · every path works, expired lobbies and free-for-all slots stay 
   assert.equal(g.duels.lobbies.size, 0)
   assert.equal(g.online.size, 1)
 })
+
+test('Akademie · Absteigen, Kampfende und Voraussetzungen aktualisieren sich bei offener Platzwahl', async () => {
+  const { accessKey, accessHint } = await import('../client/arenaAccess.js')
+  const { g, s, p, send, messages } = setup()
+  const draft = { court: 0 }
+  Object.assign(p, { mount: 'skywing', lastHit: g.now - 3500, x: 138, z: -306 })
+  const mounted = g.snapshot(s)
+  assert.match(duels(mounted, draft), /Steige vom Reittier ab.*data-combat-seconds>9</)
+  send('create', { mode: 'sides', court: 0 })
+  assert.ok(!s.lobby)
+  assert.equal(messages.at(-1).log, mounted.arenaBlock)
+  delete p.mount
+  const combat = g.snapshot(s)
+  assert.notDeepEqual(accessKey(mounted), accessKey(combat))
+  g.now += 4000
+  assert.deepEqual(accessKey(combat), accessKey(g.snapshot(s)))
+  assert.match(duels(g.snapshot(s), draft), /data-combat-seconds>5</)
+  g.now += 4500
+  const ready = g.snapshot(s)
+  assert.notDeepEqual(accessKey(combat), accessKey(ready))
+  assert.match(duels(ready, draft), /value="0" selected.*data-action="create"/)
+  assert.equal(accessHint(ready, 'practice'), '')
+  p.ward = g.now + 500
+  assert.match(accessHint(g.snapshot(s), 'practice'), /Kampfeffekte/)
+  assert.equal(accessHint(g.snapshot(s)), '')
+  g.now += 600
+  p.rescued = ['bag']
+  assert.match(g.duels.reason(s), /Gepäck/)
+  delete p.rescued
+  p.exposed = true
+  assert.match(accessHint(g.snapshot(s), 'queue'), /Ortschaft/)
+  assert.equal(accessHint(g.snapshot(s)), '')
+  delete p.exposed
+  s.work = { kind: 'herb', until: g.now + 1000 }
+  assert.equal(accessHint(g.snapshot(s), 'queue'), '')
+  s.work.kind = 'craft'
+  assert.match(accessHint(g.snapshot(s), 'queue'), /Arbeit/)
+  g.now += 1500
+  assert.equal(accessHint(g.snapshot(s), 'queue'), '')
+  send('create', { mode: 'sides', court: 0 })
+  send('leave')
+  assert.match(duels(g.snapshot(s)), /nächsten Einladung/)
+  assert.equal(accessHint(g.snapshot(s), 'practice'), '')
+  g.now += 3000
+  assert.match(duels(g.snapshot(s)), /data-action="create"/)
+})
+
+test('Frostlanze · ab 25 Frost friert der Treffer genau ein Ziel ein, Willenskraft löst die Eishülle', async () => {
+  const { catalog, preview } = await import('../client/practiceCatalog.js')
+  const ice = catalog.find(q => q.id === 'ice')
+  for (const frost of [20, 25, 100]) {
+    const { g, s, start } = setup()
+    const m = start('trio', { loan: true, weapon: 'magic', kit: 2, plan: { frost } })
+    const a = m.arena
+    const [target, other] = m.drill.foes.map(v => v.fighter.p)
+    const view = () => g.snapshot(s).entities.find(q => q.id === target.id)
+    g.handle(s, { op: 'cast', spell: 'ice', id: target.id })
+    g.now += 1000
+    g.duels.tick(0.05)
+    assert.ok(m.drill.damage > 0)
+    assert.ok(view().frostUntil > g.now)
+    assert.equal(preview(ice, frost).stun, frost >= 25 ? 1600 : 0)
+    assert.ok(!other.stunnedUntil)
+    if (frost < 25) {
+      assert.ok(!view().iceLockUntil && !target.stunnedUntil)
+      continue
+    }
+    assert.equal(target.stunnedUntil, a.now + 1000)
+    assert.equal(view().iceLockUntil, target.stunnedUntil)
+    a.war.release(target, true)
+    assert.ok(!target.stunnedUntil && !view().iceLockUntil && !view().frostUntil)
+    assert.equal(a.war.stun('ice', m.drill.actor, target, 1000), false)
+  }
+})
+
+test('Frostlanze · gewöhnliche Monster, Elite und Bosse folgen den üblichen Betäubungsregeln', () => {
+  const { g, p } = setup()
+  p.weapon = 'magic'
+  p.skills.magic = 100
+  Object.assign(p, { x: 138, z: -306 })
+  p.mastery = { plan: { frost: 25 } }
+  for (const [elite, duration] of [[undefined, 1600], ['champion', 800], ['boss', 0]]) {
+    const wolf = { id: 'wolf', type: 'wolf', max: 600, hp: 600, elite, x: p.x + 5, z: p.z, base: { x: p.x + 5, z: p.z } }
+    g.mobs = [wolf]
+    g.spellImpact(p, 'ice', wolf, 20, 20)
+    assert.ok(wolf.hp < 600)
+    assert.equal(wolf.stunnedUntil, duration ? g.now + duration : undefined)
+  }
+})

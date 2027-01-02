@@ -1,5 +1,5 @@
 import { duelRange, staffPower, versusPlayer, weaponLock } from '../server/combat.js'
-import { fieldPvp, offensiveBonus, pvpFrostMs } from '../client/pvpMagic.js'
+import { fieldPvp, offensiveBonus, pvpFrostMs, pvpAttack } from '../client/pvpMagic.js'
 import { gateways } from '../client/lichtfurtPlan.js'
 import { instructors, ranges, practiceTargets } from '../client/martialGrounds.js'
 import { runeItems, sockets, grades, fee, words, runeKinds, wordDetail } from '../client/runeLore.js'
@@ -277,7 +277,7 @@ out.push(
   '',
   '## Kampfakademie',
   '',
-  'Öffne die Krone und wähle Training. Starte im Freien zu Fuß und außerhalb eines Kampfes. Im Unterricht kannst du dir eine Aktion vorführen lassen und sie anschließend mit einer Leihfigur über das Buch oder die Leiste selbst auslösen. Reise und Tarnung werden nur vorgeführt.',
+  'Öffne die Krone und wähle Training. Starte im Freien zu Fuß und außerhalb eines Kampfes. Bei einer Sperre siehst du den Grund direkt beim Start. Während des Kampfes läuft die Restzeit mit. Lass die Ansicht offen, die Startmöglichkeiten erscheinen von selbst. Im Unterricht kannst du dir eine Aktion vorführen lassen und sie anschließend mit einer Leihfigur über das Buch oder die Leiste selbst auslösen. Reise und Tarnung werden nur vorgeführt.',
   '',
   'Für einen Vergleich wählst du unter Frei üben zuerst Variante A, eine Waffe und ein Ziel. Beende die Übung, kopiere A nach B und ändere etwa die Spezialisierung. Bleibe für beide Versuche gleich lange am selben Ziel. Die Auswertung zeigt unter anderem die ersten fünf Sekunden, wirksame Heilung und Manaverbrauch. Beide Ergebnisse bleiben bis zum Neuladen im Spieltab.',
   '',
@@ -423,7 +423,7 @@ const atRange = (value, range) => [5, 11].map((x) =>
 const directSpells = Object.entries(spells).filter(([, s]) => s.duel)
 const staffHits = techniques.magic.map((t) => {
   const lock = weaponLock(t, t.ms, staff.delay)
-  const base = versusPlayer(staff.damage, staff.delay, false, lock, t) * staffPower(mage)
+  const base = versusPlayer(staff.damage, staff.delay, false, lock, t) * staffPower(mage) * pvpAttack
   return { t, base }
 })
 out.push(
@@ -457,11 +457,11 @@ table(
   ],
 )
 out.push(
-  'Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.',
+  'Im PvP steigt der Angriffswert vor Rundung und Schadensgrenzen für Waffen, Kampfkünste und Schadenszauber um 4 %. Für Bogenschüsse und Armbrustschüsse mit der Waffe sind es stattdessen 6 %, für Feuerring, Kettenblitz, Sternenfall und Meteoritenschauer 8 %. Heilung und Schaden gegen Monster bleiben gleich. Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.',
   '',
   'Sternlanze, Eisblüte und Supernova haben im PvP keinen festen Faktor zum normalen Stabtreffer. Die Rate beträgt höchstens 35 und ergibt sich aus 20 plus 62,5 mal Waffenschaden geteilt durch die Grundpause in Millisekunden. Der Server multipliziert mit der tatsächlichen Aktionssperre in Sekunden und dem Angriffsbonus. Nach der Begrenzung auf 58 folgen Magierang, Entfernung, Streuung, Runen und kritische Treffer. Die Prozentwerte gegen Monster gelten hier nicht.',
   '',
-  'Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.',
+  'Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Ab 25 aktiven Frostpunkten friert die Frostlanze ein einzelnes Ziel bei Lebensverlust sichtbar ein. Sie stoppt Bewegungen und unterbricht Aktionen für bis zu 1 s im PvP oder 1,6 s gegen normale Monster. Bosse widerstehen. Willenskraft löst das Eis. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.',
   '',
 )
 table(

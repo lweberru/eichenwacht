@@ -1,3 +1,4 @@
+import { accessHint, accessKey } from './arenaAccess.js'
 import { paths } from './masteries.js'
 import { grades } from './drills.js'
 import { t, addPhrases } from './i18n.js'
@@ -5,7 +6,7 @@ import { combatRooms } from './arenaRooms.js'
 import { liveDrill } from './drillPanel.js'
 import { profileLink } from './heroLinks.js'
 import { dist } from './world.js'
-import { sight, depthAt } from './depths.js'
+import { sight } from './depths.js'
 for (const [i, lang] of ['en', 'fr', 'es'].entries()) {
   const phrases = [
     ['Gast-KI', 'Guest AI', 'IA invitée', 'IA invitada'],
@@ -83,8 +84,7 @@ const nearby = (s) =>
 export const duelKey = (s) => [
   s.lobby,
   s.duel,
-  !!s.combat,
-  !!s.me.mount,
+  accessKey(s),
   nearby(s).map((q) => [q.id, q.duelBlocked]),
 ]
 export function duels(s, draft = {}) {
@@ -142,6 +142,7 @@ export function duels(s, draft = {}) {
   const help =
     '<p>Kampffrei und zu Fuß im Freien. Ihr spielt mit Kopien eurer Figuren. Ausrüstung, Vorräte, Übung und Karma bleiben unverändert. Alle müssen zustimmen. Bei Änderungen der Besetzung bitte erneut bestätigen.</p>'
   const agents = '<p>Freie KI-Figuren nehmen die Einladung direkt an und warten auf den Start.</p>'
+  const hint = accessHint(s)
   if (!l)
     return (
       heading +
@@ -150,17 +151,15 @@ export function duels(s, draft = {}) {
         : '') +
       help +
       agents +
-      (s.rematch
+      (s.rematch && !hint
         ? '<button data-op="duel" data-action="rematch" data-match="' +
           s.rematch +
           '">Revanche · Erneut einladen</button>'
         : '') +
       '<label>Kampfplatz <select data-duel-court>' +
-      [4, 0, 1, 2, 3].map((i) => '<option value="' + i + '">' + combatRooms[i].name + '</option>').join('') +
+      [4, 0, 1, 2, 3].map((i) => '<option value="' + i + '"' + (i === draft.court ? ' selected' : '') + '>' + combatRooms[i].name + '</option>').join('') +
       '</select></label> ' +
-      (s.combat || s.me.mount || s.me.room || s.me.boat || s.me.instance || s.testing || depthAt(s.me)
-        ? '<small>Zurzeit nicht möglich</small>'
-        : button('Jeder gegen jeden', 'create', 'solo') + button('Zwei Seiten', 'create', 'sides'))
+      (hint || button('Jeder gegen jeden', 'create', 'solo') + button('Zwei Seiten', 'create', 'sides'))
     )
   const host = l.host === s.me.id,
     me = l.entries.find((q) => q.id === s.me.id)

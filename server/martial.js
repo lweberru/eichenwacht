@@ -1,3 +1,4 @@
+import { pvpAttack } from '../client/pvpMagic.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { inWeather } from './regionalWeather.js'
 import { clearShot } from '../client/cover.js'
@@ -347,7 +348,7 @@ function strike(g, s, a, target) {
     if (id === 'F01' || id === 'F20') normal *= 1.04
     normal *= 0.82 + 0.36 * g.attackRoll()
     const factors = g.arena ? (g.duelTuning?.damage ?? duelDamageFactors) : undefined
-    normal *= artPvpFactor(ranged, target.weapon, factors)
+    normal *= pvpAttack * artPvpFactor(ranged, target.weapon, factors)
     if (ranged) {
       const steady = s.movedAt === undefined || g.now - s.movedAt >= 250
       normal *= steady ? (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)

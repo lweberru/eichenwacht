@@ -3,6 +3,7 @@ import { groupReach, prayerProtection } from '../client/arcana.js'
 import { leagueLock } from '../client/arenaRooms.js'
 import { pathGlow, awaken as learnMastery, chooseAgent, handleMastery, blocked as masteryBlocked } from './masteries.js'
 import { mastery as attuned, sacrifice, actionPower } from '../client/masteries.js'
+import { frostLance } from '../client/pvpMagic.js'
 import { tuned } from '../client/spellBalance.js'
 import { releaseMagic, spellFactor, afterMagic, absorbBlood, walking, lightHeal, spend, prime } from './masteryEffects.js'
 import { RegionalWeather, alongWind, inWeather, weatherAt, awareness } from './regionalWeather.js'
@@ -2621,7 +2622,13 @@ export class Game {
       )
       battleNote(this,p,'healed',p.hp-before)
     }
+    const hpBefore = foe.hp
     this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone, {crit,hidden})
+    if (key === 'ice' && this.war && foe.hp > 0 && foe.hp < hpBefore && foe.frostUntil > now &&
+        attuned(p, 'frost') >= frostLance.points) {
+      const ms = foe.name ? frostLance.playerMs : frostLance.monsterMs
+      this.war.stun('ice', p, foe, Math.min(ms, foe.frostUntil - now))
+    }
     if (!spell.radius) return
     const targets = (this.arena ? this.players : this.mobs)
       .filter(
@@ -3442,6 +3449,10 @@ export class Game {
       })(),
       academyMedals: p.academyMedals,
       rematch: !this.arena&&s.rematch?.until>this.now?s.rematch.id:undefined,
+      arenaBlock: this.arena ? undefined : this.duels.reason(s),
+      queueBlock: this.arena || s.ticket ? undefined : this.duels.league.reason(s),
+      inviteWait: s.inviteAfter > this.now || undefined,
+      drillWait: s.drillAfter > this.now || undefined,
       lobby: this.duels.describe(s),
       league: this.arena ? undefined : this.duels.league.describe(s),
       survey: this.arena ? undefined : explore(this, s),
@@ -3494,7 +3505,7 @@ export class Game {
       scout: this.scout(p),
       artCombos: this.martial ? this.war.comboView(p) : undefined,
       marks: this.martial && attuned(p,'sniper')>=75 ? this.war.list.filter(e=>e.id==='F05'&&e.source===p&&e.until>this.now).map(e=>e.target.id) : undefined,
-      masteryLocked: this.martial && p.mastery && !this.arena && masteryBlocked(this,s) || undefined,
+      masteryLocked: this.martial && !this.arena && masteryBlocked(this,s) || undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
       campError: s.campFailure?.until > this.now ? s.campFailure.text : undefined,
       autoRecovery: s.autoLock === s.next && s.next > this.now || undefined,

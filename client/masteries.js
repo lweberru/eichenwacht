@@ -78,7 +78,7 @@ export const bonuses = {
   ],
   frost: [
     'Frostlanze +100 ms',
-    'Eisfläche +0,3 m',
+    'Eisfläche +0,3 m · Frostlanze friert ein',
     'Eissplitter −2 MP',
     'Eisregen +150 ms',
     'Eiszeit · nach Eissplitter Eissturm +0,75 m',

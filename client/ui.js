@@ -1,3 +1,4 @@
+import { accessKey } from './arenaAccess.js'
 import { beginDetails, inspectMap } from './mapDetails.js'
 import { battlePanel } from './battleReview.js'
 import { contactPanel } from './contactPanel.js'
@@ -518,6 +519,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   $('#hud').append(practiceHud)
   let guestDraft={}
   document.addEventListener('change',e=>{
+    if(e.target.hasAttribute('data-duel-court'))guestDraft.court=Number(e.target.value)
     if(e.target.dataset.guest==='level')guestDraft.level=Number(e.target.value)
     if(e.target.dataset.guest==='path')guestDraft.path=e.target.value
     const f=e.target.dataset.config
@@ -1779,7 +1781,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ]
         : page === 'team' || page === 'arena'
           ? page==='arena'&&league?.tab==='training'&&!state.duel&&!state.lobby
-            ? ['training',state.league,state.academyMedals]
+            ? ['training',state.league,state.academyMedals,accessKey(state),state.rematch]
             : [partyKey(state),league,state.league]
           : page === 'quests'
               ? [
@@ -1902,6 +1904,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'map' && ($('#big')?.dragging || $('#big')?.adjustingPitch) && mapView.depth === (depthAt(p)?.x ?? 'surface')) return
     if(page==='market' && tab==='requests' && document.activeElement?.dataset.draft==='gold') return
     if (sig === signature) {
+      if ((page === 'arena' || page === 'team') && state.combat > 0) {
+        const countdown = main.querySelector('[data-combat-seconds]')
+        if (countdown) setText(countdown, String(Math.ceil(state.combat / 1000)))
+      }
       if (page === 'voyage' && state.voyage) {
         const bearing = main.querySelector('.tale-goal p')
         if (bearing) setText(bearing, storyBearing(state))

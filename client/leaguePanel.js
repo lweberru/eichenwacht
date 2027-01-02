@@ -1,3 +1,4 @@
+import { accessHint } from './arenaAccess.js'
 import { profileLink, rankedLink } from './heroLinks.js'
 import { rooms, prizes, formats } from './arenaRooms.js'
 import { addPhrases, t } from './i18n.js'
@@ -186,20 +187,22 @@ export function leagueView(state, view) {
       : '') +
     '</div>'
   const randomPartner = n === 2 && !team.length
+  const hint = accessHint(state, 'queue') || (!randomPartner && (team.length || 1) !== n
+    ? '<p class="arena-hint">' + t('Passe die Teamgröße oder den Modus an.') + '</p>' : '')
   const join = state.league
     ? controls
     : !d.enabled
       ? t('Liga pausiert')
       : team.length && team[0].id !== state.me.id
         ? t('Nur die Teamleitung kann die Suche starten.')
-        : row([
+        : hint + row([
             btn('human', view.human ? t('Nur Menschen') : t('Mit KI')),
             btn(
               'join',
               t(randomPartner ? 'Partner suchen' : 'Suche starten'),
               n,
               true,
-              !randomPartner && (team.length || 1) !== n,
+              !!hint,
             ),
           ])
   if (tab === 'prizes')

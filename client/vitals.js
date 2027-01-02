@@ -1,3 +1,4 @@
+import { pvpSpellFactor } from './pvpMagic.js'
 import { actionPower } from './masteries.js'
 import { runePower, bonuses, worn, relicOf } from './gear.js'
 import { growth, maxima, manaScale, rank } from './progression.js'
@@ -115,7 +116,7 @@ export function spellDamage(p, spell, now, tier = 0, duel = false) {
   if (duel) {
     // At full aptitude the unbuffed bonus reaches 50 and a legendary staff adds 12.
     const [low, high] = spell.duel
-    return Math.round((low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5) * multiplier)
+    return Math.round((low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5) * multiplier * pvpSpellFactor(spell))
   }
   return Math.round(
     (spell.power * 1.18 +
@@ -126,7 +127,7 @@ export function spellDamage(p, spell, now, tier = 0, duel = false) {
 }
 
 export function fieldDamage(p, field, now, duel = false) {
-  return Math.round(baseFieldDamage(p, field, now, duel) * (field.schoolPower ?? 1))
+  return Math.round(baseFieldDamage(p, field, now, duel) * (field.schoolPower ?? 1) * (duel ? pvpSpellFactor(field) : 1))
 }
 
 function baseFieldDamage(p, field, now, duel) {

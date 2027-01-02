@@ -59,6 +59,7 @@ export function spellValues(p, key, spell, now, duel = p.leagueFighter) {
     return values.join(' · ')
   }
   const field = zone(p,key)
+  const extraSlow = key === 'ice' && mastery(p, 'frost') >= 10 ? 100 : 0
   if (p.leagueFighter && (field || spell.power)) {
     const lang = language()
     const [damage, hit, push, trap, drain, extra] = {
@@ -67,7 +68,7 @@ export function spellValues(p, key, spell, now, duel = p.leagueFighter) {
       fr: ['dégâts avant défense', 'touche', 'recul', 'armée après', 'vol de vie', 'cibles supplémentaires'],
       es: ['daño antes de defensa', 'impacto', 'empuje', 'se activa en', 'robo de vida', 'objetivos adicionales'],
     }[lang]
-    const slow = pvpFrostMs[key] ? ' · −55 % / ' + n((field?.pvpSlow??spell.pvpSlow??pvpFrostMs[key]) / 1000) + ' s' : ''
+    const slow = pvpFrostMs[key] ? ' · −55 % / ' + n((field?.pvpSlow??spell.pvpSlow??pvpFrostMs[key]) / 1000 + extraSlow / 1000) + ' s' : ''
     if (field) {
       const raw = fieldDamage(p, field, now, true)
       const first = fieldPvp(Math.round(raw*field.openingBonus), field, 0)
@@ -96,7 +97,7 @@ export function spellValues(p, key, spell, now, duel = p.leagueFighter) {
   } else {
     if (spell.radius) values.push('75 % / ' + n(spell.radius) + ' m')
     if (key === 'drain') values.push('≤ +' + drainLimit(p) + ' ' + phrase('Leben','HP','PV','PS'))
-    if (key === 'ice' || key === 'blizzard') values.push('−55 % / ' + n(key === 'ice' ? 4.5 : 6) + ' s')
+    if (key === 'ice' || key === 'blizzard') values.push('−55 % / ' + n(key === 'ice' ? 4.5 + extraSlow / 1000 : 6) + ' s')
     values.push('PvP ≤ ' + spellDamage(p, spell, now, tier, true) + ' ' +
       phrase('vor Abwehr, bei Treffer', 'before defense, on hit', 'avant défense, si touché', 'antes de defensa, al impactar') + ' +' + duelRefund(spell) + ' Mana')
   }

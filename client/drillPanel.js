@@ -1,3 +1,4 @@
+import { accessHint } from './arenaAccess.js'
 import { challenges, drills, grades, kitTypes, styles, weaponIds } from './drills.js'
 import { combatRooms } from './arenaRooms.js'
 import { paths } from './masteries.js'
@@ -333,7 +334,9 @@ export function drillPanel() {
       body +
       '</section>'
     if (page === 'duel') return box(duelMenu)
-    if (page === 'result') return box(report(results) + (last ? button('repeat', 'Wiederholen') : ''))
+    const hint = accessHint(state, 'practice')
+    const entry = (action, label) => hint || button(action, label)
+    if (page === 'result') return box(report(results) + (last ? entry('repeat', 'Wiederholen') : ''))
     const intro =
       '<small>Private Kopie · 5 min · Keine Kosten, keine Wertung. Zu Fuß und kampffrei im Freien starten.</small>'
     if (page === 'show') {
@@ -352,7 +355,7 @@ export function drillPanel() {
           button('watch', 'Vorführen') +
           (locked
             ? '<p>Reise und Tarnung außerhalb des Kampfs sind nur als Vorführung verfügbar.</p>'
-            : button('start', 'Selbst ausprobieren')) +
+            : entry('start', 'Selbst ausprobieren')) +
           '<p>Leihfigur · Rang 100 · ' +
           t(c.name) +
           ' · Nutze nach dem Start die Aktion im Buch oder in der Leiste.</p>' +
@@ -381,7 +384,7 @@ export function drillPanel() {
         '<p>' +
         t(challenges[form.task][1]) +
         '</p>' +
-        button('preset', form.task === 'shot' ? 'Mit Leihbogen starten' : 'Mit Leihmagier starten') +
+        entry('preset', form.task === 'shot' ? 'Mit Leihbogen starten' : 'Mit Leihmagier starten') +
         '<small>✦ ' +
         earned.length +
         ' / 7 · Jede erstmals bestandene Aufgabe verleiht ein dauerhaftes Abzeichen. Ohne Mana- und Zeithilfen.</small>'
@@ -477,7 +480,7 @@ export function drillPanel() {
           : toggle('mana', 'Unbegrenztes Mana', form.mana) +
             toggle('fast', 'Ohne Abklingzeiten', form.fast)) +
         intro +
-        (invalid ? '' : '<div class="drill-start">' + button('start', 'Übung starten') + '</div>'),
+        (invalid ? '' : '<div class="drill-start">' + entry('start', 'Übung starten') + '</div>'),
     )
   }
   return {

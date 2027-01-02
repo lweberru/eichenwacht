@@ -233,6 +233,7 @@ export const extraSpells = {
   },
   burst: {
     name: 'Feuerring',
+    burstPvp: true,
     shortcut: 'X',
     symbol: '☼',
     mana: 24,
@@ -260,6 +261,7 @@ export const extraSpells = {
   },
   chain: {
     name: 'Kettenblitz',
+    burstPvp: true,
     shortcut: 'N',
     symbol: 'ϟ',
     mana: 28,
@@ -288,6 +290,7 @@ export const extraSpells = {
   },
   meteor: {
     name: 'Sternenfall',
+    burstPvp: true,
     shortcut: 'P',
     symbol: '✷',
     mana: 48,

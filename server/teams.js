@@ -309,7 +309,7 @@ export class Teams {
     const actions = []
     if (g.martial) {
       for (const e of g.war.list) {
-        if (e.flash || e.until <= g.now) continue
+        if (e.id === 'ice' || e.flash || e.until <= g.now) continue
         if (e.id === 'N24' ? !g.war.covers(e, p) : e.target !== p) continue
         actions.push({ id: e.id, until: e.until, to: p.id, active: true })
       }

@@ -6,7 +6,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch, Englisch, Fr
 
 **[Kampfakademie](KAMPFAKADEMIE.md) · Krone → Training**
 
-Starte zu Fuß und außerhalb eines Kampfes im Freien. Im Unterricht kannst du dir eine Aktion zeigen lassen und sie selbst mit einer Leihfigur ausprobieren. Vergleiche unter „Frei üben“ zwei Ausrüstungen, trainiere gegen eine KI oder lade andere zu einem Übungsduell ein. Sieben Herausforderungen vergeben bleibende Abzeichen. Das private Training verbraucht keine Vorräte. An den Holzpuppen bei Lichtfurt übst du weiterhin direkt mit deiner Figur.
+Starte zu Fuß und außerhalb eines Kampfes im Freien. Wenn das noch nicht geht, lass die Ansicht offen. Sie nennt den Grund, zählt die restliche Kampfzeit herunter und gibt den Start automatisch frei. Der gewählte Kampfplatz bleibt erhalten. Im Unterricht kannst du dir eine Aktion zeigen lassen und sie selbst mit einer Leihfigur ausprobieren. Vergleiche unter „Frei üben“ zwei Ausrüstungen, trainiere gegen eine KI oder lade andere zu einem Übungsduell ein. Sieben Herausforderungen vergeben bleibende Abzeichen. Das private Training verbraucht keine Vorräte. An den Holzpuppen bei Lichtfurt übst du weiterhin direkt mit deiner Figur.
 
 **Arena allein ausprobieren** · Wähle unter Training → Übungsduell einen Kampfplatz und „Zwei Seiten“. Unter „Gast-KI“ kannst du 1 vs 1, 2 vs 2 oder 4 vs 4 auffüllen. Alternativ fügst du gezielt einzelne Verbündete und Gegner mit passender Spezialisierung hinzu. Nach der Runde verschwinden diese Figuren.
 

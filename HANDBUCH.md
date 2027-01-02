@@ -210,7 +210,7 @@ Sobald die Arena deine Zusage braucht, hörst du einmal einen Doppelton. Die Tea
 
 ## Kampfakademie
 
-Öffne die Krone und wähle Training. Starte im Freien zu Fuß und außerhalb eines Kampfes. Im Unterricht kannst du dir eine Aktion vorführen lassen und sie anschließend mit einer Leihfigur über das Buch oder die Leiste selbst auslösen. Reise und Tarnung werden nur vorgeführt.
+Öffne die Krone und wähle Training. Starte im Freien zu Fuß und außerhalb eines Kampfes. Bei einer Sperre siehst du den Grund direkt beim Start. Während des Kampfes läuft die Restzeit mit. Lass die Ansicht offen, die Startmöglichkeiten erscheinen von selbst. Im Unterricht kannst du dir eine Aktion vorführen lassen und sie anschließend mit einer Leihfigur über das Buch oder die Leiste selbst auslösen. Reise und Tarnung werden nur vorgeführt.
 
 Für einen Vergleich wählst du unter Frei üben zuerst Variante A, eine Waffe und ein Ziel. Beende die Übung, kopiere A nach B und ändere etwa die Spezialisierung. Bleibe für beide Versuche gleich lange am selben Ziel. Die Auswertung zeigt unter anderem die ersten fünf Sekunden, wirksame Heilung und Manaverbrauch. Beide Ergebnisse bleiben bis zum Neuladen im Spieltab.
 
@@ -522,7 +522,7 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutsalz | Reichweite 18 m · 26 Schaden. | 17–27 vor Boni |
 | R | Heilung | 0 | Bei Spielbeginn | 12 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 32 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. | – |
-| C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. | 12–19 vor Boni |
+| C | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Frostsalz | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. Ab 25 Frost friert ein Treffer mit Lebensverlust das Ziel ein (1,6 s, im PvP 1 s). Bosse sind immun. | 12–19 vor Boni |
 |  | Funkenstoß | 4 | 0 Gold | 9 | 3 s | 1 × Sternkraut | Reichweite 16 m · Ein schneller Blitz während der Bewegung. | 15–23 vor Boni |
 |  | Aderstich | 4 | 0 Gold | 8 | 4 s | 1 × Sternkraut | Reichweite 16 m · Opfere 2 % Leben. Bei einem eigenen Blutmal holst du den Einsatz bei Schaden zurück. | 16–24 vor Boni |
 |  | Lichtlanze | 4 | 0 Gold | 12 | 4 s | 1 × Sternkraut | Reichweite 18 m · Ein Treffer verstärkt deine nächste wirksame Heilung binnen 6 s um 5 %. | 20–29 vor Boni |
@@ -556,34 +556,34 @@ Unter **Runenwerkstatt → Runenwörter** zählt **Vorhanden** auch passende Run
 
 ## Magier im PvP · Arena und Duelle
 
-PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). Supernova 49 · Sternenfall 43 · Eisblüte 41 · Sternlanze 40 · Donnerkeil 39 · Feuerring 35 · Blutpakt 31 · Kettenblitz 30 · Bluternte 29 · Lichtlanze 24 · Feuerkugel 22 · Eissturm 21 · Aderstich 20 · Funkenstoß 19 · Eissplitter 17 · Frostlanze 15. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.
+PvP-Angriffe als Magier in der Arena bei 5 m (Rang 75 mit Sternenast, ohne Runen, mittlere Streuung, vor Abwehr und Lebensgrenze, kein kritischer Treffer). Supernova 51 · Sternenfall 47 · Eisblüte 43 · Sternlanze 42 · Donnerkeil 41 · Feuerring 38 · Blutpakt 32 · Kettenblitz 32 · Bluternte 30 · Lichtlanze 25 · Feuerkugel 23 · Eissturm 22 · Aderstich 21 · Funkenstoß 20 · Eissplitter 18 · Frostlanze 16. Das sind Trefferbeispiele. Für schnellen Schaden eignen sich Feuerring und Feuerkugel, für Abstand Frostlanze und Eissturm. Supernova trifft nur im Nahbereich.
 
 ## PvP-Arena · Magierangriffe im Vergleich
 
 | Angriff | PvP-Regel | Beispielschaden vor Abwehr bei 5 / 11 m (Rang 75 mit Sternenast) | Mana | Pause | Kontrolle |
 | --- | --- | --- | --- | --- | --- |
-| Feuerkugel | Buch · 17–27 vor Boni · Vorbereitung 0 s | 22 / 20 | 9 (Treffer erstattet 2) | 1,6 s | – |
-| Frostlanze | Buch · 12–19 vor Boni · Vorbereitung 0 s | 15 / 14 | 15 (Treffer erstattet 5) | 6 s | 1,9 s langsam |
-| Donnerkeil | Buch · 34–44 vor Boni · Vorbereitung 0 s | 39 / 35 | 18 (Treffer erstattet 7) | 4,5 s | – |
-| Feuerring | Buch · 28–42 vor Boni · Vorbereitung 0 s | 35 / 32 | 24 (Treffer erstattet 10) | 7 s | – |
-| Blutpakt | Buch · 29–33 vor Boni · Vorbereitung 0,45 s | 31 / 28 | 23 (Treffer erstattet 9) | 10 s | – |
-| Kettenblitz | Buch · 23–37 vor Boni · Vorbereitung 0,5 s | 30 / 27 | 28 (Treffer erstattet 12) | 12 s | – |
-| Eissturm | Buch · 17–26 vor Boni · Vorbereitung 0,65 s | 21 / 19 | 30 (Treffer erstattet 13) | 16 s | 2,4 s langsam |
-| Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 43 / 39 | 48 (Treffer erstattet 22) | 22 s | – |
-| Funkenstoß | Buch · 15–23 vor Boni · Vorbereitung 0 s | 19 / 17 | 9 (Treffer erstattet 2) | 3 s | – |
-| Aderstich | Buch · 16–24 vor Boni · Vorbereitung 0 s | 20 / 18 | 8 (Treffer erstattet 2) | 4 s | – |
-| Lichtlanze | Buch · 20–29 vor Boni · Vorbereitung 0,35 s | 24 / 22 | 12 (Treffer erstattet 4) | 4 s | – |
-| Eissplitter | Buch · 14–21 vor Boni · Vorbereitung 0 s | 17 / 15 | 12 (Treffer erstattet 4) | 5 s | – |
-| Bluternte | Buch · 24–34 vor Boni · Vorbereitung 0,65 s | 29 / 26 | 26 (Treffer erstattet 11) | 14 s | – |
-| Sternlanze | Zauberstab · +23,075 % auf zeitabhängigen Schaden vor Begrenzung | 40 / 37 | 16 | 6 s | – |
-| Eisblüte | Zauberstab · +14,3 % auf zeitabhängigen Schaden vor Begrenzung | 41 / 37 | 14 | 10 s | 1,6 s langsam |
-| Supernova | Zauberstab · +18,525 % auf zeitabhängigen Schaden vor Begrenzung | 49 / außer Reichweite | 20 | 14 s | – |
+| Feuerkugel | Buch · 17–27 vor Boni · Vorbereitung 0 s | 23 / 21 | 9 (Treffer erstattet 2) | 1,6 s | – |
+| Frostlanze | Buch · 12–19 vor Boni · Vorbereitung 0 s | 16 / 15 | 15 (Treffer erstattet 5) | 6 s | 1,9 s langsam |
+| Donnerkeil | Buch · 34–44 vor Boni · Vorbereitung 0 s | 41 / 37 | 18 (Treffer erstattet 7) | 4,5 s | – |
+| Feuerring | Buch · 28–42 vor Boni · Vorbereitung 0 s | 38 / 35 | 24 (Treffer erstattet 10) | 7 s | – |
+| Blutpakt | Buch · 29–33 vor Boni · Vorbereitung 0,45 s | 32 / 29 | 23 (Treffer erstattet 9) | 10 s | – |
+| Kettenblitz | Buch · 23–37 vor Boni · Vorbereitung 0,5 s | 32 / 29 | 28 (Treffer erstattet 12) | 12 s | – |
+| Eissturm | Buch · 17–26 vor Boni · Vorbereitung 0,65 s | 22 / 20 | 30 (Treffer erstattet 13) | 16 s | 2,4 s langsam |
+| Sternenfall | Buch · 37–50 vor Boni · Vorbereitung 0,95 s | 47 / 43 | 48 (Treffer erstattet 22) | 22 s | – |
+| Funkenstoß | Buch · 15–23 vor Boni · Vorbereitung 0 s | 20 / 18 | 9 (Treffer erstattet 2) | 3 s | – |
+| Aderstich | Buch · 16–24 vor Boni · Vorbereitung 0 s | 21 / 19 | 8 (Treffer erstattet 2) | 4 s | – |
+| Lichtlanze | Buch · 20–29 vor Boni · Vorbereitung 0,35 s | 25 / 23 | 12 (Treffer erstattet 4) | 4 s | – |
+| Eissplitter | Buch · 14–21 vor Boni · Vorbereitung 0 s | 18 / 16 | 12 (Treffer erstattet 4) | 5 s | – |
+| Bluternte | Buch · 24–34 vor Boni · Vorbereitung 0,65 s | 30 / 27 | 26 (Treffer erstattet 11) | 14 s | – |
+| Sternlanze | Zauberstab · +23,075 % auf zeitabhängigen Schaden vor Begrenzung | 42 / 38 | 16 | 6 s | – |
+| Eisblüte | Zauberstab · +14,3 % auf zeitabhängigen Schaden vor Begrenzung | 43 / 39 | 14 | 10 s | 1,6 s langsam |
+| Supernova | Zauberstab · +18,525 % auf zeitabhängigen Schaden vor Begrenzung | 51 / außer Reichweite | 20 | 14 s | – |
 
-Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.
+Im PvP steigt der Angriffswert vor Rundung und Schadensgrenzen für Waffen, Kampfkünste und Schadenszauber um 4 %. Für Bogenschüsse und Armbrustschüsse mit der Waffe sind es stattdessen 6 %, für Feuerring, Kettenblitz, Sternenfall und Meteoritenschauer 8 %. Heilung und Schaden gegen Monster bleiben gleich. Im PvP gelten für Feuerkugel, Frostlanze und andere Buchangriffe eigene Schadensspannen. Magie, Magiekunde, Intelligenz und Stabqualität bestimmen den Wert innerhalb der Spanne. Der Vergleich nutzt Grundwerte und relevante Fertigkeiten auf 75, Sternenast ohne Runen, mittlere Streuung und keinen kritischen Treffer. Er zeigt einen gelungenen Haupttreffer vor Abwehr und Lebensgrenze. Der tatsächliche Schaden hängt auch von Schutz und Magieresistenz ab.
 
 Sternlanze, Eisblüte und Supernova haben im PvP keinen festen Faktor zum normalen Stabtreffer. Die Rate beträgt höchstens 35 und ergibt sich aus 20 plus 62,5 mal Waffenschaden geteilt durch die Grundpause in Millisekunden. Der Server multipliziert mit der tatsächlichen Aktionssperre in Sekunden und dem Angriffsbonus. Nach der Begrenzung auf 58 folgen Magierang, Entfernung, Streuung, Runen und kritische Treffer. Die Prozentwerte gegen Monster gelten hier nicht.
 
-Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.
+Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorbereitung. Ab 25 aktiven Frostpunkten friert die Frostlanze ein einzelnes Ziel bei Lebensverlust sichtbar ein. Sie stoppt Bewegungen und unterbricht Aktionen für bis zu 1 s im PvP oder 1,6 s gegen normale Monster. Bosse widerstehen. Willenskraft löst das Eis. Frostlanze, Eissturm und Eisblüte bremsen an Land auf 45 % Bewegungstempo. Willenskraft verhindert die Verlangsamung, Blocken halbiert die Dauer und die Freiheitsrune kann sie weiter kürzen. Mehrere Bremsen addieren sich nicht. Für Eissturm gilt dieselbe Dauer auf Haupt- und Nebenzielen.
 
 ## PvP-Felder · Magier in der Arena
 
@@ -592,7 +592,7 @@ Feuerkugel und Feuerring brauchen keine Vorbereitung, Sternenfall braucht Vorber
 | Feuerwand | 18 | 9 × 8 | 90 | – |
 | Eisfläche | 4 | 9 × 4 | 40 | 0,95 s langsam |
 | Windwirbel | 5 | 5 × 5 | 30 | Rückstoß |
-| Meteoritenschauer | 22 | 5 × 16 | 102 | – |
+| Meteoritenschauer | 23 | 5 × 17 | 108 | – |
 | Eisregen | 6 | 7 × 6 | 48 | 0,7 s langsam |
 | Sprengfalle | 34 | einmalig | 34 | – |
 

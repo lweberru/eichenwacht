@@ -47,20 +47,20 @@ export class League {
   absent = new Map()
   returning = new Set()
   eligible(s, planning = false) {
+    return this.available(this.g, s) && !this.reason(s, planning)
+  }
+  reason(s, planning = false) {
     const g = this.g
-    return (
-      this.available(g, s) &&
-      g.online.get(s.p.id) === s &&
-      s.p.hp > 0 &&
-      !s.lobby &&
-      // Gathering is interruptible. Duels.start clears the unfinished action on entry.
-      (!s.work || s.work.until <= g.now || ['herb','fish'].includes(s.work.kind) ||
-        (!s.work.kind && s.work.id != null && s.work.required > 0)) &&
-      !s.supplyJob &&
-      !g.trading.activeFor(s.p.id) &&
-      (planning || !s.p.exposed) &&
-      !(s.pauseLeague > g.now)
-    )
+    if (g.online.get(s.p.id) !== s || !(s.p.hp > 0)) return 'Deine Figur ist gerade nicht verfügbar.'
+    if (s.lobby) return 'Verlasse zuerst das Übungsduell.'
+    // Gathering is interruptible. Duels.start clears the unfinished action on entry.
+    const work = s.work
+    if (work && !(work.until <= g.now || ['herb','fish'].includes(work.kind) ||
+        (!work.kind && work.id != null && work.required > 0))) return 'Beende zuerst deine Arbeit.'
+    if (s.supplyJob) return 'Warte, bis dein Kampfvorrat fertig ist.'
+    if (g.trading.activeFor(s.p.id)) return 'Beende zuerst den Handel.'
+    if (!planning && s.p.exposed) return 'Gehe für die Ligasuche ins Freie in einer Ortschaft.'
+    if (s.pauseLeague > g.now) return 'Warte, bis die Arenapause endet.'
   }
   register(members, human = false, auto = false, randomPartner = false) {
     const g = this.g,
@@ -160,16 +160,17 @@ export class League {
     if (!t && m.action === 'join') {
       const party = s.p.team ? g.teams.members(s.p).map((p) => g.online.get(p.id)) : [s]
       const soloDuo = m.randomPartner === true
-      if (
-        party[0] !== s ||
-        (soloDuo ? m.n !== 2 : party.length !== m.n) ||
-        !this.register(party, m.human === true, false, soloDuo)
-      )
-        g.note(
-          s.p,
-          'Arena · Leitung und vollständiges Team benötigt. Zu Fuß, kampffrei und im Freien bleiben.',
-          'bad',
-        )
+      const why = this.duels.reason(s) || this.reason(s)
+      if (why) return g.note(s.p, why, 'bad')
+      if (party[0] !== s) return g.note(s.p, 'Nur die Teamleitung kann die Suche starten.', 'bad')
+      if (soloDuo ? m.n !== 2 || s.p.team : party.length !== m.n)
+        return g.note(s.p, 'Passe die Teamgröße oder den Modus an.', 'bad')
+      if (!season(g).enabled) return g.note(s.p, 'Liga pausiert', 'bad')
+      if (party.some(q => !q || q.away)) return g.note(s.p, 'Dein Team ist nicht vollständig online.', 'bad')
+      const busy = party.find(q => q.ticket || !this.eligible(q))
+      if (busy) return g.note(s.p, busy.p.name + ' · Noch nicht bereit für die Arena.', 'bad')
+      if (!this.register(party, m.human === true, false, soloDuo))
+        g.note(s.p, 'Für die Liga braucht jede Figur ein eigenes Konto.', 'bad')
       return
     }
     if (!t || t.id !== m.id) return

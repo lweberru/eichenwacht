@@ -11,7 +11,7 @@ export const zonesOfMagic = {
   firewall: { r: 6, width: 1.6, grow: 400, heat: true, duration: 10, damage: 9 },
   frostfield: { r: 5.4, grow: 420, seconds: 35, duration: 10, damage: 4, slow: 1250 },
   vortex: { r: 4.2, grow: 350, wind: true, duration: 6, damage: 3 },
-  meteors: { r: 4.6, grow: 400, heat: true, duration: 6, damage: 19 },
+  meteors: { burstPvp: true, r: 4.6, grow: 400, heat: true, duration: 6, damage: 19 },
   hail: { r: 6, grow: 450, seconds: 50, duration: 8, damage: 8, slow: 850 },
   trap: { r: 3.4, trigger: 1.15, heat: true, duration: 60, limit: 3, damage: 55 },
 }

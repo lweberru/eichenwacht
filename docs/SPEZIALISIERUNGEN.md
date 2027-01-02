@@ -1,5 +1,11 @@
 # Meisterschaften und Spezialisierungen in Eichenwacht
 
+## Frostlanze ab 1.3.174
+
+Mit dem Zauberstab und mindestens 25 wirksamen Frostpunkten friert die Frostlanze ein einzelnes Ziel ein, sobald der Treffer Leben abzieht. Eine Eishülle um den Körper zeigt den Stillstand und die Unterbrechung an. Nach dem Auftauen können Eiskristalle an den Beinen noch die Verlangsamung anzeigen. Unter 25 Punkten bleibt es bei der Verlangsamung.
+
+Im PvP dauert die Betäubung bis zu einer Sekunde. Willenskraft befreit sofort. Die Lanze teilt sich den Schutz vor erneuter Betäubung mit anderen Betäubungsangriffen. Normale Monster erstarren bis zu 1,6 Sekunden, Elitegegner halb so lange. Bosse widerstehen der Betäubung. Die Unterrichtsvorführung zeigt den Treffer gegen einen normalen Gegner.
+
 ## Sichtbare Spezialisierungen ab 1.3.164
 
 Auch bei einer fremden Figur soll ein Blick genügen, um ihren Schwerpunkt zu erahnen. Menschen und KI-Spieler tragen dieselben Zeichen. Die Darstellung folgt den **bereits vergebenen Punkten**. Ein Entwurf, ein Wechsel auf eine Ersatzwaffe oder ein kurzfristiger Kampfeffekt ändert das Zeichen nicht. Für die tatsächlichen Boni gelten weiterhin die Bedingungen der jeweiligen Aktion.
@@ -324,7 +330,7 @@ Jede Zeile baut von links nach rechts aufeinander auf. Alle Angaben sind Vorschl
 | Weg | 10 | 25 | 50 | 75 | 100 |
 | --- | --- | --- | --- | --- | --- |
 | Feuer | Feuerkugel +3 % Schaden | Erster Impuls der Feuerwand +5 % | Feuerring kostet 2 Mana weniger | Sternenfall bereitet sich 0,1 s schneller vor | **Inferno** · Zwei verschiedene Feuerkernaktionen treffen dasselbe Ziel binnen 5 s. Der nächste direkte Feuerkernzauber trifft dieses Ziel um 10 % stärker. |
-| Frost | Frostlanze bremst 0,1 s länger | Eisfläche +0,3 m Radius | Eissplitter kostet 2 Mana weniger | Eisregen hält den letzten Bremseffekt 0,15 s länger | **Eiszeit** · Nach Eissplitter gegen ein gebremstes Ziel vergrößert sich der nächste Eissturm um 0,75 m. |
+| Frost | Frostlanze bremst 0,1 s länger | Eisfläche +0,3 m Radius und Frostlanze friert ein | Eissplitter kostet 2 Mana weniger | Eisregen hält den letzten Bremseffekt 0,15 s länger | **Eiszeit** · Nach Eissplitter gegen ein gebremstes Ziel vergrößert sich der nächste Eissturm um 0,75 m. |
 | Sturm | Funkenstoß +3 % Schaden | Windwirbel kostet 2 Mana weniger | Sturmschritt hält 0,25 s länger | Kettenblitz +5 % auf Folgezielen | **Gewitterlauf** · Nach mindestens 4 m Eigenbewegung im Sturmschritt trifft der nächste Donnerkeil um 8 % stärker und gibt bei Treffer 3 Mana zurück. |
 | Blut | Aderstich +3 % Schaden | Blutmal hält 1 s länger | Blutschleier kostet 1 Prozentpunkt weniger Leben | Blutpakt gibt bei wirksamem Entzug 2 Mana zurück | **Blutbund** · Nach Lebensopfer und erfolgreicher Bluternte am markierten Ziel entsteht einmal ein Schild über 4 % des eigenen Maximallebens für 3 s. |
 | Licht | Lichtlanze +3 % Schaden | Lebensstrom +4 % wirksame Heilung | Mondschutz kostet 2 Mana weniger | Heilung bereitet sich 0,08 s schneller vor | **Morgenlicht** · Wer mit einem Lichtfunken wirksam heilt, verstärkt die nächste Lichtlanze um 10 % und erhält bei Treffer 3 Mana zurück. |

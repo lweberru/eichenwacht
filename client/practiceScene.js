@@ -172,6 +172,7 @@ export function practiceScene(canvas) {
       target.position.z = z
       target.hurt = enemy && hit >= 0 && hit < 330 ? 1 - hit / 330 : 0
       target.exposed = stunned
+      if (stunned && id === 'ice') other.iceLockUntil = contact + stun
       target.inBattle = enemy
       target.animate(t, offset ? Math.sin(t * 7) : 0, 0)
       if (frost && hit >= 0) other.frostUntil = inField ? time + frost : contact + frost

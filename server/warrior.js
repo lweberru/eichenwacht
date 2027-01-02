@@ -126,6 +126,8 @@ export class WarriorEffects {
   }
   view(p, near, actions) {
     for (const e of this.list) {
+      // Ice is rendered via visibleFrost, not as a martial art.
+      if (e.id === 'ice') continue
       const { id, source, target, at, until, point, tick } = e
       if (until <= this.g.now || (!near(point || target) && target !== p && source !== p)) continue
       if ((source !== p && concealed(this.g, source) && !detects(this.g, p, source)) ||
@@ -255,7 +257,7 @@ export class WarriorEffects {
   stun(id, p, m, ms) {
     const g = this.g
     if (boss(m) || m.stunnedUntil > g.now || m.willUntil > g.now || m.stunImmune > g.now) return false
-    const guard = id === 'F04' ? 0 : mastery(p, 'guard')
+    const guard = id === 'F04' || id === 'ice' ? 0 : mastery(p, 'guard')
     const bonus = guard >= 75 ? 600 : guard >= 25 ? 400 : 0
     if (m.name && id !== 'F04') ms = Math.min(ms, id === 'N10' ? 1600 : 1200)
     ms += bonus

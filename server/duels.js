@@ -19,24 +19,27 @@ import { invisible } from './karma.js'
 
 const center = { x: -56, z: 152, r: 15 }
 const combatOps = new Set(['move', 'leap', 'weapon', 'equip', 'unequip', 'bandage', 'drink', 'eat'])
-const available = (g, s) =>
-  s &&
-  !s.away &&
-  !s.match &&
-  !(g.martial && (s.art || s.pendingCast)) &&
-  !s.p.room &&
-  !s.p.trip &&
-  !s.p.boat &&
-  !s.p.instance &&
-  !s.p.death &&
-  !s.p.jail &&
-  !s.saddle &&
-  !s.p.mount &&
-  !depthAt(s.p) &&
-  !s.p.rescued?.length &&
-  !g.db.testProfiles?.[s.p.id] &&
-  !combatTime(s.p, g.now) &&
-  !invisible(s.p, g.now)
+// Keep the gate and the reason sent to the owner together. Never forward
+// private reasons (test profiles, baggage, etc.) to a potential host.
+function obstacle(g, s) {
+  if (!s || s.away) return 'Kehre ins Spiel zurück.'
+  const p = s.p
+  if (s.match) return 'Beende zuerst das laufende Duell.'
+  if (p.death) return 'Belebe dich zuerst wieder.'
+  if (p.jail) return 'Warte auf deine Freilassung.'
+  if (p.trip) return 'Beende zuerst deine Reise.'
+  if (p.boat) return 'Gehe zuerst an Land.'
+  if (s.saddle) return 'Warte, bis das Auf- oder Absteigen beendet ist.'
+  if (p.mount) return 'Steige vom Reittier ab.'
+  if (p.room) return 'Verlasse das Gebäude.'
+  if (p.instance || depthAt(p)) return 'Verlasse den Dungeon.'
+  if (p.rescued?.length) return 'Gib zuerst das geborgene Gepäck zurück.'
+  if (g.db.testProfiles?.[p.id]) return 'Beende das Testprofil.'
+  if (combatTime(p, g.now)) return 'Warte bis zum Kampfende.'
+  if (g.martial && (s.art || s.pendingCast)) return 'Warte, bis deine Aktion beendet ist.'
+  if (invisible(p, g.now)) return 'Beende die Tarnung.'
+}
+const available = (g, s) => !obstacle(g, s)
 // Changing the roster requires fresh consent from human guests. Eligible
 // agents agree to either side and are rechecked every tick until the start.
 function reconfirm(l) {
@@ -49,24 +52,27 @@ export class Duels {
     this.g = game
     this.league = new League(this,available)
   }
+  reason(s) {
+    return s.ticket ? 'Verlasse zuerst die Arenasuche.' : obstacle(this.g, s)
+  }
   active = new Set()
   lobbies = new Set()
   handle(s, m) {
     const g = this.g,
       p = s.p,
       fail = (text) => g.note(p, text, 'bad')
-    if (s.ticket) return
+    if (s.ticket) return fail(this.reason(s))
     if (s.match?.drill && m.action==='reset' && m.id===s.match.id){
       if(s.drillAfter>g.now)return
       const config=s.match.drill.request
       endDrill(this,s.match,'Zurückgesetzt')
-      return beginDrill(this,s,config,available)
+      return beginDrill(this,s,config)
     }
     if (s.match) {
       if (m.action === 'leave' && s.match.id === m.id) this.disconnect(s)
       return
     }
-    if (m.action==='train')return beginDrill(this,s,m,available)
+    if (m.action==='train')return beginDrill(this,s,m)
     const l = s.lobby
     if(m.action==='rematch'&&!l){
       const rematch=s.rematch
@@ -82,7 +88,7 @@ export class Duels {
       return
     }
     if (m.action === 'create' && !l) {
-      if (!available(g, s)) return fail('Nur kampffrei, zu Fuß, im Freien und ohne geborgenes Gepäck.')
+      if (!available(g, s)) return fail(this.reason(s))
       if (!['solo', 'sides'].includes(m.mode) || s.inviteAfter > g.now) return
       const lobby = {
         id: randomUUID(),
@@ -99,7 +105,7 @@ export class Duels {
     if (!l || l.id !== m.id || l.until <= g.now) return
     if (m.action === 'leave') return this.disconnect(s)
     if (!available(g, s) || !near(s, l.host))
-      return fail('Bleibe kampffrei und in der Nähe der Duellleitung.')
+      return fail(this.reason(s) || 'Bleibe in Sichtweite und höchstens 18 m von der Duellleitung entfernt.')
     const entry = l.entries.get(s)
     if (m.action === 'accept') {
       entry.ok = true
@@ -151,7 +157,7 @@ export class Duels {
     const switching = s.match?.preview
     if (switching) this.disconnect(s)
     if (!room) return
-    if (!switching && (s.ticket || !this.league.eligible(s))) return 'Nur kampffrei, zu Fuß, im Freien und ohne geborgenes Gepäck.'
+    if (!switching && (s.ticket || !this.league.eligible(s))) return this.reason(s) || this.league.reason(s)
     this.start({mode:'sides', id:randomUUID(), preview:true, league:{court:room.id,teams:[[s],[]]}},[[s,{side:0}]])
   }
   disconnect(s, lost=false) {
@@ -185,8 +191,9 @@ export class Duels {
     if (guest === host || host.lobby?.host !== host || !near(host, guest)) return
     if (guest.p.mount || guest.saddle || guest.p.boat) return 'Nur zu Fuß'
     if (combatTime(guest.p, this.g.now)) return 'Im Kampf'
-    if (!available(this.g, guest) || (guest.lobby && guest.lobby !== host.lobby) ||
-        blocked(host.p, guest.p) || guest.blockInvite > this.g.now) return 'Zurzeit nicht möglich'
+    if (guest.ticket || (guest.lobby && guest.lobby !== host.lobby) ||
+        !available(this.g, guest) || blocked(host.p, guest.p) || guest.blockInvite > this.g.now)
+      return 'Keine Einladung möglich'
   }
   describe(s) {
     const l = s.lobby
@@ -442,8 +449,10 @@ export class Duels {
   tick(dt) {
     const g = this.g
     for (const l of this.lobbies) {
-      if (l.until <= g.now || !available(g, l.host)) {
+      const why = this.reason(l.host)
+      if (l.until <= g.now || why) {
         this.close(l)
+        g.note(l.host.p, why || 'Die Einladung zum Übungsduell ist abgelaufen.', 'bad')
         continue
       }
       for (const [guest,entry] of l.entries) {

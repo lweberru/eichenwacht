@@ -830,7 +830,7 @@ export const spells = {
     duel: [12, 19],
     range: 20,
     delay: 950,
-    desc: '18 Schaden und 4,5 s Verlangsamung.',
+    desc: '18 Schaden und 4,5 s Verlangsamung. Ab 25 Frost friert ein Treffer mit Lebensverlust das Ziel ein (1,6 s, im PvP 1 s). Bosse sind immun.',
   },
   ward: {
     name: 'Mondschutz',

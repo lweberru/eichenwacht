@@ -62,3 +62,10 @@ Die Stärke gilt für die jeweils neu hinzugefügten Gäste. Beim automatischen 
 `server/duelGuests.js` verwaltet ausschließlich Platzbeschreibungen, prüft Wege und Stärken und begrenzt die Aufstellung auf acht Figuren bzw. vier pro Seite. Die Leitung kann ausschließlich künstliche Gäste entfernen. Echte KI-Spieler aus der Welt behalten ihre bisherigen Einladungs- und Verfügbarkeitsregeln. In `server/drills.js` entsteht die Gastfigur beim Start direkt im isolierten Spiel des Duells. Sie bekommt eine eigene Ausrüstung, ein Aussehen und die reguläre Duell-KI. Sie hat kein Konto, kein öffentliches Profil, keine Weltaufgaben und keinen Rang. Sie übernimmt kein Inventar eines Mitspielers.
 
 Die Runde endet mit der Entscheidung, dem Zeitlimit oder wenn keine menschliche Figur mehr anwesend ist. Eine abgelaufene Einladung hinterlässt keine Figuren. Die Revanche speichert für 90 Sekunden lediglich die Aufstellung. Die gewertete Arena verwendet keine Gast-KI aus der Akademie.
+
+## T11 · Zugang und Wartezeiten · 1.3.174
+
+- Beim Übungsduell, über den Teamzugang und in den übrigen Übungen nennt die Ansicht den nächsten Schritt. Wer noch reitet und im Kampf ist, sieht den Hinweis zum Absteigen zusammen mit der Restzeit. Ein neuer Treffer kann die Zeit verlängern.
+- Wähle den Platz schon während der Wartezeit. Nach der Freigabe erscheinen die Aktionen von selbst. Der Unterricht lässt sich während der Sperre vorführen. Erst das praktische Ausprobieren braucht die Freigabe.
+- Für die Liga gelten eigene Bedingungen, unter anderem eine passende Teamgröße und der Aufenthalt im Freien innerhalb einer Ortschaft. Allein im 2 gegen 2 bleibt die Partnersuche möglich. Die üblichen Sammelarbeiten sperren sie weiterhin nicht.
+- [Duellprüfung](server/duels.js), [Liga](server/league.js) und [Übungen](server/drills.js) prüfen beim Eintritt erneut. Die [Anzeige](client/arenaAccess.js) aktualisiert die Sekunden ohne Neubau der Auswahl. Private Gründe anderer Figuren wie Testprofil oder blockierter Kontakt bleiben verborgen.

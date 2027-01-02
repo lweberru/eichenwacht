@@ -1,4 +1,5 @@
 export const specializationWords = [
+  ["Eisfläche +0,3 m · Frostlanze friert ein", "Ice Field +0.3 m · Frost Lance freezes", "Zone de glace +0,3 m · Lance de givre gèle", "Área de hielo +0,3 m · Lanza de escarcha congela"],
   ["Fangschlinge −2 AU, Krähenfüße bis zu 45 s verborgen","Snare −2 SP, caltrops hidden for up to 45 s","Collet −2 PE, chausse-trapes cachées jusqu’à 45 s","Lazo −2 PE, abrojos ocultos hasta 45 s"],
   ["Schildstoß −2 AU, Betäubung +0,4 s", "Shield bash −2 SP, stun +0.4 s", "Coup de bouclier −2 PE, étourdissement +0,4 s", "Golpe de escudo −2 PE, aturdimiento +0,4 s"],
   ["Schildfestung +4 AU bei Schutz", "Shield fortress +4 SP on block", "Forteresse +4 PE en bloquant", "Fortaleza +4 PE al bloquear"],

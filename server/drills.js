@@ -66,11 +66,11 @@ export function createDuelGuest(arena, slot, { path, level, index }) {
 function visitor(s, name) {
   return { p: { ...s.p, id: 'drill-' + randomUUID(), name, automated: true }, send() {} }
 }
-export function beginDrill(duels, s, msg, available) {
+export function beginDrill(duels, s, msg) {
   const g = duels.g
   if (!g.martial || s.p.automated || s.drillAfter > g.now) return
-  const why = blocked(g, s)
-  if (why || !available(g, s)) return g.note(s.p, why || 'Nur kampffrei, zu Fuß und im Freien.', 'bad')
+  const why = duels.reason(s) || blocked(g, s)
+  if (why) return g.note(s.p, why, 'bad')
   const quest = owns(challenges, msg.task) ? msg.task : null
   const type = quest ? challenges[quest][3] : msg.type
   if (!owns(drills, type)) return
