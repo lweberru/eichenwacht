@@ -6,17 +6,17 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · vorbereitet
+## 1.3.162 · Lichtgebet und vier Arenakulissen · 2. Januar 2027 · live
 
 - Im Zauberbuch erklären 33 Einträge zuerst Ziel und Wirkung. Danach folgen die Werte der eigenen Figur. Das gilt für Deutsch, Englisch, Französisch und Spanisch.
 - **Chor des Lebens** heilt einmalig bis 36 m. **Lichtgebet** ersetzt Quellsegen auf derselben Taste und wirkt auch allein. Nach der Vorbereitung folgt die goldene Glocke zehn Sekunden lang. Bis 14 m erhalten Verbündete 25 % Schutz und bis zu elf Heilwellen. Der erste Impuls kommt sofort. Der Zauber kostet 20 Mana, hat 120 Sekunden Abklingzeit und füllt keine Ausdauer auf. In der Liga zählt nur die eigene Seite.
 - **Eisregen** zeigt wandernde Wellen und Einschläge, **Eisfläche** eine aufgerissene Eisdecke. Die Eishülle macht eine zusätzliche Bewegungsblockade sichtbar. Die Frostzauber erhalten keine weitere Betäubung.
 - Die vier [Arenen](../ARENA.md#gestaltung-ab-13162) haben eigene Bodenmuster, Materialien und Kulissen. Laufwege, Hindernisse und Deckung bleiben unverändert.
-- Geprüft mit 2.079 Spieltests und fünf MCP-Tests. Chromium zeigte alle vier Räume und die Zaubereffekte ohne WebGL-Fehler. Bei 340 und 450 Pixeln Breite passten alle 33 Zaubereinträge in vier Sprachen. Die Leistung auf dem iPad und das Balancing im Livebetrieb sind noch offen. Zuletzt bestätigte Spielwelt ist 1.3.161.
+- Geprüft mit 2.079 Spieltests und fünf MCP-Tests. Chromium zeigte alle vier Räume und die Zaubereffekte ohne WebGL-Fehler. Bei 340 und 450 Pixeln Breite passten alle 33 Zaubereinträge in vier Sprachen. Die Leistung auf dem iPad und das Balancing im Livebetrieb sind noch offen. Im Live-Client wurden die vier Raummodelle und die Werte des Lichtgebets beim Start und nach dem Neuladen geprüft.
 
 Die Kennung `spring` bleibt für Spielstände, Rollen, Tasten und Sprachbefehle erhalten. Der Server verwaltet aktive Glocken nur im Arbeitsspeicher. [Die Kampfregeln](../server/combat.js) prüfen die Zugehörigkeit und Entfernung bei jedem Impuls sowie bei der Schadensberechnung. Mehrere Glocken liefern höchstens eine Heilwelle pro Sekunde und Figur. Bei Schutz durch Sternenwall oder Abwehrhaltung gilt der stärkere Wert. Die KI berücksichtigt verletzte Verbündete innerhalb der Glocke. [Zaubertexte](../client/spellPurpose.js) und [persönliche Werte](../client/vitalText.js) sind getrennt. Zeit und Abklingzeit lassen sich über die bestehende Zauberbalance justieren.
 
-## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027 · live
+## 1.3.161 · Gezielte Unterbrechungen · 1. Januar 2027
 
 - Normale Treffer stoppen keine Vorbereitung. Schockschlag, Bodenbrecher und Störschuss können jede Vorbereitung abbrechen. Ansturm, Schildstoß, Schnellschuss, Erschütterungsschuss und Donnerkeil stören nur Aktionen mit ◆, etwa Heilung oder Meisterschuss.
 - Lebensstrom kostet 10 Mana und wirkt sofort. Heilung kostet 12 Mana und dauert 1,50 s, bei 75 Lichtpunkten 1,42 s. Chor des Lebens braucht 1,75–2,50 s und 24 Mana, Quellsegen 1,85–2,60 s und 20 Mana. Sternenfall kostet 48, Meteoritenschauer 52 Mana. Die Heilstärke bleibt unverändert.
@@ -1136,6 +1136,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **2. Januar 2027** ging **1.3.162** mit [Spielcommit fa8f2b8](https://github.com/lweberru/eichenwacht/commit/fa8f2b87bff91a72bbe09225e3f6ed3f5069a1a2) und Build `fa07e0f66438` in Produktion. 2.079 Spieltests und fünf MCP-Tests bestanden. HTTPS und WSS meldeten denselben Build. Alle 24 geänderten Clientdateien entsprachen dem geprüften Stand. Alle vier Sprachfassungen und die drei Ligaabfragen waren erreichbar. Chromium bestätigte beim Start und nach dem Neuladen die vier Raummodelle sowie Radius, Schutz, Dauer und Abklingzeit des Lichtgebets.
+
+Die Sicherungen vor und nach dem Wechsel wurden per Prüfsumme geprüft und jeweils zweimal isoliert geladen. Konten, Figuren, Gilden, Häuser und Karten blieben erhalten. Bei den geprüften Ausrüstungs- und Fortschrittsdaten der menschlichen Figuren gab es keine Abweichungen. Bei der KI änderten sich Inventar und Fertigkeiten. Die Dienste waren aktiv und der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+## Frühere Veröffentlichung 1.3.161
 
 Am **1. Januar 2027** ging **1.3.161** mit [Spielcommit 591b297](https://github.com/lweberru/eichenwacht/commit/591b297e83efca979d0e6a79663641b147b4de2b) und Build `710102b36316` in Produktion. 2.075 Spieltests und fünf MCP-Tests bestanden. Die Kampfvergleiche liefen in isolierten Welten. Live geprüft wurden HTTPS, WSS, Serverauskunft, alle vier Sprachen und drei Ligagrößen. Chromium bestätigte beim Start und nach dem Neuladen die Konter, Zauberzeiten, Manakosten, Angriffswerte und Spezialisierungsangaben. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
 
