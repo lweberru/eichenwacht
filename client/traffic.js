@@ -1,5 +1,5 @@
 import { combatPanel } from './combatPanel.js'
-import { gameDirectories } from './gameDirectories.js'
+import { gameSources } from './gameDirectories.js'
 import { catalog } from './skillCatalog.js'
 import { t } from './i18n.js'
 const metrics = {
@@ -24,28 +24,32 @@ export function trafficPanel(report, period, en) {
   const keys = [...new Set(current.flatMap(row => Object.keys(row.values || {})))]
   const lang = en ? 'en' : globalThis.document?.documentElement?.lang || 'de'
   const copy = {
-    de: ['Spieleverzeichnisse', 'Heute läuft noch. Aufrufe sind keine einzelnen Personen.',
+    de: ['Spieleverzeichnisse und Reddit', 'Heute läuft noch. Aufrufe sind keine einzelnen Personen.',
       'Erkannte Aufrufe der Start- und Spielseite. Neue Konten und Welteintritte zählen beim direkten Spielbesuch oder beim Wechsel von der Startseite ins Spiel. Spätere Besuche ohne Quelle lassen sich nicht zuordnen.'],
-    en: ['Game directories', 'Today is incomplete. Views are not unique people.',
+    en: ['Game directories and Reddit', 'Today is incomplete. Views are not unique people.',
       'Recognised homepage and play page views. Accounts and world entries count when opening the game directly or from the homepage. Later visits without a source cannot be attributed.'],
-    fr: ['Annuaires de jeux', 'La journée est en cours. Les vues ne représentent pas des personnes uniques.',
+    fr: ['Annuaires de jeux et Reddit', 'La journée est en cours. Les vues ne représentent pas des personnes uniques.',
       'Vues identifiées de l’accueil et de la page de jeu. Les comptes et entrées sont comptés lors d’un accès direct au jeu ou depuis l’accueil. Les visites ultérieures sans source ne sont pas attribuées.'],
-    es: ['Directorios de juegos', 'El día sigue en curso. Las visitas no equivalen a personas únicas.',
+    es: ['Directorios de juegos y Reddit', 'El día sigue en curso. Las visitas no equivalen a personas únicas.',
       'Visitas identificadas a la portada y a la página de juego. Se cuentan cuentas y entradas al acceder al juego directamente o desde la portada. Las visitas posteriores sin origen no se atribuyen.'],
   }
   const [heading, note, explanation] = copy[lang] || copy.de
-  const directories = Object.entries(gameDirectories).map(([id, host]) =>
+  const firstDay = current.findLast(row => row.values?.play_reddit !== undefined)?.key
+  const since = { de:'Reddit-Spieldaten ab', en:'Reddit game data from', fr:'Données de jeu Reddit depuis le', es:'Datos de juego de Reddit desde el' }
+  const coverage = firstDay && current.some(row => row.values?.play_reddit === undefined)
+    ? '<p>' + (since[lang] || since.de) + ' ' + firstDay + '</p>' : ''
+  const directories = Object.entries(gameSources).map(([id, host]) =>
     '<div><strong>' + host + '</strong><dl>' +
     [['src', names.page_home], ['play', names.page_spielen], ['registrations', metrics.registrations],
       ['entries', metrics.entries]].map(([event, title]) =>
-      '<dt>' + label(...title) + '</dt><dd>' + sum(event + '_' + id) + '</dd>').join('') +
+      '<dt>' + label(...title) + '</dt><dd>' + (id === 'reddit' && event !== 'src' && !firstDay ? '–' : sum(event + '_' + id)) + '</dd>').join('') +
     '</dl></div>').join('')
   function group(title, prefix) {
     const items = keys.filter(k => k.startsWith(prefix) && /^[a-z_]+$/.test(k)).sort((a,b) => sum(b) - sum(a))
     const total = items.reduce((n,k) => n + sum(k), 0)
     return '<h4>' + title + '</h4>' + (items.map(k => {
       const raw = k.slice(prefix.length)
-      const name = (prefix === 'src_' && Object.hasOwn(gameDirectories, raw) && gameDirectories[raw]) ||
+      const name = (prefix === 'src_' && Object.hasOwn(gameSources, raw) && gameSources[raw]) ||
         (names[k] && label(...names[k])) || raw.charAt(0).toUpperCase() + raw.slice(1)
       return '<div class="traffic-row"><span>' + name + '</span><meter max="' + total + '" value="' +
         sum(k) + '"></meter><b>' + sum(k) + '</b></div>'
@@ -81,7 +85,7 @@ export function trafficPanel(report, period, en) {
       '<div>' + label(...title) + '<strong>' + sum(k) + '</strong>' + label('Vorperiode ', 'Previous ') +
       (previous.every(r => r.values) ? sum(k, previous) : '–') + '</div>').join('') +
     '</div><p>' + note + '</p>' + combatPanel(report.combat,lang) + '<h4>' + heading + '</h4>' +
-    '<div class="directory-counts">' + directories + '</div><p>' + explanation + '</p>' +
+    '<div class="directory-counts">' + directories + '</div>' + coverage + '<p>' + explanation + '</p>' +
     '<h4>' + label('Startseite pro Tag', 'Homepage by day') + '</h4>' + chart +
     '<h4>'+t('Spielverlauf',lang)+'</h4><p>'+t('Zeit und Fertigkeitsfortschritt in Fünf-Sekunden-Stichproben. Ab 1.3.104 zählt die Rückkehr neuer Figuren am Folge- und siebten Tag auch über Neustarts hinweg. Automatische Wiederverbindungen nach Updates zählen nicht. Kleine Stichproben sind nicht repräsentativ.',lang)+'</p>'+adventure+
     group(label('Herkunft der Startseitenaufrufe','Homepage sources'), 'src_') +

@@ -29,6 +29,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
       days: {
         '2026-12-26': { page_home: 1 },
         '2026-12-27': {
+          src_reddit: 8, play_reddit: 4, registrations_reddit: 2, entries_reddit: 1,
           src_browsermmorpg: 3, play_browsermmorpg: 2, registrations_browsermmorpg: 1, entries_browsermmorpg: 4,
           play_browsergamestop: 2, registrations_browsergameindex: 1, entries_private: 'hiddenName',
           samples: 2,
@@ -294,6 +295,10 @@ for (const role of ['mcp_player', 'mcp_reader'])
       if (tool.name === 'homepage_statistik') {
         const [today, previous] = result.structuredContent.daily
         const portals = today.values.directories
+        assert.equal(previous.values.reddit, null)
+        assert.deepEqual(today.values.reddit, {
+          homepageViews: 8, playPageViews: 4, registrations: 2, worldEntries: 1,
+        })
         assert.equal(previous.values.directories, null)
         assert.deepEqual(portals['browsermmorpg.com'], {
           homepageViews: 3, playPageViews: 2, registrations: 1, worldEntries: 4,

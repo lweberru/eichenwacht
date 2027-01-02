@@ -40,18 +40,21 @@ const range = {
 }
 const select = (data, keys) => Object.fromEntries(keys.map((k) => [k, data[k]]))
 // Read only the fixed public counters. No connection or account data goes into this summary.
-function directoryCounts(row) {
+function sourceCounts(row, id) {
   const count = key => Number.isSafeInteger(row[key]) && row[key] >= 0 ? row[key] : 0
-  return Object.fromEntries([
-    ['browsergamestop', 'browsergames.top'],
-    ['browsergameindex', 'browsergame-index.de'],
-    ['browsermmorpg', 'browsermmorpg.com'],
-  ].map(([id, host]) => [host, {
+  return {
     homepageViews: count('src_' + id),
     playPageViews: count('play_' + id),
     registrations: count('registrations_' + id),
     worldEntries: count('entries_' + id),
-  }]))
+  }
+}
+function directoryCounts(row) {
+  return Object.fromEntries([
+    ['browsergamestop', 'browsergames.top'],
+    ['browsergameindex', 'browsergame-index.de'],
+    ['browsermmorpg', 'browsermmorpg.com'],
+  ].map(([id, host]) => [host, sourceCounts(row, id)]))
 }
 function series(data, days, fn) {
   return Array.from({ length: days }, (_, i) => {
@@ -176,12 +179,13 @@ export function tools(read, role, ops, readFeedback, store) {
   )
   register(
     'homepage_statistik',
-    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. directories enthält je Spieleverzeichnis Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte ab 27.12.2026 (erster Tag unvollständig). Nur erkennbare Quellen. Vorgänge, keine einzelnen Personen oder Kontodaten.',
+    'Tageswerte der Homepage mit Quellen, Kampagnen, Seiten und Spielklicks. directories enthält je Spieleverzeichnis Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte ab 27.12.2026 (erster Tag unvollständig). reddit enthält dieselben vier Werte für Reddit ab Messbeginn, davor null. Nur erkennbare Quellen. Vorgänge, keine einzelnen Personen oder Kontodaten.',
     range,
     (data, { days }) => ({
       daily: series(data, days, (row, date) => ({
         views: row.page_home || 0,
         playClicks: row.clicks || 0,
+        reddit: Number.isSafeInteger(row.play_reddit) && row.play_reddit >= 0 ? sourceCounts(row, 'reddit') : null,
         directories: date >= '2026-12-27' ? directoryCounts(row) : null,
         ...Object.fromEntries(
           Object.entries(row).filter(

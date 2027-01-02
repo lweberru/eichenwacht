@@ -1,9 +1,10 @@
-// These three public keys are the only source values accepted for game events.
+// Only these public sources may be passed to the game. Keep the directory list separate.
 export const gameDirectories = {
   browsergamestop: 'browsergames.top',
   browsergameindex: 'browsergame-index.de',
   browsermmorpg: 'browsermmorpg.com',
 }
-export function gameDirectory(value) {
-  return typeof value === 'string' && Object.hasOwn(gameDirectories, value) ? value : undefined
+export const gameSources = { ...gameDirectories, reddit: 'Reddit' }
+export function gameSource(value) {
+  return typeof value === 'string' && Object.hasOwn(gameSources, value) ? value : undefined
 }

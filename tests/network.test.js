@@ -187,13 +187,17 @@ test(
     assert.equal(second.chars.length, 2)
     const referral = await fetch(url+'/einladung/'+second.community.code,{redirect:'manual'})
     assert.equal(referral.headers.get('location'),'/spielen#invite='+second.community.code)
-    const other = await b.secret({ op: 'register', directory:'private', invite: second.community.code, name: 'Heiler', password, legacy: [legacy] })
+    const other = await b.secret({ op: 'register', directory:'reddit', invite: second.community.code, name: 'Heiler', password, legacy: [legacy] })
     const knowledge = await b.request({ op:'knowledge', action:'issue', role:'mcp_reader' }, m=>m.knowledgeAccess)
     assert.equal(knowledge.code.length,24)
     assert.equal(knowledge.readers,undefined)
     assert.ok((await b.request({op:'knowledge',action:'revoke'}, m=>m.knowledgeAccess)).knowledgeAccess)
     await reader.secret(dashboardAccess, deny)
     const founderReader = await client()
+    for (const path of ['/reddit', '/spielen?via=reddit']) {
+      const page = await fetch(url + path, {headers:{referer:url + '/'}})
+      assert.match(await page.text(), /<meta name="game-directory" content="reddit">/)
+    }
     const redirect = await fetch(url + '/insta/welt')
     assert.equal(redirect.status, 200)
     const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
@@ -247,7 +251,7 @@ test(
     founderReader.close()
     assert.equal(today.registrations, 2)
     assert.equal(today.registrations_browsergameindex,1)
-    assert.equal(today.registrations_private,undefined)
+    assert.equal(today.registrations_reddit,1)
     assert.equal(today.src_instagram, 1)
     assert.equal(today.tag_spielwelt, 1)
     assert.equal(other.old.length, 0)
@@ -308,9 +312,9 @@ test(
     const target = stats.users.find((u) => u.name === 'Heiler')
     await a.request({ op: 'admin', action: 'block', id: target.id }, (m) => m.adminState)
     await b.wait((m) => m.logout)
-    await b.secret({ op: 'login', name: 'Heiler', password }, deny)
+    await b.secret({ op: 'login', directory:'private', name: 'Heiler', password }, deny)
     await a.request({ op: 'admin', action: 'unblock', id: target.id }, (m) => m.adminState)
-    await b.secret({ op: 'login', name: 'Heiler', password })
+    await b.secret({ op: 'login', directory:'reddit', name: 'Heiler', password })
     const manage = (s, action, id, success = (m) => m.adminOK) =>
       s.request({ op: 'admin', action, id }, success)
     const activity={...stats.leagueAgents.settings,chance:32,weight2:88,fill:16}
@@ -373,6 +377,8 @@ test(
     assert.equal(deleted.spawnState.length, base.spawnState.length)
     const persist = await b.request(point, result)
     await b.request({ op: 'select', id: mine.chars[0].id }, state)
+    const afterEntry = (await reader.request(trafficRequest, m => m.traffic)).traffic
+    assert.equal(afterEntry.days[afterEntry.today].entries_reddit, 1)
     assert.ok((await b.request({ op: 'chat', text: '/test 100' }, gm)).gm.message)
     const activeTest = await b.wait((m) => m.testing)
     assert.equal(activeTest.me.skills.magic, 100)

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { traffic } from '../server/traffic.js'
 import { trafficPanel } from '../client/traffic.js'
+import { gameSource } from '../client/gameDirectories.js'
 
 test('Traffic keeps only fixed daily counts, including across restart and Berlin midnight', t => {
   const dir = mkdtempSync(join(tmpdir(), 'ew-test-'))
@@ -23,7 +24,7 @@ test('Traffic keeps only fixed daily counts, including across restart and Berlin
   const next = traffic(file, () => now)
   next.count('clicks')
   const report = next.report()
-  assert.deepEqual(report.days['2026-03-28'], {page_home:2,src_youtube:1,src_other:1})
+  assert.deepEqual(report.days['2026-03-28'], {play_reddit:0,page_home:2,src_youtube:1,src_other:1})
   assert.equal(report.days['2026-03-29'].clicks,1)
   assert.match(trafficPanel(report,7,false), /YouTube/)
   assert.doesNotMatch(trafficPanel(report,1,true), /YouTube/)
@@ -58,4 +59,27 @@ test('Three game directories use fixed counters for homepage and play page witho
   }
   assert.equal(visit('', 'spielen', '/spielen?via=private', {'sec-fetch-site':'same-origin'}), undefined)
   assert.doesNotMatch(JSON.stringify(stats.report()), /private|example|https|www/)
+})
+
+test('Reddit source survives a local play link without accepting arbitrary visitor data', () => {
+  for (const key of ['private', 'constructor', '__proto__', ['reddit']]) assert.equal(gameSource(key), undefined)
+  const stats = traffic('')
+  const visit = (url, page, referer = '') => stats.visit({
+    method:'GET', url, headers:{ host:'game.example', referer },
+  }, page)
+  assert.equal(visit('/?utm_source=reddit&utm_campaign=vorstellung', 'home'), 'reddit')
+  assert.equal(visit('/spielen?via=reddit', 'spielen', 'https://game.example/'), 'reddit')
+  assert.equal(visit('/spielen?via=reddit', 'spielen', 'https://example.org/'), undefined)
+  assert.equal(visit('/spielen', 'spielen', 'https://old.reddit.com/r/private'), 'reddit')
+  assert.equal(visit('/spielen?utm_source=reddit', 'spielen'), 'reddit')
+  assert.equal(visit('/', 'home', 'https://redd.it/private'), 'reddit')
+  assert.equal(visit('/', 'home', 'https://reddit.com.example.org'), undefined)
+  const report = stats.report(), row = report.days[report.today]
+  assert.equal(row.src_reddit, 2)
+  assert.equal(row.play_reddit, 3)
+  assert.equal(row.tag_vorstellung, 1)
+  assert.doesNotMatch(JSON.stringify(report), /private|example|https/)
+  assert.match(trafficPanel(report,1,false), /<strong>Reddit<\/strong><dl><dt>Startseite<\/dt><dd>2<\/dd><dt>Spielseite<\/dt><dd>3/)
+  delete row.play_reddit
+  assert.match(trafficPanel(report,1,true), /Play page<\/dt><dd>–/)
 })

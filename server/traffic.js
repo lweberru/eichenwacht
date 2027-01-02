@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { gameDirectories, gameDirectory } from '../client/gameDirectories.js'
+import { gameDirectories, gameSource } from '../client/gameDirectories.js'
 
 // Only fixed categories ever reach disk. Never retain URLs, IPs, account IDs or user agents.
 const channels = {
@@ -54,12 +54,14 @@ export function traffic(file, clock = Date.now) {
     if (req.method !== 'GET' || /bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers['user-agent']) ||
         /prefetch/i.test(req.headers['sec-purpose'] || req.headers.purpose)) return
     count('page_' + page)
+    // Mark measured days, including those without a Reddit referral.
+    today().play_reddit ??= 0
     if (page !== 'home' && page !== 'spielen') return
     const channel = source(req)
-    const directory = gameDirectory(channel)
+    const directory = gameSource(channel)
     if (page === 'spielen') {
-      // A local play link carries only the directory key, never a visitor identifier.
-      const via = gameDirectory(new URLSearchParams(req.url.split('?')[1]).get('via'))
+      // A local play link carries only the source key, never a visitor identifier.
+      const via = gameSource(new URLSearchParams(req.url.split('?')[1]).get('via'))
       const local = req.headers['sec-fetch-site'] === 'same-origin' || channel === 'internal'
       const origin = directory || (local ? via : undefined)
       if (origin) count('play_' + origin)
@@ -96,6 +98,7 @@ export function traffic(file, clock = Date.now) {
   }
   function sample({ signedIn, inWorld, active5m }) {
     const row = today()
+    row.play_reddit ??= 0
     row.samples = (row.samples || 0) + 1
     row.sumPlaying = (row.sumPlaying || 0) + inWorld
     row.peakSignedIn = Math.max(row.peakSignedIn || 0, signedIn)

@@ -2,6 +2,12 @@
 
 **Version 1.3.170 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Reddit · Spiel 1.3.171 und MCP 1.11.0 · 2. Januar 2027 · geprüft
+
+Unter Statistik → Besucher → Spieleverzeichnisse und Reddit stehen Startseitenaufrufe, Spielseitenaufrufe, neue Konten und Welteintritte. Erkannt werden Reddit-Verweise und utm_source=reddit, auch über /reddit. Nur der direkte Wechsel ins Spiel übergibt die Quelle. Abmeldung verwirft sie. Keine neuen Cookies, keine Zuordnung im Konto und keine Einzelpersonen oder getrennten Beiträge. Der erste Messtag ist unvollständig. Die früheren Startseitenwerte bleiben erhalten.
+
+Dot erhält die vier Tageswerte für berechtigte Leser über homepage_statistik in daily[].values.reddit. Vor Messbeginn bleibt dieses Feld null. Die drei Verzeichnisse in directories bleiben unverändert. 2119 Spieltests, fünf MCP-Tests und 22 ergänzende Sprach- und Webtests bestanden. Reddit-Karte in Chromium in vier Sprachen bei 390, 1024 und 1440 Pixeln geprüft.
+
 ## 1.3.170 · Getrennte Homepage und reine Spielserver · 2. Januar 2027 · live
 
 - Eine eigene Spielwelt braucht keine Homepage. [Direktstart und Serverpaket](docs/SERVERBETRIEB.md#welche-startseite-brauchen-meine-spieler).
