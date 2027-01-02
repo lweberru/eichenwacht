@@ -1,12 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.173 · Stand vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.173 · Live vom 2. Januar 2027** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Gast-KI für Übungsduelle · 1.3.173 · 2. Januar 2027
 
 - [Kampfakademie T10](KAMPFAKADEMIE.md) · Plätze mit temporären Figuren einzeln oder automatisch besetzen. Drei Stärken, neun Wege, beide Seiten, jeder gegen jeden und gemeinsame Runden mit eingeladenen Personen oder Welt-KI. Die Revanche erzeugt frische Gäste.
 - Die Aufstellung bleibt nach dem Erstellen der Lobby geöffnet. Nur die Leitung legt Gastplätze fest. Änderungen erfordern eine erneute Zustimmung. Keine zusätzlichen Konten, Welteinträge, Ligapunkte oder dauerhaften Kosten.
-- Alle Formate auf fünf Plätzen in isolierten Kämpfen geprüft. Browserprobe mit Frost-Gast und aufgefülltem 2 vs 2. Ein physisches iPad wurde nicht getestet.
+- 2.139 Tests bestanden. Alle Formate auf fünf Plätzen in isolierten Kämpfen geprüft. Browserprobe mit Frost-Gast und aufgefülltem 2 vs 2 auch bei 390 Pixel Breite. Spielstart und Neuladen mit veröffentlichtem Gast-KI-Dialog geprüft. Ein physisches iPad wurde nicht getestet.
 
 ## [Kampfakademie](KAMPFAKADEMIE.md) · 1.3.172 · 2. Januar 2027
 
