@@ -1,5 +1,10 @@
 // Public templates only. Keep the text of each German node or attribute as the key.
 export const english = {
+  "Eigene Welt starten und optional hier eintragen": "Start your own world and optionally list it here",
+  "Für eine eigene Welt brauchst du keine Homepage. Starte im entpackten Spielordner mit": "You can run a world without a website. In the extracted game folder, run",
+  "node server/main.js --game-only": "node server/main.js --game-only",
+  ". Die Startadresse führt direkt zur Anmeldung. Für eine private Runde genügt das.": ". Your server opens directly at sign-in. That’s all you need for a private game.",
+  "Anleitung für eigene Server →": "Server setup guide (German) →",
   "Kampfschulen": "Combat schools",
   "Kampfschulen und Spezialisierungen": "Combat schools and specializations",
   "Ein Charakter. {{schools}} Kampfschulen. {{paths}} Spezialisierungen.": "One character. {{schools}} combat schools. {{paths}} specializations.",

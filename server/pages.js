@@ -29,6 +29,12 @@ export const siteFacts = {
   ...Object.fromEntries(Object.entries(schoolIds).map(([school, ids]) => [school, ids.length])),
 }
 
+// Spell out the two small numbers used as sentence openings in the headline.
+const headlineNumbers = {
+  de: { 3: 'Drei', 9: 'Neun' }, en: { 3: 'Three', 9: 'Nine' },
+  fr: { 3: 'Trois', 9: 'Neuf' }, es: { 3: 'Tres', 9: 'Nueve' },
+}
+
 function pressFilms(lang, gameplay) {
   const en = lang === 'en'
   return filmCatalog(lang).filter(film => (film.format === 'gameplay') === gameplay).map(film => {
@@ -104,7 +110,9 @@ export function preparePages(root, martial, gameOnly) {
         .replaceAll(`"url": "${canonical}"`, `"url": "${current}"`)
         .replace(/\{\{(\w+)\}\}/g, (_, key) => {
           if (!Object.hasOwn(siteFacts, key)) throw Error('Unknown site fact ' + key)
-          return String(siteFacts[key])
+          const value = siteFacts[key]
+          if (key === 'schools' || key === 'paths') return headlineNumbers[lang]?.[value] || String(value)
+          return String(value)
         })
       if (en && ['impressum', 'datenschutz'].includes(key)) {
         html = html.replace('</h1>', '</h1><p>This English translation is provided for convenience. The <a href="?lang=de" hreflang="de">German version</a> is authoritative.</p>')

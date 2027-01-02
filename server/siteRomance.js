@@ -1,5 +1,10 @@
 // Display strings only. Keep keys aligned with the original German catalog.
 export const french = {
+  "Eigene Welt starten und optional hier eintragen": "Créer ton monde et choisir de le référencer ici",
+  "Für eine eigene Welt brauchst du keine Homepage. Starte im entpackten Spielordner mit": "Tu peux héberger ton monde sans site web. Dans le dossier du jeu décompressé, lance",
+  "node server/main.js --game-only": "node server/main.js --game-only",
+  ". Die Startadresse führt direkt zur Anmeldung. Für eine private Runde genügt das.": ". L’adresse du serveur ouvre directement la connexion. Cela suffit pour une partie privée.",
+  "Anleitung für eigene Server →": "Guide d’installation en allemand →",
   "Kampfschulen": "Écoles de combat",
   "Kampfschulen und Spezialisierungen": "Écoles de combat et spécialisations",
   "Ein Charakter. {{schools}} Kampfschulen. {{paths}} Spezialisierungen.": "Un personnage. {{schools}} écoles de combat. {{paths}} spécialisations.",
@@ -1217,6 +1222,11 @@ export const french = {
 }
 
 export const spanish = {
+  "Eigene Welt starten und optional hier eintragen": "Crea tu mundo y decide si quieres publicarlo aquí",
+  "Für eine eigene Welt brauchst du keine Homepage. Starte im entpackten Spielordner mit": "Puedes alojar tu mundo sin página web. En la carpeta del juego descomprimido ejecuta",
+  "node server/main.js --game-only": "node server/main.js --game-only",
+  ". Die Startadresse führt direkt zur Anmeldung. Für eine private Runde genügt das.": ". La dirección del servidor abre la pantalla de acceso. Eso basta para una partida privada.",
+  "Anleitung für eigene Server →": "Guía de instalación en alemán →",
   "Kampfschulen": "Escuelas de combate",
   "Kampfschulen und Spezialisierungen": "Escuelas de combate y especializaciones",
   "Ein Charakter. {{schools}} Kampfschulen. {{paths}} Spezialisierungen.": "Un personaje. {{schools}} escuelas de combate. {{paths}} especializaciones.",

@@ -477,6 +477,9 @@ test('Homepage, Handbuch und Vorschauen verwenden die gemeinsamen Kataloge in vi
     const home = pages.render('home', {}, lang).toString()
     assert.doesNotMatch(home, /\{\{|Drei Klassen|ohne Klassen/)
     assert.ok(home.includes(siteFacts.species + ' '))
+    assert.ok(home.includes('node server/main.js --game-only'))
+    assert.ok(home.includes('docs/SERVERBETRIEB.md'))
+    if (lang === 'de') assert.ok(home.includes('Ein Charakter. Drei Kampfschulen. Neun Spezialisierungen.'))
     assert.ok(pages.render('handbuch', {}, lang).toString().includes(Object.keys(skills).length + ' '))
     assert.ok(home.includes('href="/angriffe.html"'))
   }

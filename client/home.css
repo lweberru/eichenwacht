@@ -1395,6 +1395,7 @@ kbd {
 
 /* Class portraits are static game renders. Keep every path visible without JS. */
 #klassen { scroll-margin-top: 6rem }
+#klassen h2 { text-wrap: balance; overflow-wrap: anywhere }
 #klassen .section-head { max-width: 80ch }
 .combat-schools, .school-plan {
   display: grid;
